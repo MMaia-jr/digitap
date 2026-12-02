@@ -1,6 +1,6 @@
 ## DOG-E01 vigente — primeira carga assistida real, 02/12/2026
 
-[Resultado focal](dog-e01-import.json):3memórias privadas reais sob a presença pessoal,
+[Resultado focal — disponibilidade restrita](../../docs/ACERVO-RESTRITO.md#ref-e779acebebb0):3memórias privadas reais sob a presença pessoal,
 com contextos documentais do perfil, A Praça e DigItap; não são três entidades locais novas.
 A nova direção do fundador supera o antigo roteiro apenas comparativo abaixo, no escopo
 autorizado. Fontes e pacote com IDs pessoais ficam no armazenamento privado do runtime.
@@ -109,7 +109,7 @@ A outra presença recebeu 403. Perfil e descoberta públicos conservaram apenas
 a declaração autorizada. Evidência em
 `/private/tmp/digitap-productive-memory-cycle-a-8bb192b.json`.
 
-A matriz detalha critérios aprovados e limites em [aceite](acceptance.md).
+A matriz detalha critérios aprovados e limites em [aceite — disponibilidade restrita](../../docs/ACERVO-RESTRITO.md#ref-2228faaa9546).
 
 O reteste final aprovou os planos, a privacidade da origem em perfil, descoberta
 e Open Graph e a retirada/restauração da capacidade pela interface. A ocultação
@@ -196,7 +196,7 @@ backend-total nos brutos são normalizados para null na consolidação.
 
 ## DOG-E01 — comparação manual pelo fundador (preparada, não executada)
 
-Reutilizar a [ficha de observação existente](../garagem30-g6-preparacao/ficha-observacao.md),
+Reutilizar a [ficha de observação existente — disponibilidade restrita](../../docs/ACERVO-RESTRITO.md#ref-ef77e2c5ba60),
 sem criar outro formulário. Esta comparação do próprio fundador não é G6 independente.
 Usar apenas decisões empresariais não sensíveis, de sua autoria ou com autoridade
 para consultar, em ambiente/conta já autorizados. Não importar conversas/arquivos
@@ -312,16 +312,16 @@ Nenhum conteúdo do Garagem foi consultado, transferido ou publicado pelo agente
 Aceite humano permanece pendente; duração, tokens e custo desta missão: null.
 
 
-Preparação posterior: [desbloqueio focal A/B](local-unblock/README.md). O patch do
+Preparação posterior: [desbloqueio focal A/B — disponibilidade restrita](../../docs/ACERVO-RESTRITO.md#ref-3c96084517ad). O patch do
 supervisor permanece separado e não aplicado; ensaio/backup e aplicação têm
 autorizações distintas. As falhas históricas acima permanecem válidas.
 
 
-Execução A/B1 autorizada: [recibo](local-unblock/execution-20261201.json). Supervisor
+Execução A/B1 autorizada: [recibo — disponibilidade restrita](../../docs/ACERVO-RESTRITO.md#ref-18b3e6c247d3). Supervisor
 GREEN38; B1 interrompido no gate de acesso, sem backup/clone ou migration. Banco
 e aplicação continuam sem alinhamento/inicialização; DOG-E01 aguarda desbloqueio.
 
 
-Estado atual após manutenção autorizada da rede: [FAIL e recuperação incompleta](local-unblock/network-binding/execution-result-20261201.json).
+Estado atual após manutenção autorizada da rede: [FAIL e recuperação incompleta — disponibilidade restrita](../../docs/ACERVO-RESTRITO.md#ref-45d2bd39718d).
 Seis serviços locais estão pausados, sem portas publicadas; não iniciar DOG-E01,
 Next, B1 ou B2. Nenhum restart/recriação está autorizado. Histórico anterior preservado.

@@ -1,7 +1,7 @@
 # Interpretação autorizada por operação — G5 local
 
 G5 **PARTIAL**, interpretação contextual hospedada **BLOCKED**, G6 não iniciado.
-[Contrato e homologação local](../../../operations/garagem30-g5-gateway-operation/parecer-local.md).
+[Contrato e homologação local — disponibilidade restrita](../../../docs/ACERVO-RESTRITO.md#ref-f8ae744f88e8).
 
 ## Percurso
 

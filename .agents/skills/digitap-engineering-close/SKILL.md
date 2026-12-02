@@ -32,7 +32,7 @@ Para fechamento exclusivamente documental, reutilizar `scripts/verify-engineerin
    Um relatório histórico aprovado não prova alterações posteriores.
 3. Leia [o guia SitRep](../../../docs/COMO-USAR-SITREP.md) somente para opções de
    continuidade/coleta necessárias. Para metadados Codex e limites leia
-   [as fontes ENG-03](../../../operations/eng-03/sources.md).
+   [as fontes ENG-03 — disponibilidade restrita](../../../docs/ACERVO-RESTRITO.md#ref-35d55719ff30).
 
 Os caminhos dos links são relativos à pasta desta skill; comandos são relativos
 à raiz do repositório.
@@ -46,12 +46,12 @@ node scripts/sitrep-observability.mjs --spec /private/tmp/MISSAO-sources.json --
 ```
 
 Troque MISSAO pelo identificador real. Não reutilize um spec de outra missão.
-O formato do spec está no [procedimento existente](../../../operations/eng-03/README.md#uso-pelo-próximo-agente).
+O formato do spec está no [procedimento existente — disponibilidade restrita](../../../docs/ACERVO-RESTRITO.md#ref-dd5fef27800f).
 Sem fonte autorizada, registre consumo null e siga com evidências disponíveis;
 não varra históricos nem leia auth.json para completar campos.
 
 Para intervenções humanas observáveis acrescente `--human-events CAMINHO.json`;
-[formato e semântica](../../../operations/eng-04/README.md#intervenções-humanas).
+[formato e semântica — disponibilidade restrita](../../../docs/ACERVO-RESTRITO.md#ref-a6b9a2b17ed1).
 Registre solicitações e resultados separadamente, nunca inferindo uma concessão.
 Sem registro, a métrica é desconhecida; não atribua tempo humano.
 Não some snapshots cumulativos, cache/reasoning aos totais ou cotas a custos.
@@ -62,7 +62,7 @@ BLOCKED e use continuidade documental sem inventar telemetria.
 
 ## Verificar e preservar autoridade
 
-- Se for necessária execução ai-jail, consulte o [parecer sintético](../../../operations/eng-02/operational/synthetic-verdict.md): perfis finitos históricos não autorizam novas cargas. Use executor nativo autorizado como fallback; não injete confirmações ou exponha sockets, MCP e credenciais.
+- Se for necessária execução ai-jail, consulte o [parecer sintético — disponibilidade restrita](../../../docs/ACERVO-RESTRITO.md#ref-61873b1120b3): perfis finitos históricos não autorizam novas cargas. Use executor nativo autorizado como fallback; não injete confirmações ou exponha sockets, MCP e credenciais.
 - Execute somente verificações proporcionais ao diff. Para scripts, regressões
   pertinentes e lint; para documentos, formatos/referências. Avalie saída e exit
   de cada gate antes da próxima mutação. FAIL obrigatório impede checkpoint.

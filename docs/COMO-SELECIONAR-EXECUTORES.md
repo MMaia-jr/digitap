@@ -1,7 +1,7 @@
 # Seleção de executores de engenharia
 
 Política ENG-07, válida para engenharia; não muda modelos do produto nem concede
-permissões. Evidências e limites: [experimento](../operations/eng-07/README.md).
+permissões. Evidências e limites: [experimento — disponibilidade restrita](ACERVO-RESTRITO.md#ref-71ba6c3b796e).
 AGENTS rege execução, contexto decisões, SitRep estado, coletor consumo. Usar a
 seleção nativa por chamada de agente ou sessão somente com autorização vigente
 para delegação/substituição; não há roteador/config paralela.
@@ -21,7 +21,7 @@ para delegação/substituição; não há roteador/config paralela.
 |---|---|---|
 | L0 | JSON, hashes, testes, lint, tipos, agregação: Node/shell/scripts existentes; sem inferência para calcular resultado | exit/assertions e artefato; interpretar falha sem trocar o resultado por opinião |
 | L1 | Semântica delimitada, baixo risco, entrada fixa: gpt-6.2-sol/low demonstrado apenas no pequeno recorte ENG-07 | contrato estrutural + conferência de fontes; reavaliar contexto diferente |
-| L2 | Implementação focal com testes: executor nativo de engenharia/medium é ponto inicial conservador; gpt-6.1-sol/medium tem evidência histórica [ENG-05](../operations/eng-05/validation.json)/[ENG-06](../sitrep/history/sessions/eng-06-metrics.json) no recorte testado, não homologação universal | RED/GREEN ou caracterização, regressões e diff; não transferir a amostra L1 para código |
+| L2 | Implementação focal com testes: executor nativo de engenharia/medium é ponto inicial conservador; gpt-6.1-sol/medium tem evidência histórica [ENG-05 — disponibilidade restrita](ACERVO-RESTRITO.md#ref-f80de5c5b805)/[ENG-06 — disponibilidade restrita](ACERVO-RESTRITO.md#ref-d0f10581acc6) no recorte testado, não homologação universal | RED/GREEN ou caracterização, regressões e diff; não transferir a amostra L1 para código |
 | L3 | Investigação ambígua, arquitetura, concorrência: contexto focal e reasoning high como hipótese documentada, sem homologação geral nesta missão | fontes/contrato, testes adequados e revisão conforme risco; não alegar competência por nome do modelo |
 | L4 | Segurança, autorização, dados, transações, migrations, release: é requisito de processo sobre L0–L3, não modelo mais poderoso | revisão independente e gates físicos/humanos pertinentes; autoridade separada |
 
@@ -74,7 +74,7 @@ implícita. Para fechar, usar a skill digitap-engineering-close existente.
 
 Use um contrato curto: ID, objetivo, entradas/referências mínimas, dependências,
 executor, ferramentas, leitura/escrita, saída, aceite, parada e destino da evidência.
-[Exemplo exercitado](../operations/eng-09/tasks.json). O prompt pode apontar para
+[Exemplo exercitado — disponibilidade restrita](ACERVO-RESTRITO.md#ref-c0e7f1f697e6). O prompt pode apontar para
 esse contrato, sem repetir o histórico. Autorização vigente e fatos do ambiente
 continuam necessários; referência ou prompt curto não concede autoridade.
 
@@ -92,12 +92,12 @@ sem necessidade. Hooks existentes não são prova de automação efetiva nem aut
 
 Para validação determinística explícita:
 `node scripts/verify-engineering-artifacts.mjs CAMINHO-DO-MANIFESTO.json`.
-Formato e limites no [procedimento exercitado](../operations/eng-09/README.md).
+Formato e limites no [procedimento exercitado — disponibilidade restrita](ACERVO-RESTRITO.md#ref-5d869a1d2ad2).
 Valida sintaxe JSON/hash/referências simples; não decide semântica/autoridade,
 não resolve um DAG e não faz commits. Exit1 impede usar o artefato como dependência.
 Medir relógio até aceite, soma/união de janelas dos agentes e consumo separado;
 não concluir superioridade do paralelismo por uma execução ou pela soma de tempos.
 
-Para preparar releases, o [vinculador local ENG-10](../operations/eng-10/README.md)
+Para preparar releases, o [vinculador local ENG-10 — disponibilidade restrita](ACERVO-RESTRITO.md#ref-db58b54c1dd3)
 reutiliza esses checks sem executar deploy ou conceder autorização. Recibo PASS
 requer vínculo verificável; build/QA remoto e decisão humana continuam separados.

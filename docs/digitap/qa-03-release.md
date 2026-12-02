@@ -4,7 +4,7 @@ O checkpoint de design aprovado é `b9e92b1b4a70d3dcb5ba63edb5d8741e63c672cd`. A
 
 ## Ensaio real isolado
 
-O QA-04 executou a chamada preparada e aprovou o percurso local. A autorização daquela rodada foi consumida. A evidência e os limites do resultado estão no [contexto canônico](../00-master-context.md#qa-04--homologação-final-local-25112026).
+O QA-04 executou a chamada preparada e aprovou o percurso local. A autorização daquela rodada foi consumida. A evidência e os limites do resultado estão no [contexto canônico — registro histórico restrito](../ACERVO-RESTRITO.md#ref-edfdf141b9b1).
 
 **Aguardar autorização específica antes de enviar.** O cenário `G4-REAL` foi selecionado em modo de listagem, sem executar fixtures ou enviar inferência. Reutiliza o Chromium local, o preload G4 e a chave exclusiva do beta. O teste envia uma única intenção sintética sobre organizar uma oficina, com uma capacidade sintética autorizada no E4. A mesma tarefa já serviu à homologação G4. Sua reutilização após a revisão do contrato semântico em DESIGN-01 permite verificar o novo interpretador mantendo estáveis a pergunta, o modelo e o contexto.
 

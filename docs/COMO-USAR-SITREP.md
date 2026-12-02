@@ -89,7 +89,7 @@ scripts exigirá TDD e autorização própria quando fora do escopo.
 
 ## Observabilidade ENG-03
 
-[Coletor, fontes, limites e execução](../operations/eng-03/README.md) registram
+[Coletor, fontes, limites e execução — disponibilidade restrita](ACERVO-RESTRITO.md#ref-dd5fef27800f) registram
 snapshots por missão em `history/sessions/*-metrics.json`, referenciados por
 `engineering_observability` no JSON SitRep. Rodar o coletor com fontes/turnos
 explicitamente autorizados é tarefa do agente; não exige captura manual de tokens.
@@ -103,6 +103,6 @@ PROJECT_PLAN e a decisão cumulativa canônica, sem repetir homologações váli
 Para consolidar uma missão use `$digitap-engineering-close`, versionada em
 [.agents/skills](../.agents/skills/digitap-engineering-close/SKILL.md). Se o host não
 a listar, o agente pode ler esse arquivo explicitamente e registrar essa modalidade;
-não modificar configuração global. O [formato de intervenções](../operations/eng-04/README.md#intervenções-humanas)
+não modificar configuração global. O [formato de intervenções — disponibilidade restrita](ACERVO-RESTRITO.md#ref-a6b9a2b17ed1)
 complementa o coletor existente opcionalmente, preservando campos históricos.
 Não há hook automático de captura humana nem autoridade implícita para commit.
