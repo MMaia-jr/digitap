@@ -1,45 +1,108 @@
-# Como usar o SitRep (getsitrep)
+# Como usar o SitRep no DigItap
 
-O SitRep é a camada de estado automática do repo. Ele lê e escreve
-`sitrep/STATUS_REPORT.md` para que qualquer agente (Codex, Claude, GPT)
-saiba onde o projeto está no início da sessão.
+O SitRep é a camada **operacional, preenchida pelo responsável da sessão**, não captura
+comprovada de conversas/consumo. AGENTS mantém instruções permanentes; contexto canônico,
+decisões duráveis; Git, versões; operações, evidências. Comece por
+[STATUS_REPORT](../sitrep/STATUS_REPORT.md) e [HANDOFF](../sitrep/HANDOFF.md).
+`ESTADO_ATUAL.md` e trechos antigos são históricos, não fotografia operacional atual.
 
-## Comandos essenciais
+## Responsabilidades dos instrumentos
 
-| Comando | Quando | O que faz |
-|---|---|---|
-| `getsitrep session-start` | Início da sessão | Lê o estado e orienta o agente |
-| `getsitrep session-end` | Fim da sessão | Atualiza progresso, custos, decisões. Commita. |
-| `getsitrep sitrep` | Qualquer momento | Leitura rápida (read-only) do estado |
-| `getsitrep handoff` | Trocar de contexto | Gera HANDOFF.md para outro agente/pessoa |
+| Instrumento | Responsabilidade e limite |
+| --- | --- |
+| [README](../README.md) | Apresentação do empreendimento e referências; não é diário operacional. |
+| [Master Context](00-master-context.md) | Identidade, princípios, requisitos transversais e decisões humanas; separar aprovado, hipótese e pendência. |
+| [Project Plan](../sitrep/PROJECT_PLAN.md) | Roadmap Mestre/backlog único, precedência, dependências e aceites condicionais; não promete prazos nem concede execução. |
+| [Status Report](../sitrep/STATUS_REPORT.md) | Estado operacional comprovado, versão/ambiente, limites, missão/autoridade e evidências; não duplicar relatórios completos. |
+| [Handoff](../sitrep/HANDOFF.md) | Próxima realização, como retomar, autoridade e bloqueios essenciais; apontar para o Status em vez de copiá-lo. |
+| [AGENTS](../AGENTS.md) | Regras permanentes de engenharia, segurança, autorização e continuidade. |
+| [Skill de fechamento](../.agents/skills/digitap-engineering-close/SKILL.md) | Procedimento especializado reutilizável; não é decisão de produto, concessão de acesso ou autorização de publicação. |
+| Operations, por missão | Evidências/resultados verificáveis com SHA/hashes, ambiente e limites; bruto privado fora do histórico compartilhável. |
 
-## O que é gerado (pasta sitrep/)
+## Recuperação seletiva e preservação
 
-- `MANIFEST.md`: referência do framework (não editar à mão)
-- `PROJECT_PLAN.md`: o que construir (fases, decisões, riscos)
-- `STATUS_REPORT.md`: onde estamos (tarefas, progresso, sessões)
-- `HANDOFF.md`: pacote de contexto para outro agente
-- `.sitrep-data.json`: custos/tokens (máquina)
-- `history/`: logs por sessão (nunca apagados)
-- `dashboard.html`: relatório visual (abrir no browser)
+Os quatro instrumentos centrais têm bloco vigente entre `cons01:current:start` e `cons01:current:end`. Ler inicialmente Status/Handoff até o marcador final e conferir Git; do contexto/plano, recuperar apenas requisitos/decisões e fila pertinentes. Exemplo somente leitura:
 
-## Fluxo diário
+```sh
+sed -n '1,/^<!-- cons01:current:end -->$/p' sitrep/STATUS_REPORT.md
+rg -n '^#{1,3} ' docs/00-master-context.md
+```
 
-1. Abrir Codex no repo.
-2. `getsitrep session-start` (ou `/session-start` se o agente suportar).
-3. Trabalhar normalmente.
-4. `getsitrep session-end` (ou `/session-end`).
-5. O commit do estado é automático.
+Não carregar históricos inteiros por padrão. Para divergência, origem de decisão, contrato, autoridade ou evidência, abrir a seção original necessária e registrar caminho/seção/data/versão; ampliar a leitura até recuperar os controles aplicáveis. O bloco vigente sintetiza e aponta; o histórico preserva o registro original. Uma nota histórica pode conter decisão ainda válida: não descartá-la por estar após o marcador, nem tratar autorizações antigas como novas concessões.
 
-## Relação com o ESTADO_ATUAL.md
+No fechamento, atualizar o bloco vigente de cada instrumento conforme sua responsabilidade; novas evidências ficam na operação, sem replicação integral de logs. Se uma decisão/síntese anterior for substituída, preservar sua versão no histórico ou em fonte versionada recuperável, antes de sobrescrever; alterações não commitadas também precisam de preservação explícita. Não apagar arquivos, worktrees, evidências ou dados por aparente obsolescência. Marcar supersessão e manter FAIL/BLOCKED/INCONCLUSIVE e limites de medida.
 
-O `ESTADO_ATUAL.md` (manual) continua sendo o checkpoint de leitura rápida.
-O SitRep é a versão automática, versionada em `sitrep/`. Os dois convivem:
-o manual para humanos, o automático para agentes.
+A sessão seguinte deve recuperar: identidade, capacidades, decisões, missão, autorização, próxima realização, bloqueios e evidências/histórico. Validar proporcionalmente: referências/formatos e hashes com o verificador existente; revisão humana de coerência. Sem novo ensaio de produto ou auditoria para fechar documentação. Autorrevisão não equivale a homologação independente. Inteligência/continuidade produtiva, segurança/privacidade, soberania e qualidade mantêm igual peso, com resultados de técnica, segurança, inteligência e utilidade discriminados.
 
-## O que NÃO fazer
+No preparo de versionamento, selecionar caminhos explícitos e revisar seu diff integral, inclusive alterações anteriores neles; manter código e dados fora do pacote documental. Reconferir hashes/índice e ambos os gates de diff antes de commit autorizado. Push requer ainda revisão de conteúdo/metadados/ancestralidade e autorização própria. Não executar helpers de SitRep com auto-commit como consequência desta orientação.
 
-- Não editar `MANIFEST.md` à mão.
-- Não apagar `history/` (é memória do projeto).
-- Não commitar `.sitrep-active-session` (efêmero; deve estar no .gitignore).
-- Não usar o SitRep como substituto do plano (`docs/plans/`).
+## Implementação observada na ENG-01
+
+CLI instalada0.3.1; MANIFEST/baseline local0.2.0 preservados, sem reinit/upgrade ou cópia
+de comandos externos. Não há `.claude/commands/` neste repo. Os hooks declarados em
+`.codex/config.toml` **não têm execução efetiva comprovada**. Não os modificar nesta missão.
+
+- `getsitrep --version`, `--help` e `session-start` leem configuração/estado na versão
+  inspecionada. `session-start` não cria tracker nessa implementação. A saída depende
+  de headings específicos e não substitui a leitura da fotografia e das fontes.
+- `plan`, `progress` e `report` consultam plano/dados. Contagens de fases requerem tabela
+  `Progress Dashboard`; ausente, não há denominador. Não inventar progresso para satisfazer CLI.
+- `session-end` exige resumo externo em `--data`/stdin para foco, tarefas, decisões,
+  evidências e próxima ação. Sem ele grava placeholders. Não mede tokens, modelo ou custo.
+- `session-end`, `capture`, `plan-update`, `selfheal`, `handoff`, `dashboard` e `init`
+  podem escrever e fazer commits. O helper pode incluir alterações já staged de outra
+  origem. Não executá-los sem revisão do índice e autorização operacional.
+- `sitrep` pode escrever tracker existente; `nudge-check` grava estado efêmero.
+  Não os anunciar como leitura estrita sem conferir implementação.
+
+## Procedimento de continuidade
+
+1. Conferir HEAD/branch/status/worktrees; ler fotografia vigente e handoff. Histórico
+   nunca concede nova autorização. Não remover worktrees sem inspecionar seus diffs.
+2. Consultar somente decisões/evidências pertinentes; conferir fonte publicada distinta
+   do HEAD local e do checkpoint documental. Registrar autoridade e escopo antes de agir.
+3. Antes de parada/transferência, atualizar STATUS_REPORT (estado), PROJECT_PLAN (fila,
+   se mudou), HANDOFF (instrumentos/retomada) e sessão em `.sitrep-data.json`/history.
+   Preservar sessões antigas. Usar o formato já presente e referências, sem duplicar logs.
+4. Registrar SHA realmente testado ou manifesto de hashes do código ainda não commitado,
+   falhas/bloqueios/tentativas, decisões relevantes e próxima ação permitida. O SHA do
+   próprio fechamento é recuperado por Git, evitando hash circular dentro do commit.
+5. Validar JSON/links/diff; revisar escopo; solicitar aprovação operacional de staging e
+   commit. Preferir atualização manual revisada quando CLI normaliza dados desconhecidos
+   para zero ou faz auto-commit. Não chamar session-end para fabricar telemetria.
+
+## Métricas e limites
+
+Tokens, custo, modelo e duração indisponíveis: **null**, com fonte/limite explícitos.
+Zeros das sessões001/002 são placeholders históricos, não medições. A CLI converte `null`
+em `$0.00` em alguns resumos. Além disso, `session-end` regrava totais desconhecidos
+como números parciais por normalizar `(valor || 0) + incremento`; manter fechamento manual
+enquanto esse comportamento existir. A CLI usa rateio igual por tarefas concluídas, não custo medido
+por tarefa. Os totais não disponíveis continuam null no JSON; saída formatada não os valida.
+Não coletar indiscriminadamente sessões privadas nem mudar `costSource` esperando medição.
+Contagem de chamadas relatada pelo agente não é contagem auditada de tokens/custo.
+
+O MANIFEST externo é preservado como referência de versão; divergências observadas ficam
+nesta orientação local. Não depender de `/pulse`, ausente no registry instalado. Não há
+suite SitRep nesta worktree; documentação é validada estruturalmente. Mudança futura de
+scripts exigirá TDD e autorização própria quando fora do escopo.
+
+## Observabilidade ENG-03
+
+[Coletor, fontes, limites e execução](../operations/eng-03/README.md) registram
+snapshots por missão em `history/sessions/*-metrics.json`, referenciados por
+`engineering_observability` no JSON SitRep. Rodar o coletor com fontes/turnos
+explicitamente autorizados é tarefa do agente; não exige captura manual de tokens.
+Não usar o writer global que converte null em zero. O registro preserva sessões e
+rollups antigos, sem preencher custos ausentes. Na retomada, ler o snapshot e o
+escopo/asOf antes de tentar nova coleta. Capacidades parciais seguem a fila do
+PROJECT_PLAN e a decisão cumulativa canônica, sem repetir homologações válidas.
+
+## Skill de fechamento ENG-04
+
+Para consolidar uma missão use `$digitap-engineering-close`, versionada em
+[.agents/skills](../.agents/skills/digitap-engineering-close/SKILL.md). Se o host não
+a listar, o agente pode ler esse arquivo explicitamente e registrar essa modalidade;
+não modificar configuração global. O [formato de intervenções](../operations/eng-04/README.md#intervenções-humanas)
+complementa o coletor existente opcionalmente, preservando campos históricos.
+Não há hook automático de captura humana nem autoridade implícita para commit.

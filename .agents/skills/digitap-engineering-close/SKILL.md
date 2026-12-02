@@ -1,0 +1,121 @@
+---
+name: digitap-engineering-close
+description: Consolidar métricas e preparar um checkpoint verificável de uma missão de engenharia do DigItap com SitRep e evidências locais. Use no fechamento ou handoff; não para publicar releases, homologar o produto ou conceder acesso.
+---
+
+# Fechar uma missão de engenharia do DigItap
+
+Use a partir da raiz do repositório. Entradas: missão, escopo autorizado na sessão,
+evidências pertinentes e checkpoint inicial. Se faltarem, recupere somente
+`sitrep/STATUS_REPORT.md`, `sitrep/HANDOFF.md` e Git; não reconstrua conversas.
+AGENTS.md rege execução; o contexto canônico rege decisões; esta skill não concede
+permissões e não substitui essas fontes.
+
+## Entrada seletiva e responsabilidades
+
+Leia inicialmente apenas o bloco vigente de Status/Handoff, até `<!-- cons01:current:end -->`, e confira Git. Recupere contexto/plano e Operations pelo requisito, decisão, fila ou evidência pertinente; histórico somente para origem, conflito, controle ou critério necessário. Amplie a leitura quando esses fundamentos estiverem incompletos. Não reconstruir conversas nem apagar patrimônio para reduzir contexto.
+
+A [matriz de responsabilidades](../../../docs/COMO-USAR-SITREP.md#responsabilidades-dos-instrumentos) separa apresentação (README), decisões/requisitos (Master Context), roadmap/backlog (Project Plan), estado (Status), retomada (Handoff), regras permanentes (AGENTS), procedimentos (skills) e evidências (Operations). Atualize o instrumento dono da informação e referencie os demais; não produza cópias integrais de relatórios em cada arquivo.
+
+Ao fechar, registrar separadamente técnica, segurança/autoridade, inteligência e utilidade produtiva, conforme o escopo. Inteligência cooperativa e continuidade produtiva têm o mesmo peso de segurança, privacidade, soberania e qualidade; não declarar uma dimensão aprovada com evidência de outra. Gateway simulado, teste ou persistência não demonstram, por si, inferência real ou benefício humano. Se uma dimensão não foi avaliada, registrar esse limite sem criar um ensaio fora da autorização.
+
+Checkpoint operacional de interrupção/transferência é obrigatório mesmo com FAIL/BLOCKED, conforme o procedimento de revisão: o FAIL obrigatório impede o aceite da entrega e seu commit, sem impedir registrar estado, evidências e próxima ação. Não apresentar um checkpoint de interrupção como entrega aprovada.
+
+Para fechamento exclusivamente documental, reutilizar `scripts/verify-engineering-artifacts.mjs` e validações de formatos/referências/hashes pertinentes. Não repetir auditorias, testes de produto ou experimentos já encerrados. No preparo de versionamento seletivo, produzir seleção explícita, versão/hashes e limites da revisão; alterações anteriores em arquivos selecionados também precisam de inspeção. Preparação não autoriza staging/commit/push/deploy. Preservar íntegros os históricos e qualquer trabalho fora do recorte; atualizar somente entradas vigentes e novas decisões, sem empilhar o mesmo relato nos quatro instrumentos.
+
+## Recuperar e escolher o necessário
+
+1. Confira HEAD, branch, `git status --short` e arquivos staged. Compare com a base
+   indicada e preserve alterações preexistentes. Divergência não autoriza reset.
+2. Localize os critérios e evidências da missão em `operations/`. Confira a versão
+   efetivamente testada (SHA ou hashes para arquivos ainda não commitados).
+   Um relatório histórico aprovado não prova alterações posteriores.
+3. Leia [o guia SitRep](../../../docs/COMO-USAR-SITREP.md) somente para opções de
+   continuidade/coleta necessárias. Para metadados Codex e limites leia
+   [as fontes ENG-03](../../../operations/eng-03/sources.md).
+
+Os caminhos dos links são relativos à pasta desta skill; comandos são relativos
+à raiz do repositório.
+
+## Consolidar métricas sem nova auditoria
+
+Com spec local de fontes/sessões/turnos explicitamente pertinentes e autorizados:
+
+```sh
+node scripts/sitrep-observability.mjs --spec /private/tmp/MISSAO-sources.json --output sitrep/history/sessions/MISSAO-metrics.json --sitrep sitrep/.sitrep-data.json
+```
+
+Troque MISSAO pelo identificador real. Não reutilize um spec de outra missão.
+O formato do spec está no [procedimento existente](../../../operations/eng-03/README.md#uso-pelo-próximo-agente).
+Sem fonte autorizada, registre consumo null e siga com evidências disponíveis;
+não varra históricos nem leia auth.json para completar campos.
+
+Para intervenções humanas observáveis acrescente `--human-events CAMINHO.json`;
+[formato e semântica](../../../operations/eng-04/README.md#intervenções-humanas).
+Registre solicitações e resultados separadamente, nunca inferindo uma concessão.
+Sem registro, a métrica é desconhecida; não atribua tempo humano.
+Não some snapshots cumulativos, cache/reasoning aos totais ou cotas a custos.
+Capture uma vez perto do fechamento, registrando asOf e trabalho posterior excluído;
+não faça ciclos de coleta para prometer completude. Falha do coletor não autoriza
+editar números ou aprovar o gate; preserve erro, corrija só no escopo ou registre
+BLOCKED e use continuidade documental sem inventar telemetria.
+
+## Verificar e preservar autoridade
+
+- Se for necessária execução ai-jail, consulte o [parecer sintético](../../../operations/eng-02/operational/synthetic-verdict.md): perfis finitos históricos não autorizam novas cargas. Use executor nativo autorizado como fallback; não injete confirmações ou exponha sockets, MCP e credenciais.
+- Execute somente verificações proporcionais ao diff. Para scripts, regressões
+  pertinentes e lint; para documentos, formatos/referências. Avalie saída e exit
+  de cada gate antes da próxima mutação. FAIL obrigatório impede checkpoint.
+- Revisão independente quando exigida recebe critérios/artefatos, sem conclusões
+  antecipadas. Se indisponível, preserve BLOCKED; não substitua por autorrevisão.
+- Revise o diff integral e os arquivos staged, inclusive segredos/dados privados.
+  Execute `git diff --check` e `git diff --cached --check` separadamente e verifique
+  cada exit. Não combine com comandos que mascarem falhas, nem commite antes do gate.
+- Staging/commit exigem autorização operacional vigente e gate nativo quando
+  aplicável. Não use esta skill como autorização. Sem ela, deixe patch revisável
+  e registre precisamente o próximo requisito; nenhum push/deploy é implícito.
+
+## TDD e encerramento de operações de infraestrutura
+
+- Separe os orçamentos de preparação, intervenção, verificação e recuperação. Não confunda expiração de orçamento com defeito técnico. Preserve checkpoints válidos para evitar retrabalho. A janela operacional começa somente após os gates de prontidão; esgotamento isolado não exige reverter código validado que preserve os invariantes.
+
+- Uma alteração de interface ou contrato exige validação de seus consumidores reais e dos respectivos testes de integração. Testes focais não substituem a suíte de regressão integrada. A suíte de regressão pertinente deve passar antes de apresentar um procedimento como preparado para intervenção material.
+
+- Toda operação de infraestrutura deve distinguir precondições iniciais,
+  invariantes durante a execução, condições de transição e pós-condições.
+  Um gate correto avaliado na fase errada constitui um defeito do procedimento.
+- Antes de desenvolver soluções alternativas para comportamentos anômalos de
+  dependências, verificar bugs conhecidos, regressões, versões afetadas, correções
+  oficiais e testes upstream. Confrontar o mecanismo com as evidências locais;
+  distinguir correspondência comportamental de causa estrutural comprovada.
+  Uma correção disponível não autoriza atualização nem repara necessariamente
+  estado já corrompido.
+- Para start/stop/restart, rede, volume, backup/restore ou recovery, aplicar TDD
+  também à operação: RED do contrato, ensaio físico descartável sem dados reais,
+  falhas/recuperação pertinentes e só depois intervenção real especificamente
+  autorizada. Testes do verificador não homologam a operação verificada.
+- Uma inspeção que apenas imprime JSON/status não é um gate abortivo. Validar
+  explicitamente o resultado antes da próxima ação; não agrupar mutações
+  dependentes antes dessa decisão.
+- Reutilizar os gates existentes. Não declarar isolamento por `inspect` de um
+  container pausado: no incidente local o unpause restaurou binds antigos até
+  sem endpoint. Homologar ciclo completo e conectividade positiva/negativa.
+- Volume de DB em container pausado continua em uso; antes de iniciar substituto,
+  exigir zero writers ativos no volume. Backup precisa corresponder ao estado
+  quiescente; Mailpit temporário requer SQLite/WAL/SHM, não apenas export posterior.
+- Fechamento do incidente exige disponibilidade, integridade, rede, recuperação,
+  regressões, startup canônico, repetibilidade e jornadas comprovadas. Usar
+  `node operations/productive-memory/local-unblock/network-binding/check.mjs --accept-receipt RECIBO`
+  para conferir cobertura; validar as evidências referenciadas separadamente.
+  PASS parcial/unitário, receipt sem fonte ou campos desconhecidos não fecham o
+  incidente. Se a operação material não estiver homologada/autorizada, parar só
+  essa operação e registrar estado exato, custos observáveis e desconhecidos.
+
+## Entregar continuidade
+
+Atualize somente a fotografia vigente no SitRep/handoff e as decisões duráveis
+novas no contexto canônico. Referencie as evidências; não duplique relatórios.
+Registre resultado, falhas/bloqueios, rollback seletivo, versão testada e próxima
+ação autorizada. Após checkpoint confira HEAD e worktree; divulgue somente os
+artefatos sanitizados. PASS do procedimento não significa segurança integral,
+publicação ou validação humana do produto.

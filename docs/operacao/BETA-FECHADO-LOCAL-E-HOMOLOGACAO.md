@@ -1,7 +1,52 @@
 # DigItap — candidato local de Beta Fechado
 
 **Estado:** procedimento local preparado; homologação externa não iniciada.
-**Escopo:** E1–E4.1 e ECO-01 existentes neste checkout. E5 permanece suspensa.
+**Escopo:** E1–E4.1, ECO-01, AFLORA-01/02C, AUT-ORG-01/FIX e OSS-01A–01D existentes neste candidato local. E5 permanece suspensa.
+
+## Checkpoint local INC-OSS-01D — 22/11/2026
+
+- Fluxo existente de registro de realização conectado a handlers privados para iniciar upload, confirmar objeto no Storage, listar somente arquivos confirmados e emitir leitura privada. A interface envia bytes pelo SDK Supabase já instalado. Nenhuma migration/schema foi criada neste incremento.
+- Ensaio exclusivamente local: `npm run beta:check` PASS com API/Auth `127.0.0.1:56151`, PostgreSQL `127.0.0.1:56152`, 15 migrations sem pendências e zero usuários sintéticos residuais. Teste PostgreSQL + Storage real: 8/8; Playwright direcionado DOG-01: 1/1; Vitest: 965/965; TypeScript PASS; ESLint zero erros/quatro avisos; `git diff --check` PASS.
+- `npm run build` com Turbopack falhou ao resolver `next/package.json` a partir da raiz por `node_modules` em symlink externo. `npm run build -- --webpack` passou compilação, TypeScript e geração das rotas. Não foram instaladas dependências. Evidência sanitizada do percurso: `operations/evidence/inc-oss-01d-green-20261122-7/`.
+- Fixtures e bucket privado temporário foram criados apenas na stack local e removidos por IDs/nomes próprios do ensaio; relatório final registrou zero atividades, registros, arquivos e usuários residuais. Upload/leitura de bytes sintéticos passaram para PF, coletivo e organização; representante `ler_privado` listou sem obter controles de upload; acesso alheio e novas autorizações após revogação retornaram 403. Um link assinado antes da revogação permaneceu utilizável até o TTL, de até 300 segundos.
+- Esses resultados não comprovam Cloud, paridade de Storage/RLS, malware scanning, Auth/e-mail online, uso humano ou prontidão para beta com participantes. Não interpretar declaração ou arquivo como fato independentemente verificado.
+
+## Checkpoint local INC-EST-02/03 — 22/11/2026
+
+- `npm run beta:check` observou Node 22.23.2, Supabase API/Auth em
+  `127.0.0.1:56151`, PostgreSQL em `127.0.0.1:56152`, **15 migrations locais
+  reconhecidas, sem pendências**, e zero contas sintéticas `@example.invalid`
+  após cada lote de fixtures. Esse resultado descreve exclusivamente a stack
+  local; não implica paridade, aplicação ou aprovação de migration no Supabase
+  Cloud.
+- OSS-01A/01B e sua migration versionada fazem parte da árvore candidata. O
+  incremento INC-EST-03 não executou migrations nem alterou schema. O serviço
+  OSS de arquivos privados e o repositório transacional possuem contratos locais;
+  a migration local registrada não prova que exista um adaptador Storage
+  conectado ou que o fluxo esteja operacional no Cloud.
+- Resultados desta worktree, sempre com dados sintéticos e destinos loopback:
+  C01 Chromium 5/5 execuções válidas; atividade 5/5; registros C02–C04 1/1;
+  portfólio 3/3; publicação PostgreSQL 35/35; Vitest 957/957; TypeScript e
+  build PASS; ESLint zero erros/quatro avisos preexistentes. O timeout inicial
+  de C01 não teve causa-raiz comprovada; não foi reproduzido nas cinco
+  execuções sequenciais posteriores. Esses resultados não são uma suíte E2E
+  completa, homologação online ou autorização para Beta com pessoas.
+- A worktree de INC-EST-03 não está na allowlist do supervisor
+  `scripts/e2e-server.mjs`. Os E2E executados usaram Chromium já instalado e
+  servidor Next temporário ligado somente a `127.0.0.1:3215`, com variáveis da
+  stack local passadas em memória e sem registrar seus valores. Para repetir em
+  outra worktree, primeiro comprove loopback, porta livre e ausência de fixtures;
+  não contorne a allowlist com serviços remotos nem copie `.env`.
+- Evidências sanitizadas próprias permanecem em diretórios novos
+  `operations/evidence/inc-est-03-*` e
+  `operations/evidence/aflora-aut-org-01-inc-est-03-*` da worktree. Não usar
+  evidências brutas como prova de Cloud ou uso humano; não sobrescrever pastas
+  históricas.
+
+Antes de qualquer beta acompanhado continuam necessários gates humanos e
+operacionais próprios para Auth/e-mail, TLS/conexão de banco, backups,
+isolamento, paridade de migrations, privacidade/retenção e validação humana.
+Não cadastrar participantes reais nesta etapa.
 
 ## Ambiente e configuração
 

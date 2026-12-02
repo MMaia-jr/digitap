@@ -1,591 +1,161 @@
-# A Praça — Plano
+<!-- cons01:current:start -->
+# DigItap — Roadmap Mestre e backlog
 
-## LIC-01B — licenciamento documental local, 22/11/2026
+**Referência: 02/12/2026 · CONS-01, fechamento documental integrado; pronto para etapa de versionamento seletivo, sem executá-la.**
 
-- **Estado:** arquivos de licença preparados na branch isolada `docs/lic-01-20261122`, baseada no checkpoint INC-OSS-01D `917e708dfdfaaf3e398f2f04c4d239df69955466`. Sem push, merge, deploy ou alteração remota.
-- **DECIDIDO pelo proponente:** AGPL-3.0-only para código original autorizado; CC BY-SA 4.0 para documentação original autorizada; titular declarado das contribuições originais: Marcos Antonio Maia Junior. Sem transferência de direitos, sem licença or-later e sem atribuição de propriedade institucional.
-- **CÓDIGO/DOCUMENTAÇÃO:** incluídos o texto oficial integral AGPLv3, escopo de documentação CC, metadado SPDX, seção README, instruções de contribuição e harmonização textual dos Termos. Exclusões explícitas cobrem conteúdo de usuários, dados pessoais, segredos, materiais de terceiros, marcas e ativos visuais, além de Célula Zero e Esentya como projetos separados.
-- **PENDÊNCIA de proveniência:** o módulo `src/lib/interoperability/valueflows-projection.ts` foi trabalhado com um ZIP ValueFlows, mas o artefato original não está nesta worktree e sua licença/comparação não foi comprovada. Nenhum aviso ou licença foi inventado; README, LICENSE-DOCS e Termos não afirmam que o módulo está coberto. Capturas e marcas também permanecem fora da concessão por falta de verificação.
-- **ACEITE:** validação documental por checks de arquivos, texto oficial, SPDX, links, exclusões e diff autorizado; `git diff --check`. Nenhuma mudança de comportamento, schema ou dependência prevista.
-- **Limite:** o registro confirma uma decisão de licenciar direitos autorizados, não comprova titularidade de terceiros nem regulariza automaticamente todo o conteúdo do repositório. Preservar os registros históricos de governança e arquitetura sem reescrevê-los.
+Este bloco é a entrada única de planejamento e precedência. Reutiliza o plano, os contratos e os instrumentos existentes; o conteúdo anterior permanece integralmente ao final como histórico datado. Estados antigos como “ENG-03 não iniciada”, “AUT-01 não publicada” ou “stack indisponível” não substituem os checkpoints posteriores aqui referenciados. A CONS-01 de 24/11 é antecedente histórico; esta retomada documental não reabre sua autorização operacional.
 
-## Beta Fechado — candidato local versionado e demonstrável, 16/11/2026
+## Missão principal, autorização e checkpoint
 
-- **Branch local:** `release/beta-fechado-20261116`, criada a partir de `main`
-  em `f7db35e560e57a0b3e4d1ccc8ec24b494214dc5e`. Os percursos integrados estão
-  em dois commits locais: `8194daf` (ideia → atividade e planejamento privado
-  ECO-01) e `5629045` (E4/E4.1, capacidades, encontros e Biblioteca de Ações).
-  Nenhum commit foi enviado.
-- **Validação reutilizada:** Vitest 890 PASS/82 arquivos, PostgreSQL local 246
-  PASS/18 arquivos, Playwright 68 PASS/0 FAIL/0 SKIP; TypeScript, ESLint,
-  build e diff check aprovados. A execução final E2E está em
-  `operations/evidence/digitap-candidate-final3-20261116/`. Não foram repetidas
-  suítes completas por causa apenas dos artefatos operacionais/documentais.
-- **Preflight e demonstração observados:** `npm run beta:check` confirmou Node
-  22.23.2, API/Auth `127.0.0.1:56151`, PostgreSQL `127.0.0.1:56152`, 14
-  migrations locais reconhecidas sem pendências e zero contas Auth
-  `@example.invalid`. `npm run beta:demo` iniciou Next em `127.0.0.1:3215` com
-  mock local fail-closed; GET a `/`, `/cadastro`, `/login`, `/biblioteca-acoes`
-  e `/encontros` respondeu HTTP 200. O processo foi encerrado e a porta ficou
-  livre. Nenhuma migration foi aplicada nesta etapa.
-- **Artefatos operacionais:** `scripts/beta-local.mjs` fornece `beta:check`
-  (somente leitura, bloqueia migrations pendentes/resíduos) e `beta:demo`
-  (usa supervisor existente e mock sintético). Procedimento local e plano de
-  homologação estão em `docs/operacao/BETA-FECHADO-LOCAL-E-HOMOLOGACAO.md`.
-  Homologação remota continua não criada nem testada.
-- **Bloqueios reais para Beta com pessoas:** não existe homologação isolada
-  validada; a inicialização Supabase da CLI continua bloqueada no script
-  `local:start` e o procedimento exige stack loopback previamente ativa. Antes
-  de participantes reais são necessários verificação de proteção fechada,
-  SMTP/links, TLS/CA/origens, retenção/privacidade e autorização específica
-  para infraestrutura/deploy. A tentativa E2E anterior sem preload mantém a
-  incerteza de egress já registrada acima. Gateway real, e-mail de produção,
-  Cloud, produção, DOG-01 e VH-01–VH-03 não foram validados. E5/ECO-02 não
-  iniciadas.
-- **Estado de trabalho:** nenhuma evidência histórica foi removida; o snapshot
-  agregado do diretório `operations/evidence/` permaneceu preservado. Não houve
-  deploy, push, migration ou alteração remota.
+**Única missão principal ativa: CONS-01 — concluir a consolidação documental e preparar a sincronização autorizada do patrimônio.** A parcela documental integrada está concluída no escopo; **versionamento seletivo e sincronização aguardam suas autorizações**, sem staging/commit/push executados. Não existe outra missão de produto, experimento ou infraestrutura ativa por consequência deste plano.
 
-## Candidato local integrado — 16/11/2026
+Autorização atual ampliada pelo fundador: reconciliar contexto canônico, Status/Handoff, este plano, AGENTS, skill de fechamento e procedimentos diretamente relacionados; preparar versionamento seletivo, sem commit, push, deploy, instalação ou alteração funcional. README permanece concluído e preservado. Estado operacional no [Status](STATUS_REPORT.md), próxima realização no [Handoff](HANDOFF.md), responsabilidades no [guia SitRep](../docs/COMO-USAR-SITREP.md#responsabilidades-dos-instrumentos), evidências da consolidação em [CONS-01](../operations/cons-01/README.md).
 
-- **Escopo verificado:** regressão conjunta dos percursos locais já presentes
-  (autenticação, perfil, ideias privadas, atividade, planejamento ECO-01,
-  curadoria/publicação, descoberta pública e E4/E4.1). Nenhum módulo novo foi
-  iniciado. O planejamento ECO-01 foi apresentado separadamente na gestão da
-  atividade e permaneceu privado; a jornada E3 verificou que o marcador de
-  custo não aparece nas superfícies públicas após publicação.
-- **Resultados observados:** Vitest completo **890 PASS em 82 arquivos**;
-  integração PostgreSQL local **246 PASS em 18 arquivos**; Playwright completo
-  **68 PASS, 0 FAIL, 0 SKIP**. A suíte E2E final inclui ECO-01, E3 conectado,
-  E4 e E4.1, com duas identidades nas verificações de isolamento. TypeScript,
-  ESLint, build e `git diff --check`: PASS. Esses resultados descrevem esta
-  árvore local, não produção.
-- **Evidências:** relatório final E2E em
-  `operations/evidence/digitap-candidate-final3-20261116/e2e.json`, capturas e
-  observações sanitizadas no mesmo diretório; seis interações da suíte final
-  com o Gateway foram atendidas pelo mock local fail-closed registrado em
-  `gateway-mock.jsonl`. O relatório de limpeza E1 registra duas contas
-  sintéticas geradas e zero remanescentes. Consulta agregada final ao banco
-  local confirmou API `127.0.0.1:56151`, PostgreSQL `127.0.0.1:56152`, zero
-  contas Auth `@example.invalid`, zero contas de aplicação associadas e a
-  migration de planejamento registrada.
-- **Correções delimitadas durante a validação:** o percurso E3 agora exercita
-  planejamento privado na mesma atividade e confirma sua ausência nas
-  respostas públicas; os caminhos de screenshots respeitam o diretório de
-  evidências da execução. O teardown E4 passou a fechar páginas e contextos
-  sequencialmente após timeouts reproduzidos no encerramento concorrente. As
-  asserções de domínio e segurança foram mantidas.
-- **Limites e ressalva operacional:** uma tentativa completa anterior terminou
-  em timeout de E1 antes de o preload do Gateway estar ativo no processo da
-  aplicação; ela não produziu `gateway-mock.jsonl`. Não há evidência suficiente
-  para afirmar se houve ou não saída externa nessa tentativa. A execução final
-  aprovada usou o mock fail-closed. A varredura de limpeza confirmou zero
-  usuários no domínio sintético reservado e suas contas associadas; não foi
-  feita auditoria de dados preexistentes por conteúdo. Navegação e capturas
-  desktop/mobile foram exercitadas pelos cenários existentes, sem auditoria
-  independente WCAG. Kimi real, Cloud, e-mails de produção, produção e DOG-01
-  não foram validados; VH-01–VH-03 continuam pendentes. A migration ECO-01 já
-  existente foi apenas verificada, não reaplicada. E5 permanece suspensa; ECO-02
-  não iniciada.
-- **Estado Git:** `main`, HEAD
-  `f7db35e560e57a0b3e4d1ccc8ec24b494214dc5e`; índice vazio. As alterações
-  rastreadas anteriores e as evidências não rastreadas foram preservadas; este
-  pacote não cria commit, push ou deploy.
+Base local consultada: `4af2ba256b0b30da31d82bbc93567e8c92f13982`, branch `dev/digitap`, com trabalho anterior pendente, inclusive README, DOG-E01, DOG-E02 e recuperação local. Última release oficial registrada: AUT-01, fonte `6f62d2d5a9e528188fdd03cd734f1e3f4edb3885`, 30/11. Não houve consulta remota, commit, push, deploy, inferência, teste de produto ou nova funcionalidade nesta consolidação. Modelo, tokens, custo e duração não medidos: `null`.
 
-## Painel operacional — 15/11/2026
+A instrução atual dá precedência ao fechamento documental. DOG-E02 permanece com segurança FAIL; ENG-02 e seus complementos permanecem parciais/bloqueados; G6 não iniciado. Listá-los abaixo não os reabre. A aplicação local iniciada em 02/12 é estado registrado, não foi reiniciada ou encerrada por esta missão.
 
-Este painel complementa o histórico preservado abaixo. Não autoriza execução
-automática, publicação ou ampliação de escopo.
+## Como decidir e interpretar o roteiro
 
-### ECO-01 — entrega vertical local do planejamento privado, 16/11/2026
+- **APROVADO:** requisito ou princípio com decisão humana registrada; sua implementação exige escopo/autorização próprios. A instrução atual aprova a consolidação e a fila documental, sem aprovar todas as propostas de execução.
+- **HIPÓTESE / PROPOSTA:** alternativa a investigar ou ordenação futura sugerida nesta consolidação; não é compromisso, compra, instituição constituída ou capacidade entregue.
+- **PASS NO RECORTE / CONCLUÍDO:** evidência suficiente somente para o contrato, versão e ambiente citados. Não generalizar aprovação técnica para segurança integral, inteligência ou utilidade humana.
+- **PARTIAL / FAIL / BLOCKED / INCONCLUSIVE:** preservar exatamente o limite. **NÃO INICIADO** difere de falha; **AGUARDANDO AUTORIZAÇÃO** não declara impossibilidade técnica.
+- Prioridades: **P0** fechamento/preservação; **P1** segurança, disponibilidade e prova humana necessárias ao próximo uso escolhido; **P2** validação e integração de capacidades existentes; **P3** expansão condicionada. Segurança é requisito transversal, independentemente da posição de uma linha.
 
-- **Percurso:** a gestão autorizada de uma atividade existente apresenta uma
-  área separada para planejar recursos e custos previstos. A pessoa pode
-  adicionar, editar e remover linhas, salvar explicitamente, reabrir o plano e
-  atualizá-lo com controle otimista de versão. O formulário editorial continua
-  separado. A interface informa que os dados são privados e não representam
-  despesas, pagamentos, compromissos ou prestação de contas certificada.
-- **Segurança e persistência:** a rota privada usa sessão server-side, a
-  autorização e o filtro de titularidade do serviço existente, validação de
-  origem nas mutações e respostas sem cache. A tentativa de leitura ou escrita
-  de outra identidade retorna 404; uma versão obsoleta retorna 409. O plano não
-  aparece em leitura pública e não altera o estado editorial da atividade.
-  Colaboração e interesse não concedem acesso econômico.
-- **TDD:** testes RED de interface e rota reproduziram a ausência do percurso e
-  as fronteiras HTTP antes da implementação. GREEN específico: **32 PASS**
-  (10 componentes, 6 rota e 16 testes de domínio/autorização pertinentes).
-  A primeira execução E2E encontrou uma expectativa de alias de total errada
-  no teste; a correção foi restrita à asserção e a tentativa foi preservada como
-  evidência histórica, sem sobrescrita.
-- **Validação efetiva:** `npm test`: **890 PASS em 82 arquivos**;
-  `A_PRACA_ALLOW_FIXTURE_CLEANUP=1 npm run test:e2e --
-  tests/e2e/execution-plan.spec.mjs`: **1 PASS, 0 FAIL, 0 SKIP**; suíte de
-  integração PostgreSQL local `A_PRACA_ALLOW_FIXTURE_CLEANUP=1
-  ECO01_ALLOW_FIXTURE_CLEANUP=1 npm run test:onboarding:db`: **246 PASS em
-  18 arquivos**. `npm run typecheck`, `npm run lint`, `npm run build` e
-  `git diff --check`: PASS. A E2E usou duas identidades sintéticas e a
-  aplicação/Auth/PostgreSQL locais; comprovou persistência após logout e novo
-  login, isolamento, CSRF, 404 de acesso alheio, 409 concorrente, valores
-  exatos, rascunhos não publicados e ausência de rota pública para o plano.
-- **Migração e limpeza:** `20261116120000_execution_plans.sql` já estava
-  aplicada no Supabase local e não foi reaplicada neste incremento. A
-  verificação final, restrita a loopback, encontrou **zero** resíduos sintéticos
-  em Auth, contas, perfis PF, vínculos, projetos, atividades, necessidades,
-  interesses, eventos editoriais, planos e itens.
-- **Limites:** validação somente local; nenhum teste de Cloud/produção ou
-  chamada paga foi executado. A migration e o schema local não foram alterados
-  nesta entrega; não houve commit, push ou deploy. E3, E4 e E4.1 foram
-  preservadas; ECO-02 não foi iniciada.
+A fila tem limite de **uma missão principal ativa**. Para ativar a próxima: encerrar ou estacionar explicitamente a anterior com checkpoint, delimitar realização e dados/ambiente, conferir dependências e obter a autorização aplicável. Nenhuma data muda um estado automaticamente. Não retentar uma hipótese bloqueada sem mudança material, nova decisão e limites de ensaio; após três falhas da mesma hipótese, reavaliar a causa.
 
-### ECO-01 — GREEN 2B, integração PostgreSQL local, 16/11/2026
+## Recuperação seletiva e continuidade contextual
 
-- **Migração:** antes da aplicação, o histórico do target local em
-  `127.0.0.1:56152` mostrava somente `20261116120000_execution_plans.sql`
-  pendente. Supabase CLI 3.0.0 aplicou essa migration sem reset; o histórico
-  posterior a registra como aplicada. Nenhuma outra migration foi aplicada
-  nesta execução. API/Auth e PostgreSQL foram confirmados em
-  `127.0.0.1:56151` e `127.0.0.1:56152`.
-- **Integração:** executado
-  `ECO01_ALLOW_FIXTURE_CLEANUP=1 npm run test:onboarding:db -- tests/integration/execution-plan.database.test.ts --bail=1`.
-  Três cenários passaram: persistência/recuperação autenticada, negação à
-  segunda identidade apesar de colaboração/interesse e RLS/FORCE RLS/privilégios.
-  O cenário de concorrência confirmou atualização e rejeição da versão obsoleta
-  antes de falhar na asserção monetária; o quinto cenário não foi executado por
-  `--bail=1`. A asserção que falhou seleciona item por UUID sem excluir o item
-  cujo valor é nulo e observou `0` em vez de `1250`; isso não comprova falha da
-  persistência monetária.
-- **Limpeza incompleta:** o `afterAll` interrompeu ao excluir o subtipo PF por
-  violação de integridade (`Sujeito ... sem subtipo completo`). Uma consulta
-  somente leitura encontrou, sob o marcador sintético ECO-01, 2 usuários Auth,
-  2 contas de aplicação, 2 sujeitos, 2 subtipos PF e 1 vínculo publicador
-  residuais. Projetos, vínculos de colaboração, atividades, eventos editoriais,
-  necessidades, interesses, planos e itens residuais: 0. Nenhuma exclusão manual
-  foi executada após a falha.
-- **Bloqueio:** GREEN 2B não concluída. O teste de seleção monetária e a ordem
-  segura de limpeza precisam de correção e nova validação; suíte completa,
-  estáticos e regressões finais não foram executados após a falha. A integração
-  permanece bloqueada; GREEN 3 não iniciado.
+**Procedimento inicial:** recuperar o bloco vigente deste plano, do início até antes de “Histórico integral do planejamento — preservado em 02/12/2026”. Para delimitar a leitura, localizar títulos com `rg -n '^#{1,3} ' sitrep/PROJECT_PLAN.md` e ler somente o intervalo pertinente com `sed -n`. Não carregar o histórico integral por padrão.
 
-### ECO-01 — GREEN 2B.1, correção e recuperação local, 16/11/2026
+1. Começar pela fotografia operacional recente do STATUS_REPORT e pelo trecho de retomada pertinente do HANDOFF; conferir Git e a autorização da tarefa. No plano, ler missão/autorização, esta orientação e apenas as frentes/dependências necessárias.
+2. Consultar as decisões vigentes pertinentes no contexto canônico e os contratos/evidências referenciados. A presença de um título antigo com “vigente” não prevalece sobre decisão posterior. Se faltar contexto para interpretar um controle, conflito ou bloqueio, ampliar a leitura até recuperar seu fundamento.
+3. Abrir registros históricos somente para resolver uma necessidade concreta: origem de decisão, critério original, divergência, versão, autorização passada, falha ou evidência. Registrar caminho e seção/data/SHA ou hash aplicável, motivo da consulta e limite da conclusão; referenciar a fonte em vez de copiar novamente todo o histórico.
+4. Na consolidação correspondente de `docs/00-master-context.md`, `sitrep/STATUS_REPORT.md` e `sitrep/HANDOFF.md`, aplicar a mesma distinção: entrada vigente curta com missão/autoridade, decisões ou estado pertinente, bloqueios e próxima ação; histórico identificado e preservado com referências rastreáveis. Os delimitadores de entrada vigente foram implantados nesses três arquivos; os registros cronológicos anteriores permanecem integrais após o marcador final. Selecionar história pelo assunto/data e resolver conflitos pelas decisões humanas mais recentes.
 
-- **Causa confirmada:** o teste lia o custo do item selecionado por UUID sem
-  ordenar ou filtrar o recurso; assim, o item de empréstimo com valor `null`
-  podia ser convertido em `0` em vez de validar o material de 1.250 centavos.
-  A limpeza anterior interrompia entre a remoção do subtipo PF e do sujeito
-  publicador porque a constraint de subtipo é diferida até o commit.
-- **Correção nos testes:** seleção monetária agora usa a descrição sintética
-  específica e verifica separadamente 1.250 centavos e `null`. A rotina de
-  limpeza valida namespace e titularidade das fixtures, remove dependências
-  sintéticas em transação (incluindo PF e sujeito antes do commit), exclui Auth
-  pela API Admin local e cobre falha parcial de criação do perfil.
-- **Recuperação:** as duas fixtures residuais identificadas foram removidas
-  exclusivamente por seus IDs confirmados, após verificação de namespace
-  sintético e ausência de projetos/atividades. A constraint diferida foi
-  respeitada em transação. A API Admin do Supabase local removeu as duas contas.
-  Contagens posteriores: zero Auth users, contas, sujeitos PF e vínculos
-  residuais para os IDs; a contagem ECO-01 também foi zero em Auth, contas,
-  sujeitos, projetos, atividades, necessidades e planos.
-- **Validação efetiva:** `ECO01_ALLOW_FIXTURE_CLEANUP=1 npm run
-  test:onboarding:db -- tests/integration/execution-plan.database.test.ts
-  --bail=1`: **5 PASS, 0 FAIL**. Domínio:
-  `npm test -- tests/activities/execution-plan.test.ts
-  tests/activities/execution-plan-authorization.test.ts`: **16 PASS, 0 FAIL**.
-  `npm run typecheck`, ESLint específico e `git diff --check`: PASS. A primeira
-  tentativa de integração usou outro nome de variável de proteção e parou antes
-  de conectar ao banco; não criou fixtures. Nenhuma migration foi reaplicada;
-  `20261116120000_execution_plans.sql` permanece registrada no banco local.
-- **Limites:** não foram executados suíte completa, E2E, build ou GREEN 3. A
-  validação foi somente local; não houve Cloud, produção, commit ou publicação.
+O fechamento integrado agora aplica essa distinção ao contexto canônico, Status e Handoff, com blocos `cons01:current:start/end`; AGENTS, guia SitRep e skill registram o procedimento e suas responsabilidades. Tudo permanece na mesma CONS-01, sem missão adicional. Recuperação seletiva reduz repetição de contexto, sem eliminar, resumir destrutivamente ou mover patrimônio, omitir autorização, dispensar segurança, ignorar FAIL/BLOCKED ou substituir consulta necessária por memória do agente. Sem medição específica, não declarar economia de tokens, custo ou tempo.
 
-### E2.2 — Minhas ideias: rascunhos privados, 15/11/2026
+## Desenvolvimento empresarial paralelo — recomendação a confirmar
 
-- **Escopo autorizado:** persistir ideias somente por ação explícita da pessoa;
-  listar, retomar, editar com controle de versão e excluir os próprios
-  rascunhos. Nenhuma interpretação cria projetos, atividades, sujeitos,
-  vínculos, confiança ou publicação.
-- **Resultado local e aceite humano:** o proponente aceitou o resultado técnico
-  local da E2.2 em 15/11/2026. Duas
-  migrações aditivas foram aplicadas somente ao Supabase local: tabela privada
-  `public.ideias_privadas` e campo separado `revised_text`. RLS, privilégios
-  mínimos e filtros de proprietário foram exercitados no PostgreSQL local.
-  Dados preexistentes foram preservados; não houve reset.
-- **Validação observada:** `npm test`: **827 PASS**; integração
-  `npm run test:onboarding:db`: **232 PASS**; E2E: **4 PASS, 0 FAIL, 0 SKIP**.
-  TypeScript, ESLint e `git diff --check`: PASS. A E2E usou duas identidades
-  fictícias, aplicação/Auth/PostgreSQL locais e mock somente do Vercel AI
-  Gateway. O relatório final registra a limpeza das duas contas sintéticas.
-- Os testes RED reproduziram validação incompleta do contrato, limite de corpo
-  insuficiente para o texto de proposta e rejeição de Host confiável na rota
-  autenticada; as correções permaneceram nos limites autorizados e passaram
-  pelas regressões. A interface salva apenas após ação explícita; retomar não
-  chama novamente a IA. Texto original e trechos de origem são preservados;
-  revisões ficam em campos próprios.
-- **Limites:** evidência exclusivamente local. Kimi/Gateway real, Cloud,
-  e-mails de produção, operação de produção, DOG-01 e VH-01–VH-03 não foram
-  validados. A política de retenção e descarte de produção continua pendente.
-  Não houve commit, push, deploy, migration remota ou chamada paga.
-- **Estado de sequência:** E2.2 concluída tecnicamente localmente e aceita
-  pelo proponente no escopo testado. E2.3 e demais incrementos
-  continuam não iniciados e sem autorização. Nenhuma próxima etapa é iniciada
-  automaticamente.
+**RECOMENDAÇÃO ESTRATÉGICA, PENDENTE DE CONFIRMAÇÃO HUMANA:** validar necessidades, mercados e disposição a pagar como frente paralela à engenharia. Essa validação não depende de concluir G6, DOG-E02, ENG-02 ou outras capacidades técnicas. O **objetivo econômico candidato é conquistar o primeiro cliente pagante**, aproveitando competências e capacidades existentes, inclusive serviços anteriores à consolidação de um produto comercial completo. Não há prazo, receita ou venda presumidos.
 
-### E3.1 — descoberta pública de sujeitos, 15/11/2026
+Reutilizar o [handoff empresarial/comercial de 27/11](../operations/com-01/sources/DIGITAP-HANDOFF-2026-11-27-COMERCIAL.md), o [Horizonte Estratégico](../docs/digitap/02-horizonte-estrategico.md), [COM-01](../operations/com-01/README.md), [DEF-01](../operations/com-01/DEF-01.md) e o [modelo de custos ENG-12](../operations/eng-12/README.md). Esta seção corrige precedência no Roadmap Mestre; não cria outro plano econômico. Compras/vendas é uma vertical possível, sem restringir toda a oferta do empreendimento a ela; os estudos e preços mencionados nas fontes continuam hipóteses, não políticas aprovadas.
 
-- **Escopo autorizado:** visitantes podem descobrir pessoas físicas, coletivos
-  e organizações somente quando aparecem como publicadores de atividades já
-  retornadas por `publicActivities.list()`. A apresentação usa exclusivamente
-  `publicPublisher()` e o snapshot público; o link reutiliza `/perfil/[id]`.
-- **Resultado local:** concluído tecnicamente, aguardando revisão humana. A
-  deduplicação é por ID público do sujeito. Snapshots v1 são apresentados como
-  organização e v2 preservam PF/coletivo/organização; a home não cria sujeitos
-  quando a lista pública está vazia e mantém erro explícito quando a consulta
-  falha.
-- **TDD e validação:** RED inicial da home: 3 falhas comportamentais novas e 6
-  testes existentes aprovados. Correção pontual: RED adicional, 1 falha
-  reproduzida quando snapshots do mesmo sujeito chegam com o mais recente
-  primeiro e o antigo depois, substituindo indevidamente o nome recente. A
-  deduplicação agora mantém a primeira ocorrência por ID e a ordem
-  da lista. GREEN específico final: 10 PASS. Regressões de home, publicação e
-  segurança pública: 50 PASS em 4 arquivos. TypeScript, ESLint geral e
-  `git diff --check`: PASS. O teste visitante confirma acesso sem login; campos
-  privados adicionados ao fixture não aparecem na descoberta.
-- **Limites:** nenhuma consulta de cadastro privado, identidade adicional ou
-  projeto privado; o feed existente permanece. Sem alterações no banco,
-  Cloud, release ou produção. Expansões além do percurso integrado autorizado,
-  E4 e E5 continuam sem autorização. Este resultado local aguarda revisão
-  humana.
+Necessidades verificadas de clientes devem orientar a priorização técnica: registrar problema e evidência, resultado esperado, alternativa atual, disposição a pagar e o que pode ser atendido com capacidades existentes; só então distinguir lacuna técnica necessária de funcionalidade especulativa. Esse retorno pode revisar a fila técnica sem esperar seu encerramento. Se uma oferta específica depender de uma capacidade bloqueada, o impedimento permanece para essa oferta; não impede investigar mercado ou formular serviço que possa ser entregue com segurança por meios já disponíveis.
 
-### E3 integrado — ideia privada à descoberta pública, 15/11/2026
+Critérios candidatos de validação: problema confirmado pelo potencial cliente, escopo de serviço/produto compreendido, condições e capacidade real de entrega avaliadas, custos/limites conhecidos ou declarados ausentes e manifestação de disposição a pagar distinguida de contratação. O objetivo de primeiro cliente pagante só será realizado com contratação e recebimento efetivos documentados no recorte pertinente; cotação, intenção e pagamento sintético/declarado de COM-01 não bastam. Dados e comprovantes comerciais ficam no armazenamento autorizado, com referência sanitizada no planejamento.
 
-- **Escopo autorizado:** selecionar uma ideia privada própria, revisar o
-  conteúdo aproveitável, completar manualmente os dados obrigatórios e confirmar
-  a criação de atividade. A conversão reutiliza o serviço de atividades e o
-  pipeline existente de rascunho, envio, curadoria e publicação; não cria
-  publicação automática nem altera a ideia de origem.
-- **Autorização e privacidade:** sessão verificada no servidor, permissão
-  vigente de edição do sujeito, proprietário derivado da sessão, versão
-  otimista e chave de idempotência. IDs alheios retornam 404, visitante 401,
-  versão obsoleta 409 e repetição exata reutiliza o mesmo rascunho. O E2E
-  confirmou o rascunho ausente da API pública e da home antes da publicação;
-  só depois do consentimento explícito para divulgação, envio e aprovação
-  editorial a atividade apareceu na home, em “Quem faz a Praça” e no perfil.
-- **Dados:** não foi criada migração nem entidade nova. A ideia original,
-  revisão e trechos de origem permanecem; data e acesso foram informados pela
-  pessoa no formulário. A conversão registra proveniência e pedido no histórico
-  editorial existente. Nenhum projeto, sujeito, vínculo ou alegação de
-  representação é criado pela interpretação.
-- **TDD e validação local:** RED comportamental nos testes da conversão,
-  formulário e seleção da ideia; GREEN após reutilizar o serviço existente.
-  Vitest completo: 835 PASS em 72 arquivos. PostgreSQL local: 233 PASS em 14
-  arquivos. E2E selecionados: 7 PASS, 0 FAIL, 0 SKIP, incluindo a jornada
-  conectada e regressões de onboarding/editorial. TypeScript, ESLint geral e
-  `git diff --check`: PASS. Fixtures sintéticas Auth, PF, ideias e atividades:
-  contagens residuais verificadas em zero. Relatório:
-  [E2E](../operations/evidence/e3-integrado-final-20261115/e2e.json);
-  [limpeza E1](../operations/evidence/e3-integrado-final-20261115/e1-cleanup.json).
-- **Limites:** verificação exclusivamente local; Gateway simulado quando
-  exercitado pelos testes de onboarding. Kimi real, Cloud, e-mail de produção,
-  DOG-01 e VH-01–VH-03 não foram validados. Este resultado técnico aguarda
-  revisão humana; não inicia E4/E5 ou outros incrementos.
+Registrar esta recomendação é autorizado agora; sua confirmação estratégica e qualquer pesquisa, contato, proposta, contrato, cobrança ou gasto continuam sujeitos à autoridade correspondente. Nada disso foi iniciado nesta CONS-01. Paralelismo entre frentes no roadmap não cria uma segunda missão principal ativa: CONS-01 continua única, com sincronização aguardando autorização.
 
-### E4 — capacidades, necessidades e encontros, 15/11/2026
+## Horizontes de decisão
 
-- **Autorização e enquadramento:** implementação local preparatória
-  expressamente autorizada antes do DOG-01. Esta entrega não declara I5,
-  DOG-01 ou VH-01, VH-02 e VH-03 cumpridos e não libera E5.
-- **Percurso entregue:** o titular registra capacidades privadas, edita,
-  oculta da descoberta ou arquiva; a coordenação autorizada registra,
-  edita, torna visíveis, oculta e encerra necessidades privadas de seus
-  projetos; visitantes e participantes consultam compatibilidades públicas
-  determinísticas por categorias declaradas. A sugestão explica a categoria
-  comum e não confirma colaboração. Participante manifesta, acompanha ou
-  retira interesse; a coordenação o consulta e pode convidar pelo fluxo
-  existente. O vínculo só se efetiva após o aceite existente.
-- **Autorização e privacidade:** três tabelas aditivas — `capacidades`,
-  `necessidades_projeto` e `interesses_necessidade` — foram migradas somente
-  no PostgreSQL local, sem reset. RLS e FORCE RLS estão habilitados; `anon` e
-  `authenticated` não têm privilégios de tabela, e as rotas no servidor
-  restringem cada operação à sessão verificada e à propriedade/titularidade
-  ou coordenação autorizada. Registros começam privados; a exposição requer
-  ação explícita e elegibilidade pública já existente. Versões concorrentes
-  são rejeitadas e interesses usam idempotência.
-- **TDD e validação observada:** RED comportamental reproduziu duas falhas de
-  matching e três de interface; o RED de integração confirmou a ausência das
-  tabelas antes da migração local. GREEN final: `npm test` **843 PASS em 74
-  arquivos**; `npm run test:onboarding:db` **238 PASS em 15 arquivos**;
-  E2E E4 **1 PASS, 0 FAIL, 0 SKIP**. O E2E percorreu declaração pública,
-  curadoria, compatibilidade explicável, interesse, consulta pela coordenação,
-  convite e aceite; verificou CSRF, isolamento entre identidades, remoção da
-  compatibilidade após revogar a visibilidade e zero atividades adicionais
-  por interesse. Fixtures sintéticas foram removidas,
-  com zero capacidade, necessidade, interesse ou conta Auth residual. TypeScript,
-  ESLint geral e `git diff --check`: PASS.
-- **Limites:** a autorização de publicação da atividade sintética da
-  organização no E2E foi preparada diretamente como fixture local de
-  consentimento, pois a interface existente não oferece essa ação; esse teste
-  não comprova um fluxo de consentimento organizacional pela interface. A
-  elegibilidade pública depende de atividade já publicada pelo sujeito. Não
-  houve notificações, ranking, pontuação, inferência pessoal, consulta de
-  disponibilidade, operação Cloud ou validação em produção. DOG-01 e os três
-  portões VH continuam pendentes; este resultado local aguarda revisão humana.
+As janelas partem de 02/12/2026 e indicam quando revisar prioridades, **sem datas prometidas de entrega**, metas artificiais de adoção ou soma de todos os itens como capacidade de execução. Um item pode permanecer bloqueado além da janela. A recomendação empresarial paralela pode ser confirmada e priorizada independentemente dos gates técnicos; as dependências de cada janela aplicam-se ao percurso correspondente, sem bloquear descoberta de mercado por falta de G6/DOG-E02.
 
-### E4.1 — Biblioteca de Ações e ajuda em atividades PF, 15/11/2026
-
-- **Percurso local entregue:** catálogo público estático versionado com 12
-  modelos tipados em seis categorias, filtros e distinção explícita entre modelo
-  sugerido e atividade real. A pessoa adapta um modelo, preenche os dados e
-  confirma um rascunho privado. Para atividade própria elegível, o titular cria,
-  edita, oculta e encerra solicitação de ajuda; outra pessoa pode manifestar
-  interesse e o titular consulta a manifestação em área privada. Interesse não
-  cria vínculo, convite institucional, participação comprovada ou compromisso.
-- **Persistência e segurança:** migração
-  `20261115233000_activity_help_requests.sql` aplicada somente ao Supabase
-  local. `necessidades_projeto` admite projeto ou atividade, exatamente um por
-  registro; a FK da atividade usa `ON DELETE RESTRICT`. RLS e FORCE RLS
-  permanecem habilitados; `anon` e `authenticated` não têm privilégios diretos
-  de tabela. A descoberta revalida a publicação vigente e a revogação retira o
-  pedido; o retorno público identifica a solicitação como não verificada.
-  Histórico local confirmou somente essa migração pendente antes da aplicação.
-- **TDD e validação final:** RED de serviço/interface precedeu a implementação;
-  o teste PostgreSQL RED confirmou `atividade_id` ausente antes da migração.
-  Após aplicá-la: suíte unitária/componentes **858 PASS/0 FAIL**; PostgreSQL
-  local **241 PASS/0 FAIL em 17 arquivos**; E3 conectado **1 PASS** e E4/E4.1
-  **2 PASS, 0 FAIL, 0 SKIP**. A jornada E4.1 cobriu biblioteca, rascunho,
-  publicação pela curadoria, pedido inicialmente privado, divulgação autorizada,
-  interesse por outra identidade, consulta pelo titular e revogação. A tentativa
-  após perda de elegibilidade recebeu 403 e não criou interesse. TypeScript,
-  ESLint geral, build e `git diff --check`: PASS. As rotinas de integração e E2E
-  confirmaram limpeza de suas próprias fixtures sintéticas.
-- **Condições e limites:** destinos verificados em loopback (`127.0.0.1:56151`
-  e `127.0.0.1:56152`); nenhuma operação Cloud ou chamada de IA. Não comprova
-  e-mail/produção, adoção, DOG-01 ou VH-01–VH-03. A migração permanece apenas
-  no banco local. E5 não iniciada. Nenhum commit, push ou deploy.
-- **Rollback:** não executado. Reversão do código deve limitar-se ao diff E4.1
-  após preservar os demais incrementos; reversão da migração exigiria confirmar
-  ausência de solicitações de atividade e autorização própria, pois remover a
-  coluna descartaria esses registros.
-
-### E2.1 — revisão manual temporária, 15/11/2026
-
-- **Autorização humana específica:** editar descrições das categorias existentes,
-  corrigir tipos de sujeito somente nos quatro valores do contrato, editar origem,
-  destino e tipo das relações, descartar sugestões e restaurar a prévia original.
-  Trechos de origem imutáveis; correções somente em memória, perdidas ao sair.
-- Base desta execução: `main`, HEAD
-  `3f480db68c0132402ca11b426a2dfdb3d5879e1d`, sincronizado com `origin/main`.
-  Os dois commits E1 já foram publicados no Git; as 117 evidências não rastreadas
-  anteriores foram preservadas. Nenhum commit/push/deploy foi feito em E2.1.
-- **Resultado local:** implementação concluída tecnicamente, aguardando revisão
-  humana. RED: 20 novos testes falharam por comportamento ausente; 10 existentes
-  passaram. GREEN específico: 30 PASS. Regressão `npm test`: **807 PASS**, 69
-  arquivos, zero FAIL/SKIP. TypeScript sem emissão/incremental, lint geral e
-  `git diff --check`: PASS (exit 0).
-- **Aceite humano E2.1:** o proponente aprovou o resultado local desta revisão
-  temporária em 15/11/2026. E2.2 permanece não iniciada e sem autorização.
-- Testes: `tests/components/proposal-review.test.tsx` e regressões existentes.
-  Cobrem edição, descarte nas sete categorias, restauração sem nova requisição,
-  trechos imutáveis, limite de 1.000 caracteres por campo, teclado/foco,
-  conteúdo malicioso escapado e ausência de persistência ao remontar.
-- Escopo efetivo: `src/components/ProposalForm.tsx`, novo teste de revisão e
-  este plano. Função `interpretProposal`, contrato e endpoint HTTP intactos.
-  Somente mocks; nenhum Kimi real, E2E, integração com banco ou produção
-  revalidado neste incremento. Os aceites integrados E1 abaixo são históricos.
-- **Limites:** sem salvamento no navegador/servidor/banco, novas entidades,
-  representação, vínculos, publicação ou verificação. Campos vazios são rascunhos
-  sinalizados para revisão, não dados aprovados. As sugestões continuam não
-  verificadas, inclusive após correção humana.
-- **Próxima ação:** revisar este diff e o resultado local. Demais incrementos E2,
-  persistência e I6+ continuam sem autorização. Não iniciar outra etapa.
-  Rollback exige autorização e deve atingir apenas o diff E2.1, preservando
-  evidências e demais trabalhos; sem reset/clean.
-
-### Estado e evidências — fotografia do encerramento E1
-
-- Branch: `main`.
-- HEAD: `8a5d1199f4cc26906cd9ff30e75e625578e33cf9`.
-- Índice vazio na conferência deste checkpoint.
-- Working tree com alterações locais legítimas pendentes de navegação,
-  onboarding, interpretação assistida, testes e documentação.
-- E1 executada localmente: **4 E2E novos, 60 E2E de regressão, 229 testes de
-  integração e 787 unitários/componentes PASS**, sem FAIL/SKIP. TypeScript,
-  ESLint e diff check aprovados; **não reexecutados neste encerramento**.
-- Correspondência das evidências com a árvore local conferida por HEAD,
-  hashes dos arquivos preexistentes e diff dos dois testes adicionados em E1.
-- Os incrementos recentes permanecem sem commit, push ou deploy.
-  Nenhum teste real do Kimi foi realizado.
-
-| Frente | Estado local | Evidência ainda necessária |
+| Horizonte | Resultado a buscar / perguntas de decisão | Dependências e critério para avançar |
 | --- | --- | --- |
-| Acesso/onboarding | Percurso local de duas identidades até conclusão PF e prévia aprovado em E1, com confirmação, sessão, logout, segundo login e não duplicação | Operação de produção ainda não validada por E1; OAuth real não comprovado por esses testes |
-| Assistente IA | Função, interface e rota HTTP real aprovadas em E1 com Gateway mockado; prévia sem persistência | Kimi/Bedrock real, política efetiva, orçamento e limites de produção; limitador atual por processo |
-| Feed/projetos/matching | Atividades públicas, projetos e colaboração existentes; feed ampliado, capacidades persistentes e matching ainda candidatos | Contratos, consentimento, visibilidade e percursos aprovados |
-| PoWth | Registros, evidências, histórico editorial e portfólio existentes; motor completo futuro | Competência verificadora e contrato operacional, sem pontuação universal |
+| **Imediato** | Concluir CONS-01: README preservado, Roadmap Mestre/backlog reconciliados, estados e fontes rastreáveis; definir o recorte revisável de sincronização e registrar a recomendação empresarial paralela para confirmação humana. | Aceite documental abaixo. Sincronizar somente após autorização de conteúdo/destino; nada de push, deploy, exportação de dados ou limpeza implícitos. |
+| **30 dias** | Se autorizado após CONS-01, escolher o menor percurso útil existente: recuperar conhecimento/decisão, preparar ação privada, retomar após nova sessão. Resolver apenas os impedimentos materiais desse percurso; planejar G6 com seus instrumentos existentes. Em paralelo, se confirmada a recomendação, validar necessidades/disposição a pagar e uma oferta com competências atuais, visando o primeiro cliente pagante. | A frente empresarial não depende de G6/DOG-E02; cada serviço exige condições próprias de entrega segura. Para o percurso de produto: ambiente e segurança pertinentes comprovados, identidade/dados consentidos, observação independente. Registrar falhas e esforço humano sem antecipar benefício. Delegação externa continua impedida enquanto DOG-E02 FAIL. |
+| **90 dias** | Condicionalmente, repetir uso e aprendizagem em contextos consentidos; avaliar consequência de Memória Viva/cooperação, hipótese de produto; decidir integração ou interrupção. Na frente empresarial, usar necessidades verificadas e resultados de ofertas/serviços para revisar prioridades técnicas, sem esperar um produto completo. | Resultados humanos anteriores e deliberação para ampliar o percurso de produto; confirmação/autoridade e evidências comerciais próprias para a frente empresarial; comparação com o método habitual, limites de acesso e custo atribuível conhecidos ou declarados ausentes. Nenhuma meta de usuários, receita ou funcionalidades fixada. |
+| **Seis meses** | Se houver utilidade repetida e demanda, avaliar operação sustentável, serviços/produtos, colaboração ampliada, governança proporcional e portabilidade. | Responsáveis, direitos, custos, segurança, suporte e recuperação verificáveis; contratos/pilotos somente por decisão própria. Infraestrutura própria depende de equivalência e capacidade, não de prazo. |
+| **Longo prazo** | Itaperuna → Brasil → mundo; inteligência cooperativa cumulativa e ecossistema interoperável; empresa tecnológica forte e comunidades autônomas. | Replicabilidade e viabilidade demonstradas, governança legítima e direitos preservados. REL-01/PoWth, federação e serviços financeiros são horizontes condicionais, sem autorização de implementação. |
 
-Código local, testes com mocks, produção e validação humana são estados
-distintos. E-mail, PostgreSQL/TLS e configurações Cloud não foram
-reverificados neste checkpoint.
+Fontes de direção: [Norte](../docs/digitap/00-norte-do-produto.md), [Horizonte Estratégico](../docs/digitap/02-horizonte-estrategico.md), [diretriz da vida](../docs/digitap/DIGITAP-DIRETRIZ-FUNDAMENTAL-VIDA-2026-11-28.md), [REC-01](../docs/digitap/REC-01-2026-11-28.md) e [decisões canônicas](../docs/00-master-context.md).
 
-### Direção humana e limites
+## Garagem-30 — gates G0–G7 preservados
 
-**Direção humana já expressa:** realizar o **DOG-01 integrado depois de
-prepararmos diversos percursos funcionais do DigItap**, permitindo avaliar
-a experiência conectada.
+Garagem-30 é marco histórico de entrega/aprendizagem, sem renovação automática do prazo de novembro. As siglas **G0–G7 desta seção são do Garagem-30**; os gates homônimos de ENG-02 e COM-01 são contratos diferentes. O G0 de fechamento da Memória Viva em COM-01 não comprova o G0 original do Garagem-30.
 
-Essa direção preserva **VH-01 — compreensão, VH-02 — uso e VH-03 — decisão**,
-sem declará-los cumpridos. Não dispensa testes automatizados, segurança
-ou aprovação de release.
+A [seção 9 preservada](../operations/garagem30-g5/plano-secao9.md) registra que o plano v1.0 foi fornecido integralmente pelo fundador em conversa; o TXT original não foi encontrado e seu hash informado não foi verificado. A busca anterior não recuperou esse original no repositório nem em Downloads. Nesta sessão o fundador transmitiu as seções4 e11 recuperadas pelo ChatGPT: os critérios G0/G7 estão agora recuperados por essa fonte declarada, sem alegar acesso ao TXT completo ou verificação de seu hash. [Registro canônico](../docs/00-master-context.md#garagem-30--recuperação-comunicada-em-02122026).
 
-As autorizações recentes de IA têm alcance específico. A preparação de
-outros percursos continua condicionada às decisões e autorizações exigidas
-por I5/I6+. A ordem desejada para DOG-01 não libera esses incrementos
-automaticamente nem aprova todo o conteúdo das investigações.
-
-### Etapa ativa, próxima ação e bloqueios
-
-- **E0 — concluída documentalmente:** painel aprovado pelo proponente e
-  registrado; histórico, dívida CONTRACT e alterações anteriores preservados.
-- **E1 — concluída tecnicamente, com aceite humano do resultado local:**
-  aceite expresso pelo proponente no pedido de encerramento de 15/11/2026.
-  Nenhum defeito de produção foi identificado na E1; não houve correção de
-  código de produção. Isso não afirma ausência geral de defeitos no produto.
-- **E2.1 — revisão manual temporária concluída tecnicamente e aceita pelo
-  proponente no escopo acima. E2.2 — rascunhos privados concluídos
-  tecnicamente em ambiente local e aceitos pelo proponente em 15/11/2026.**
-  **E3.1 e E3 integrado — concluídos tecnicamente no ambiente local, aguardando
-  revisão humana. E4 — concluída tecnicamente no ambiente local, aguardando
-  revisão humana.** A E4 foi autorizada especificamente como implementação
-  local preparatória anterior ao DOG-01; não declara I5 cumprida nem libera E5.
-  A conversão de ideias não libera outras expansões E3. E2.3 e E5 continuam
-  não iniciadas e sem autorização.
-  Nenhuma etapa seguinte é iniciada automaticamente.
-- **Pendências:** Kimi real, Cloud, e-mails de produção, PostgreSQL/TLS e sessão
-  de produção não validados por E2.2; orçamento e política de retenção de
-  produção ainda pendentes.
-  DOG-01 e VH-01–VH-03 permanecem não validados.
-- O aceite humano desta execução local não equivale a DOG-01 ou I5.
-  Não ampliar E2 automaticamente a partir da autorização limitada de E2.1.
-
-### Fila única e sequência condicionada
-
-Somente uma etapa poderá estar ativa. Cada transição exige evidência,
-decisão e autorização compatíveis com seu escopo.
-
-| Etapa | Pilar / incremento | Critério de saída ou dependência |
+| Gate | Estado registrado até 02/12 | Critério / dependência e evidência a preservar |
 | --- | --- | --- |
-| E0 — concluída documentalmente | Planejamento: consolidar este painel | Aprovação documental e gravação; nenhuma implementação |
-| E1 — concluída tecnicamente e aceita pelo proponente no escopo local | Acesso/onboarding: jornada autenticada até a prévia, com rota HTTP real e Gateway mockado | 4 E2E novos, 60 E2E de regressão, 229 integração e 787 unitários/componentes aprovados; produção não validada |
-| E2.1 — revisão manual temporária concluída localmente e aceita | Assistente IA: editar/descartar/restaurar a prévia, sem persistência | Aceite registrado; sem criação automática de autoridade |
-| E2.2 — rascunhos privados concluídos tecnicamente localmente e aceitos pelo proponente em 15/11/2026 | Assistente IA: salvar explicitamente, listar, retomar, editar e excluir ideias privadas | 827 unitários/componentes, 232 integração, 4 E2E (0 FAIL/SKIP), TypeScript, ESLint e diff check PASS; Cloud/Kimi/produção e política de retenção não validados |
-| E3.1 — descoberta pública concluída tecnicamente localmente; revisão humana pendente | Feed: deduplicar publicadores de atividades já publicadas e ligar a perfis públicos | 10 testes da home e 50 regressões públicas PASS; dados limitados ao snapshot público |
-| E3 integrado — percurso ideia privada → rascunho → curadoria → descoberta pública, concluído tecnicamente localmente; revisão humana pendente | Reutilizar atividades, curadoria e publicação existentes sem promover a ideia automaticamente | 835 unitários/componentes, 233 integração PostgreSQL local, 7 E2E selecionados (0 FAIL/SKIP), TypeScript, ESLint e diff check PASS; Cloud, Kimi real e DOG-01 não validados |
-| E4 — concluída tecnicamente localmente; revisão humana pendente | Capacidades, necessidades e encontros: declaração privada, visibilidade explícita, compatibilidade determinística, interesse e convite/aceite existente | 843 unitários/componentes, 238 integração PostgreSQL local, 1 E2E integrado (0 FAIL/SKIP), TypeScript, ESLint e diff check PASS; consentimento organizacional por UI e produção não comprovados; não equivale a I5 |
-| E4.1 — concluída tecnicamente no ambiente local; revisão humana pendente | Biblioteca de Ações e solicitações de ajuda para atividades próprias PF | 858 unitários/componentes, 241 integração PostgreSQL local, E3 conectado 1 E2E e E4/E4.1 2 E2E (0 FAIL/SKIP); TypeScript, ESLint, build e diff check PASS. Migração somente local; não equivale a I5 nem valida produção. |
-| E5 — candidata | Histórico PoWth: contribuição, proveniência e confiança contextual | Delimitar o incremento; preservar contestação/revogação; não antecipar motor completo ou certificação automática |
-| E6 — condicionada | Integração dos percursos autorizados | Jornada conectada e regressões aprovadas; lacunas explícitas |
-| E7 — condicionada | Preparação de release | Segurança, e-mail/TLS, orçamento, privacidade, candidato e rollback verificados; publicações com autorização própria |
-| E8 — condicionada | DOG-01 integrado e portões humanos I5 | Definir critérios e registrar evidências próprios de DOG-01 e de cada VH-01–VH-03; dogfooding do fundador não comprova automaticamente a validação humana de I5; decidir continuidade |
+| **G0 — inventário verificável, seção4** | **Critério recuperado; cumprimento integral não atestado por esta consolidação** | Inventário verificável de arquivos, commits, worktrees e experimentos, sem perda ou sobrescrita. Fonte: recuperação pelo ChatGPT comunicada pelo fundador na mensagem desta sessão. Inventário focal de CONS-01 não substitui todos os recibos de G0 nem implica executar novo experimento. |
+| **G1 — IA-MEM-01** | Contrato preservado; **avaliação cognitiva PARTIAL** | Catálogo M01–M30, distinção temporal/proveniência e limites dos casos permanecem; M08 sem pontuação. Não inferir qualidade cognitiva da quantidade de testes. [Contexto, registros G3](../docs/00-master-context.md#g3--retomada-local-de-ia-mem-01), [matriz G5 histórica](../operations/garagem30-g5/parecer.md). |
+| **G2 — investigação de alternativas de memória/modelo** | **Encerrado neste ciclo com limitações**; Graphiti experimental | Escopo/nome descritivos recuperados de checkpoints, sem substituir o título original. Evidências de Graphiti/FalkorDB e redutor são separadas; runtime não se torna dependência obrigatória. Não reinstalar nem reabrir comparativos. [Decisões posteriores](../operations/garagem30-g5/plano-secao9.md). |
+| **G3 — comparação/recuperação temporal** | **Encerrado com limitações e resultados inconclusivos** | Rodadas reais, rejeições OUTPUT, truncamentos/timeouts, custos conhecidos e lacunas preservados; comparação com runtime Graphiti não concluída. Simulação/replay não prova vantagem temporal real. [Registros canônicos G3](../docs/00-master-context.md#g3--execução-do-par-com-proveniência-refinada-24112026). |
+| **G4 — percurso integrado e continuidade** | **Homologado em recortes**, com IA real e simulação discriminadas | Ideia → decisão explícita → atividade → planejamento/retomada, origem e persistência. Não equivale a validação humana universal. [Continuidade decisória](../docs/00-master-context.md#g4--persistência-e-continuidade-decisória-local-24112026), [fonte da jornada real](../operations/evidence/g4-03b-recovery-qa04-20261125T135222Z/SHA256SUMS). |
+| **G5 — segurança, qualidade e congelamento** | **PASS técnico no contrato revisado por operação** | [Parecer final](../operations/garagem30-g5-operation-hosted/parecer-final.md) e [matriz](../operations/garagem30-g5-operation-hosted/matriz-g5-hosted.md). Operação admitida pode concluir envio delimitado após revogação; novas admissões/divulgações são negadas. Cancelar não recupera bytes nem garante custo zero. FAILs do contrato anterior preservados. PASS G5 não aprova segurança integral ou DOG-E02. |
+| **G6 — primeira sessão humana independente** | Instrumentos preparados; **NÃO INICIADO / sem autorização de execução nesta missão** | [Roteiro, consentimento, ficha e seis critérios originais](../operations/garagem30-g6-preparacao/README.md). Observar escolha do Tap, compreensão da sugestão se autorizada, fato/sugestão/decisão, pendências, próxima ação e ajuda recebida. Consentimento, ambiente, acesso e orçamento próprios; uso do fundador DOG-E01 não substitui independência. |
+| **G7 — demonstração e continuidade, seção11** | **Critério recuperado; cumprimento integral NÃO DEMONSTRADO** | Demonstração funcional, problema humano, arquitetura real, evidências de testes e validação humana, diferencial contextual, limitações, riscos e continuidade após a candidatura. Candidatura submetida conforme declaração do fundador; submissão não comprova G7, seleção ou financiamento. G6 não iniciado e limites cognitivos preservados. |
 
-Além da autorização restrita de E2.1, os demais incrementos E2–E5 são candidatos,
-não compromissos de implementação. Antes de ativá-los,
-resolver expressamente seu enquadramento nos condicionantes I5/I6+.
-O resultado de DOG-01 orientará a continuidade; não representa adoção comprovada.
-DOG-01, VH-01, VH-02 e VH-03 exigem critérios, participantes e evidências
-identificados separadamente; nenhuma equivalência automática será presumida.
+VH-01–VH-03 continuam referenciados em [critérios de progresso](../docs/07-criterios-de-progresso.md). G6 somente manual não comprova interpretação contextual; o recorte G6 não cobre automaticamente todo o onboarding/representação/retorno editorial de VH-02. Observação e deliberação humana não são substituídas por QA técnico.
 
-### Decisões pendentes
+## ENG-01 a ENG-12 — patrimônio adquirido e pendências
 
-- Delimitar quais incrementos candidatos podem preceder I5 e sob quais
-  exceções, sem transformar autorizações específicas em liberação geral.
-- Deliberar continuidade/persistência da proposta além da revisão temporária E2.1,
-  capacidades, matching e
-  reivindicação antes de materializar novas entidades ou vínculos.
-- Preservar autenticação ≠ perfil ≠ representação ≠ publicação ≠ verificação.
-  Declaração de fundador ou interpretação da IA não estabelece propriedade.
-- Manter a dívida CONTRACT abaixo: organizações v1, PF/coletivos v2 e
-  leitor dual até intervenção especificamente autorizada.
+O ciclo ENG foi encerrado no escopo local. Os complementos posteriores qualificam esse estado; não se agenda sua repetição. “PASS” abaixo é sempre no recorte descrito, sem promoção implícita a produção.
 
-Detalhes e fontes permanecem na
-[matriz de rastreabilidade](../docs/investigacoes/MATRIZ-RASTREABILIDADE-CONVERSAS-2026-11-15.md).
-Este painel não duplica nem aprova suas propostas canônicas.
+| Etapa | Estado vigente e realização comprovada | Dependência / critério ainda aberto e fonte |
+| --- | --- | --- |
+| **ENG-01** | **PASS consolidado via ENG-01.1**, evidência composta de continuidade; PARTIAL/INCONCLUSIVE anteriores preservados | Não equivale a uma rodada integral 22/22 ou isolamento OS. Reutilizar ponte curta e fontes canônicas. [Entrega 01.1](../operations/eng-01-1/README.md). |
+| **ENG-02** | **PARTIAL**, isolamento experimental; 02.1 bloqueada no perfil filho/exit71; 02.2 encerrada com preflight de rede BLOCKED | Não repetir hipótese Seatbelt, não remover sandbox. Decisão posterior: compor Docker existente + sandbox Linux; Lima/VZ é fallback não autorizado. Agente real, MCP, Chromium protegido e revogação viva não homologados integralmente. [Critérios 02.1](../operations/eng-02-1/README.md), [decisão posterior 02.2](../operations/eng-02-2/research-existing/decision.json), [preflight](../operations/eng-02-2/docker-preflight/README.md). |
+| **ENG-03** | **PASS local**, coletor aplicado à telemetria real | Métricas observadas não são fatura nem horas do fundador; lacunas ficam null. [Entrega](../operations/eng-03/README.md). |
+| **ENG-04** | **PASS local**, skill e procedimentos reutilizáveis | Procedimento não amplia autoridade nem garante confinamento dos auxiliares. [Entrega](../operations/eng-04/README.md). |
+| **ENG-05** | **PASS local**, contratos executáveis de proteção/admissão/divulgação | Testes físicos e ameaças fora do recorte continuam separados. [Entrega](../operations/eng-05/README.md). |
+| **ENG-06** | **PASS estrutural local**, tradução mínima de falhas | Sem refatoração global ou ganho presumido. [Entrega](../operations/eng-06/README.md). |
+| **ENG-07** | **PASS local**, seleção de executores por risco/dificuldade/evidência | Comparação limitada, sem ranking econômico universal. [Política](../docs/COMO-SELECIONAR-EXECUTORES.md), [entrega](../operations/eng-07/README.md). |
+| **ENG-08** | **PASS no recorte local**, revisão proporcional e calibração | Amostra pequena; revisão documental não homologa exploração física. [Procedimento](../docs/COMO-REVISAR-ENTREGAS.md), [entrega](../operations/eng-08/README.md). |
+| **ENG-09** | **PASS local**, verificador determinístico e delegação limitada | Comparação sequencial/paralela única não demonstra economia causal. Integração exige hashes/dependências aceitos. [Entrega](../operations/eng-09/README.md). |
+| **ENG-10** | Preparo técnico **PASS via ENG-10.1**; falha original preservada | Candidata `e314b67` PREPARED_LOCAL, autorização de publicação false; sem CI remoto/homologação hospedada por consequência. [Entrega corretiva](../operations/eng-10-1/README.md). |
+| **ENG-11** | **PASS local sintético**, observabilidade de produto | Sem medição de qualidade/valor/custo real da inferência em produção. [Entrega](../operations/eng-11/README.md). |
+| **ENG-12** | **PASS do modelo econômico condicional local**; ciclo encerrado | Custos reais atribuíveis, esforço humano, preço e payback desconhecidos. Tokens/cotas não recebem tarifa de API presumida. [Relatório](../operations/eng-12/README.md). |
 
-### Aceite e evidências de E1
+## Frentes integradas — estado, prioridade, dependências e aceite
 
-**Execução local concluída; aceite humano registrado em 15/11/2026.**
-Evidências finais: [resultado](../operations/evidence/e1-aceite-20261115T151151Z/E1-RESULTADO.json),
-[E2E E1](../operations/evidence/e1-aceite-20261115T151151Z/e2e.json),
-[regressão E2E](../operations/evidence/e1-aceite-20261115T151151Z-regressao/e2e.json),
-[integração](../operations/evidence/e1-aceite-20261115T151151Z/integration.json) e
-[unitários/componentes](../operations/evidence/e1-aceite-20261115T151151Z/unit.json).
+A direção aprovada de cada frente é separada de sua expansão hipotética. Os aceites abaixo organizam uma futura decisão e reutilizam contratos existentes; não concedem autorização para executar ensaios, convidar pessoas, transmitir fontes, adquirir serviços ou construir módulos.
 
-Os relatórios técnicos permanecem íntegros com o status do momento da execução;
-o aceite humano posterior é registrado neste plano. As falhas preliminares
-foram de seletor e seleção dos testes, corrigidas sem mudanças de produção.
-Auth, PF e sujeitos sintéticos E1 remanescentes: zero. O servidor próprio foi
-encerrado; mensagens sintéticas podem permanecer no Mailpit conforme as fixtures.
-Não houve inferência paga, commit, push, deploy ou mudança Cloud na E1.
-Os critérios abaixo foram exercitados no escopo local; não comprovam operação
-em produção, Kimi real, DOG-01 ou VH-01–VH-03.
+| Frente / natureza da direção | Estado e prioridade após CONS-01 | Dependência e realização verificável antes de ampliar | Evidência / instrumento existente |
+| --- | --- | --- | --- |
+| **Produto e experiência humana — APROVADO: utilidade, autonomia e continuidade** | Núcleo implementado; AUT-01 integral PARTIAL; **P1** | Escolher jornada existente e versão, observar resultado visível, recarga/nova sessão, teclado/mobile e acesso alheio negado; G6/VH antes de declarar compreensão e benefício. Edição/exclusão de projeto, publicação coletiva e ciclo de representação continuam com lacunas. | [AUT-01/gaps](../operations/aut-01/gaps.md), [release](../operations/aut-01-release/README.md), [referência visual](../docs/digitap/DIGITAP-referencia-visual-01.html), instrumentos G6. |
+| **Inteligência cooperativa e Memória Viva — APROVADO: patrimônio cumulativo, origem e correção humana** | Memórias versionadas e reutilização implementadas; DOG-E01 local com três memórias privadas reais; inteligência/utilidade PARTIAL; **P1/P2** | Recuperar fonte/versão/autor/limites, preservar correções humanas, concretizar próxima ação e retomar sem publicação automática. Medir qualidade separadamente de transporte simulado e de persistência. Delegação depende de segurança DOG-E02; Graphiti permanece experimental. | [Memória Viva](../operations/memoria-viva/checkpoint.md), [memória produtiva](../operations/productive-memory/README.md), [DOG-E01](../operations/productive-memory/dog-e01-import.json), [requisito de 02/12](../docs/00-master-context.md). |
+| **Interoperabilidade — APROVADO: portabilidade e independência; protocolos/federação são HIPÓTESES** | Projeção delimitada ValueFlows/JSON-LD no código; exportação integral e operação federada não comprovadas; **P2/P3** | Recuperar proveniência/licença do insumo pendente antes de redistribuir o módulo; definir recorte autorizado e provar ausência de dados privados, preservação de identidade/semântica e importação/retorno compatíveis. Não iniciar endpoint/protocolo novo. | [Projeção existente](../src/lib/interoperability/valueflows-projection.ts), [ressalva de licença no README](../README.md#licenciamento-e-direitos-autorais), [DEF-01](../operations/com-01/DEF-01.md). |
+| **Engenharia colaborativa — APROVADO: continuidade, seleção e revisão proporcional** | ENG-01 e ENG-03–12 reutilizáveis nos seus escopos; isolamento ENG-02 PARTIAL; **P1/P2** | Aplicar instrumentos existentes a missões autorizadas, delimitar arquivos e dependências, verificar hashes e revisão independente. Trabalho paralelo é opção por necessidade, não missão automaticamente ativa. | [ENG-09](../operations/eng-09/README.md), políticas ENG-07/08 e [SitRep](../docs/COMO-USAR-SITREP.md). |
+| **Cibersegurança — APROVADO: autoridade mínima, privacidade e segurança de agentes** | Controles em produto e TDD; DOG-E02 **FAIL**, segurança integral pendente; **P1, impeditivo das operações afetadas** | Antes de qualquer delegação: demonstrar escopo em todos os consumidores Auth/Data API/app, revogação, não escalada, repetição, fonte hostil/prompt injection, logs sanitizados e jornada independente. Correção da sessão humana isoladamente não atende. Auditoria geral/correções exigem missão própria. | [DOG-E02 checkpoint/12 gates](../operations/dog-e02/checkpoint.json), [estado](../operations/dog-e02/README.md), [proteção de dados](../docs/06-privacidade-e-dados.md). |
+| **Infraestrutura e soberania — APROVADO: preservação e recuperabilidade; migração própria é CONDICIONAL** | Recuperação local e ledger24/24 registrados; ACLs recuperáveis no recorte; LAN/segurança/repetibilidade pendentes; **P1** | Provar fronteira efetiva IPv4/IPv6, ciclo de vida representativo, backup/restauração de dados/ACLs/arquivos e revogação nos limites autorizados. Backup no mesmo disco não prova proteção contra perda do disco. Não iniciar Lima, novo laboratório ou migração. | [Recuperação e ACLs](../operations/productive-memory/local-unblock/local-migrations-20261202.json), [preservação durável](../operations/productive-memory/local-unblock/network-binding/durable-preservation-20261201.json), decisão 02.2 e ENG-12. |
+| **Desenvolvimento empresarial, produtos e mercados — VISÃO aprovada; paralelismo e primeiro cliente pagante são RECOMENDAÇÃO a confirmar** | Frente paralela candidata **P1**, sem execução iniciada; competências existentes e serviços podem anteceder produto completo; demanda/receita não comprovadas. | Validar necessidades, mercados e disposição a pagar sem depender de G6, DOG-E02 ou conclusão técnica. Necessidades verificadas orientam a fila técnica; bloqueios limitam somente ofertas que dependam das capacidades afetadas. Objetivo candidato: primeiro cliente pagante, com contratação/recebimento efetivos e entrega viável; contatos e compromissos exigem autoridade própria. | [Handoff empresarial/comercial](../operations/com-01/sources/DIGITAP-HANDOFF-2026-11-27-COMERCIAL.md), [Horizonte](../docs/digitap/02-horizonte-estrategico.md), [COM-01](../operations/com-01/README.md), [DEF-01](../operations/com-01/DEF-01.md), ENG-12. |
+| **Governança — APROVADO: soberania humana, contestação e evolução coletiva** | Governança fundacional/provisória; REC-01 aprovado e revisável; ciclo institucional incompleto; **P1 para autoridade / P2 para evolução** | Distinguir titular técnico de representante, consentimento e decisão coletiva. Delimitar concedente, escopos, revisão/saída e contestação antes de ampliar poderes. Atos institucionais só contam com instrumentos próprios; GOV-01/GOV-BOOT não iniciados e contratos exatos não recuperados no recorte AUT-01. | [Governança provisória](../docs/GOVERNANCA-PROVISORIA.md), [gaps AUT-01](../operations/aut-01/gaps.md), [REC-01](../docs/digitap/REC-01-2026-11-28.md). |
+| **Comunidade e território — APROVADO: Itaperuna inicial e autonomia comunitária** | A Praça é iniciativa de origem; acervo real curado e demonstrações identificadas publicados; adoção territorial não demonstrada; **P2** | Consentimento/autoridade antes de contato ou publicação; observar uma consequência útil e retorno à pessoa, distinguir dados reais e ficção, sem parcerias ou representação presumidas. Expansão depende de aprendizagem repetida. | [Marco Zero](../docs/Marco_Zero_2026-11-03.md), [incorporação do acervo](../operations/acervo-continuity/incorporation/README.md), [critérios humanos](../docs/07-criterios-de-progresso.md). |
+| **Economia da cooperação — APROVADO: reciprocidade, dignidade e não extração; mecanismos são HIPÓTESES** | Condições/aceites/execução/recebimento/pagamento declarado implementados em ensaios; impacto e sustentabilidade pendentes; **P2/P3** | Observar custo/esforço, contribuição, benefício e contestação com perspectivas independentes. Pagamento declarado não é liquidação bancária; intenção não é compromisso. Sem cobrança, restrição de benefícios ou ranking automático por REC-01. | [Cooperação](../operations/cooperation/README.md), [memória produtiva](../operations/productive-memory/README.md), [COM-01 hospedada](../operations/com-01-hosted/README.md), REC-01 e ENG-12. |
 
-- Duas identidades fictícias percorrem confirmação, login → Praça e
-  Meu espaço; comprovar conclusão PF, não duplicação, sessão persistente,
-  logout e segundo login.
-- Acessar Descreva sua ideia pela interface e receber as sete categorias,
-  trechos de origem e condição de não verificadas.
-- Usar aplicação, Auth e banco locais reais, com destinos validados.
-  Exercitar a rota HTTP real; simular somente o Gateway no servidor,
-  sem substituir o endpoint por resposta mockada no navegador.
-- Rejeitar visitante, conta não confirmada/bloqueada, origem inválida e
-  identidade enviada pelo cliente antes de chamar a IA.
-- Comprovar isolamento, limites, bloqueio de duplicidade e falha segura,
-  sem créditos reais ou criação de registros definitivos pela IA.
-- Exigir zero FAIL/SKIP nos cenários obrigatórios, regressão pertinente,
-  TypeScript, ESLint e diff check aprovados; registrar contagens reais.
-- Registrar HEAD, diff inicial, comandos, exit codes, duração, cenários,
-  condição do mock, limpeza das fixtures próprias e Git final.
-  Não sobrescrever evidências ou registrar segredos/dados pessoais.
+## Backlog único por precedência
 
-### Parada e rollback
+Os números abaixo são posições da fila técnica/documental, não novos códigos de missão. A linha **E** representa a frente empresarial paralela recomendada, pendente de confirmação; não é uma etapa posterior a G6 nem outra missão ativa. As posições posteriores são **candidatas condicionais**: sua ordem pode ser revista pelo fundador após evidência, sem manter missões simultâneas. Impedimento de uma modalidade não bloqueia automaticamente outra que já tenha condições comprovadas; em particular, um uso manual não depende de habilitar OAuth, Graphiti ou infraestrutura própria.
 
-Ambiente indisponível significa BLOQUEADO. Interromper diante de destino
-não local, chamada paga, falha de autorização, exposição de dados,
-alteração inesperada ou limpeza incompleta.
+| Ordem / prioridade | Realização | Estado / vínculo | Dependências e critério de aceite |
+| --- | --- | --- | --- |
+| **1 · P0** | **Concluir CONS-01 documental integrada** | **Parcela documental CONCLUÍDA no escopo; única principal CONS-01 na transição para versionamento** | README, roadmap/backlog, complemento econômico e instrumentos permanentes reconciliados; responsabilidades/leitura seletiva, controles e históricos preservados, critérios G0/G7 recuperados por fonte declarada; verificações documentais proporcionais em Operations. Nenhuma homologação ou entrega funcional adicional. |
+| **2 · P0** | Versionar seletivamente os documentos; depois deliberar sobre sincronização do patrimônio | **AGUARDANDO AUTORIZAÇÃO**, continuação condicionada de CONS-01 | [Seleção explícita](../operations/cons-01/selective-versioning.json), [hashes](../operations/cons-01/artifacts.json) e [validação](../operations/cons-01/validation.json). Rever diff integral inclusive alterações anteriores, conferir índice e preservar código/dados/evidências privadas excluídos. Staging/commit não executados; remoto depende ainda de revisão de conteúdo/metadados/ancestralidade e autorização de destino. Nenhum pacote declarado aprovado para push. |
+| **E · P1 candidata / paralela** | Validar necessidades, mercados, disposição a pagar e oferta para o primeiro cliente pagante | **RECOMENDAÇÃO ESTRATÉGICA PENDENTE DE CONFIRMAÇÃO**; sem pesquisa/contato iniciados | Independente das posições3–6, de G6, DOG-E02 e demais conclusões técnicas. Confirmar a recomendação e autorizar o recorte comercial antes de executar. Aproveitar competências/capacidades atuais, inclusive serviços antes de produto completo; necessidades verificadas orientam a fila técnica. Aceite: evidência de problema/disposição a pagar e viabilidade de entrega; primeiro cliente exige contratação e recebimento reais, sem presumir resultados de COM-01. Reutilizar os documentos empresariais vinculados acima. |
+| **3 · P1** | Decidir o próximo percurso seguro de uso existente e seus impedimentos materiais | **FILA CONDICIONAL / sem ativação** | Após encerramento/estacionamento explícito de CONS-01. Escolher ambiente, modalidade manual/IA/externa e finalidade; usar recibos existentes. Segurança/recuperação pertinentes são condições de entrada, não melhorias opcionais. Se bloqueado, registrar o menor impedimento e decisão necessária, sem reabrir automaticamente ENG-02/DOG-E02. |
+| **4 · P1** | Observar experiência humana e continuidade produtiva | **G6 NÃO INICIADO**; DOG-E01 assistido não o substitui | Após3, autorização de participante/observador/dados/acesso e eventual gasto; usar ficha/consentimento existentes. Aceite: tarefas realmente tentadas, resultado visível/persistência/permissões, dificuldades/ajuda registradas, inferência simulada/real separadas. Resultado negativo é evidência válida. Falta de sessão independente mantém gate pendente. |
+| **5 · P1/P2** | Deliberar sobre aprendizado e correções estritamente necessárias | **FILA CONDICIONAL**, VH-03; G7 com critério recuperado | Após observações4; avaliar o critério G7 recuperado e suas evidências antes de atribuir-lhe um aceite. Decisão humana de continuar/corrigir/pivotar/parar, distinguindo defeito, risco e hipótese. Defeito confirmado exige regressão e implementação em missão autorizada separada da homologação. Nenhuma decisão do fundador preenchida antecipadamente. |
+| **6 · P2** | Demonstrar reutilização de memória em uma consequência de cooperação | **PROPOSTA**, reutilizar capacidades existentes | Após decisão5 e autoridade das partes. Recuperar fontes/versões, revisar próxima ação, preservar aceites independentes e observar consequência/retomada. Medir intervenção humana e limites; não exigir pagamento, compromisso ou resultado artificial. Não criar outro motor/ledger. |
+| **7 · P2/P3** | Deliberar sobre governança, interoperabilidade e operação ampliada | **PROPOSTA CONDICIONAL**, sem GOV-01/ECON-01/MAC-01 iniciados | Evidências pertinentes de uso, cooperação ou da frente empresarial E, conforme a capacidade proposta, e direitos/representação claros; recuperar contratos ausentes e resolver proveniência antes de redistribuir. Aceite de uma futura capacidade deve cobrir autoridade, portabilidade, correção, manutenção e consequência humana; escopo revisável antes de implementação. |
+| **8 · P3** | Replicar territorialmente e avaliar infraestrutura/modelos institucionais de longo prazo | **VISÃO / sem ativação** | Utilidade repetida, demanda, segurança, sustentabilidade e governança demonstradas; decisão própria de expansão/compra. Não vincular a uma data nem presumir federação, fintech, REL-01 ou aquisição de servidores. |
 
-Encerrar somente processos próprios. Reverter apenas o diff exclusivo do
-incremento, mediante autorização, preservando todas as alterações anteriores.
-Não usar reset/clean nem apagar dados permanentes.
+**Estacionados, fora da execução atual:** DOG-E02 delegado (segurança FAIL); ENG-02/02.1/02.2 operacional e correção de rede sem nova autorização; Graphiti e comparativos G2/G3 encerrados; Ollama e barreira durável suspensos; REL-01 contratual; E4.2/E5 historicamente suspensos, sem retomada autorizada aqui. Não confundir E4.2 com capacidades E4 já implementadas nem suspender retrospectivamente entregas existentes. Cada retorno exige mudança material, contrato e decisão próprios.
 
-Cada release exigirá autorização e procedimento próprio, com deployment
-anterior identificado. Este plano não autoriza rollback de produção.
+## Aceite e evidências de CONS-01
+
+Este documento concentra roadmap e backlog; não cria outro sistema ou contador de progresso. Não há percentual global calculável que some produto, segurança, inteligência e utilidade. Cada frente guarda seu estado e evidência, com `null` para medições ausentes.
+
+Aceite documental desta parcela integrada: escopo restrito aos instrumentos de continuidade e evidências documentais autorizados; uma missão principal ativa; cinco horizontes condicionais; G0–G7 e ENG-01–12 rastreáveis; todas as frentes solicitadas com estado, dependências e aceite; decisões aprovadas separadas de hipóteses; preservação de FAIL/BLOCKED/INCONCLUSIVE e de todo o histórico anterior; recomendação empresarial paralela pendente de confirmação, objetivo candidato de primeiro cliente pagante sem dependência de G6/DOG-E02; procedimento inicial de recuperação seletiva, extensível à consolidação correspondente do contexto canônico, SitRep e Handoff. Validação proporcional: links locais acrescentados, integridade do diff e preservação dos demais arquivos; sem executar gates de produto para uma mudança documental.
+
+Fontes efetivamente consultadas para esta consolidação: README vigente, STATUS_REPORT/HANDOFF e este plano; decisões pertinentes de `docs/00-master-context.md`, Norte/Horizonte, critérios humanos, governança provisória e REC-01; seção9 Garagem-30, pareceres G5 e instrumentos G6; entregas/checkpoints ENG e decisão posterior ENG-02.2; AUT-01/release/gaps, Memória Viva, memória produtiva/DOG-E01, DOG-E02, cooperação, COM-01/DEF-01 e recuperação local. Buscas anteriores em Downloads e worktrees não recuperaram o plano completo; nesta sessão a mensagem do fundador forneceu o conteúdo das seções4/11 e informou a submissão da candidatura, sem comprovação independente de G0/G7; não foram lidas respostas de revisores nem executados experimentos de recuperação.
+
+Complemento econômico e fechamento integrado mantidos na própria CONS-01. A versão anterior, ainda não commitada, do bloco vigente foi preservada como [histórico datado](../operations/cons-01/history/roadmap-before-integrated.md); ela não é plano concorrente nem instrução vigente. Os históricos antigos abaixo permanecem integrais. [Resultado e verificações](../operations/cons-01/README.md).
+
+Próxima realização: revisão do pacote preparado e autorização de staging/commit seletivo. Nenhum commit, push, deploy, limpeza, contato externo, alteração funcional/de dados ou retomada de missão bloqueada faz parte desta entrega.
 
 ---
 
-## Histórico preservado — fases e dívida CONTRACT
+## CONS-01 — lote concreto de versionamento patrimonial
 
-## O que é
+Preparação do lote de toda a worktree concluída nesta etapa, sem nova missão/consolidação. [Tabela C00–C07](../operations/cons-01/proposed-commits.md), [inventário142](../operations/cons-01/patrimonial-inventory.json), [ancestralidade177](../operations/cons-01/patrimonial-ancestry.json) e [procedimento](../operations/cons-01/synchronization.md) tornam a próxima decisão concreta: autorizar criação dos commits selecionados e, separadamente, envio à branch patrimonial. Não estão autorizados staging/commit/push/merge/reset/clean/deploy.
 
-Infraestrutura cívica e comunitária para Itaperuna (RJ). Inclui pessoas físicas e coletivos informais, não só organizações. Critério de progresso é humano.
+A proposta substitui a seleção exclusivamente documental como escopo de preparação, sem mudar seus recibos históricos: inclui implementação, testes e engenharia com evidências válidas reutilizadas, separa originais privados e limita a exportação de históricos. Remoto recomendado: `origin/patrimonio/cons-01-20261202`, baseada em `cfa65fe`, sem importar os177commits locais ou o ancestral ValueFlows pendente. Nenhuma release ou nova funcionalidade é autorizada.
 
-## Fases
 
-- I1 Fundação: ✅ concluído
-- I2 Autenticação: ✅ concluído
-- I3 Atividades/Editorial/Evidências: ✅ concluído (20/20 cenários, commit 623ee50)
-- I4 Titularidade inclusiva: ✅ 4/4 fases concluídas tecnicamente (EXPAND 27e81fc, BACKFILL 0f27cba, COMPAT 70c7ef9, CUTOVER 42be755)
-- I5 Validação humana: ⏳ próximo, não iniciado (VH-01 compreensão, VH-02 uso, VH-03 decisão)
-- I6+ Portfólio/Contas/IA/Rede: ⏳ condicional ao I5
+<!-- cons01:current:end -->
 
-## Próximo passo (I5 — validação humana)
-
-CUTOVER técnico completo, com fechamento autorizado e lacuna documentada: base vazia, sem PF/coletivo real ainda. A prova humana fica em I5, com uma pessoa real de Itaperuna, sem substituí-la por testes automatizados.
-
-1. VH-01 — compreensão
-2. VH-02 — uso
-3. VH-03 — decisão
-
-I6+ permanece condicional ao resultado de I5. Esta atualização não inicia a validação humana nem autoriza fases posteriores.
-
-## Dívida CONTRACT — prazo I5 ou I6
-
-Migrar organizações de v1 para v2 na fase CONTRACT posterior, durante I5 ou, no máximo, I6, mediante autorização específica. Até lá, organizações continuam gerando v1 e PF/coletivos usam v2, com leitor dual. Não reescrever snapshots v1 existentes nem recalcular seus hashes.
-
-Plano detalhado: `docs/plans/I4-2026-11-05.md`. Lacunas e limites da verificação: `operations/evidence/incremento-i4-cutover/FIXTURE-REGRESSION.md`.
+> Copia patrimonial seletiva: o historico integral e os originais privados permanecem preservados na worktree dev/digitap. Referencias a esses originais podem exigir acesso local; o recibo publico agregado fica em operations/cons-01/public-evidence.json. Esta exportacao nao publica uma release nem declara conter todo o historico.
