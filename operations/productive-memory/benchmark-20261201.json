@@ -1,0 +1,2108 @@
+{
+  "verdict": "PARTIAL_BROWSER_BLOCKED",
+  "browser": {
+    "scope": "Single launch prerequisite, no authentication/data fixtures/navigation",
+    "chromiumSandbox": true,
+    "minimalChildEnvironment": [
+      "PATH",
+      "HOME",
+      "TMPDIR"
+    ],
+    "executable": ".playwright-browsers/chromium_headless_shell-1248/chrome-headless-shell-mac-x64/chrome-headless-shell",
+    "status": "BLOCKED",
+    "browserJourneyExecuted": false,
+    "failure": "SIGTRAP before navigation",
+    "diagnostic": [
+      "\u001b[2m  - [pid=30889] <process did exit: exitCode=null, signal=SIGTRAP>\u001b[22m"
+    ],
+    "elapsedMs": 322.203311
+  },
+  "browserHttpRequests": null,
+  "applicationHttpRequests": null,
+  "postgresWireBytes": null,
+  "applicationServerCpu": null,
+  "postgresCpu": null,
+  "cohorts": [
+    {
+      "cohort": 1,
+      "environment": {
+        "node": "v22.23.2",
+        "platform": "darwin",
+        "arch": "x64",
+        "osRelease": "24.6.0",
+        "logicalCpus": 12,
+        "totalMemoryBytes": 17179869184,
+        "mode": "Vitest, single worker, native local PostgreSQL/Auth; no Next server or browser"
+      },
+      "method": {
+        "volumes": [
+          10,
+          100,
+          1000
+        ],
+        "repetitions": 20,
+        "warmupIterations": 2,
+        "volumeOrder": "ascending",
+        "cache": "warm after seeding; not reset",
+        "sqlCoverage": "Statements inside injected service transaction; excludes BEGIN/COMMIT/timeouts and Auth internals",
+        "byteCoverage": "JSON UTF8 result projection + SDK HTTP request/decoded response bodies, not PostgreSQL wire/RSC/browser bytes",
+        "resourceCoverage": "Benchmark worker CPU and endpoint RSS samples; not application/server/PostgreSQL/container resources",
+        "clock": "performance.now",
+        "retryPolicy": "none",
+        "browserJourney": false
+      },
+      "preparation": [
+        {
+          "volume": 10,
+          "records": 10,
+          "decisionRevisions": 2,
+          "elapsedMs": 160.64325099999996
+        },
+        {
+          "volume": 100,
+          "records": 100,
+          "decisionRevisions": 2,
+          "elapsedMs": 296.0221089999998
+        },
+        {
+          "volume": 1000,
+          "records": 1000,
+          "decisionRevisions": 2,
+          "elapsedMs": 1650.7770859999996
+        }
+      ],
+      "cleanup": {
+        "status": "PASS",
+        "remaining": {
+          "users": 0,
+          "ideas": 0,
+          "activities": 0
+        },
+        "scope": "Only own tracked fixture IDs; no stale namespace cleanup"
+      },
+      "errors": [],
+      "workerResourceUsage": {
+        "userCPUTime": 2353264,
+        "systemCPUTime": 332990,
+        "maxRSS": 136352,
+        "sharedMemorySize": 0,
+        "unsharedDataSize": 0,
+        "unsharedStackSize": 0,
+        "minorPageFault": 54502,
+        "majorPageFault": 154,
+        "swappedOut": 0,
+        "fsRead": 0,
+        "fsWrite": 0,
+        "ipcSent": 4910,
+        "ipcReceived": 6123,
+        "signalsCount": 0,
+        "voluntaryContextSwitches": 373,
+        "involuntaryContextSwitches": 13331
+      },
+      "volumes": [
+        {
+          "volume": 10,
+          "stages": {
+            "list-authorized": {
+              "latency": {
+                "n": 20,
+                "medianMs": 5.877872999999909,
+                "p95Ms": 12.424634999999398,
+                "minMs": 4.114173999999366,
+                "maxMs": 35.63299000000006
+              },
+              "queriesPerSample": [
+                1
+              ],
+              "reads": 20,
+              "writes": 0,
+              "projectedResultBytes": [
+                8018
+              ],
+              "cpuUserUs": 21880,
+              "cpuSystemUs": 4567,
+              "rssEndpointMaxBytes": 99696640,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-current": {
+              "latency": {
+                "n": 20,
+                "medianMs": 6.767181000000164,
+                "p95Ms": 12.055890000000545,
+                "minMs": 4.419643999999607,
+                "maxMs": 18.47705500000029
+              },
+              "queriesPerSample": [
+                2
+              ],
+              "reads": 40,
+              "writes": 0,
+              "projectedResultBytes": [
+                970
+              ],
+              "cpuUserUs": 23870,
+              "cpuSystemUs": 5068,
+              "rssEndpointMaxBytes": 99758080,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "history-and-author": {
+              "latency": {
+                "n": 20,
+                "medianMs": 12.456304500000442,
+                "p95Ms": 27.948953000000074,
+                "minMs": 8.715901999999915,
+                "maxMs": 30.2396090000002
+              },
+              "queriesPerSample": [
+                4
+              ],
+              "reads": 80,
+              "writes": 0,
+              "projectedResultBytes": [
+                520
+              ],
+              "cpuUserUs": 51957,
+              "cpuSystemUs": 10211,
+              "rssEndpointMaxBytes": 99856384,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "reuse-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 16.864325999999892,
+                "p95Ms": 32.00304800000049,
+                "minMs": 11.929176999999981,
+                "maxMs": 37.06180200000017
+              },
+              "queriesPerSample": [
+                9
+              ],
+              "reads": 120,
+              "writes": 60,
+              "projectedResultBytes": [
+                603,
+                604
+              ],
+              "cpuUserUs": 46847,
+              "cpuSystemUs": 10757,
+              "rssEndpointMaxBytes": 99991552,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "read-origin-snapshot": {
+              "latency": {
+                "n": 20,
+                "medianMs": 10.77962750000006,
+                "p95Ms": 21.885631000000103,
+                "minMs": 8.454013999999916,
+                "maxMs": 104.24399899999935
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 32112,
+              "cpuSystemUs": 7457,
+              "rssEndpointMaxBytes": 100057088,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 12.130473000000165,
+                "p95Ms": 27.475335999999515,
+                "minMs": 8.278338000000076,
+                "maxMs": 28.927883000000293
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                774,
+                775
+              ],
+              "cpuUserUs": 28719,
+              "cpuSystemUs": 7579,
+              "rssEndpointMaxBytes": 100134912,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "backend-total": {
+              "latency": {
+                "n": 20,
+                "medianMs": 63.232220999999754,
+                "p95Ms": 122.79095100000086,
+                "minMs": 48.300326000000496,
+                "maxMs": 208.50162399999954
+              },
+              "queriesPerSample": [
+                26
+              ],
+              "reads": null,
+              "writes": null,
+              "projectedResultBytes": null,
+              "cpuUserUs": null,
+              "cpuSystemUs": null,
+              "rssEndpointMaxBytes": null,
+              "observedHttpRequests": null,
+              "httpDecodedResponseBodyBytes": null,
+              "note": "Only elapsed time and derived query count measured here. Other zero cells in raw backend-total rows are structural placeholders, normalized to null."
+            }
+          },
+          "observedDomainSqlCalls": 520,
+          "observedReadStatements": 460,
+          "observedWriteStatements": 60,
+          "realAuthAndReadback": {
+            "auth-initial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 102.22053199999982,
+                "p95Ms": 102.22053199999982,
+                "minMs": 102.22053199999982,
+                "maxMs": 102.22053199999982
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 4886,
+              "cpuSystemUs": 271,
+              "rssEndpointMaxBytes": 90161152,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2082
+            },
+            "auth-logout": {
+              "latency": {
+                "n": 1,
+                "medianMs": 19.834154000000126,
+                "p95Ms": 19.834154000000126,
+                "minMs": 19.834154000000126,
+                "maxMs": 19.834154000000126
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                18
+              ],
+              "cpuUserUs": 2957,
+              "cpuSystemUs": 117,
+              "rssEndpointMaxBytes": 100233216,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "auth-new-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 70.71507800000018,
+                "p95Ms": 70.71507800000018,
+                "minMs": 70.71507800000018,
+                "maxMs": 70.71507800000018
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1388,
+              "cpuSystemUs": 193,
+              "rssEndpointMaxBytes": 100380672,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2082
+            },
+            "new-auth-service-readback": {
+              "latency": {
+                "n": 1,
+                "medianMs": 10.651538000000073,
+                "p95Ms": 10.651538000000073,
+                "minMs": 10.651538000000073,
+                "maxMs": 10.651538000000073
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 1276,
+              "cpuSystemUs": 319,
+              "rssEndpointMaxBytes": 100454400,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "other-account-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 71.73520199999984,
+                "p95Ms": 71.73520199999984,
+                "minMs": 71.73520199999984,
+                "maxMs": 71.73520199999984
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1147,
+              "cpuSystemUs": 88,
+              "rssEndpointMaxBytes": 100585472,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2082
+            },
+            "other-account-denial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 12.480297000000064,
+                "p95Ms": 12.480297000000064,
+                "minMs": 12.480297000000064,
+                "maxMs": 12.480297000000064
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                15
+              ],
+              "cpuUserUs": 2324,
+              "cpuSystemUs": 469,
+              "rssEndpointMaxBytes": 100728832,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            }
+          }
+        },
+        {
+          "volume": 100,
+          "stages": {
+            "list-authorized": {
+              "latency": {
+                "n": 20,
+                "medianMs": 6.587297500000204,
+                "p95Ms": 7.846773999999641,
+                "minMs": 5.930133000000751,
+                "maxMs": 9.82930800000031
+              },
+              "queriesPerSample": [
+                1
+              ],
+              "reads": 20,
+              "writes": 0,
+              "projectedResultBytes": [
+                80827
+              ],
+              "cpuUserUs": 62275,
+              "cpuSystemUs": 8360,
+              "rssEndpointMaxBytes": 110645248,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-current": {
+              "latency": {
+                "n": 20,
+                "medianMs": 4.739642499999718,
+                "p95Ms": 7.569150999999692,
+                "minMs": 4.208098000000064,
+                "maxMs": 8.961845000000721
+              },
+              "queriesPerSample": [
+                2
+              ],
+              "reads": 40,
+              "writes": 0,
+              "projectedResultBytes": [
+                970
+              ],
+              "cpuUserUs": 48468,
+              "cpuSystemUs": 4520,
+              "rssEndpointMaxBytes": 110645248,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "history-and-author": {
+              "latency": {
+                "n": 20,
+                "medianMs": 8.848648999999568,
+                "p95Ms": 14.25016400000004,
+                "minMs": 8.01951999999983,
+                "maxMs": 19.626142000000073
+              },
+              "queriesPerSample": [
+                4
+              ],
+              "reads": 80,
+              "writes": 0,
+              "projectedResultBytes": [
+                520
+              ],
+              "cpuUserUs": 50414,
+              "cpuSystemUs": 7322,
+              "rssEndpointMaxBytes": 110645248,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "reuse-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 12.044823000000179,
+                "p95Ms": 15.295247000000018,
+                "minMs": 11.008332999999766,
+                "maxMs": 22.811681000000135
+              },
+              "queriesPerSample": [
+                9
+              ],
+              "reads": 120,
+              "writes": 60,
+              "projectedResultBytes": [
+                604,
+                605
+              ],
+              "cpuUserUs": 38407,
+              "cpuSystemUs": 7481,
+              "rssEndpointMaxBytes": 110645248,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "read-origin-snapshot": {
+              "latency": {
+                "n": 20,
+                "medianMs": 8.137105000000247,
+                "p95Ms": 9.207884000000377,
+                "minMs": 7.615279999999984,
+                "maxMs": 9.47511300000042
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 20076,
+              "cpuSystemUs": 4798,
+              "rssEndpointMaxBytes": 110645248,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 8.724653000000217,
+                "p95Ms": 10.95825700000023,
+                "minMs": 7.828426000000036,
+                "maxMs": 11.243328999999903
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                775,
+                776
+              ],
+              "cpuUserUs": 22505,
+              "cpuSystemUs": 4972,
+              "rssEndpointMaxBytes": 110645248,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "backend-total": {
+              "latency": {
+                "n": 20,
+                "medianMs": 50.36540299999979,
+                "p95Ms": 60.56394999999975,
+                "minMs": 47.73001699999986,
+                "maxMs": 79.10055700000066
+              },
+              "queriesPerSample": [
+                26
+              ],
+              "reads": null,
+              "writes": null,
+              "projectedResultBytes": null,
+              "cpuUserUs": null,
+              "cpuSystemUs": null,
+              "rssEndpointMaxBytes": null,
+              "observedHttpRequests": null,
+              "httpDecodedResponseBodyBytes": null,
+              "note": "Only elapsed time and derived query count measured here. Other zero cells in raw backend-total rows are structural placeholders, normalized to null."
+            }
+          },
+          "observedDomainSqlCalls": 520,
+          "observedReadStatements": 460,
+          "observedWriteStatements": 60,
+          "realAuthAndReadback": {
+            "auth-initial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 70.322854,
+                "p95Ms": 70.322854,
+                "minMs": 70.322854,
+                "maxMs": 70.322854
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1161,
+              "cpuSystemUs": 113,
+              "rssEndpointMaxBytes": 101015552,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2081
+            },
+            "auth-logout": {
+              "latency": {
+                "n": 1,
+                "medianMs": 13.476786000000175,
+                "p95Ms": 13.476786000000175,
+                "minMs": 13.476786000000175,
+                "maxMs": 13.476786000000175
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                18
+              ],
+              "cpuUserUs": 1088,
+              "cpuSystemUs": 42,
+              "rssEndpointMaxBytes": 110653440,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "auth-new-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 71.07341699999961,
+                "p95Ms": 71.07341699999961,
+                "minMs": 71.07341699999961,
+                "maxMs": 71.07341699999961
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1379,
+              "cpuSystemUs": 71,
+              "rssEndpointMaxBytes": 110657536,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2081
+            },
+            "new-auth-service-readback": {
+              "latency": {
+                "n": 1,
+                "medianMs": 8.260290999999597,
+                "p95Ms": 8.260290999999597,
+                "minMs": 8.260290999999597,
+                "maxMs": 8.260290999999597
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 809,
+              "cpuSystemUs": 254,
+              "rssEndpointMaxBytes": 110657536,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "other-account-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 72.93697099999918,
+                "p95Ms": 72.93697099999918,
+                "minMs": 72.93697099999918,
+                "maxMs": 72.93697099999918
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1201,
+              "cpuSystemUs": 55,
+              "rssEndpointMaxBytes": 110665728,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2082
+            },
+            "other-account-denial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 24.243414999999914,
+                "p95Ms": 24.243414999999914,
+                "minMs": 24.243414999999914,
+                "maxMs": 24.243414999999914
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                15
+              ],
+              "cpuUserUs": 2177,
+              "cpuSystemUs": 551,
+              "rssEndpointMaxBytes": 110665728,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            }
+          }
+        },
+        {
+          "volume": 1000,
+          "stages": {
+            "list-authorized": {
+              "latency": {
+                "n": 20,
+                "medianMs": 34.581106999999975,
+                "p95Ms": 46.1830489999993,
+                "minMs": 31.489129999999932,
+                "maxMs": 49.2941780000001
+              },
+              "queriesPerSample": [
+                1
+              ],
+              "reads": 20,
+              "writes": 0,
+              "projectedResultBytes": [
+                809826
+              ],
+              "cpuUserUs": 573170,
+              "cpuSystemUs": 50310,
+              "rssEndpointMaxBytes": 134750208,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-current": {
+              "latency": {
+                "n": 20,
+                "medianMs": 7.627735999999459,
+                "p95Ms": 11.302144999999655,
+                "minMs": 5.549639999999272,
+                "maxMs": 13.993952000000718
+              },
+              "queriesPerSample": [
+                2
+              ],
+              "reads": 40,
+              "writes": 0,
+              "projectedResultBytes": [
+                970
+              ],
+              "cpuUserUs": 76797,
+              "cpuSystemUs": 9855,
+              "rssEndpointMaxBytes": 134750208,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "history-and-author": {
+              "latency": {
+                "n": 20,
+                "medianMs": 11.464165000000321,
+                "p95Ms": 19.214899999999034,
+                "minMs": 8.642165000001114,
+                "maxMs": 20.019361000000572
+              },
+              "queriesPerSample": [
+                4
+              ],
+              "reads": 80,
+              "writes": 0,
+              "projectedResultBytes": [
+                520
+              ],
+              "cpuUserUs": 32086,
+              "cpuSystemUs": 7988,
+              "rssEndpointMaxBytes": 134750208,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "reuse-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 15.454070000000684,
+                "p95Ms": 23.795052999999825,
+                "minMs": 11.383154999999533,
+                "maxMs": 39.863382999999885
+              },
+              "queriesPerSample": [
+                9
+              ],
+              "reads": 120,
+              "writes": 60,
+              "projectedResultBytes": [
+                605,
+                606
+              ],
+              "cpuUserUs": 55612,
+              "cpuSystemUs": 10939,
+              "rssEndpointMaxBytes": 134750208,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "read-origin-snapshot": {
+              "latency": {
+                "n": 20,
+                "medianMs": 11.344221000000289,
+                "p95Ms": 14.67149900000004,
+                "minMs": 8.454821999999695,
+                "maxMs": 15.463867000000391
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 19514,
+              "cpuSystemUs": 5842,
+              "rssEndpointMaxBytes": 134750208,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 10.112189499999658,
+                "p95Ms": 13.44941800000015,
+                "minMs": 7.982340999998996,
+                "maxMs": 16.716082999999344
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                776,
+                777
+              ],
+              "cpuUserUs": 17765,
+              "cpuSystemUs": 5638,
+              "rssEndpointMaxBytes": 134750208,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "backend-total": {
+              "latency": {
+                "n": 20,
+                "medianMs": 92.17771399999947,
+                "p95Ms": 122.91030899999896,
+                "minMs": 76.20670299999983,
+                "maxMs": 137.4604650000001
+              },
+              "queriesPerSample": [
+                26
+              ],
+              "reads": null,
+              "writes": null,
+              "projectedResultBytes": null,
+              "cpuUserUs": null,
+              "cpuSystemUs": null,
+              "rssEndpointMaxBytes": null,
+              "observedHttpRequests": null,
+              "httpDecodedResponseBodyBytes": null,
+              "note": "Only elapsed time and derived query count measured here. Other zero cells in raw backend-total rows are structural placeholders, normalized to null."
+            }
+          },
+          "observedDomainSqlCalls": 520,
+          "observedReadStatements": 460,
+          "observedWriteStatements": 60,
+          "realAuthAndReadback": {
+            "auth-initial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 95.78784300000007,
+                "p95Ms": 95.78784300000007,
+                "minMs": 95.78784300000007,
+                "maxMs": 95.78784300000007
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1314,
+              "cpuSystemUs": 84,
+              "rssEndpointMaxBytes": 110669824,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2082
+            },
+            "auth-logout": {
+              "latency": {
+                "n": 1,
+                "medianMs": 9.433563000000504,
+                "p95Ms": 9.433563000000504,
+                "minMs": 9.433563000000504,
+                "maxMs": 9.433563000000504
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                18
+              ],
+              "cpuUserUs": 1105,
+              "cpuSystemUs": 70,
+              "rssEndpointMaxBytes": 134770688,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "auth-new-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 69.63833499999964,
+                "p95Ms": 69.63833499999964,
+                "minMs": 69.63833499999964,
+                "maxMs": 69.63833499999964
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1241,
+              "cpuSystemUs": 55,
+              "rssEndpointMaxBytes": 134778880,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2082
+            },
+            "new-auth-service-readback": {
+              "latency": {
+                "n": 1,
+                "medianMs": 8.692478000000847,
+                "p95Ms": 8.692478000000847,
+                "minMs": 8.692478000000847,
+                "maxMs": 8.692478000000847
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 1096,
+              "cpuSystemUs": 252,
+              "rssEndpointMaxBytes": 134778880,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "other-account-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 65.89814400000068,
+                "p95Ms": 65.89814400000068,
+                "minMs": 65.89814400000068,
+                "maxMs": 65.89814400000068
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1113,
+              "cpuSystemUs": 64,
+              "rssEndpointMaxBytes": 134803456,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2082
+            },
+            "other-account-denial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 10.693930999999793,
+                "p95Ms": 10.693930999999793,
+                "minMs": 10.693930999999793,
+                "maxMs": 10.693930999999793
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                15
+              ],
+              "cpuUserUs": 1274,
+              "cpuSystemUs": 324,
+              "rssEndpointMaxBytes": 134807552,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "cohort": 2,
+      "environment": {
+        "node": "v22.23.2",
+        "platform": "darwin",
+        "arch": "x64",
+        "osRelease": "24.6.0",
+        "logicalCpus": 12,
+        "totalMemoryBytes": 17179869184,
+        "mode": "Vitest, single worker, native local PostgreSQL/Auth; no Next server or browser"
+      },
+      "method": {
+        "volumes": [
+          10,
+          100,
+          1000
+        ],
+        "repetitions": 20,
+        "warmupIterations": 2,
+        "volumeOrder": "ascending",
+        "cache": "warm after seeding; not reset",
+        "sqlCoverage": "Statements inside injected service transaction; excludes BEGIN/COMMIT/timeouts and Auth internals",
+        "byteCoverage": "JSON UTF8 result projection + SDK HTTP request/decoded response bodies, not PostgreSQL wire/RSC/browser bytes",
+        "resourceCoverage": "Benchmark worker CPU and endpoint RSS samples; not application/server/PostgreSQL/container resources",
+        "clock": "performance.now",
+        "retryPolicy": "none",
+        "browserJourney": false
+      },
+      "preparation": [
+        {
+          "volume": 10,
+          "records": 10,
+          "decisionRevisions": 2,
+          "elapsedMs": 355.21803599999976
+        },
+        {
+          "volume": 100,
+          "records": 100,
+          "decisionRevisions": 2,
+          "elapsedMs": 810.2012560000003
+        },
+        {
+          "volume": 1000,
+          "records": 1000,
+          "decisionRevisions": 2,
+          "elapsedMs": 3204.211997
+        }
+      ],
+      "cleanup": {
+        "status": "PASS",
+        "remaining": {
+          "users": 0,
+          "ideas": 0,
+          "activities": 0
+        },
+        "scope": "Only own tracked fixture IDs; no stale namespace cleanup"
+      },
+      "errors": [],
+      "workerResourceUsage": {
+        "userCPUTime": 3641445,
+        "systemCPUTime": 533847,
+        "maxRSS": 128544,
+        "sharedMemorySize": 0,
+        "unsharedDataSize": 0,
+        "unsharedStackSize": 0,
+        "minorPageFault": 53863,
+        "majorPageFault": 163,
+        "swappedOut": 0,
+        "fsRead": 0,
+        "fsWrite": 0,
+        "ipcSent": 4910,
+        "ipcReceived": 5862,
+        "signalsCount": 0,
+        "voluntaryContextSwitches": 328,
+        "involuntaryContextSwitches": 18640
+      },
+      "volumes": [
+        {
+          "volume": 10,
+          "stages": {
+            "list-authorized": {
+              "latency": {
+                "n": 20,
+                "medianMs": 7.975139999999556,
+                "p95Ms": 11.734610999999859,
+                "minMs": 6.370339999999487,
+                "maxMs": 11.935637999999926
+              },
+              "queriesPerSample": [
+                1
+              ],
+              "reads": 20,
+              "writes": 0,
+              "projectedResultBytes": [
+                8018
+              ],
+              "cpuUserUs": 30509,
+              "cpuSystemUs": 6275,
+              "rssEndpointMaxBytes": 97628160,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-current": {
+              "latency": {
+                "n": 20,
+                "medianMs": 10.388806499999646,
+                "p95Ms": 13.172308000000157,
+                "minMs": 7.797083999999813,
+                "maxMs": 17.76775600000019
+              },
+              "queriesPerSample": [
+                2
+              ],
+              "reads": 40,
+              "writes": 0,
+              "projectedResultBytes": [
+                970
+              ],
+              "cpuUserUs": 40329,
+              "cpuSystemUs": 7434,
+              "rssEndpointMaxBytes": 97689600,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "history-and-author": {
+              "latency": {
+                "n": 20,
+                "medianMs": 20.922593000000234,
+                "p95Ms": 27.548502999999982,
+                "minMs": 15.421236000000135,
+                "maxMs": 29.19642599999952
+              },
+              "queriesPerSample": [
+                4
+              ],
+              "reads": 80,
+              "writes": 0,
+              "projectedResultBytes": [
+                520
+              ],
+              "cpuUserUs": 78034,
+              "cpuSystemUs": 13909,
+              "rssEndpointMaxBytes": 97787904,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "reuse-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 26.138592999999673,
+                "p95Ms": 32.38113700000031,
+                "minMs": 21.613761000000522,
+                "maxMs": 33.63604300000043
+              },
+              "queriesPerSample": [
+                9
+              ],
+              "reads": 120,
+              "writes": 60,
+              "projectedResultBytes": [
+                603,
+                604
+              ],
+              "cpuUserUs": 77138,
+              "cpuSystemUs": 15649,
+              "rssEndpointMaxBytes": 97923072,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "read-origin-snapshot": {
+              "latency": {
+                "n": 20,
+                "medianMs": 16.792873499999587,
+                "p95Ms": 23.66011199999957,
+                "minMs": 14.167617999999493,
+                "maxMs": 25.90748799999983
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 53488,
+              "cpuSystemUs": 10879,
+              "rssEndpointMaxBytes": 98000896,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 17.727223500000036,
+                "p95Ms": 28.732316999999966,
+                "minMs": 14.15827200000058,
+                "maxMs": 34.405141999999614
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                774,
+                775
+              ],
+              "cpuUserUs": 46379,
+              "cpuSystemUs": 10800,
+              "rssEndpointMaxBytes": 98078720,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "backend-total": {
+              "latency": {
+                "n": 20,
+                "medianMs": 104.15925699999934,
+                "p95Ms": 133.56215599999996,
+                "minMs": 85.89623299999948,
+                "maxMs": 140.75416200000018
+              },
+              "queriesPerSample": [
+                26
+              ],
+              "reads": null,
+              "writes": null,
+              "projectedResultBytes": null,
+              "cpuUserUs": null,
+              "cpuSystemUs": null,
+              "rssEndpointMaxBytes": null,
+              "observedHttpRequests": null,
+              "httpDecodedResponseBodyBytes": null,
+              "note": "Only elapsed time and derived query count measured here. Other zero cells in raw backend-total rows are structural placeholders, normalized to null."
+            }
+          },
+          "observedDomainSqlCalls": 520,
+          "observedReadStatements": 460,
+          "observedWriteStatements": 60,
+          "realAuthAndReadback": {
+            "auth-initial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 114.55729799999972,
+                "p95Ms": 114.55729799999972,
+                "minMs": 114.55729799999972,
+                "maxMs": 114.55729799999972
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 5516,
+              "cpuSystemUs": 358,
+              "rssEndpointMaxBytes": 87498752,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2084
+            },
+            "auth-logout": {
+              "latency": {
+                "n": 1,
+                "medianMs": 18.03027999999904,
+                "p95Ms": 18.03027999999904,
+                "minMs": 18.03027999999904,
+                "maxMs": 18.03027999999904
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                18
+              ],
+              "cpuUserUs": 4592,
+              "cpuSystemUs": 365,
+              "rssEndpointMaxBytes": 98181120,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "auth-new-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 98.17048400000022,
+                "p95Ms": 98.17048400000022,
+                "minMs": 98.17048400000022,
+                "maxMs": 98.17048400000022
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 2426,
+              "cpuSystemUs": 368,
+              "rssEndpointMaxBytes": 98353152,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2084
+            },
+            "new-auth-service-readback": {
+              "latency": {
+                "n": 1,
+                "medianMs": 15.707042000000001,
+                "p95Ms": 15.707042000000001,
+                "minMs": 15.707042000000001,
+                "maxMs": 15.707042000000001
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 1992,
+              "cpuSystemUs": 478,
+              "rssEndpointMaxBytes": 98426880,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "other-account-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 93.83675700000094,
+                "p95Ms": 93.83675700000094,
+                "minMs": 93.83675700000094,
+                "maxMs": 93.83675700000094
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1709,
+              "cpuSystemUs": 161,
+              "rssEndpointMaxBytes": 98562048,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2084
+            },
+            "other-account-denial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 22.777775999998994,
+                "p95Ms": 22.777775999998994,
+                "minMs": 22.777775999998994,
+                "maxMs": 22.777775999998994
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                15
+              ],
+              "cpuUserUs": 4255,
+              "cpuSystemUs": 786,
+              "rssEndpointMaxBytes": 98713600,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            }
+          }
+        },
+        {
+          "volume": 100,
+          "stages": {
+            "list-authorized": {
+              "latency": {
+                "n": 20,
+                "medianMs": 10.487264500000492,
+                "p95Ms": 12.099065999998857,
+                "minMs": 9.793830999999045,
+                "maxMs": 13.13165299999855
+              },
+              "queriesPerSample": [
+                1
+              ],
+              "reads": 20,
+              "writes": 0,
+              "projectedResultBytes": [
+                80827
+              ],
+              "cpuUserUs": 83438,
+              "cpuSystemUs": 10413,
+              "rssEndpointMaxBytes": 108032000,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-current": {
+              "latency": {
+                "n": 20,
+                "medianMs": 8.589464499999849,
+                "p95Ms": 10.024701000000277,
+                "minMs": 7.56420799999978,
+                "maxMs": 15.974884999999631
+              },
+              "queriesPerSample": [
+                2
+              ],
+              "reads": 40,
+              "writes": 0,
+              "projectedResultBytes": [
+                970
+              ],
+              "cpuUserUs": 79164,
+              "cpuSystemUs": 9791,
+              "rssEndpointMaxBytes": 108032000,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "history-and-author": {
+              "latency": {
+                "n": 20,
+                "medianMs": 15.814262499999131,
+                "p95Ms": 21.677875999999742,
+                "minMs": 13.774112000000969,
+                "maxMs": 22.394599999999627
+              },
+              "queriesPerSample": [
+                4
+              ],
+              "reads": 80,
+              "writes": 0,
+              "projectedResultBytes": [
+                520
+              ],
+              "cpuUserUs": 93206,
+              "cpuSystemUs": 11540,
+              "rssEndpointMaxBytes": 108032000,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "reuse-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 22.702166500001113,
+                "p95Ms": 30.28127399999903,
+                "minMs": 19.317967000000863,
+                "maxMs": 31.59842700000081
+              },
+              "queriesPerSample": [
+                9
+              ],
+              "reads": 120,
+              "writes": 60,
+              "projectedResultBytes": [
+                604,
+                605
+              ],
+              "cpuUserUs": 76928,
+              "cpuSystemUs": 12449,
+              "rssEndpointMaxBytes": 108032000,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "read-origin-snapshot": {
+              "latency": {
+                "n": 20,
+                "medianMs": 14.505525000000489,
+                "p95Ms": 16.040800000000672,
+                "minMs": 13.218353000000207,
+                "maxMs": 17.118234999999913
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 39467,
+              "cpuSystemUs": 7876,
+              "rssEndpointMaxBytes": 108032000,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 14.568726000000424,
+                "p95Ms": 22.9764920000016,
+                "minMs": 13.085021999999299,
+                "maxMs": 45.08365099999901
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                775,
+                776
+              ],
+              "cpuUserUs": 39767,
+              "cpuSystemUs": 8061,
+              "rssEndpointMaxBytes": 108032000,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "backend-total": {
+              "latency": {
+                "n": 20,
+                "medianMs": 88.70725350000066,
+                "p95Ms": 111.9471590000012,
+                "minMs": 82.67397000000165,
+                "maxMs": 117.35871700000098
+              },
+              "queriesPerSample": [
+                26
+              ],
+              "reads": null,
+              "writes": null,
+              "projectedResultBytes": null,
+              "cpuUserUs": null,
+              "cpuSystemUs": null,
+              "rssEndpointMaxBytes": null,
+              "observedHttpRequests": null,
+              "httpDecodedResponseBodyBytes": null,
+              "note": "Only elapsed time and derived query count measured here. Other zero cells in raw backend-total rows are structural placeholders, normalized to null."
+            }
+          },
+          "observedDomainSqlCalls": 520,
+          "observedReadStatements": 460,
+          "observedWriteStatements": 60,
+          "realAuthAndReadback": {
+            "auth-initial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 103.13113600000179,
+                "p95Ms": 103.13113600000179,
+                "minMs": 103.13113600000179,
+                "maxMs": 103.13113600000179
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1714,
+              "cpuSystemUs": 197,
+              "rssEndpointMaxBytes": 98983936,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2084
+            },
+            "auth-logout": {
+              "latency": {
+                "n": 1,
+                "medianMs": 11.82431700000052,
+                "p95Ms": 11.82431700000052,
+                "minMs": 11.82431700000052,
+                "maxMs": 11.82431700000052
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                18
+              ],
+              "cpuUserUs": 1310,
+              "cpuSystemUs": 67,
+              "rssEndpointMaxBytes": 108036096,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "auth-new-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 94.3945590000003,
+                "p95Ms": 94.3945590000003,
+                "minMs": 94.3945590000003,
+                "maxMs": 94.3945590000003
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 2083,
+              "cpuSystemUs": 143,
+              "rssEndpointMaxBytes": 108052480,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2084
+            },
+            "new-auth-service-readback": {
+              "latency": {
+                "n": 1,
+                "medianMs": 13.162415000000692,
+                "p95Ms": 13.162415000000692,
+                "minMs": 13.162415000000692,
+                "maxMs": 13.162415000000692
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 1511,
+              "cpuSystemUs": 355,
+              "rssEndpointMaxBytes": 108056576,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "other-account-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 92.34089700000004,
+                "p95Ms": 92.34089700000004,
+                "minMs": 92.34089700000004,
+                "maxMs": 92.34089700000004
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1441,
+              "cpuSystemUs": 79,
+              "rssEndpointMaxBytes": 108056576,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2084
+            },
+            "other-account-denial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 17.3131740000008,
+                "p95Ms": 17.3131740000008,
+                "minMs": 17.3131740000008,
+                "maxMs": 17.3131740000008
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                15
+              ],
+              "cpuUserUs": 2345,
+              "cpuSystemUs": 532,
+              "rssEndpointMaxBytes": 108060672,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            }
+          }
+        },
+        {
+          "volume": 1000,
+          "stages": {
+            "list-authorized": {
+              "latency": {
+                "n": 20,
+                "medianMs": 50.75774799999999,
+                "p95Ms": 86.98653300000115,
+                "minMs": 42.67212499999914,
+                "maxMs": 93.50667799999974
+              },
+              "queriesPerSample": [
+                1
+              ],
+              "reads": 20,
+              "writes": 0,
+              "projectedResultBytes": [
+                809826
+              ],
+              "cpuUserUs": 780191,
+              "cpuSystemUs": 78609,
+              "rssEndpointMaxBytes": 128344064,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-current": {
+              "latency": {
+                "n": 20,
+                "medianMs": 12.20035850000022,
+                "p95Ms": 22.31503799999882,
+                "minMs": 8.58492699999988,
+                "maxMs": 22.935708000000886
+              },
+              "queriesPerSample": [
+                2
+              ],
+              "reads": 40,
+              "writes": 0,
+              "projectedResultBytes": [
+                970
+              ],
+              "cpuUserUs": 140014,
+              "cpuSystemUs": 17382,
+              "rssEndpointMaxBytes": 128344064,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "history-and-author": {
+              "latency": {
+                "n": 20,
+                "medianMs": 19.508630999999696,
+                "p95Ms": 34.09196300000076,
+                "minMs": 14.551567000000432,
+                "maxMs": 34.43846900000062
+              },
+              "queriesPerSample": [
+                4
+              ],
+              "reads": 80,
+              "writes": 0,
+              "projectedResultBytes": [
+                520
+              ],
+              "cpuUserUs": 47715,
+              "cpuSystemUs": 11506,
+              "rssEndpointMaxBytes": 128217088,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "reuse-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 25.446147000000565,
+                "p95Ms": 47.10362500000156,
+                "minMs": 20.022585000000618,
+                "maxMs": 111.3847110000006
+              },
+              "queriesPerSample": [
+                9
+              ],
+              "reads": 120,
+              "writes": 60,
+              "projectedResultBytes": [
+                605,
+                606
+              ],
+              "cpuUserUs": 99986,
+              "cpuSystemUs": 16350,
+              "rssEndpointMaxBytes": 128217088,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "read-origin-snapshot": {
+              "latency": {
+                "n": 20,
+                "medianMs": 15.479045999999471,
+                "p95Ms": 38.59538199999952,
+                "minMs": 13.314179000000877,
+                "maxMs": 99.81708499999877
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 34719,
+              "cpuSystemUs": 8936,
+              "rssEndpointMaxBytes": 128217088,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "recover-private-activity": {
+              "latency": {
+                "n": 20,
+                "medianMs": 16.954688500000884,
+                "p95Ms": 32.22581200000059,
+                "minMs": 13.610688000000664,
+                "maxMs": 35.324642000001404
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 100,
+              "writes": 0,
+              "projectedResultBytes": [
+                776,
+                777
+              ],
+              "cpuUserUs": 34173,
+              "cpuSystemUs": 8800,
+              "rssEndpointMaxBytes": 128217088,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "backend-total": {
+              "latency": {
+                "n": 20,
+                "medianMs": 140.73440050000045,
+                "p95Ms": 239.37156200000027,
+                "minMs": 118.55067299999973,
+                "maxMs": 345.54738199999883
+              },
+              "queriesPerSample": [
+                26
+              ],
+              "reads": null,
+              "writes": null,
+              "projectedResultBytes": null,
+              "cpuUserUs": null,
+              "cpuSystemUs": null,
+              "rssEndpointMaxBytes": null,
+              "observedHttpRequests": null,
+              "httpDecodedResponseBodyBytes": null,
+              "note": "Only elapsed time and derived query count measured here. Other zero cells in raw backend-total rows are structural placeholders, normalized to null."
+            }
+          },
+          "observedDomainSqlCalls": 520,
+          "observedReadStatements": 460,
+          "observedWriteStatements": 60,
+          "realAuthAndReadback": {
+            "auth-initial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 94.00662399999965,
+                "p95Ms": 94.00662399999965,
+                "minMs": 94.00662399999965,
+                "maxMs": 94.00662399999965
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 3157,
+              "cpuSystemUs": 209,
+              "rssEndpointMaxBytes": 108077056,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2084
+            },
+            "auth-logout": {
+              "latency": {
+                "n": 1,
+                "medianMs": 14.352038999999422,
+                "p95Ms": 14.352038999999422,
+                "minMs": 14.352038999999422,
+                "maxMs": 14.352038999999422
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                18
+              ],
+              "cpuUserUs": 1303,
+              "cpuSystemUs": 56,
+              "rssEndpointMaxBytes": 128217088,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "auth-new-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 93.71442600000046,
+                "p95Ms": 93.71442600000046,
+                "minMs": 93.71442600000046,
+                "maxMs": 93.71442600000046
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1714,
+              "cpuSystemUs": 97,
+              "rssEndpointMaxBytes": 128217088,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2083
+            },
+            "new-auth-service-readback": {
+              "latency": {
+                "n": 1,
+                "medianMs": 18.513339000000997,
+                "p95Ms": 18.513339000000997,
+                "minMs": 18.513339000000997,
+                "maxMs": 18.513339000000997
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                193
+              ],
+              "cpuUserUs": 2119,
+              "cpuSystemUs": 460,
+              "rssEndpointMaxBytes": 128225280,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            },
+            "other-account-login": {
+              "latency": {
+                "n": 1,
+                "medianMs": 113.32656700000007,
+                "p95Ms": 113.32656700000007,
+                "minMs": 113.32656700000007,
+                "maxMs": 113.32656700000007
+              },
+              "queriesPerSample": [
+                0
+              ],
+              "reads": 0,
+              "writes": 0,
+              "projectedResultBytes": [
+                22
+              ],
+              "cpuUserUs": 1840,
+              "cpuSystemUs": 132,
+              "rssEndpointMaxBytes": 128241664,
+              "observedHttpRequests": 1,
+              "httpDecodedResponseBodyBytes": 2084
+            },
+            "other-account-denial": {
+              "latency": {
+                "n": 1,
+                "medianMs": 25.059096000000864,
+                "p95Ms": 25.059096000000864,
+                "minMs": 25.059096000000864,
+                "maxMs": 25.059096000000864
+              },
+              "queriesPerSample": [
+                5
+              ],
+              "reads": 5,
+              "writes": 0,
+              "projectedResultBytes": [
+                15
+              ],
+              "cpuUserUs": 3323,
+              "cpuSystemUs": 707,
+              "rssEndpointMaxBytes": 128241664,
+              "observedHttpRequests": 0,
+              "httpDecodedResponseBodyBytes": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "quantiles": "Conventional median; p95 nearest rank ceil(.95*n); no interpolation or confidence interval. Each backend stage n20 per cohort; each Auth stage n1 per volume/cohort. Cohorts not pooled.",
+  "statisticalLimits": [
+    "Only two sequential warm-cache runs, volume order10→100→1000; no load, scheduling, GC or thermal control.",
+    "Uniform short synthetic ideas and one target with two decision revisions; not representative of all memory corpora.",
+    "Preparation and two warmup iterations excluded from distributions; no cold-cache comparison.",
+    "Injected SQL includes one explicit diagnostic authorship query per iteration, and excludes transaction control and Auth internals. JSON sizes are projections, not HTTP/browser wire transfer.",
+    "CPU/RSS belong to the benchmark worker and instrumentation; global maxRSS also includes setup/cleanup/module loading.",
+    "Native Auth SDK and injected verified user test service authority; no Next cookies, browser redirects or DOM were exercised."
+  ],
+  "economics": {
+    "method": "Reused ENG-12 simulate; known zero inference share only, other evidence_only parameters remain unknown; no monthly volume extrapolation.",
+    "parametersChanged": {
+      "inferenceShare": 0,
+      "modelId": null
+    },
+    "realInferenceCalls": 0,
+    "realInferenceTokens": 0,
+    "marginalInferenceUsd": 0,
+    "totalUsd": null,
+    "fixedMonthlyUsd": {
+      "hosting": null,
+      "database": null,
+      "security": null,
+      "backups": null,
+      "observability": null,
+      "domains": null,
+      "maintenance": null
+    },
+    "unknownComponents": [
+      "fixed.hosting",
+      "fixed.database",
+      "fixed.security",
+      "fixed.backups",
+      "fixed.observability",
+      "fixed.domains",
+      "fixed.maintenance",
+      "storageUSD",
+      "transferUSD",
+      "stepsUSD",
+      "humanFixedUSD",
+      "humanVariableUSD",
+      "otherUSD"
+    ],
+    "costPerRecoveredKnowledgeUsd": null,
+    "humanEffortSeconds": null,
+    "engineeringTokens": null,
+    "engineeringCostUsd": null,
+    "note": "Local runtime or automated elapsed time is not a production bill or founder work time. No ROI, savings or free infrastructure assumed."
+  },
+  "findings": {
+    "confirmedEndToEndBottlenecks": [],
+    "observedScaling": "Full list returns all N records in one domain SQL query; projected JSON scales from8018 to809826bytes. List latency growth reproduced in both cohorts. Direct recovery uses two instrumented queries at each volume; this does not prove constant latency. Backend query count is unchanged in these samples.",
+    "notDemonstrated": [
+      "Browser wire-transfer excess",
+      "N+1 in the measured service sequence",
+      "Redundant queries safe to remove",
+      "Unnecessary React renders",
+      "Human search effort or time saved"
+    ],
+    "nextProductionCorrection": null,
+    "reason": "Without browser/UX coverage or a breached performance acceptance criterion, no production optimization justified. Any proposed list projection/pagination must preserve search coverage, authorization and source/version semantics and requires separate approval."
+  },
+  "execution": {
+    "browserLaunchAttempts": 1,
+    "browserRetries": 0,
+    "backendCohorts": 2,
+    "plannedMeasuredIterations": 120,
+    "warmupIterations": 12,
+    "measuredDomainSqlPerIteration": [
+      26
+    ],
+    "readStatementsPerIteration": [
+      23
+    ],
+    "writeStatementsPerIteration": [
+      3
+    ],
+    "appHttpRequests": null,
+    "paidExternalServices": 0,
+    "sdkNetworkBoundary": "Only Auth/REST API loopback56151 and PostgreSQL56152; external SDK requests rejected by fixture fetch wrapper.",
+    "globalMachineNetworkObserved": false,
+    "humanInterventionsInsideMeasuredSamples": 0,
+    "humanTimeMeasured": false,
+    "fixtureCleanup": "Both runs confirm zero own users/ideas/activities; no cleanup of preexisting IDs or global state.",
+    "sourceNote": "First cohort used a fixed output filename; repeat used identical measurement code plus a validated output-path parameter. No production code changed."
+  },
+  "provenance": {
+    "base": "d634fc52ad5dc1e2ccffe221b4d5f159148d0ee4",
+    "branch": "dev/digitap",
+    "productionModified": false,
+    "files": [
+      {
+        "path": "operations/productive-memory/benchmark-20261201-raw.json",
+        "sha256": "26d7cd1ec0b00a47ff4f33f072a07c7c1ee900fa7639ac953a49f102afafe789"
+      },
+      {
+        "path": "operations/productive-memory/benchmark-20261201-repeat01-raw.json",
+        "sha256": "a015d1f6566753ee02e41def735c524154be25c8b69ccec72eb19a8a13f4dbed"
+      },
+      {
+        "path": "operations/productive-memory/browser-benchmark-preflight-20261201.json",
+        "sha256": "858d050a1c1ac85e9462722bc4102b9ebd80c9c7ec1b848b98a7a897fdc5d91c"
+      },
+      {
+        "path": "tests/integration/productive-memory-benchmark.database.test.ts",
+        "sha256": "b85c0b9d2341b1521068dd90a00033cd6d468dd9e20e94f71f34440602c342e4"
+      },
+      {
+        "path": "operations/productive-memory/benchmark-summary.mjs",
+        "sha256": "b4ed4d00c59d7c23c0b66ff8f7bb45ecc84736a51178cf4e7dda172a1ba2dacc"
+      },
+      {
+        "path": "operations/productive-memory/benchmark-summary.test.mjs",
+        "sha256": "d91e06ea47bc62ffee969c69fe5f63bf13533174818d3cfda54cf7756f91c766"
+      },
+      {
+        "path": "operations/productive-memory/reuse-check-20261201.json",
+        "sha256": "d1e5450b5fdf60d6f1524992c2beea42190b13adb31bdde806be68f881d02610"
+      },
+      {
+        "path": "src/lib/ideas/service.server.ts",
+        "sha256": "15cd283863c73d617692dc984133d70f0b0636c63bc1bc101188042b5cdeeaf0"
+      },
+      {
+        "path": "src/lib/ideas/decisions.server.ts",
+        "sha256": "ea96828fbe44332aa55850ab90fdab04571bcaba7b63ad71f0751072238c5a20"
+      },
+      {
+        "path": "src/lib/activities/service.server.ts",
+        "sha256": "b6a31cb69271d80a8c7359f2ac72bbf9dd826ddc2ce974acae23b84a0e663ff0"
+      },
+      {
+        "path": "src/lib/database.server.ts",
+        "sha256": "ba0c305104aab6e2e38b272d77483bf7a9b71ee790843d0f8295032499991a7b"
+      },
+      {
+        "path": "operations/eng-12/economics.mjs",
+        "sha256": "f43a43e427a6139b131e3032025764b362a1400ce0467f6a4e6a6ac5c6064f94"
+      }
+    ]
+  }
+}
