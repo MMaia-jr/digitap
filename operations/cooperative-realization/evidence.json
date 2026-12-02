@@ -1,0 +1,89 @@
+{
+  "mission": "IC-RP-01",
+  "state": "IMPLEMENTED_CANDIDATE_PHYSICAL_GATES_BLOCKED",
+  "baseSha": "787832d218410f1578898b11d4adc76ee95838fa",
+  "branch": "feat/inteligencia-produtiva-20261202",
+  "engineering": {
+    "unit": {
+      "exit": 0,
+      "files": 183,
+      "testsPassed": 1483
+    },
+    "typecheck": 0,
+    "lint": {
+      "exit": 0,
+      "preexistingWarnings": 4,
+      "newWarnings": 0
+    },
+    "build": 0,
+    "redPreserved": true,
+    "independentReview": "Scoped R2/R3; concurrency/UUID/retention findings corrected; physical PostgreSQL gate not replaced",
+    "sourceHashes": {
+      "src/app/dashboard/atividade/[id]/page.tsx": "d0b91c215abf3284427bb65fdedf6146c1a6bcb6254ab64d0c0878df4bab8687",
+      "src/components/ProposalForm.tsx": "6ca3cdf39bb16fee94ac74ca8136404f360eaf068908a5e6526f00d4e94000e0",
+      "src/lib/activities/service.server.ts": "c7d248e3cfc16221f725ca49e3b52e270088e8329e7de44dfa07861920c725a0",
+      "src/lib/ideas/service.server.ts": "08283261f244c1a006664141bc5fd9a32b706a54a21640d7a4f83c9f7fd2820b",
+      "tests/components/execution-plan.test.tsx": "0c444d2bceaffb11a317def2378649b271faf93530fbd3a05b90bc8eeb97c9b8",
+      "src/components/ActivityIdeaOrigin.tsx": "c90fe9e4bdaeea0b76aaceb826ea995ad411ddeba401c0500e6b6441bc90bc4f",
+      "src/components/DocumentaryMemoryRecall.tsx": "98bdc12e3592a24219b57507ad88017ce9991780743bbb4fef34265c0213096d",
+      "supabase/migrations/20261202233000_idea_origin_erasure.sql": "741e1090a98800b537bde666b8881022b8fa799cdb44d4e17035a8a75d1680c0",
+      "tests/activities/activity-idea-origin.test.ts": "384c3e94663af899080f1a90fe8c3a917fd0bbbec907a0a746276a70c7505079",
+      "tests/activities/idea-delete-origin.test.ts": "75a9248bcc681eb70db908f94903a563b568eacb61b48ba8d381fdf6446f5e17",
+      "tests/activities/idea-origin-erasure-migration.test.ts": "55264139235f2cd1e68132ecb217fc3962c09fc5ad2469f7435fad4b5551a162",
+      "tests/components/activity-idea-origin.test.tsx": "82aab63ffe61da4ce593b0acd314dd56fb2ace266aa69108be6ffd0332a128ef",
+      "tests/components/documentary-memory-recall.test.tsx": "e85f8709883e7b50b209e6bff755fac555dbe7b62ce39a6764c89dcedbd83d57"
+    }
+  },
+  "acceptance": {
+    "technical": "PARTIAL_UNIT_BUILD; PHYSICAL_PERSISTENCE_BROWSER_BLOCKED",
+    "securityPrivacy": "PARTIAL_STATIC_AND_CONTRACTS; PHYSICAL_TRIGGER_RLS_CONCURRENCY_BLOCKED",
+    "intelligence": "NOT_EVALUATED_REAL_INFERENCE",
+    "productiveUtility": "NOT_DEMONSTRATED_HUMAN_SESSION_PENDING"
+  },
+  "runtime": {
+    "state": "BLOCKED_ISOLATION_PRECONDITION",
+    "initialIPv6ClassificationIncorrectAndCorrected": true,
+    "sqlAuthorizedHash": "253065f6b662127e441f6673948f4a05f83444a7e4fd741ced93c31835da7863",
+    "sqlCalls": 0,
+    "schemaChanged": false,
+    "servicesInstalledCreatedRestarted": false,
+    "originalStackTouched": false,
+    "privateDetailedReceipts": "Restricted local durable storage; no topology or raw credentials exported"
+  },
+  "inference": {
+    "specificallyAuthorized": true,
+    "maximumCalls": 1,
+    "maximumInputCharacters": 2000,
+    "maximumOutputTokens": 6000,
+    "model": "moonshotai/kimi-k2.6",
+    "route": "Vercel AI Gateway -> Moonshot AI",
+    "data": "Prepared public DigItap source synthesis only, no private data",
+    "existingBalanceOnly": true,
+    "callsExecuted": 0,
+    "cost": null,
+    "operationalDataPolicyGateStillRequired": true
+  },
+  "preservation": {
+    "originalHeadStatusIndexUnchanged": true,
+    "originalMainDevRefsUnchanged": true,
+    "patrimonialChainPreserved": true
+  },
+  "deploymentReleaseMigrationExecuted": false,
+  "merge": "BLOCKED_PENDING_PHYSICAL_GATES; candidate may be shared as draft only",
+  "businessCase": "Existing public Roadmap recommendation; no customer/demand/revenue or human decision invented",
+  "metrics": {
+    "model": null,
+    "tokens": null,
+    "cost": null,
+    "duration": null,
+    "nativeApprovalCount": null,
+    "specificFounderDecisionsRequested": 2,
+    "specificFounderDecisionsGranted": 2,
+    "realProductiveHumanSession": null
+  },
+  "limits": [
+    "Fetch/SQL fixtures are simulations, not real inference or physical persistence",
+    "G6/G7 not approved; ENG02/DOGE02 not reopened",
+    "No human-use opportunities or efficiency benefits claimed without observation"
+  ]
+}
