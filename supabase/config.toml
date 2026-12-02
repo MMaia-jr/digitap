@@ -25,7 +25,7 @@ port = 56153
 enabled = true
 port = 56154
 [storage]
-enabled = false
+enabled = true
 [storage.vector]
 enabled = false
 [storage.s3_protocol]
@@ -61,3 +61,8 @@ client_id = "618523107790-lqf2kphpus7fuinc1to81hkt8m5opcbd.apps.googleuserconten
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET)"
 redirect_uri = "http://127.0.0.1:56151/auth/v1/callback"
 skip_nonce_check = false
+
+[storage.buckets.digitap-portfolio-media]
+public = false
+file_size_limit = "3MiB"
+allowed_mime_types = ["image/webp", "video/mp4"]

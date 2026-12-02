@@ -1,0 +1,58 @@
+/* Public entry pages: reuse the app's surfaces, typography, controls and tokens. */
+.page { min-width: 0; }
+.page :global(.demo-tag), .page :global(.card-kicker) { font-size: .75rem; }
+.page :global(.card-kicker) { color: #536450; }
+.page :global(.card-organizer), .page :global(.card-details) { color: #3f5944; font-size: .8rem; }
+.back { align-items: center; gap: .65rem; font-size: .85rem; margin-bottom: 1.5rem; }
+.back a { display: inline-flex; align-items: center; gap: .4rem; }
+.heading { margin-bottom: 2rem; max-width: 65ch; }
+.heading h1 { margin: .35rem 0 1rem; }
+.lead { color: #536450; max-width: 65ch; }
+.grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; list-style: none; padding: 0; margin: 1.5rem 0 0; }
+.grid > li { min-width: 0; scroll-margin-top: 12rem; }
+.card { display: flex; flex-direction: column; gap: .7rem; height: 100%; padding: 1.5rem; border: 1px solid var(--line); border-radius: 24px; background: #fffefb; box-shadow: var(--shadow); overflow-wrap: anywhere; }
+.card h3 { color: var(--forest); margin: 0 0 .25rem; font-size: 1.3rem; }
+.card p { margin: 0; }
+.card :global(.hint) { color: #536450; font-size: .83rem; }
+.card :global(.demo-tag) { align-self: flex-start; font-size: .75rem; }
+.meta { font-size: .85rem; color: #536450; }
+.actions { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; margin-top: auto; padding-top: 1rem; }
+.card .actions { margin-top: auto; }
+.card :global(.button) { font-size: .85rem; }
+.group { margin: 2.5rem 0; }
+.group > h2 { margin: 0 0 .75rem; }
+.notice { padding: 1.25rem; border: 1px solid var(--line); border-radius: 18px; background: #edf2e3; color: var(--ink); }
+.search { display: flex; align-items: end; gap: .85rem; flex-wrap: wrap; padding: 1.25rem; border: 1px solid var(--line); border-radius: 20px; background: #fffefb; }
+.search > div { flex: 1 1 18rem; min-width: 0; }
+.search label { margin-top: 0; }
+.search button { flex-shrink: 0; }
+.library :global(.activity-list) { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; }
+.library :global(.workspace-page) > p { color: #536450; }
+.library :global(.activity-list) > li { min-width: 0; }
+.library :global(.activity-list) > li > article { margin: 0; padding: 1.5rem; border: 1px solid var(--line); border-radius: 24px; background: #fffefb; height: 100%; box-shadow: var(--shadow); }
+.library :global(.activity-list) h3 { margin-top: .6rem; font-size: 1.25rem; }
+.library :global(.activity-list) h4 { margin-bottom: .5rem; }
+.library :global(.activity-list) p { font-size: .9rem; color: #536450; }
+.library :global(.activity-list) :global(.eyebrow) { font-size: .75rem; letter-spacing: .06em; }
+.library :global(.activity-list) :global(.hint) { color: #536450; font-size: .8rem; }
+.library details { margin: 1.25rem 0; padding-top: 1rem; border-top: 1px solid var(--line); }
+.library summary { cursor: pointer; color: var(--accent); font-weight: 650; padding: .35rem 0; }
+.library details[open] > summary { margin-bottom: 1rem; }
+.library :global(.activity-list) > li > article > p:last-child > a:only-child { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem .9rem; border: 1px solid #aebca2; border-radius: 12px; text-decoration: none; font-weight: 650; }
+.library :global(.activity-list) > li > article > p:last-child > a:only-child:hover { background: #edf1e3; }
+.filters { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; padding: 1.25rem; background: #edf2e3; border: 1px solid var(--line); border-radius: 20px; }
+.filters :global(.field) { min-width: 0; margin: 0; }
+.filters select { width: 100%; min-width: 0; }
+.homeCollections { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; padding: 0; list-style: none; }
+.homeCollections li { min-width: 0; }
+.homeCollections a { display: flex; gap: .8rem; align-items: center; height: 100%; padding: 1.25rem; border: 1px solid var(--line); border-radius: 20px; background: #fffefb; color: var(--forest); text-decoration: none; font-weight: 650; overflow-wrap: anywhere; }
+.homeCollections a:hover { border-color: #699283; background: #fafcf3; }
+.homeCollections span { flex: 1; min-width: 0; }
+@media(max-width:740px) {
+ .grid, .library :global(.activity-list), .homeCollections { grid-template-columns: minmax(0,1fr); }
+ .card, .library :global(.activity-list) > li > article { padding: 1.2rem; }
+ .filters { grid-template-columns: minmax(0,1fr); }
+ .search { align-items: stretch; }
+ .search button { width: 100%; }
+ .heading { margin-bottom: 1.5rem; }
+}

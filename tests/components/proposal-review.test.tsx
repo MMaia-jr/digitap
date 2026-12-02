@@ -1,3 +1,4 @@
+import {withOperationPreparation,confirmOperation} from '../helpers/operation-fixture';
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -30,11 +31,11 @@ freeze(original);
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 async function openReview() {
   const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ interpretacao: original }) });
-  vi.stubGlobal('fetch', fetcher);
+  vi.stubGlobal('fetch', withOperationPreparation(fetcher));
   const view = render(<ProposalForm />);
   fireEvent.change(screen.getByLabelText('Sua proposta'), { target: { value: 'Uma pessoa propõe um projeto, uma oficina; pode ensinar, relato próprio, data pendente; quer colaborar.' } });
   fireEvent.click(screen.getByRole('button', { name: 'Interpretar proposta' }));
-  await screen.findByRole('heading', { name: 'Prévia para revisão humana' });
+  await confirmOperation(); await screen.findByRole('heading', { name: 'Prévia para revisão humana' });
   return { fetcher, ...view };
 }
 

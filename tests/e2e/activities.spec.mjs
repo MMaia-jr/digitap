@@ -31,6 +31,15 @@ test.beforeAll(async({browser})=>{
  // Grant editor explicitly to this fixture after a real organization login;
  // this tests server-side role re-reading, not a new editor login feature.
  await db.query("update public.contas_acesso set papel='editor' where auth_user_id=$1",[fixtures[2].id]);
+ const representative={email:`activity-e2e-representative-${randomUUID()}@example.invalid`,password:randomUUID()+'aA1!',org:fixtures[0].org};fixtures.push(representative);
+ const created=await admin.auth.admin.createUser({email:representative.email,password:representative.password,email_confirm:true});if(created.error||!created.data.user)throw new Error('Fixture de representante falhou.');representative.id=created.data.user.id;
+ const account=(await db.query("insert into public.contas_acesso(auth_user_id,organizacao_id,papel) values($1,$2,'organizacao') returning id",[representative.id,representative.org])).rows[0].id;
+ const subject=(await db.query('select id from public.sujeitos_publicadores where organizacao_legada_id=$1',[representative.org])).rows[0].id;
+ await db.query("insert into public.vinculos_publicadores(sujeito_id,conta_id,papel_vinculo,escopos,situacao,origem,ativada_em,atual) values($1,$2,'representante',$3,'ativo','cadastro',clock_timestamp(),true)",[subject,account,['enviar','publicar']]);
+ representative.context=await browser.newContext({baseURL:origin,timezoneId:'America/Sao_Paulo'});
+ await representative.context.route('**/*',route=>{const url=new URL(route.request().url());return url.hostname==='127.0.0.1'&&['3215','56151'].includes(url.port)?route.continue():route.abort();});
+ representative.page=await representative.context.newPage();
+ await representative.page.goto('/login');await representative.page.getByLabel('E-mail',{exact:true}).fill(representative.email);await representative.page.getByLabel('Senha',{exact:true}).fill(representative.password);await representative.page.getByRole('button',{name:'Entrar',exact:true}).click();await expect(representative.page).toHaveURL(origin+'/');
 },60000);
 test.afterAll(async()=>{
  for(const f of fixtures)await f.context?.close();
@@ -58,6 +67,15 @@ test('B01: rascunho privado, edição própria, visitante e tenant alheio negado
  await e.page.goto('/dashboard/atividade/'+activity);await expect(e.page.getByRole('heading',{name:'Atividade Fictícia Editada E2E',exact:true})).toBeVisible();expect(await e.page.getByRole('button',{name:'Enviar atividade',exact:true}).count()).toBe(0);
  const visitor=await browser.newContext({baseURL:origin});const page=await visitor.newPage();await page.goto('/dashboard/atividade/'+activity);await expect(page).toHaveURL(origin+'/login');expect((await page.request.get('/api/atividades/'+activity)).status()).toBe(401);await visitor.close();
 });
+test('INC-EST-03: representante enviar/publicar vê affordance sem edição e PATCH preserva atividade',async()=>{
+ const representative=fixtures[3];await representative.page.goto('/dashboard/atividade/'+activity);
+ await expect(representative.page.getByRole('form',{name:'Enviar rascunho'})).toBeVisible();
+ await expect(representative.page.getByLabel('Título',{exact:true})).toHaveCount(0);
+ await expect(representative.page.getByLabel('Autorizo a divulgação desta versão após revisão editorial.',{exact:true})).toBeVisible();
+ const before=(await db.query('select titulo,versao_submetida from public.atividades where id=$1',[activity])).rows[0];
+ const response=await api(representative.page,'/api/atividades/'+activity,{...content(),titulo:'Tentativa não autorizada fictícia',versao_esperada:before.versao_submetida},'PATCH');expect(response.status).toBe(403);
+ expect((await db.query('select titulo,versao_submetida from public.atividades where id=$1',[activity])).rows[0]).toEqual(before);
+});
 test('B02: campos obrigatórios ausentes impedem salvar/enviar por UI/API',async()=>{
  const a=fixtures[0];await a.page.goto('/dashboard/nova-atividade');await a.page.getByRole('button',{name:'Salvar rascunho',exact:true}).click();await expect(a.page.locator('form [role=alert]')).toBeVisible();
  expect((await api(a.page,'/api/atividades',{titulo:'Só título'})).status).toBe(422);
@@ -70,10 +88,10 @@ test('B03: API rejeita datas/URL/HTML e IDs de organização forjados',async()=>
  expect((await api(a.page,'/api/atividades',{...content(),organizacao_id:fixtures[1].org})).status).toBe(400);
 });
 test('B04: envio real permanece privado, audita uma vez e retry é idempotente',async({browser})=>{
- const a=fixtures[0];await a.page.goto('/dashboard/atividade/'+activity);await a.page.getByRole('button',{name:'Enviar atividade',exact:true}).click();await expect(a.page.getByText('Enviada — continua privada',{exact:true})).toBeVisible();
+ const a=fixtures[0];await a.page.goto('/dashboard/atividade/'+activity);await a.page.getByLabel('Autorizo a divulgação desta versão após revisão editorial.',{exact:true}).check();await a.page.getByRole('button',{name:'Enviar atividade',exact:true}).click();await expect(a.page.getByText('Enviada — continua privada',{exact:true})).toBeVisible();
  const version=(await db.query('select versao_submetida from public.atividades where id=$1',[activity])).rows[0].versao_submetida;
- const retries=await Promise.all(Array.from({length:4},()=>api(a.page,'/api/atividades/'+activity+'/enviar',{versao_esperada:version})));expect(retries.every(r=>r.status===200&&r.cache.includes('no-store'))).toBe(true);
- expect((await db.query('select count(*)::int n from public.eventos_editoriais where objeto_id=$1',[activity])).rows[0].n).toBe(1);
+ const retries=await Promise.all(Array.from({length:4},()=>api(a.page,'/api/atividades/'+activity+'/enviar',{versao_esperada:version,autoriza_publicacao:true})));expect(retries.every(r=>r.status===200&&r.cache.includes('no-store'))).toBe(true);
+ expect((await db.query('select acao,count(*)::int n from public.eventos_editoriais where objeto_id=$1 group by acao order by acao',[activity])).rows).toEqual([{acao:'atividade_divulgacao_autorizada',n:1},{acao:'atividade_enviada',n:1}]);
  const stored=(await db.query('select estado_editorial,versao_publicada,publicada_em,apoios_abertos from public.atividades where id=$1',[activity])).rows[0];expect(stored).toEqual({estado_editorial:'enviada',versao_publicada:null,publicada_em:null,apoios_abertos:false});
  const visitor=await browser.newContext({baseURL:origin});const page=await visitor.newPage();const publicResponse=await page.goto('/atividade/'+activity);expect(publicResponse.status()).toBe(404);expect((await page.locator('body').innerText()).includes('Atividade Fictícia Editada E2E')).toBe(false);
  await page.goto('/');expect((await page.locator('body').innerText()).includes('Atividade Fictícia Editada E2E')).toBe(false);expect((await page.request.get('/api/atividades')).status()).toBe(401);await visitor.close();

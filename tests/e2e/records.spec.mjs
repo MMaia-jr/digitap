@@ -5,13 +5,13 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {Client} from 'pg';
 import {createClient} from '@supabase/supabase-js';
 test.describe.configure({mode:'default'});
-const origin='http://127.0.0.1:3215',fixtures=[],ids=[],auths=[],routes=[],consoleErrors=[];let db,admin;
+const origin='http://127.0.0.1:3215',fixtures=[],ids=[],auths=[],routes=[],consoleErrors=[],c01Trace=[];let db,admin;
 async function submitted(owner=0){
  const page=fixtures[owner].page;
  const result=await page.evaluate(async()=>{
   const r=await fetch('/api/atividades',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({titulo:'Publicação Fictícia E2E '+crypto.randomUUID(),descricao:'Descrição fictícia para testar revisão.',inicio_previsto:new Date(Date.now()+86400000*3).toISOString(),orientacao_acesso:'Entrada fictícia gratuita.'})});return {status:r.status,body:await r.json()};
  });expect(result.status).toBe(200);const id=result.body.atividade.id;ids.push(id);
- const sent=await page.evaluate(async id=>{const r=await fetch('/api/atividades/'+id+'/enviar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({versao_esperada:1})});return r.status;},id);expect(sent).toBe(200);return id;
+ const sent=await page.evaluate(async id=>{const r=await fetch('/api/atividades/'+id+'/enviar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({versao_esperada:1,autoriza_publicacao:true})});return r.status;},id);expect(sent).toBe(200);return id;
 }
 test.beforeAll(async({browser})=>{
  if(process.env.A_PRACA_ALLOW_FIXTURE_CLEANUP!=='1')throw new Error('Fixtures e limpeza requerem autorização específica.');
@@ -39,14 +39,23 @@ test.afterAll(async()=>{
   await db.query("delete from public.eventos_editoriais where objeto_tipo='atividade' and objeto_id=any($1::uuid[])",[activities]);await db.query('delete from public.autorizacoes_publicacao where id=any($1::uuid[])',[auths]);await db.query('delete from public.atividades where id=any($1::uuid[])',[activities]);
   await db.query('delete from public.vinculos_publicadores where conta_id in (select id from public.contas_acesso where auth_user_id=any($1::uuid[]))',[users]);await db.query('delete from public.sujeitos_publicadores where organizacao_legada_id=any($1::uuid[])',[orgs]);await db.query('delete from public.contas_acesso where auth_user_id=any($1::uuid[])',[users]);await db.query('delete from public.organizacoes where id=any($1::uuid[])',[orgs]);for(const id of users)if((await admin.auth.admin.deleteUser(id)).error)throw new Error('Limpeza fixture falhou.');await db.end();
  }
- const out=process.env.A_PRACA_EVIDENCE_DIR??'operations/evidence/incremento-3-b10-b12-c01-c08';if(!/^operations\/evidence\/[a-zA-Z0-9-]+$/.test(out))throw new Error('Diretório inválido.');mkdirSync(out,{recursive:true});writeFileSync(out+'/records-observations.json',JSON.stringify({routes,consoleErrors,cleanup:'Somente fixtures próprias desta execução removidas',role_setup:'Papel editorial explícito em SQL antes de login real pela UI; nenhum papel real/institucional criado.'},null,2)+'\n');
+ const out=process.env.A_PRACA_EVIDENCE_DIR??'operations/evidence/incremento-3-b10-b12-c01-c08';if(!/^operations\/evidence\/[a-zA-Z0-9-]+$/.test(out))throw new Error('Diretório inválido.');mkdirSync(out,{recursive:true});writeFileSync(out+'/records-observations.json',JSON.stringify({routes,consoleErrors,c01Trace,cleanup:'Somente fixtures próprias desta execução removidas',role_setup:'Papel editorial explícito em SQL antes de login real pela UI; nenhum papel real/institucional criado.'},null,2)+'\n');
 });
 async function visitor(browser){const context=await browser.newContext({baseURL:origin});await context.route('**/*',route=>{const u=new URL(route.request().url());return u.hostname==='127.0.0.1'&&['3215','56151'].includes(u.port)?route.continue():route.abort();});const page=await context.newPage();page.on('pageerror',()=>consoleErrors.push({type:'pageerror',details:'omitidos'}));page.on('console',m=>{if(m.type()==='error')consoleErrors.push({type:'console.error',category:m.text().startsWith('Failed to load resource')?'HTTP negative':'other omitted'});});page.on('response',r=>{const u=new URL(r.url());if(u.origin===origin&&(u.pathname.startsWith('/api/')||r.request().isNavigationRequest()))routes.push({method:r.request().method(),path:u.pathname,status:r.status()});});return {context,page};}
 test('C01 Chromium: data futura recusada; declaração efetiva fica privada e isolada',async({browser})=>{
  const id=await submitted(),owner=fixtures[0].page,other=fixtures[1].page,v=await visitor(browser);
  try{
-  await owner.goto('/dashboard/atividade/'+id);await owner.getByLabel('Data efetiva',{exact:true}).fill('2099-01-01');await owner.getByLabel('Descrição factual',{exact:true}).fill('RELATO_PRIVADO_FICTICIO_C01');await owner.getByLabel('Origem da informação',{exact:true}).fill('Declaração fictícia da organização.');await owner.getByRole('button',{name:'Salvar declaração privada',exact:true}).click();await expect(owner.getByRole('form',{name:'Registro de realização'}).getByRole('alert')).toBeVisible();await expect(owner.getByLabel('Data efetiva',{exact:true})).toHaveAttribute('aria-invalid','true');
-  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date());await owner.getByLabel('Data efetiva',{exact:true}).fill(today);const response=owner.waitForResponse(r=>r.url().endsWith('/api/atividades/'+id+'/registro')&&r.request().method()==='POST');await owner.getByRole('button',{name:'Salvar declaração privada',exact:true}).click();expect((await response).status()).toBe(200);await expect(owner.getByRole('region',{name:'Registro privado'})).toContainText('RELATO_PRIVADO_FICTICIO_C01');
+  await owner.goto('/dashboard/atividade/'+id);
+  const form=owner.getByRole('form',{name:'Registro de realização'}),date=owner.getByLabel('Data efetiva',{exact:true}),button=owner.getByRole('button',{name:'Salvar declaração privada',exact:true});
+  owner.on('request',request=>{const url=new URL(request.url());if(url.origin===origin&&url.pathname==='/api/atividades/'+id+'/registro'&&request.method()==='POST')c01Trace.push({phase:'request-started',method:'POST',path:'/api/atividades/:id/registro'});});
+  await expect(form).toBeVisible();await expect(button).toBeEnabled();
+  await date.fill('2099-01-01');await owner.getByLabel('Descrição factual',{exact:true}).fill('RELATO_PRIVADO_FICTICIO_C01');await owner.getByLabel('Origem da informação',{exact:true}).fill('Declaração fictícia da organização.');
+  c01Trace.push({phase:'future-before-submit',formVisible:await form.isVisible(),buttonEnabled:await button.isEnabled(),busy:await form.getAttribute('aria-busy'),dateValid:await date.evaluate(el=>el.validity.valid)});
+  const invalidResponse=owner.waitForResponse(r=>r.url().endsWith('/api/atividades/'+id+'/registro')&&r.request().method()==='POST');await button.click();const rejected=await invalidResponse;
+  await expect(form.getByRole('alert')).toBeVisible();await expect(date).toHaveAttribute('aria-invalid','true');
+  c01Trace.push({phase:'future-response',status:rejected.status(),formVisible:await form.isVisible(),alertVisible:await form.getByRole('alert').isVisible(),dateInvalid:await date.getAttribute('aria-invalid'),busy:await form.getAttribute('aria-busy')});expect(rejected.status()).toBe(422);
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo'}).format(new Date());await date.fill(today);const validDate=await date.inputValue();const response=owner.waitForResponse(r=>r.url().endsWith('/api/atividades/'+id+'/registro')&&r.request().method()==='POST');await button.click();const saved=await response;expect(saved.status()).toBe(200);await expect(owner.getByRole('region',{name:'Registro privado'})).toContainText('RELATO_PRIVADO_FICTICIO_C01');
+  c01Trace.push({phase:'valid-response',status:saved.status(),privateRecordVisible:await owner.getByRole('region',{name:'Registro privado'}).isVisible(),dateValue:validDate});
   expect((await other.request.get('/api/atividades/'+id+'/registro')).status()).toBe(404);expect((await v.page.request.get('/api/atividades/'+id+'/registro')).status()).toBe(401);await v.page.goto('/atividade/'+id);expect(await v.page.content()).not.toContain('RELATO_PRIVADO_FICTICIO_C01');
  }finally{await v.context.close();}
 });

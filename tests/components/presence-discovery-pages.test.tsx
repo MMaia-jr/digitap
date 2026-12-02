@@ -1,0 +1,20 @@
+// @vitest-environment jsdom
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+import {cleanup,render,screen} from '@testing-library/react';
+vi.mock('server-only',()=>({}));
+const mock=vi.hoisted(()=>({portraits:vi.fn(),activities:vi.fn(),discover:vi.fn()}));
+vi.mock('../../src/lib/portfolio-media/portraits.server',()=>({publicPortraits:mock.portraits,publicMediaSubjectIds:async()=>({}),publicPortfolioMedia:async(ids:string[])=>Object.fromEntries(Object.entries(await mock.portraits(ids)).map(([key,value])=>[key,[value]]))}));
+vi.mock('../../src/lib/queries/public.server',()=>({publicActivities:{list:mock.activities}}));
+vi.mock('../../src/lib/memory/read.server',()=>({publicMemory:{list:async()=>[]}}));
+vi.mock('../../src/lib/queries/initiatives.server',()=>({publicInitiativeLinks:async()=>[]}));
+vi.mock('../../src/components/Viewer.server',()=>({getViewer:async()=>({kind:'visitor'})}));
+vi.mock('../../src/lib/capabilities/service.server',()=>({E4Error:class extends Error{},e4Service:{discover:mock.discover,discoverActivityNeeds:async()=>[],subjects:async()=>[]}}));
+import Home from '../../src/app/page';
+import Encounters from '../../src/app/encontros/page';
+const sid='20000000-0000-4000-8000-000000000001';
+const portrait={id:'21000000-0000-4000-8000-000000000001',tipo:'retrato',descricao:'Retrato fictício',publica:true,pronta:true};
+const activity={tipo:'atividade-publica.v2',id:'30000000-0000-4000-8000-000000000001',versao:1,titulo:'Atividade fictícia',descricao:'[Demonstração fictícia] Exercício',inicio_previsto:'2030-01-01T12:00:00Z',sujeito:{id:sid,tipo:'pessoa_fisica',nome_publico:'Pessoa fictícia'},estado_programacao:'programada'};
+afterEach(cleanup);
+beforeEach(()=>{vi.clearAllMocks();mock.portraits.mockResolvedValue({[sid]:portrait});mock.activities.mockResolvedValue([activity,{...activity,id:'30000000-0000-4000-8000-000000000002'}]);});
+it('home reuses the one eligible portrait in cards and trajectories with one batch request',async()=>{render(await Home());expect(mock.portraits).toHaveBeenCalledOnce();expect(mock.portraits).toHaveBeenCalledWith([sid]);expect(screen.getAllByRole('img',{name:portrait.descricao})).toHaveLength(3);expect(document.querySelectorAll('.activity-card-cover img')).toHaveLength(0);});
+it('Encontros keeps the identity attached to the capacity declarant',async()=>{mock.discover.mockResolvedValue([{subjectId:sid,subjectName:'Pessoa fictícia',description:'Capacidade declarada',projectTitle:'Projeto fictício',needId:'need',capabilityId:'capacity',reason:'Categoria em comum',conditions:'',category:'tecnologia'}]);render(await Encounters({}));expect(mock.portraits).toHaveBeenCalledOnce();expect(screen.getByRole('img',{name:portrait.descricao}).closest('a')?.getAttribute('href')).toBe('/perfil/'+sid);});

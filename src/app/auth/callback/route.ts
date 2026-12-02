@@ -4,6 +4,7 @@ import { appOrigin } from '../../../lib/supabase/config.server';
 import { createGateway } from '../../../lib/auth/gateway.server';
 import { oauthDestination } from '../../../lib/auth/oauth.server';
 import { privateHeaders } from '../../../lib/auth/http.server';
+import {authorRecordReturn,cooperationReturn,ideaReturn,discoveryReturn,commerceReturn} from '../../../lib/auth/author-record-return';
 
 export async function GET(request: Request) {
   const origin = appOrigin();
@@ -17,7 +18,8 @@ export async function GET(request: Request) {
     const { error } = await client.auth.exchangeCodeForSession(code);
     if (error) throw error;
     const gateway = createGateway(client, adminClient, clear);
-    return redirect(await oauthDestination(gateway));
+    const destination=await oauthDestination(gateway);
+    return redirect(destination==='/'?(commerceReturn(url.searchParams.get('comercio'),url.searchParams.get('pedido'),url.searchParams.get('presenca'))??cooperationReturn(url.searchParams.get('cooperacao'))??authorRecordReturn(url.searchParams.get('atividade'))??ideaReturn(url.searchParams.get('ideia'),url.searchParams.get('versao'))??discoveryReturn(url.searchParams.get('modelo'),url.searchParams.get('necessidade'))??destination):destination);
   } catch {
     clear();
     return redirect('/login?status=oauth-falhou');

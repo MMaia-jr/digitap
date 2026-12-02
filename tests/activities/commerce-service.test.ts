@@ -1,0 +1,8 @@
+import {it,expect,vi} from 'vitest';
+vi.mock('server-only',()=>({}));
+vi.mock('../../src/lib/commerce/presences.server',()=>({commercialPresence:vi.fn(async()=>null)}));
+vi.mock('../../src/lib/queries/profiles.server',()=>({profileUser:vi.fn(),ownedProfile:vi.fn(async()=>null)}));
+import {createCommerceService} from '../../src/lib/commerce/service.server';
+it('visitante não consulta pedidos ou valores privados',async()=>{const tx=vi.fn();const s=createCommerceService({actor:async()=>null,transaction:tx});await expect(s.read('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002')).rejects.toMatchObject({status:401});expect(tx).not.toHaveBeenCalled();});
+it('troca de presença recusa acesso antes de consultar o pedido',async()=>{const query=vi.fn();const s=createCommerceService({actor:async()=>({id:'auth',email_confirmed_at:'ok'}),transaction:async fn=>fn({query})});await expect(s.read('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002')).rejects.toMatchObject({status:404});expect(query.mock.calls.every(([sql])=>String(sql).includes('pg_advisory_xact_lock'))).toBe(true);});
+it('não permite anexar relato de outra atividade como evidência comercial sem contrato de autorização',async()=>{const tx=vi.fn();const s=createCommerceService({actor:async()=>({id:'auth',email_confirmed_at:'ok'}),transaction:tx});await expect(s.act('10000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000003',{kind:'realizacao',expected:1,requestId:'10000000-0000-4000-8000-000000000004',text:'Declaração',occurred:'2026-11-27',authorRecord:'10000000-0000-4000-8000-000000000005'})).rejects.toMatchObject({status:422});expect(tx).not.toHaveBeenCalled();});

@@ -15,6 +15,28 @@ export interface ActionTemplate {
 export const actionTemplateCatalogVersion = 1;
 export const actionTemplates: ActionTemplate[] = [
   {
+    id: 'acao-v1-organizacao-coletiva',
+    title: 'Organizar um encontro com responsabilidades compartilhadas',
+    objective: 'Retomar aprendizados e combinar a preparação, a realização e o fechamento com quem participa.',
+    category: 'educacao', experience: 'Aberto a participantes, com facilitação escolhida pelo grupo.',
+    effort: 'Em etapas combinadas pelo grupo', effortBand: 'amplo', modality: 'hibrida',
+    stages: [
+      'Reunir a avaliação anterior: que bom, que pena e que tal. Preservar perspectivas diferentes.',
+      'Combinar objetivos, quem precisa participar e condições de acesso e transporte.',
+      'Listar frentes, dependências e responsabilidades propostas. Registrar aceites voluntários e pendências.',
+      'Revisar a programação, a distribuição de tarefas e os recursos antes da realização.',
+      'Preparar comunicação acessível e um link público para cada atividade autorizada.',
+      'Realizar o encontro e registrar ocorrências e contribuições com autoria e visibilidade próprias.',
+      'Planejar o fechamento: devoluções, despesas declaradas, evidências privadas e avaliação para a próxima iniciativa.',
+    ],
+    expectedOutcome: 'Um plano revisável com responsabilidades aceitas e pendências visíveis às pessoas autorizadas.',
+    care: [
+      'O grupo decide como deliberar. Preservar divergências e evitar declarar consenso que não foi combinado.',
+      'Apoio oferecido depende de aceite. Respeitar a disponibilidade de cada pessoa.',
+      'Distinguir previsão, declaração, evidência e recursos cedidos, com consentimento para divulgação.',
+    ],
+  },
+  {
     id: 'acao-v1-mapa-recursos-comunitarios', title: 'Mapear recursos comunitários disponíveis',
     objective: 'Reunir referências públicas de serviços e recursos escolhidos pelas pessoas participantes.',
     category: 'comunidade', experience: 'Iniciante, com divisão simples de tarefas.', effort: '2 a 4 horas, estimativa indicativa', effortBand: 'leve', modality: 'hibrida',

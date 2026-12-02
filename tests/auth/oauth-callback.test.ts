@@ -36,3 +36,11 @@ it('conta bloqueada não avança', async () => {
   mocks.account.mockResolvedValue({ auth_user_id: user.id, papel: 'publicador', situacao: 'bloqueada', organizacao_id: null });
   expect((await GET(new Request(origin + '/auth/callback?code=fixture'))).headers.get('location')).toBe(origin + '/login?status=oauth-falhou');
 });
+it('OAuth conserva o modelo conhecido sem mutação ou destino aberto',async()=>{
+ const response=await GET(new Request(origin+'/auth/callback?code=fixture&modelo=acao-v1-organizacao-coletiva&next=https://externo.invalid'));
+ expect(response.headers.get('location')).toBe(origin+'/dashboard/pessoa-fisica/nova?modelo=acao-v1-organizacao-coletiva');
+});
+it('OAuth conserva necessidade apenas para consulta e confirmação posterior',async()=>{
+ const response=await GET(new Request(origin+'/auth/callback?code=fixture&necessidade=10000000-0000-4000-8000-000000000001'));
+ expect(response.headers.get('location')).toBe(origin+'/encontros#necessidade-10000000-0000-4000-8000-000000000001');
+});

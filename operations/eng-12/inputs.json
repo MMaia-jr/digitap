@@ -1,0 +1,453 @@
+{
+  "version": 1,
+  "engineeringSnapshots": [
+    "sitrep/history/sessions/eng-03-metrics.json",
+    "sitrep/history/sessions/eng-04-metrics.json",
+    "sitrep/history/sessions/eng-05-metrics.json",
+    "sitrep/history/sessions/eng-06-metrics.json",
+    "sitrep/history/sessions/eng-07-metrics.json",
+    "sitrep/history/sessions/eng-08-metrics.json",
+    "sitrep/history/sessions/eng-09-metrics.json",
+    "sitrep/history/sessions/eng-10-metrics.json",
+    "sitrep/history/sessions/eng-10-1-metrics.json",
+    "sitrep/history/sessions/eng-11-metrics.json"
+  ],
+  "closingSnapshot": "sitrep/history/sessions/eng-12-metrics.json",
+  "humanLedgers": [
+    "operations/eng-04/human-events.json",
+    "operations/eng-05/human-events.json",
+    "operations/eng-06/human-events.json",
+    "operations/eng-07/human-events.json",
+    "operations/eng-08/human-events.json",
+    "operations/eng-09/human-events.json",
+    "operations/eng-10-1/human-events.json",
+    "operations/eng-10/human-events.json",
+    "operations/eng-11/human-events.json",
+    "operations/eng-12/human-events.json"
+  ],
+  "missingHumanLedgers": [
+    "ENG-01",
+    "ENG-02 (qualitative intervention records only)",
+    "ENG-03"
+  ],
+  "volumeStart": "2473568f10c00f70ce0b7005940d72d0989d3f3e",
+  "volumeEnd": "74fb39cb9bf115045e61f02cfe546e45da015855",
+  "volumes": [
+    100,
+    1000,
+    10000,
+    100000
+  ],
+  "profiles": [
+    {
+      "name": "evidence_only",
+      "basis": "Known volumes are scenarios; actual workloads, contracts and costs remain unknown. No implicit free plan.",
+      "parameters": {
+        "people": null,
+        "operationsPerPerson": null,
+        "inferenceShare": null,
+        "authorizationRate": null,
+        "preCallCancellationRate": null,
+        "attemptsPerAuthorizedIntent": null,
+        "attemptsPerTechnicalResult": null,
+        "processingCompletionRate": null,
+        "postProcessingCancellationRate": null,
+        "disclosureRate": null,
+        "acceptanceRate": null,
+        "usefulnessRate": null,
+        "inputTokens": null,
+        "outputTokens": null,
+        "reasoningTokens": null,
+        "cacheShare": null,
+        "inputUSDPerMillion": null,
+        "cacheUSDPerMillion": null,
+        "outputUSDPerMillion": null,
+        "storageBaseGB": null,
+        "storageGBPerPerson": null,
+        "storageIncludedGB": null,
+        "storageUSDPerGB": null,
+        "transferGBPerPerson": null,
+        "transferIncludedGB": null,
+        "transferUSDPerGB": null,
+        "otherUSDPerRequest": null,
+        "stepIncludedRequests": null,
+        "requestsPerStep": null,
+        "stepUSD": null,
+        "fixedHumanHours": null,
+        "humanHoursPerRequest": null,
+        "humanUSDPerHour": null,
+        "budgetUSD": null,
+        "currency": "USD",
+        "modelId": "moonshotai/kimi-k2.6",
+        "fixedMonthlyUSD": {
+          "hosting": null,
+          "database": null,
+          "security": null,
+          "backups": null,
+          "observability": null,
+          "domains": null,
+          "maintenance": null
+        }
+      }
+    },
+    {
+      "name": "conditional_illustration",
+      "basis": "All workload, labor, success/acceptance, storage and compute tiers are hypotheses. Public Kimi catalog vector is indicative and varies by provider, not a pinned-route tariff or bill. Public paid plan floor used only as conditional illustration. No forecast.",
+      "parameters": {
+        "people": 1000,
+        "operationsPerPerson": 10,
+        "inferenceShare": 0.25,
+        "authorizationRate": 0.8,
+        "preCallCancellationRate": 0.05,
+        "attemptsPerAuthorizedIntent": 1.2,
+        "attemptsPerTechnicalResult": null,
+        "processingCompletionRate": 0.85,
+        "postProcessingCancellationRate": 0.05,
+        "disclosureRate": 0.95,
+        "acceptanceRate": 0.6,
+        "usefulnessRate": 0.5,
+        "inputTokens": 2000,
+        "outputTokens": 500,
+        "reasoningTokens": 300,
+        "cacheShare": 0.5,
+        "inputUSDPerMillion": 0.95,
+        "cacheUSDPerMillion": 0.16,
+        "outputUSDPerMillion": 4,
+        "storageBaseGB": 5,
+        "storageGBPerPerson": 0.01,
+        "storageIncludedGB": 100,
+        "storageUSDPerGB": 0.0213,
+        "transferGBPerPerson": 0.1,
+        "transferIncludedGB": 250,
+        "transferUSDPerGB": 0.09,
+        "otherUSDPerRequest": 0.001,
+        "stepIncludedRequests": 100000,
+        "requestsPerStep": 100000,
+        "stepUSD": 20,
+        "fixedHumanHours": 10,
+        "humanHoursPerRequest": 0.0001,
+        "humanUSDPerHour": 20,
+        "budgetUSD": null,
+        "currency": "USD",
+        "modelId": "moonshotai/kimi-k2.6",
+        "fixedMonthlyUSD": {
+          "hosting": 20,
+          "database": 25,
+          "security": 20,
+          "backups": 10,
+          "observability": 10,
+          "domains": 2,
+          "maintenance": 0
+        }
+      }
+    }
+  ],
+  "sensitivityKeys": [
+    "operationsPerPerson",
+    "inferenceShare",
+    "inputTokens",
+    "outputTokens",
+    "cacheShare",
+    "attemptsPerAuthorizedIntent",
+    "storageGBPerPerson",
+    "transferGBPerPerson",
+    "humanHoursPerRequest",
+    "humanUSDPerHour",
+    "processingCompletionRate",
+    "acceptanceRate",
+    "fixedMonthlyUSD.hosting",
+    "fixedMonthlyUSD.database"
+  ],
+  "strategies": [
+    {
+      "name": "managed_actual_unknown",
+      "currency": "USD",
+      "equivalentService": null,
+      "upfrontUSD": null,
+      "amortizationMonths": null,
+      "recurringUSD": null,
+      "kWhMonthly": null,
+      "USDPerKWh": null,
+      "specialistHours": null,
+      "USDPerHour": null,
+      "redundancyUSD": null,
+      "USDPerCall": null,
+      "capacityCalls": null
+    },
+    {
+      "name": "hybrid_actual_unknown",
+      "currency": "USD",
+      "equivalentService": null,
+      "upfrontUSD": null,
+      "amortizationMonths": null,
+      "recurringUSD": null,
+      "kWhMonthly": null,
+      "USDPerKWh": null,
+      "specialistHours": null,
+      "USDPerHour": null,
+      "redundancyUSD": null,
+      "USDPerCall": null,
+      "capacityCalls": null
+    },
+    {
+      "name": "own_local_inference_actual_unknown",
+      "currency": "USD",
+      "equivalentService": null,
+      "upfrontUSD": null,
+      "amortizationMonths": null,
+      "recurringUSD": null,
+      "kWhMonthly": null,
+      "USDPerKWh": null,
+      "specialistHours": null,
+      "USDPerHour": null,
+      "redundancyUSD": null,
+      "USDPerCall": null,
+      "capacityCalls": null
+    }
+  ],
+  "illustrativeStrategies": [
+    {
+      "name": "managed_hypothesis",
+      "currency": "USD",
+      "equivalentService": null,
+      "upfrontUSD": 0,
+      "amortizationMonths": 36,
+      "recurringUSD": 100,
+      "kWhMonthly": 0,
+      "USDPerKWh": 0,
+      "specialistHours": 0,
+      "USDPerHour": 0,
+      "redundancyUSD": 0,
+      "USDPerCall": 0.005,
+      "capacityCalls": null
+    },
+    {
+      "name": "hybrid_hypothesis",
+      "currency": "USD",
+      "equivalentService": null,
+      "upfrontUSD": 2000,
+      "amortizationMonths": 24,
+      "recurringUSD": 100,
+      "kWhMonthly": 20,
+      "USDPerKWh": 0.2,
+      "specialistHours": 5,
+      "USDPerHour": 40,
+      "redundancyUSD": 50,
+      "USDPerCall": 0.004,
+      "capacityCalls": 50000
+    },
+    {
+      "name": "own_hypothesis",
+      "currency": "USD",
+      "equivalentService": null,
+      "upfrontUSD": 12000,
+      "amortizationMonths": 36,
+      "recurringUSD": 100,
+      "kWhMonthly": 200,
+      "USDPerKWh": 0.2,
+      "specialistHours": 20,
+      "USDPerHour": 40,
+      "redundancyUSD": 100,
+      "USDPerCall": 0.001,
+      "capacityCalls": 50000
+    }
+  ],
+  "sovereigntyCalls": 100000,
+  "cycle": [
+    {
+      "mission": "ENG-01",
+      "status": "PARTIAL",
+      "capability": "Memória/continuidade",
+      "evidence": "operations/eng-01/comparison.json",
+      "demonstrated": "13→15 informações corretas entre22; omissões6→3",
+      "readiness": "SitRep e contexto disponíveis; recuperação incompleta",
+      "maintenanceRisk": "telemetria/custo antes da ENG03 desconhecidos",
+      "amortizationCondition": "reduzir recuperação manual somente após medir benefício recorrente",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-02",
+      "status": "PARTIAL",
+      "capability": "Isolamento",
+      "evidence": "operations/eng-02/operational/synthetic-verdict.md",
+      "demonstrated": "5checks nativos; canários18casos em dois slots pelo fundador",
+      "readiness": "Perfil nativo reutilizável; ai-jail experimental; Chromium/Codex-MCP bloqueados",
+      "maintenanceRisk": "operador, compatibilidade e atualização de perfis",
+      "amortizationCondition": "poupança humana e incidentes evitados não medidos; nenhuma adoção automática",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-03",
+      "status": "PASS_LOCAL",
+      "capability": "Telemetria da engenharia",
+      "evidence": "operations/eng-03/validation.json",
+      "demonstrated": "15testes do coletor e metadados por turno",
+      "readiness": "Coletor pronto no recorte conhecido, sem billing",
+      "maintenanceRisk": "evolução do formato de eventos",
+      "amortizationCondition": "substituir agregação manual verificavelmente, sem custo monetário atribuível",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-04",
+      "status": "PASS_LOCAL",
+      "capability": "Skill/procedimentos",
+      "evidence": "operations/eng-04/validation.json",
+      "demonstrated": "skill versionada e ledger de estados humanos",
+      "readiness": "Fechamento reproduzível, sem aprovação institucional",
+      "maintenanceRisk": "documentos/hashes/links e versões",
+      "amortizationCondition": "economia de coordenação depende de frequência e tempo realmente poupado",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-05",
+      "status": "PASS_LOCAL",
+      "capability": "Testes de autorização",
+      "evidence": "operations/eng-05/validation.json",
+      "demonstrated": "11contratos; controle negativo detectado",
+      "readiness": "Admissão/divulgação e ausência de replay protegidas",
+      "maintenanceRisk": "contratos sintéticos não substituem SQL/browser",
+      "amortizationCondition": "defeito evitado só amortiza com risco/tempo estimados explicitamente",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-06",
+      "status": "PASS_LOCAL",
+      "capability": "Extração mínima",
+      "evidence": "operations/eng-06/validation.json",
+      "demonstrated": "8casos adicionais;19contratos; SQL preservado",
+      "readiness": "Helper de tradução pronto; sem redução global de complexidade",
+      "maintenanceRisk": "arquivo/import extra e contrato FlowError",
+      "amortizationCondition": "manutenção localizada, benefício global ainda não medido",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-07",
+      "status": "PASS_LOCAL",
+      "capability": "Seleção de executor",
+      "evidence": "operations/eng-07/comparison.json",
+      "demonstrated": "low/high aceitos no pequeno lote; política nativa",
+      "readiness": "Política utilizável; comparação não classifica modelos universalmente",
+      "maintenanceRisk": "drift de modelos e escopo; nenhum mapeamento de tarifas",
+      "amortizationCondition": "economia recorrente requer amostras equivalentes e aceites completos",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-08",
+      "status": "PASS_LOCAL",
+      "capability": "Revisão proporcional",
+      "evidence": "operations/eng-08/results.json",
+      "demonstrated": "2defeitos/2corretos por revisor; revisão real do guia",
+      "readiness": "R0–R4 utilizáveis; calibração pequena",
+      "maintenanceRisk": "preparo do pacote, falsos positivos e escopo",
+      "amortizationCondition": "ponderar defeitos confirmados e trabalho de revisão, não votos/modelos",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-09",
+      "status": "PASS_LOCAL",
+      "capability": "Automação/paralelismo",
+      "evidence": "operations/eng-09/results.json",
+      "demonstrated": "58,815s sequencial vs38,709s paralelo, uma amostra",
+      "readiness": "Verificador de artefatos pronto; concorrência condicional",
+      "maintenanceRisk": "coordenação, conflitos e carga do contexto",
+      "amortizationCondition": "comparação descritiva não prova economia de tokens ou dinheiro",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-10/10.1",
+      "status": "PARTIAL_ORIGINAL_PASS_LOCAL_CORRECTION",
+      "capability": "Release local",
+      "evidence": "operations/eng-10-1/results.json",
+      "demonstrated": "build limpo, scan106 e manifesto fontee314b67 sem publicação",
+      "readiness": "Preparo local pronto; CI/produção/homologação remota não provadas",
+      "maintenanceRisk": "gates, toolchain e recibos vinculados à fonte",
+      "amortizationCondition": "amortização por releases futuras autorizadas, sem dispensar QA",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-11",
+      "status": "PASS_LOCAL",
+      "capability": "Observabilidade do produto",
+      "evidence": "operations/eng-11/results.json",
+      "demonstrated": "8cenários sintéticos;1418testes produto; recibos seguros",
+      "readiness": "Logging/agregação prontos localmente; consumo/valor real desconhecidos",
+      "maintenanceRisk": "perda de logs, mudanças de schema e categorias",
+      "amortizationCondition": "diagnóstico pode reduzir suporte; tempo e custo poupados não medidos",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    },
+    {
+      "mission": "ENG-12",
+      "status": "PASS_LOCAL_MODEL_ONLY",
+      "capability": "Economia operacional",
+      "evidence": "operations/eng-12/README.md",
+      "demonstrated": "41testes, revisão R2/R3 e reprodução determinística; nenhuma economia de produção afirmada",
+      "readiness": "Somente decisão condicional; sustentabilidade comercial desconhecida",
+      "maintenanceRisk": "premissas, tarifas e fontes parciais",
+      "amortizationCondition": "payback = aquisição/(benefício mensal verificado−manutenção), se positivo",
+      "acquisitionCostUSD": null,
+      "recurringCostUSD": null
+    }
+  ],
+  "limitations": [
+    "Snapshots are partial; ENG01/02 consumption and post-snapshot work unknown",
+    "Native Codex model names are not API SKU mappings; no API equivalent priced",
+    "Recorded usage/quota is not money; no current accounts, invoices or production queries",
+    "Actual product provider usage remains unknown; historical QA receipts are separate",
+    "No adoption, business sustainability, human work hours or local inference performance inferred",
+    "Own-infrastructure prices/capacity/quality are hypotheses; no purchase/migration recommendation",
+    "No product, schema, provider, global config, publication or next cycle changes"
+  ],
+  "reworkObservations": [
+    {
+      "mission": "ENG-01",
+      "observation": "piloto de recuperação inválido preservado; rubrica22fatos",
+      "hours": null
+    },
+    {
+      "mission": "ENG-03",
+      "observation": "whitespace no primeiro checkpoint e exit mascarado, corrigidos documentalmente",
+      "hours": null
+    },
+    {
+      "mission": "ENG-04",
+      "observation": "1falha rede; validador indisponível, sem instalação",
+      "hours": null
+    },
+    {
+      "mission": "ENG-05",
+      "observation": "warning/stub SQL/verificador ad hoc corrigidos",
+      "hours": null
+    },
+    {
+      "mission": "ENG-06",
+      "observation": "rework declarado vazio naquele escopo; não converte duração humana em0",
+      "hours": null
+    },
+    {
+      "mission": "ENG-10",
+      "observation": "5defeitos e1lacuna de teste no vinculador; FAIL preservado",
+      "hours": null
+    },
+    {
+      "mission": "ENG-10.1",
+      "observation": "cópia inicial omitiu fixtures; normalização de EOF dos logs; não inferir contagem global de retrabalho",
+      "hours": null
+    },
+    {
+      "mission": "ENG-11",
+      "observation": "12achados resolvidos na revisão; dois erros do harness do revisor separados",
+      "hours": null
+    }
+  ]
+}

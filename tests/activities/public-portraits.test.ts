@@ -1,0 +1,22 @@
+import {beforeEach,expect,it,vi} from 'vitest';
+vi.mock('server-only',()=>({}));
+const mock=vi.hoisted(()=>({query:vi.fn(),byIds:vi.fn(),identities:vi.fn()}));
+vi.mock('../../src/lib/database.server',()=>({withTransaction:(run:(sql:unknown)=>unknown)=>run({query:mock.query})}));
+vi.mock('../../src/lib/queries/public.server',()=>({publicActivities:{byIds:mock.byIds}}));
+vi.mock('../../src/lib/portfolio-media/identity-publication.server',async importOriginal=>({...await importOriginal<typeof import('../../src/lib/portfolio-media/identity-publication.server')>(),publicIdentitySubjects:mock.identities}));
+import {publicPortraits} from '../../src/lib/portfolio-media/portraits.server';
+const sid='20000000-0000-4000-8000-000000000001',other='20000000-0000-4000-8000-000000000002';
+const portrait={id:'21000000-0000-4000-8000-000000000001',sujeito_id:sid,tipo:'retrato',descricao:'Identidade de teste',publica:true,pronta:true};
+beforeEach(()=>{vi.resetAllMocks();vi.stubEnv('SUPABASE_PORTFOLIO_MEDIA_BUCKET','digitap-portfolio-media');mock.query.mockImplementation((sql:string)=>Promise.resolve({rows:sql.includes('midias_portfolio')?[portrait]:[{id:'activity',sujeito_id:sid}]}));mock.identities.mockResolvedValue(new Set([sid]));mock.byIds.mockResolvedValue([{id:'activity'}]);});
+it('VIS03 batches repeated subjects and exposes only expressly public ready identity of an eligible presence',async()=>{
+ expect(await publicPortraits([sid,sid,other])).toEqual({[sid]:{id:portrait.id,tipo:'retrato',descricao:portrait.descricao,publica:true,pronta:true}});
+ expect(mock.query).toHaveBeenCalledTimes(1);expect(mock.query.mock.calls[0][1]).toEqual([[sid,other]]);expect(mock.identities).toHaveBeenCalledOnce();expect(mock.identities.mock.calls[0][1]).toEqual([sid]);expect(mock.byIds).not.toHaveBeenCalled();
+ expect(mock.query.mock.calls[0][0]).toContain("tipo='retrato' and pronta and publica");
+});
+it('VIS03 permits an eligible public portrait without previous public activity',async()=>{mock.query.mockResolvedValue({rows:[portrait]});mock.byIds.mockResolvedValue([]);expect((await publicPortraits([sid]))[sid]?.id).toBe(portrait.id);expect(mock.byIds).not.toHaveBeenCalled();});
+it('VIS03 does not use a public activity as a substitute for identity presentation eligibility',async()=>{mock.identities.mockResolvedValue(new Set());expect(await publicPortraits([sid])).toEqual({});});
+it('returns no references when media is disabled',async()=>{vi.stubEnv('SUPABASE_PORTFOLIO_MEDIA_BUCKET','');expect(await publicPortraits([sid])).toEqual({});expect(mock.query).not.toHaveBeenCalled();});
+it('has no metadata query when there are no subjects',async()=>{expect(await publicPortraits([])).toEqual({});expect(mock.query).not.toHaveBeenCalled();});
+it('allows an empty portrait batch without consulting authorization context',async()=>{mock.query.mockResolvedValue({rows:[]});expect(await publicPortraits([sid])).toEqual({});expect(mock.identities).not.toHaveBeenCalled();expect(mock.byIds).not.toHaveBeenCalled();});
+it.each([{...portrait,publica:false},{...portrait,pronta:false},{...portrait,tipo:'galeria'},{...portrait,tipo:'capa'},{...portrait,sujeito_id:other}])('fails closed if an adapter returns a private/incomplete/non-portrait/foreign row',async row=>{mock.query.mockResolvedValue({rows:[row]});expect(await publicPortraits([sid])).toEqual({});expect(mock.identities).not.toHaveBeenCalled();});
+it('VIS03 fails closed if identity eligibility is unavailable',async()=>{mock.identities.mockRejectedValue(Error('unavailable'));await expect(publicPortraits([sid])).rejects.toThrow('unavailable');});

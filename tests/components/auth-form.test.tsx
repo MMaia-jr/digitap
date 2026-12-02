@@ -30,6 +30,16 @@ describe('componentes simulados de autenticação',()=>{
    render(<AuthForm mode="signin" onNavigate={navigate}/>);fireEvent.submit(screen.getByRole('button',{name:'Entrar'}).closest('form')!);
    await screen.findByRole('status');expect(navigate).not.toHaveBeenCalled();
  });
+ it.each([
+   ['d0400000-0000-4000-8000-000000000009','/atividade/d0400000-0000-4000-8000-000000000009#registros-autorais-titulo'],
+   ['//externo.invalid','/'],
+ ])('retoma somente um destino de relato construído com ID de atividade',async(activityId,destination)=>{
+   const navigate=vi.fn();
+   vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({message:'Acesso confirmado.',next:'/'})}));
+   render(<AuthForm mode="signin" returnActivityId={activityId} onNavigate={navigate}/>);
+   fireEvent.submit(screen.getByRole('button',{name:'Entrar'}).closest('form')!);
+   await waitFor(()=>expect(navigate).toHaveBeenCalledWith(destination));
+ });
  it('redefine senha sem expor token como campo visível',async()=>{
    const fetcher=vi.fn().mockResolvedValue({ok:false,json:async()=>({message:'Expirado.'})});vi.stubGlobal('fetch',fetcher);
    render(<AuthForm mode="reset" tokenHash={'a'.repeat(64)}/>);

@@ -17,7 +17,7 @@ function databaseConfig():PoolConfig{
   for(const value of [url.username,url.password,url.pathname])decodeURIComponent(value);
   const options:PoolConfig={connectionString:raw,max:4,idleTimeoutMillis:5000,connectionTimeoutMillis:3000};
   if(process.env.NODE_ENV!=='production'){
-   if(url.hostname!=='127.0.0.1'||url.port!=='56152'||url.pathname!=='/postgres'||url.username!=='postgres')return invalidConfig();
+   if(url.hostname!=='127.0.0.1'||url.port!==(process.env.DIGITAP_LOCAL_PROFILE==='com01'?'56252':'56152')||url.pathname!=='/postgres'||url.username!=='postgres')return invalidConfig();
   }else{
    const allowed=process.env.SUPABASE_DB_ALLOWED_ENDPOINT;
    if(!allowed||allowed!==allowed.trim()||/[\s?#]/.test(allowed))return invalidConfig();

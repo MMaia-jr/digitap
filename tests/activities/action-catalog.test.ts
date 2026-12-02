@@ -30,3 +30,10 @@ describe('Biblioteca de Ações', () => {
     }
   });
 });
+
+it('oferece roteiro reutilizável de organização coletiva com revisão e fechamento',()=>{
+ const item=actionTemplates.find(t=>t.id==='acao-v1-organizacao-coletiva');
+ expect(item?.stages.join(' ')).toMatch(/responsabilidades/);
+ expect(item?.stages.join(' ')).toMatch(/fechamento/);
+ expect(item?.care.join(' ')).toMatch(/consenso/);
+});

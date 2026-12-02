@@ -1,5 +1,6 @@
 import 'server-only';
 import type { AccessAccount, VerifiedUser } from './permissions.server';
+import { normalizePublicHttpUrl } from '../public-links';
 
 export class FlowError extends Error {
   constructor(public readonly status: number, message: string, public readonly fields?: Record<string, string>) {
@@ -55,11 +56,9 @@ function personName(value:unknown):string {
 }
 function channel(value: unknown):string|undefined {
   if(value===undefined||value===null||value==='')return undefined;
-  try{
-    const raw=text(value).trim();const url=new URL(raw);
-    if(raw.length>2048||!['http:','https:'].includes(url.protocol)||url.username||url.password)throw new Error();
-    return url.href;
-  }catch{throw new FlowError(422,'Confira os campos indicados.',{canal_publico:'Informe uma URL http/https sem credenciais, ou deixe em branco.'});}
+  const url=normalizePublicHttpUrl(value);
+  if(!url)throw new FlowError(422,'Confira os campos indicados.',{canal_publico:'Informe uma URL http/https pública sem credenciais, ou deixe em branco.'});
+  return url;
 }
 function activeAccount(account: AccessAccount | null, user: VerifiedUser) {
   if (account && (account.auth_user_id !== user.id || account.situacao !== 'ativa' || account.papel !== 'organizacao' || !account.organizacao_id)) throw new FlowError(403, 'Acesso indisponível para esta conta.');

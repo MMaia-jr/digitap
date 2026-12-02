@@ -142,10 +142,10 @@ describe('regressão de confirmação obrigatória',()=>{
 
 describe('canal público opcional do cadastro',()=>{
  it('valida e encaminha somente URL pública sem credenciais',async()=>{
-   const g=setup();await run('organization',{nome_publico:'Fictícia',canal_publico:'https://exemplo.invalid/contato'},g);
-   expect(g.registerOrganization).toHaveBeenCalledWith(user.id,'Fictícia','https://exemplo.invalid/contato');
+   const g=setup();await run('organization',{nome_publico:'Fictícia',canal_publico:'https://example.com/contato'},g);
+   expect(g.registerOrganization).toHaveBeenCalledWith(user.id,'Fictícia','https://example.com/contato');
  });
- it.each(['javascript:alert(1)','https://usuario:senha@exemplo.invalid','não é uma URL'])('recusa canal %s',async canal_publico=>{
+ it.each(['javascript:alert(1)','https://usuario:senha@example.com','http://127.0.0.1:3215/','http://[::1]/','http://intranet/','https://workspace.test/','https://organization.invalid/','não é uma URL'])('recusa canal %s',async canal_publico=>{
    const g=setup();await expect(run('organization',{nome_publico:'Fictícia',canal_publico},g)).rejects.toMatchObject({status:422,fields:{canal_publico:expect.any(String)}});expect(g.registerOrganization).not.toHaveBeenCalled();
  });
 });

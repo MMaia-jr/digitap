@@ -1,0 +1,40 @@
+import {it,expect,vi} from 'vitest';
+import {readFileSync} from 'node:fs';import {randomUUID} from 'node:crypto';import {Client} from 'pg';
+const today=new Date().toISOString().slice(0,10);
+const future=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+vi.mock('server-only',()=>({}));
+import {createCommerceService} from '../../src/lib/commerce/service.server';
+import type {Transaction,Sql} from '../../src/lib/database.server';
+it('duas conexões reais não duplicam o rascunho nem aceitam duas revisões simultâneas',async()=>{
+ const {DB_URL}=JSON.parse(readFileSync('/private/tmp/digitap-com01-status.json','utf8'));if(new URL(DB_URL).port!=='56252'||new URL(DB_URL).hostname!=='127.0.0.1')throw Error('Somente scratch');
+ const seed=new Client(DB_URL);await seed.connect();const auth=randomUUID(),pid=randomUUID();let subject:string;
+ try{await seed.query('begin');await seed.query('insert into auth.users(id,email) values($1,$2)',[auth,'concurrency-'+auth+'@example.invalid']);subject=(await seed.query("select public.criar_pf_com_sujeito($1,'COM-01 concorrência sintética') id",[auth])).rows[0].id;await seed.query('commit');}finally{await seed.end();}
+ const transaction:Transaction=async fn=>{const db=new Client(DB_URL);await db.connect();try{await db.query('begin');const out=await fn(db);await db.query('commit');return out;}catch(e){await db.query('rollback');throw e;}finally{await db.end();}};
+ const service=createCommerceService({transaction,actor:async()=>({id:auth,email_confirmed_at:'confirmed'})});
+ const d={title:'Concorrência COM-01 sintética',deliveryFrom:today,deliveryBy:future,quality:'Frescos',items:[{description:'Tomate',quantity:'50',unit:'kg'}],baseline:null};
+ const create=await Promise.all([service.save(subject!,pid,0,d),service.save(subject!,pid,0,d)]);expect(create[0].id).toBe(create[1].id);expect((await service.read(subject!,pid)).version).toBe(1);
+ const updates=await Promise.allSettled([service.save(subject!,pid,1,{...d,title:'Revisão concorrente A'}),service.save(subject!,pid,1,{...d,title:'Revisão concorrente B'})]);
+ expect(updates.filter(r=>r.status==='fulfilled')).toHaveLength(1);expect(updates.filter(r=>r.status==='rejected')).toHaveLength(1);expect((updates.find(r=>r.status==='rejected') as PromiseRejectedResult).reason.status).toBe(409);expect((await service.read(subject!,pid)).version).toBe(2);
+ const check=new Client(DB_URL);await check.connect();try{expect((await check.query('select count(*)::int n from public.commercial_revisions where request_id=$1',[pid])).rows[0].n).toBe(2);}finally{await check.end();}
+ // Preserve this uniquely named synthetic fixture as reconstructible local evidence; no real identity is used.
+});
+it('seleções concorrentes elegem só uma cotação e retries do aceite bilateral não duplicam compromisso',async()=>{
+ const {DB_URL}=JSON.parse(readFileSync('/private/tmp/digitap-com01-status.json','utf8'));if(new URL(DB_URL).port!=='56252'||new URL(DB_URL).hostname!=='127.0.0.1')throw Error('Somente scratch');
+ const transaction:Transaction=async fn=>{const c=new Client(DB_URL);await c.connect();try{await c.query('begin');const r=await fn(c);await c.query('commit');return r;}catch(e){await c.query('rollback');throw e;}finally{await c.end();}};
+ const actors:{auth:string;sid:string}[]=[];
+ for(let i=0;i<3;i++){const auth=randomUUID();const sid=await transaction(async c=>{await c.query('insert into auth.users(id,email) values($1,$2)',[auth,'consent-'+auth+'@example.invalid']);return(await c.query('select public.criar_pf_com_sujeito($1,$2) id',[auth,'COM-01 aceite concorrente '+i])).rows[0].id;});actors.push({auth,sid});}
+ const {createMemoryService}=await import('../../src/lib/memory/service.server');
+ for(const a of actors.slice(1)){await createMemoryService({transaction,actor:async()=>({id:a.auth,email_confirmed_at:'confirmed'})}).save({subjectId:a.sid,requestId:randomUUID(),expectedVersion:0,content:{title:'Fixture de fornecedor concorrente',text:'Exercício sintético local de fornecedor para testar seleção concorrente.',kind:'memoria',qualification:'Exercício sintético',start:null,end:null,precision:'Data desconhecida',sources:[{title:'Fixture COM-01',author:'Conta de teste sintética',nature:'Ensaio local',date:null,url:null,license:null,pages:null}],limits:'Não é fornecedor real.',public:true,projectIds:[]}});await transaction(async c=>{const account=(await c.query('select id from public.contas_acesso where auth_user_id=$1',[a.auth])).rows[0].id;await c.query("insert into public.capacidades(sujeito_id,criado_por_conta_id,descricao,categoria,visibilidade) values($1,$2,'Fornecimento sintético de tomate','agroecologia','publica')",[a.sid,account]);});}
+ const services=actors.map(a=>createCommerceService({transaction,actor:async()=>({id:a.auth,email_confirmed_at:'confirmed'})}));const root=randomUUID();const demand={title:'Escolha concorrente sintética',deliveryFrom:today,deliveryBy:future,quality:'Frescos',items:[{description:'Tomate',quantity:'50',unit:'kg'}],baseline:null};await services[0].save(actors[0].sid,root,0,demand);
+ for(let i=1;i<=2;i++){await services[0].grant(actors[0].sid,root,actors[i].sid,true);await services[i].quote(actors[i].sid,root,1,0,{expires:future,delivery:today,quality:'Frescos',payment:'Após recebimento',freight:'included',freightCents:null,totalCents:25000,items:[{position:1,quantity:'50',unit:'kg',unitCents:500}]});}
+ const selected=await Promise.allSettled([1,2].map(i=>services[0].act(actors[0].sid,root,actors[i].sid,{kind:'aceite',expected:1,requestId:randomUUID()})));expect(selected.filter(s=>s.status==='fulfilled')).toHaveLength(1);expect(selected.filter(s=>s.status==='rejected')).toHaveLength(1);
+ const current=await services[0].read(actors[0].sid,root),winner=actors.findIndex(a=>a.sid===current.selectedProvider);expect(winner).toBeGreaterThan(0);const cmd={kind:'aceite',expected:1,requestId:randomUUID()};await Promise.all([services[winner].act(actors[winner].sid,root,actors[winner].sid,cmd),services[winner].act(actors[winner].sid,root,actors[winner].sid,cmd)]);
+ const check=new Client(DB_URL);await check.connect();try{expect((await check.query("select count(*)::int n,count(distinct subject_id)::int sides,count(distinct account_id)::int accounts from public.cooperation_events where purchase_id=$1 and kind='aceite'",[root])).rows[0]).toEqual({n:2,sides:2,accounts:2});}finally{await check.end();}
+
+ // Different parties must take the context lock before publisher rows: otherwise FK checks can deadlock.
+ const next=await services[0].repeat(actors[0].sid,root);await services[0].grant(actors[0].sid,next.id,actors[1].sid,true);
+ let arrivals=0;let release!:()=>void;const ready=new Promise<void>(resolve=>{release=resolve;});
+ const concurrentTx=(slow:boolean):Transaction=>async fn=>{const c=new Client(DB_URL);await c.connect();try{await c.query('begin');await c.query("set local lock_timeout='4s'");const sql={query:async(text:string,values?:unknown[])=>{if(String(text).includes('pg_advisory_xact_lock')){arrivals++;if(arrivals===2)release();await ready;if(slow)await new Promise(r=>setTimeout(r,150));}return c.query(text,values);}};const result=await fn(sql as Sql);await c.query('commit');return result;}catch(e){await c.query('rollback');throw e;}finally{await c.end();}};
+ const seller=createCommerceService({transaction:concurrentTx(false),actor:async()=>({id:actors[1].auth,email_confirmed_at:'confirmed'})}),purchaser=createCommerceService({transaction:concurrentTx(true),actor:async()=>({id:actors[0].auth,email_confirmed_at:'confirmed'})});
+ const concurrent=await Promise.allSettled([seller.quote(actors[1].sid,next.id,1,0,{expires:future,delivery:today,quality:'Frescos',payment:'Após recebimento',freight:'included',freightCents:null,totalCents:25000,items:[{position:1,quantity:'50',unit:'kg',unitCents:500}]}),purchaser.grant(actors[0].sid,next.id,actors[1].sid,true)]);expect(concurrent.map(r=>r.status==='rejected'?r.reason.code??r.reason.status:r.status)).toEqual(['fulfilled','fulfilled']);
+});

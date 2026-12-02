@@ -1,0 +1,21 @@
+import {beforeEach,afterEach,expect,it,vi} from 'vitest';
+const deps=vi.hoisted(()=>({prepare:vi.fn(),run:vi.fn(),cancel:vi.fn(),currentUser:vi.fn(),account:vi.fn()}));
+vi.mock('server-only',()=>({}));
+vi.mock('../../src/lib/supabase/server',()=>({userClient:async()=>({})}));
+vi.mock('../../src/lib/supabase/admin.server',()=>({adminClient:()=>({})}));
+vi.mock('../../src/lib/auth/gateway.server',()=>({createGateway:()=>({currentUser:deps.currentUser,account:deps.account})}));
+vi.mock('../../src/lib/proposals/operations.server',()=>({interpretationOperations:deps}));
+const actor='11111111-1111-4111-8111-111111111111',op='22222222-2222-4222-8222-222222222222';
+let post:typeof import('../../src/app/api/propostas/interpretar/route')['POST'];
+const request=(body:unknown,headers:Record<string,string|undefined>={})=>new Request('http://127.0.0.1:3215/api/propostas/interpretar',{method:'POST',headers:{origin:'http://127.0.0.1:3215',host:'127.0.0.1:3215','content-type':'application/json',...Object.fromEntries(Object.entries(headers).filter((entry):entry is [string,string]=>entry[1]!==undefined))},body:JSON.stringify(body)});
+beforeEach(async()=>{vi.resetModules();vi.clearAllMocks();vi.stubEnv('APP_ORIGIN','http://127.0.0.1:3215');vi.stubEnv('NODE_ENV','test');vi.stubEnv('AI_BETA_AUTH_USER_ID',actor);deps.currentUser.mockResolvedValue({id:actor,email_confirmed_at:'synthetic'});deps.account.mockResolvedValue(null);deps.prepare.mockResolvedValue({id:op,digest:'a'.repeat(64)});deps.run.mockResolvedValue({estado:'revisao_humana_pendente'});post=(await import('../../src/app/api/propostas/interpretar/route')).POST;});
+afterEach(()=>{vi.unstubAllEnvs();});
+it('prepara sem inferência; executar exige confirmação específica',async()=>{
+ const p=await post(request({action:'prepare',texto:'Minha intenção'}));expect(p.status).toBe(200);expect(deps.prepare).toHaveBeenCalledWith(actor,'Minha intenção',undefined);expect(deps.run).not.toHaveBeenCalled();
+ expect((await post(request({action:'interpret',operationId:op,digest:'a'.repeat(64),confirm:false}))).status).toBe(422);
+ expect((await post(request({action:'interpret',operationId:op,digest:'a'.repeat(64),confirm:true}))).status).toBe(200);expect(deps.run).toHaveBeenCalledOnce();
+});
+it.each([{texto:'legado'},{action:'interpret',operationId:op,digest:'a'.repeat(64)},{action:'prepare',texto:'x',model:'other'},{action:'cancel',operationId:op,owner:actor}])('nega protocolo antigo e ampliação de campos %#',async body=>{expect((await post(request(body))).status).toBe(422);expect(deps.run).not.toHaveBeenCalled();});
+it.each([{origin:'https://evil.invalid'},{host:'evil.invalid'},{'sec-fetch-site':'cross-site'}])('preserva origem e no-store %#',async headers=>{const r=await post(request({action:'prepare',texto:'x'},headers));expect(r.status).toBe(403);expect(r.headers.get('cache-control')).toContain('no-store');expect(deps.prepare).not.toHaveBeenCalled();});
+it('allowlist, conta e sessão continuam sendo gates',async()=>{vi.stubEnv('AI_BETA_AUTH_USER_ID','');expect((await post(request({action:'prepare',texto:'x'}))).status).toBe(403);vi.stubEnv('AI_BETA_AUTH_USER_ID',actor);deps.currentUser.mockResolvedValue(null);expect((await post(request({action:'prepare',texto:'x'}))).status).toBe(401);expect(deps.prepare).not.toHaveBeenCalled();});
+it('cancelamento persiste solicitação sem reenviar',async()=>{expect((await post(request({action:'cancel',operationId:op}))).status).toBe(200);expect(deps.cancel).toHaveBeenCalledWith(actor,op);expect(deps.run).not.toHaveBeenCalled();});
