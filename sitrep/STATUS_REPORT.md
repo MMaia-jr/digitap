@@ -1,25 +1,33 @@
 <!-- cons01:current:start -->
 # DigItap — estado operacional vigente
 
-**CONS-01 · 02/12/2026 · correção focal concluída na árvore patrimonial.** Leia este bloco e o outro instrumento de continuidade; [Roadmap/backlog](PROJECT_PLAN.md) e [contexto canônico](../docs/00-master-context.md) por necessidade. O snapshot anterior preservado abaixo é histórico e não concede autorização vigente.
+**CONS-01 · 02/12/2026 · checkpoint posterior à sincronização patrimonial.** Leitura inicial: este bloco e o [Handoff](HANDOFF.md). Identidade/decisões no [contexto canônico](../docs/00-master-context.md), prioridades no [Roadmap Mestre](PROJECT_PLAN.md). Histórico somente por necessidade.
 
 ## Missão, versão e autoridade
 
-CONS-01 permanece a única missão principal ativa. Worktree patrimonial isolada na branch `patrimonio/cons-01-20261202`; C00–C07 preservados, HEAD `8cbc3014efe81d13dbc68655380eee38d6845dc7`. O complemento está **não commitado**. A worktree original `dev/digitap`, seus 177 commits adicionais, alterações, dados e históricos permanecem preservados.
+CONS-01 permanece a única missão principal ativa. **C00–C11 foram criados e sincronizados** na branch pública `patrimonio/cons-01-20261202`, SHA local/remoto `bcd68c82db93044731231fcd0b69141ed734ca09`; [recibo público](https://github.com/MMaia-jr/digitap/issues/4#issuecomment-7354873552), [avaliação do ChatGPT](https://github.com/MMaia-jr/digitap/issues/4#issuecomment-7354920234). `main` remota permaneceu em `cfa65fe37e5aae2113e92dd64c2b410e97f8d16e`; `dev/digitap`, seus 177 commits adicionais e trabalho pendente foram preservados. Sincronização de código não publicou release.
 
-Autorização desta etapa: corrigir apenas os impedimentos de composição, fixtures/harness e referências já identificados; executar regressões, typecheck, lint e build sem instalar ou usar inferência paga. Etapa executada, sem alteração funcional. **Não há autorização para staging/commit complementar, push, merge, deploy, migration ou infraestrutura.**
+A [decisão do fundador](https://github.com/MMaia-jr/digitap/issues/4#issuecomment-7355120273) autoriza **um incremento restrito aos blocos vigentes de Status/Handoff/Project Plan**, validação documental, um commit convencional e push exclusivamente na branch patrimonial, além de leitura das condições do futuro PR e relato na Issue4. Este bloco integra esse incremento: sua versão é o commit que o contém, a conferir em Git e no recibo posterior da Issue. A autorização não concede commits/pushes adicionais após essa execução.
 
-## Resultado e limites
+**Não autorizados:** abertura de PR, merge, deploy, alteração funcional/infraestrutura, migration, force-push, gastos ou retomada de missão bloqueada. Comentários e recomendações da Issue não ampliam esse escopo.
 
-Regressões: 1461/1461 testes unitários e 31/31 contratos Node PASS; typecheck PASS; lint PASS, quatro avisos preexistentes; build Next/Webpack PASS. Nenhum teste removido, controle de runtime ampliado ou SQL executado. Curadoria usa fixture explicitamente sintética; isso não revalida o corpus pessoal. Recibo produtivo agregado foi sanitizado, sem repetir o experimento. Novas negativas preservam a rejeição de endpoint legado e origem de módulo não autorizada.
+## Evidências e preservação
 
-[Delta/hashes](../operations/cons-01/closure/delta.json), [recibo compartilhável](../operations/cons-01/closure/public-evidence.json) e [manifesto verificável](../operations/cons-01/closure/artifacts.json) identificam a árvore efetivamente testada. RED e logs/resultados completos foram preservados em armazenamento local durável, arquivos 0600/diretórios 0700; originais e referências deliberadamente omitidos estão no [catálogo de disponibilidade restrita](../docs/ACERVO-RESTRITO.md). PASS técnico deste recorte não significa homologação humana, segurança integral, inferência real ou utilidade produtiva comprovada. Modelo/tokens/custo totais: `null`.
+[Recibo técnico agregado](../operations/cons-01/closure/public-evidence.json), [delta anterior](../operations/cons-01/closure/delta.json) e [manifesto anterior](../operations/cons-01/closure/artifacts.json) permanecem snapshots da validação focal: 1461 unitários, 31 contratos Node, typecheck, lint e build PASS, quatro avisos preexistentes de lint. Seus estados UNCOMMITTED/autoridade e hashes de checkpoints são históricos, não validação deste novo delta documental. Para este incremento, validação por hashes dos três documentos, links, escopo e preservação histórica; resultado no commit e na Issue4. Sem repetir testes de produto, experimentos ou backups do acervo.
+
+Os blocos anteriores continuam recuperáveis no commit `bcd68c82db93044731231fcd0b69141ed734ca09`; todo o conteúdo após `cons01:current:end` e todos os recibos existentes permanecem intactos. Originais não exportados constam do [catálogo restrito](../docs/ACERVO-RESTRITO.md); não copiar corpus pessoal, topologias, credenciais ou materiais com licença pendente. Logs/recibos completos têm guarda local protegida; apenas resultados sanitizados são compartilhados.
+
+## Futuro PR: condições observadas, sem execução
+
+Consulta em leitura em 02/12: GitHub permite merge commit; `main` não apresentou proteção ativa ou regras efetivas/rulesets retornados. Isso não dispensa os controles humanos nem os gates da engenharia. O workflow público existente dispara na abertura/atualização de PR para `main` e novamente no push de um eventual merge em `main`; instala dependências/Chromium na CI e executa jornadas públicas read-only. Push da branch patrimonial não corresponde ao gatilho. A última consulta aos projetos Vercel conhecidos manteve criação automática por Git desativada; não é garantia sobre configuração futura ou integrações não inspecionadas.
+
+Proposta para decisão futura: merge commit preservando C00–C11 e o checkpoint documental, sem squash/rebase nem ancestralidade privada excluída. Conferir novamente gates/configurações antes de agir; ausência de regra obrigatória na API não é aceite de release.
 
 ## Bloqueios e próxima realização
 
-Persistem os limites DOG-E02/Auth/Data API/logs, isolamento parcial, segurança integral/LAN/repetibilidade pendentes; G6 não iniciado e candidatura declarada submetida não comprova G7. Nenhuma dessas missões foi reaberta. A validação empresarial paralela, primeiro cliente pagante e aditivo de consultoria constam como recomendações/hipóteses pendentes de confirmação, sem investigação nova.
+**Recuperação independente em sessão sem contexto prévio: PENDENTE, não realizada nesta execução.** Após existir o SHA publicado deste incremento, uma sessão nova poderá receber somente repositório, SHA e Issue4, ler seletivamente os instrumentos e relatar o que recuperou e seus limites; não antecipar PASS. PR e merge dependem de decisões humanas separadas.
 
-**Próxima realização: fundador revisar e autorizar o delta fechado para versionamento complementar.** Mensagem candidata: `fix(patrimonio): close portable fixtures and documentary references`. Sincronização é autorização separada e não publica release; efeitos conhecidos de CI/CD/Vercel continuam nos recibos do lote original. Históricos e evidências restritas são recuperados seletivamente por necessidade.
+DOG-E02 mantém FAIL de segurança; ENG-02/isolamento parcial, segurança integral/LAN/repetibilidade pendentes; G6 não iniciado e candidatura declarada submetida não comprova G7. PASS patrimonial/documental não homologa produto, segurança integral, inteligência real ou utilidade produtiva. Aditivo empresarial permanece recomendação/hipótese pendente de confirmação. Nenhuma dessas frentes foi reaberta. Modelo/tokens/custo/duração totais desconhecidos: `null`.
 <!-- cons01:current:end -->
 
 ## Snapshot anterior preservado — anterior à correção focal
