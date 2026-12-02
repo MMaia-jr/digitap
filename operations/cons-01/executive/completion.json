@@ -1,0 +1,35 @@
+{
+  "mission": "CONS-01",
+  "state": "SUBSTANTIVE_COMPLETION_CHECKPOINT",
+  "sharedLine": "origin/main",
+  "integratedCodeReference": "0ac72a9584b1fd25c9e5b5335105f1df2d29d7a4",
+  "integrationPr": "https://github.com/MMaia-jr/digitap/pull/5",
+  "currentCheckpointSha": "Resolve through Git and final Issue4 receipt; not embedded to avoid circularity.",
+  "publicationNote": "Authored after actual patrimonial integration and its gates. Final documentary publication/checks must be confirmed through Git/PR and final Issue4 receipt; not presumed at authoring.",
+  "criteria": {
+    "independentRecovery": "PASS_FOR_FIXED_PUBLIC_INPUT",
+    "gitVercelControl": "PASS_EFFECTIVE_DISCONNECTION_WITH_SPECIFIC_FOUNDER_AUTHORIZATION",
+    "patrimonialIntegration": "PASS_MERGE_COMMIT",
+    "chainAndOriginalPreservation": "PASS_IN_SCOPE_WITH_PRIOR_EVIDENCE_REUSED",
+    "referenceCodeGates": "PASS",
+    "unauthorizedReleaseOrDeployment": "NONE_IN_THIS_EXECUTIVE_MANDATE",
+    "canonicalContinuity": "RECONCILED_IN_THIS_CHECKPOINT",
+    "remainingBlocks": "IDENTIFIED_PRODUCT_SECURITY_AND_HUMAN_QA_OUTSIDE_CONS01",
+    "nextProductiveIncrement": "DELIMITED_NOT_IMPLEMENTED",
+    "businessFront": "PRESERVED_PARALLEL_RECOMMENDATION_NO_NEW_RESEARCH"
+  },
+  "recoveryReceipt": "recovery.json",
+  "gitGuardReceipt": "git-guard.json",
+  "ciReceipt": "ci-regression.json",
+  "artifactManifest": "closure-artifacts.json",
+  "sharedWorkingLine": "Dedicated clean sibling worktree digitap-main-cons01-20261202, local branch dev/compartilhado-20261202 tracking origin/main; original worktree not replaced.",
+  "futureAuthority": "No automatic new mission, deployment/release, reconnect, migration, infra/credential policy change or business contact.",
+  "metrics": {
+    "model": null,
+    "tokens": null,
+    "cost": null,
+    "duration": null,
+    "toolHumanApprovals": null,
+    "specificAdditionalExternalAuthorization": 1
+  }
+}

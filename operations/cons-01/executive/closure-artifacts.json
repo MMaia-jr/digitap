@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "docs/00-master-context.md",
+      "sha256": "fd8e4d1bb10140b25c7ae3ba1edd2bc101dde3b890acf154a19da610d0ef1929"
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "b6abd89267b411a185a43bf31f7b65f6178bebfc74f5e443f240e681f9c0c284"
+    },
+    {
+      "path": "sitrep/PROJECT_PLAN.md",
+      "sha256": "d9db0f1c2bd9b170e7b3e4689d06d59b94ce1dca6a679e0157b0a9af470e97da"
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "43f12059706781037729e46777d429198094d3aa2d7d6d4a1a90ce20ad93380f"
+    },
+    {
+      "path": "operations/cons-01/executive/git-guard.json",
+      "sha256": "1da60ab3355dc089f9db686797f4387e915c0ce35567b98a5068ca7a418d4ca0",
+      "json": true
+    },
+    {
+      "path": "operations/cons-01/executive/ci-regression.json",
+      "sha256": "87b5b40ae6b21d35827cf742680dbcf2e994269ab03858c1f63e7ce3ed807181",
+      "json": true
+    },
+    {
+      "path": "operations/cons-01/executive/completion.json",
+      "sha256": "6860eedd3f450d5f0f60e1ab44e97c9caf405b59cd23300c79173d8e7eb83f3c",
+      "json": true
+    },
+    {
+      "path": "vercel.json",
+      "sha256": "b2ca3677c797f6006864cf604eee0ad15713d2d2b5f8b8b8b6f74a683095f428",
+      "json": true
+    },
+    {
+      "path": "playwright.online.config.mjs",
+      "sha256": "8593cffe57ef5e25bcd4932eca28ff9de00d6da423a13fab1fc2d7b314630113"
+    },
+    {
+      "path": "tests/online-readonly/production-readonly.spec.mjs",
+      "sha256": "403c779e63ff399304c206e4600873420289b00fa1b9bf4e4a708b5eb4236a13"
+    }
+  ]
+}

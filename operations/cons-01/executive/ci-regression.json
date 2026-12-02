@@ -1,0 +1,64 @@
+{
+  "scope": "Existing public read-only destination gate; no product code change",
+  "referenceHead": "bc01d22f80a535e9f0105d4ad91890cf41b1e829",
+  "red": [
+    {
+      "sha": "b355262f606b72e528243456413b0f2f92a76ea9",
+      "url": "https://github.com/MMaia-jr/digitap/actions/runs/46977760757",
+      "passed": 5,
+      "failed": 4,
+      "skipped": 1,
+      "cause": "Outdated public copy/open-signup and plural detail-path expectations."
+    },
+    {
+      "sha": "af169f86051e158b453d66b984195ab294eb0c64",
+      "url": "https://github.com/MMaia-jr/digitap/actions/runs/46981408050",
+      "state": "BLOCKED_BROWSER_LAUNCH",
+      "failedLaunches": 10,
+      "cause": "Bundled headless-shell not usable with native AppArmor userns restrictions; sandbox not removed."
+    }
+  ],
+  "green": {
+    "url": "https://github.com/MMaia-jr/digitap/actions/runs/46983814942",
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "browser": "Google Chrome 158.0.8127.36",
+    "runnerFamily": "ubuntu-24.04",
+    "chromiumSandbox": true,
+    "browserEnvKeys": [
+      "HOME",
+      "PATH",
+      "TMPDIR"
+    ],
+    "noSandboxOrKernelPolicyBypass": true,
+    "preinstalledExecutableAndNativeProfileChecked": true
+  },
+  "mainPushGate": {
+    "state": "PASS",
+    "head": "0ac72a9584b1fd25c9e5b5335105f1df2d29d7a4",
+    "run": "https://github.com/MMaia-jr/digitap/actions/runs/46986265305",
+    "basis": "gh run watch --exit-status returned success"
+  },
+  "independentReview": "Strict current contract and native browser candidate reviewed read-only; no product/browser execution by reviewer.",
+  "limits": [
+    "Detail navigation/heading, not full activity identity or private persistence QA",
+    "Controlled-signup UI, not direct Auth/Data API security certification",
+    "No paid inference or full product/human utility homologation"
+  ],
+  "sourceHashes": [
+    {
+      "path": ".github/workflows/digitap-online-readonly.yml",
+      "sha256": "750b2d2b03daad982a16300ca4e20378d3b21066b0cd443cb5136e03b4175843"
+    },
+    {
+      "path": "playwright.online.config.mjs",
+      "sha256": "8593cffe57ef5e25bcd4932eca28ff9de00d6da423a13fab1fc2d7b314630113"
+    },
+    {
+      "path": "tests/online-readonly/production-readonly.spec.mjs",
+      "sha256": "403c779e63ff399304c206e4600873420289b00fa1b9bf4e4a708b5eb4236a13"
+    }
+  ],
+  "workflowHashVerification": "Git blob SHA-256; hidden workflow path is not passed to artifact verifier restricted-path policy."
+}
