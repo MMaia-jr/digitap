@@ -1,10 +1,10 @@
 import { describe,it,expect,vi,beforeEach } from 'vitest';
 const jar=vi.hoisted(()=>({getAll:vi.fn().mockReturnValue([]),set:vi.fn()}));
 vi.mock('server-only',()=>({}));vi.mock('next/headers',()=>({cookies:async()=>jar}));
-vi.mock('@supabase/ssr',()=>({createServerClient:vi.fn().mockReturnValue({})}));
+vi.mock('@supabase/ssr',()=>({createServerClient:vi.fn().mockReturnValue({auth:{getClaims:async()=>({data:null,error:{name:'AuthSessionMissingError'}})}})}));
 import { createServerClient } from '@supabase/ssr';
 import { userClient,clearAuthCookies } from '../../src/lib/supabase/server';
-beforeEach(()=>{vi.clearAllMocks();vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','http://127.0.0.1:56151');vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','sb_publishable_ficticia');});
+beforeEach(()=>{vi.clearAllMocks();vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','http://127.0.0.1:57651');vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','sb_publishable_ficticia');});
 describe('cookies SSR server-only simulados',()=>{
  it('preserva nomes dos chunks e força HttpOnly/SameSite',async()=>{
    await userClient();const options=vi.mocked(createServerClient).mock.calls[0][2];

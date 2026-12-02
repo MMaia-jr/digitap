@@ -17,7 +17,7 @@ vi.mock('@supabase/ssr', () => ({ createServerClient: mocks.server, createBrowse
 beforeEach(() => {
   vi.resetModules(); vi.resetAllMocks();
   mocks.getAll.mockReturnValue([{ name: 'ap-auth.0', value: 'fixture' }, { name: 'ap-auth-code-verifier', value: 'fixture' }, { name: 'other', value: 'keep' }]);
-  mocks.server.mockReturnValue({ auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: null }) } });
+  mocks.server.mockReturnValue({ auth: { getUser: vi.fn().mockResolvedValue({ data: { user: null }, error: null }),getClaims:vi.fn().mockResolvedValue({data:null,error:{name:'AuthSessionMissingError'}}) } });
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -51,7 +51,7 @@ for (const mode of ['development', 'production'] as const) {
       expect(response.headers.get('Cache-Control')).toBe('private, no-store');
     });
     it('browser configura PKCE e Secure para o endpoint do ambiente', async () => {
-      const url = secure ? 'https://fixture.supabase.co' : 'http://127.0.0.1:56151';
+      const url = secure ? 'https://fixture.supabase.co' : 'http://127.0.0.1:57651';
       vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', url);
       vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'fixture-publishable-key');
       const { browserClient } = await import('../../src/lib/supabase/browser');
@@ -62,7 +62,7 @@ for (const mode of ['development', 'production'] as const) {
       });
     });
     it('browser rejeita o endpoint do outro ambiente antes de passar a chave ao SDK', async () => {
-      vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', secure ? 'http://127.0.0.1:56151' : 'https://fixture.supabase.co');
+      vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', secure ? 'http://127.0.0.1:57651' : 'https://fixture.supabase.co');
       vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'fixture-publishable-key');
       const { browserClient } = await import('../../src/lib/supabase/browser');
       expect(browserClient).toThrow();
