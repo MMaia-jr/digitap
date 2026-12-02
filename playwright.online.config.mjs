@@ -12,6 +12,7 @@ export default defineConfig({
   use: {
     baseURL: 'https://www.digitap.com.br',
     browserName: 'chromium',
+    channel: 'chrome',
     headless: true,
     launchOptions: {
       chromiumSandbox: true,
