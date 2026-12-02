@@ -1,0 +1,10 @@
+import {afterEach,expect,it,vi} from 'vitest';
+vi.mock('server-only',()=>({}));
+const execute=vi.hoisted(()=>vi.fn());
+vi.mock('../../src/lib/memory/import.server',()=>({memoryImporter:{import:execute}}));
+import {POST} from '../../src/app/api/memorias/importar/route';
+import {ActivityError} from '../../src/lib/activities/domain';
+afterEach(()=>{vi.clearAllMocks();vi.unstubAllEnvs();});
+const req=(origin='http://127.0.0.1:3215')=>new Request('http://127.0.0.1:3215/api/memorias/importar',{method:'POST',headers:{origin,host:'127.0.0.1:3215','content-type':'application/json'},body:JSON.stringify({operationId:'batch'})});
+it('preserva origem e não permite agente usar o endpoint de outro site',async()=>{vi.stubEnv('NODE_ENV','test');vi.stubEnv('APP_ORIGIN','http://127.0.0.1:3215');expect((await POST(req('https://other.invalid'))).status).toBe(403);expect(execute).not.toHaveBeenCalled();});
+it('delegação não substitui autenticação e conflito não é sucesso',async()=>{vi.stubEnv('NODE_ENV','test');vi.stubEnv('APP_ORIGIN','http://127.0.0.1:3215');execute.mockRejectedValueOnce(new ActivityError(401,'Sessão necessária.'));const denied=await POST(req());expect(denied.status).toBe(401);expect(denied.headers.get('cache-control')).toContain('no-store');execute.mockRejectedValueOnce(new ActivityError(409,'Correção humana preservada.'));expect((await POST(req())).status).toBe(409);});

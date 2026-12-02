@@ -1,0 +1,57 @@
+{
+  "mission": "CONS-01",
+  "asOf": "2026-12-02",
+  "nature": "PATRIMONIAL_CODE_SYNCHRONIZATION_NOT_RELEASE",
+  "sources": [
+    {
+      "path": "operations/productive-memory/dog-e01-import.json",
+      "sha256": "d5ce3e7ef15c44e069a6290399a49d45743bf27353f396277786d20d63b34f0a",
+      "result": "Three private real memories imported through ordinary titular session; focal31PASS; independent exploratory completion pending; no external delegation."
+    },
+    {
+      "path": "operations/dog-e02/checkpoint.json",
+      "sha256": "ef8c8015e7e002e26f86ed74179cbaf0f417b8993a86d8f6a083ccc4188e7cae",
+      "result": "Technical PARTIAL; security FAIL; intelligence PARTIAL; productive utility NOT_DEMONSTRATED; no live delegated capability; OAuth remains disabled in recorded live environment."
+    },
+    {
+      "path": "operations/productive-memory/local-unblock/local-migrations-20261202.json",
+      "sha256": "a1dd4c7ebd093acae2a5913290ab517e0603eb5fc1a0acb4f609feed3cbe0c35",
+      "result": "Local ledger24/24; scoped ACL recovery PASS; integral security/LAN/repeatability pending."
+    },
+    {
+      "path": "operations/evidence/local-development-20261202T1221Z/readiness.json",
+      "sha256": "aa17065bacc954529cd6f1302e040f1ddf00ac007c246a092e8a8ca3407fe8c6",
+      "result": "Authorized local development readiness observed; current runtime not revalidated; supervisor hashes match."
+    },
+    {
+      "path": "operations/eng-02-2/seccomp-baseline/runtime-02/summary.json",
+      "sha256": "9109077b3d95440971d0cc1017a4903373073fc788afcecc317d8d8da2622836",
+      "result": "BLOCKED before conclusive network probes; ENG-02 PARTIAL; no retry or adoption."
+    },
+    {
+      "path": "operations/cons-01/validation.json",
+      "sha256": "77b9a977b6dc51a5bdf7f30fba210954fe1a75440921cfb233864f8404eb13a2",
+      "result": "Documentary R0/R1, history preservation and eight selective recovery routes PASS for recorded hashes; no independent product QA."
+    },
+    {
+      "path": "operations/productive-memory/local-unblock/network-binding/durable-preservation-20261201.json",
+      "sha256": "c5724d504f473d0ffe3e6be5745d9cea2cd874508fafb28b06df557afcc64508",
+      "result": "Private durable local preservation reported70files with matching hashes; same-disk limitation and independent second-copy absence preserved."
+    }
+  ],
+  "benchmarks": "Synthetic backend/Auth-only measurements with own hashes and review; browser BLOCKED, ROI/human effort unknown. Shared synthetic raw cohorts contain measurement counters, not product data; do not call them real-user telemetry.",
+  "noActivation": true,
+  "noReleaseApproval": true,
+  "originalHistory": "177local commits retained locally; no original private/licensing-pending ancestry added to public proposal.",
+  "licenseExclusions": [
+    "src/lib/interoperability/valueflows-projection.ts",
+    "tests/interoperability/valueflows-projection.test.ts"
+  ],
+  "privateOriginalsPreserved": true,
+  "metrics": {
+    "model": null,
+    "tokens": null,
+    "cost": null,
+    "duration": null
+  }
+}

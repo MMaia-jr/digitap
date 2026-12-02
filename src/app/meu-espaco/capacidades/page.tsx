@@ -2,11 +2,11 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getViewer } from '../../../components/Viewer.server';
 import { CapabilitiesWorkspace } from '../../../components/E4Workspaces';
-import { e4Service } from '../../../lib/capabilities/service.server';
+import { e4Service, E4Error } from '../../../lib/capabilities/service.server';
 
 export const dynamic = 'force-dynamic';
 
-export default async function CapabilitiesPage() {
+export default async function CapabilitiesPage({searchParams}: {searchParams?:Promise<Record<string,string|string[]|undefined>>}) {
   const viewer = await getViewer();
 
   if (viewer.kind === 'visitor') redirect('/login');
@@ -30,12 +30,18 @@ export default async function CapabilitiesPage() {
   let subjects: Awaited<ReturnType<typeof e4Service.subjects>> = [];
   let initialCapabilities: Awaited<ReturnType<typeof e4Service.listCapabilities>> = [];
   let unavailable = false;
+  let selectedSubject: string|undefined;
+  let source: Awaited<ReturnType<typeof e4Service.realizationOrigin>>|undefined;
+  const params=await searchParams;
 
   try {
     subjects = await e4Service.subjects();
-    initialCapabilities = subjects.length
-      ? await e4Service.listCapabilities(subjects[0].id)
-      : [];
+    selectedSubject=subjects.find(subject=>subject.id===params?.presenca)?.id??subjects[0]?.id;
+    initialCapabilities = selectedSubject ? await e4Service.listCapabilities(selectedSubject) : [];
+    if(selectedSubject&&params?.presenca===selectedSubject&&params.atividade&&typeof params.registro==='string'){
+      source=await e4Service.realizationOrigin(selectedSubject,{activityId:params.atividade,sequence:Number(params.registro)})
+        .catch(error=>{if(error instanceof E4Error&&error.status===404)return undefined;throw error;});
+    }
   } catch {
     unavailable = true;
   }
@@ -49,5 +55,5 @@ export default async function CapabilitiesPage() {
     );
   }
 
-  return <CapabilitiesWorkspace subjects={subjects} initialCapabilities={initialCapabilities} />;
+  return <CapabilitiesWorkspace key={selectedSubject+':'+(source?.origin.sequence??'')} subjects={subjects} initialCapabilities={initialCapabilities} initialSubject={selectedSubject} memorySource={source} />;
 }

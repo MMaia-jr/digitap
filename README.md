@@ -2,68 +2,141 @@
 
 **Tecnologia para transformar iniciativas em colaboração, memória e oportunidades.**
 
-O DigItap é uma infraestrutura digital em desenvolvimento para pessoas, coletivos e organizações registrarem atividades, encontrarem capacidades e necessidades, organizarem colaborações e preservarem evidências de suas realizações.
+**Atualizado em 02/12/2026.** Síntese da documentação, do planejamento e das evidências locais do repositório. Estados de publicação são os registrados nos checkpoints citados; esta atualização documental não realizou nova auditoria dos serviços online.
 
-O projeto começa em Itaperuna (RJ), em diálogo com **A Praça**, iniciativa comunitária independente. Sua ambição de longo prazo é desenvolver uma tecnologia reutilizável por outras comunidades, sem subordinar suas relações à plataforma.
+## Identidade e propósito
 
-O DigItap não é apenas uma agenda de eventos, uma rede social ou um sistema de reputação. Sua proposta é apoiar iniciativas reais e permitir que seus resultados sejam documentados, compreendidos e, quando cabível, demonstrados.
+O DigItap é um empreendimento tecnológico brasileiro em desenvolvimento, iniciado em Itaperuna (RJ), que constrói infraestrutura para pessoas, coletivos e organizações transformarem conhecimentos, capacidades e necessidades em ações, cooperação e memória produtiva. Seu propósito reúne autonomia humana, confiança contextual, oportunidades e continuidade das contribuições ao longo do tempo.
 
-## Estado do desenvolvimento
+O percurso pretendido conecta intenção, preparação, decisão, execução, evidência, aprendizagem e próxima ação. O software já materializa partes desse percurso; sua utilidade, eficácia e sustentabilidade precisam ser demonstradas em uso. Declaração, compromisso, realização e verificação têm significados distintos. Proveniência e hashes permitem rastrear origem e integridade, sem certificar a verdade de um relato.
 
-**Referência: 16/11/2026.**
+As diretrizes aprovadas colocam economia, tecnologia e governança a serviço da liberdade, dignidade, diversidade, prosperidade compartilhada e continuidade e regeneração da vida. Universalidade, solidariedade e reciprocidade proporcional orientam o empreendimento; mecanismos de financiamento e governança permanecem sujeitos a elaboração e legitimação. Veja a [diretriz fundamental](docs/digitap/DIGITAP-DIRETRIZ-FUNDAMENTAL-VIDA-2026-11-28.md), [Vida, liberdade e transformação](docs/digitap/DIGITAP-VIDA-LIBERDADE-TRANSFORMACAO-2026-11-28.md) e [REC-01](docs/digitap/REC-01-2026-11-28.md).
 
-O software já possui um núcleo de autenticação, perfis, projetos, atividades, curadoria editorial, registros de realização, evidências e portfólio.
+## Relação com A Praça
 
-Incrementos locais posteriores também incluem interpretação assistida de propostas, ideias privadas, descoberta de capacidades e necessidades, manifestações de interesse e Biblioteca de Ações.
+A Praça é a iniciativa comunitária independente de origem, ligada a Itaperuna e região. Oferece contexto de aprendizagem e aplicação para o DigItap, cuja ambição é servir também outras comunidades, preservando sua autonomia e a portabilidade de seus dados.
 
-**Importante:** parte desses incrementos permanece no checkout local, sem commit ou deploy. Os resultados dos testes foram relatados pelo Codex e não equivalem a validação independente de produção.
+A iniciativa comunitária e o empreendimento tecnológico têm propósitos relacionados e responsabilidades a distinguir. A hipótese de um Comum autônomo e de uma futura empresa de tecnologia está no [Horizonte Estratégico](docs/digitap/02-horizonte-estrategico.md); isso não comprova constituição de associação ou empresa, transferência de ativos ou mandato institucional.
 
-Os próximos trabalhos previstos são a melhoria da documentação (DOC-01), a integração das jornadas existentes (INT-01) e a preparação da experiência DOG-01. E4.2 e E5 permanecem suspensos.
+No ambiente oficial documentado, A Praça, DigItap e MÃE estão representados como projetos sob a presença pessoal do fundador. Na carga local DOG-E01 de 02/12, A Praça e DigItap foram registrados como contextos documentais privados da presença pessoal. Esses registros não constituem organizações nem concedem representação. Consulte o [Marco Zero](docs/Marco_Zero_2026-11-03.md) e os [limites da autonomia — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-b647086f857b).
 
-A validação com pessoas reais continua pendente.
+## Capacidades e disponibilidade
 
-## Entenda o projeto
+**Implementada** indica capacidade existente no código, com evidência no recorte citado. **Experimental** indica integração ou ensaio com limites ainda abertos. **Planejada** indica direção ou contrato sem entrega operacional comprovada. Publicação, permissões, dados e configuração de cada ambiente condicionam o acesso.
 
-| Documento | Para que serve |
-|---|---|
-| [Norte do Produto](docs/digitap/00-norte-do-produto.md) | Compreender o propósito, a direção e os limites do DigItap |
-| [Modelo de Domínio](docs/digitap/01-modelo-de-dominio.md) | Entender contas, sujeitos, vínculos, atividades, evidências e publicação |
-| [Horizonte Estratégico](docs/digitap/02-horizonte-estrategico.md) | Conhecer as ambições de longo prazo sem confundi-las com funcionalidades aprovadas |
-| [Marco Zero](docs/Marco_Zero_2026-11-03.md) | Compreender a origem comunitária de A Praça |
-| [Reconstrução do Produto](docs/investigacoes/DIGITAP-RECONSTRUCAO-PRODUTO-E-DECISOES-2026-11-15.md) | Consultar a reconciliação das experiências, decisões e lacunas |
-| [Plano Operacional](sitrep/PROJECT_PLAN.md) | Consultar incrementos, checkpoints e evidências históricas |
-| [REL-01](specs/REL-01-registro-relacoes.md) | Conhecer o contrato ainda não implementado de relações e confiança contextual |
+### Implementadas
 
-Documentos com datas anteriores são registros de seu momento de elaboração. Para determinar o estado atual, confira a árvore Git local, o plano, os contratos e as evidências correspondentes. Um documento antigo não é substituído silenciosamente nem comprova o comportamento atual do código.
+| Capacidade | O que permite e qual é seu limite |
+| --- | --- |
+| Acesso e presenças | Cadastro, confirmação de e-mail, login, recuperação de senha e autorização no servidor. Há modelo de pessoa física, coletivo e organização, com vínculos e escopos. O oficial está em beta experimental com cadastro por convite; conta autenticada não comprova identidade civil ou representação. |
+| Perfil, portfólio e iniciativas | Apresentação, bio, projetos, capacidades, identidade visual e mídias conforme autoridade e escolha de publicação. O PDF do portfólio usa a impressão do navegador. Criar projeto e gerir colaboradores/necessidades não inclui editar ou excluir seus campos. |
+| Ideias e continuidade | Escrita privada manual, decisões explícitas com histórico, referências e conversão revisada em rascunho de atividade, preservando a fotografia de origem. Ideias e memórias são acervos distintos; não existe busca unificada comprovada de todos os documentos. |
+| Atividades e acompanhamento | Preparação, fluxo editorial, publicação por versão, planejamento, próxima ação, realização e relatos autorais. O percurso One Tap e o acompanhamento contextualizado organizam a experiência; criar ou publicar atividade não comprova sua execução. |
+| Evidências privadas | Anexos vinculados à realização, upload e leitura autorizados via Supabase Storage. Novas emissões respeitam revogação; URL assinada já emitida pode valer até 300 segundos. Não há garantia de verificação factual ou varredura antimalware. |
+| Descoberta e participação | Encontros entre capacidades e necessidades publicadas, manifestações de interesse, apoio e intenção de presença. Interesse não é compromisso ou comparecimento verificado. |
+| Cooperação | Condições versionadas, aceites independentes, declarações de execução, recebimento, pagamento e avaliação contextual. Ensaiada com identidades sintéticas; a evidência não demonstra transação financeira ou impacto real. |
+| Memórias e Biblioteca de Ações | Registro de experiências e conhecimentos, fontes, contextos, versões e histórico privado; publicação escolhida por versão e recuperação para próximas ações. O acervo público distingue conteúdos reais curados e exemplos fictícios. |
+| Compras e cotações — COM-01 | Pedido privado, concessão de acesso, cotações, comparação, aceites e registros de entrega/recebimento/pagamento declarado. Homologação funcional sintética no beta separado; operação comercial real e distrato após acordo não estão demonstrados. |
 
-## Começando pelo código
+Fontes por percurso: [modelo de domínio](docs/digitap/01-modelo-de-dominio.md), [AUT-01 — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-c9b2518e7b91), [cooperação — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-9eff1c740671), [memória produtiva](operations/productive-memory/README.md), [COM-01 — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-52e8802247fc) e [fechamento comercial hospedado — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-196c0abc63b4). Notas anteriores desses documentos conservam a data e o escopo originais; os checkpoints posteriores prevalecem para o estado de publicação.
 
-O projeto utiliza Next.js, React, TypeScript, PostgreSQL e Supabase.
+### Experimentais e parciais
 
-Pré-requisitos declarados no repositório:
+- **Interpretação assistida por IA:** há integração via Vercel AI Gateway e ensaios de inferência real, além de testes com transporte simulado. O contrato vigente exige autorização por operação, contexto delimitado, revisão humana e admissão separada da divulgação. O checkpoint G5 revisado registra PASS técnico; avaliação humana G6 permanece não iniciada. Acesso e consumo dependem de configuração, conta autorizada, políticas e orçamento vigentes. Consulte o [fechamento da publicação oficial — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-a48e7d64eb05) e o [contrato implementado](src/lib/proposals/operations.server.ts). Ensaios antigos ou simulados não comprovam inteligência real de todas as jornadas.
+- **Importação documental privada assistida — DOG-E01:** implementada no checkout local, ainda sem publicação comprovada. Em 02/12, um lote preparado por IA foi importado pelo fundador com sua sessão comum: três memórias privadas visíveis segundo sua confirmação, persistência e fontes conferidas por leitura independente, acesso público negado. A recarga foi realizada, mas o DOM posterior não foi inspecionado independentemente. Falta homologação exploratória independente completa. A origem do agente é declarada; a operação não constitui delegação contínua. [Recibo e limites — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-e779acebebb0).
+- **Agente externo com mandato restrito — DOG-E02:** OAuth nativo e proposta de extensão de origem foram ensaiados somente em ambiente isolado. Segurança **FAIL**: alcance excessivo de credenciais, aceitação pela Data API após revogação e dados pessoais sintéticos em logs. A correção local da fronteira de sessão humana cobre apenas parte do problema. OAuth permanece desativado no ambiente vigente documentado, a extensão não foi aplicada nele e nenhuma capacidade real foi criada por agente delegado. [Estado e gates](operations/dog-e02/README.md), [checkpoint](operations/dog-e02/checkpoint.json).
+- **Infraestrutura de engenharia e recuperação:** existem instrumentos locais de continuidade, revisão, observabilidade, preparação de release e custos condicionais. Isolamento completo de executores, Chromium/MCP e repetibilidade operacional permanecem parciais. Benchmarks de backend não substituem experiência de navegador ou medição de produtividade humana. [ENG-12 — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-9bc448029f5e), [ENG-02.2 — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-85b6876f8207) e [benchmark de memória](operations/productive-memory/benchmark-20261201.json).
 
-- Node.js compatível com `^22.22.2 || ^24.15.0 || >=26.0.0`.
-- npm.
-- Serviços locais de Supabase/Auth/PostgreSQL configurados para os fluxos que dependem deles.
+### Planejadas ou ainda sem percurso completo
 
-Para preparar a interface:
+Permanecem como direção ou lacuna: inteligência cooperativa cumulativa com contribuição segura de IAs internas e externas; delegação autenticada, delimitada e revogável; ciclo completo de representação e deliberação coletiva; interoperabilidade e portabilidade integrais; e validação de demanda e sustentabilidade econômica. O motor de confiança relacional completo **REL-01/PoWth** permanece contratual, sem implementação operacional comprovada. Protótipos de memória em grafo e alternativas de inferência local não substituem o núcleo PostgreSQL vigente.
+
+Esses horizontes não autorizam construção ou ativação automática. O [contexto canônico](docs/00-master-context.md), o [planejamento](sitrep/PROJECT_PLAN.md) e o [contrato REL-01](specs/REL-01-registro-relacoes.md) registram decisões e limites.
+
+## Arquitetura atual
+
+A aplicação usa **Next.js 16.4.5, React 19.3.1 e TypeScript**, com App Router, componentes de interface e operações protegidas no servidor. PostgreSQL persiste o domínio; Supabase fornece Auth e Storage. As versões fixadas e os comandos estão em [package.json](package.json).
+
+| Camada | Implementação atual |
+| --- | --- |
+| Interface e HTTP | `src/app/` reúne páginas, rotas e endpoints; `src/components/` compõe as experiências públicas e privadas. |
+| Domínio e serviços | `src/lib/` separa atividades, ideias, capacidades, memórias, cooperação, comércio, evidências e autorização. Handlers e ações verificam sessão, titularidade e escopo. |
+| Persistência | PostgreSQL via `pg`, transações, controle de concorrência, versões, snapshots e migrations em `supabase/migrations/`. RLS/grants complementam os controles explícitos do backend; o acesso SQL do servidor não equivale automaticamente ao acesso de uma pessoa. |
+| Identidade e arquivos | Supabase Auth/SSR e Storage com buckets privados, metadados e URLs assinadas. Conta, sujeito, vínculo, aprovação editorial e consentimento de publicação são dimensões separadas. |
+| IA | AI SDK e Vercel AI Gateway, com Kimi K2.6/Moonshot no contrato documentado, credencial somente no servidor e política fechada na ausência dos requisitos. Interpretação propõe estruturas; decisões, compromissos e publicação exigem os atos humanos previstos. |
+| Operação | Hospedagem oficial documentada na Vercel com Supabase Cloud; beta separado e ambientes locais de desenvolvimento/ensaio. Em produção, PostgreSQL exige endpoint autorizado e TLS com certificado verificado. Configuração, dados e autorizações não são intercambiáveis entre ambientes. |
+
+O perfil local recuperado em 02/12 usa loopback: aplicação `127.0.0.1:3215`, API/Auth `127.0.0.1:57651`, PostgreSQL `127.0.0.1:57652` e Mailpit `127.0.0.1:57654`. Documentos e perfis históricos podem citar outras portas. O supervisor local usa Gateway simulado e não comprova inferência real.
+
+Referências: [implementação PostgreSQL](src/lib/database.server.ts), [serviço de atividades](src/lib/activities/service.server.ts), [decisões de arquitetura e reutilização](docs/05-arquitetura-e-dependencias.md) e [configuração local](scripts/e2e-server.mjs). O documento de arquitetura preserva propostas antigas; elas devem ser lidas com o contexto e o código atuais.
+
+## Engenharia e metodologia
+
+O desenvolvimento combina direção humana, engenharia assistida por IA e instrumentos determinísticos. A sequência **ADOPT → MAP → COMPOSE → EXTEND → BUILD** orienta reutilizar infraestrutura madura e construir a menor extensão necessária ao domínio.
+
+- Partir de necessidade concreta, contrato e critério de aceite; trabalhar em incrementos pequenos, reversíveis e com autorização delimitada.
+- Usar TDD e regressões para defeitos confirmados; verificar tipos, lint, build e integrações pertinentes, incluindo concorrência, permissões, revogação, privacidade e recuperação.
+- Separar implementação e homologação independente. Nas jornadas críticas, conferir consequência visível, persistência após recarga/nova sessão e negação de acesso indevido, em desktop e mobile. Simulação, inferência real e validação humana recebem resultados separados.
+- Preservar evidências vinculadas a SHA ou hashes dos arquivos testados, inclusive FAIL, BLOCKED e INCONCLUSIVE. Dumps, credenciais, capturas e dados privados ficam fora do histórico compartilhável.
+- Manter continuidade no SitRep, selecionar executores conforme dificuldade e risco e registrar custos/tempos apenas quando medidos. Valores desconhecidos permanecem `null`; tokens, testes e documentos não medem por si valor produzido.
+
+A engenharia ganhou coletores locais, contratos executáveis, revisão proporcional, verificadores e preparação de release. Sua existência não demonstra uma operação autônoma integral. Consulte [AGENTS.md](AGENTS.md), a [política de executores](docs/COMO-SELECIONAR-EXECUTORES.md), o [procedimento de revisão](docs/COMO-REVISAR-ENTREGAS.md) e a [consolidação ENG-12 — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-9bc448029f5e).
+
+## Estado de desenvolvimento em 02/12/2026
+
+| Recorte | Estado comprovado e limite |
+| --- | --- |
+| Oficial | Última release registrada: **AUT-01, 30/11**, fonte `6f62d2d5a9e528188fdd03cd734f1e3f4edb3885`, em [www.digitap.com.br](https://www.digitap.com.br). Cadastro por convite, beta experimental, acervo real curado e demonstrações fictícias identificadas. QA público hospedado e evidências autenticadas locais por equivalência; não houve nova escrita privada oficial homologada nessa release. [Entrega — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-311877e2b145), [acervo incorporado — disponibilidade restrita](docs/ACERVO-RESTRITO.md#ref-a7ce4a9459fa). |
+| Checkout local | Base Git desta síntese: `4af2ba256b0b30da31d82bbc93567e8c92f13982`, com alterações pendentes anteriores a este README, incluindo DOG-E01 e correções focais DOG-E02. Código local não implica commit, publicação ou disponibilidade oficial. |
+| Desenvolvimento local | Recuperação e alinhamento de 24 migrations registrados; aplicação iniciada para uso humano em 02/12. Recuperabilidade focal de ACLs comprovada; segurança integral, exposição LAN e repetibilidade continuam pendentes. A autorização de uma sessão não dispensa gates futuros. [Estado operacional](sitrep/STATUS_REPORT.md). |
+| Uso real | DOG-E01 comprova a primeira carga documental privada assistida desse incremento, com três registros persistidos. Redução de trabalho, eficácia, impacto e vantagem frente ao método habitual ainda não foram medidos. |
+| Autonomia | Individual e gestão técnica compartilhada são parciais. Publicação de nova atividade coletiva continua bloqueada no recorte AUT-01; ciclo de representação, substituição/saída e deliberação permanece incompleto. Delegação externa DOG-E02 está bloqueada por segurança. |
+| Validação e economia | G6 não iniciado; validação ampliada com pessoas, demanda, receita, preço comercial, custo total atribuível e sustentabilidade não comprovados. Modelos econômicos ENG-12 são condicionais. |
+
+A suíte de 1.372 testes da AUT-01 e as verificações focais posteriores são evidências das versões e recortes registrados, sem reexecução por esta atualização. Testes/build não homologam integralmente segurança, governança, qualidade da IA ou valor humano. O [status](sitrep/STATUS_REPORT.md) e o [handoff](sitrep/HANDOFF.md) registram bloqueios e próximas ações; histórico de autorização não concede autorização vigente.
+
+## Horizonte estratégico
+
+A ambição é começar por **Itaperuna**, demonstrar utilidade e replicabilidade no **Brasil** e desenvolver infraestrutura que possa alcançar o **mundo**. O horizonte inclui uma empresa brasileira de tecnologia economicamente forte, com serviços de implantação, suporte, capacitação e integrações como hipóteses de sustentabilidade, preservando autonomia comunitária, soberania dos dados e acesso cívico essencial.
+
+A direção de 02/12 acrescenta inteligência cooperativa e patrimônio produtivo cumulativo: contribuições humanas e de IAs devem conservar origem, titularidade, correções e divergências, e produzir consequências verificáveis. Ingestão documental, interpretação contextual, operações de domínio e continuidade são capacidades a integrar e validar com segurança, sem presumir um protocolo ou fornecedor obrigatório.
+
+A expansão depende de uso real, governança legítima, proteção de dados, viabilidade e deliberação humana. REL-01/PoWth, federação, infraestrutura própria e serviços financeiros são horizontes condicionais. Não há pontuação universal de reputação nem comprovação de banco, fintech ou fundo comunitário operacional. Veja o [Horizonte Estratégico](docs/digitap/02-horizonte-estrategico.md), o [Norte](docs/digitap/00-norte-do-produto.md) e as [decisões vigentes](docs/00-master-context.md).
+
+## Instalação e desenvolvimento local
+
+Pré-requisitos declarados:
+
+- Node.js compatível com `^22.22.2 || ^24.15.0 || >=26.0.0` e npm.
+- Serviços de Supabase/Auth/PostgreSQL configurados e isolados para os fluxos que dependem deles.
+
+Para instalar as dependências e preparar a configuração da interface:
 
 ```bash
 npm ci
 cp .env.example .env.local
 ```
 
-Preencha `.env.local` exclusivamente com as credenciais e configurações do seu ambiente de desenvolvimento. Nunca utilize credenciais de produção nem versione segredos.
+Preencha `.env.local` exclusivamente com configurações e credenciais do seu desenvolvimento. Se o arquivo já existe, preserve-o em vez de sobrescrevê-lo. Não use credenciais de produção nem versione segredos.
 
-Inicie a interface:
+O comando básico da interface continua disponível para ambiente previamente validado:
 
 ```bash
 npm run dev
 ```
 
-Endereço configurado: `http://127.0.0.1:3215`.
+Endereço configurado: `http://127.0.0.1:3215`. Iniciar a interface não prepara banco, Auth, Storage ou IA e não comprova seus fluxos. O perfil supervisionado obtém configurações locais validadas em memória; não equivale a carregar livremente `.env.local`.
 
-A interface iniciar não significa que autenticação, banco e demais integrações estejam operacionais. O comando `npm run local:start` está bloqueado no estado documentado; não o utilize como procedimento de inicialização automática.
+Para o percurso supervisionado, com infraestrutura previamente preparada e autorizada, os comandos existentes são:
+
+```bash
+npm run beta:check
+npm run beta:demo
+```
+
+O preflight verifica compatibilidade e condições do ambiente; não aplica migrations. Em 02/12, a sessão Next foi iniciada pelo supervisor `npm run e2e:server` sob autorização específica, enquanto `beta:demo` conservou um gate de probes pendente. Não usar esse registro como dispensa permanente nem contornar uma negativa do preflight.
+
+`npm run local:start` foi atualizado para verificar um perfil local privado e restrito, com guardas de estado, rede, portas e volumes; pode recusar a inicialização. Não é instalador genérico, não inicia Next nem aplica migrations. A antiga indicação de bloqueio incondicional é histórica; a homologação operacional completa ainda está pendente. Consulte o [procedimento local](docs/operacao/BETA-FECHADO-LOCAL-E-HOMOLOGACAO.md) com suas datas, o [inicializador atual](scripts/start-local.mjs) e o [checkpoint vigente](sitrep/STATUS_REPORT.md).
 
 Verificações disponíveis:
 
@@ -73,105 +146,29 @@ npm run lint
 npm test
 ```
 
-Os testes de integração PostgreSQL e E2E exigem preparação específica do ambiente e não devem ser executados contra dados reais. Consulte os scripts declarados em `package.json` e os procedimentos do projeto.
+`npm run build` verifica a construção. Integrações PostgreSQL/Storage e E2E exigem ambiente isolado e dados sintéticos, preparação e autorização próprias; consulte [package.json](package.json) e os procedimentos pertinentes. Novos ensaios Chromium exigem sandbox do navegador habilitado (`chromiumSandbox: true`) e ambiente filho mínimo. Não execute testes com gravação contra produção nem aplique migrations como efeito de ler este documento.
 
-## Onde encontrar o código
+## Documentação e organização
 
-| Diretório | Responsabilidade principal |
-|---|---|
-| `src/app/` | Rotas, páginas e endpoints |
-| `src/components/` | Componentes de interface |
-| `src/lib/` | Regras de domínio, serviços, autenticação e consultas |
-| `supabase/migrations/` | Evolução do esquema do banco |
-| `tests/` | Testes unitários, de integração e E2E |
-| `specs/` | Contratos e especificações |
-| `docs/` | Visão, contexto, arquitetura, investigações e decisões |
-| `operations/` | Checkpoints e evidências técnicas |
-| `sitrep/` | Registros de acompanhamento e continuidade |
-| `AGENTS.md` | Orientações para agentes de desenvolvimento |
+| Referência | Conteúdo |
+| --- | --- |
+| [Contexto canônico](docs/00-master-context.md) | Decisões duráveis, evolução e limites; notas posteriores qualificam os snapshots anteriores. |
+| [Norte do Produto](docs/digitap/00-norte-do-produto.md), [domínio](docs/digitap/01-modelo-de-dominio.md) e [horizonte](docs/digitap/02-horizonte-estrategico.md) | Identidade, conceitos, direção estratégica e distinção entre código, contrato e pendência. |
+| [Plano](sitrep/PROJECT_PLAN.md), [status](sitrep/STATUS_REPORT.md) e [handoff](sitrep/HANDOFF.md) | Planejamento, fotografia operacional, evidências e continuidade. |
+| [Critérios de progresso](docs/07-criterios-de-progresso.md) | Validação humana e limites dos indicadores técnicos. |
+| [Privacidade](docs/06-privacidade-e-dados.md) e [governança](docs/04-governanca.md) | Proteção de dados, responsabilidades e decisões institucionais pendentes. |
+| [Referência visual aprovada](docs/digitap/DIGITAP-referencia-visual-01.html) | One Tap, continuidade e acompanhamento; exemplos são ilustrativos. |
+| [Investigações](docs/investigacoes/README.md) | Pesquisa e hipóteses para reutilização e sustentabilidade, sem adoção automática. |
+| [Marco Zero](docs/Marco_Zero_2026-11-03.md) | Origem comunitária e método de construção. |
 
-## Antes de contribuir
+| Diretório | Responsabilidade |
+| --- | --- |
+| `src/app/`, `src/components/`, `src/lib/` | Rotas, interface, domínio, serviços e autorização. |
+| `supabase/migrations/`, `tests/` | Evolução do banco e verificações automatizadas. |
+| `specs/`, `docs/` | Contratos, contexto, decisões e pesquisa. |
+| `operations/`, `sitrep/` | Evidências por missão, procedimentos e continuidade. |
 
-Uma alteração deve começar por um comportamento ou problema identificado, acompanhado de um critério de aceite verificável.
-
-O projeto utiliza testes antes da implementação, incrementos pequenos e reversíveis, revisão de autorização e proteção de dados por padrão.
-
-Não confunda:
-- Conta autenticada com identidade ou representação comprovada.
-- Interesse com compromisso.
-- Atividade registrada com atividade realizada.
-- Evidência apresentada com fato verificado.
-- Código implementado com funcionalidade disponível em produção.
-
-A documentação para contribuição, licenciamento e execução local completa ainda está em consolidação.
-
-Não execute migrações, alterações de infraestrutura ou publicação como consequência automática de uma instrução documental.
-
-## Histórico técnico
-
-As reconciliações anteriores do README permanecem preservadas abaixo desta apresentação. Elas registram o estado observado em datas específicas e não devem ser interpretadas como instruções operacionais vigentes sem revalidação.
-
-## Histórico preservado
-
-# Reconciliação do estado local — 13/11/2026
-
-[CÓDIGO] Base inventariada: `fda9da280d8c2902cd172f7490b752ba3e485d66`; HEAD técnico antes desta nota: `b57d600`. Esta nota atualiza a leitura corrente; o conteúdo anterior abaixo é preservado como snapshot histórico e não comprova o estado de produção. Referências de produto: [Norte aprovado](docs/digitap/00-norte-do-produto.md) e [modelo de domínio](docs/digitap/01-modelo-de-dominio.md).
-
-- [CÓDIGO] I4 possui migrations `20261106003448_i4_expand.sql`, `20261106014443_i4_compat.sql` e `20261106030921_i4_cutover.sql` em `supabase/migrations/`; serviços Auth/atividades e regras de sujeitos, PF, coletivos e representação existem. As afirmações anteriores de “I4 apenas especificado” são históricas. Isso não demonstra implantação, aplicação atual dessas migrations ou funcionamento integral de todos os percursos.
-- [CÓDIGO] Projetos, colaboração e portfólio existem no schema e nos serviços `src/lib/queries/`; `/perfil/[id]` reúne conteúdo público e o PDF usa impressão do navegador. Implementação não comprova I5 cumprido nem certificação dos fatos.
-- [CÓDIGO] P0 local foi registrado no commit `b57d600`: PostgreSQL mantém `SUPABASE_DB_URL`, exige endpoint independente autorizado em produção e TLS com certificado verificado; cookies usam Secure em produção. A descrição anterior de conexão exclusivamente local foi superada no código. [Revalidação](operations/evidence/saneamento-git/validation.json): 81 PASS, 0 FAIL, 0 SKIP; testes específicos, TypeScript e build com exit 0. [Histórico RED/GREEN](operations/evidence/af-p0-parte-1/REPORT.md) preservado; não se declara P0 implantado ou liberado para deploy.
-- [CONTRATO] [REL-01](specs/REL-01-registro-relacoes.md) define o contrato futuro; o motor não existe. Seus testes intencionalmente RED, por ausência de implementação, serão preservados no ramo local `wip/rel-01-contract-red`, fora de `main`, sem merge. O estado de apuração factual de realização existente não é a comprovação relacional futura.
-- [PENDENTE] A direção aprovada é reutilizar Supabase Storage; upload privado não foi comprovado no núcleo atual, que registra referências por URL. A referência privada não protege o arquivo externo.
-- [INFORMADO] Implantação pública, hospedagem Cloud e funcionamento de e-mail foram relatados pelo proponente; não foram verificados remotamente neste saneamento.
-- [PENDENTE] Cloud, DNS, cadeia/certificado e handshake TLS, RLS/grants efetivos, configuração Auth, entrega de e-mail, backups e release exigem validação autorizada própria. Mocks/build não comprovam essas condições. VH-01/VH-02/VH-03, governança operacional e obrigações de privacidade não são considerados concluídos por existência de código.
-
-[CÓDIGO] [Manifesto inicial e hashes](operations/evidence/saneamento-git/initial-state.json) e [relatório de revalidação](operations/evidence/saneamento-git/REPORT.md) registram a proveniência local. Os originais brutos RED/GREEN ficam preservados localmente e ignorados; somente resumos sanitizados são versionados. A regressão geral posterior ao isolamento será informada na entrega, sem antecipar resultado nesta nota.
-
----
-
-# DigItap — A Praça
-
-## Como ler este estado
-
-[CÓDIGO] Esta reconciliação descreve arquivos da base `f9a39b1`, não uma auditoria de produção. O contexto canônico [00-master-context](docs/00-master-context.md) preserva um snapshot de 04–05/11/2026 e exige distinguir software, decisão humana e validação de uso.
-
-- [CÓDIGO] Indica implementação ou registro existente no repositório; cada item cita sua fonte. Existência de teste ou relatório não significa execução nesta revisão.
-- [INFORMADO] Indica informação fornecida pelo proponente, sem confirmação independente pelo repositório.
-- [PENDENTE] Indica confirmação externa/remota necessária, não realizada neste escopo.
-
-## Implementação observável
-
-- [CÓDIGO] Cadastro PF/Organização, confirmação de e-mail, login e recuperação de senha estão implementados em [gateway](src/lib/auth/gateway.server.ts), [fluxo](src/lib/auth/flow.server.ts) e nas páginas [cadastro](src/app/cadastro/page.tsx) e [cadastro PF](src/app/cadastro/pessoa-fisica/page.tsx).
-- [CÓDIGO] Criação/edição de atividades, curadoria e publicação têm implementação em [service.server.ts](src/lib/activities/service.server.ts); realização e evidências também têm handlers em `src/app/api/atividades/[id]/registro/` e `src/app/api/atividades/[id]/realizacao/`.
-- [CÓDIGO] `/dashboard` usa acesso institucional; `/dashboard/pessoa-fisica` usa acesso de PF, com interfaces distintas: [Organização/coletivo](src/app/dashboard/page.tsx) e [PF](src/app/dashboard/pessoa-fisica/page.tsx).
-- [CÓDIGO] `/perfil/[id]` reúne bio, projetos, atividades e relatos públicos. O botão de PDF chama `window.print()` e orienta “Salvar como PDF”; não é um gerador de PDF no servidor: [perfil](src/app/perfil/[id]/page.tsx), [PrintPortfolioButton](src/components/PrintPortfolioButton.tsx), [consulta](src/lib/queries/portfolio.server.ts).
-- [CÓDIGO] A migration [projetos_bio_portfolio](supabase/migrations/20261109145628_projetos_bio_portfolio.sql) define `public.projetos`, `public.atividades.projeto_id` e `public.sujeitos_publicadores.bio`. [PublisherPresentation](src/components/PublisherPresentation.tsx) usa bio e projetos. Isto comprova estrutura prevista em SQL e uso no código, não aplicação atual em qualquer banco.
-- [CÓDIGO] Apoio/intenção, consentimento opcional para nome público e contadores estão implementados em [participação](src/lib/participation/service.ts), [adapter](src/lib/participation/runtime.server.ts), [interface](src/components/ActivityParticipation.tsx), [contadores](src/components/ConfirmationCounts.tsx) e [migration](supabase/migrations/20261111222337_confirmacoes_apoio_intencao.sql). WhatsApp não integra o DTO público; presença verificada não é um campo dessa tabela.
-
-## Implantação informada e limites
-
-- [INFORMADO] O proponente informa deploy em **https://www.digitap.com.br**, na Vercel, com Supabase Cloud e envio de e-mails via Resend; também informou banco Cloud migrado e e-mail funcional. Não foram consultados serviços remotos nesta revisão.
-- [INFORMADO] A localização Oregon foi mencionada pelo proponente no planejamento. Não foi deduzida de um nome de host nem confirmada no painel do projeto.
-- [CÓDIGO] [config.server.ts](src/lib/supabase/config.server.ts) aceita URL HTTPS de projeto `*.supabase.co` em produção, exige `APP_ORIGIN` HTTPS e valida presença/tamanho da chave pública.
-- [CÓDIGO] [database.server.ts](src/lib/database.server.ts) aceita PostgreSQL somente em `127.0.0.1:56152/postgres`; as consultas de [public.server.ts](src/lib/queries/public.server.ts) e [portfolio.server.ts](src/lib/queries/portfolio.server.ts) usam esse caminho. Aceitar Auth Cloud não comprova conexão PostgreSQL Cloud.
-- [PENDENTE] Confirmar DNS/TLS, deploy/commit efetivamente servido, variáveis da Vercel, região real do Supabase e funcionamento do caminho de banco em produção.
-- [PENDENTE] Confirmar `Enable Signup` no Auth Cloud antes de classificar o cadastro como beta aberto ou fechado; páginas de cadastro no código não comprovam a configuração remota.
-- [PENDENTE] Confirmar aplicação das migrations no Cloud, configuração/entrega de e-mails Resend, frequência/retenção de backups, cobertura de Storage e restore. Arquivos SQL e relatórios locais não comprovam esses estados remotos.
-
-## Executar a interface local
-
-[CÓDIGO] `package.json` declara Node `^22.22.2 || ^24.15.0 || >=26.0.0` e os comandos abaixo; `.env.example` fornece placeholders locais. A configuração deve usar credenciais locais, sem versionar segredos.
-
-```sh
-npm ci
-cp .env.example .env.local
-# Preencher os placeholders exclusivamente locais.
-npm run dev
-```
-
-[CÓDIGO] `npm run dev` serve em `http://127.0.0.1:3215`. Os endereços locais esperados estão em [.env.example](.env.example) e [config.server.ts](src/lib/supabase/config.server.ts). As operações de Auth/banco dependem de serviços configurados; iniciar a interface não é prova de funcionamento desses fluxos.
-
-[CÓDIGO] `npm run local:start` continua bloqueado por [start-local.mjs](scripts/start-local.mjs). O procedimento histórico está em [autenticação local](operations/autenticacao-local.md); o bloqueio do script não comprova que Docker esteja parado hoje. Esta revisão não inspecionou Docker nem banco.
+Registros históricos detalhados continuam nos documentos e no histórico Git. Esta apresentação substitui os snapshots antigos do README como porta de entrada; não altera suas evidências nem transforma pendências em entregas.
 
 ## Licenciamento e direitos autorais
 
@@ -201,20 +198,4 @@ confirmada. Não se afirma que esse módulo ou seus testes sejam relicenciados
 por este aviso. Isso também impede tratar a cobertura de todo o repositório
 como integralmente verificada.
 
-## Privacidade, governança e contribuição
-
-- [CÓDIGO] Existem as páginas [privacidade](src/app/privacidade/page.tsx), [termos](src/app/termos/page.tsx), [contestação](src/app/contestacao/page.tsx) e [governança](src/app/governanca/page.tsx). Os caminhos públicos correspondentes são `/privacidade`, `/termos`, `/contestacao` e `/governanca`; disponibilidade remota não foi verificada.
-- [CÓDIGO] O [footer global](src/app/layout.tsx) identifica Marcos Antonio Maia Júnior como responsável provisório, mostra `muralitaperuna@gmail.com` e links para as páginas legais. [Contestação](src/app/contestacao/page.tsx) descreve atendimento por e-mail em até 30 dias, respeitando prazos legais menores; o texto não comprova atendimento efetivo.
-- [CÓDIGO] Os [termos](src/app/termos/page.tsx) declaram AGPLv3 para código e CC BY-SA 4.0 para documentos, diferenciando conteúdo de usuários. A existência desse texto não comprova regularização de toda a titularidade ou conformidade jurídica.
-- [CÓDIGO] A referência de governança provisória está em [04-governanca](docs/04-governanca.md) e na página de governança. Propostas de contribuição devem explicitar escopo, impacto nos dados e validação; o canal exibido para contato é `muralitaperuna@gmail.com`. Esta orientação documental não concede autorização de deploy ou alteração de banco.
-- [PENDENTE] Confirmar situação institucional, responsáveis/compromissos formalizados, instrumentos de transferência internacional, retenção e mecanismos efetivos de atendimento dos titulares em fontes externas ao código.
-
-## Verificação e histórico
-
-[CÓDIGO] Existem 11 arquivos de integração em `tests/integration/` e 19 specs em `tests/e2e/`; o inventário completo está no [relatório desta reconciliação](operations/evidence/reconciliacao-dias1-2/REPORT.md). Presença de teste não equivale a PASS.
-
-[CÓDIGO] Evidências históricas registram 490 PASS/4 FAIL na suíte unitária e oito testes de confirmações aprovados no banco local, seguidos de interrupção da regressão por divergência 403/404: [resumo anterior](operations/evidence/semana-1-dias-4-5/summary.json) e [retomada Docker](operations/evidence/semana-1-dias-4-5-docker/summary.json). São registros versionados, não testes reexecutados no Escopo A nem confirmação do estado atual do banco.
-
-[CÓDIGO] O contexto canônico condiciona avanço a VH-01/VH-02/VH-03. O portfólio existe no código apesar da condição histórica de I5; [02-escopo-e-mvp](docs/02-escopo-e-mvp.md) registra essa divergência. A reconciliação documenta existência, sem declarar aprovação retroativa ou utilidade humana comprovada.
-
-[CÓDIGO] O acompanhamento desta revisão e os limites do build estão em [operations/progresso.md](operations/progresso.md). Integração, E2E e alterações de aplicação/banco estão fora do Escopo A.
+As páginas públicas de [privacidade](src/app/privacidade/page.tsx), [termos](src/app/termos/page.tsx), [contestação](src/app/contestacao/page.tsx) e [governança](src/app/governanca/page.tsx) apresentam orientações existentes. Sua publicação não comprova, por si, conformidade jurídica integral ou governança institucional constituída.

@@ -1,0 +1,50 @@
+import {beforeAll,afterAll,it,expect,vi} from 'vitest';
+import {readFileSync} from 'node:fs';import {randomUUID} from 'node:crypto';import {Client} from 'pg';
+const today=new Date().toISOString().slice(0,10);
+const future=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
+vi.mock('server-only',()=>({}));
+import {createCommerceService} from '../../src/lib/commerce/service.server';
+import {createMemoryService} from '../../src/lib/memory/service.server';
+let db:Client;const identities:{auth:string;sid:string}[]=[];
+const draft={title:'COM-01 teste isolado',deliveryFrom:today,deliveryBy:future,quality:'Frescos',items:[{description:'Tomate',quantity:'50',unit:'kg'},{description:'Alface',quantity:'40',unit:'un'},{description:'Batata',quantity:'30',unit:'kg'}],baseline:{cents:65000,source:'Fixture anterior em 20/11/2026, escopo integral',equivalent:true}};
+const quote={expires:future,delivery:today,quality:'Frescos',payment:'Após entrega',freight:'included',freightCents:null,totalCents:59500,items:[{position:1,quantity:'50',unit:'kg',unitCents:500},{position:2,quantity:'40',unit:'un',unitCents:300},{position:3,quantity:'30',unit:'kg',unitCents:750}]};
+const service=(n:number)=>createCommerceService({actor:async()=>({id:identities[n].auth,email_confirmed_at:'confirmed'}),transaction:fn=>fn(db)});
+beforeAll(async()=>{const l=JSON.parse(readFileSync('/private/tmp/digitap-com01-status.json','utf8'));const u=new URL(l.DB_URL);if(u.hostname!=='127.0.0.1'||u.port!=='56252')throw Error('Scratch obrigatório');db=new Client(l.DB_URL);await db.connect();await db.query('begin');
+ for(let n=0;n<4;n++){const auth=randomUUID();await db.query('insert into auth.users(id,email) values($1,$2)',[auth,'com01-'+auth+'@example.invalid']);const sid=(await db.query("select public.criar_pf_com_sujeito($1,$2) as id",[auth,'COM-01 fixture '+n])).rows[0].id;identities.push({auth,sid});}
+ for(let n=1;n<=2;n++){const who=identities[n];await createMemoryService({transaction:fn=>fn(db),actor:async()=>({id:who.auth,email_confirmed_at:'confirmed'})}).save({subjectId:who.sid,requestId:randomUUID(),expectedVersion:0,content:{title:'Apresentação sintética',text:'Fornecedor fictício de alimentos para ensaio local COM-01.',kind:'memoria',qualification:'Exercício sintético',start:null,end:null,precision:'Data desconhecida',sources:[{title:'Fixture COM-01',author:'Equipe de teste sintética',nature:'Exercício local',date:null,url:null,license:null,pages:null}],limits:'Não corresponde a fornecedor real.',public:true,projectIds:[]}});const account=(await db.query('select id from public.contas_acesso where auth_user_id=$1',[who.auth])).rows[0].id;await db.query("insert into public.capacidades(sujeito_id,criado_por_conta_id,descricao,categoria,visibilidade) values($1,$2,'Alimentos frescos disponíveis por cotação','agroecologia','publica')",[who.sid,account]);}
+});
+afterAll(async()=>{await db?.query('rollback');await db?.end();});
+it('pedido sem projeto, cotações privadas, revisão stale, aceite bilateral e recuperação',async()=>{
+ const id=randomUUID(),buyer=service(0),a=service(1),b=service(2),third=service(3),sid=identities[0].sid;
+ await buyer.save(sid,id,0,draft);
+ expect((await buyer.read(sid,id)).demand.baseline?.cents).toBe(65000);
+ await expect(third.read(identities[3].sid,id)).rejects.toMatchObject({status:404});
+ await buyer.grant(sid,id,identities[1].sid,true);await buyer.grant(sid,id,identities[2].sid,true);
+ expect((await a.read(identities[1].sid,id)).demand.baseline).toBeNull();
+ await a.quote(identities[1].sid,id,1,0,quote);
+ await b.quote(identities[2].sid,id,1,0,{...quote,totalCents:56000,freight:'unknown',items:quote.items.map((i,n)=>({...i,unitCents:[460,300,700][n]}))});
+ expect((await a.read(identities[1].sid,id)).quotes).toHaveLength(1);
+ const both=await buyer.read(sid,id);expect(both.quotes).toHaveLength(2);expect(both.quotes.find(q=>q.provider===identities[2].sid)?.comparison.comparable).toBe(false);
+ await expect(buyer.act(sid,id,identities[2].sid,{kind:'aceite',expected:1,requestId:randomUUID()})).rejects.toMatchObject({status:409});
+ await buyer.save(sid,id,1,{...draft,title:'Revisão explícita'});
+ await expect(buyer.act(sid,id,identities[1].sid,{kind:'aceite',expected:1,requestId:randomUUID()})).rejects.toMatchObject({status:409});
+ await a.quote(identities[1].sid,id,2,1,quote);
+ const command={kind:'aceite',expected:2,requestId:randomUUID()};await buyer.act(sid,id,identities[1].sid,command);await buyer.act(sid,id,identities[1].sid,command);
+ await a.act(identities[1].sid,id,identities[1].sid,{kind:'aceite',expected:2,requestId:randomUUID()});
+ const agreement=await buyer.read(sid,id);expect(agreement.quotes.at(-1)).toBeTruthy();expect(agreement.quotes.find(q=>q.provider===identities[1].sid&&q.version===2)?.state).toBe('aceita');
+ await a.act(identities[1].sid,id,identities[1].sid,{kind:'realizacao',expected:2,requestId:randomUUID(),text:'Entrega integral sintética',occurred:today});
+ const delivered=(await buyer.read(sid,id)).quotes.find(q=>q.provider===identities[1].sid&&q.version===2)!.history.findLast(e=>e.kind==='realizacao')!;
+ const paidCommand={kind:'pagamento',expected:2,requestId:randomUUID(),text:'Pagamento externo declarado, sem verificação bancária',amount:59500,occurred:today};
+ await buyer.act(sid,id,identities[1].sid,paidCommand);await buyer.act(sid,id,identities[1].sid,paidCommand);
+ expect((await buyer.read(sid,id)).quotes.find(q=>q.provider===identities[1].sid)?.history.some(e=>e.kind==='recebimento')).toBe(false);
+ await buyer.act(sid,id,identities[1].sid,{kind:'recebimento',expected:2,requestId:randomUUID(),text:'Recebimento integral declarado',target:delivered.sequence,occurred:today});
+ const repeated=await buyer.repeat(sid,id),next=await buyer.read(sid,repeated.id);expect(next.state).toBe('draft');expect(next.quotes).toHaveLength(0);expect(next.access).toHaveLength(0);expect(next.origin).toBe(id);
+ await buyer.grant(sid,repeated.id,identities[2].sid,true);await buyer.grant(sid,repeated.id,identities[2].sid,false);await expect(b.read(identities[2].sid,repeated.id)).rejects.toMatchObject({status:404});
+ await buyer.cancel(sid,repeated.id);expect((await buyer.read(sid,repeated.id)).state).toBe('cancelled');expect((await buyer.read(sid,repeated.id)).quotes).toHaveLength(0);
+ expect((await db.query("select count(*)::int n from public.projetos")).rows[0].n).toBe(0);
+});
+it('novas tabelas privadas têm RLS forçada, sem grants anon/authenticated e FKs legadas preservadas',async()=>{
+ const rows=(await db.query("select relname,relrowsecurity,relforcerowsecurity from pg_class where relnamespace='public'::regnamespace and relname like 'commercial_%' and relkind='r'")).rows;expect(rows).toHaveLength(6);expect(rows.every(r=>r.relrowsecurity&&r.relforcerowsecurity)).toBe(true);
+ for(const role of ['anon','authenticated'])for(const r of rows)expect((await db.query('select has_table_privilege($1,$2,\'SELECT\') or has_table_privilege($1,$2,\'INSERT\') as allowed',[role,'public.'+r.relname])).rows[0].allowed).toBe(false);
+ expect((await db.query("select conname from pg_constraint where conname in ('capacidades_origem_evento','interesses_origem_evento')")).rows).toHaveLength(2);
+});

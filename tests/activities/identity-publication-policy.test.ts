@@ -1,0 +1,14 @@
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+vi.mock('server-only',()=>({}));
+const m=vi.hoisted(()=>({query:vi.fn()}));
+vi.mock('../../src/lib/database.server',()=>({withTransaction:(run:(sql:unknown)=>unknown)=>run({query:m.query})}));
+import {identityMediaKind,publicIdentitySubjects,hasPublicIdentity,publicIdentityPresences} from '../../src/lib/portfolio-media/identity-publication.server';
+const sid='20000000-0000-4000-8000-000000000001';
+beforeEach(()=>{vi.resetAllMocks();vi.stubEnv('SUPABASE_PORTFOLIO_MEDIA_BUCKET','digitap-portfolio-media');m.query.mockResolvedValue({rows:[{id:sid}]});});
+afterEach(()=>vi.unstubAllEnvs());
+it('keeps the identity exception limited to retrato and capa',()=>{for(const k of ['retrato','capa'])expect(identityMediaKind(k)).toBe(true);for(const k of ['galeria','video','documento',''])expect(identityMediaKind(k)).toBe(false);});
+it('uses the existing public-presentation state/validation policy, not an activity prerequisite',async()=>{expect(await publicIdentitySubjects({query:m.query},[sid,sid])).toEqual(new Set([sid]));const sql=m.query.mock.calls[0][0];expect(sql).toContain("s.estado in ('pendente','ativo')");expect(sql).toContain("s.tipo='pessoa_fisica'");expect(sql).toContain("s.estado='ativo'");expect(sql).toContain("o.estado_validacao='validada'");expect(sql).not.toContain('atividades');expect(m.query.mock.calls[0][1]).toEqual([[sid]]);});
+it('has no permission when the scoped query returns no eligible presence',async()=>{m.query.mockResolvedValue({rows:[]});expect(await publicIdentitySubjects({query:m.query},[sid])).toEqual(new Set());});
+it('requires an explicitly public ready identity for anonymous profile existence',async()=>{expect(await hasPublicIdentity({query:m.query},sid)).toBe(true);const sql=m.query.mock.calls[0][0];expect(sql).toContain('m.publica and m.pronta');expect(sql).toContain("m.tipo in ('retrato','capa')");expect(sql).toContain('s.id=$1');expect(sql).not.toContain('atividades');});
+it('only returns minimal opted-in identities for existing public discovery',async()=>{m.query.mockResolvedValue({rows:[{id:sid,tipo:'pessoa_fisica',nome_publico:'QA',conta_id:'PRIVATE',email:'PRIVATE'}]});expect(await publicIdentityPresences()).toEqual([{id:sid,tipo:'pessoa_fisica',nome_publico:'QA'}]);expect(m.query.mock.calls[0][0]).toContain('m.publica and m.pronta');expect(m.query.mock.calls[0][0]).toContain('limit 100');});
+it('fails closed when the media feature is disabled',async()=>{vi.stubEnv('SUPABASE_PORTFOLIO_MEDIA_BUCKET','');expect(await hasPublicIdentity({query:m.query},sid)).toBe(false);expect(await publicIdentityPresences()).toEqual([]);expect(m.query).not.toHaveBeenCalled();});

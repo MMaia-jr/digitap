@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 
 type Resource = {
@@ -63,7 +64,10 @@ function formatBrl(cents: number) {
   return `R$ ${whole},${String(cents % 100).padStart(2, '0')}`;
 }
 
-export function ExecutionPlanWorkspace({ activityId, initialPlan }: { activityId: string; initialPlan: ExecutionPlan | null }) {
+export function ExecutionPlanWorkspace({ activityId, initialPlan, memoryDraft, memorySources=[] }: {
+  activityId: string; initialPlan: ExecutionPlan | null;
+  memoryDraft?: {title:string;descricao:string}; memorySources?: {title:string;href:string}[];
+}) {
   const [plan, setPlan] = useState(initialPlan);
   const [resources, setResources] = useState<DraftResource[]>(() => initialPlan?.recursos.map(resourceDraft) ?? [blankResource()]);
   const [dirty, setDirty] = useState(false);
@@ -154,6 +158,15 @@ export function ExecutionPlanWorkspace({ activityId, initialPlan }: { activityId
     <section className="card" aria-label="Planejamento privado de recursos e custos previstos">
       <h2>Planejamento de recursos e custos previstos</h2>
       <p>Este planejamento é privado. Os valores são previstos e não são despesas nem pagamentos, compromissos ou prestação de contas certificada. Nada é publicado automaticamente.</p>
+      {memoryDraft&&<div>
+        <p>{memoryDraft.title}. Confira e adapte a sugestão antes de salvar.</p>
+        <button type="button" disabled={saving||resources.length>=100||resources.some(resource=>resource.descricao===memoryDraft.descricao)} onClick={()=>{
+          setResources(current=>[...current.filter(resource=>Object.values(resource).some(Boolean)),resourceDraft({descricao:memoryDraft.descricao})]);
+          setDirty(true);
+          setMessage('');
+          setError('');
+        }}>Levar sugestão ao rascunho</button>
+      </div>}
       {dirty && <p role="status">Alterações ainda não salvas.</p>}
       <div aria-live="polite" aria-atomic="true">{message && <p role="status">{message}</p>}{error && <p id="execution-plan-error" role="alert">{error}</p>}</div>
       <div>
@@ -166,6 +179,7 @@ export function ExecutionPlanWorkspace({ activityId, initialPlan }: { activityId
               <input id={`plan-category-${row}`} value={resource.categoria} onChange={event => change(index, 'categoria', event.target.value)} />
               <label htmlFor={`plan-description-${row}`}>{row === 1 ? 'Descrição do recurso' : `Descrição do recurso (linha ${row})`}</label>
               <input id={`plan-description-${row}`} value={resource.descricao} onChange={event => change(index, 'descricao', event.target.value)} aria-describedby={error ? 'execution-plan-error' : undefined} />
+              {memorySources.filter(source=>resource.descricao.endsWith('Origem '+source.href)).map(source=><p key={source.href}><Link href={source.href}>{source.title}</Link></p>)}
               <label htmlFor={`plan-quantity-${row}`}>Quantidade (opcional)</label>
               <input id={`plan-quantity-${row}`} inputMode="decimal" value={resource.quantidade} onChange={event => change(index, 'quantidade', event.target.value)} />
               <label htmlFor={`plan-unit-${row}`}>Unidade (opcional)</label>

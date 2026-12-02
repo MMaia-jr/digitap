@@ -2,10 +2,11 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { localConfig } from './config.server';
+import { FlowError } from '../auth/flow.server';
 export const authCookieOptions={httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'lax' as const,path:'/'};
 export async function userClient(){
   const store=await cookies();const {url,key}=localConfig();
-  return createServerClient(url,key,{
+  const client=createServerClient(url,key,{
     cookieOptions:{...authCookieOptions,name:'ap-auth'},
     cookies:{getAll:()=>store.getAll(),setAll(values){
       try{
@@ -17,6 +18,12 @@ export async function userClient(){
       }
     }},
   });
+  // A cookie is a session carrier, not proof that its credential is human.
+  // OAuth clients must use their restricted endpoint, never holder APIs.
+  const {data,error}=await client.auth.getClaims().catch(()=>{throw new FlowError(503,'Serviço indisponível. Tente novamente.');});
+  if(error&&error.name!=='AuthSessionMissingError')throw new FlowError(503,'Serviço indisponível. Tente novamente.');
+  if(data?.claims&&Object.hasOwn(data.claims,'client_id'))throw new FlowError(403,'Credencial delegada não autoriza esta interface.');
+  return client;
 }
 export async function clearAuthCookies(){
   const store=await cookies();

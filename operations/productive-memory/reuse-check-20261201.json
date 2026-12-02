@@ -1,0 +1,32 @@
+{
+  "increment": "Recuperação e reutilização eficiente da memória produtiva",
+  "date": "2026-12-01",
+  "checkpoint": "d634fc52ad5dc1e2ccffe221b4d5f159148d0ee4",
+  "verdict": "FOCAL_TECHNICAL_PASS; HUMAN_VALIDATION_PENDING",
+  "intent": "Recuperar decisão vigente entre revisões, preservar fonte/autoria e preparar atividade própria sem IA obrigatória.",
+  "acceptedAutomatedResult": {
+    "activityCreatedInDecisionCase": 1,
+    "originDecisionCount": 4,
+    "concurrentDecisionResponses": [
+      200,
+      409
+    ],
+    "retryReusesActivityId": true,
+    "originSnapshotUnchangedAfterLaterSourceRevision": true,
+    "humanAcceptance": null,
+    "limits": "Synthetic functional quantities from executed assertions; not total SQL/API operation count or a business outcome accepted by a person."
+  },
+  "limitations": [
+    "Keyword search over idea title/text, not semantic search or automatic merger of independent records.",
+    "Current decisions are per key and idea version; historical revised-text snapshots are not fully retained by IdeasWorkspace.",
+    "Declared bibliographic source attribution is not authenticated authorship or legal representation.",
+    "No live Chromium run: native/browser isolation blocker remains outside this increment.",
+    "No proof of human discovery, usefulness, monetary savings or total operating cost."
+  ],
+  "lesson": "Skipped legacy IA tests must not own fixtures required by the manual path. Revalidate inherited tests against the current protocol before adding functionality; technical PASS and human acceptance remain separate.",
+  "availability": "sanitized-aggregate-copy",
+  "sourceReceiptSha256": "d1e5450b5fdf60d6f1524992c2beea42190b13adb31bdde806be68f881d02610",
+  "omitted": "Original worktree path, detailed runs, host/session metadata and source inventories remain restricted locally.",
+  "noNewExecution": true,
+  "scope": "Historical focal technical result, not human validation or current release approval."
+}

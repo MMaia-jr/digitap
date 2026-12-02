@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "docs/00-master-context.md",
+      "sha256": "2325ed7432374c108f8f81da4cec0fa902da7af3c0e27c92663a8f236cdb4c66",
+      "links": true
+    },
+    {
+      "path": "operations/cons-01/executive/README.md",
+      "sha256": "efa018f4705452f1c5452a534bcf73c9b07348edff6a90dd87f7817e17ca1f06",
+      "links": true
+    },
+    {
+      "path": "operations/cons-01/executive/git-control.json",
+      "sha256": "cd0db9b1d12150c00a353d94a3edd52b5016981dd67cc44c6039ec96d2c41406",
+      "json": true
+    },
+    {
+      "path": "operations/cons-01/executive/recovery.json",
+      "sha256": "a9f44a3c53446c28a2a4b76b5113bc1d98f29ef89bc585dfd3ee4664c036dbc7",
+      "json": true
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "8bd08819112d03a51ae86da383127d9bc64231b00b20cc3a666b117fb04e998e",
+      "links": true
+    },
+    {
+      "path": "sitrep/PROJECT_PLAN.md",
+      "sha256": "9c68de3efb5912d53082a7b2eb3e1ece69b6c916bc6a465835abc377a79c501b",
+      "links": true
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "a9f9302f30a0e6ec1e3241544bba071fa281e46d4035ac5d6250847c4d7076c9",
+      "links": true
+    },
+    {
+      "path": "vercel.json",
+      "sha256": "b2ca3677c797f6006864cf604eee0ad15713d2d2b5f8b8b8b6f74a683095f428",
+      "json": true
+    }
+  ]
+}

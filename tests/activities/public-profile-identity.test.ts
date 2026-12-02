@@ -1,0 +1,17 @@
+import {afterEach,beforeEach,expect,it,vi} from 'vitest';
+vi.mock('server-only',()=>({}));
+const m=vi.hoisted(()=>({query:vi.fn(),identity:vi.fn(),activities:vi.fn(),memories:vi.fn()}));
+vi.mock('../../src/lib/database.server',()=>({withTransaction:(run:(sql:unknown)=>unknown)=>run({query:m.query})}));
+vi.mock('../../src/lib/supabase/server',()=>({userClient:async()=>({})}));
+vi.mock('../../src/lib/supabase/admin.server',()=>({adminClient:()=>({})}));
+vi.mock('../../src/lib/auth/gateway.server',()=>({createGateway:()=>({currentUser:async()=>null})}));
+vi.mock('../../src/lib/queries/public.server',()=>({publicActivities:{byPublisher:m.activities}}));
+vi.mock('../../src/lib/memory/read.server',()=>({publicMemory:{list:m.memories}}));
+vi.mock('../../src/lib/activities/author-records.server',()=>({authorRecords:{bySubject:async()=>[]}}));
+vi.mock('../../src/lib/portfolio-media/identity-publication.server',()=>({hasPublicIdentity:m.identity}));
+import {publicProfile} from '../../src/lib/queries/profiles.server';
+const id='20000000-0000-4000-8000-000000000001';
+beforeEach(()=>{vi.resetAllMocks();m.query.mockResolvedValue({rows:[{id,tipo:'pessoa_fisica',nome_publico:'QA'}]});m.activities.mockResolvedValue([]);m.memories.mockResolvedValue([]);});
+afterEach(()=>vi.unstubAllEnvs());
+it('an explicit eligible public identity supports its anonymous profile without other public content',async()=>{m.identity.mockResolvedValue(true);await expect(publicProfile(id)).resolves.toMatchObject({subject:{id},activities:[],canEdit:false});expect(m.identity).toHaveBeenCalledWith(expect.anything(),id);});
+it('private, withdrawn or ineligible identity does not open an otherwise private profile',async()=>{m.identity.mockResolvedValue(false);await expect(publicProfile(id)).rejects.toMatchObject({status:404});});

@@ -1,0 +1,908 @@
+{
+  "version": 1,
+  "kind": "synthetic-public-curation-fixture",
+  "scope": "Contrato público de formato/curadoria; o pacote pessoal original não é exportado nem validado por esta fixture.",
+  "projects": [
+    {
+      "key": "SYN-P0",
+      "title": "Projeto fictício 0"
+    },
+    {
+      "key": "SYN-P1",
+      "title": "Projeto fictício 1"
+    },
+    {
+      "key": "SYN-P2",
+      "title": "Projeto fictício 2"
+    }
+  ],
+  "entries": [
+    {
+      "key": "K-XII",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 1",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Referência bibliográfica do caso XII Fórum",
+            "author": "Bruna Alves Prado Martins",
+            "nature": "Citação bibliográfica; conteúdo de teste sintético",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": "446–451"
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-01",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 2",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-02",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 3",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-03",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 4",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-04",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 5",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-05",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 6",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-06",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 7",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-07",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 8",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-08",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 9",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-09",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 10",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-10",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 11",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-11",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 12",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-12",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 13",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-13",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 14",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-14",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 15",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-15",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 16",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-16",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 17",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-17",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 18",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-18",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 19",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-19",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 20",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-20",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 21",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-21",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 22",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-22",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 23",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-23",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 24",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-24",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 25",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-25",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 26",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-26",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 27",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-27",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 28",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-28",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 29",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-29",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 30",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    },
+    {
+      "key": "SYN-30",
+      "projectKeys": [],
+      "relatedKeys": [],
+      "content": {
+        "title": "Demonstração sintética de conhecimento 31",
+        "text": "Conteúdo inteiramente sintético para validar o contrato de curadoria e a preservação de limites e fontes; não descreve uma pessoa ou acontecimento real.",
+        "kind": "conhecimento",
+        "qualification": "Demonstração sintética não verificada",
+        "start": null,
+        "end": null,
+        "precision": "Data não determinada na demonstração",
+        "sources": [
+          {
+            "title": "Fonte da demonstração sintética",
+            "author": "Equipe fictícia",
+            "nature": "Fonte inteiramente sintética",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não é memória pessoal, fato verificado, representação ou resultado real.",
+        "public": true,
+        "projectIds": []
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "key": "SYN-C0"
+    },
+    {
+      "key": "SYN-C1"
+    }
+  ],
+  "needs": [
+    {
+      "key": "SYN-N0"
+    },
+    {
+      "key": "SYN-N1"
+    },
+    {
+      "key": "SYN-N2"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "review": "R2 independent focal engineering review; static inspection plus existing JSON calculations and consolidator unit tests",
+  "base": "d634fc52ad5dc1e2ccffe221b4d5f159148d0ee4",
+  "verdict": "PASS_FOCAL_REPORT_CORRECTIONS; backend evidence remains partial, browser BLOCKED",
+  "scope": "No fixtures, network, browser, production, dependencies, payments or implementation changes. Only this review artifact written.",
+  "checks": [
+    {
+      "command": "node --test operations/productive-memory/benchmark-summary.test.mjs",
+      "exit": 0,
+      "passed": 2,
+      "failed": 0
+    },
+    {
+      "check": "Recompute consolidateBenchmark from both existing raw JSON files and compare each generated field against saved report",
+      "result": "PASS"
+    },
+    {
+      "check": "Samples and counters",
+      "result": "Both cohorts: 462 sample rows, including 42 warmup rows and 60 backend-total rows for measured iterations; 18 Auth/readback rows. No failed sample rows. Each volume: 520 domain SQL calls = 460 reads + 60 writes; no backend-total double sum."
+    },
+    {
+      "check": "Preparation and quantiles",
+      "result": "Preparation is outside measurement. Warmup iterations -2/-1 excluded from domain distributions. Median and nearest-rank p95 implementation correct; n20 per domain stage/cohort and n1 per Auth stage/cohort, no pooling."
+    },
+    {
+      "check": "Cleanup authority",
+      "result": "Static cleanup predicates use fixture user/subject IDs and tracked activity IDs. No namespace-wide delete. Both raw cleanup records report PASS and zero own users/ideas/activities. Not independently rerun."
+    },
+    {
+      "check": "Auth and resource scope",
+      "result": "Native Auth SDK creates user sessions, then service authority is injected as fixture.user/owner.id. Cookie/session verification, routes, browser and rendered outcome are outside coverage. SQL excludes transaction control/Auth internals. Worker CPU/RSS and decoded SDK response bodies are labelled separately from server CPU and wire bytes."
+    },
+    {
+      "check": "Economics",
+      "result": "Saved report keeps total cost, human effort and engineering cost unknown/null; zero inference calls/tokens/cost is consistent with this non-inference code path. ENG-12 economics engine not independently audited in this focal scope."
+    }
+  ],
+  "findings": [
+    {
+      "id": "BM-R1",
+      "classification": "defeito confirmado",
+      "severity": "Moderada",
+      "location": "tests/integration/productive-memory-benchmark.database.test.ts: backend-total sample construction; benchmark-summary.mjs: stages(rows)",
+      "expected": "Unmeasured resources must remain null or be omitted; total stage reads/writes must not claim zero when measured child stages executed statements.",
+      "observed": "backend-total explicitly fills reads/writes/CPU/HTTP/byte fields with 0. Consolidator publishes these as observed sums: every total stage has reads=0,writes=0,cpuUserUs=0,cpuSystemUs=0 despite 460 reads and 60 writes in child stages per volume.",
+      "contract": "AGENTS: preserve unknowns; do not turn absence of measurement into zero.",
+      "consequence": "Machine-readable total stage resource metrics misrepresent missing measurement and contradict measured statement totals; latency and domain aggregate SQL totals remain usable.",
+      "reproduction": "Read backend-total rows in either raw JSON; compare with observedReadStatements/observedWriteStatements in saved report.",
+      "minimumCorrection": "Preserve raw evidence. In consolidator, limit backend-total to measured latency and SQL query count, omit/null unmeasured fields or derive explicitly additive totals with clear scope. Add regression on backend-total resources.",
+      "limits": "No production defect or security failure established. Child-stage zero HTTP observations may be valid; finding concerns backend-total placeholders and false total read/write/CPU metrics."
+    },
+    {
+      "id": "BM-R2",
+      "classification": "defeito confirmado",
+      "severity": "Baixa",
+      "location": "benchmark-summary.mjs: findings.observedScaling; benchmark-20261201.json: findings.observedScaling",
+      "expected": "Describe query-count invariance separately from observed latency; do not infer absence of growth from these small uncontrolled cohorts.",
+      "observed": "Text says direct recovery does not grow with N. recover-current medians for N10/100/1000 are 6.767/4.740/7.628 ms in cohort1 and 10.389/8.589/12.200 ms in cohort2. They vary and both final medians exceed initial medians.",
+      "contract": "Benchmark must measure observable behavior and preserve statistical limits.",
+      "consequence": "Narrative overstates stable latency; fixed recovery query count (2) is supported.",
+      "reproduction": "Compare cohorts[].volumes[].stages.recover-current.latency.medianMs in saved report.",
+      "minimumCorrection": "State that recovery query count remains two and latency variation does not establish a scaling law; retain exact distributions and confounding limits.",
+      "limits": "This does not prove a recovery scaling defect or causal regression; volume order and host state are uncontrolled."
+    }
+  ],
+  "limits": [
+    "Independent contextual engineering review in shared filesystem; no guaranteed blind evaluation.",
+    "Original local integration execution and cleanup were not reproduced; raw files are existing evidence.",
+    "Browser preflight records SIGTRAP before navigation with Chromium sandbox enabled. Browser journey, persisted result after reload, UI permission boundaries and UX remain BLOCKED.",
+    "No Next route/cookie coverage, actual application/server/PostgreSQL CPU, PostgreSQL/browser wire bytes, human effort, ROI or production performance conclusion.",
+    "No threshold breach was specified; no production optimization justified by this recorte alone."
+  ],
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "68b6e674872c1bc7c06d3ba05906ce9fb55f1b0365296a0163f23497872b1cbd",
+      "read": "full"
+    },
+    {
+      "path": "docs/COMO-REVISAR-ENTREGAS.md",
+      "sha256": "e998c88143912a2cdb2e354d2d8bc107b27f853714a9b8aa8ef94b52e01e6399",
+      "read": "full"
+    },
+    {
+      "path": "operations/productive-memory/benchmark-summary.mjs",
+      "sha256": "9f0cce068a538e6b2bdc1c6286e3fb34f53b6d944434078e0911a613a546e0e7",
+      "read": "full"
+    },
+    {
+      "path": "operations/productive-memory/benchmark-summary.test.mjs",
+      "sha256": "21641d10018228c9e2619657525509e55b37b3cfbb14d16a90932f40914ef039",
+      "read": "full"
+    },
+    {
+      "path": "operations/productive-memory/benchmark-20261201.json",
+      "sha256": "52e4220245f9c76c742ba2116a24db548d8c16a406aba7fc77df8e7e8aef7e53",
+      "read": "parsed all; focused metrics and summary inspection"
+    },
+    {
+      "path": "operations/productive-memory/benchmark-20261201-raw.json",
+      "sha256": "26d7cd1ec0b00a47ff4f33f072a07c7c1ee900fa7639ac953a49f102afafe789",
+      "read": "parsed all for consolidation and local calculations"
+    },
+    {
+      "path": "operations/productive-memory/benchmark-20261201-repeat01-raw.json",
+      "sha256": "a015d1f6566753ee02e41def735c524154be25c8b69ccec72eb19a8a13f4dbed",
+      "read": "parsed all for consolidation and local calculations"
+    },
+    {
+      "path": "operations/productive-memory/browser-benchmark-preflight-20261201.json",
+      "sha256": "858d050a1c1ac85e9462722bc4102b9ebd80c9c7ec1b848b98a7a897fdc5d91c",
+      "read": "full"
+    },
+    {
+      "path": "tests/integration/productive-memory-benchmark.database.test.ts",
+      "sha256": "b85c0b9d2341b1521068dd90a00033cd6d468dd9e20e94f71f34440602c342e4",
+      "read": "full"
+    },
+    {
+      "path": "src/lib/database.server.ts",
+      "sha256": "ba0c305104aab6e2e38b272d77483bf7a9b71ee790843d0f8295032499991a7b",
+      "read": "full"
+    },
+    {
+      "path": "src/lib/ideas/service.server.ts",
+      "sha256": "15cd283863c73d617692dc984133d70f0b0636c63bc1bc101188042b5cdeeaf0",
+      "read": "rg excerpts for owner, list and recover"
+    },
+    {
+      "path": "src/lib/activities/service.server.ts",
+      "sha256": "b6a31cb69271d80a8c7359f2ac72bbf9dd826ddc2ce974acae23b84a0e663ff0",
+      "read": "rg excerpts for verifyUser, convertIdea and snapshot ownership"
+    }
+  ],
+  "reviewCostUsd": null,
+  "reviewTokens": null,
+  "reviewDurationSeconds": null,
+  "handoff": "Parent agent updates operational SitRep. Both findings corrected; original findings and hashes retained above as historical review evidence.",
+  "initialVerdict": "CHANGES_REQUESTED_REPORT_ONLY; backend evidence remains partial, browser BLOCKED",
+  "reassessment": {
+    "scope": "Only BM-R1/BM-R2 corrections and final hashes; no fixtures/browser/network rerun",
+    "checks": [
+      {
+        "command": "node --test operations/productive-memory/benchmark-summary.test.mjs",
+        "exit": 0,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "check": "Saved report deep-equals rebuilt report; every backend-total unmeasured resource is null; original raw hashes unchanged",
+        "result": "PASS"
+      }
+    ],
+    "dispositions": [
+      {
+        "id": "BM-R1",
+        "status": "CORRIGIDO",
+        "evidence": "Consolidator explicitly exposes only measured latency/query count for backend-total and nulls raw structural resource placeholders. Saved JSON verified across all six volume/cohort groups. Regression checks reads null."
+      },
+      {
+        "id": "BM-R2",
+        "status": "CORRIGIDO",
+        "evidence": "Narrative now states two instrumented recovery queries and explicitly says this does not prove constant latency."
+      }
+    ],
+    "finalHashes": [
+      {
+        "path": "operations/productive-memory/benchmark-summary.mjs",
+        "sha256": "b4ed4d00c59d7c23c0b66ff8f7bb45ecc84736a51178cf4e7dda172a1ba2dacc"
+      },
+      {
+        "path": "operations/productive-memory/benchmark-summary.test.mjs",
+        "sha256": "d91e06ea47bc62ffee969c69fe5f63bf13533174818d3cfda54cf7756f91c766"
+      },
+      {
+        "path": "operations/productive-memory/benchmark-20261201.json",
+        "sha256": "cb87f3c6c9b2fd4e1b4e40c96f32638474537d5046cf20e4d5c8e2869ab9fe52"
+      },
+      {
+        "path": "operations/productive-memory/benchmark-20261201-raw.json",
+        "sha256": "26d7cd1ec0b00a47ff4f33f072a07c7c1ee900fa7639ac953a49f102afafe789"
+      },
+      {
+        "path": "operations/productive-memory/benchmark-20261201-repeat01-raw.json",
+        "sha256": "a015d1f6566753ee02e41def735c524154be25c8b69ccec72eb19a8a13f4dbed"
+      }
+    ],
+    "remainingLimits": "Original review limitations unchanged. This accepts report corrections only; browser journey remains BLOCKED and original backend runs were not independently repeated."
+  }
+}

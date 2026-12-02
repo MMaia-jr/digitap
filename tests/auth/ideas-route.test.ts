@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  currentUser: vi.fn(), account: vi.fn(), create: vi.fn(), list: vi.fn(), get: vi.fn(), update: vi.fn(), remove: vi.fn(),
+  currentUser: vi.fn(), account: vi.fn(), create: vi.fn(), list: vi.fn(), get: vi.fn(), update: vi.fn(), remove: vi.fn(), recover: vi.fn(),
 }));
 vi.mock('server-only', () => ({}));
 vi.mock('../../src/lib/supabase/server', () => ({ userClient: vi.fn(async () => ({})) }));
@@ -9,7 +9,7 @@ vi.mock('../../src/lib/supabase/admin.server', () => ({ adminClient: vi.fn() }))
 vi.mock('../../src/lib/auth/gateway.server', () => ({ createGateway: () => ({ currentUser: mocks.currentUser, account: mocks.account }) }));
 vi.mock('../../src/lib/supabase/config.server', () => ({ appOrigin: () => 'http://127.0.0.1:3215', mutationOrigins: (origin: string) => [origin] }));
 vi.mock('../../src/lib/ideas/service.server', () => ({
-  createIdeasService: () => ({ create: mocks.create, list: mocks.list, get: mocks.get, update: mocks.update, delete: mocks.remove }),
+  createIdeasService: () => ({ create: mocks.create, list: mocks.list, get: mocks.get, update: mocks.update, delete: mocks.remove, recover: mocks.recover }),
   ideaView: (idea: Record<string, unknown>) => { const view = { ...idea }; delete view.owner_id; return view; },
   IdeasError: class IdeasError extends Error { constructor(readonly status: number, message: string) { super(message); } },
 }));
@@ -30,6 +30,15 @@ beforeEach(() => {
 });
 
 describe('fronteira HTTP de Minhas ideias', () => {
+  it('recupera conhecimento e decisões somente pelo dono autenticado, sem cache', async () => {
+    mocks.recover.mockResolvedValue({ ...idea, decisions: [] });
+    const response = await GET(new Request(origin + '/api/ideias?conhecimento=1&id=' + idea.id, { headers: { host: '127.0.0.1:3215' } }));
+    expect(response.status).toBe(200);
+    expect(mocks.recover).toHaveBeenCalledWith(id, idea.id);
+    expect(await response.json()).toEqual({ ideia: { id: idea.id, title: idea.title, version: 1, decisions: [] } });
+    expect(response.headers.get('cache-control')).toContain('no-store');
+    expect(mocks.list).not.toHaveBeenCalled();
+  });
   it('deriva owner da sessão, ignora tentativa de fornecer owner e não o devolve ao navegador', async () => {
     const response = await POST(post({ action: 'create', title: 'Ideia', originalText: 'texto', originalInterpretation: {}, owner_id: '33333333-3333-4333-8333-333333333333' }));
     expect(response.status).toBe(400);

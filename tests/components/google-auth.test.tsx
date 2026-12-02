@@ -10,19 +10,19 @@ beforeEach(() => { vi.stubEnv('NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED', 'true'); });
 afterEach(() => { cleanup(); vi.clearAllMocks(); vi.unstubAllEnvs(); });
 
 it('cliente declara PKCE e compartilha o nome do cookie com o callback servidor', async () => {
-  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:56151');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:57651');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_fixture');
   oauth.mockResolvedValue({ error: null });
   render(<AuthForm mode="signin" />);
   fireEvent.click(screen.getByRole('button', { name: 'Continuar com Google' }));
   await waitFor(() => expect(createClient).toHaveBeenCalledWith(
-    'http://127.0.0.1:56151', 'sb_publishable_fixture',
+    'http://127.0.0.1:57651', 'sb_publishable_fixture',
     expect.objectContaining({ auth: expect.objectContaining({ flowType: 'pkce', detectSessionInUrl: false }), cookieOptions: expect.objectContaining({ name: 'ap-auth', path: '/', sameSite: 'lax' }) }),
   ));
 });
 
 it.each(['signin', 'signup', 'signup_pf'] as const)('Google disponível em %s e clique inicia OAuth sem enviar formulário', async mode => {
-  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:56151');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:57651');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_fixture');
   oauth.mockResolvedValue({ error: null });
   render(<AuthForm mode={mode} />);
@@ -33,7 +33,7 @@ it.each(['signin', 'signup', 'signup_pf'] as const)('Google disponível em %s e 
 });
 
 it('falha OAuth é acessível e não expõe detalhes do provedor', async () => {
-  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:56151');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'http://127.0.0.1:57651');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY', 'sb_publishable_fixture');
   oauth.mockResolvedValue({ error: new Error('detalhe privado') });
   render(<AuthForm mode="signin" />);
@@ -46,4 +46,13 @@ it('Google fica fora do fluxo visível enquanto a configuração está desativad
   vi.stubEnv('NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED', 'false');
   render(<AuthForm mode="signin" />);
   expect(screen.queryByRole('button', { name: 'Continuar com Google' })).toBeNull();
+});
+
+it('recusa o endpoint legado fora do perfil vigente sem chamar o SDK',async()=>{
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL','http://127.0.0.1:56151');
+  vi.stubEnv('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','sb_publishable_fixture');
+  render(<AuthForm mode="signin" />);
+  fireEvent.click(screen.getByRole('button',{name:'Continuar com Google'}));
+  expect(await screen.findByRole('alert')).toBeTruthy();
+  expect(createClient).not.toHaveBeenCalled();expect(oauth).not.toHaveBeenCalled();
 });

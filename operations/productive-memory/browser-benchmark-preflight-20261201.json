@@ -1,0 +1,17 @@
+{
+  "scope": "Single launch prerequisite, no authentication/data fixtures/navigation",
+  "chromiumSandbox": true,
+  "minimalChildEnvironment": [
+    "PATH",
+    "HOME",
+    "TMPDIR"
+  ],
+  "executable": ".playwright-browsers/chromium_headless_shell-1248/chrome-headless-shell-mac-x64/chrome-headless-shell",
+  "status": "BLOCKED",
+  "browserJourneyExecuted": false,
+  "failure": "SIGTRAP before navigation",
+  "diagnostic": [
+    "\u001b[2m  - [pid=30889] <process did exit: exitCode=null, signal=SIGTRAP>\u001b[22m"
+  ],
+  "elapsedMs": 322.203311
+}

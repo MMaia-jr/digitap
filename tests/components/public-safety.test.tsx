@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
+vi.mock('../../src/lib/portfolio-media/portraits.server',()=>({publicPortraits:async()=>({})}));
 import {it,expect,vi} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {validateDraft} from '../../src/lib/activities/domain';
 import {parseSnapshot} from '../../src/lib/activities/publication';
 import PublicList from '../../src/app/atividades/page';
 import PublicDetail from '../../src/app/atividade/[id]/page';
+vi.mock('../../src/components/AuthorRecords.server',()=>({ActivityAuthorRecords:()=>null}));
+vi.mock('../../src/lib/queries/initiatives.server',()=>({publicInitiativeLinks:async()=>[]}));
 vi.mock('../../src/lib/queries/records.server',()=>({publicRecords:{get:async()=>{throw new Error('Registro indisponível fictício');}}}));
 const {list,get}=vi.hoisted(()=>({list:vi.fn(),get:vi.fn()}));
 vi.mock('../../src/lib/queries/public.server',()=>({publicActivities:{list,get}}));
@@ -21,7 +24,7 @@ it('B11: nome público legado com HTML é escapado na lista e detalhe',async()=>
  const activity=parseSnapshot({tipo:'atividade-publica.v1',id,versao:1,...draft,organizacao:{id:org,nome_publico:name},estado_programacao:'programada',publicada_em:'2026-01-01T12:00:00Z'});
  list.mockResolvedValue([activity]);get.mockResolvedValue(activity);
  for(const [element,selector,count] of [
-  [await PublicList(),'li > p:first-of-type',1],
+  [await PublicList(),'.card-organizer > span:last-child',1],
   [await PublicDetail({params:Promise.resolve({id})}),'.detail-byline a, .organizer-panel strong',2],
  ] as const){
   const doc=new DOMParser().parseFromString(renderToStaticMarkup(element),'text/html');
@@ -41,6 +44,6 @@ it('B12: indisponibilidade não é apresentada como vazio',async()=>{
  list.mockRejectedValue(new Error('Erro interno fictício'));const markup=renderToStaticMarkup(await PublicList());expect(markup).toContain('Consulta indisponível');expect(markup).not.toContain('Nenhuma atividade');expect(markup).not.toContain('Erro interno');
 });
 it('B10: listagem pública informa programação cancelada sem esconder o histórico',async()=>{
- list.mockResolvedValue([{id,titulo:'Título fictício aprovado',organizacao:{nome_publico:'Organização fictícia'},estado_programacao:'cancelada'}]);
+ list.mockResolvedValue([parseSnapshot({tipo:'atividade-publica.v1',id,versao:1,...draft,titulo:'Título fictício aprovado',organizacao:{id:org,nome_publico:'Organização fictícia'},estado_programacao:'cancelada',publicada_em:'2026-01-01T12:00:00Z'})]);
  const markup=renderToStaticMarkup(await PublicList());expect(markup).toContain('cancelada');expect(markup).toContain('Título fictício aprovado');
 });

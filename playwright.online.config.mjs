@@ -12,7 +12,12 @@ export default defineConfig({
   use: {
     baseURL: 'https://www.digitap.com.br',
     browserName: 'chromium',
+    channel: 'chrome',
     headless: true,
+    launchOptions: {
+      chromiumSandbox: true,
+      env: Object.fromEntries(['HOME', 'PATH', 'TMPDIR'].filter((name) => process.env[name]).map((name) => [name, process.env[name]])),
+    },
     trace: 'off',
     screenshot: 'off',
     video: 'off',

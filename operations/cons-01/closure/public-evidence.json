@@ -1,0 +1,104 @@
+{
+  "mission": "CONS-01",
+  "baseHead": "8cbc3014efe81d13dbc68655380eee38d6845dc7",
+  "state": "FOCAL_CORRECTION_CHECKS_PASS_AWAITING_COMPLEMENTARY_VERSIONING_AUTHORIZATION",
+  "redExecutionPreserved": true,
+  "red": {
+    "unitPassed": 1448,
+    "unitFailed": 7,
+    "collectionFailures": 1,
+    "nodePassed": 30,
+    "nodeFailed": 1,
+    "missingDocumentLinks": 116,
+    "missingDocumentTargets": 67
+  },
+  "restrictedStorage": {
+    "kind": "Founder local durable PrivateBackups storage",
+    "directoriesMode": "0700",
+    "filesMode": "0600",
+    "redReceiptFiles": 28,
+    "redPreservationManifestSha256": "61f0334c5977d613ded27fb8d6ba52066bb28515fb937ce366ef3548d8f04d8b"
+  },
+  "constraints": {
+    "originalDevUntouched": true,
+    "C00_C07Preserved": true,
+    "newCommit": false,
+    "push": false,
+    "deploy": false,
+    "migration": false,
+    "paidInference": false
+  },
+  "green": {
+    "unitPassed": 1461,
+    "unitFailed": 0,
+    "nodePassed": 31,
+    "nodeFailed": 0,
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "lintWarnings": 4,
+    "build": "PASS (Next 16.4.5 webpack)",
+    "focalPassed": 29
+  },
+  "references": {
+    "restrictedEntries": 72,
+    "policy": "Missing originals redirected explicitly to restricted metadata catalog; no payload export"
+  },
+  "preservation": {
+    "originalFilesHashed": 3288,
+    "originalStatusAndIndexUnchanged": true,
+    "eightCommitsUnchanged": true,
+    "deltaUncommitted": true
+  },
+  "limitations": [
+    "Synthetic curation contract does not revalidate private personal corpus.",
+    "Runtime canonical-root controls unchanged; unit harness simulates provenance without executing original worktree.",
+    "Existing benchmark receipt sanitized; experiment not repeated.",
+    "No independent human/browser QA, paid inference or product safety certification.",
+    "Four pre-existing lint warnings remain.",
+    "Build generated next-env.d.ts restored byte-for-byte to pre-build state.",
+    "Model, tokens and total cost are unknown (null)."
+  ],
+  "metrics": {
+    "model": null,
+    "tokens": null,
+    "cost": null
+  },
+  "checkEvidence": [
+    {
+      "check": "focal",
+      "status": "PASS",
+      "logSha256": "58d0b29a8428f56aeba6e0077af03d9b7de5f3e2b5214d56a0b29c8eeb3ca997",
+      "resultSha256": "5e6dd1d27e74cce4431da5d2fc4262499741dd3502170dcb96af4992be481391"
+    },
+    {
+      "check": "unit",
+      "status": "PASS",
+      "logSha256": "5037b1260d4a951cd7022b46aae57df22d1ee0e7f43992fc2e811735af7aa454",
+      "resultSha256": "4bd477b2e799acf609f17d6db6334c792d5757e9f4f8bb9d5336827e92b2de85"
+    },
+    {
+      "check": "node-contracts",
+      "status": "PASS",
+      "logSha256": "c0658d8745da591154454307d4ff7a2671437da5499888d337a5346a85ca958a",
+      "resultSha256": "bd8ca493c5a8f529f6ffb97072d9ec6906106e68a68a99e42af6cd8caafa44b3"
+    },
+    {
+      "check": "types",
+      "status": "PASS",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "resultSha256": "43f297e35eee2789d982a89a4bfbf94a41a2355af6531e360ce03d0fbe6ebefd"
+    },
+    {
+      "check": "lint",
+      "status": "PASS",
+      "logSha256": "8c8305368485001a8f4ae59ddd4ce07c72b655b6676b7cbe54882874c0ae6c71",
+      "resultSha256": "2faec495ef9376c2e8ae8c61e2006df1ee144b6a23d8e9671db7095b4aaec015"
+    },
+    {
+      "check": "build",
+      "status": "PASS",
+      "logSha256": "1d59040832f5dfd3a3f55d03ee014ed0bdc2aa14f00af960924b374340a16504",
+      "resultSha256": "2be43475c29ed82c993367134d60e32c636ae940d5e1c8f02054b0a1672e5480"
+    }
+  ]
+}

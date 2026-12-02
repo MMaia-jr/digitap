@@ -1,0 +1,72 @@
+{
+  "mission": "CONS-01",
+  "state": "PREPARED_LOCALLY_OPERATIONAL_GATE_BLOCKED",
+  "observedAtUtc": "2026-12-02T21:09:04.211241+00:00",
+  "triggerObserved": {
+    "source": "git",
+    "sha": "eaf9034f576fe84958edc512df9e7b9925fd9527",
+    "state": "READY",
+    "target": null,
+    "basis": "Prior scoped deployment metadata and public Issue4"
+  },
+  "projectScope": {
+    "enumeratedProjectsInInitialScope": 6,
+    "accessibleTeamsAlsoChecked": 1,
+    "linkedRepositoryProjectCount": 1,
+    "effectiveRoot": "repository root",
+    "otherRelatedBetaGitLink": null,
+    "githubCustomWebhooks": 0,
+    "deployHookCounts": [
+      0,
+      0
+    ]
+  },
+  "configuration": {
+    "path": "vercel.json",
+    "sha256": "b2ca3677c797f6006864cf604eee0ad15713d2d2b5f8b8b8b6f74a683095f428",
+    "git.deploymentEnabled": false,
+    "existingConfigurationOverwritten": false,
+    "competingVersionedConfiguration": false,
+    "legacyFields": "Observed disabled flags did not prevent git-origin deployment; never used as effective barrier"
+  },
+  "validation": {
+    "json": "PASS",
+    "officialGitSchemaFragment": "PASS",
+    "fullDownloadedSchema": "BLOCKED: declared draft-04 contains incompatible keywords in unrelated sections; no weakening or dependency install",
+    "operationalEffectiveness": "NOT_VERIFIED",
+    "firstPushProtection": "NOT_ESTABLISHED_TO_STRICT_NO_DEPLOYMENT_CRITERION"
+  },
+  "independentReview": {
+    "id": "revisao_controle_git",
+    "readOnly": true,
+    "decision": "Documented candidate/root confirmed. Primary evidence does not explicitly establish first-event evaluation before deployment creation under strict zero-deployment mandate. No experimental push.",
+    "scope": "Fixed source, scoped metadata and primary documentation only; no other reviewer conclusions or secrets"
+  },
+  "externalDecisionRequired": {
+    "operation": "Disconnect only Git repository link from Vercel project digitap before any push. Do not delete project/deployments, modify domains/env/database or reconnect automatically.",
+    "authority": "Requires specific founder authorization under mandate6.3/12; not executed.",
+    "whyMinimal": "Only one connected project found; beta unlinked; zero deploy hooks returned. Removing Git event consumer can guard bootstrap while versioned policy remains preferred.",
+    "continuation": "After a verified authorized guard, resume existing mandate for selective push, PR/gates and merge. Reconnection requires separate decision."
+  },
+  "reversal": "Before publication, selective local edit only. After publication, removing false restores default true and can trigger deployment on revert push; require controlled publication decision.",
+  "notExecuted": [
+    "push",
+    "PR",
+    "merge",
+    "deployment",
+    "promotion",
+    "rollback",
+    "external settings",
+    "DNS/database/auth/env mutation"
+  ],
+  "sources": [
+    "https://vercel.com/docs/project-configuration/git-configuration",
+    "https://vercel.com/docs/project-configuration/vercel-json",
+    "https://vercel.com/docs/project-configuration/git-settings",
+    "https://vercel.com/docs/deploy-hooks"
+  ],
+  "limits": [
+    "Accessible scopes only, not arbitrary external accounts/integrations",
+    "No operational PASS from schema/docs or momentary event absence"
+  ]
+}

@@ -10,7 +10,7 @@ export async function ownedProject(sql:Sql,userId:string,id:string){
  const project=(await sql.query<{id:string;sujeito_id:string;titulo:string;descricao:string;ano:number}>('select id,sujeito_id,titulo,descricao,ano from public.projetos where id=$1 for share',[id])).rows[0];
  if(!project)throw new ActivityError(404,'Projeto não encontrado.');
  const owner=await ownedProfile(sql,userId,project.sujeito_id);
- if(!owner||owner.tipo==='pessoa_fisica')throw new ActivityError(403,'Apenas a coordenação deste projeto pode gerenciar colaboradores.');
+ if(!owner)throw new ActivityError(403,'A gestão deste projeto exige vínculo titular ativo com permissão de edição.');
  return {project,owner};
 }
 export async function projectCollaboration(id:string,search=''){

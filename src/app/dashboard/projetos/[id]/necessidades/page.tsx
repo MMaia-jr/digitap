@@ -27,7 +27,7 @@ export default async function NeedsPage({ params }: { params: Promise<{ id: stri
     return (
       <section className="card">
         <h1>Necessidades indisponíveis</h1>
-        <p>Não foi possível verificar a coordenação deste projeto.</p>
+        <p>Não foi possível verificar o vínculo de gestão deste projeto.</p>
       </section>
     );
   }

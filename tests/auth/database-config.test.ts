@@ -27,7 +27,7 @@ const mock = vi.hoisted(() => {
 vi.mock('server-only', () => ({}));
 vi.mock('pg', () => ({ Pool: mock.Pool }));
 
-const local = 'postgresql://postgres:fixture-password@127.0.0.1:56152/postgres';
+const local = 'postgresql://postgres:fixture-password@127.0.0.1:57652/postgres';
 const endpoint = 'postgresql://db.pilot.example:5432/postgres';
 const cloud = 'postgresql://pilot_user:fixture-password@db.pilot.example:5432/postgres';
 const operation = vi.fn(async () => 'resultado');
@@ -72,10 +72,10 @@ describe('AF-P0-02-A — local estritamente autorizado', () => {
     expect(mock.Pool).toHaveBeenCalledWith(expect.objectContaining({ connectionString: local, max: 4, idleTimeoutMillis: 5000, connectionTimeoutMillis: 3000 }));
   });
   it.each([
-    'postgresql://postgres:fixture-password@localhost:56152/postgres',
+    'postgresql://postgres:fixture-password@localhost:57652/postgres',
     'postgresql://postgres:fixture-password@127.0.0.1:5432/postgres',
-    'postgresql://postgres:fixture-password@127.0.0.1:56152/outro',
-    'postgresql://outro:fixture-password@127.0.0.1:56152/postgres',
+    'postgresql://postgres:fixture-password@127.0.0.1:57652/outro',
+    'postgresql://outro:fixture-password@127.0.0.1:57652/postgres',
     cloud,
   ])('rejeita destino local alternativo %#', async url => {
     vi.stubEnv('SUPABASE_DB_URL', url); await denied();
@@ -85,7 +85,7 @@ describe('AF-P0-02-A — local estritamente autorizado', () => {
 describe('AF-P0-02-B — produção não admite destinos internos ou não autorizados', () => {
   it.each(['127.0.0.1', '127.0.0.2', 'localhost', 'localhost.localdomain', '[::1]', '0.0.0.0', '10.0.0.1', '172.16.0.1', '192.168.1.1', '169.254.169.254', '[fc00::1]', '[fe80::1]'])('rejeita %s mesmo explicitamente listado', async host => {
     // Porta local: também detecta o bypass atual de NODE_ENV=production.
-    production(`postgresql://postgres:fixture-password@${host}:56152/postgres`, `postgresql://${host}:56152/postgres`);
+    production(`postgresql://postgres:fixture-password@${host}:57652/postgres`, `postgresql://${host}:57652/postgres`);
     await denied();
   });
   it.each([

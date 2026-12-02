@@ -9,6 +9,7 @@
   },
   "scripts": {
     "test": "vitest run",
+    "test:interpretation:db": "vitest run --config vitest.interpretation.database.config.ts",
     "test:db": "vitest run --config vitest.database.config.ts tests/security/database.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "NEXT_TELEMETRY_DISABLED=1 next build",
@@ -24,11 +25,14 @@
   "dependencies": {
     "@supabase/ssr": "0.12.7",
     "@supabase/supabase-js": "2.118.0",
+    "ai": "7.0.179",
+    "mediabunny": "1.66.4",
     "next": "16.4.5",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "server-only": "0.0.1",
-    "pg": "8.23.1"
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",

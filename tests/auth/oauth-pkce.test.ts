@@ -9,7 +9,7 @@ it('SDK SSR gera S256 e callback servidor recupera o verifier do mesmo cookie', 
     setAll: (values: { name: string; value: string }[]) => { for (const { name, value } of values) { if (value) jar.set(name, value); else jar.delete(name); } },
   };
   const cookieOptions = { name: 'ap-auth', path: '/', sameSite: 'lax' as const, secure: false };
-  const browser = createBrowserClient('http://127.0.0.1:56151', 'sb_publishable_fixture', {
+  const browser = createBrowserClient('http://127.0.0.1:57651', 'sb_publishable_fixture', {
     isSingleton: false, cookies, cookieOptions,
     auth: { flowType: 'pkce', detectSessionInUrl: false, autoRefreshToken: false },
   });
@@ -29,7 +29,7 @@ it('SDK SSR gera S256 e callback servidor recupera o verifier do mesmo cookie', 
     expect(createHash('sha256').update(body.code_verifier).digest('base64url')).toBe(url.searchParams.get('code_challenge'));
     return new Response(JSON.stringify({ error: 'invalid_grant', error_description: 'Fixture: exchange stopped before creating session.' }), { status: 400, headers: { 'Content-Type': 'application/json' } });
   });
-  const server = createServerClient('http://127.0.0.1:56151', 'sb_publishable_fixture', {
+  const server = createServerClient('http://127.0.0.1:57651', 'sb_publishable_fixture', {
     cookieOptions: { ...cookieOptions, httpOnly: true }, cookies, global: { fetch: tokenRequest },
   });
   const exchange = await server.auth.exchangeCodeForSession('fixture-code');

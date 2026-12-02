@@ -5,7 +5,7 @@ const mocks=vi.hoisted(()=>({set:vi.fn(),getAll:vi.fn(()=>[]),adapter:null as nu
 vi.mock('server-only',()=>({}));
 vi.mock('next/headers',()=>({cookies:async()=>({getAll:mocks.getAll,set:mocks.set})}));
 vi.mock('../../src/lib/supabase/config.server',()=>({localConfig:()=>({url:'http://example.invalid',key:'fixture'})}));
-vi.mock('@supabase/ssr',()=>({createServerClient:(_url:string,_key:string,options:{cookies:NonNullable<typeof mocks.adapter>})=>{mocks.adapter=options.cookies;return {};}}));
+vi.mock('@supabase/ssr',()=>({createServerClient:(_url:string,_key:string,options:{cookies:NonNullable<typeof mocks.adapter>})=>{mocks.adapter=options.cookies;return {auth:{getClaims:async()=>({data:null,error:{name:'AuthSessionMissingError'}})}};}}));
 beforeEach(()=>{mocks.set.mockReset();mocks.getAll.mockClear();mocks.adapter=null;});
 describe('cookies Supabase SSR',()=>{
  it('ignora somente a restrição de escrita de Server Components',async()=>{

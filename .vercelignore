@@ -1,0 +1,14 @@
+.git
+.vercel
+.codex
+.agents
+.next
+node_modules
+.npm-cache
+.playwright-browsers
+.playwright-results
+docs
+operations
+sitrep
+tests
+specs

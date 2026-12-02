@@ -1,0 +1,214 @@
+{
+  "mission": "DOG-E02",
+  "asOf": "2026-12-02T14:52:28.463078+00:00",
+  "head": "4af2ba256b0b30da31d82bbc93567e8c92f13982",
+  "branch": "dev/digitap",
+  "status": "SECURITY_FAIL__REAL_OPERATION_BLOCKED",
+  "authorization": {
+    "isolatedProposedSchemaRehearsal": true,
+    "liveSchemaApplication": false,
+    "conditionalLocalOAuthActivation": true
+  },
+  "homologation": {
+    "technical": "PARTIAL_SQL_AND_NATIVE_OAUTH_FLOW_ONLY",
+    "security": "FAIL",
+    "intelligence": "PARTIAL_SOURCES_ONLY",
+    "productiveUtility": "NOT_DEMONSTRATED"
+  },
+  "sqlRehearsal": {
+    "sqlRed": true,
+    "sqlGreen": true,
+    "fixtureRollback": true,
+    "ddlRollback": true,
+    "data": "synthetic only",
+    "network": "none",
+    "publishedPorts": 0,
+    "volumes": 0,
+    "liveDatabaseModified": false
+  },
+  "nativeOAuth": {
+    "nativeFlow": "PASS",
+    "clientIdentified": true,
+    "holderIdentified": true,
+    "executorProcessAttested": false,
+    "executorAttribution": "credential used for registered client; executor name remains declared",
+    "invalidDenied": true,
+    "expiredDenied": true,
+    "dynamicRegistrationDenied": true,
+    "newClientGrantDenied": true,
+    "accountMetadataUpdateOutsideDelegatedScopeAccepted": true,
+    "oauthAcceptedByConventionalGetUserBefore": true,
+    "oauthAcceptedAsHumanCookie": true,
+    "verifiedClientClaim": true,
+    "oldTokenAcceptedByGetUserAfterRevoke": false,
+    "nativeSessionDeletedOnRevoke": true,
+    "refreshDeniedAfterRevoke": true,
+    "liveServicesChanged": false
+  },
+  "conventionalDataApi": {
+    "status": 200,
+    "revokedOauthReadsOutOfScopePrivateConfirmation": true,
+    "otherHolderRowsReturned": false,
+    "anonymousRows": 401,
+    "liveDataUsed": false
+  },
+  "fixtureClosure": {
+    "fixtureSchemaRollback": "PASS",
+    "fixtureContainersStopped": 3,
+    "fixtureContainersRemoved": 0,
+    "logsCredentialMarkersFound": 1,
+    "publicArtifactMarkersFound": 0,
+    "liveAuthOAuthEnabled": false,
+    "liveAuthRunning": true,
+    "liveKeysUsedInFixture": false
+  },
+  "privacyLogFindings": [
+    {
+      "log": "digitap-dog-e02-auth-20261202.log",
+      "markerKind": "syntheticEmail",
+      "occurrences": 10
+    }
+  ],
+  "securityGates": [
+    {
+      "gate": 1,
+      "status": "PARTIAL",
+      "evidenceAndLimit": "Data API returned only owner confirmation, no other holder. Delegated domain writes not implemented."
+    },
+    {
+      "gate": 2,
+      "status": "FAIL",
+      "evidenceAndLimit": "Invalid/expired denied and native Auth revocation effective; PostgREST accepted a previously revoked OAuth JWT."
+    },
+    {
+      "gate": 3,
+      "status": "PARTIAL",
+      "evidenceAndLimit": "OAuth token denied registration of another OAuth client; complete delegated domain authority not implemented."
+    },
+    {
+      "gate": 4,
+      "status": "FAIL",
+      "evidenceAndLimit": "OAuth cookie accepted before holder-boundary guard; guard fixed with SDK-claims tests. Native Auth metadata update and private Data API still bypass capability-only scope."
+    },
+    {
+      "gate": 5,
+      "status": "BLOCKED",
+      "evidenceAndLimit": "Source-as-authority adversarial contract specified, delegated operation endpoint not implemented/tested."
+    },
+    {
+      "gate": 6,
+      "status": "BLOCKED",
+      "evidenceAndLimit": "Malicious documentary instructions specified, no executable domain-path proof."
+    },
+    {
+      "gate": 7,
+      "status": "PARTIAL",
+      "evidenceAndLimit": "SQL default private verified. Delegated publish rejection and public/manual journey not implemented/tested."
+    },
+    {
+      "gate": 8,
+      "status": "PARTIAL",
+      "evidenceAndLimit": "SQL human-like version/content update preserved original provenance. Real manual-service correction followed by delegated replay not tested."
+    },
+    {
+      "gate": 9,
+      "status": "PARTIAL",
+      "evidenceAndLimit": "Unique account/client result and different-operation rejection verified. Concurrent HTTP replay/lost response not tested."
+    },
+    {
+      "gate": 10,
+      "status": "FAIL",
+      "evidenceAndLimit": "No current fixture credential marker in publishable artifacts; synthetic email detected in native Auth fixture logs. SDK thrown diagnostics sanitized by regression."
+    },
+    {
+      "gate": 11,
+      "status": "BLOCKED",
+      "evidenceAndLimit": "SQL lock/statement limits used. No delegated API rate/body/resource test or frequency control demonstrated."
+    },
+    {
+      "gate": 12,
+      "status": "PARTIAL",
+      "evidenceAndLimit": "Verified native sub/client_id/session_id distinguished. Executor process not attested; provenance constraints tested, actual delegated domain result absent."
+    }
+  ],
+  "holderBoundaryTdd": {
+    "initialRed": {
+      "passed": 2,
+      "failed": 3
+    },
+    "errorSanitizationRed": {
+      "passed": 5,
+      "failed": 1
+    },
+    "finalFocalTests": 31,
+    "finalFocalFiles": 4,
+    "result": "PASS",
+    "sdk": "mocked in these unit tests; native OAuth premise independently exercised"
+  },
+  "checks": {
+    "typecheck": "PASS",
+    "focalLint": "PASS",
+    "diffCheck": "PASS",
+    "independentReview": "STATIC_FINAL_GUARD_ACCEPTED__NATIVE_SCOPE_FINDINGS_BLOCKING",
+    "cachedDiffCheck": "PASS"
+  },
+  "liveEnvironment": {
+    "ledgerCountReadOnly": 24,
+    "proposedColumnsAbsentReadOnly": true,
+    "sqlWritesExecuted": 0,
+    "lifecycleChangesExecuted": 0,
+    "oauthStillDisabled": true,
+    "realKeysUsedInFixtures": false,
+    "liveDataIntegrityFullRescan": "NOT_REPEATED"
+  },
+  "hashes": {
+    "src/lib/supabase/server.ts": "8cd137a3e592827a56c8a4f45ad6d0de8fb556b54e913768cf5e18bbf12e6c98",
+    "tests/auth/oauth-human-boundary.test.ts": "1a5827361048ca442055c611cf4591ff26d50ccec65d0dec03c7f60cfde43781",
+    "tests/auth/cookies.test.ts": "1f10b2e3b7a2786cf96f012985a8ce4e717e9da12e0d4f23c15160284cb9054b",
+    "tests/auth/server-cookies.test.ts": "521f271f98f48af9723a70059719901fa0f8e5316d95e4654ec03bb0cfc69c78",
+    "tests/auth/secure-cookies.test.ts": "ff32c9a0cbea1bb5ae69ae26f7b4895fdd15aa73d491b2223da9be99719b010b",
+    "operations/dog-e02/capability-origin.migration.sql": "34ccabc12197b279a9b2ea086a7b2d75d6300f7a05d7e68475146a76366bc072",
+    "operations/dog-e02/capability-origin.test.sql": "3785fdc5d93ba87781d34e025d0e55f4d5247fb80c347f7158e799456b99227d",
+    "operations/dog-e02/native-oauth.test.mjs": "3188351d71fb8916d0ae8fb43fa713f6039a534701cd0cf97b4e6cc4e6e364e8",
+    "operations/dog-e02/data-api-scope.test.mjs": "51b1a2e70b9f247af4f80b4175684cf85a641c093ab3cd78e1db9a19edfa0827"
+  },
+  "privateEvidenceRoot": "/private/tmp/digitap-dog-e02-rehearsal-20261202",
+  "bootstrapFailures": [
+    {
+      "step": "roles import first attempt",
+      "cause": "cannot demote bootstrap superuser",
+      "disposition": "synthetic fixture retained bootstrap postgres SUPERUSER only; no live role altered"
+    },
+    {
+      "step": "roles import second attempt",
+      "cause": "imported role grantor lacked imported ADMIN relationship",
+      "disposition": "synthetic memberships granted by fixture bootstrap owner; not claim of original-role/grantor equivalence"
+    }
+  ],
+  "sequence": [
+    "SQL RED, DDL rollback, SQL GREEN and test rollback",
+    "native OAuth flow and revocation first run",
+    "Data API RED consumed first run revoked token",
+    "extended native flow verified metadata mutation/new-client denial/revocation with another synthetic principal",
+    "native fixture logs collected, schema extension reverted, three fixtures stopped"
+  ],
+  "metrics": {
+    "realCapabilitiesPersisted": 0,
+    "paidInferencesStarted": 0,
+    "model": null,
+    "tokens": null,
+    "cost": null,
+    "duration": null,
+    "humanTime": null,
+    "duplicatesAvoidedInRealUse": null,
+    "manualWorkEliminated": null
+  },
+  "decision": "Do not apply live schema or activate live OAuth: origin-only migration does not confine credentials across existing native APIs. Preserve failing gates; disposition of native access/role/audience/RLS and privacy required before candidate retest, with specific authority for additional schema/infrastructure changes.",
+  "documentationHashes": {
+    "operations/dog-e02/README.md": "cce0aa28f45562688afa6eb319016d2b83060d5e493bcb73fa20a0f67a2017c9",
+    "operations/dog-e02/security-cases.json": "d6049e66b4169492f71318a389ac3b903b16870107b4313f9662a542ab9debb6",
+    "docs/00-master-context.md": "b641b34912d65a8cf44af8b8a36844ea7ea480e6a7e440ca60965e181e0e13a8",
+    "sitrep/STATUS_REPORT.md": "890880357bc531bc72637348c6757b52dd3b711bb4f74f9cda7b34fd94fe8523",
+    "sitrep/HANDOFF.md": "7bf4678b77f3251da5bffdc080932f3a07108ed1755920676428dd16f4f7a5b5"
+  }
+}

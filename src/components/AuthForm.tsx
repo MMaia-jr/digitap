@@ -1,6 +1,7 @@
 'use client';
 import { useEffect,useRef,useState,useSyncExternalStore,type FormEvent } from 'react';
 import { browserClient } from '../lib/supabase/browser';
+import {authorRecordReturn,cooperationReturn,ideaReturn,discoveryReturn,commerceReturn} from '../lib/auth/author-record-return';
 const subscribeHydration=()=>()=>{};
 type Mode='complete_pf'|'signup'|'signup_pf'|'signin'|'recover'|'confirm'|'reset'|'organization'|'signout';
 const config={
@@ -9,7 +10,8 @@ const config={
  signup_pf:{endpoint:'/api/auth/cadastro-pf',label:'Criar acesso como pessoa física'},
 };
 const destinations=new Set(['/','/cadastro/pessoa-fisica/completar','/dashboard','/dashboard/organizacao','/dashboard/pessoa-fisica','/admin/atividades','/login','/login?status=senha-atualizada']);
-export function AuthForm({mode,tokenHash,onNavigate}:{mode:Mode;tokenHash?:string;onNavigate?:(path:string)=>void}){
+export function AuthForm({mode,tokenHash,onNavigate,returnActivityId,returnCooperationId,returnIdeaId,returnIdeaVersion,returnTemplateId,returnNeedId,returnCommerce,returnPurchaseId,returnSubjectId}:{mode:Mode;tokenHash?:string;onNavigate?:(path:string)=>void;returnActivityId?:string;returnCooperationId?:string;returnIdeaId?:string;returnIdeaVersion?:string;returnTemplateId?:string;returnNeedId?:string;returnCommerce?:string;returnPurchaseId?:string;returnSubjectId?:string}){
+ const resume=mode==='signin'?(commerceReturn(returnCommerce,returnPurchaseId,returnSubjectId)??cooperationReturn(returnCooperationId)??authorRecordReturn(returnActivityId)??ideaReturn(returnIdeaId,returnIdeaVersion)??discoveryReturn(returnTemplateId,returnNeedId)):null;
  const ready=useSyncExternalStore(subscribeHydration,()=>true,()=>false);
  const [pending,setPending]=useState(false);const [feedback,setFeedback]=useState<{message:string;error:boolean;fields?:Record<string,string>}|null>(null);const summary=useRef<HTMLDivElement>(null);
  const inFlight=useRef(false);
@@ -24,14 +26,29 @@ export function AuthForm({mode,tokenHash,onNavigate}:{mode:Mode;tokenHash?:strin
    try{
      const response=await fetch(config[mode].endpoint,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
      const result=await response.json();setFeedback({message:result.message??'Não foi possível concluir.',error:!response.ok,fields:result.fields});
-     if(response.ok&&destinations.has(result.next)){if(onNavigate)onNavigate(result.next);else window.location.assign(result.next);}
+     if(response.ok&&destinations.has(result.next)){
+       const destination=result.next==='/'&&resume?resume:result.next;
+       if(onNavigate)onNavigate(destination);else window.location.assign(destination);
+     }
    }catch{setFeedback({message:'Não foi possível conectar. Tente novamente.',error:true});}
    finally{const pass=form.querySelector<HTMLInputElement>('input[type=password]');if(pass)pass.value='';inFlight.current=false;setPending(false);}
  }
  async function google(){
    if(inFlight.current)return;inFlight.current=true;setPending(true);setFeedback(null);
    try{
-     const {error}=await browserClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+'/auth/callback'}});
+     const callback=new URL('/auth/callback',window.location.origin);
+     if(commerceReturn(returnCommerce,returnPurchaseId,returnSubjectId)){callback.searchParams.set('comercio',returnCommerce!);if(returnPurchaseId)callback.searchParams.set('pedido',returnPurchaseId);if(returnSubjectId)callback.searchParams.set('presenca',returnSubjectId);}
+     if(returnCooperationId&&cooperationReturn(returnCooperationId))callback.searchParams.set('cooperacao',returnCooperationId);
+     else if(resume&&returnActivityId)callback.searchParams.set('atividade',returnActivityId);
+     else if(returnIdeaId&&ideaReturn(returnIdeaId,returnIdeaVersion)){
+       callback.searchParams.set('ideia',returnIdeaId);
+       if(returnIdeaVersion&&/^[1-9][0-9]{0,9}$/.test(returnIdeaVersion)&&Number(returnIdeaVersion)<=2147483647)callback.searchParams.set('versao',returnIdeaVersion);
+     }
+     if(resume===discoveryReturn(returnTemplateId,returnNeedId)){
+       if(returnTemplateId&&discoveryReturn(returnTemplateId))callback.searchParams.set('modelo',returnTemplateId);
+       else if(returnNeedId&&discoveryReturn(undefined,returnNeedId))callback.searchParams.set('necessidade',returnNeedId);
+     }
+     const {error}=await browserClient().auth.signInWithOAuth({provider:'google',options:{redirectTo:callback.href}});
      if(error)throw error;
    }catch{setFeedback({message:'Não foi possível continuar com Google. Tente novamente.',error:true});}
    finally{inFlight.current=false;setPending(false);}

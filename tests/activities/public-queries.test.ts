@@ -22,6 +22,11 @@ it('consulta pública serve somente snapshot, nunca campos privados ou extras',a
 it('listagem pública não usa cookies/identidade e mantém o mesmo snapshot',async()=>{const result=await setup().publicQueries.list();expect(result.length).toBe(1);expect(result[0].tipo).toBe('atividade-publica.v1');if(result[0].tipo!=='atividade-publica.v1')throw new Error('Esperado snapshot legado v1.');expect(result[0].organizacao.nome_publico).toBe('Organização Autorizada');});
 it.each([{visible:false},{authorized:false},{missingEvent:true}])('objeto inelegível fica oculto',async options=>{const s=setup(options);await expect(s.publicQueries.get(id)).rejects.toMatchObject({status:404});expect(await s.publicQueries.list()).toEqual([]);});
 it('erro de banco é indisponibilidade, não lista vazia falsa',async()=>{await expect(setup({broken:true}).publicQueries.list()).rejects.toMatchObject({status:503,message:'Serviço indisponível. Tente novamente.'});});
+it('diagnóstico de erro público registra apenas classe segura, sem mensagem de credencial',async()=>{
+ const log=vi.spyOn(console,'error').mockImplementation(()=>{});
+ try{await expect(setup({broken:true}).publicQueries.list()).rejects.toMatchObject({status:503});expect(log).toHaveBeenCalledWith('public_activities_query_failed','Error');expect(log.mock.calls.flat().join(' ')).not.toContain('Credencial SQL privada');}
+ finally{log.mockRestore();}
+});
 it('ID malformado não abre transação',async()=>{const s=setup();await expect(s.publicQueries.get('invalido')).rejects.toMatchObject({status:404});expect(s.transaction).not.toHaveBeenCalled();});
 it.each(['adiada','cancelada'])('B10: estado atual %s é público sem alterar snapshot aprovado',async state=>{
  const base=setup();

@@ -1,86 +1,76 @@
-# Interpretação de propostas — incremento local, 15/11/2026
+# Interpretação autorizada por operação — G5 local
 
-`interpretProposal(texto)` é uma função **server-only**, sem persistência,
-ferramentas ou acesso ao banco. A interface autenticada descrita abaixo chama
-essa mesma função, sem outro cliente do Gateway. Retorna apenas
-`estado: revisao_humana_pendente`, `verificacao: nao_verificada` e sete listas:
-sujeitos, projetos, atividades, capacidades, relações, fontes e informações não
-verificadas. Todos os itens são menções/sugestões, inclusive os tipos de sujeitos.
-Trechos literais permitem rastrear a extração; não provam o conteúdo nem que a
-interpretação esteja correta. Relações são alegações textuais, não vínculos do banco.
+G5 **PARTIAL**, interpretação contextual hospedada **BLOCKED**, G6 não iniciado.
+[Contrato e homologação local — disponibilidade restrita](../../../docs/ACERVO-RESTRITO.md#ref-f8ae744f88e8).
 
-Nenhum resultado concede titularidade, representação, curadoria, publicação,
-confiança ou autorização. Não há comando para aplicar a saída. Conteúdo futuro
-na interface deve ser renderizado como texto; nunca como HTML ou ação executável.
-O texto enviado pode conter dados pessoais: a função não é um anonimizador.
+## Percurso
 
-## Configuração exclusivamente no servidor
+1. `POST /api/propostas/interpretar` com `{action:'prepare',texto,subjectId?}`
+   prepara um snapshot privado, sem inferência. A presença é opcional; a própria
+   intenção pode ser privada. A pessoa confere texto, destinatário, contexto e versões.
+2. `{action:'interpret',operationId,digest,confirm:true}` admite e consome uma vez
+   aquela autorização, com autoridade atual, na mesma transação PostgreSQL/E4.
+3. A operação admitida pode concluir o envio delimitado após revogação. Novas
+   admissões e novas autorizações de divulgação são impedidas pela revogação.
+4. A resposta exige admissão própria de divulgação. Ela não verifica fatos nem
+   executa decisões, compromissos, representação ou publicação.
+5. `{action:'cancel',operationId}` solicita cancelamento; não comprova interrupção
+   do provedor. O aplicativo não reenvia a operação automaticamente.
+6. `GET /api/propostas/interpretar?operationId=...` recupera recibo privado mínimo,
+   com autorização atual. Não devolve prompt, resposta ou snapshot de autoridade.
 
-- `AI_GATEWAY_API_KEY`: obrigatória. Sem credencial, não faz requisição.
-- `AI_GATEWAY_MODEL`: opcional; padrão `moonshotai/kimi-k2.5`.
-  Aceita somente identificadores `moonshotai/kimi-*` de formato restrito.
-  Outro modelo Kimi exige conferir disponibilidade/capacidade no Gateway antes
-  do uso real; essa configuração não é recebida do usuário.
-- Endpoint fixo: `https://ai-gateway.vercel.sh/v1/chat/completions`.
-- Roteamento fixo: `providerOptions.gateway.only: ['bedrock']`, sem fallback
-  de modelo/provedor; `zeroDataRetention: true`. Se a política não puder ser
-  atendida, a operação deve falhar; não remover a restrição para obter resposta.
+O protocolo antigo `{texto,contexto?}` não concede mais autorização de envio.
+A alternativa manual, decisões explícitas, atividade e planejamento permanecem.
 
-Não configurar chave em `NEXT_PUBLIC_*`. Não foram criadas chaves nem alteradas
-variáveis da Vercel. OIDC não é usado neste incremento.
+## Política fechada por padrão
 
-Requisição única, sem retries; timeout de 30 segundos, entrada até 20.000 unidades
-UTF-16, saída HTTP até 128.000 bytes. Cada categoria permite até 20 itens e cada
-campo até 1.000 unidades UTF-16. Schema JSON estrito é solicitado ao Gateway e
-validado novamente no servidor, incluindo chaves exatas e trechos existentes.
-Respostas incompletas, tool calls, recusa, campos de autoridade, JSON inválido ou
-markup são rejeitados; falhas não retornam corpo, causa ou mensagem do provedor.
-Não há logs de entrada, saída ou credenciais.
+AI SDK `7.0.179`, Gateway `4.0.152`, Kimi `moonshotai/kimi-k2.6` exato, somente
+`only:['moonshotai']`, ZDR e proibição de treinamento exigidos. Nenhum modelo ou
+provedor alternativo é selecionado após falha. `maxRetries:0`, prazo total180.000ms
+com AbortSignal. Isso não impede todas as tentativas internas de credenciais do
+Gateway nem garante interrupção externa, ausência de cobrança ou retirada de bytes.
 
-## Fontes e privacidade verificadas em leitura
+`AI_GATEWAY_API_KEY` é exclusivamente servidor. `AI_GATEWAY_MODEL`, se presente,
+precisa coincidir com Kimi K2.6. A rota também exige a allowlist `AI_BETA_AUTH_USER_ID`.
 
-- [Catálogo público](https://ai-gateway.vercel.sh/v1/models) e
-  [endpoints do Kimi](https://ai-gateway.vercel.sh/v1/models/moonshotai/kimi-k2.5/endpoints):
-  em 15/11/2026, Bedrock declara `structured-output`, `response_format`,
-  `has_zdr: true`, `has_no_training: true`. O outro endpoint listado não oferece
-  as mesmas garantias; não é autorizado pela função.
-- [Structured outputs Chat Completions](https://vercel.com/docs/ai-gateway/sdks-and-apis/openai-chat-completions/structured-outputs).
-- [Provider filtering](https://vercel.com/docs/ai-gateway/models-and-providers/provider-filtering-and-ordering).
-- [Zero Data Retention](https://vercel.com/docs/ai-gateway/security-and-compliance/zdr):
-  política de roteamento depende de elegibilidade/acesso da equipe. Metadados do
-  catálogo e configuração da requisição não comprovam cumprimento contratual,
-  região de processamento ou ausência absoluta de retenção em todos os sistemas.
-- [Modelo no Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k2-5.html).
+O gate operacional exige `AI_GATEWAY_OPERATION_POLICY=g5-operation-2026-11-28`,
+`AI_GATEWAY_SYSTEM_CREDENTIALS_ONLY=true` e `AI_GATEWAY_POLICY_EXPIRES_AT` futuro.
+**Esses valores registram uma atestação operacional; não verificam sozinhos as
+políticas da conta.** Não foram configurados no beta. Antes de qualquer ativação,
+uma autorização própria deve cobrir a confirmação real de elegibilidade ZDR,
+credenciais/BYOK, políticas e gastos. Na ausência disso, a interpretação fica negada.
+O harness local usa atestação e transporte sintéticos, explicitamente identificados.
 
-Os testes interceptam `fetch` com mocks. Nenhuma inferência paga foi executada.
-Antes de disponibilizar a função ao público: autorizar e validar uma requisição
-real, confirmar modelo/provedor efetivos, política ZDR da equipe, minimização de
-dados e tratamento de erros; a futura rota precisa de autenticação, autorização,
-CSRF e limites de uso próprios. Não há alegação de qualidade semântica comprovada.
+## Autoridade, persistência e limites
 
+A migration de `interpretation_operations` foi aplicada e teve rollback ensaiado
+somente no scratch local autorizado. Não está aplicada no beta nem no diretório
+oficial de migrations da aplicação. Não publicar código dependente de schema
+indisponível nem habilitar a interpretação por esta documentação.
 
-## Experiência autenticada local
+IDs/donos e estado fazem parte do CAS; JWT/digest/mapa em memória não substituem
+consumo durável. Verificação de sessão, conta, vínculo e presença compartilha a
+transação da admissão/divulgação. Dados privados acessíveis apenas por colaboração
+não ganham autorização de compartilhamento. O snapshot inclui conteúdo e versões
+atuais; alteração exige nova preparação/consentimento. Projetos sem versão numérica
+são comparados por conteúdo, sem inventar versão.
 
-Entrada **Descreva sua ideia** em Meu espaço e na navegação autenticada:
-`/meu-espaco/ideia`. Mostra sete categorias, trechos de origem e aviso de revisão
-humana obrigatória; não há botão de aplicar, publicar ou criar vínculos.
+A preparação expira para confirmação; o registro privado permanece. Esse prazo
+não é retenção/eliminação de dados nem prova de encerramento de um worker antigo.
+A política ZDR do Gateway não significa que o DigItap não mantenha o recibo/snapshot
+privado aprovado. Não há limpeza automática destrutiva nesta entrega.
 
-`POST /api/propostas/interpretar` aceita exclusivamente `{texto: string}` com até
-2.000 unidades UTF-16, limitado também a 8KiB de JSON pela fronteira HTTP existente.
-Reutiliza `handleMutation` para método, JSON, Origin/Host, bloqueio cross-site e
-respostas privadas/no-store. Autentica com `currentUser()` no servidor, exige
-confirmação e rejeita conta bloqueada/identidade divergente. Uma identidade
-confirmada ainda sem perfil pode usar a prévia. A IA só é chamada depois disso.
-IDs, modelos, papéis e permissões enviados pelo navegador são rejeitados.
+Só metadados mínimos e ID de geração válido podem ser associados ao registro;
+nunca prompt, resposta, credenciais ou texto de exceção em logs. A extração continua
+com sete categorias, schema e âncoras literais, revisão humana e nenhuma ferramenta.
 
-Proteção de custo **por processo**: três tentativas por identidade em dez minutos,
-uma interpretação simultânea por identidade, duas simultâneas no total e vinte
-tentativas agregadas por dez minutos. Falhas também consomem tentativas. A memória
-do limitador guarda apenas IDs Auth e contadores temporários, não texto. Reinícios,
-HMR ou múltiplas instâncias reiniciam/fragmentam essa proteção: não é quota global.
-Antes de ativar em produção, deliberar controle distribuído/orçamentário do Gateway,
-verificar credenciais e política de dados e autorizar teste real com custo limitado.
+## Verificação
 
-Os testes da interface e da rota usam mocks de sessão, interpretação e rede; não
-comprovam sessão real, cobrança, disponibilidade do modelo ou funcionamento online.
-A revisão humana ocorre lendo a prévia; não há editor nem salvamento neste incremento.
+- `npm test`, `npm run typecheck`, `npm run lint`.
+- `npm run test:interpretation:db`: requer o scratch existente
+  `g5_operations_20261128`, em127.0.0.1:56252; não cria/aplica migrations nem usa beta.
+- Navegador independente: identidades/Gateway simulados, PostgreSQL real isolado;
+  isso não homologa login Supabase nativo, política efetiva do provedor ou IA real.
+
+A descrição histórica de Kimi K2.5/Bedrock e as provas anteriores estão preservadas
+nos artefatos históricos. A alteração do contrato não transforma FAIL antigo em PASS.

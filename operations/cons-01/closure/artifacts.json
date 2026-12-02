@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": ".agents/skills/digitap-engineering-close/SKILL.md",
+      "sha256": "9a6cd49dd0df70a2821f7ece2ed04ad4bf02226208010ff9692736ce9bc52a03",
+      "links": true
+    },
+    {
+      "path": "README.md",
+      "sha256": "b5ed142ea46a2ddba7969f3d7afe277718627dc525e9ec6410391bf891c0e7f8",
+      "links": true
+    },
+    {
+      "path": "docs/00-master-context.md",
+      "sha256": "33452075e5ab74504e1109bf8a5d6ed139162a10e5596b1c0f2d2e2ad41a27cc",
+      "links": true
+    },
+    {
+      "path": "docs/ACERVO-RESTRITO.md",
+      "sha256": "5c0972950110b3473011a2612fea44510d3c43c78b81467e5e5906bb40a02215",
+      "links": true
+    },
+    {
+      "path": "docs/COMO-SELECIONAR-EXECUTORES.md",
+      "sha256": "4304bcca595821bdba81990adf1175e9c82052085bc1cd7a5fdc45457596c15b",
+      "links": true
+    },
+    {
+      "path": "docs/COMO-USAR-SITREP.md",
+      "sha256": "7a9786aac9ccef46c9e1d18893a042c187b0aa3b7060f0178e55e9563e42c91f",
+      "links": true
+    },
+    {
+      "path": "docs/digitap/qa-03-integracao.md",
+      "sha256": "82f5022a9bcf938b9efb5bd1df7e72073b72ad4d3b65408c94105e0af7951315",
+      "links": true
+    },
+    {
+      "path": "docs/digitap/qa-03-release.md",
+      "sha256": "0dfe89aba9ef67bba3df0935d765e9a98cf19fd1128d668c59cf1abf1d521e23",
+      "links": true
+    },
+    {
+      "path": "operations/cons-01/closure/delta.json",
+      "sha256": "be81e22067dd97d014ddf49faacd1a3edd5e24c35dfb7d7ae6bc626ef57393d1",
+      "json": true
+    },
+    {
+      "path": "operations/cons-01/closure/public-evidence.json",
+      "sha256": "60e37ca5531ea32308565ac54b3d1ff66caf142ac3cd9427d4c20f4f0cdd4422",
+      "json": true
+    },
+    {
+      "path": "operations/cons-01/closure/restricted-sources.json",
+      "sha256": "5687dc538fdd239af3a16df5a6f2f2aa5c513b8c90abc776e5ae2dc6215878ba",
+      "json": true
+    },
+    {
+      "path": "operations/forum-demo/manifest.json",
+      "sha256": "e206126ee3730f116ac2da82d13594138f110b2ea7b791057a523cea0350e234",
+      "json": true
+    },
+    {
+      "path": "operations/forum-demo/seed.sql",
+      "sha256": "2d6de5db163c86ca90bc7cdfd448129249bd4be42d8377bca1bdaa596f4109c4"
+    },
+    {
+      "path": "operations/productive-memory/README.md",
+      "sha256": "f40f237b8be231a87d523c60c6cd03040af7c6c3e7c1c6cd1b9bb43c3a986f97",
+      "links": true
+    },
+    {
+      "path": "operations/productive-memory/reuse-check-20261201.json",
+      "sha256": "9283831129e14c7fa9efa20404296e500a52b28040c677b91bcee808bdb80162",
+      "json": true
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "69debdc280dd090567ad9beebaadde8fa366cac5ae5ad2966896b6180e30db45",
+      "links": true
+    },
+    {
+      "path": "sitrep/PROJECT_PLAN.md",
+      "sha256": "14ab5d7eb14924c6c7c8bda1158348ef6b6390443354b14b7a99cf5adebd034c",
+      "links": true
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "b8fbfa54f9dadda3ef191e304f3a5fc04852e792fc5840d396c7960fe34ca78e",
+      "links": true
+    },
+    {
+      "path": "src/lib/proposals/README.md",
+      "sha256": "45c36d69ecf8296126da7c871dc87e272269ef38e40b7a29a5ebeb0d791c0951",
+      "links": true
+    },
+    {
+      "path": "tests/activities/memory-curation.test.ts",
+      "sha256": "cf69a1fd859672845c5d2274c1764ad451d95073e2864f711d18a40cacdea62f"
+    },
+    {
+      "path": "tests/auth/local-supervisor.test.ts",
+      "sha256": "1f9040e04de50c8e5e32803807b1341ce9d22eef33e2535170a07d7c87fd76b2"
+    },
+    {
+      "path": "tests/components/google-auth.test.tsx",
+      "sha256": "cb690eaac9d93041a856ffcdb53416cf9d752d5cf6ce32788c4990eb3dde6f7b"
+    },
+    {
+      "path": "tests/fixtures/memory-curation.synthetic.json",
+      "sha256": "2a3e2339ece2f606e4636c67dd7a616a09137b6331b97dbd1b36bf30c7bbb565",
+      "json": true
+    }
+  ]
+}
