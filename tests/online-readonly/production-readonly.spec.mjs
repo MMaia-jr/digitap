@@ -4,7 +4,7 @@ function safePath(raw) {
   try {
     return new URL(raw).pathname
       .replace(/\/perfil\/[^/]+/g, '/perfil/[subject]')
-      .replace(/\/atividades\/[^/]+(?=\/|$)/g, '/atividades/[id]')
+      .replace(/\/atividades?\/[^/]+(?=\/|$)/g, '/atividade/[id]')
       .replace(/\/[0-9a-f]{8}-[0-9a-f-]{27,}/ig, '/[id]');
   } catch {
     return '[path]';
@@ -59,7 +59,7 @@ const password = (page) => page.locator('input[type="password"]');
 
 test('visitante: home apresenta proposta e caminhos públicos', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /A vida acontece.*se encontra/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Registre o que você sabe fazer\..*Encontre o que precisa\./i })).toBeVisible();
   await expect(page.locator('a[href="/encontros"]').first()).toBeVisible();
   await expect(page.locator('a[href="/cadastro"]').first()).toBeVisible();
   await expect(page.locator('a[href="/login"]').first()).toBeVisible();
@@ -83,20 +83,24 @@ test('visitante: login mostra formulário sem autenticar', async ({ page }) => {
   await expect(password(page)).toHaveCount(1);
 });
 
-test('visitante: cadastro PF mostra primeiro passo sem criar conta', async ({ page }) => {
+test('visitante: cadastro PF mantém acesso controlado sem formulário aberto', async ({ page }) => {
   await page.goto('/cadastro');
-  await expect(page.getByRole('heading', { name: 'Crie seu acesso como pessoa física' })).toBeVisible();
-  await expect(email(page)).toHaveCount(1);
-  await expect(password(page)).toHaveCount(1);
-  await expect(page.locator('a[href="/cadastro/organizacao"]').first()).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Acesso controlado para pessoa física' })).toBeVisible();
+  await expect(page.getByText('A criação de contas no beta é controlada.', { exact: false })).toBeVisible();
+  await expect(email(page)).toHaveCount(0);
+  await expect(password(page)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Entrar na minha conta', exact: true })).toHaveAttribute('href', '/login');
+  await expect(page.getByRole('link', { name: 'Explorar encontros e oportunidades', exact: true })).toHaveAttribute('href', '/encontros');
 });
 
-test('visitante: cadastro organizacional explica confirmação de e-mail', async ({ page }) => {
+test('visitante: cadastro organizacional mantém acesso controlado sem formulário aberto', async ({ page }) => {
   await page.goto('/cadastro/organizacao');
-  await expect(page.getByRole('heading', { name: 'Crie seu acesso' })).toBeVisible();
-  await expect(page.getByText('Confirme seu e-mail antes de cadastrar a organização.')).toBeVisible();
-  await expect(email(page)).toHaveCount(1);
-  await expect(password(page)).toHaveCount(1);
+  await expect(page.getByRole('heading', { name: 'Acesso controlado para organizações' })).toBeVisible();
+  await expect(page.getByText('A criação de contas no beta é controlada.', { exact: false })).toBeVisible();
+  await expect(email(page)).toHaveCount(0);
+  await expect(password(page)).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Entrar na minha conta', exact: true })).toHaveAttribute('href', '/login');
+  await expect(page.getByRole('link', { name: 'Explorar perfis e atividades', exact: true })).toHaveAttribute('href', '/encontros');
 });
 
 test('visitante: recuperação de acesso oferece formulário de e-mail', async ({ page }) => {
@@ -117,7 +121,7 @@ test('visitante: atividades públicas mostra listagem ou estado vazio explícito
   await expect(page.getByRole('heading', { name: 'Atividades publicadas' })).toBeVisible();
   const detailPaths = await page.locator('main a[href]').evaluateAll((links) => links
     .map((link) => new URL(link.href).pathname)
-    .filter((path) => /^\/atividades\/[^/]+\/?$/.test(path)));
+    .filter((path) => /^\/atividade\/[^/]+\/?$/.test(path)));
   if (detailPaths.length === 0) {
     await expect(page.getByText('Nenhuma atividade publicada disponível.')).toBeVisible();
     test.info().annotations.push({
@@ -131,13 +135,14 @@ test('visitante: atividades públicas mostra listagem ou estado vazio explícito
 
 test('visitante: detalhe de atividade pública, quando houver atividade publicada', async ({ page }) => {
   await page.goto('/atividades');
+  await expect(page.getByRole('heading', { name: 'Atividades publicadas' })).toBeVisible();
   const detailPaths = await page.locator('main a[href]').evaluateAll((links) => links
     .map((link) => new URL(link.href).pathname)
-    .filter((path) => /^\/atividades\/[^/]+\/?$/.test(path)));
+    .filter((path) => /^\/atividade\/[^/]+\/?$/.test(path)));
   test.skip(detailPaths.length === 0, 'Production has no public activities; a detail page cannot be reached without data.');
   await page.locator(`main a[href="${detailPaths[0]}"]`).first().click();
-  await expect(page).toHaveURL(/\/atividades\/[^/]+\/?$/);
-  await expect(page.locator('main h1').first()).toBeVisible();
+  await expect(page).toHaveURL(/\/atividade\/[^/]+\/?$/);
+  await expect(page.locator('main h1').filter({ hasNotText: 'Carregando conteúdo' }).first()).toBeVisible();
 });
 
 test.describe('visitante em viewport móvel', () => {
