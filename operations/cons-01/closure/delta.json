@@ -1,0 +1,197 @@
+{
+  "mission": "CONS-01",
+  "baseHead": "8cbc3014efe81d13dbc68655380eee38d6845dc7",
+  "state": "CHECKS_PASS_UNCOMMITTED",
+  "additionalCommitAuthorized": false,
+  "sourceDevUnchanged": true,
+  "entries": [
+    {
+      "path": ".agents/skills/digitap-engineering-close/SKILL.md",
+      "baseSha256": "ec94cfcaf9f5a7d06be6f5bacd7f5e32d55b93646c39038c41321198cc8c8764",
+      "sha256": "9a6cd49dd0df70a2821f7ece2ed04ad4bf02226208010ff9692736ce9bc52a03",
+      "action": "modify"
+    },
+    {
+      "path": "README.md",
+      "baseSha256": "6bcacabcc26a5be0e14f245963021610837148b6e47bd3a9d09970f05a61aeb2",
+      "sha256": "b5ed142ea46a2ddba7969f3d7afe277718627dc525e9ec6410391bf891c0e7f8",
+      "action": "modify"
+    },
+    {
+      "path": "docs/00-master-context.md",
+      "baseSha256": "9632fbe63942d281e09ddff40f31a2ba710f174548b80fcb0a554a7f8a52d98e",
+      "sha256": "33452075e5ab74504e1109bf8a5d6ed139162a10e5596b1c0f2d2e2ad41a27cc",
+      "action": "modify"
+    },
+    {
+      "path": "docs/ACERVO-RESTRITO.md",
+      "baseSha256": null,
+      "sha256": "5c0972950110b3473011a2612fea44510d3c43c78b81467e5e5906bb40a02215",
+      "action": "add"
+    },
+    {
+      "path": "docs/COMO-SELECIONAR-EXECUTORES.md",
+      "baseSha256": "b0065af9d653fe3ba8ff408695bf8eeb411273ecf481957872319e2485806dbb",
+      "sha256": "4304bcca595821bdba81990adf1175e9c82052085bc1cd7a5fdc45457596c15b",
+      "action": "modify"
+    },
+    {
+      "path": "docs/COMO-USAR-SITREP.md",
+      "baseSha256": "ee00c29d0acb4035ce570cda4bbc5f1ce44b22c96cbfd1c204ced097071f359c",
+      "sha256": "7a9786aac9ccef46c9e1d18893a042c187b0aa3b7060f0178e55e9563e42c91f",
+      "action": "modify"
+    },
+    {
+      "path": "docs/digitap/qa-03-integracao.md",
+      "baseSha256": "5717dc804b8fd7c306b97473c3545335f8a918bc93800efc1b0d1f39fc67bf2e",
+      "sha256": "82f5022a9bcf938b9efb5bd1df7e72073b72ad4d3b65408c94105e0af7951315",
+      "action": "modify"
+    },
+    {
+      "path": "docs/digitap/qa-03-release.md",
+      "baseSha256": "343cf631c9f60f347cbf5b843d8b97f0df90ef83a3ba0eea1811db0b8855ad87",
+      "sha256": "0dfe89aba9ef67bba3df0935d765e9a98cf19fd1128d668c59cf1abf1d521e23",
+      "action": "modify"
+    },
+    {
+      "path": "operations/cons-01/closure/public-evidence.json",
+      "baseSha256": null,
+      "sha256": "60e37ca5531ea32308565ac54b3d1ff66caf142ac3cd9427d4c20f4f0cdd4422",
+      "action": "add"
+    },
+    {
+      "path": "operations/cons-01/closure/restricted-sources.json",
+      "baseSha256": null,
+      "sha256": "5687dc538fdd239af3a16df5a6f2f2aa5c513b8c90abc776e5ae2dc6215878ba",
+      "action": "add"
+    },
+    {
+      "path": "operations/forum-demo/manifest.json",
+      "baseSha256": null,
+      "sha256": "e206126ee3730f116ac2da82d13594138f110b2ea7b791057a523cea0350e234",
+      "action": "add"
+    },
+    {
+      "path": "operations/forum-demo/seed.sql",
+      "baseSha256": null,
+      "sha256": "2d6de5db163c86ca90bc7cdfd448129249bd4be42d8377bca1bdaa596f4109c4",
+      "action": "add"
+    },
+    {
+      "path": "operations/productive-memory/README.md",
+      "baseSha256": "c70192dbc4a026871b275b2f25013105d2da66c91631dc9ac09f644eee581e4e",
+      "sha256": "f40f237b8be231a87d523c60c6cd03040af7c6c3e7c1c6cd1b9bb43c3a986f97",
+      "action": "modify"
+    },
+    {
+      "path": "operations/productive-memory/reuse-check-20261201.json",
+      "baseSha256": null,
+      "sha256": "9283831129e14c7fa9efa20404296e500a52b28040c677b91bcee808bdb80162",
+      "action": "add"
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "baseSha256": "52beb29febccc31af30891de4569eb24315d93596c29e95502a7442aa9aa9844",
+      "sha256": "69debdc280dd090567ad9beebaadde8fa366cac5ae5ad2966896b6180e30db45",
+      "action": "modify"
+    },
+    {
+      "path": "sitrep/PROJECT_PLAN.md",
+      "baseSha256": "26e88a7376a35a4700ff704e9b6873dff73b221f2e251ab01c9d1212fe8a4f1f",
+      "sha256": "14ab5d7eb14924c6c7c8bda1158348ef6b6390443354b14b7a99cf5adebd034c",
+      "action": "modify"
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "baseSha256": "f4be4d780c5927105c1cb9282ec57149999b6e59dae62353fb052a1185656803",
+      "sha256": "b8fbfa54f9dadda3ef191e304f3a5fc04852e792fc5840d396c7960fe34ca78e",
+      "action": "modify"
+    },
+    {
+      "path": "src/lib/proposals/README.md",
+      "baseSha256": "cbfa7efc17d60d925f60ec60230472dc4dde9b62472e1ea6f8d7baa841e40e02",
+      "sha256": "45c36d69ecf8296126da7c871dc87e272269ef38e40b7a29a5ebeb0d791c0951",
+      "action": "modify"
+    },
+    {
+      "path": "tests/activities/memory-curation.test.ts",
+      "baseSha256": "cd39802b96be4f42183d6a245a042651ea27474309117a470d3dcce73506e769",
+      "sha256": "cf69a1fd859672845c5d2274c1764ad451d95073e2864f711d18a40cacdea62f",
+      "action": "modify"
+    },
+    {
+      "path": "tests/auth/local-supervisor.test.ts",
+      "baseSha256": "5510dfd2265062e57815724b163c852446454160d05d53cfe89b52ab25e3fc51",
+      "sha256": "1f9040e04de50c8e5e32803807b1341ce9d22eef33e2535170a07d7c87fd76b2",
+      "action": "modify"
+    },
+    {
+      "path": "tests/components/google-auth.test.tsx",
+      "baseSha256": "87ea775fdb2adf9db92a156c95201f5c9f759f46d75f66ac5d0a32d79401e8a7",
+      "sha256": "cb690eaac9d93041a856ffcdb53416cf9d752d5cf6ce32788c4990eb3dde6f7b",
+      "action": "modify"
+    },
+    {
+      "path": "tests/fixtures/memory-curation.synthetic.json",
+      "baseSha256": null,
+      "sha256": "2a3e2339ece2f606e4636c67dd7a616a09137b6331b97dbd1b36bf30c7bbb565",
+      "action": "add"
+    }
+  ],
+  "manifestHashPolicy": "This delta excludes its own bytes and artifacts.json; artifacts.json verifies delta and all payload hashes.",
+  "dependencies": [
+    "C00–C07, immutable"
+  ],
+  "dataReview": [
+    {
+      "path": "operations/forum-demo/seed.sql",
+      "sourceSha256": "2d6de5db163c86ca90bc7cdfd448129249bd4be42d8377bca1bdaa596f4109c4",
+      "exportSha256": "2d6de5db163c86ca90bc7cdfd448129249bd4be42d8377bca1bdaa596f4109c4",
+      "nature": "synthetic fixture, never executed as SQL"
+    },
+    {
+      "path": "operations/forum-demo/manifest.json",
+      "sourceSha256": "e206126ee3730f116ac2da82d13594138f110b2ea7b791057a523cea0350e234",
+      "exportSha256": "e206126ee3730f116ac2da82d13594138f110b2ea7b791057a523cea0350e234",
+      "nature": "synthetic fixture, never executed as SQL"
+    },
+    {
+      "path": "tests/fixtures/memory-curation.synthetic.json",
+      "nature": "new explicitly synthetic contract fixture; no personal corpus copied",
+      "exportSha256": "2a3e2339ece2f606e4636c67dd7a616a09137b6331b97dbd1b36bf30c7bbb565",
+      "replacesPrivateDependency": "operations/memoria-viva/publicacao.json",
+      "privateOriginalSha256": "914f452dd88d63d9b023c636fcee9b7c4fb363e1d54ef69502842db744641190"
+    },
+    {
+      "path": "operations/productive-memory/reuse-check-20261201.json",
+      "nature": "minimal sanitized copy of existing aggregate receipt",
+      "sourceSha256": "d1e5450b5fdf60d6f1524992c2beea42190b13adb31bdde806be68f881d02610",
+      "exportSha256": "9283831129e14c7fa9efa20404296e500a52b28040c677b91bcee808bdb80162",
+      "omittedFields": [
+        "behaviors",
+        "branch",
+        "checks",
+        "economics",
+        "humanJourney",
+        "implementation",
+        "preservation",
+        "red",
+        "runs",
+        "sources",
+        "worktree"
+      ]
+    }
+  ],
+  "strategicAddendum": "Existing Project Plan/backlog only; recommendations/hypotheses awaiting human decision; no research/implementation authorized.",
+  "proposedComplementaryCommit": {
+    "message": "fix(patrimonio): close portable fixtures and documentary references",
+    "selection": "Exactly entries above plus this delta.json and artifacts.json; no original private source files.",
+    "execute": false
+  },
+  "restrictions": [
+    "No staging/commit/push/merge/deploy/migration/install",
+    "No ValueFlows license-pending module/test",
+    "No personal curation corpus",
+    "No private operational topology, credentials, original raw logs or screenshots"
+  ]
+}
