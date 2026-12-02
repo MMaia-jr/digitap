@@ -1,0 +1,54 @@
+{
+  "mission": "CONS-01",
+  "state": "PASS_OPERATIONAL_GIT_GUARD_WITH_EXPLICIT_SCOPE",
+  "guard": "Only the connected Vercel project Git repository link was disconnected under specific founder approval. No automatic reconnection.",
+  "observedAtUtc": "2026-12-02T21:45:53.045795+00:00",
+  "positiveVerification": {
+    "gitLinkAbsent": true,
+    "productionDeploymentUnchanged": true,
+    "productionAliasesUnchanged": true,
+    "unrelatedSettingsUnchanged": true,
+    "existingDeploymentsUnchanged": true,
+    "hooksPreserved": true,
+    "actualControlledPushSha": "b355262f606b72e528243456413b0f2f92a76ea9",
+    "deploymentSetUnchangedAfterActualPush": true
+  },
+  "versionedPolicy": {
+    "path": "vercel.json",
+    "git.deploymentEnabled": false,
+    "configSha256": "b2ca3677c797f6006864cf604eee0ad15713d2d2b5f8b8b8b6f74a683095f428",
+    "validation": "JSON and official git fragment PASS; complete published schema BLOCKED for unrelated draft mismatch",
+    "isolatedOperationalEffect": "NOT_EXERCISED_WHILE_DISCONNECTED"
+  },
+  "independentReview": "Read-only reviewer accepted resumption based on filtered preservation receipts and removal of identified event consumer; did not independently repeat all API queries.",
+  "preserved": [
+    "Deployments and production aliases",
+    "Project and unrelated settings",
+    "Domains/DNS/certificates",
+    "Database/authentication/credentials/environment untouched"
+  ],
+  "notPerformed": [
+    "New deployment",
+    "Promotion",
+    "Rollback",
+    "Cancellation",
+    "Reconnect",
+    "Other external mutation"
+  ],
+  "reversal": "Reconnection can itself trigger effects and requires a new explicit decision. Removing the versioned false policy can restore automatic Git behavior; do not assume a remote revert is operationally neutral.",
+  "scopeLimits": [
+    "Accessible project/team scopes only",
+    "Does not prevent deliberately authorized CLI/API deployment",
+    "Does not certify app/product security or AI/human utility"
+  ],
+  "metrics": {
+    "tokens": null,
+    "cost": null,
+    "model": null
+  },
+  "observedAfterMergeUtc": "2026-12-02T22:35:09.505058+00:00",
+  "actualMainMergeSha": "0ac72a9584b1fd25c9e5b5335105f1df2d29d7a4",
+  "gitConsumerAbsentAfterMerge": true,
+  "productionAndAliasesPreservedAfterMerge": true,
+  "deploymentsUnchangedAfterMainPush": true
+}

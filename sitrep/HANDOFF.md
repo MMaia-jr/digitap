@@ -1,28 +1,25 @@
 <!-- cons01:current:start -->
-# DigItap — continuidade imediata
+# DigItap — continuidade após CONS-01
 
-**CONS-01 · 02/12/2026 · mandato executivo em execução, impedimento externo reunido.** Ler este bloco e [Status](STATUS_REPORT.md), conferir Git. Requisitos no [contexto](../docs/00-master-context.md); direção no [Roadmap](PROJECT_PLAN.md). Sem releitura integral de históricos.
+**02/12/2026 · fechamento patrimonial após integração do código em `origin/main`.** Ler este bloco e o [Status](STATUS_REPORT.md), conferir Git e a [Issue4](https://github.com/MMaia-jr/digitap/issues/4). O [recibo final](../operations/cons-01/executive/completion.json) aponta os aceites e o [plano](PROJECT_PLAN.md) contém o próximo recorte. Não reconstruir conversas ou ler todo o histórico.
 
-## Estado e autoridade
+## O que foi concluído
 
-Base compartilhada conhecida: `eaf9034f576fe84958edc512df9e7b9925fd9527`, branch `patrimonio/cons-01-20261202`, treze commits patrimoniais preservados sobre `main` conhecida `cfa65fe37e5aae2113e92dd64c2b410e97f8d16e`. Origem `dev/digitap` e seu patrimônio permanecem intactos. A versão local deste checkpoint é o commit que o contém; não presumir publicação.
+Cadeia patrimonial preservada e integrada por [PR5/merge](https://github.com/MMaia-jr/digitap/pull/5), referência `0ac72a9584b1fd25c9e5b5335105f1df2d29d7a4`; gates do código integrado PASS. Este registro final exclusivamente documental é publicado por PR/gates; seu SHA e recibo posterior são conferidos no Git/Issue, sem auto-hash. Recuperação independente passou no input público fixo por executor sem histórico, somente consultas remotas. [Evidências e limitações](../operations/cons-01/executive/recovery.json).
 
-O fundador ampliou o mandato para concluir CONS-01: recuperação/revisão independente, configuração Git versionada, commits/validação proporcionais e, após controle efetivo de publicações, push, PR, gates e merge commit preservando a cadeia. Não há necessidade de outra autorização de merge quando todos os critérios forem atendidos. **Não há autorização para deploy, infraestrutura externa, mudança de integrações, migrations, gastos, exclusões ou produto novo.**
+`origin/main` é a linha compartilhada de desenvolvimento. A nova worktree irmã `digitap-main-cons01-20261202`, branch local `dev/compartilhado-20261202`, acompanha essa referência. Não usar a main local divergente nem transportar indiscriminadamente a ancestralidade de `dev/digitap`; a origem, seus 177 commits e dados privados continuam preservados. Reaproveitamentos futuros permanecem seletivos.
 
-## O que não repetir
+## Condições para trabalhar e publicar
 
-Recuperação independente **PASS no input público fixo** por executor sem contexto anterior e somente fontes remotas; [tentativas/limites](../operations/cons-01/executive/recovery.json). Os resultados históricos de 1461 unitários/31 contratos, tipos/lint/build e 125 referências são das versões respectivas. Não repetir testes de produto ou backups por uma mudança de documentação/configuração. Não reinterpretar os recibos antigos como estado posterior.
+O vínculo Git Vercel foi desconectado sob autorização específica e verificado; produção/deployments/aliases preservados após eventos reais. [Recibo de controle](../operations/cons-01/executive/git-guard.json). A política [vercel.json](../vercel.json) desativa deploys Git, mas não foi ensaiada isoladamente enquanto desconectado. Não reconectar, promover, reverter, cancelar ou criar deployment sem decisão própria. GitHub continua executando o gate read-only em PR para main e em push de main; [reparos e limites do gate](../operations/cons-01/executive/ci-regression.json). Não dispensar checks por falta de proteção automática configurada.
 
-A candidata [vercel.json](../vercel.json) está preparada na raiz, sem configuração concorrente encontrada, com JSON e fragmento oficial `git` válidos. O schema completo e a eficácia operacional não foram aprovados. [Recibo de controle](../operations/cons-01/executive/git-control.json). Não usar a criação do primeiro deployment como experimento nem inferir PASS de ausência momentânea de evento.
+A autorização executiva consumida não inicia nova missão, funcionalidade, pesquisa/contato comercial ou gasto. Requisitos de autoridade, privacidade, sandbox e ambiente seguro continuam; não iniciar banco, serviços, migrations ou gravar em produção por consequência deste fechamento. Usar o ambiente validado/autorizado pertinente ao próximo recorte.
 
-## Próxima realização autorizável, sem nova missão
+## Próxima realização produtiva
 
-1. Fundador decidir sobre **desconectar somente o vínculo Git do projeto Vercel DigItap**, preservando todos os serviços/produção e sem reconexão automática. A alteração externa não está abrangida pelo mandato e não foi executada; zero Deploy Hooks foram retornados na consulta delimitada.
-2. Se autorizada, estabelecer e verificar a barreira antes de publicar a candidata. Revalidar destino/visibilidade, diffs/hashes, main e condições de publicação pertinentes. Remover a política remotamente também pode disparar deployment; não executar reversão neutra presumida.
-3. Com controle demonstrado, o mandato já cobre sincronizar a branch patrimonial, abrir PR para main, usar revisão existente, aguardar gates e integrar por merge commit sem squash/rebase. Abrir/atualizar PR e eventual push de merge em main acionam o workflow público; não dispensar gate por ausência de proteção automática.
-4. Só depois de B/C satisfeitos concluir os registros de CONS-01 e estabelecer trabalho limpo derivado de `origin/main`, sem tocar a main local divergente, a origem ou seus 177 commits. O próximo incremento funcional já está delimitado no plano, sem implementação nesta missão.
+O próximo incremento está delimitado no [Roadmap](PROJECT_PLAN.md): uma necessidade e fonte próprias/consentidas → recuperação/interpretacão contextual → revisão humana → próxima ação privada materializada/realizada → recarga/nova sessão e evidência. Referência manual é baseline; uso de IA real exige admissão/dados/custo autorizados e resultado separado da simulação. Não construir busca unificada, motor paralelo ou delegação nova por antecipação.
 
-A Issue4 complementa a continuidade e receberá o resultado substancial, sem criar nova autoridade por comentário. [Operations](../operations/cons-01/executive/README.md) contém resultados e limites; acervo restrito continua com [acesso delimitado](../docs/ACERVO-RESTRITO.md). Não reabrir DOG-E02/ENG-02 ou laboratório. Autonomia operacional da IA permanece sob soberania decisória humana; inteligência cooperativa/continuidade produtiva mantêm igual peso de segurança, privacidade, soberania e qualidade. CONS-01 não está encerrada.
+Não reabrir DOG-E02/ENG-02; preservar FAIL/PARTIAL e G6/G7 pendentes. Inteligência cooperativa e continuidade produtiva mantêm igual peso de segurança, privacidade, soberania e qualidade; patrimônio técnico não prova utilidade humana. A frente empresarial paralela e o objetivo candidato de primeiro cliente pagante continuam contemplados sem mercado/receita presumidos. Acervo restrito segue [catálogo](../docs/ACERVO-RESTRITO.md); histórias e recibos anteriores permanecem recuperáveis. Métricas ausentes: `null`.
 <!-- cons01:current:end -->
 
 ## Snapshot anterior preservado — anterior à correção focal
