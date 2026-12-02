@@ -1,33 +1,38 @@
 <!-- cons01:current:start -->
 # DigItap — estado operacional vigente
 
-**CONS-01 · 02/12/2026 · checkpoint posterior à sincronização patrimonial.** Leitura inicial: este bloco e o [Handoff](HANDOFF.md). Identidade/decisões no [contexto canônico](../docs/00-master-context.md), prioridades no [Roadmap Mestre](PROJECT_PLAN.md). Histórico somente por necessidade.
+**CONS-01 · 02/12/2026 · mandato executivo; conclusão integral ainda impedida.** Começar por este bloco e pelo [Handoff](HANDOFF.md), conferir Git. [Contexto](../docs/00-master-context.md) para requisitos/decisões; [Roadmap/backlog](PROJECT_PLAN.md) para direção. Histórico somente por necessidade.
 
-## Missão, versão e autoridade
+## Missão e mandato atual
 
-CONS-01 permanece a única missão principal ativa. **C00–C11 foram criados e sincronizados** na branch pública `patrimonio/cons-01-20261202`, SHA local/remoto `bcd68c82db93044731231fcd0b69141ed734ca09`; [recibo público](https://github.com/MMaia-jr/digitap/issues/4#issuecomment-7354873552), [avaliação do ChatGPT](https://github.com/MMaia-jr/digitap/issues/4#issuecomment-7354920234). `main` remota permaneceu em `cfa65fe37e5aae2113e92dd64c2b410e97f8d16e`; `dev/digitap`, seus 177 commits adicionais e trabalho pendente foram preservados. Sincronização de código não publicou release.
+CONS-01 permanece única missão principal. O mandato executivo do fundador autoriza recuperação/revisão independente, correção focal do controle Git, configuração versionada, commits necessários e, **sob condições seguras**, push patrimonial, PR, gates e merge commit para estabelecer `origin/main`. Não solicitar nova autorização ordinária de PR/merge quando as condições estiverem comprovadas. Isso substitui a limitação antiga ao único commit documental; não altera recibos passados.
 
-A [decisão do fundador](https://github.com/MMaia-jr/digitap/issues/4#issuecomment-7355120273) autoriza **um incremento restrito aos blocos vigentes de Status/Handoff/Project Plan**, validação documental, um commit convencional e push exclusivamente na branch patrimonial, além de leitura das condições do futuro PR e relato na Issue4. Este bloco integra esse incremento: sua versão é o commit que o contém, a conferir em Git e no recibo posterior da Issue. A autorização não concede commits/pushes adicionais após essa execução.
+Continuam vedados deploy/release, promoção/rollback/cancelamento, DNS/domínios, banco/migrations, credenciais, gastos, exclusões, alteração funcional e infraestrutura externa. **Desconectar vínculo Git ou mudar dashboard/integração exige autorização humana específica**, ainda ausente.
 
-**Não autorizados:** abertura de PR, merge, deploy, alteração funcional/infraestrutura, migration, force-push, gastos ou retomada de missão bloqueada. Comentários e recomendações da Issue não ampliam esse escopo.
+## Realizações e impedimento material
 
-## Evidências e preservação
+| Realização | Estado e evidência |
+| --- | --- |
+| Patrimônio compartilhado anterior | C00–C11 e checkpoint `eaf9034f576fe84958edc512df9e7b9925fd9527` sincronizados. Treze commits sobre `main` conhecida `cfa65fe37e5aae2113e92dd64c2b410e97f8d16e`; `dev/digitap`/177commits e trabalho anterior preservados. Nenhuma integração em `main`. |
+| A — recuperação independente | **PASS no input público fixo**: executor novo com `fork_turns=none`, somente fontes remotas, sem histórico da conversa, recuperou estado/autoridade/limites. Primeira tentativa com exposição a metadados locais ficou PARTIAL; segunda aceita. [Recibo](../operations/cons-01/executive/recovery.json). Não homologa inteligência real, utilidade do produto ou preservação privada. |
+| B — controle Git/Vercel | **PREPARADO LOCALMENTE / BLOCKED operacional**. [vercel.json](../vercel.json) usa mecanismo nativo `git.deploymentEnabled:false`, aplicável à raiz efetiva dos projetos conhecidos, sem sobrescrever configuração. JSON/fragmento oficial válidos; eficácia e proteção da primeira introdução não comprovadas sob a vedação de qualquer novo deployment. [Recibo](../operations/cons-01/executive/git-control.json). |
+| C — integração | **BLOCKED por B**. Nenhum novo push, PR ou merge. Mandato condicional preservado; não dispensar gates porque `main` não retornou regras obrigatórias. |
+| D — fechamento | **PARCIAL**. Checkpoint local registra resultados e limites; não declarar CONS-01 encerrada enquanto B/C impedirem critérios finais. |
+| E — direção produtiva | Próximo incremento delimitado no [plano](PROJECT_PLAN.md); nada implementado. Validação empresarial paralela e primeiro cliente pagante continuam propostas/hipóteses, sem pesquisa ou contato novo. |
 
-[Recibo técnico agregado](../operations/cons-01/closure/public-evidence.json), [delta anterior](../operations/cons-01/closure/delta.json) e [manifesto anterior](../operations/cons-01/closure/artifacts.json) permanecem snapshots da validação focal: 1461 unitários, 31 contratos Node, typecheck, lint e build PASS, quatro avisos preexistentes de lint. Seus estados UNCOMMITTED/autoridade e hashes de checkpoints são históricos, não validação deste novo delta documental. Para este incremento, validação por hashes dos três documentos, links, escopo e preservação histórica; resultado no commit e na Issue4. Sem repetir testes de produto, experimentos ou backups do acervo.
+## Precedência da ocorrência Git/Vercel
 
-Os blocos anteriores continuam recuperáveis no commit `bcd68c82db93044731231fcd0b69141ed734ca09`; todo o conteúdo após `cons01:current:end` e todos os recibos existentes permanecem intactos. Originais não exportados constam do [catálogo restrito](../docs/ACERVO-RESTRITO.md); não copiar corpus pessoal, topologias, credenciais ou materiais com licença pendente. Logs/recibos completos têm guarda local protegida; apenas resultados sanitizados são compartilhados.
+O deployment posterior a `eaf9034f576fe84958edc512df9e7b9925fd9527` tem origem Git, READY e target null. A Issue4 relata somente alias de branch na consulta posterior; isso não é auditoria de produção. Os antigos campos `createDeployments:disabled`/dispatch não demonstraram barreira. Não reutilizar aquela previsão como garantia. Foi identificado um projeto conectado ao repositório na raiz, beta sem Git e zero hooks retornados no recorte; contas inacessíveis e mecanismos externos não enumerados ficam fora da conclusão.
 
-## Futuro PR: condições observadas, sem execução
+O schema completo publicado declarou draft-04 com palavras incompatíveis em seções alheias à candidata e ficou BLOCKED no validador existente. O fragmento oficial `git` e o JSON da candidata passaram; não instalar validador nem flexibilizar schema para fabricar PASS. Ausência de eventos, documentação e sintaxe não são aceite operacional.
 
-Consulta em leitura em 02/12: GitHub permite merge commit; `main` não apresentou proteção ativa ou regras efetivas/rulesets retornados. Isso não dispensa os controles humanos nem os gates da engenharia. O workflow público existente dispara na abertura/atualização de PR para `main` e novamente no push de um eventual merge em `main`; instala dependências/Chromium na CI e executa jornadas públicas read-only. Push da branch patrimonial não corresponde ao gatilho. A última consulta aos projetos Vercel conhecidos manteve criação automática por Git desativada; não é garantia sobre configuração futura ou integrações não inspecionadas.
+## Próxima decisão indispensável e continuidade
 
-Proposta para decisão futura: merge commit preservando C00–C11 e o checkpoint documental, sem squash/rebase nem ancestralidade privada excluída. Conferir novamente gates/configurações antes de agir; ausência de regra obrigatória na API não é aceite de release.
+**Decisão humana específica:** permitir desconectar somente o vínculo Git do projeto Vercel DigItap, preservando projeto, deployments, produção, domínios, certificados, bancos, autenticação, variáveis e serviços; sem reconexão automática. Nada foi desconectado. Isso pode estabelecer uma barreira verificável para introduzir a política versionada sem um push experimental. A retomada do mandato já autoriza seguir até integração após comprovar a barreira/gates; nenhuma nova missão é necessária.
 
-## Bloqueios e próxima realização
+Evidências sanitizadas em [Operations](../operations/cons-01/executive/README.md); brutos/IDs em armazenamento local protegido. A versão deste checkpoint é o commit que o contém; o SHA compartilhado continua a ser conferido em Git/Issue4, sem hash circular. Reverter a política depois de publicada pode disparar deployment; exige controle e decisão próprios.
 
-**Recuperação independente em sessão sem contexto prévio: PENDENTE, não realizada nesta execução.** Após existir o SHA publicado deste incremento, uma sessão nova poderá receber somente repositório, SHA e Issue4, ler seletivamente os instrumentos e relatar o que recuperou e seus limites; não antecipar PASS. PR e merge dependem de decisões humanas separadas.
-
-DOG-E02 mantém FAIL de segurança; ENG-02/isolamento parcial, segurança integral/LAN/repetibilidade pendentes; G6 não iniciado e candidatura declarada submetida não comprova G7. PASS patrimonial/documental não homologa produto, segurança integral, inteligência real ou utilidade produtiva. Aditivo empresarial permanece recomendação/hipótese pendente de confirmação. Nenhuma dessas frentes foi reaberta. Modelo/tokens/custo/duração totais desconhecidos: `null`.
+DOG-E02 mantém segurança FAIL; ENG-02/isolamento, LAN/repetibilidade e segurança integral permanecem parciais; G6 não iniciado e G7 integral não demonstrado. Nenhum desses bloqueios foi reaberto. Produção não foi operada e testes de produto não foram repetidos. Modelo/tokens/custo/duração desconhecidos: `null`.
 <!-- cons01:current:end -->
 
 ## Snapshot anterior preservado — anterior à correção focal

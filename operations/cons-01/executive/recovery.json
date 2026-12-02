@@ -1,0 +1,64 @@
+{
+  "mission": "CONS-01",
+  "state": "PASS_FOR_FIXED_PUBLIC_INPUT",
+  "criterion": "Independent context recovery, not product cognition homologation",
+  "baseSha": "eaf9034f576fe84958edc512df9e7b9925fd9527",
+  "attempts": [
+    {
+      "id": "recuperacao_independente",
+      "state": "PARTIAL",
+      "contextMode": "fork_turns=none",
+      "limitation": "Initial executor saw local cwd metadata/document headings before using fixed shared sources."
+    },
+    {
+      "id": "recuperacao_remota",
+      "state": "ACCEPTED",
+      "contextMode": "fork_turns=none",
+      "input": [
+        "Repository MMaia-jr/digitap",
+        "SHA eaf9034f576fe84958edc512df9e7b9925fd9527",
+        "Issue4",
+        "Canonical continuity procedure; remote-only read constraint"
+      ],
+      "localFilesOrWorktreesRead": false,
+      "priorConversationProvided": false,
+      "otherReviewersConsulted": false,
+      "readOnly": true,
+      "recovered": [
+        "Identity and A Praca",
+        "CONS-01 as only principal mission",
+        "Permanent requirements",
+        "Shared patrimonial chain and documentary evidence",
+        "Consumed historical authorization and limits",
+        "DOG-E02/ENG-02 and human validation limits",
+        "Later Git/Vercel event superseding prior prediction",
+        "Next realization and recovery limits"
+      ],
+      "sources": [
+        "README.md",
+        "AGENTS.md",
+        "docs/00-master-context.md current block",
+        "docs/COMO-USAR-SITREP.md",
+        "sitrep/STATUS_REPORT.md current block",
+        "sitrep/HANDOFF.md current block",
+        "sitrep/PROJECT_PLAN.md pertinent sections",
+        "operations/cons-01/closure/public-evidence.json",
+        "GitHub fixed commit, remote document hashes and refs",
+        "Issue4 body, metadata, founder authorization and later receipt"
+      ],
+      "limits": [
+        "No live production/Vercel/database/private corpus inspection",
+        "Current executive mandate deliberately absent from minimal inputs; older published authorization recovered correctly",
+        "Historical technical results not rerun or generalized"
+      ]
+    }
+  ],
+  "acceptance": "Principal accepted remote-only executor: recovered requested context and temporal supersession from minimal public inputs, matching known public state. No private preservation or production safety claim.",
+  "metrics": {
+    "model": null,
+    "reasoning": null,
+    "tokens": null,
+    "cost": null,
+    "duration": null
+  }
+}
