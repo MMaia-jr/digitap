@@ -3,6 +3,7 @@ import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import {memoryKinds,type MemoryContent,type MemorySource} from '../lib/memory/domain';
 import type {MemoryView} from '../lib/memory/read.server';
+import {MemoryImport} from './MemoryImport';
 const source=():MemorySource=>({title:'',author:'',nature:'',date:null,url:null,license:null,pages:null});
 const blank=():MemoryContent=>({title:'',text:'',kind:'memoria',qualification:'',start:null,end:null,precision:'Data não determinada',sources:[source()],limits:'',public:false,projectIds:[]});
 const labels={experiencia:'Experiência',producao:'Produção',conhecimento:'Conhecimento',memoria:'Memória pessoal',decisao_historica:'Decisão histórica'};
@@ -17,6 +18,7 @@ export function MemoryWorkspace({subjectId,entries,projects}:{subjectId:string;e
  }catch(error){setMessage(error instanceof Error?error.message:'Não foi possível salvar.');}finally{setBusy(false);}}
  async function versions(id:string){try{const response=await fetch('/api/memorias?historico=1&id='+encodeURIComponent(id),{cache:'no-store'});const body=await response.json();if(!response.ok)throw Error(body.message);setHistory(body.records);}catch{setMessage('Histórico indisponível. Verifique sua autorização.');}}
  return <section className="workspace-panel" aria-labelledby="memory-workspace"><h2 id="memory-workspace">Minhas memórias e conhecimentos</h2><p>Reúna experiências, produções e fontes. Você decide o que compartilhar. Curadoria não concede representação de pessoas ou movimentos mencionados.</p>
+ <MemoryImport subjectId={subjectId} onImported={incoming=>setRecords(previous=>{const merged=new Map(previous.map(r=>[r.id,r]));for(const row of incoming){const old=merged.get(row.id);if(!old||old.version<=row.version)merged.set(row.id,row);}return [...merged.values()];})}/>
  {message&&<p role="status">{message}</p>}
  <details open={Boolean(editing)}><summary>{editing?'Corrigir memória':'Registrar memória ou conhecimento'}</summary><form onSubmit={save}>
  <div className="field"><label htmlFor="memory-title">Título</label><input id="memory-title" value={content.title} onChange={e=>field('title',e.target.value)} minLength={3} maxLength={180} required/></div>
@@ -36,6 +38,6 @@ export function MemoryWorkspace({subjectId,entries,projects}:{subjectId:string;e
  <button type="submit" disabled={busy}>{busy?'Salvando…':'Salvar memória'}</button>{editing&&<button type="button" onClick={()=>{setEditing(null);setContent(blank());}}>Cancelar correção</button>}
  </form></details>
  {records.length?<ul>{records.map(record=><li key={record.id}><h3>{record.title}</h3><p>{record.public?'Compartilhada publicamente':'Privada'} · versão {record.version}</p>{record.public&&<Link href={'/memoria/'+record.id}>Consultar versão pública</Link>} <button type="button" onClick={()=>edit(record)}>Corrigir ou retirar compartilhamento</button> <button type="button" onClick={()=>versions(record.id)}>Consultar histórico privado</button></li>)}</ul>:<p>Nenhum registro ainda. Você pode começar por uma experiência que queira compreender melhor.</p>}
- {history.length>0&&<details open><summary>Histórico privado de versões</summary>{history.map(record=><article key={record.version}><h3>{record.title} · versão {record.version}</h3><p>{new Date(record.createdAt).toLocaleString('pt-BR')} · {record.public?'Publicada nessa versão':'Privada nessa versão'}</p>{record.recordedBy&&<p>Registro desta versão: {record.recordedBy} (nome público atual). Esta identificação é distinta da autoria das fontes.</p>}<p className="preserve-lines">{record.text}</p><p>{record.limits}</p></article>)}</details>}
+ {history.length>0&&<details open><summary>Histórico privado de versões</summary>{history.map(record=><article key={record.version}><h3>{record.title} · versão {record.version}</h3><p>{new Date(record.createdAt).toLocaleString('pt-BR')} · {record.public?'Publicada nessa versão':'Privada nessa versão'}</p>{record.recordedBy&&<p>Registro desta versão: {record.recordedBy} (nome público atual). Esta identificação é distinta da autoria das fontes.</p>}<p className="preserve-lines">{record.text}</p><p>{record.limits}</p><h4>Fontes e proveniência desta versão</h4><ol>{record.sources.map((source,index)=><li key={index}><cite>{source.title}</cite>{' · '}{source.author}{' · '}{source.nature}{source.date&&<> · {source.date}</>}{source.pages&&<> · {source.pages}</>}</li>)}</ol><p className="hint">A identidade do agente e as classificações informadas não comprovam os fatos. A conta que registrou esta versão está indicada acima.</p></article>)}</details>}
  </section>;
 }

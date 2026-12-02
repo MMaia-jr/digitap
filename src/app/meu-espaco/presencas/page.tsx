@@ -17,7 +17,8 @@ export default async function Presences() {
     <h1>Minhas presenças</h1>
     {subjects.length ? <><p>Escolha o portfólio que deseja editar.</p><ul>{subjects.map(subject =>
       <li key={subject.id}><Link href={'/meu-espaco/presencas/' + subject.id}>{subject.name}</Link>
-        {' · '}{types[subject.type as keyof typeof types]}</li>)}</ul></> :
+        {' · '}{types[subject.type as keyof typeof types]}{' · '}
+        <Link href={'/meu-espaco/presencas/'+subject.id+'#memory-workspace'} aria-label={'Memórias e importação privada de '+subject.name}>Memórias e importação privada</Link></li>)}</ul></> :
       <p>Você ainda não tem um vínculo de edição ativo.</p>}
   </section>;
 }
