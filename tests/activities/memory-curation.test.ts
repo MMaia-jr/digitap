@@ -1,8 +1,9 @@
 import {readFileSync} from 'node:fs';
 import {expect,it} from 'vitest';
 import {parseMemory} from '../../src/lib/memory/domain';
-it('pacote curado é válido, mantém limites bibliográficos e não contém sessões privadas',()=>{
- const p=JSON.parse(readFileSync('operations/memoria-viva/publicacao.json','utf8'));
+it('contrato do pacote curado em fixture sintética mantém limites bibliográficos e não contém sessões privadas',()=>{
+ const p=JSON.parse(readFileSync(new URL('../fixtures/memory-curation.synthetic.json',import.meta.url),'utf8'));
+ expect(p.kind).toBe('synthetic-public-curation-fixture');
  expect(p.entries).toHaveLength(31);expect(p.projects).toHaveLength(3);expect(new Set(p.entries.map((e:{key:string})=>e.key)).size).toBe(31);
  for(const e of p.entries)expect(parseMemory(e.content).public).toBe(true);
  const serialized=JSON.stringify(p);expect(serialized).not.toMatch(/chatgpt\.com|chat\.openai\.com|@|token=|password=|\/Users\//i);

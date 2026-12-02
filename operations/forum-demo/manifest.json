@@ -1,0 +1,416 @@
+{
+  "version": 1,
+  "kind": "synthetic-demo",
+  "source": {
+    "title": "Desafios da Autogestão e da Metodologia Participativa para Organização do XII Fórum Regional de Agroecologia",
+    "author": "Bruna Alves Prado Martins",
+    "publication": "VIII Congreso Latinoamericano de Agroecología 2020: Memorias, vol. II, Montevideo, 2021",
+    "pages": "446–451",
+    "isbn": "978-9974-0-1873-0"
+  },
+  "project": {
+    "logicalId": "forum-demo-projeto",
+    "id": "f0300000-0000-4000-8000-000000000001"
+  },
+  "subjects": [
+    {
+      "logicalId": "forum-demo-P01",
+      "id": "f0200000-0000-4000-8000-000000000001",
+      "account": "f0100000-0000-4000-8000-000000000001",
+      "email": "forum-demo-p01@example.invalid",
+      "name": "Pessoa articuladora · Fictícia",
+      "capability": "Coordenação e facilitação de reunião; múltiplas responsabilidades explicitadas no cenário.",
+      "category": "gestao"
+    },
+    {
+      "logicalId": "forum-demo-P02",
+      "id": "f0200000-0000-4000-8000-000000000002",
+      "account": "f0100000-0000-4000-8000-000000000002",
+      "email": "forum-demo-p02@example.invalid",
+      "name": "Pessoa educadora · Fictícia",
+      "capability": "Metodologias participativas e oficina prática de relatoria.",
+      "category": "educacao"
+    },
+    {
+      "logicalId": "forum-demo-P03",
+      "id": "f0200000-0000-4000-8000-000000000003",
+      "account": "f0100000-0000-4000-8000-000000000003",
+      "email": "forum-demo-p03@example.invalid",
+      "name": "Pessoa comunicadora · Fictícia",
+      "capability": "Design, redação e mobilização; material terminado e disponibilidade por confirmar.",
+      "category": "comunicacao"
+    },
+    {
+      "logicalId": "forum-demo-P04",
+      "id": "f0200000-0000-4000-8000-000000000004",
+      "account": "f0100000-0000-4000-8000-000000000004",
+      "email": "forum-demo-p04@example.invalid",
+      "name": "Pessoa fotógrafa · Fictícia",
+      "capability": "Cobertura colaborativa com imagem original demonstrativa; divulgação depende de autorização própria.",
+      "category": "comunicacao"
+    },
+    {
+      "logicalId": "forum-demo-P05",
+      "id": "f0200000-0000-4000-8000-000000000005",
+      "account": "f0100000-0000-4000-8000-000000000005",
+      "email": "forum-demo-p05@example.invalid",
+      "name": "Pessoa agricultora · Fictícia",
+      "capability": "Produção de alimentos e intercâmbio de saberes; necessita de transporte.",
+      "category": "agroecologia"
+    },
+    {
+      "logicalId": "forum-demo-P06",
+      "id": "f0200000-0000-4000-8000-000000000006",
+      "account": "f0100000-0000-4000-8000-000000000006",
+      "email": "forum-demo-p06@example.invalid",
+      "name": "Pessoa cozinheira · Fictícia",
+      "capability": "Planejamento de porções, alimentação e compostagem.",
+      "category": "cuidado"
+    },
+    {
+      "logicalId": "forum-demo-P07",
+      "id": "f0200000-0000-4000-8000-000000000007",
+      "account": "f0100000-0000-4000-8000-000000000007",
+      "email": "forum-demo-p07@example.invalid",
+      "name": "Pessoa de apoio administrativo · Fictícia",
+      "capability": "Organização financeira com disponibilidade parcial; oferta voluntária ainda sem compromisso.",
+      "category": "gestao"
+    },
+    {
+      "logicalId": "forum-demo-P08",
+      "id": "f0200000-0000-4000-8000-000000000008",
+      "account": "f0100000-0000-4000-8000-000000000008",
+      "email": "forum-demo-p08@example.invalid",
+      "name": "Pessoa participante · Fictícia",
+      "capability": "Interesse em formação e relato de aprendizado com dificuldade de acesso.",
+      "category": "educacao"
+    },
+    {
+      "logicalId": "forum-demo-P09",
+      "id": "f0200000-0000-4000-8000-000000000009",
+      "account": "f0100000-0000-4000-8000-000000000009",
+      "email": "forum-demo-p09@example.invalid",
+      "name": "Pessoa de produção cultural · Fictícia",
+      "capability": "Expressões culturais e articulação de horários entre espaços.",
+      "category": "cultura"
+    }
+  ],
+  "activities": [
+    {
+      "logicalId": "forum-demo-S01",
+      "id": "f0400000-0000-4000-8000-000000000001",
+      "offset": -90,
+      "title": "Avaliação do encontro anterior",
+      "front": "educacao",
+      "description": "[Demonstração fictícia · S01] Que bom: houve troca de saberes. Que pena: organização concentrada. Que tal: distribuir responsabilidades. As sugestões aguardam decisão coletiva. Inspiração documental F03/F13, pp. 447–448 e 450–451.",
+      "facts": "F03/F13, pp. 447–448 e 450–451",
+      "state": "realizada",
+      "date": "2026-08-14T14:00:00.000Z",
+      "snapshotHash": "b20c1e31681c0f6fbb952f1f72b89b5a9851ea1fbaf2b834c860b63b76b82f59",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000001"
+    },
+    {
+      "logicalId": "forum-demo-S02",
+      "id": "f0400000-0000-4000-8000-000000000002",
+      "offset": -80,
+      "title": "Reunião geral e formação das frentes",
+      "front": "gestao",
+      "description": "[Demonstração fictícia · S02] Tema definido no exercício: agroecologia e vida comunitária. Programação provisória e transporte pendente. Frentes: coordenação, alimentação, divulgação, científico/relatoria, mística/ciranda, credenciamento/financeiro, infraestrutura/decoração. A reunião permanece aberta à revisão das decisões essenciais. Inspiração documental F04–F06, pp. 447–448.",
+      "facts": "F04–F06, pp. 447–448",
+      "state": "realizada",
+      "date": "2026-08-24T14:00:00.000Z",
+      "snapshotHash": "e67e51e1035e7d82039e46264998b169a1d572cc85bb407fe9fb3859b2fbc7e6",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000002"
+    },
+    {
+      "logicalId": "forum-demo-S03",
+      "id": "f0400000-0000-4000-8000-000000000003",
+      "offset": -70,
+      "title": "Apoio ao credenciamento e às finanças",
+      "front": "gestao",
+      "description": "[Demonstração fictícia · S03] Necessidade sem responsável confirmado. P01 solicita apoio; P07 oferece capacidade administrativa parcial. Oferta não representa aceite de compromisso. A decisão de ajudar pertence à pessoa convidada. Inspiração documental F07, pp. 448–449.",
+      "facts": "F07, pp. 448–449",
+      "state": "realizada",
+      "date": "2026-09-03T14:00:00.000Z",
+      "snapshotHash": "132be6b8700b368eb542b528bc3aff6dd046468ea7eb37075b89b4413fa10424",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000003"
+    },
+    {
+      "logicalId": "forum-demo-S04",
+      "id": "f0400000-0000-4000-8000-000000000004",
+      "offset": -60,
+      "title": "Oficina de metodologia e relatoria",
+      "front": "educacao",
+      "description": "[Demonstração fictícia · S04] P02 facilita uma oficina prática de relatoria. P03 aprende a separar relato, proposta e decisão. A participação ficou abaixo da expectativa no cenário, sem atribuir quantidade. Roteiro reutilizável: quem precisa participar, objetivos, dependências, responsabilidades, revisão, comunicação e fechamento. Inspiração documental F11/F12, p. 450.",
+      "facts": "F11/F12, p. 450",
+      "state": "realizada",
+      "date": "2026-09-13T14:00:00.000Z",
+      "snapshotHash": "29fa6a67564d5bbac822fa50dc8eae8c77b9ca417d456a0291c5b2c30eace7ec",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000004"
+    },
+    {
+      "logicalId": "forum-demo-S05",
+      "id": "f0400000-0000-4000-8000-000000000005",
+      "offset": -50,
+      "title": "Chamada para oficinas e feira de saberes",
+      "front": "comunicacao",
+      "description": "[Demonstração fictícia · S05] P03 prepara a chamada fictícia com P05 e a capacidade gráfica da Oficina Nascente. Peça preparada e página compartilhável; campanha não declarada como realizada. Transporte depende de rota e recursos, sem contratação confirmada. Inspiração documental F05/F06, pp. 447–448.",
+      "facts": "F05/F06, pp. 447–448",
+      "state": "realizada",
+      "date": "2026-09-23T14:00:00.000Z",
+      "snapshotHash": "d401e9c19c2d385c9d087f401ea028f50112015c933d42a68be41769c69c5fb5",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000005"
+    },
+    {
+      "logicalId": "forum-demo-S06",
+      "id": "f0400000-0000-4000-8000-000000000006",
+      "offset": -40,
+      "title": "Festa de mobilização e exercício financeiro",
+      "front": "gestao",
+      "description": "[Demonstração fictícia · S06] SIMULAÇÃO SEM VALIDADE COMPROBATÓRIA. Receita prevista R$ 800, despesa prevista R$ 500, saldo planejado R$ 300. Receita declarada R$ 650, despesa declarada R$ 500, saldo declarado R$ 150; diferença de saldo R$ −150. Trabalho voluntário e espaço cedido são recursos não monetários, sem valoração. Documentação e revisão permanecem pendentes. Inspiração documental F08, p. 449.",
+      "facts": "F08, p. 449",
+      "state": "realizada",
+      "date": "2026-10-03T14:00:00.000Z",
+      "snapshotHash": "8f8aa852b87a35fd5e9b81693b0c716a475713b2e6b8b8d6f10d305f4e12e6b5",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000006"
+    },
+    {
+      "logicalId": "forum-demo-S07",
+      "id": "f0400000-0000-4000-8000-000000000007",
+      "offset": -20,
+      "title": "Revisão da programação e dos horários",
+      "front": "gestao",
+      "description": "[Demonstração fictícia · S07] P02 propõe reduzir espaços simultâneos; P09 apresenta a alternativa de conservar a programação completa. A decisão essencial está pendente da reunião geral. Nenhum consenso foi registrado. Inspiração documental F06/F13, pp. 448 e 450–451.",
+      "facts": "F06/F13, pp. 448 e 450–451",
+      "state": "realizada",
+      "date": "2026-10-23T14:00:00.000Z",
+      "snapshotHash": "ab6142a89dbe6beee99b5bbc3b4e44280086cb8a46e407f01b118d57aa386f95",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000007"
+    },
+    {
+      "logicalId": "forum-demo-S08",
+      "id": "f0400000-0000-4000-8000-000000000008",
+      "offset": -7,
+      "title": "Pré-Fórum: pedir ajuda e redistribuir trabalho",
+      "front": "mobilizacao",
+      "description": "[Demonstração fictícia · S08] P01 registra três responsabilidades: conferir escalas, revisar a programação e reunir documentação. Há atraso na preparação. P03 terminou o material de comunicação e pode oferecer apoio. Redistribuição depende de diálogo e aceite, sem avaliação automática de produtividade. Inspiração documental F07/F09, pp. 448–449.",
+      "facts": "F07/F09, pp. 448–449",
+      "state": "realizada",
+      "date": "2026-11-05T14:00:00.000Z",
+      "snapshotHash": "591244ccc9eb269616404c3924fe23ab5aab8fe1762fa5bcc98d7d60bb6b1896",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000008"
+    },
+    {
+      "logicalId": "forum-demo-S09",
+      "id": "f0400000-0000-4000-8000-000000000009",
+      "offset": 0,
+      "title": "Oficina de práticas agroecológicas",
+      "front": "agroecologia",
+      "description": "[Demonstração fictícia · S09] Um único evento do cenário: P02 facilita, P05 compartilha saberes de cultivo, P04 prepara registros visuais e P08 participa. As perspectivas individuais permanecem autorais. A Casa Horizonte declara que a oficina prevista aconteceu; revisão de material e avaliação coletiva permanecem pendentes. Inspiração documental F02/F06, pp. 446 e 448.",
+      "facts": "F02/F06, pp. 446 e 448",
+      "state": "realizada",
+      "date": "2026-11-12T14:00:00.000Z",
+      "snapshotHash": "d182d52e4bb413a55c846a090dce19ee913c9e09950401372b1dfc6c2c84cbd4",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000009"
+    },
+    {
+      "logicalId": "forum-demo-S10",
+      "id": "f0400000-0000-4000-8000-000000000010",
+      "offset": 0,
+      "title": "Banquete e cuidado com os materiais",
+      "front": "cuidado",
+      "description": "[Demonstração fictícia · S10] P06 e P05 relatam atraso, dificuldade de escalas e sobras. A mitigação foi encaminhar restos para compostagem. A realização pode coexistir com crítica e pendência de revisão; nenhum volume de desperdício é estimado. Inspiração documental F10, p. 449.",
+      "facts": "F10, p. 449",
+      "state": "realizada",
+      "date": "2026-11-12T14:00:00.000Z",
+      "snapshotHash": "20ff8f61128554ea4213010caa0cd5b1d8b0027a7338e48dac9434cbd091fb94",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000010"
+    },
+    {
+      "logicalId": "forum-demo-S11",
+      "id": "f0400000-0000-4000-8000-000000000011",
+      "offset": 0,
+      "title": "Expressão cultural e grupo de discussão",
+      "front": "cultura",
+      "description": "[Demonstração fictícia · S11] P09 descreve a expressão cultural espontânea; P02 relata conflito com o horário do grupo de discussão. São perspectivas diferentes, com proposta de coordenação futura e intervalos. A ocorrência não resolve a divergência. Inspiração documental F10, p. 449.",
+      "facts": "F10, p. 449",
+      "state": "realizada",
+      "date": "2026-11-12T14:00:00.000Z",
+      "snapshotHash": "96d72126567e0175ff4c0039cf3587032a0f63a31c3dc8b838d5efd801a596e1",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000011"
+    },
+    {
+      "logicalId": "forum-demo-S12",
+      "id": "f0400000-0000-4000-8000-000000000012",
+      "offset": 3,
+      "title": "Pós-Fórum e pendências de fechamento",
+      "front": "gestao",
+      "description": "[Demonstração fictícia · S12] P01 e Casa Horizonte registram pendências de devolver materiais, organizar documentação e convocar avaliação. A prestação de contas permanece aberta, embora as atividades tenham ocorrido. A declaração não equivale à comprovação dos fatos. Inspiração documental F09/F12, pp. 449–450.",
+      "facts": "F09/F12, pp. 449–450",
+      "state": "realizada",
+      "date": "2026-11-15T14:00:00.000Z",
+      "snapshotHash": "a6e6dbac9364743e4d7aa7ca7bbd70be3e11828e2012f568a8b24d856f366322",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000012"
+    },
+    {
+      "logicalId": "forum-demo-S13",
+      "id": "f0400000-0000-4000-8000-000000000013",
+      "offset": 10,
+      "title": "Avaliação participativa e aprendizado",
+      "front": "educacao",
+      "description": "[Demonstração fictícia · S13] Que bom: saberes compartilhados. Que pena: programação simultânea e dificuldade de acesso relatadas por P08. Que tal: intervalos, dimensionamento e escalas sugeridos por P06, e oficina prática de relatoria proposta por P02. Sugestões registradas para a iniciativa seguinte, sem decisão automática. Inspiração documental F03/F10/F13, pp. 447–449 e 450–451.",
+      "facts": "F03/F10/F13, pp. 447–449 e 450–451",
+      "state": "realizada",
+      "date": "2026-11-22T14:00:00.000Z",
+      "snapshotHash": "b8e6c1dbfdf8678dd00193f6fadb004a6642a927560cb6a48d3fbee0062a21bb",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000013"
+    },
+    {
+      "logicalId": "forum-demo-S14",
+      "id": "f0400000-0000-4000-8000-000000000014",
+      "offset": 30,
+      "title": "Formação em organização comunitária",
+      "front": "educacao",
+      "description": "[Demonstração fictícia · S14] Iniciativa futura para retomar S01 e S13, reaproveitar materiais e praticar relatoria e orçamento. P02 propõe diálogo com o coletivo demonstrativo Roda do Papel, que permanece pendente de representação. Necessidades abertas: espaço acessível, material reutilizável e transporte; participação depende de acesso e manifestação voluntária. Inspiração documental F12/F13, pp. 450–451.",
+      "facts": "F12/F13, pp. 450–451",
+      "state": "programada",
+      "date": "2026-12-12T14:00:00.000Z",
+      "snapshotHash": "e3428876a1f3b72042468e85798d2f04647fad9bc8347160a483eb2ec271e5c8",
+      "publicPath": "/atividade/f0400000-0000-4000-8000-000000000014"
+    }
+  ],
+  "fronts": {
+    "supportedAs": "Categorias de necessidades e contexto da atividade; ainda sem vínculo estruturado de comissão.",
+    "labels": [
+      "Coordenação",
+      "Alimentação",
+      "Divulgação",
+      "Científico/relatoria",
+      "Mística/ciranda",
+      "Credenciamento/financeiro",
+      "Infraestrutura/decoração"
+    ]
+  },
+  "limits": [
+    "As frentes não têm modelo de comissão com autonomia e hierarquia no schema existente.",
+    "TAP08 planeja despesas e recursos; receita e saldo declarado seguem descritos separadamente no exercício, sem ledger financeiro.",
+    "Interesse não é compromisso. Não são semeadas confirmações, votos nem atestações.",
+    "S09 tem uma única atividade. Perspectivas autorais dependem do incremento de multiautoria.",
+    "Perfis PF sem atividade pública própria dependem de suporte de apresentação para descoberta."
+  ],
+  "organizations": [
+    {
+      "logicalId": "forum-demo-O01",
+      "id": "d0200000-0000-4000-8000-000000000002",
+      "reused": true
+    },
+    {
+      "logicalId": "forum-demo-O02",
+      "id": "d0200000-0000-4000-8000-000000000003",
+      "reused": true
+    },
+    {
+      "logicalId": "forum-demo-O03",
+      "id": "f0200000-0000-4000-8000-000000000010",
+      "organizationId": "f0500000-0000-4000-8000-000000000001"
+    }
+  ],
+  "collective": {
+    "logicalId": "forum-demo-C01",
+    "id": "d0200000-0000-4000-8000-000000000004",
+    "reused": true,
+    "status": "pendente"
+  },
+  "authorRecords": [
+    {
+      "logicalId": "forum-demo-S09-P02",
+      "id": "f1400000-0000-4000-8000-000000000001",
+      "activityId": "f0400000-0000-4000-8000-000000000009",
+      "subjectId": "f0200000-0000-4000-8000-000000000002",
+      "accountId": "f0100000-0000-4000-8000-000000000002",
+      "texto": "[Demonstração fictícia · S09 · P02] Facilitei a oficina; a discussão sobre saberes locais exigiu mais tempo do que prevíamos. Quero revisar a metodologia com o grupo.",
+      "publica": true
+    },
+    {
+      "logicalId": "forum-demo-S09-P05",
+      "id": "f1400000-0000-4000-8000-000000000002",
+      "activityId": "f0400000-0000-4000-8000-000000000009",
+      "subjectId": "f0200000-0000-4000-8000-000000000005",
+      "accountId": "f0100000-0000-4000-8000-000000000005",
+      "texto": "[Demonstração fictícia · S09 · P05] Compartilhei uma prática de cultivo e trouxe uma questão sobre transporte para os encontros seguintes.",
+      "publica": true
+    },
+    {
+      "logicalId": "forum-demo-S09-P04",
+      "id": "f1400000-0000-4000-8000-000000000003",
+      "activityId": "f0400000-0000-4000-8000-000000000009",
+      "subjectId": "f0200000-0000-4000-8000-000000000004",
+      "accountId": "f0100000-0000-4000-8000-000000000004",
+      "texto": "[Demonstração fictícia · S09 · P04] Produzi uma série de registros visuais da oficina. A imagem ilustrativa do material será apresentada no meu portfólio quando o titular autorizar.",
+      "publica": true
+    },
+    {
+      "logicalId": "forum-demo-S09-P08",
+      "id": "f1400000-0000-4000-8000-000000000004",
+      "activityId": "f0400000-0000-4000-8000-000000000009",
+      "subjectId": "f0200000-0000-4000-8000-000000000008",
+      "accountId": "f0100000-0000-4000-8000-000000000008",
+      "texto": "[Demonstração fictícia · S09 · P08] Aprendi uma prática que quero experimentar. A programação simultânea me impediu de participar de outro espaço.",
+      "publica": true
+    },
+    {
+      "logicalId": "forum-demo-S09-O01",
+      "id": "f1400000-0000-4000-8000-000000000005",
+      "activityId": "f0400000-0000-4000-8000-000000000009",
+      "subjectId": "d0200000-0000-4000-8000-000000000002",
+      "accountId": "d0100000-0000-4000-8000-000000000001",
+      "texto": "[Demonstração fictícia · S09 · O01] A oficina prevista aconteceu no cenário. A revisão do material e a avaliação coletiva continuam pendentes.",
+      "publica": true
+    },
+    {
+      "logicalId": "forum-demo-S12-P01",
+      "id": "f1400000-0000-4000-8000-000000000006",
+      "activityId": "f0400000-0000-4000-8000-000000000012",
+      "subjectId": "f0200000-0000-4000-8000-000000000001",
+      "accountId": "f0100000-0000-4000-8000-000000000001",
+      "texto": "[Demonstração fictícia · S12 · P01] Articulei a preparação e registrei três responsabilidades em aberto: conferir escalas, revisar a programação e reunir documentação. Quero redistribuir o fechamento mediante diálogo e aceite.",
+      "publica": true
+    },
+    {
+      "logicalId": "forum-demo-S05-P03",
+      "id": "f1400000-0000-4000-8000-000000000007",
+      "activityId": "f0400000-0000-4000-8000-000000000005",
+      "subjectId": "f0200000-0000-4000-8000-000000000003",
+      "accountId": "f0100000-0000-4000-8000-000000000003",
+      "texto": "[Demonstração fictícia · S05 · P03] Preparei o texto da chamada e a peça de comunicação. O material está pronto para revisão. Posso conversar sobre apoio ao pré-Fórum, sem assumir automaticamente uma tarefa.",
+      "publica": true
+    },
+    {
+      "logicalId": "forum-demo-S10-P06",
+      "id": "f1400000-0000-4000-8000-000000000008",
+      "activityId": "f0400000-0000-4000-8000-000000000010",
+      "subjectId": "f0200000-0000-4000-8000-000000000006",
+      "accountId": "f0100000-0000-4000-8000-000000000006",
+      "texto": "[Demonstração fictícia · S10 · P06] Planejei a alimentação no exercício. O atraso e a dificuldade das escalas pedem revisão conjunta. Sugiro dimensionar porções e combinar o cuidado com as sobras.",
+      "publica": true
+    },
+    {
+      "logicalId": "forum-demo-S06-P07",
+      "id": "f1400000-0000-4000-8000-000000000009",
+      "activityId": "f0400000-0000-4000-8000-000000000006",
+      "subjectId": "f0200000-0000-4000-8000-000000000007",
+      "accountId": "f0100000-0000-4000-8000-000000000007",
+      "texto": "[Demonstração fictícia · S06 · P07] Posso oferecer ajuda administrativa parcial para revisar o exercício de orçamento. A receita declarada ficou abaixo da prevista; minha oferta de apoio ainda não foi aceita como compromisso.",
+      "publica": true
+    },
+    {
+      "logicalId": "forum-demo-S11-P09",
+      "id": "f1400000-0000-4000-8000-000000000010",
+      "activityId": "f0400000-0000-4000-8000-000000000011",
+      "subjectId": "f0200000-0000-4000-8000-000000000009",
+      "accountId": "f0100000-0000-4000-8000-000000000009",
+      "texto": "[Demonstração fictícia · S11 · P09] Apresentei uma expressão cultural no cenário e percebi o conflito de horário com o grupo de discussão. Proponho combinar intervalos na próxima programação.",
+      "publica": true
+    }
+  ]
+}
