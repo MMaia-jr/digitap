@@ -43,14 +43,30 @@ if(g4){
     if(!/^oss01d-private-[a-z0-9-]+$/.test(fixtureBucket))throw new Error('Bucket fora do escopo sintético.');
     childEnv.SUPABASE_PRIVATE_EVIDENCE_BUCKET=fixtureBucket;
   }
+}else if(root==='/Users/alexandrechagasleaocryptoboy/projects/digitap-dev'){
+  const sourceRoot=fileURLToPath(new URL('../',import.meta.url)).replace(/\/$/,'');
+  const preload=root+'/tests/e2e/helpers/gateway-preload.mjs';
+  if(realpathSync(root)!==root||sourceRoot!==root||realpathSync(sourceRoot)!==root||
+    process.env.NODE_ENV==='production'||process.env.VERCEL||process.env.VERCEL_ENV||process.env.VERCEL_PROJECT_ID||
+    process.env.DIGITAP_E1_GATEWAY_MOCK!=='1'||process.env.A_PRACA_ALLOW_FIXTURE_CLEANUP!=='1'||
+    process.env.AI_GATEWAY_API_KEY!=='e1-synthetic-only'||process.env.NODE_OPTIONS!=='--import='+preload||
+    (process.env.APP_ORIGIN&&process.env.APP_ORIGIN!=='http://127.0.0.1:3215')||
+    (process.env.NEXT_PUBLIC_SUPABASE_URL&&process.env.NEXT_PUBLIC_SUPABASE_URL!=='http://127.0.0.1:57651')||
+    ['.env','.env.local','.env.development','.env.development.local'].some(path=>existsSync(path)))
+    throw new Error('Worktree local ou ambiente não autorizado.');
+  // Keep only the existing local mock transport and minimum process environment.
+  childEnv={...Object.fromEntries(['HOME','PATH','TMPDIR'].filter(name=>process.env[name]).map(name=>[name,process.env[name]])),
+    NODE_ENV:'development',NODE_OPTIONS:'--import='+preload,SUPABASE_TELEMETRY_DISABLED:'1',
+    DIGITAP_E1_GATEWAY_MOCK:'1',A_PRACA_ALLOW_FIXTURE_CLEANUP:'1',AI_GATEWAY_API_KEY:'e1-synthetic-only',A_PRACA_EVIDENCE_DIR:out};
 }else if(!['/Users/alexandrechagasleaocryptoboy/projects/a-praca-v1-5','/private/tmp/digitap-recovery-prod-db-01'].includes(root)){
   throw new Error('Diretório não autorizado.');
 }
 const cliEnv=g4?{HOME:childEnv.HOME,PATH:childEnv.PATH,TMPDIR:childEnv.TMPDIR,SUPABASE_TELEMETRY_DISABLED:'1'}:process.env;
 const local=JSON.parse(execFileSync('./node_modules/.bin/supabase',['status','--workdir',root,'--output','json'],{env:cliEnv,encoding:'utf8',stdio:['ignore','pipe','pipe']}));
-if(local.API_URL!=='http://127.0.0.1:56151'||!local.SECRET_KEY?.startsWith('sb_secret_')||!local.PUBLISHABLE_KEY?.startsWith('sb_publishable_'))throw new Error('Stack local incompatível.');
+const canonicalDev=root==='/Users/alexandrechagasleaocryptoboy/projects/digitap-dev';
+if(local.API_URL!==(canonicalDev?'http://127.0.0.1:57651':'http://127.0.0.1:56151')||!local.SECRET_KEY?.startsWith('sb_secret_')||!local.PUBLISHABLE_KEY?.startsWith('sb_publishable_'))throw new Error('Stack local incompatível.');
 const dbUrl=new URL(local.DB_URL);
-if(dbUrl.hostname!=='127.0.0.1'||dbUrl.port!=='56152'||(g4&&dbUrl.pathname!=='/postgres'))throw new Error('Banco fora do escopo.');
+if(dbUrl.hostname!=='127.0.0.1'||dbUrl.port!==(canonicalDev?'57652':'56152')||((g4||root==='/Users/alexandrechagasleaocryptoboy/projects/digitap-dev')&&dbUrl.pathname!=='/postgres'))throw new Error('Banco fora do escopo.');
 // Refuse to reuse or stop an existing process, even on the approved port.
 const guard=createServer();await new Promise((resolve,reject)=>guard.once('error',reject).listen(3215,'127.0.0.1',resolve));await new Promise(resolve=>guard.close(resolve));
 if(!/^operations\/evidence\/[a-zA-Z0-9-]+$/.test(out))throw new Error('Diretório inválido.');

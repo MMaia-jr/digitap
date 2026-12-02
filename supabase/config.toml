@@ -1,29 +1,29 @@
 # Criado pela CLI 3.0.0 e reduzido para o incremento de segurança local.
-project_id = "a-praca-v1-5"
+project_id = "digitap-dev"
 [api]
 enabled = true
-port = 56151
+port = 57651
 schemas = ["public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 auto_expose_new_tables = false
 [db]
-port = 56152
-shadow_port = 56150
+port = 57652
+shadow_port = 57650
 major_version = 17
 [db.pooler]
 enabled = false
-port = 56159
+port = 57659
 [db.seed]
 enabled = false
 [realtime]
 enabled = false
 [studio]
 enabled = false
-port = 56153
+port = 57653
 [local_smtp]
 enabled = true
-port = 56154
+port = 57654
 [storage]
 enabled = true
 [storage.vector]
@@ -44,7 +44,7 @@ enable_confirmations = true
 enabled = false
 [analytics]
 enabled = false
-port = 56157
+port = 57657
 
 # Templates locais preparados no incremento 2; não aplicados ao stack parado.
 [auth.email.template.confirmation]
@@ -59,7 +59,7 @@ content_path = "./supabase/templates/recovery.html"
 enabled = true
 client_id = "618523107790-lqf2kphpus7fuinc1to81hkt8m5opcbd.apps.googleusercontent.com"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET)"
-redirect_uri = "http://127.0.0.1:56151/auth/v1/callback"
+redirect_uri = "http://127.0.0.1:57651/auth/v1/callback"
 skip_nonce_check = false
 
 [storage.buckets.digitap-portfolio-media]

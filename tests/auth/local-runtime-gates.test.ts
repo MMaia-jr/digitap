@@ -1,0 +1,17 @@
+import {beforeEach,afterEach,it,expect,vi} from 'vitest';
+const state=vi.hoisted(()=>({network:true,probes:true,volume:true,connects:0,versions:['20260101000000'],files:['20260101000000_initial.sql']}));
+vi.mock('node:child_process',()=>({execFileSync:vi.fn(()=>JSON.stringify({API_URL:'http://127.0.0.1:57651',DB_URL:'postgresql://fixture:fixture@127.0.0.1:57652/postgres',SECRET_KEY:'sb_secret_synthetic',PUBLISHABLE_KEY:'sb_publishable_synthetic'}))}));
+vi.mock('node:fs',()=>({existsSync:()=>true,readdirSync:()=>state.files}));
+vi.mock('pg',()=>({default:{Client:class{async connect(){state.connects++;}async query(sql:string){return {rows:sql.includes('schema_migrations')?state.versions.map(version=>({version})):[{count:0}]};}async end(){}}}}));
+vi.mock('../../operations/productive-memory/local-unblock/network-binding/check.mjs',async importOriginal=>({...await importOriginal<typeof import('../../operations/productive-memory/local-unblock/network-binding/check.mjs')>(),inspect:()=>({databaseConsumers:[]}),boundary:()=>({pass:state.network}),probes:async()=>({pass:state.probes}),volumeSafety:()=>({pass:state.volume})}));
+const argv=process.argv,exit=process.exitCode;
+beforeEach(()=>{vi.resetModules();state.network=true;state.probes=true;state.volume=true;state.connects=0;state.versions=['20260101000000'];state.files=['20260101000000_initial.sql'];process.argv=['node','scripts/beta-local.mjs','check'];process.exitCode=0;vi.spyOn(console,'log').mockImplementation(()=>{});vi.spyOn(console,'error').mockImplementation(()=>{});});
+afterEach(()=>{process.argv=argv;process.exitCode=exit;vi.restoreAllMocks();});
+const preflight=()=>import('../../scripts/beta-local.mjs');
+it('blocks unsafe published-network metadata before DB access',async()=>{state.network=false;await preflight();expect(state.connects).toBe(0);expect(process.exitCode).toBe(1);});
+it('blocks failed positive/negative connectivity before DB access',async()=>{state.probes=false;await preflight();expect(state.connects).toBe(0);expect(process.exitCode).toBe(1);});
+it('blocks simultaneous database-volume writers before DB access',async()=>{state.volume=false;await preflight();expect(state.connects).toBe(0);expect(process.exitCode).toBe(1);});
+it('blocks pending migrations',async()=>{state.files.push('20260102000000_pending.sql');await preflight();expect(process.exitCode).toBe(1);});
+it('blocks applied versions missing from checkout',async()=>{state.versions.push('20260102000000');await preflight();expect(process.exitCode).toBe(1);});
+it('blocks duplicate migration versions',async()=>{state.files.push('20260101000000_duplicate.sql');await preflight();expect(process.exitCode).toBe(1);});
+it('admits canonical read-only check only after all observed gates pass',async()=>{await preflight();expect(state.connects).toBe(1);expect(process.exitCode).toBe(0);});

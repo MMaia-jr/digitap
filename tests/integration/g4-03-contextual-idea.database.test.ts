@@ -117,6 +117,13 @@ beforeAll(async () => {
   await addUser(true, 'alfa');
   await addUser(true, 'beta');
   await addUser(false, 'sem-perfil');
+  // Active manual regressions must not depend on the skipped legacy IA flow.
+  const manualIdea = await createIdeasService().create(ownerId, {
+    title: 'G4-03 oficina sintética', originalText: proposal,
+    originalInterpretation: interpretation, revisedInterpretation: interpretation,
+  });
+  savedIdeaId = manualIdea.id;
+  ideas.push(savedIdeaId);
   vi.stubEnv('APP_ORIGIN', origin);
   interpretPost = (await import('../../src/app/api/propostas/interpretar/route')).POST;
   ideaPost = (await import('../../src/app/api/ideias/route')).POST;
@@ -233,7 +240,7 @@ it.skip('E4 real autoriza somente o titular; a projeção exata chega ao SDK e a
 });
 
 it('G4-03: revisão manual chega ao PostgreSQL e vira atividade privada sem recuperar interpretação antiga', async () => {
-  // O teste anterior já criou o titular, a ideia original e a primeira atividade.
+  // O preparo criou a ideia manual; nenhum fluxo legado de IA é necessário.
   session.userId = ownerId;
   expect(savedIdeaId).toBeTruthy();
   const revisedText = 'A oficina foi cancelada. Agora a proposta é uma feira comunitária gratuita.';

@@ -2,6 +2,7 @@ import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
+import {inspect,boundary,probes,volumeSafety,migrationDrift} from '../operations/productive-memory/local-unblock/network-binding/check.mjs';
 
 const root = process.cwd();
 const mode = process.argv[2] ?? 'check';
@@ -47,19 +48,28 @@ async function preflight() {
   let api, database;
   try { api = new URL(local.API_URL); database = new URL(local.DB_URL); }
   catch { return stop('configuração local ausente ou inválida.'); }
-  if (api.origin !== 'http://127.0.0.1:56151' || database.hostname !== '127.0.0.1' || database.port !== '56152') {
+  if (api.origin !== 'http://127.0.0.1:57651' || database.hostname !== '127.0.0.1' || database.port !== '57652') {
     return stop('destinos Supabase não correspondem ao loopback local autorizado.');
   }
   if (!local.SECRET_KEY?.startsWith('sb_secret_') || !local.PUBLISHABLE_KEY?.startsWith('sb_publishable_')) {
     return stop('chaves locais ausentes ou em formato inesperado.');
   }
 
+  try {
+    const observed=inspect();
+    if(!boundary(observed).pass) return stop('fronteira de rede ou serviços locais não comprovados.');
+    if(!volumeSafety(observed.databaseConsumers).pass) return stop('uso concorrente ou não observado do volume PostgreSQL.');
+    if(!(await probes()).pass) return stop('conectividade local/negativa não comprovada.');
+  } catch { return stop('verificação de rede/volume indisponível; nenhum serviço foi iniciado.'); }
+
   const client = new pg.Client({ connectionString: local.DB_URL, connectionTimeoutMillis: 2000 });
   try {
     await client.connect();
     const applied = new Set((await client.query('select version::text from supabase_migrations.schema_migrations')).rows.map(row => row.version));
     const migrationFiles = readdirSync(path.join(root, 'supabase/migrations')).filter(name => name.endsWith('.sql'));
-    const pending = migrationFiles.filter(name => /^\d+_/.test(name) && !applied.has(name.split('_', 1)[0]));
+    const drift = migrationDrift([...applied],migrationFiles);
+    const pending = migrationFiles.filter(name => drift.pending.includes(name.split('_',1)[0]));
+    if(drift.unknown.length||drift.duplicate.length) return stop('ledger/checkout contém versões ausentes ou duplicadas; não alterar o ledger para contornar.');
     const syntheticUsers = Number((await client.query('select count(*)::int as count from auth.users where email like $1', ['%@example.invalid'])).rows[0].count);
     if (pending.length) {
       console.error(`Migrações locais pendentes (não aplicadas): ${pending.join(', ')}`);

@@ -113,13 +113,13 @@ describe('P0 — CA opcional PostgreSQL', () => {
   });
   it('CA não autoriza loopback em produção', async () => {
     vi.stubEnv('SUPABASE_DB_CA_PEM', ca);
-    vi.stubEnv('SUPABASE_DB_URL', 'postgresql://postgres:fixture-password@127.0.0.1:56152/postgres');
-    vi.stubEnv('SUPABASE_DB_ALLOWED_ENDPOINT', 'postgresql://127.0.0.1:56152/postgres');
+    vi.stubEnv('SUPABASE_DB_URL', 'postgresql://postgres:fixture-password@127.0.0.1:57652/postgres');
+    vi.stubEnv('SUPABASE_DB_ALLOWED_ENDPOINT', 'postgresql://127.0.0.1:57652/postgres');
     await rejected();
   });
   it('desenvolvimento preserva configuração local, sem consumir a CA de produção', async () => {
     vi.stubEnv('NODE_ENV', 'development'); vi.stubEnv('SUPABASE_DB_CA_PEM', 'not-used-locally');
-    vi.stubEnv('SUPABASE_DB_URL', 'postgresql://postgres:fixture-password@127.0.0.1:56152/postgres');
+    vi.stubEnv('SUPABASE_DB_URL', 'postgresql://postgres:fixture-password@127.0.0.1:57652/postgres');
     await transact();
     expect(mocks.Pool).toHaveBeenCalledWith(expect.objectContaining({ max: 4 }));
     const [options] = mocks.Pool.mock.calls[0] as unknown as [Record<string, unknown>];

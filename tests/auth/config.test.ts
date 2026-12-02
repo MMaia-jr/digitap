@@ -21,8 +21,8 @@ describe('configuração por ambiente', () => {
     expect(() => localConfig()).toThrow('Chave pública do Supabase inválida.');
   });
   it('aceita o endpoint local em desenvolvimento', () => {
-    configure('development', 'http://127.0.0.1:56151');
-    expect(localConfig().url).toBe('http://127.0.0.1:56151');
+    configure('development', 'http://127.0.0.1:57651');
+    expect(localConfig().url).toBe('http://127.0.0.1:57651');
   });
   it('aceita o projeto Cloud e a origem HTTPS em produção', () => {
     configure('production', 'https://nlvgfrblxckrpflpdemj.supabase.co');
@@ -30,7 +30,7 @@ describe('configuração por ambiente', () => {
     expect(appOrigin()).toBe('https://apraca.example');
   });
   it.each([
-    'http://nlvgfrblxckrpflpdemj.supabase.co', 'http://127.0.0.1:56151',
+    'http://nlvgfrblxckrpflpdemj.supabase.co', 'http://127.0.0.1:57651',
     'https://192.0.2.1', 'https://project.supabase.co.evil.example',
     'https://project.supabase.co@evil.example', 'https://evil.example/?x=.supabase.co',
     'https://user:password@project.supabase.co', 'https://project.supabase.co:8443',
@@ -39,7 +39,7 @@ describe('configuração por ambiente', () => {
     configure('production', url);
     expect(() => localConfig()).toThrow();
   });
-  it.each(['http://127.0.0.1:9999', 'http://127.0.0.1.evil.example:56151', 'https://project.supabase.co'])('restringe desenvolvimento ao endpoint exato: %s', url => {
+  it.each(['http://127.0.0.1:9999', 'http://127.0.0.1.evil.example:57651', 'https://project.supabase.co'])('restringe desenvolvimento ao endpoint exato: %s', url => {
     configure('development', url);
     expect(() => localConfig()).toThrow();
   });
@@ -72,7 +72,7 @@ describe('PROD-11 — proveniência e formato do deployment',()=>{
   expect(await status('https://'+host)).toBe(403);expect(await status(appOrigin())).toBe(200);
  });
  it('preserva desenvolvimento mesmo com variáveis Vercel presentes',async()=>{
-  configure('development','http://127.0.0.1:56151');vi.stubEnv('VERCEL','1');vi.stubEnv('VERCEL_ENV','production');vi.stubEnv('VERCEL_URL',host);
+  configure('development','http://127.0.0.1:57651');vi.stubEnv('VERCEL','1');vi.stubEnv('VERCEL_ENV','production');vi.stubEnv('VERCEL_URL',host);
   expect(await status(appOrigin())).toBe(200);expect(await status('https://'+host)).toBe(403);
  });
 });

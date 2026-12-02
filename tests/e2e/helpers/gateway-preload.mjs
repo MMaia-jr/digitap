@@ -1,7 +1,10 @@
 // Test-process transport only. Never imported by application source.
-import {appendFileSync} from 'node:fs';
+import {appendFileSync,realpathSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
 const root=process.cwd();
-if(root!=='/Users/alexandrechagasleaocryptoboy/projects/a-praca-v1-5'||process.env.DIGITAP_E1_GATEWAY_MOCK!=='1'||process.env.A_PRACA_ALLOW_FIXTURE_CLEANUP!=='1'||process.env.AI_GATEWAY_API_KEY!=='e1-synthetic-only'||process.env.NODE_ENV==='production'||!/^operations\/evidence\/[a-zA-Z0-9-]+$/.test(process.env.A_PRACA_EVIDENCE_DIR??''))throw new Error('Mock E1 fora do ambiente local autorizado.');
+const devRoot='/Users/alexandrechagasleaocryptoboy/projects/digitap-dev';
+if(root===devRoot&&(realpathSync(root)!==root||fileURLToPath(new URL('../../../',import.meta.url)).replace(/\/$/,'')!==root||process.env.VERCEL||process.env.VERCEL_ENV||process.env.VERCEL_PROJECT_ID))throw new Error('Mock E1 fora da worktree local autorizada.');
+if(!['/Users/alexandrechagasleaocryptoboy/projects/a-praca-v1-5',devRoot].includes(root)||process.env.DIGITAP_E1_GATEWAY_MOCK!=='1'||process.env.A_PRACA_ALLOW_FIXTURE_CLEANUP!=='1'||process.env.AI_GATEWAY_API_KEY!=='e1-synthetic-only'||process.env.NODE_ENV==='production'||!/^operations\/evidence\/[a-zA-Z0-9-]+$/.test(process.env.A_PRACA_EVIDENCE_DIR??''))throw new Error('Mock E1 fora do ambiente local autorizado.');
 const originalFetch=globalThis.fetch;
 globalThis.fetch=async(input,init)=>{
  const url=new URL(typeof input==='string'||input instanceof URL?input:input.url);
@@ -28,7 +31,7 @@ globalThis.fetch=async(input,init)=>{
   };
   return Response.json({choices:[{finish_reason:'stop',message:{content:JSON.stringify(dados)}}]});
  }
- if(url.hostname==='127.0.0.1'&&['3215','56151','56154'].includes(url.port)&&!url.username&&!url.password)return originalFetch(input,init);
+ if(url.hostname==='127.0.0.1'&&(root===devRoot?['3215','57651','57654']:['3215','56151','56154']).includes(url.port)&&!url.username&&!url.password)return originalFetch(input,init);
  // Fail closed: even an unexpected direct provider or Cloud call cannot leave.
  throw new Error('HTTP externo bloqueado pelo transporte de teste E1.');
 };
