@@ -5,10 +5,10 @@ import userEvent from '@testing-library/user-event';
 import { createElement, type ReactNode } from 'react';
 import type { ExecutionPlan } from '../../src/components/ExecutionPlanWorkspace';
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), getRecord: vi.fn(), getPlan: vi.fn(), getIdeaDecisionSnapshot: vi.fn(), managedProfile: vi.fn(), getViewer: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), getRecord: vi.fn(), getPlan: vi.fn(), getIdeaDecisionSnapshot: vi.fn(), getIdeaOriginSnapshot: vi.fn(), managedProfile: vi.fn(), getViewer: vi.fn() }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement('a', { href, ...props }, children) }));
 vi.mock('next/navigation', () => ({ notFound: vi.fn(), redirect: vi.fn() }));
-vi.mock('../../src/lib/activities/service.server', () => ({ activities: { get: mocks.get, getRecord: mocks.getRecord, getExecutionPlan: mocks.getPlan, getIdeaDecisionSnapshot: mocks.getIdeaDecisionSnapshot } }));
+vi.mock('../../src/lib/activities/service.server', () => ({ activities: { get: mocks.get, getRecord: mocks.getRecord, getExecutionPlan: mocks.getPlan, getIdeaDecisionSnapshot: mocks.getIdeaDecisionSnapshot, getIdeaOriginSnapshot: mocks.getIdeaOriginSnapshot } }));
 vi.mock('../../src/lib/queries/projects.server', () => ({ managedProfile: mocks.managedProfile }));
 vi.mock('../../src/components/Viewer.server', () => ({ getViewer: mocks.getViewer }));
 // Keep the existing activity editor independent: ECO-01 may be a distinct
@@ -255,3 +255,19 @@ it('distingue as alternativas excluídas das decisões vigentes da versão de or
   expect(screen.getByRole('link', { name: 'Decisões da atividade' }).getAttribute('href')).toBe('#decisoes-atividade');
   expect(screen.getByRole('link', { name: 'Abrir o planejamento' }).getAttribute('href')).toBe('#planejamento-atividade');
 });
+
+ it('recupera a fotografia privada da ideia no acompanhamento autorizado', async()=>{
+ mocks.get.mockResolvedValue({...activity,pode_ler_privado:true});
+ mocks.getRecord.mockResolvedValue(undefined);
+ mocks.getPlan.mockResolvedValue(null);
+ mocks.managedProfile.mockResolvedValue({subject:{tipo:'pessoa_fisica'},availableProjects:[]});
+ mocks.getIdeaOriginSnapshot.mockResolvedValueOnce({ideaId:'50000000-0000-4000-8000-000000000001',version:3,title:'Memória usada na escolha',text:'Fonte consultada e necessidade revisadas pela pessoa.'});
+ render(await ActivityDetail({params:Promise.resolve({id:activity.id})}));
+ expect(mocks.getIdeaOriginSnapshot).toHaveBeenCalledWith(activity.id);
+ expect(screen.getByText('Fonte consultada e necessidade revisadas pela pessoa.').tagName).toBe('BLOCKQUOTE');
+ });
+ it('não busca fotografia de origem sem leitura privada da atividade', async()=>{
+ mocks.getIdeaOriginSnapshot.mockClear();
+ await renderActivityManagement();
+ expect(mocks.getIdeaOriginSnapshot).not.toHaveBeenCalled();
+ });

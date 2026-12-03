@@ -1,34 +1,22 @@
 <!-- cons01:current:start -->
 # DigItap — estado operacional vigente
 
-**02/12/2026 · checkpoint de encerramento da CONS-01 após integração patrimonial.** Referência de código integrado: `0ac72a9584b1fd25c9e5b5335105f1df2d29d7a4`, [PR5](https://github.com/MMaia-jr/digitap/pull/5). O SHA deste fechamento documental e sua publicação são recuperados por Git e pelo recibo final na [Issue4](https://github.com/MMaia-jr/digitap/issues/4), sem auto-hash circular. Ler este bloco e o [Handoff](HANDOFF.md); história somente por necessidade.
+**02/12/2026 · IC-RP-01 — inteligência cooperativa em realização produtiva; implementação candidata, aceites físicos BLOCKED.** CONS-01 encerrada em main `787832d218410f1578898b11d4adc76ee95838fa`, conforme Git/Issue4. A missão atual é funcional; fonte de execução: mandato posterior do fundador. Ler este bloco e o Handoff; histórico somente por necessidade.
 
-## Estado alcançado
+Única missão principal: completar o percurso do Roadmap usando uma necessidade empresarial do próprio DigItap. Branch `feat/inteligencia-produtiva-20261202` na worktree compartilhada; origem dev/digitap preservada. Código/citações/testes em [Operations](../operations/cooperative-realization/README.md). A referência exata da candidata é o commit que contém este checkpoint, ou hashes do manifesto enquanto não commitado.
 
-**Linha compartilhada: `origin/main`.** A cadeia C00–C11 e os 13 commits patrimoniais iniciais foram preservados, com complementos focais de controle Git e reparo do gate. Integração feita por merge commit; nenhum squash, rebase destrutivo ou ancestralidade privada importada. Origem `dev/digitap`, seus 177 commits relativos à base histórica, arquivos pendentes e históricos preservados. Uma worktree irmã limpa, `digitap-main-cons01-20261202`, com branch local `dev/compartilhado-20261202`, deriva de `origin/main`; usar essa linha para evolução, sem substituir o ambiente original.
+A consulta documental explícita e a fotografia privada da origem na atividade foram implementadas reutilizando os serviços existentes. Revisão independente identificou corrida no limite textual e retenção da fotografia na exclusão; correções/regressões preservadas. A proteção DELETE de todos os consumidores requer migration preparada, não aplicada. Registros anteriores de CONS-01 não atestam este código.
 
-| Critério CONS-01 | Resultado e limite |
-| --- | --- |
-| Recuperação independente | **PASS no input público fixo** por executor novo `fork_turns=none`, somente fontes remotas. [Tentativas e limites](../operations/cons-01/executive/recovery.json). Não homologa cognição do produto ou acervo privado. |
-| Git/Vercel | **PASS no controle operacional delimitado**: vínculo Git do projeto conectado removido sob autorização humana específica, ausência verificada antes dos eventos; produção, aliases, configurações e deployments preservados após push/merge reais. [Recibo](../operations/cons-01/executive/git-guard.json). |
-| Integração e gates | **PASS no código de referência**: [PR5](https://github.com/MMaia-jr/digitap/pull/5) e [gate de main](https://github.com/MMaia-jr/digitap/actions/runs/46986265305). Gate público passou 10 jornadas com Chrome nativo sandboxed; [RED/GREEN e limites](../operations/cons-01/executive/ci-regression.json). |
-| Continuidade e direção | Instrumentos reconciliados neste checkpoint; [recibo de conclusão](../operations/cons-01/executive/completion.json), [hashes atuais](../operations/cons-01/executive/closure-artifacts.json). Próximo incremento funcional delimitado no [plano](PROJECT_PLAN.md), sem implementação nesta missão. |
+**Bloqueio material:** o gate direto encontrou binding IPv6 wildcard na scratch existente e abortou ANTES de SQL. O lote exato de compatibilidade/ACL/erasure foi autorizado pelo fundador, condicionado ao isolamento; não aplicado. Uma interpretação real limitada a síntese pública,2.000 caracteres/6.000 tokens, saldo existente e políticas vigentes também foi autorizada, mas não executada. Nenhuma alteração de rede/containers/infra foi autorizada por isso.
 
-A conclusão patrimonial não é release ou homologação integral do produto. O último delta exclusivamente documental é integrado por PR/gates; conferir seu resultado no Git e no recibo final antes de atribuir publicação a uma cópia local. Após esse fechamento publicado não há outra missão principal automaticamente ativa.
+| Aceite | Estado |
+|---|---|
+| Técnico | Regressões/código/tipos/lint/build; DB/navegador/retomada física ainda BLOCKED. |
+| Segurança/privacidade | Correções revisadas; trigger/RLS/concorrência e QA real pendentes. Não declarar PASS integral. |
+| Inteligência | Operação real autorizada e não consumida; qualidade contextual ainda não observada. |
+| Utilidade produtiva | Sessão concentrada preparada e não realizada; benefício e intervenções desconhecidos. |
 
-## Publicação deliberada e limites de autoridade
-
-O mandato executivo autorizou commits, push/PR/gates/merge condicionados; a autorização específica posterior permitiu somente desconectar o vínculo Git Vercel, sem reconexão. Não alterou deployments, DNS/domínios/certificados, bancos, autenticação ou variáveis. **Vercel permanece hospedando a produção vigente; Git não publica automaticamente pelo vínculo removido.** Reconnect, deploy/release, promoção/rollback/cancelamento, credenciais, migrations, gastos ou infraestrutura exigem decisão própria; o mandato concluído não concede novas operações indefinidas.
-
-[vercel.json](../vercel.json) conserva `git.deploymentEnabled:false` como política versionada. JSON/fragmento oficial válidos; eficácia isolada da flag não foi ensaiada enquanto desconectado. Não usar os antigos campos Git provider como garantia. Reconectar ou remover a política pode disparar efeitos e não é reversão neutra. O mecanismo efetivo comprovado é a ausência do consumidor Git identificado, combinada à preservação após eventos reais. Consultas limitadas aos escopos acessíveis, sem garantia sobre contas externas não inspecionadas.
-
-O gate foi corrigido para o contrato público vigente: copy atual, cadastro por convite sem formulários abertos, rota canônica de detalhe. Todos os dez testes/monitores preservados; sandbox e ambiente filho mínimo mantidos. Chrome preinstalado sob perfil nativo do runner, sem relaxar AppArmor/sysctl ou usar flags de bypass. Não equivale a segurança de Auth/Data API nem a QA privado completo.
-
-## Bloqueios preservados e próxima realização
-
-DOG-E02 mantém segurança FAIL/delegação bloqueada; ENG-02/isolamento, LAN/repetibilidade e segurança integral permanecem parciais; DOG-E01 sem homologação exploratória independente completa; G6 não iniciado, G7 integral não demonstrado. Nenhuma dessas missões foi reaberta. Evidências antigas de 1461 unitários/31 contratos, typecheck/lint/build permanecem nos hashes respectivos e não foram repetidas sem mudança pertinente. Recibos e histórias anteriores intactos; [acervo restrito](../docs/ACERVO-RESTRITO.md) não exportado.
-
-Próxima realização funcional: recuperar conhecimento próprio, interpretá-lo sob autoridade, materializar/realizar uma próxima ação privada e retomá-la com proveniência e observação independente, conforme o [recorte existente](PROJECT_PLAN.md). Não reduzir inteligência cooperativa a documentos/mensagens nem antecipar utilidade. Frente empresarial paralela, primeiro cliente pagante e serviços permanecem hipóteses/recomendações pendentes, sem nova pesquisa/contato. Modelo/tokens/custo/duração desconhecidos: `null`.
+Nenhum deploy/release, inferência, contato comercial, serviço novo, instalação ou migration executados. Vínculo Git/Vercel deve ser reconfirmado antes de push; permanece vedada reconexão. DOG-E02/ENG-02, G6/G7 e limitações anteriores preservados, sem reabertura. Métricas desconhecidas: null. Frente empresarial paralela continua hipótese/recomendação; nenhuma demanda/receita inventada.
 <!-- cons01:current:end -->
 
 ## Snapshot anterior preservado — anterior à correção focal

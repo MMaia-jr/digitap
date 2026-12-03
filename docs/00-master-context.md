@@ -36,6 +36,8 @@ Reutilizar o comum, construir o distintivo: **ADOPT → MAP → COMPOSE → EXTE
 - Para contribuição externa, priorizar mecanismos nativos e domínio existente; nenhum OAuth, protocolo, criptografia ou motor de autorização próprio foi autorizado. A ativação condicional antiga de DOG-E02 não é autorização vigente para superar os FAILs.
 - Desenvolvimento empresarial paralelo à engenharia e objetivo de primeiro cliente pagante, inclusive por serviços com competências atuais, continuam como **recomendação estratégica pendente de confirmação humana**. Validação de necessidades, mercados e disposição a pagar não depende de G6/DOG-E02; necessidades verificadas devem informar prioridades técnicas. O [Roadmap](../sitrep/PROJECT_PLAN.md) e o [handoff comercial existente — disponibilidade restrita](ACERVO-RESTRITO.md#ref-b4620edb9492) concentram essa frente; não criar plano concorrente ou presumir execução comercial.
 
+- **Mandato funcional posterior à CONS-01 — IC-RP-01:** implementar e validar o percurso produtivo do Roadmap com uma necessidade empresarial do DigItap, reutilizando o domínio existente. Desenvolvimento local/sintético, revisão, commits/PR e merge condicionado aos gates autorizados; não equivale a release ou homologação humana. Autorizações específicas posteriores limitam SQL ao lote/hash da scratch e uma única interpretação pública limitada; ambas ainda não executadas. Não autorizam rede/containers novos, reconexão Git, dados privados para terceiros, novos gastos/contatos ou reabertura DOG-E02/ENG-02. Estado e limites no [Status](../sitrep/STATUS_REPORT.md).
+
 ## Capacidades adquiridas — sem generalização de homologação
 
 | Patrimônio | Capacidade e limite | Fonte de recuperação |

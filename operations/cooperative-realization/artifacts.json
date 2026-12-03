@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "docs/00-master-context.md",
+      "sha256": "16ac5fb608ca3f76c2e10149d2f0fccc32829382f474bf2c702d471d67a2ac57"
+    },
+    {
+      "path": "operations/cooperative-realization/README.md",
+      "sha256": "144dafa10e5c15e1731396bc4826c089b14a14641e679c817d55a4cced1f53c4",
+      "links": true
+    },
+    {
+      "path": "operations/cooperative-realization/evidence.json",
+      "sha256": "31db4e55cf178f9e1cd15f9f985735577ff088978a2256609fa70b77cf15de17",
+      "json": true
+    },
+    {
+      "path": "operations/cooperative-realization/public-source-batch.json",
+      "sha256": "b590bd925fe8315bae81a5f55fe614808e500b0c2c0be16aebfb15b29c158bb5",
+      "json": true
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "aef494084d580a2824d6bb38e49a0ece10feb936f03d4c193a669117ad0a0f17"
+    },
+    {
+      "path": "sitrep/PROJECT_PLAN.md",
+      "sha256": "ff507191890f3a9492ed3dc9bacee286088a46d50a1cbc7ac8bee86037545c82"
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "a8580a02caf4c198cb47006b3c298973ea01066dda1c1153e9cfd96860797a88"
+    },
+    {
+      "path": "src/app/dashboard/atividade/[id]/page.tsx",
+      "sha256": "d0b91c215abf3284427bb65fdedf6146c1a6bcb6254ab64d0c0878df4bab8687"
+    },
+    {
+      "path": "src/components/ActivityIdeaOrigin.tsx",
+      "sha256": "c90fe9e4bdaeea0b76aaceb826ea995ad411ddeba401c0500e6b6441bc90bc4f"
+    },
+    {
+      "path": "src/components/DocumentaryMemoryRecall.tsx",
+      "sha256": "98bdc12e3592a24219b57507ad88017ce9991780743bbb4fef34265c0213096d"
+    },
+    {
+      "path": "src/components/ProposalForm.tsx",
+      "sha256": "6ca3cdf39bb16fee94ac74ca8136404f360eaf068908a5e6526f00d4e94000e0"
+    },
+    {
+      "path": "src/lib/activities/service.server.ts",
+      "sha256": "c7d248e3cfc16221f725ca49e3b52e270088e8329e7de44dfa07861920c725a0"
+    },
+    {
+      "path": "src/lib/ideas/service.server.ts",
+      "sha256": "08283261f244c1a006664141bc5fd9a32b706a54a21640d7a4f83c9f7fd2820b"
+    },
+    {
+      "path": "supabase/migrations/20261202233000_idea_origin_erasure.sql",
+      "sha256": "741e1090a98800b537bde666b8881022b8fa799cdb44d4e17035a8a75d1680c0"
+    },
+    {
+      "path": "tests/activities/activity-idea-origin.test.ts",
+      "sha256": "384c3e94663af899080f1a90fe8c3a917fd0bbbec907a0a746276a70c7505079"
+    },
+    {
+      "path": "tests/activities/idea-delete-origin.test.ts",
+      "sha256": "75a9248bcc681eb70db908f94903a563b568eacb61b48ba8d381fdf6446f5e17"
+    },
+    {
+      "path": "tests/activities/idea-origin-erasure-migration.test.ts",
+      "sha256": "55264139235f2cd1e68132ecb217fc3962c09fc5ad2469f7435fad4b5551a162"
+    },
+    {
+      "path": "tests/components/activity-idea-origin.test.tsx",
+      "sha256": "82aab63ffe61da4ce593b0acd314dd56fb2ace266aa69108be6ffd0332a128ef"
+    },
+    {
+      "path": "tests/components/documentary-memory-recall.test.tsx",
+      "sha256": "e85f8709883e7b50b209e6bff755fac555dbe7b62ce39a6764c89dcedbd83d57"
+    },
+    {
+      "path": "tests/components/execution-plan.test.tsx",
+      "sha256": "0c444d2bceaffb11a317def2378649b271faf93530fbd3a05b90bc8eeb97c9b8"
+    }
+  ]
+}

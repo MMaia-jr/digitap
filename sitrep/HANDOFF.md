@@ -1,25 +1,15 @@
 <!-- cons01:current:start -->
-# DigItap — continuidade após CONS-01
+# DigItap — continuidade da realização produtiva
 
-**02/12/2026 · fechamento patrimonial após integração do código em `origin/main`.** Ler este bloco e o [Status](STATUS_REPORT.md), conferir Git e a [Issue4](https://github.com/MMaia-jr/digitap/issues/4). O [recibo final](../operations/cons-01/executive/completion.json) aponta os aceites e o [plano](PROJECT_PLAN.md) contém o próximo recorte. Não reconstruir conversas ou ler todo o histórico.
+**IC-RP-01 em execução; CONS-01 encerrada.** Começar pelo [Status](STATUS_REPORT.md), conferir branch/SHA/diff. Base compartilhada `787832d218410f1578898b11d4adc76ee95838fa`; trabalho na branch `feat/inteligencia-produtiva-20261202` da worktree compartilhada. Não tocar dev/digitap, a main local divergente ou seus dados para contornar o bloqueio.
 
-## O que foi concluído
+[Operations](../operations/cooperative-realization/README.md) registra percurso, procedimento concentrado, aceites e limites. Candidata compõe memórias/fontes→proposta/interpretação existente→decisão→atividade/origem→plano/realização/evidência. Não há novo motor. Preservar gate por operação, titularidade, dados/contatos privados e distinção fatos/hipóteses.
 
-Cadeia patrimonial preservada e integrada por [PR5/merge](https://github.com/MMaia-jr/digitap/pull/5), referência `0ac72a9584b1fd25c9e5b5335105f1df2d29d7a4`; gates do código integrado PASS. Este registro final exclusivamente documental é publicado por PR/gates; seu SHA e recibo posterior são conferidos no Git/Issue, sem auto-hash. Recuperação independente passou no input público fixo por executor sem histórico, somente consultas remotas. [Evidências e limitações](../operations/cons-01/executive/recovery.json).
+O SQL exato autorizado para a scratch (SHA256253065f6b662127e441f6673948f4a05f83444a7e4fd741ced93c31835da7863) NÃO foi aplicado: precondição abortou por binding IPv6 wildcard. Não repetir o comando enquanto o bloqueio não for resolvido sob autoridade apropriada; autorização SQL não autoriza alterar rede/recriar containers. A operação real única autorizada pelo fundador também não foi consumida. Não ampliar para re-tentativas pagas, dados privados, provedor/modelo alternativo ou reposição de saldo.
 
-`origin/main` é a linha compartilhada de desenvolvimento. A nova worktree irmã `digitap-main-cons01-20261202`, branch local `dev/compartilhado-20261202`, acompanha essa referência. Não usar a main local divergente nem transportar indiscriminadamente a ancestralidade de `dev/digitap`; a origem, seus 177 commits e dados privados continuam preservados. Reaproveitamentos futuros permanecem seletivos.
+Próxima realização dependente: disponibilizar ambiente efetivamente isolado dentro de autorização específica, ensaiar/aplicar somente o SQL autorizado, executar regressões físicas e QA independente, então realizar uma única sessão de utilização com o fundador. Reunir decisões indispensáveis; não pedir microautorizações nem reiniciar planejamento/ENG. Até lá, não declarar o percurso homologado nem fazer merge por mero PASS do gate público remoto. Conteúdo e política de provedor precisam continuar elegíveis antes da interpretação real.
 
-## Condições para trabalhar e publicar
-
-O vínculo Git Vercel foi desconectado sob autorização específica e verificado; produção/deployments/aliases preservados após eventos reais. [Recibo de controle](../operations/cons-01/executive/git-guard.json). A política [vercel.json](../vercel.json) desativa deploys Git, mas não foi ensaiada isoladamente enquanto desconectado. Não reconectar, promover, reverter, cancelar ou criar deployment sem decisão própria. GitHub continua executando o gate read-only em PR para main e em push de main; [reparos e limites do gate](../operations/cons-01/executive/ci-regression.json). Não dispensar checks por falta de proteção automática configurada.
-
-A autorização executiva consumida não inicia nova missão, funcionalidade, pesquisa/contato comercial ou gasto. Requisitos de autoridade, privacidade, sandbox e ambiente seguro continuam; não iniciar banco, serviços, migrations ou gravar em produção por consequência deste fechamento. Usar o ambiente validado/autorizado pertinente ao próximo recorte.
-
-## Próxima realização produtiva
-
-O próximo incremento está delimitado no [Roadmap](PROJECT_PLAN.md): uma necessidade e fonte próprias/consentidas → recuperação/interpretacão contextual → revisão humana → próxima ação privada materializada/realizada → recarga/nova sessão e evidência. Referência manual é baseline; uso de IA real exige admissão/dados/custo autorizados e resultado separado da simulação. Não construir busca unificada, motor paralelo ou delegação nova por antecipação.
-
-Não reabrir DOG-E02/ENG-02; preservar FAIL/PARTIAL e G6/G7 pendentes. Inteligência cooperativa e continuidade produtiva mantêm igual peso de segurança, privacidade, soberania e qualidade; patrimônio técnico não prova utilidade humana. A frente empresarial paralela e o objetivo candidato de primeiro cliente pagante continuam contemplados sem mercado/receita presumidos. Acervo restrito segue [catálogo](../docs/ACERVO-RESTRITO.md); histórias e recibos anteriores permanecem recuperáveis. Métricas ausentes: `null`.
+Produção continua somente leitura; integração não é release. Frontes empresariais são direção paralela, sem contato/representação ou viabilidade presumida. Requisitos permanentes e bloqueios DOG-E02/ENG-02 não foram relaxados. Históricos/recibos anteriores permanecem íntegros; métricas desconhecidas ficam null.
 <!-- cons01:current:end -->
 
 ## Snapshot anterior preservado — anterior à correção focal
