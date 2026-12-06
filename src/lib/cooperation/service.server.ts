@@ -1,17 +1,15 @@
 import 'server-only';
+import {randomUUID} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 import {ActivityError} from '../activities/domain';
 import {uuid} from '../activities/publication';
 import {withTransaction,type Sql,type Transaction} from '../database.server';
 import {ownedProfile,profileUser} from '../queries/profiles.server';
 import {createPublicQueries} from '../queries/public.server';
 import {cooperationContext,cooperationNeedFor} from './contexts';
-import {advance,view,type CooperationEvent} from './domain';
+import {advance,view} from './domain';
 import {requireCooperationAuthority} from './authority.server';
-
-const eventsFor=(sql:Sql,activity:string,provider:string)=>sql.query<CooperationEvent&{requestId:string}>(`
- select sequence,version,kind,subject_id as subject,account_id as account,created_at as created,payload,request_id as "requestId"
- from public.cooperation_events where activity_id=$1 and provider_id=$2 order by sequence
-`,[activity,provider]);
+import {loadNegotiation,findLegacyNegotiation,insertNegotiation,negotiationEvents,appendNegotiationEvent,negotiationConflict,type Negotiation} from './negotiations.server';
 
 async function activeInterest(sql:Sql,needId:string,provider:string,lock=false){
  return (await sql.query<{owner_auth_user_id:string}>(
@@ -36,6 +34,55 @@ export function createCooperationService({transaction=withTransaction,actor=prof
   const identity=await actor();
   if(!identity?.email_confirmed_at)throw new ActivityError(401,'Entre em uma conta confirmada.');
   return identity;
+ }
+ async function currentPresence(sql:Sql,identity:{id:string},subject:string){
+  const locked=(await sql.query(`select s.id from public.vinculos_publicadores v
+   join public.contas_acesso c on c.id=v.conta_id join public.sujeitos_publicadores s on s.id=v.sujeito_id
+   where s.id=$1 and c.auth_user_id=$2 for share of v,c,s`,[subject,identity.id])).rows[0];
+  if(!locked)throw closed();
+  const presence=await ownedProfile(sql,identity.id,subject);if(!presence)throw closed();
+  return presence;
+ }
+ async function authorize(sql:Sql,n:Negotiation,identity:NonNullable<Awaited<ReturnType<typeof profileUser>>>,subject:string){
+  if(![n.requester_id,n.provider_id].includes(subject))throw closed();
+  const presence=await currentPresence(sql,identity,subject);
+  await requireCooperationAuthority(sql,presence);
+  if(!n.legacy){
+   if(!n.activity_id||!n.need_id||!n.interest_id)throw closed();
+   const selected=await createCooperationService({transaction:fn=>fn(sql),actor:async()=>identity}).resolveContext({
+    activityId:n.activity_id,needId:n.need_id,interestId:n.interest_id,providerId:n.provider_id,subjectId:subject});
+   if(selected.requester.id!==n.requester_id)throw closed();
+  }
+  return presence;
+ }
+ async function present(sql:Sql,n:Negotiation|null,activity:string,requester:string,provider:string,presence:NonNullable<Awaited<ReturnType<typeof ownedProfile>>>,purpose?:string){
+  const rows=await negotiationEvents(sql,n?.id??null);
+  const names=(await sql.query<{id:string;nome_publico:string}>('select id,nome_publico from public.sujeitos_publicadores where id=any($1::uuid[])',[[requester,provider]])).rows;
+  const ownPublicRecord=(await sql.query<{id:string}>('select id from public.registros_autorais where atividade_id=$1 and sujeito_id=$2 and publica',[activity,presence.id])).rows.at(0)?.id;
+  const references=rows.flatMap(event=>event.payload.authorRecord?[event.payload.authorRecord]:[]);
+  const visible=new Set(references.length?(await sql.query<{id:string}>('select id from public.registros_autorais where atividade_id=$1 and id=any($2::uuid[]) and publica',[activity,references])).rows.map(row=>row.id):[]);
+  return {provider,requester,subject:presence.id,names,ownPublicRecord,...(n?{negotiationId:n.id}:{}),...(purpose?{purpose}:{}),
+   history:rows.map(({sequence,legacySequence,version,kind,subject,created,payload:{authorRecord,...payload}})=>({sequence,legacySequence:legacySequence??sequence,version,kind,subject,created,payload,hasPublicReference:Boolean(authorRecord&&visible.has(authorRecord))})),
+   state:view(rows,new Date(),n?.id).status};
+ }
+ async function apply(sql:Sql,n:Negotiation,presence:NonNullable<Awaited<ReturnType<typeof ownedProfile>>>,input:Record<string,unknown>){
+  const {requestId,...command}=input;
+  if(!uuid(requestId)||Object.keys(command).some(key=>!['kind','expected','text','amount','expires','modality','target','occurred','authorRecord','outcome'].includes(key)))throw closed();
+  const events=await negotiationEvents(sql,n.id),scope={requester:n.requester_id,provider:n.provider_id,negotiationId:n.id};
+  const retry=events.find(e=>e.requestId===requestId);
+  if(retry){
+   if(retry.subject!==presence.id||retry.account!==presence.conta_id)throw closed();
+   const original=advance(events.filter(e=>e.sequence<retry.sequence),scope,{subject:presence.id,account:presence.conta_id},command,new Date(retry.created));
+   if(original.kind!==retry.kind||original.version!==retry.version||!isDeepStrictEqual(original.payload,retry.payload))throw negotiationConflict();
+   return;
+  }
+  const clock=(await sql.query<{now:Date}>('select clock_timestamp() as now')).rows[0].now;
+  const event=advance(events,scope,{subject:presence.id,account:presence.conta_id},command,clock);
+  if(event.payload.authorRecord){
+   if(!n.activity_id||!uuid(event.payload.authorRecord))throw closed();
+   if(!(await sql.query('select id from public.registros_autorais where id=$1 and atividade_id=$2 and sujeito_id=$3 and publica for share',[event.payload.authorRecord,n.activity_id,presence.id])).rows[0])throw closed();
+  }
+  await appendNegotiationEvent(sql,n,event,String(requestId));
  }
  return {
   async resolveContext(input:unknown){
@@ -105,95 +152,89 @@ export function createCooperationService({transaction=withTransaction,actor=prof
      collaboration:{id:row.collaboration_id,state:row.collaboration_state,role:row.collaboration_role}};
    });
   },
-  async read(activity:string){
-   const context=cooperationContext(activity);
-   if(!context)throw closed();
-   const identity=await user();
+  async startNegotiation(selection:unknown,requestId:string):Promise<{negotiationId:string}>{
+   if(!uuid(requestId))throw closed();const identity=await user();
    return transaction(async sql=>{
-    const requester=await ownedProfile(sql,identity.id,context.requester);
-    const result=[];
+    const selected=await createCooperationService({transaction:fn=>fn(sql),actor:async()=>identity}).resolveContext(selection);
+    const presence=await currentPresence(sql,identity,selected.subjectId);
+    await requireCooperationAuthority(sql,presence);
+    await sql.query('select pg_advisory_xact_lock(hashtextextended($1,0))',['cooperation-start:'+presence.conta_id+':'+requestId]);
+    const old=(await sql.query<Negotiation>('select * from public.cooperation_negotiations where started_by_account_id=$1 and start_request_id=$2',[presence.conta_id,requestId])).rows[0];
+    if(old){
+     if(old.legacy||old.activity_id!==selected.activity.id||old.need_id!==selected.need.id||old.interest_id!==selected.interest.id||old.provider_id!==selected.interested.id||old.requester_id!==selected.requester.id)throw negotiationConflict();
+     return {negotiationId:old.id};
+    }
+    const n=await insertNegotiation(sql,{activity_id:selected.activity.id,need_id:selected.need.id,purchase_id:null,requester_id:selected.requester.id,provider_id:selected.interested.id,interest_id:selected.interest.id,legacy:false,started_by_account_id:presence.conta_id,start_request_id:requestId});
+    return {negotiationId:n.id};
+   });
+  },
+  async readNegotiation(id:string,subject:string){
+   const identity=await user();return transaction(async sql=>{
+    const n=await loadNegotiation(sql,id);if(!n?.activity_id)throw closed();
+    const presence=await authorize(sql,n,identity,subject);
+    return present(sql,n,n.activity_id,n.requester_id,n.provider_id,presence);
+   });
+  },
+  async actNegotiation(id:string,subject:string,input:Record<string,unknown>):Promise<void>{
+   const identity=await user();return transaction(async sql=>{
+    const n=await loadNegotiation(sql,id,true);if(!n?.activity_id)throw closed();
+    const presence=await authorize(sql,n,identity,subject);await apply(sql,n,presence,input);
+   });
+  },
+  async read(activity:string){
+   const context=cooperationContext(activity);if(!context)throw closed();const identity=await user();
+   return transaction(async sql=>{
+    const requester=await ownedProfile(sql,identity.id,context.requester);const result=[];
     for(const provider of context.providers){
-     const presence=requester??await ownedProfile(sql,identity.id,provider);
-     if(!presence)continue;
-     const rows=(await eventsFor(sql,activity,provider)).rows;
-     const needId=cooperationNeedFor(context,provider);
-     if(!rows.length&&needId!==context.needId){
-      const interest=await activeInterest(sql,needId,provider);
-      if(!interest||(!requester&&interest.owner_auth_user_id!==identity.id))continue;
-     }
-     const names=(await sql.query<{id:string;nome_publico:string}>(
-      'select id,nome_publico from public.sujeitos_publicadores where id=any($1::uuid[])',[[context.requester,provider]])).rows;
-     const ownPublicRecord=(await sql.query<{id:string}>(
-      'select id from public.registros_autorais where atividade_id=$1 and sujeito_id=$2 and publica',[activity,presence.id])).rows.at(0)?.id;
-     const references=rows.flatMap(event=>event.payload.authorRecord?[event.payload.authorRecord]:[]);
-     const visibleReferences=new Set(references.length?(await sql.query<{id:string}>(
-      'select id from public.registros_autorais where atividade_id=$1 and id=any($2::uuid[]) and publica',[activity,references])).rows.map(row=>row.id):[]);
-     result.push({provider,requester:context.requester,subject:presence.id,names,
-      ownPublicRecord,...(needId===context.needId?{}:{purpose:'Reparo da balança para a formação'}),
-      history:rows.map(({sequence,version,kind,subject,created,payload:{authorRecord,...payload}})=>({
-       sequence,version,kind,subject,created,payload,hasPublicReference:Boolean(authorRecord&&visibleReferences.has(authorRecord)),
-      })),
-      state:view(rows,new Date()).status});
+     const presence=requester??await ownedProfile(sql,identity.id,provider);if(!presence)continue;
+     const need=cooperationNeedFor(context,provider);
+     let n=await findLegacyNegotiation(sql,activity,need,provider);
+     if(n){n=await loadNegotiation(sql,n.id);if(!n||n.requester_id!==context.requester)throw closed();}
+     if(!n&&need!==context.needId){const interest=await activeInterest(sql,need,provider);if(!interest||(!requester&&interest.owner_auth_user_id!==identity.id))continue;}
+     result.push(await present(sql,n,activity,context.requester,provider,presence,need===context.needId?undefined:'Reparo da balança para a formação'));
     }
     return result;
    });
   },
-  async act(activity:string,input:unknown){
-   const context=cooperationContext(activity);
-   if(!context||!input||typeof input!=='object'||Array.isArray(input))throw closed();
-   const {subject,provider,requestId,...command}=input as Record<string,unknown>;
-   if(typeof subject!=='string'||typeof provider!=='string'||typeof requestId!=='string'||!uuid(requestId)||
-     !context.providers.includes(provider as never)||![context.requester,provider].includes(subject))throw closed();
+  async act(activity:string,input:unknown):Promise<void>{
+   if(!input||typeof input!=='object'||Array.isArray(input))throw closed();
+   const {subject,provider,requestId,negotiationId,...command}=input as Record<string,unknown>;
+   if(typeof subject!=='string'||typeof provider!=='string'||!uuid(requestId))throw closed();
    const identity=await user();
+   if(negotiationId!==undefined){
+    if(typeof negotiationId!=='string')throw closed();
+    return transaction(async sql=>{
+     const n=await loadNegotiation(sql,negotiationId,true);
+     if(!n||n.activity_id!==activity||n.provider_id!==provider)throw closed();
+     const presence=await authorize(sql,n,identity,subject);await apply(sql,n,presence,{requestId,...command});
+    });
+   }
+   const context=cooperationContext(activity);
+   if(!context||!context.providers.includes(provider as never)||![context.requester,provider].includes(subject))throw closed();
    return transaction(async sql=>{
-    // Lock in a consistent order before checking authority and reading the version.
-    await sql.query('select pg_advisory_xact_lock(hashtextextended($1,0))',[activity+':'+provider]);
-    const presence=await ownedProfile(sql,identity.id,subject,true);
-    if(!presence)throw closed();
-    await requireCooperationAuthority(sql,presence);
-    const events=(await eventsFor(sql,activity,provider)).rows;
-    const needId=cooperationNeedFor(context,provider);
-    const retry=events.find(event=>event.requestId===requestId);
-    if(retry){
-     if(retry.account!==presence.conta_id||retry.subject!==subject)throw closed();
-     const original=advance(events.filter(event=>event.sequence<retry.sequence),{requester:context.requester,provider},
-      {subject,account:presence.conta_id},command,new Date(retry.created));
-     const samePayload=Object.entries(original.payload).every(([key,value])=>retry.payload[key as keyof typeof retry.payload]===value);
-     if(original.kind!==retry.kind||original.version!==retry.version||!samePayload||Object.keys(original.payload).length!==Object.keys(retry.payload).length)
-      throw new ActivityError(409,'Identificador de pedido já usado.');
-     return;
-    }
-    if(events.length===0){
-     if(needId!==context.needId&&
-        (await activeInterest(sql,needId,provider,true))?.owner_auth_user_id!==identity.id)throw closed();
-     const source=(await sql.query(`
-      select n.id from public.necessidades_projeto n
-      join public.atividades a on a.id=$2
+    const need=cooperationNeedFor(context,provider);
+    // Bootstrap compatibility only. Existing histories lock their own negotiation row.
+    await sql.query('select pg_advisory_xact_lock(hashtextextended($1,0))',['cooperation-bootstrap:'+activity+':'+need+':'+provider]);
+    let n=await findLegacyNegotiation(sql,activity,need,provider);
+    if(n){n=await loadNegotiation(sql,n.id,true);if(!n||n.requester_id!==context.requester)throw closed();}
+    const presence=await currentPresence(sql,identity,subject);await requireCooperationAuthority(sql,presence);
+    // Old clients cannot silently acknowledge a retry from another negotiation.
+    const foreign=(await sql.query('select negotiation_id from public.cooperation_events where activity_id=$1 and provider_id=$2 and request_id=$3 and negotiation_id is distinct from $4 limit 1',[activity,provider,requestId,n?.id??null])).rows[0];
+    if(foreign)throw negotiationConflict();
+    if(!n){
+     if(command.kind!=='proposta'||subject!==provider)throw negotiationConflict();
+     if(need!==context.needId&&(await activeInterest(sql,need,provider,true))?.owner_auth_user_id!==identity.id)throw closed();
+     const source=(await sql.query(`select n.id from public.necessidades_projeto n join public.atividades a on a.id=$2
       join public.projetos p on p.id=n.projeto_id and p.id=a.projeto_id
-      where n.id=$1 and p.sujeito_id=$3 and n.estado='aberta' and n.visibilidade='visivel'
-      and a.estado_editorial='publicada'
-      and exists(select 1 from public.capacidades c where c.sujeito_id=$4 and c.estado='ativa'
-       and c.visibilidade='publica' and c.categoria=any(n.categorias))
-     `,[needId,activity,context.requester,provider])).rows[0];
+      where n.id=$1 and p.sujeito_id=$3 and n.estado='aberta' and n.visibilidade='visivel' and a.estado_editorial='publicada'
+      and exists(select 1 from public.capacidades c where c.sujeito_id=$4 and c.estado='ativa' and c.visibilidade='publica' and c.categoria=any(n.categorias))`,[need,activity,context.requester,provider])).rows[0];
      if(!source)throw closed();
-     const published=await createPublicQueries({transaction:operation=>operation(sql)}).get(activity);
-     if(published.estado_programacao==='cancelada')throw closed();
+     if((await createPublicQueries({transaction:fn=>fn(sql)}).get(activity)).estado_programacao==='cancelada')throw closed();
+     const nid=randomUUID();
+     advance([],{requester:context.requester,provider,negotiationId:nid},{subject,account:presence.conta_id},command,new Date());
+     n=await insertNegotiation(sql,{activity_id:activity,need_id:need,purchase_id:null,requester_id:context.requester,provider_id:provider,interest_id:null,legacy:true,started_by_account_id:presence.conta_id,start_request_id:String(requestId)},nid);
     }
-    const clock=(await sql.query<{now:Date}>('select clock_timestamp() as now')).rows[0].now;
-    const event=advance(events,{requester:context.requester,provider},{subject,account:presence.conta_id},command,clock);
-    if(event.payload.authorRecord){
-     if(!uuid(event.payload.authorRecord))throw closed();
-     const linked=(await sql.query(`
-      select id from public.registros_autorais where id=$1 and atividade_id=$2 and sujeito_id=$3 and publica for share
-     `,[event.payload.authorRecord,activity,subject])).rows[0];
-     if(!linked)throw closed();
-    }
-    await sql.query(`
-     insert into public.cooperation_events(activity_id,need_id,requester_id,provider_id,subject_id,account_id,
-      sequence,request_id,kind,version,payload,created_at)
-     values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
-    `,[activity,needId,context.requester,provider,subject,event.account,event.sequence,requestId,
-     event.kind,event.version,JSON.stringify(event.payload),event.created]);
+    await apply(sql,n,presence,{requestId,...command});
    });
   }
  };
