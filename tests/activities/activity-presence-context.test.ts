@@ -6,11 +6,13 @@ vi.mock('../../src/lib/supabase/server',()=>({userClient:vi.fn()}));
 import {createActivityService} from '../../src/lib/activities/service.server';
 const pf='10000000-0000-4000-8000-000000000001',collective='20000000-0000-4000-8000-000000000001',foreign='30000000-0000-4000-8000-000000000001',id='40000000-0000-4000-8000-000000000001',account='50000000-0000-4000-8000-000000000001',user='60000000-0000-4000-8000-000000000001';
 const draft={titulo:'Contexto escolhido',descricao:'Exercício sintético de contexto explícito.',inicio_previsto:'2030-01-02T12:00:00Z',orientacao_acesso:'Somente QA local.'};
-function setup(subjectId?:string,revoked=false){
+const project='70000000-0000-4000-8000-000000000001';
+function setup(subjectId?:string,revoked=false,projectActive=false){
  const q=vi.fn(async(text:string,values?:unknown[])=>{
   if(text.includes('from public.contas_acesso'))return{rows:[{id:account,auth_user_id:user,papel:'publicador',situacao:'ativa',organizacao_id:null}]};
   if(text.includes("s.tipo='coletivo_informal'"))return{rows:revoked?[]:[{id:collective}]};
   if(text.includes('from public.pessoas_fisicas'))return{rows:[{id:pf}]};
+  if(text.includes('from public.projetos p'))return{rows:projectActive&&values?.[0]===project&&values?.[1]===pf?[{id:project}]:[]};
   if(text.startsWith('select sujeito_id from public.atividades'))return{rows:[{sujeito_id:pf}]};
   if(text.includes('insert into public.atividades'))return{rows:[{id,...draft,inicio_previsto:draft.inicio_previsto,criado_por_sujeito_id:values?.[0],estado_editorial:'rascunho',versao_submetida:1}]};
   if(text.includes('from public.atividades')&&text.includes('where id=$1'))return{rows:values?.[1]===pf?[{id,...draft,estado_editorial:'rascunho',versao_submetida:1}]:[]};
@@ -28,3 +30,16 @@ it('revoked collective authority cannot fall back to a personal write',async()=>
 it('recovers an existing personal activity even when the actor also administers a collective',async()=>{const s=setup();await expect(s.service.get(id)).resolves.toMatchObject({id});});
 it('requires a choice for an unscoped creation when PF and collective are both available',async()=>{const s=setup();await expect(s.service.create(draft)).rejects.toMatchObject({status:422});expect(s.q.mock.calls.some(([sql])=>sql.includes('insert into public.atividades'))).toBe(false);});
 it('does not choose a collective implicitly for an ambiguous unscoped list',async()=>{const s=setup();await expect(s.service.list()).rejects.toMatchObject({status:422});});
+it('COOP-02 criação explícita reconfirma colaboração ativa e mantém projeto correto no insert',async()=>{
+ const s=setup(pf,false,true);await s.service.create({...draft,projeto_id:project});
+ const check=s.q.mock.calls.find(([sql])=>sql.includes('from public.projetos p'));
+ expect(check?.[0]).toContain("v.status='ativo'");expect(check?.[1]).toEqual([project,pf,null]);
+ const insert=s.q.mock.calls.find(([sql])=>sql.includes('insert into public.atividades'));
+ expect(insert?.[1]?.[7]).toBe(project);
+ expect(s.q.mock.calls.findIndex(([sql])=>sql.includes('from public.projetos p'))).toBeLessThan(s.q.mock.calls.findIndex(([sql])=>sql.includes('insert into public.atividades')));
+});
+it.each(['revoked','foreign'])('COOP-02 requisição manipulada com projeto %s é rejeitada antes da persistência',async kind=>{
+ const s=setup(pf,false,kind==='foreign');const requested=kind==='foreign'?foreign:project;
+ await expect(s.service.create({...draft,projeto_id:requested})).rejects.toMatchObject({status:422,fields:{projeto_id:expect.any(String)}});
+ expect(s.q.mock.calls.some(([sql])=>sql.includes('insert into public.atividades'))).toBe(false);
+});
