@@ -48,9 +48,6 @@ function runtime(){
   const ports:Record<string,{HostIp:string;HostPort:string}[]>=role==='inbucket'?{'8025/tcp':[{HostIp:'127.0.0.1',HostPort:'59954'}],'1025/tcp':[{HostIp:'127.0.0.1',HostPort:'59955'}],'1110/tcp':[{HostIp:'127.0.0.1',HostPort:'59956'}]}:port?{[target]:[{HostIp:'127.0.0.1',HostPort:port}]}:{};
   return {Id:ids[i],Name:'/'+name,Image:image,Created:'2026-12-05T10:01:00Z',Config:{Labels:{'com.supabase.cli.project':project,'com.supabase.cli.workdir':root}},State:{Running:true,Paused:false,StartedAt:'2026-12-06T10:00:00Z'},HostConfig:{Privileged:false,NetworkMode:'bridge',PidMode:'',Binds:volumes?[`${name}:${destination}`]:[],VolumesFrom:[] as string[],PortBindings:structuredClone(ports)},Mounts:volumes?[{Type:'volume',Name:name,Destination:destination,Source:'',Driver:'local',RW:true}]:[],NetworkSettings:{Networks:{mz:{NetworkID:netId}},Ports:ports}};
  });
- const kong=containers[1];
- kong.Mounts=['confirmation','recovery'].map(name=>({Type:'bind',Name:'',Driver:'',Source:root+'/supabase/templates/'+name+'.html',Destination:'/home/kong/templates/email/'+name+'.html',RW:false}));
- kong.HostConfig.Binds=kong.Mounts.map(m=>m.Source+':'+m.Destination+':ro');
  const volumes=['db','storage'].map(role=>`supabase_${role}_${project}`);
  const inventory={containers,volumes:volumes.map(Name=>({Name,Driver:'local',Options:null,Labels:{'com.supabase.cli.project':project},CreatedAt:'2026-12-05T10:01:00Z'})),networks:[{Id:netId,Name:'mz-prod-01-loopback',Driver:'bridge',Scope:'local',Labels:{'com.supabase.cli.project':project},Created:'2026-12-05T10:01:00Z',Containers:Object.fromEntries(ids.map(id=>[id,{}]))}]};
  const receipt={inventorySha256:megazordInventoryIdentity(inventory),version:2,projectId:project,root,basis:'live-observation',capturedAt:new Date().toISOString(),source,engineId:'local-test-engine',fixturesAuthorized:true,containers:containers.map(c=>({id:c.Id,image:c.Image})),volumes,networks:[netId]};
@@ -161,13 +158,13 @@ it('rejects a receipt for a different tested source',async()=>{
  Object.assign(x.receipt,{source:{head:'f'.repeat(40),sha256:'f'.repeat(64)}});
  expect(()=>validateMegazordRuntime(x)).toThrow('MZ_SOURCE_IDENTITY');
 });
-it('admits only pinned canonical read-only Kong template mounts',async()=>{
+it('rejects even canonical read-only Kong template mounts in the default-only project',async()=>{
  const {validateMegazordRuntime}=await load(),x=namedVolumeRuntime(),kong=x.inventory.containers[1];
  const templates=['confirmation','recovery'].map(name=>({Type:'bind',Name:'',Driver:'',Source:root+'/supabase/templates/'+name+'.html',Destination:'/home/kong/templates/email/'+name+'.html',RW:false}));
  Object.assign(kong,{Mounts:templates});
  kong.HostConfig.Binds=templates.map(m=>m.Source+':'+m.Destination+':ro');
  x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
- expect(()=>validateMegazordRuntime(x)).not.toThrow();
+ expect(()=>validateMegazordRuntime(x)).toThrow('MZ_HOST_ACCESS');
  for(const mutate of [()=>{templates[0].RW=true;},()=>{templates[0].Source='/private/tmp/foreign.html';}]){
   const saved={...templates[0]};mutate();expect(()=>validateMegazordRuntime(x)).toThrow();Object.assign(templates[0],saved);
  }
@@ -195,10 +192,11 @@ it('template pins match actual bytes (not historical mount names)',async()=>{
  for(const item of manifest.templates)expect(createHash('sha256').update(readFileSync(item.path)).digest('hex')).toBe(item.sha256);
 });
 
-it('requires the configured templates; missing mounts cannot silently switch to defaults',async()=>{
+it('uses defaults without template mount requests or effective mounts',async()=>{
  const api=await load(),x=runtime(),kong=x.inventory.containers[1];
  kong.HostConfig.Binds=[];kong.Mounts=[];
- expect(()=>api.createMegazordReceipt(x)).toThrow('MZ_TEMPLATE_MOUNT');
+ x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
+ expect(()=>api.createMegazordReceipt(x)).not.toThrow();
 });
 it('requires exact service publication pairs with no duplicate listeners',async()=>{
  const api=await load(),x=runtime(),db=x.inventory.containers[0];
@@ -270,6 +268,89 @@ it('missing runtime blocks the real consumer before Docker or Next access',async
  captureRuntimeHarness();vi.mocked(execFileSync).mockClear();const api=await load();
  expect(()=>api.assertMegazordReady()).toThrow('MZ_RUNTIME_MISSING');
  expect(execFileSync).not.toHaveBeenCalled();expect(captureFiles.writes).toBe(0);
+});
+
+// COOP-02 environment correction: structural volume requests and default templates.
+it.each(['db','storage'])('accepts owned %s structured Docker volume requests',async(role)=>{
+ const api=await load(),x=runtime(),c=x.inventory.containers[role==='db'?0:2],mount=c.Mounts[0];
+ c.HostConfig.Binds=[];
+ Object.assign(c.HostConfig,{Mounts:[{Type:'volume',Source:mount.Name,Target:mount.Destination,ReadOnly:false}]});
+ x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
+ expect(()=>api.validateMegazordRuntime(x)).not.toThrow();
+});
+it.each(['db','storage'])('accepts explicit rw on owned %s named volume without extra options',async(role)=>{
+ const api=await load(),x=runtime(),c=x.inventory.containers[role==='db'?0:2];
+ c.HostConfig.Binds[0]+=':rw';x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
+ expect(()=>api.validateMegazordRuntime(x)).not.toThrow();
+});
+it.each(['extra','foreign','hostBind','destination','readOnly','options','both'])('rejects unsafe structured volume request: %s',async(kind)=>{
+ const api=await load(),x=runtime(),c=x.inventory.containers[0],mount=c.Mounts[0];
+ const request={Type:'volume',Source:mount.Name,Target:mount.Destination,ReadOnly:false};
+ if(kind==='extra')Object.assign(c.HostConfig,{Mounts:[{Type:'bind',Source:'/private/tmp',Target:'/extra'}]});
+ else{
+  if(kind!=='both')c.HostConfig.Binds=[];
+  if(kind==='foreign')request.Source='supabase_db_digitap-dev';
+  if(kind==='hostBind'){request.Type='bind';request.Source='/private/tmp';}
+  if(kind==='destination')request.Target='/elsewhere';
+  if(kind==='readOnly')request.ReadOnly=true;
+  if(kind==='options')Object.assign(request,{VolumeOptions:{DriverConfig:{Name:'foreign'}}});
+  Object.assign(c.HostConfig,{Mounts:[request]});
+ }
+ x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
+ expect(()=>api.validateMegazordRuntime(x)).toThrow('MZ_HOST_ACCESS');
+});
+it('accepts default templates only with no Kong mount requests or effective mounts',async()=>{
+ const api=await load(),x=runtime(),kong=x.inventory.containers[1];
+ kong.HostConfig.Binds=[];kong.Mounts=[];
+ x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
+ expect(()=>api.validateMegazordRuntime(x)).not.toThrow();
+});
+it.each(['::','::1','0.0.0.0','','127.0.0.2'])('rejects requested publication %s even with fresh consistent receipt',async(HostIp)=>{
+ const api=await load(),x=runtime();x.inventory.containers[0].HostConfig.PortBindings['5432/tcp'][0].HostIp=HostIp;
+ x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
+ expect(()=>api.validateMegazordRuntime(x)).toThrow('MZ_REQUESTED_BINDING');
+});
+it('isolated config uses CLI default templates and preserves original HTML pins',async()=>{
+ const config=readFileSync('supabase/config.toml','utf8');
+ expect(config).not.toMatch(/^\[auth\.email\.template\./m);
+ const api=await load();expect(()=>api.validateMegazordTemplateConfig(config)).not.toThrow();
+});
+it.each([
+ '[auth.email.template.confirmation]\ncontent_path = "custom.html"',
+ '[auth.email]\ntemplate = { confirmation = { content_path = "custom.html" } }',
+ 'auth.email.template.confirmation.content_path = "custom.html"',
+ '["auth"."email"."template"."confirmation"]\ncontent_path = "custom.html"',
+ '[auth.email]\n"template" = {}',
+])('rejects custom or ambiguous template configuration %s',async(config)=>{
+ const api=await load();expect(()=>api.validateMegazordTemplateConfig(config)).toThrow('MZ_TEMPLATE_CONFIG');
+});
+
+it.each([
+ {Privileged:true},{NetworkMode:'host'},{NetworkMode:'container:foreign'},{PidMode:'host'},
+ {CapAdd:['SYS_ADMIN']},{Devices:[{PathOnHost:'/dev/disk0'}]},{PublishAllPorts:true},
+])('preserves privilege rejection with refreshed inventory: %j',async(patch)=>{
+ const api=await load(),x=runtime();Object.assign(x.inventory.containers[0].HostConfig,patch);
+ x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
+ expect(()=>api.validateMegazordRuntime(x)).toThrow('MZ_HOST_ACCESS');
+});
+it.each([3,4,5])('rejects unexpected structured mounts on non-volume service %s',async(index)=>{
+ const api=await load(),x=runtime();Object.assign(x.inventory.containers[index].HostConfig,{Mounts:[{Type:'volume',Source:'foreign',Target:'/extra'}]});
+ x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
+ expect(()=>api.validateMegazordRuntime(x)).toThrow('MZ_HOST_ACCESS');
+});
+it.each(['RO','RW','structured','effectiveOnly'])('rejects all Kong template mount forms under CLI defaults: %s',async(kind)=>{
+ const api=await load(),x=runtime(),kong=x.inventory.containers[1];
+ const mount={Type:'bind',Name:'',Driver:'',Source:root+'/supabase/templates/confirmation.html',Destination:'/home/kong/templates/email/confirmation.html',RW:kind==='RW'};
+ Object.assign(kong,{Mounts:[mount]});
+ if(kind==='structured')Object.assign(kong.HostConfig,{Mounts:[{Type:'bind',Source:mount.Source,Target:mount.Destination,ReadOnly:true}]});
+ if(['RO','RW'].includes(kind))kong.HostConfig.Binds=[mount.Source+':'+mount.Destination+(kind==='RW'?':rw':':ro')];
+ x.receipt.inventorySha256=megazordInventoryIdentity(x.inventory);
+ expect(()=>api.validateMegazordRuntime(x)).toThrow('MZ_HOST_ACCESS');
+});
+it('environment refuses restoring custom templates before child processes',async()=>{
+ const api=await load(),x=environment();x.config+='[auth.email.template.confirmation]\ncontent_path = "./supabase/templates/confirmation.html"\n';
+ expect(()=>api.validateMegazordEnvironment(x)).toThrow('MZ_TEMPLATE_CONFIG');
+ expect(execFileSync).not.toHaveBeenCalled();
 });
 
 it('checks real pinned SQL bytes and refuses altered files or any extra migration',async()=>{

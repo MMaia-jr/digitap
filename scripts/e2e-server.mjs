@@ -60,6 +60,22 @@ function megazordSource(root,read){
  return {head,sha256:fingerprint(paths.map(path=>({path,sha256:sha256(pinnedFile(root,path))})))};
 }
 
+// This isolated project uses CLI defaults. Accept only the existing simple,
+// one-line TOML form: quoted/dotted keys, inline tables and multiline values are
+// deliberately refused rather than guessing whether they override templates.
+export function validateMegazordTemplateConfig(config){
+ for(const raw of config.split(/\r?\n/)){
+  const line=raw.trim();if(!line||line.startsWith('#'))continue;
+  if(line.startsWith('[')){
+   const section=line.match(/^\[([a-z0-9_-]+(?:\.[a-z0-9_-]+)*)\]$/);
+   requireMZ(section&&!section[1].split('.').includes('template'),'TEMPLATE_CONFIG');
+  }else{
+   const entry=line.match(/^([a-z][a-z0-9_]*)\s*=\s*(.+)$/);
+   requireMZ(entry&&!['template','content_path'].includes(entry[1])&&!/^(?:\{|"{3}|'{3})/.test(entry[2]),'TEMPLATE_CONFIG');
+  }
+ }
+}
+
 // Megazord-only extension of the official supervisor. No provisioning occurs here.
 export function validateMegazordEnvironment({root,realRoot,sourceRoot,realSourceRoot,env,config,envFiles,deploymentLink}){
  requireMZ([root,realRoot,sourceRoot,realSourceRoot].every(p=>p===mzRoot),'ROOT');
@@ -68,6 +84,7 @@ export function validateMegazordEnvironment({root,realRoot,sourceRoot,realSource
  requireMZ(env.NODE_ENV!=='production'&&!Object.keys(env).some(k=>(k==='VERCEL'||k.startsWith('VERCEL_'))&&env[k]!==undefined),'DEPLOYMENT');
  requireMZ(!deploymentLink&&!envFiles.length,'CONFIG_FILES');
  requireMZ(/^project_id = "mz-homolog-20261205-01"$/m.test(config),'PROJECT');
+ validateMegazordTemplateConfig(config);
  requireMZ(!['NODE_OPTIONS','AI_GATEWAY_API_KEY','SUPABASE_DB_URL','DATABASE_URL','SUPABASE_SECRET_KEY','SUPABASE_SERVICE_ROLE_KEY','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','NEXT_PUBLIC_SUPABASE_ANON_KEY','SUPABASE_ACCESS_TOKEN','DOCKER_HOST','DOCKER_CONTEXT','DIGITAP_G4_03B_GATEWAY_REAL','DIGITAP_G4_03B_GATEWAY_MOCK'].some(k=>Boolean(env[k])),'INHERITED_SECRET_OR_TRANSPORT');
  requireMZ(env.A_PRACA_ALLOW_FIXTURE_CLEANUP==='1','FIXTURE_AUTHORIZATION');
  requireMZ(/^operations\/evidence\/mz-prod-01-[a-zA-Z0-9-]+$/.test(env.A_PRACA_EVIDENCE_DIR??''),'EVIDENCE_PATH');
@@ -86,7 +103,8 @@ export function validateMegazordRuntime({status,receipt,inventory,source,engineI
  requireMZ(Number.isFinite(age)&&age>=0&&age<=15*60*1000,'RECEIPT_FRESHNESS');
  requireMZ(source&&/^[a-f0-9]{40}$/.test(source.head)&&/^[a-f0-9]{64}$/.test(source.sha256)&&fingerprint(source)===fingerprint(receipt.source),'SOURCE_IDENTITY');
  requireMZ(typeof engineId==='string'&&engineId.length>0&&engineId===receipt.engineId,'ENGINE_IDENTITY');
- const manifest=validateMegazordMigrations(JSON.parse(pinnedFile(mzRoot,mzManifestPath)));
+ validateMegazordMigrations(JSON.parse(pinnedFile(mzRoot,mzManifestPath)));
+ validateMegazordTemplateConfig(pinnedFile(mzRoot,'supabase/config.toml').toString('utf8'));
  const ids=receipt.containers?.map(c=>c.id),networks=receipt.networks,volumes=receipt.volumes;
  requireMZ(Array.isArray(ids)&&ids.length===6&&new Set(ids).size===ids.length&&ids.every(id=>/^[a-f0-9]{64}$/.test(id)),'CONTAINER_IDS');
  requireMZ(Array.isArray(networks)&&networks.length===1&&networks.every(id=>/^[a-f0-9]{64}$/.test(id))&&Array.isArray(volumes)&&volumes.length===2&&mzVolumes.every(name=>volumes.includes(name))&&new Set(volumes).size===volumes.length,'RESOURCE_IDS');
@@ -102,25 +120,23 @@ export function validateMegazordRuntime({status,receipt,inventory,source,engineI
   requireMZ(!c.HostConfig?.Privileged&&!['host','container'].some(p=>String(c.HostConfig?.NetworkMode).startsWith(p))&&!c.HostConfig?.PidMode&&!(c.HostConfig?.VolumesFrom?.length)&&!(c.HostConfig?.CapAdd?.length)&&!(c.HostConfig?.Devices?.length)&&!c.HostConfig?.PublishAllPorts,'HOST_ACCESS');
   const binds=c.HostConfig?.Binds??[];
   requireMZ(Array.isArray(binds),'HOST_ACCESS');
-  const templateMounts=c.Name===`/supabase_kong_${mzProject}`;
-  if(templateMounts){
-   requireMZ(binds.length===2&&c.Mounts.length===2,'TEMPLATE_MOUNT');
-   for(const t of manifest.templates){
-    const source=resolve(mzRoot,t.path),destination='/home/kong/templates/email/'+t.path.split('/').pop();
-    requireMZ(binds.includes(source+':'+destination+':ro')&&c.Mounts.filter(m=>m.Type==='bind'&&m.Source===source&&m.Destination===destination&&m.RW===false).length===1,'TEMPLATE_MOUNT');
-   }
-  }else if(mzVolumes.some(name=>c.Name==='/'+name)){
-   // Official CLI -v syntax also represents named volumes. Admit only the two
-   // observed service mappings, corroborated by receipt, mount and volume metadata.
+  const requests=c.HostConfig?.Mounts??[];
+  requireMZ(Array.isArray(requests),'HOST_ACCESS');
+  if(mzVolumes.some(name=>c.Name==='/'+name)){
+   // Reconcile both Docker request representations with the effective owned
+   // volume. Never admit a bind path, mixed representations or extra options.
    const destination=new Map([[`/supabase_db_${mzProject}`,'/var/lib/postgresql/data'],[`/supabase_storage_${mzProject}`,'/mnt']]).get(c.Name);
-   const name=c.Name?.slice(1),mount=c.Mounts?.[0],volume=inventory.volumes.find(v=>v.Name===name);
-   requireMZ(destination&&binds.length===1&&binds[0]===`${name}:${destination}`&&volumes.includes(name)&&
+   const name=c.Name.slice(1),mount=c.Mounts?.[0],volume=inventory.volumes.find(v=>v.Name===name),request=requests[0];
+   const named=binds.length===1&&[`${name}:${destination}`,`${name}:${destination}:rw`].includes(binds[0])&&!requests.length;
+   const structured=!binds.length&&requests.length===1&&request.Type==='volume'&&request.Source===name&&request.Target===destination&&
+    (request.ReadOnly===undefined||request.ReadOnly===false)&&Object.keys(request).every(k=>['Type','Source','Target','ReadOnly'].includes(k));
+   requireMZ(destination&&(named||structured)&&volumes.includes(name)&&
     c.Mounts?.length===1&&mount.Type==='volume'&&mount.Name===name&&mount.Destination===destination&&mount.Driver==='local'&&mount.RW===true&&
     volume?.Driver==='local'&&volume.Labels?.['com.supabase.cli.project']===mzProject,'HOST_ACCESS');
   }
-  else requireMZ(!binds.length&&!(c.Mounts??[]).length,'HOST_ACCESS');
+  else requireMZ(!binds.length&&!requests.length&&!(c.Mounts??[]).length,'HOST_ACCESS');
   requireMZ(same(Object.values(c.NetworkSettings?.Networks??{}).map(n=>n.NetworkID),networks),'NETWORK_MEMBERSHIP');
-  for(const m of c.Mounts??[]){if(templateMounts)continue;requireMZ(m.Type==='volume'&&volumes.includes(m.Name)&&mzVolumes.includes(m.Name),'FOREIGN_MOUNT');mounted.add(m.Name);}
+  for(const m of c.Mounts??[]){requireMZ(m.Type==='volume'&&volumes.includes(m.Name)&&mzVolumes.includes(m.Name),'FOREIGN_MOUNT');mounted.add(m.Name);}
   const role=c.Name.slice('/supabase_'.length,-('_'+mzProject).length);
   const allowed=new Map(role==='db'?[['5432/tcp','59952']]:role==='kong'?[['8000/tcp','59951']]:role==='inbucket'?[['8025/tcp','59954'],['1025/tcp','59955'],['1110/tcp','59956']]:[]);
   const pairs=ports=>Object.entries(ports??{}).flatMap(([target,bindings])=>(bindings??[]).map(b=>({...b,target}))).sort((a,b)=>JSON.stringify(canonical(a)).localeCompare(JSON.stringify(canonical(b))));
