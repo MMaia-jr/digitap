@@ -20,6 +20,16 @@ async function activeInterest(sql:Sql,needId:string,provider:string,lock=false){
 }
 
 const closed=()=>new ActivityError(404,'Cooperação indisponível para esta presença.');
+type ContextSelection={activityId:string;needId:string;interestId:string;providerId:string;subjectId:string};
+type SelectedContextRow={
+ activity_id:string;activity_project:string;activity_subject:string;activity_state:string;activity_schedule:string;published_version:number;
+ coordination_state:string|null;coordination_version:number|null;
+ need_id:string;need_project:string;need_state:string;need_visibility:string;need_description:string;need_version:number;
+ project_id:string;requester_id:string;requester_name:string;requester_state:string;requester_type:string;requester_organization:string|null;
+ provider_id:string;provider_name:string;provider_state:string;provider_type:string;
+ interest_id:string;interest_need:string;interest_subject:string;interest_state:string;interest_version:number;interest_owner:string;
+ collaboration_id:string;collaboration_project:string;collaboration_subject:string;collaboration_state:string;collaboration_role:string;
+};
 export function createCooperationService({transaction=withTransaction,actor=profileUser}:
  {transaction?:Transaction;actor?:typeof profileUser}={}){
  async function user(){
@@ -28,6 +38,73 @@ export function createCooperationService({transaction=withTransaction,actor=prof
   return identity;
  }
  return {
+  async resolveContext(input:unknown){
+   const keys=['activityId','needId','interestId','providerId','subjectId'];
+   if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==keys.length||
+    Object.keys(input).some(key=>!keys.includes(key))||keys.some(key=>!uuid((input as Record<string,unknown>)[key])))throw closed();
+   const selection=Object.fromEntries(keys.map(key=>[key,(input as Record<string,string>)[key].toLowerCase()])) as ContextSelection;
+   const identity=await user();
+   return transaction(async sql=>{
+    // Shared locks preserve current ownership without exclusive-lock cycles between readers.
+    // Eligibility stays in ownedProfile; these locks add no permission or data mutation.
+    const ownership=(await sql.query(`select s.id from public.vinculos_publicadores v
+     join public.contas_acesso c on c.id=v.conta_id
+     join public.sujeitos_publicadores s on s.id=v.sujeito_id
+     where s.id=$1 and c.auth_user_id=$2 for share of v,c,s`,[selection.subjectId,identity.id])).rows[0];
+    if(!ownership)throw closed();
+    const presence=await ownedProfile(sql,identity.id,selection.subjectId);
+    if(!presence)throw closed();
+    await requireCooperationAuthority(sql,presence);
+    const row=(await sql.query<SelectedContextRow>(`
+     select a.id as activity_id,a.projeto_id as activity_project,a.sujeito_id as activity_subject,
+      a.estado_editorial as activity_state,a.estado_programacao as activity_schedule,a.numero_versao_publicada as published_version,
+      a.projeto_aprovacao as coordination_state,a.projeto_versao_aprovada as coordination_version,
+      n.id as need_id,n.projeto_id as need_project,n.estado as need_state,n.visibilidade as need_visibility,n.descricao as need_description,n.versao as need_version,
+      p.id as project_id,r.id as requester_id,r.nome_publico as requester_name,r.estado as requester_state,r.tipo as requester_type,r.organizacao_legada_id as requester_organization,
+      s.id as provider_id,s.nome_publico as provider_name,s.estado as provider_state,s.tipo as provider_type,
+      i.id as interest_id,i.necessidade_id as interest_need,i.sujeito_id as interest_subject,i.status as interest_state,i.versao as interest_version,i.owner_auth_user_id as interest_owner,
+      v.id as collaboration_id,v.projeto_id as collaboration_project,v.sujeito_id as collaboration_subject,v.status as collaboration_state,v.papel as collaboration_role
+     from public.necessidades_projeto n
+     join public.projetos p on p.id=n.projeto_id
+     join public.atividades a on a.projeto_id=p.id
+     join public.sujeitos_publicadores r on r.id=p.sujeito_id
+     join public.sujeitos_publicadores s on s.id=$4
+     join public.interesses_necessidade i on i.necessidade_id=n.id and i.sujeito_id=s.id
+     join public.vinculos_colaboracao v on v.projeto_id=p.id and v.sujeito_id=s.id
+     where a.id=$1 and n.id=$2 and i.id=$3
+     for share of n,p,a,r,s,i,v
+    `,[selection.activityId,selection.needId,selection.interestId,selection.providerId])).rows[0];
+    if(!row||row.activity_id!==selection.activityId||row.need_id!==selection.needId||row.interest_id!==selection.interestId||row.provider_id!==selection.providerId||
+     row.activity_project!==row.project_id||row.need_project!==row.project_id||row.interest_need!==row.need_id||row.interest_subject!==row.provider_id||
+     row.collaboration_project!==row.project_id||row.collaboration_subject!==row.provider_id||row.requester_id===row.provider_id||
+     row.need_state!=='aberta'||row.need_visibility!=='visivel'||row.interest_state!=='ativo'||row.collaboration_state!=='ativo'||
+     row.activity_state!=='publicada'||row.activity_schedule==='cancelada'||row.requester_state!=='ativo'||
+     !['pendente','ativo'].includes(row.provider_state)||row.provider_type!=='pessoa_fisica'||
+     ![row.requester_id,row.provider_id].includes(presence.id)||
+     (presence.id===row.provider_id&&row.interest_owner!==identity.id))throw closed();
+    await requireCooperationAuthority(sql,{id:row.requester_id,tipo:row.requester_type,organizacao_legada_id:row.requester_organization});
+    if(row.activity_subject!==row.requester_id){
+     if(row.coordination_state!=='aprovada'||row.coordination_version!==row.published_version)throw closed();
+     const member=(await sql.query(`select v.id from public.vinculos_colaboracao v
+      join public.sujeitos_publicadores s on s.id=v.sujeito_id
+      where v.projeto_id=$1 and v.sujeito_id=$2 and v.status='ativo'
+       and s.tipo='pessoa_fisica' and s.estado in ('pendente','ativo') for share of v,s`,[row.project_id,row.activity_subject])).rows[0];
+     if(!member)throw closed();
+    }
+    let published;
+    try{published=await createPublicQueries({transaction:operation=>operation(sql)}).get(row.activity_id);}
+    catch(error){if(error instanceof ActivityError&&error.status===404)throw closed();throw error;}
+    if(published.versao!==row.published_version||published.estado_programacao==='cancelada')throw closed();
+    // This is an ephemeral selection, never a proposal or a lane in cooperation_events.
+    return {projectId:row.project_id,subjectId:presence.id,selection:'explicit' as const,agreement:false as const,
+     activity:{id:row.activity_id,title:published.titulo,state:row.activity_state,schedule:published.estado_programacao,version:published.versao},
+     need:{id:row.need_id,description:row.need_description,state:row.need_state,visibility:row.need_visibility,version:row.need_version},
+     requester:{id:row.requester_id,name:row.requester_name,state:row.requester_state},
+     interested:{id:row.provider_id,name:row.provider_name,state:row.provider_state},
+     interest:{id:row.interest_id,state:row.interest_state,version:row.interest_version},
+     collaboration:{id:row.collaboration_id,state:row.collaboration_state,role:row.collaboration_role}};
+   });
+  },
   async read(activity:string){
    const context=cooperationContext(activity);
    if(!context)throw closed();
