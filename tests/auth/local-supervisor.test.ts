@@ -31,7 +31,7 @@ beforeEach(async () => {
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); globalThis.fetch = originalFetch; });
 // The sentinel is thrown by the mocked local CLI, before any socket, child or DB.
-const supervisor = () => import('../../scripts/e2e-server.mjs');
+const supervisor = async () => (await import('../../scripts/e2e-server.mjs')).runE2EServer();
 it('admits only the canonical local worktree up to the existing local-status gate', async () => {
   await expect(supervisor()).rejects.toThrow('LOCAL_STATUS_REACHED');
 });

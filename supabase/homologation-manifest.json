@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "projectId": "mz-homolog-20261205-01",
+  "state": "STATIC_ONLY_NOT_APPLIED",
+  "baselineHead": "27713f0f2899755e30c7518cf460e8ef97b34fab",
+  "migrations": [
+    {
+      "path": "supabase/migrations/20261103221114_security_foundation.sql",
+      "sha256": "5556204cee77a877f63e306bc529fcfb44c0bb239a741fcee98f06200bc8e02d"
+    },
+    {
+      "path": "supabase/migrations/20261103230507_organization_onboarding.sql",
+      "sha256": "bfb593729a65959df5d6514044efed8b58c88fbaf2436a630e2e002b3456a20d"
+    },
+    {
+      "path": "supabase/migrations/20261106003448_i4_expand.sql",
+      "sha256": "e0ad4bfc5c563eb23635d6f2816bbaf3b0fd5a72b24733cb553bbd40747a90d7"
+    },
+    {
+      "path": "supabase/migrations/20261106014443_i4_compat.sql",
+      "sha256": "e5bf13be0d97d2d2236bc9020ebdaab52a7a0e76f4ca3ab8b888077260a5deb3"
+    },
+    {
+      "path": "supabase/migrations/20261106030921_i4_cutover.sql",
+      "sha256": "c104b4eda9fe30f1903d8ded3a870f8e12c360764873116b0f06d18c3939229f"
+    },
+    {
+      "path": "supabase/migrations/20261106120940_i5_pf_onboarding.sql",
+      "sha256": "1eeb38945d9b360910308958ea7feb12e09b185c575e55f4b49c98d73940e903"
+    },
+    {
+      "path": "supabase/migrations/20261109145628_projetos_bio_portfolio.sql",
+      "sha256": "70752f53d2caf7711346ae339cfd5fa6fb8bdd12da7218e8b83ee7e4afaf682c"
+    },
+    {
+      "path": "supabase/migrations/20261109200957_colaboracao_projetos.sql",
+      "sha256": "5ec87f08fd9a59ee1e7316a95536753b97c708f99329fba255e76601c9896eba"
+    },
+    {
+      "path": "supabase/migrations/20261111222337_confirmacoes_apoio_intencao.sql",
+      "sha256": "6d5909a05ce3dc158b06ad99f277190321dc48c84c6c96d157b4295be5490373"
+    },
+    {
+      "path": "supabase/migrations/20261115163433_ideias_privadas.sql",
+      "sha256": "64345b917061e7fc4de3075089a7bd93fbabf9396c5b311a560a128cb95e1fa4"
+    },
+    {
+      "path": "supabase/migrations/20261115163500_ideias_privadas_texto_revisado.sql",
+      "sha256": "6ffd5e2926e5fcacc7c45aaf26cdadb2717bf7f675c748e30de17cc000af5e35"
+    },
+    {
+      "path": "supabase/migrations/20261115230335_e4_capacidades_necessidades_interesses.sql",
+      "sha256": "b573991a22e2bf97fc3e65ff7bfafdc8b5212739f77ead3fe6d9f1573f3668e4"
+    },
+    {
+      "path": "supabase/migrations/20261115233000_activity_help_requests.sql",
+      "sha256": "8a1a2d18af2310707817eb488960984435927aa8954d11eb8cacb905670e387a"
+    },
+    {
+      "path": "supabase/migrations/20261116120000_execution_plans.sql",
+      "sha256": "38f74501ce23891401207caf9eab660e6d609aa861e98dc1a2f057b60e8a4d2a"
+    },
+    {
+      "path": "supabase/migrations/20261120224204_oss01b_private_evidence_files.sql",
+      "sha256": "026205eb08e62301cd5b00ee11fd653f7e1d98108351a5456b97d6fd5b4f3323"
+    },
+    {
+      "path": "supabase/migrations/20261124203300_private_decisions.sql",
+      "sha256": "2f1592740e3513dda0865482b086fed4aa2742233f9f8fdf9e6f8db21235eae3"
+    },
+    {
+      "path": "supabase/migrations/20261126045954_profile_portfolio_media.sql",
+      "sha256": "3e345f5cdbe914a6d6698258a9e2047cca55087459d4af4303c00f2e7ae99147"
+    },
+    {
+      "path": "supabase/migrations/20261126184000_author_activity_records.sql",
+      "sha256": "5896ea01d71ad35fc85c43f82595a446d01fb5b5367736fceb5174185f1406f8"
+    },
+    {
+      "path": "supabase/migrations/20261126234622_cooperation_events.sql",
+      "sha256": "74a8030bd31cc10899fa476dd19ed6f19a9b8ab536f476a363bc4fc8bd66ca68"
+    },
+    {
+      "path": "supabase/migrations/20261127012331_productive_memory_origins.sql",
+      "sha256": "6f17383d7062f2d654828c063710eaa61089d01fbdd747cf9e578c2c88ca4ace"
+    },
+    {
+      "path": "supabase/migrations/20261127143000_documentary_memory.sql",
+      "sha256": "ae1b6b3335ada654ae08994debc56268e0ac3debb66eaaa53a8d436733af5363"
+    },
+    {
+      "path": "supabase/migrations/20261127222933_commercial_requests.sql",
+      "sha256": "1b6ed1b9d6af70500a25f75269a138f45b678dd8419044dfd681473cb1e520de"
+    },
+    {
+      "path": "supabase/migrations/20261128184538_interpretation_operations.sql",
+      "sha256": "b27fca6f819095b6dc2070f4e9db817922196358c75f91fc53d6b90ea27361c9"
+    },
+    {
+      "path": "supabase/migrations/20261129033405_restrict_portfolio_author_backend_privileges.sql",
+      "sha256": "747a2a3520304391703cc9305a61eeed441b92e9005f0af65033f60447838853"
+    },
+    {
+      "path": "supabase/migrations/20261202233000_idea_origin_erasure.sql",
+      "sha256": "741e1090a98800b537bde666b8881022b8fa799cdb44d4e17035a8a75d1680c0"
+    }
+  ],
+  "templates": [
+    {
+      "path": "supabase/templates/confirmation.html",
+      "sha256": "511d7dc43b743f0d651095e3e4ec95a3cc1eac3752e9e0a10a15241e7e8a5780"
+    },
+    {
+      "path": "supabase/templates/recovery.html",
+      "sha256": "c8d317afa9a4c62c7d1a5adcb569659ca420d15515d6b7d9c9c138f2495c1610"
+    }
+  ]
+}

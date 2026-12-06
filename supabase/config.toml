@@ -1,29 +1,31 @@
 # Criado pela CLI 3.0.0 e reduzido para o incremento de segurança local.
-project_id = "digitap-dev"
+project_id = "mz-homolog-20261205-01"
 [api]
 enabled = true
-port = 57651
+port = 59951
 schemas = ["public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 auto_expose_new_tables = false
 [db]
-port = 57652
-shadow_port = 57650
+port = 59952
+shadow_port = 59950
 major_version = 17
 [db.pooler]
 enabled = false
-port = 57659
+port = 59959
 [db.seed]
 enabled = false
 [realtime]
 enabled = false
 [studio]
 enabled = false
-port = 57653
+port = 59953
 [local_smtp]
 enabled = true
-port = 57654
+port = 59954
+smtp_port = 59955
+pop3_port = 59956
 [storage]
 enabled = true
 [storage.vector]
@@ -44,7 +46,7 @@ enable_confirmations = true
 enabled = false
 [analytics]
 enabled = false
-port = 57657
+port = 59957
 
 # Templates locais preparados no incremento 2; não aplicados ao stack parado.
 [auth.email.template.confirmation]
@@ -56,11 +58,7 @@ content_path = "./supabase/templates/recovery.html"
 
 # O segredo fica no .env local ignorado pelo Git.
 [auth.external.google]
-enabled = true
-client_id = "618523107790-lqf2kphpus7fuinc1to81hkt8m5opcbd.apps.googleusercontent.com"
-secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_SECRET)"
-redirect_uri = "http://127.0.0.1:57651/auth/v1/callback"
-skip_nonce_check = false
+enabled = false
 
 [storage.buckets.digitap-portfolio-media]
 public = false
