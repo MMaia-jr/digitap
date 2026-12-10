@@ -63,4 +63,25 @@ describe('compatibilidade E4 determinística', () => {
     expect(result[0]).not.toHaveProperty('projectId');
     expect(result[0]).not.toHaveProperty('score');
   });
+
+  it('não apresenta capacidade própria como encontro com a própria necessidade', () => {
+    const own = need({ ownerSubjectId: capability().subjectId });
+    expect(findCapabilityMatches([capability()], [own])).toEqual([]);
+  });
+
+  it('preserva encontro com outra presença e bloqueia autorreferência em atividade', () => {
+    const other = need({ ownerSubjectId: '50000000-0000-4000-8000-000000000001' });
+    expect(findCapabilityMatches([capability()], [other])).toEqual([
+      expect.objectContaining({ needId: other.id, certainty: 'sugestao_nao_confirmada' }),
+    ]);
+    const ownActivity = need({
+      ownerSubjectId: capability().subjectId,
+      targetType: 'atividade',
+      projectId: null,
+      projectTitle: null,
+      activityId: '60000000-0000-4000-8000-000000000001',
+      activityTitle: 'Atividade da própria presença',
+    });
+    expect(findCapabilityMatches([capability()], [ownActivity])).toEqual([]);
+  });
 });
