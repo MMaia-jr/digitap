@@ -22,6 +22,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - Antes de interromper, encerrar ou transferir trabalho, atualize o checkpoint operacional no SitRep: missão, autorização, estado local/oficial, evidências, bloqueios e próxima ação. Modelo, tokens, custo e duração desconhecidos ficam `null`, sem estimativas inventadas.
 - Antes de remover qualquer worktree, inspecione suas alterações não commitadas e preserve trabalho existente. Não faça limpeza por aparente obsolescência.
 
+## Curadoria e reúso do patrimônio
+
+- Antes de propor nova memória, resumo, relatório, índice ou pacote, consulte a fonte canônica e as memórias autorizadas efetivamente acessíveis; acesso indisponível não significa ausência. Compare o significado e a duplicação semântica, mesmo com títulos ou `sourceKey` diferentes. Se equivalente em fonte durável e recuperável, reutilize com referência e versão/SHA, sem novo registro; se houver apenas contexto temporário ou aprendizado material novo, proponha uma única candidata com autoria, estado (fato, hipótese, decisão humana ou realização), evidências, limites e destino. Sem novidade, declare "nenhuma nova memória necessária". Escrita/importação exigem autorização e revisão humanas; nenhuma fixture MCP concede acesso privado.
+
 ## Aprendizagem entre worktrees e uso proporcional das ENG-01–12
 
 - **Toda nova worktree e toda sessão**, inclusive nas sessões de continuidade do Codex, deve recuperar antes de implementar: Git/HEAD/alterações, Status/Handoff vigentes, autorização e decisões relevantes, bloqueios ainda válidos e a aprendizagem aplicável registrada nas operações/recibos anteriores. Consultar localmente o que existir e as fontes compartilhadas realmente acessíveis; distinguir a fonte local do GitHub. A leitura seletiva é obrigatória; nunca executar uma auditoria histórica inteira por rotina.
