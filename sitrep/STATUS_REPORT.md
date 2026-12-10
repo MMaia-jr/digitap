@@ -11,7 +11,7 @@
 
 ## Local relatado — NÃO VERIFICADO nesta reconciliação
 
-- Registros anteriores do Codex, fornecidos pelo fundador, descrevem uma **BETA INTEGRADA 01** em worktree local distinta, com 303/303 testes relatados PASS, typecheck/lint/build PASS e recibo ENG-09, além de trabalho de composição Memória Viva, ideias, atividades e cooperação. Os hashes efetivos e o estado **atual** dessa worktree precisam ser confirmados nela; a leitura do GitHub não alcança alterações não commitadas.
+- Registros anteriores do Codex, fornecidos pelo fundador, descrevem uma **BETA INTEGRADA 01** em worktree local distinta, com 303/303 testes relatados PASS, typecheck/lint/build PASS e recibo ENG-09, além de trabalho de composição Memória Viva, ideias, atividades e cooperação. Os hashes efetivos e o estado **atual** dessa worktree precisam ser confirmados nela; estamos sem acesso à worktree do Mac; a leitura do GitHub não alcança alterações não commitadas.
 - A homologação física pendente envolve Auth, PostgreSQL/migrations, porta publicada no loopback, sigilo no bootstrap e jornada pelo navegador com duas identidades. Tentativas anteriores de transporte ficaram BLOCKED; o registro de testes simulados não as homologa. Não inferir que todo perfil de Docker esteja bloqueado nem que qualquer perfil já tenha sido aprovado.
 - Outras worktrees têm SitRep, Handoff, recibos e mudanças exclusivas; não presumir identidade de estado, incorporar ancestrais experimentais ou fundir o conteúdo automaticamente. Relatos de sucesso local devem ser reconciliados com SHA/hashes, ambiente, limites, autorização e fonte antes de ingressarem no estado compartilhado.
 
