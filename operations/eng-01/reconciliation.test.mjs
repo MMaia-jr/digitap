@@ -51,3 +51,14 @@ test('ENG-01: shared checkpoint preserves open PRs and cannot promote local test
   assert.match(handoff, /sem executar.*migrations/i);
   assert.doesNotMatch(status + handoff, /\/Users\/|SERVICE_ROLE_KEY|secret_key/i);
 });
+
+test('ENG-01: even interrupted worktrees retain reusable learning and explicit ENG selection', async () => {
+  const agents = await readFile(new URL('../../AGENTS.md', import.meta.url), 'utf8');
+  assert.match(agents, /Toda nova worktree e toda sess[aã]o/i);
+  assert.match(agents, /ENG-01[–-]12/);
+  assert.match(agents, /tentativa interrompida/i);
+  assert.match(agents, /FAIL.*BLOCKED.*INCONCLUSIVE/s);
+  assert.match(agents, /sem commit.*aprendizado/i);
+  assert.match(agents, /n[aã]o executar todas as ENGs/i);
+  assert.match(agents, /reconcilia[cç][aã]o.*sanitizada/i);
+});
