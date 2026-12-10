@@ -31,7 +31,7 @@ test('ENG-01: shared state distinguishes verified remote from unverified local',
 
 test('ENG-01: Status and Handoff agree on one observed main SHA and date', () => {
   const sha = /main verificada \(SHA\): `([a-f0-9]{40})`/;
-  const asOf = /verificação remota: `(\d{4}-\d{2}-\d{2})`/;
+  const asOf = /verificação remota: `(\d{4}-\d{2}-\d{2})`/i;
   const sSha = status.match(sha)?.[1];
   const hSha = handoff.match(sha)?.[1];
   const sDate = status.match(asOf)?.[1];
