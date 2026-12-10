@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "id": "GAME-01",
+  "name": "Missões Vivas — Construir o DigItap com o DigItap",
+  "mode": "internal_read_only",
+  "integratedWithTaskEngine": false,
+  "userActionsEnabled": false,
+  "liveSynchronization": false,
+  "referenceDate": "2026-12-06",
+  "notes": "Referência documental da campanha; não é espelho do estado operacional nem fonte de verificação automática.",
+  "missions": [
+    {
+      "id": "M01",
+      "title": "Acessibilidade A11Y-01",
+      "state": "TECHNICALLY_COMPLETE_LOCAL",
+      "stateLabel": "Concluída tecnicamente no ambiente local",
+      "evidence": "38 testes focais e 14 regressões PASS; axe sem violações nas seis telas avaliadas; oito amostras de contraste medidas.",
+      "verification": "Parcial — contraste integral e aceite humano pendentes.",
+      "nextCondition": "Revisão humana e cobertura de contraste integral; não reexecutar verificações já aprovadas sem mudança material."
+    },
+    {
+      "id": "M02",
+      "title": "Homologar jornada PONTE-01",
+      "state": "BLOCKED_ENVIRONMENT",
+      "stateLabel": "Bloqueada — BLOCKED_ENVIRONMENT",
+      "evidence": "Composição e testes locais preservados; Auth e persistência físicas não executados.",
+      "verification": "Não homologada — login, persistência, revogação e isolamento entre contas dependem de ambiente autorizado.",
+      "nextCondition": "Comprovar ambiente exclusivo Auth/PostgreSQL com duas identidades sintéticas, sem acesso de escrita ao beta ativo."
+    },
+    {
+      "id": "M03",
+      "title": "Recuperar e integrar NET-01",
+      "state": "AVAILABLE_FOR_SELECTION",
+      "stateLabel": "Disponível para seleção",
+      "evidence": "Patrimônio técnico e recibos de testes anteriores preservados, sem composição nova.",
+      "verification": "Não verificada — recuperação e integração ainda não executadas.",
+      "nextCondition": "Selecionar um único recorte de recuperação e vincular os testes aos bytes efetivamente compostos."
+    }
+  ],
+  "checks": [
+    { "id": "T01", "title": "Visualizar as três missões e os estados corretos", "state": "NOT_RUN", "stateLabel": "Não executado" },
+    { "id": "T02", "title": "Assumir uma missão disponível", "state": "NOT_RUN", "stateLabel": "Não executado" },
+    { "id": "T03", "title": "Registrar tentativa e descoberta", "state": "NOT_RUN", "stateLabel": "Não executado" },
+    { "id": "T04", "title": "Registrar bloqueio e dependência", "state": "NOT_RUN", "stateLabel": "Não executado" },
+    { "id": "T05", "title": "Retomar após nova sessão", "state": "NOT_RUN", "stateLabel": "Não executado" },
+    { "id": "T06", "title": "Identificar possibilidade de cooperação autorizada", "state": "NOT_RUN", "stateLabel": "Não executado" },
+    { "id": "T07", "title": "Distinguir conclusão operacional de realização verificada", "state": "NOT_RUN", "stateLabel": "Não executado" },
+    { "id": "T08", "title": "Exportar e recuperar efetivamente os dados", "state": "NOT_RUN", "stateLabel": "Não executado" },
+    { "id": "T09", "title": "Respeitar permissões e privacidade", "state": "NOT_RUN", "stateLabel": "Não executado" }
+  ]
+}
