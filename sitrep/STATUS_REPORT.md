@@ -1,4 +1,29 @@
 <!-- cons01:current:start -->
+# DigItap — reconciliação operacional ENG-01 (10/12/2026)
+
+**Fonte e alcance.** Verificação remota: `2026-12-10`. main verificada (SHA): `dd5d93194ad00171996c66a2e5ec6fa0be320fcf`. A referência é uma fotografia do GitHub observado nesta reconciliação, **não** um ponteiro de atualização em tempo real. Reconferir Git antes de qualquer ação. O fechamento anterior da CONS-01 de 02/12/2026 foi preservado abaixo, sem revogar suas decisões ou limites.
+
+## Remoto verificado
+
+- GitHub [main](https://github.com/MMaia-jr/digitap/commit/dd5d93194ad00171996c66a2e5ec6fa0be320fcf): correção E4 contra autorreferência integrada via [PR #15](https://github.com/MMaia-jr/digitap/pull/15), [CI pós-merge PASS](https://github.com/MMaia-jr/digitap/actions/runs/48489363162). PASS de CI **não comprova** Auth/banco/navegador privados, release, deploy ou utilidade humana.
+- PR #8 (Memória Viva → ideia/atividade, [draft](https://github.com/MMaia-jr/digitap/pull/8)), PR #10 (contexto/negociação independente, [draft](https://github.com/MMaia-jr/digitap/pull/10)) e PR #11 (Missões Vivas internas, [draft](https://github.com/MMaia-jr/digitap/pull/11)) **não estão integradas**. A PR #2 documental também permanece aberta. Não tratar funcionalidades dessas PRs como entregues.
+- [AGENTS.md](../AGENTS.md) já contém a passagem curta Codex/ChatGPT/Dot; ENG-03/04/09/10 e regressão E4 rodam no workflow. A comunicação automatizada com a worktree local não foi demonstrada.
+
+## Local relatado — NÃO VERIFICADO nesta reconciliação
+
+- Registros anteriores do Codex, fornecidos pelo fundador, descrevem uma **BETA INTEGRADA 01** em worktree local distinta, com 303/303 testes relatados PASS, typecheck/lint/build PASS e recibo ENG-09, além de trabalho de composição Memória Viva, ideias, atividades e cooperação. Os hashes efetivos e o estado **atual** dessa worktree precisam ser confirmados nela; a leitura do GitHub não alcança alterações não commitadas.
+- A homologação física pendente envolve Auth, PostgreSQL/migrations, porta publicada no loopback, sigilo no bootstrap e jornada pelo navegador com duas identidades. Tentativas anteriores de transporte ficaram BLOCKED; o registro de testes simulados não as homologa. Não inferir que todo perfil de Docker esteja bloqueado nem que qualquer perfil já tenha sido aprovado.
+- Outras worktrees têm SitRep, Handoff, recibos e mudanças exclusivas; não presumir identidade de estado, incorporar ancestrais experimentais ou fundir o conteúdo automaticamente. Relatos de sucesso local devem ser reconciliados com SHA/hashes, ambiente, limites, autorização e fonte antes de ingressarem no estado compartilhado.
+
+## Aprendizagem que muda a execução
+
+**Falha de continuidade identificada:** os apontadores públicos Status/Handoff estavam datados de 02/12 enquanto correções e candidatas posteriores eram relatadas em branches/worktrees e PRs diferentes. Para não repetir erros, o próximo agente começa pela divergência explícita **remoto verificado × local relatado**, consulta apenas evidências pertinentes e marca o que não conseguiu alcançar. Um TESTADO local não vira INTEGRADO, HOMOLOGADO ou ENTREGUE por resumo ou pela quantidade de testes.
+
+**Próxima ação delimitada:** titular da worktree original confronta somente em leitura HEAD, status, recibos/versões da BETA INTEGRADA 01 e gates físicos, sem repetir testes aprovados sem alteração material. Produz delta mínimo sanitizado com evidências verificáveis antes de solicitar qualquer sincronização. Preservar origem/histórico, DOG-E02 bloqueado, dados privados locais e separação de autoridade. Sem novas migrations, mudanças Docker, merge, deploy ou limpeza decorrentes deste checkpoint.
+<!-- cons01:current:end -->
+
+## Histórico preservado — fotografia anterior (02/12/2026)
+
 # DigItap — estado operacional vigente
 
 **02/12/2026 · checkpoint de encerramento da CONS-01 após integração patrimonial.** Referência de código integrado: `0ac72a9584b1fd25c9e5b5335105f1df2d29d7a4`, [PR5](https://github.com/MMaia-jr/digitap/pull/5). O SHA deste fechamento documental e sua publicação são recuperados por Git e pelo recibo final na [Issue4](https://github.com/MMaia-jr/digitap/issues/4), sem auto-hash circular. Ler este bloco e o [Handoff](HANDOFF.md); história somente por necessidade.
@@ -29,7 +54,7 @@ O gate foi corrigido para o contrato público vigente: copy atual, cadastro por 
 DOG-E02 mantém segurança FAIL/delegação bloqueada; ENG-02/isolamento, LAN/repetibilidade e segurança integral permanecem parciais; DOG-E01 sem homologação exploratória independente completa; G6 não iniciado, G7 integral não demonstrado. Nenhuma dessas missões foi reaberta. Evidências antigas de 1461 unitários/31 contratos, typecheck/lint/build permanecem nos hashes respectivos e não foram repetidas sem mudança pertinente. Recibos e histórias anteriores intactos; [acervo restrito](../docs/ACERVO-RESTRITO.md) não exportado.
 
 Próxima realização funcional: recuperar conhecimento próprio, interpretá-lo sob autoridade, materializar/realizar uma próxima ação privada e retomá-la com proveniência e observação independente, conforme o [recorte existente](PROJECT_PLAN.md). Não reduzir inteligência cooperativa a documentos/mensagens nem antecipar utilidade. Frente empresarial paralela, primeiro cliente pagante e serviços permanecem hipóteses/recomendações pendentes, sem nova pesquisa/contato. Modelo/tokens/custo/duração desconhecidos: `null`.
-<!-- cons01:current:end -->
+
 
 ## Snapshot anterior preservado — anterior à correção focal
 
