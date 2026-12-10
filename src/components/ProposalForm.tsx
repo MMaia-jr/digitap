@@ -4,6 +4,7 @@ import type { ProposalInterpretation } from '../lib/proposals/interpret.server';
 import type { PreparedInterpretation } from '../lib/proposals/operations.server';
 import type { IdeaView } from '../lib/ideas/service.server';
 import { IdeaKnowledgeRecall } from './IdeaKnowledgeRecall';
+import { DocumentaryMemoryRecall } from './DocumentaryMemoryRecall';
 const subscribe = () => () => {};
 const emptyInterpretation: ProposalInterpretation = {
   estado: 'revisao_humana_pendente', verificacao: 'nao_verificada',
@@ -30,6 +31,7 @@ export function ProposalForm({ initialIdea, onSave, canInterpret = true, referen
 }) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [text, setText] = useState(initialIdea?.revised_text ?? initialIdea?.original_text ?? '');
+  const textRef = useRef(text);
   const [title, setTitle] = useState(initialIdea?.title ?? '');
   const [operation, setOperation] = useState<PreparedInterpretation | null>(null);
   const [receiptId, setReceiptId] = useState('');
@@ -65,6 +67,16 @@ export function ProposalForm({ initialIdea, onSave, canInterpret = true, referen
   // A manually revised idea can be saved without another paid interpretation.
   // Null means there is no interpretation for this version, not that the old one is current.
   const manualRevision = Boolean(initialIdea && !preview && (textChanged || title !== initialIdea.title));
+  // The documentary authority recheck is asynchronous. Read and append against
+  // the same current text, even when the user edits while that recheck runs.
+  function appendReference(reference: string) {
+    if (inFlight.current || saving) return false;
+    const next = textRef.current + reference;
+    if (next.length > 20000) { setError('O texto excederia 20.000 caracteres. Reduza-o antes de acrescentar a referência.'); return false; }
+    textRef.current = next;
+    invalidateOperation(); setText(next); setPreview(null); setOriginal(null); setError('');
+    return true;
+  }
   async function toggleContext(enabled: boolean) {
     invalidateOperation(); setContextEnabled(enabled); setContextConsent(false); setContextSubjectId(''); setContextLoadError('');
     // A preview belongs to the context used for its inference; never reuse it after a scope change.
@@ -180,19 +192,15 @@ export function ProposalForm({ initialIdea, onSave, canInterpret = true, referen
     ? { action: '/api/propostas/interpretar', method: 'post', onSubmit: submit, 'aria-busy': pending }
     : {};
   return <>
-    {onSave && <IdeaKnowledgeRecall disabled={pending || saving} ideas={referenceIdeas.filter(idea => idea.id !== initialIdea?.id)} onReference={reference => {
-      if (pending || saving) return false;
-      if (text.length + reference.length > 20000) { setError('O texto excederia 20.000 caracteres. Reduza-o antes de acrescentar a referência.'); return false; }
-      invalidateOperation(); setText(current => current + reference); setPreview(null); setOriginal(null); setError('');
-      return true;
-    }} />}
+    {onSave && <IdeaKnowledgeRecall disabled={pending || saving} ideas={referenceIdeas.filter(idea => idea.id !== initialIdea?.id)} onReference={appendReference} />}
+    {onSave && <DocumentaryMemoryRecall disabled={pending || saving} onReference={appendReference} />}
     {interpretationAvailable && <p>Descreva a proposta sem senhas, documentos ou dados pessoais desnecessários. Primeiro você confere uma preparação privada. Só após sua confirmação o texto será enviado à IA. A preparação e sua autorização serão registradas privadamente; nada será publicado automaticamente.</p>}
     {betaAccessDenied && <p role="alert">A interpretação com IA é reservada às contas autorizadas no beta. O texto continua no formulário.</p>}
     <Editor {...editorProps}>
       <label htmlFor="idea-title">Título do rascunho</label>
       <input id="idea-title" name="titulo" maxLength={160} value={title} onChange={event => setTitle(event.target.value)} />
       <label htmlFor="proposal-text">Sua proposta</label>
-      <textarea id="proposal-text" name="texto" rows={8} required maxLength={onSave ? 20000 : 2000} disabled={pending} value={text} aria-describedby="proposal-limit" onChange={event => { invalidateOperation(); setText(event.target.value); setPreview(null); setOriginal(null); setError(''); }} />
+      <textarea id="proposal-text" name="texto" rows={8} required maxLength={onSave ? 20000 : 2000} disabled={pending} value={text} aria-describedby="proposal-limit" onChange={event => { invalidateOperation(); textRef.current = event.target.value; setText(event.target.value); setPreview(null); setOriginal(null); setError(''); }} />
       <p id="proposal-limit">Até {onSave ? '20.000' : '2.000'} caracteres para o texto. A interpretação aceita até 2.000. Reveja as sugestões: fontes e trechos não comprovam os fatos.</p>
       {interpretationAvailable && <><fieldset className="proposal-context">
         <legend>Contexto opcional</legend>

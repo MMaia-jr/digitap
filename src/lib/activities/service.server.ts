@@ -21,6 +21,7 @@ import type { DecisionSnapshot } from '../ideas/decisions';
 import { currentDecisions } from '../ideas/decisions.server';
 const columns='criado_por_sujeito_id,projeto_aprovacao,projeto_versao_aprovada,projeto_parecer,projeto_id,id,titulo,descricao,inicio_previsto,orientacao_acesso,referencia_oficial,estado_editorial,versao_submetida,numero_versao_publicada,estado_programacao';
 const privateStates="('rascunho','enviada','em_revisao','aprovada','devolvida','rejeitada','publicada','retirada')";
+export type IdeaOriginSnapshot={ideaId:string;version:number;title:string;text:string};
 type Row=Omit<PrivateActivity,'inicio_previsto'> & {inicio_previsto:Date|string};
 type Actor=AccessAccount & {id:string;sujeito_id?:string;sujeito_tipo?:string};
 type ExecutionPlanRow={id:string;atividade_id:string;sujeito_id:string;criado_por_conta_id:string;versao:number;total_previsto_centavos:string|number};
@@ -439,7 +440,7 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
      if(metadata.idea_id!==ideaId||metadata.payload_sha256!==payloadHash)throw new ActivityError(409,'Identificador de pedido já utilizado.');
      return {...await load(sql,actor,event.objeto_id),repetida:true};
     }
-    const idea=(await sql.query<{version:number}>(`select version from public.ideias_privadas where id=$1 and owner_id=$2 for update`,[ideaId,actor.auth_user_id])).rows[0];
+    const idea=(await sql.query<{version:number;title:string;original_text:string;revised_text:string|null}>(`select version,title,original_text,revised_text from public.ideias_privadas where id=$1 and owner_id=$2 for update`,[ideaId,actor.auth_user_id])).rows[0];
     if(!idea)throw new ActivityError(404,'Rascunho não encontrado.');
     if(idea.version!==version)throw new ActivityError(409,'A ideia mudou. Reabra a versão atual antes de criar a atividade.');
     const created=await createDraft(sql,actor,value,input);
@@ -448,9 +449,25 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
      await sql.query(`insert into public.atividade_decisoes_origem(atividade_id,sujeito_id,ideia_id,versao_ideia,decisoes)
       values($1,$2,$3,$4,$5::jsonb)`,[created.id,created.criado_por_sujeito_id,ideaId,version,JSON.stringify(decisions)]);
     }
-    await sql.query(`insert into public.eventos_editoriais(objeto_tipo,objeto_id,acao,executada_por_conta_id,estado_novo,justificativa_restrita) values('atividade',$1,'atividade_criada_de_ideia',$2,'rascunho',$3)`,[created.id,actor.id,JSON.stringify({tipo:'conversao-ideia.v1',idea_id:ideaId,idea_version:version,pedido_id:request,payload_sha256:payloadHash})]);
+    await sql.query(`insert into public.eventos_editoriais(objeto_tipo,objeto_id,acao,executada_por_conta_id,estado_novo,justificativa_restrita) values('atividade',$1,'atividade_criada_de_ideia',$2,'rascunho',$3)`,[created.id,actor.id,JSON.stringify({tipo:'conversao-ideia.v1',idea_id:ideaId,idea_version:version,pedido_id:request,payload_sha256:payloadHash,origin_snapshot:{title:idea.title,text:idea.revised_text??idea.original_text}})]);
     return {...created,repetida:false};
    });
+  },
+  async getIdeaOriginSnapshot(id:string):Promise<IdeaOriginSnapshot|null>{
+   return run('plano_privado_leitura',async(sql,actor)=>{
+    const activity=await load(sql,actor,id);
+    if(!actor.sujeito_id)return null;
+    const events=(await sql.query<{justificativa_restrita:string}>(`select justificativa_restrita from public.eventos_editoriais
+     where objeto_tipo='atividade' and objeto_id=$1 and acao='atividade_criada_de_ideia' and executada_por_conta_id=$2`,[activity.id,actor.id])).rows;
+    if(events.length!==1)return null;
+    let metadata;try{metadata=JSON.parse(events[0].justificativa_restrita);}catch{return null;}
+    const snapshot=metadata?.origin_snapshot;
+    if(metadata?.tipo!=='conversao-ideia.v1'||typeof metadata.idea_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(metadata.idea_id)||!Number.isSafeInteger(metadata.idea_version)||metadata.idea_version<1||typeof snapshot?.title!=='string'||typeof snapshot?.text!=='string')return null;
+    // Never disclose an origin whose idea was deleted or is no longer owned.
+    const idea=(await sql.query(`select id from public.ideias_privadas where id=$1 and owner_id=$2 for share`,[metadata.idea_id,actor.auth_user_id])).rows[0];
+    if(!idea)return null;
+    return {ideaId:metadata.idea_id,version:metadata.idea_version,title:snapshot.title,text:snapshot.text};
+   },id);
   },
   async getIdeaDecisionSnapshot(id:string):Promise<DecisionSnapshot|null>{
    return run('plano_privado_leitura',async(sql,actor)=>{

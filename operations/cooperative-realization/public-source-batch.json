@@ -1,0 +1,37 @@
+{
+  "agent": {
+    "id": "codex",
+    "name": "Codex (identidade declarada)"
+  },
+  "operationId": "ic-rp-01-public-roadmap-v1",
+  "purpose": "ativacao_documental_privada",
+  "records": [
+    {
+      "sourceKey": "public-roadmap-business-20261202",
+      "classification": "inferida",
+      "content": {
+        "title": "Direção empresarial candidata do DigItap",
+        "text": "O Roadmap propõe validar necessidades, comprador, orçamento e disposição a pagar. Serviços delimitados de consultoria, integração e implantação são hipóteses de aprendizagem e financiamento; primeiro cliente pagante é objetivo candidato. Nenhum cliente, receita ou demanda está comprovado por esse planejamento.",
+        "kind": "conhecimento",
+        "qualification": "Síntese documental; recomendações e hipóteses",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental de 02/12/2026",
+        "sources": [
+          {
+            "title": "Roadmap Mestre — frente empresarial paralela",
+            "author": "DigItap",
+            "nature": "Recomendação estratégica, não demanda comprovada",
+            "date": "2026-12-02",
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/sitrep/PROJECT_PLAN.md",
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não comprova demanda, contratação, preço ou viabilidade. Requer revisão humana; não autoriza contato comercial.",
+        "public": false,
+        "projectIds": []
+      }
+    }
+  ]
+}

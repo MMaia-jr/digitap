@@ -3,6 +3,8 @@ import {SubmitActivityForm} from '../../../../components/SubmitActivityForm';
 import {managedProfile} from '../../../../lib/queries/projects.server';
 import { notFound,redirect } from 'next/navigation';
 import Link from 'next/link';
+import { ActivityIdeaOrigin } from '../../../../components/ActivityIdeaOrigin';
+import type { IdeaOriginSnapshot } from '../../../../lib/activities/service.server';
 import { activities } from '../../../../lib/activities/service.server';
 import { ActivityError } from '../../../../lib/activities/domain';
 import { ActivityForm } from '../../../../components/ActivityForm';
@@ -57,8 +59,11 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
  if(canEditDetails&&activity.criado_por_sujeito_id){
   try{const plan=await activities.getExecutionPlan(activity.id);if(plan)executionPlan={version:plan.version,total_previsto_centavos:plan.total_previsto_centavos,recursos:plan.recursos};}catch(error){if(!(error instanceof ActivityError&&error.status===404))planUnavailable=true;}
  }
+ let origin:IdeaOriginSnapshot|null=null;let originUnavailable=false;
  let decisions:DecisionSnapshot|null=null;let decisionsUnavailable=false;
  if(activity.pode_ler_privado&&activity.criado_por_sujeito_id){
+  try{origin=await activities.getIdeaOriginSnapshot(activity.id);}
+  catch(error){if(!(error instanceof ActivityError&&error.status===404))originUnavailable=true;}
   try{decisions=await activities.getIdeaDecisionSnapshot(activity.id);}
   catch(error){if(!(error instanceof ActivityError&&error.status===404))decisionsUnavailable=true;}
  }
@@ -82,6 +87,8 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
   {activity.tem_publicacao&&activity.estado_editorial!=='retirada'&&activity.estado_editorial!=='publicada'&&<p>A versão {activity.numero_versao_publicada} continua pública enquanto esta versão está pendente.</p>}
   <section className={styles.tracking} id="acompanhamento" aria-labelledby="titulo-acompanhamento">
     <ActivityTrackingHeading canPlan={canPlan} hasDecisions={Boolean(decisions)} canRecord={canRecord} hasEvidence={Boolean(record)} />
+    {originUnavailable&&<p role="alert">Origem privada indisponível.</p>}
+    {origin&&<ActivityIdeaOrigin origin={origin}/>}
     {decisionsUnavailable&&<p role="alert">Decisões privadas da origem indisponíveis.</p>}
     {decisions&&<ActivityDecisions snapshot={decisions} canPlan={canPlan}/>}
     {planUnavailable&&<p role="alert">Planejamento privado indisponível. Tente novamente.</p>}
