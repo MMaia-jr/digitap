@@ -1,4 +1,30 @@
 <!-- cons01:current:start -->
+# DigItap — handoff ENG-01 entre worktrees (10/12/2026)
+
+**Referência de leitura.** Verificação remota: `2026-12-10`. main verificada (SHA): `dd5d93194ad00171996c66a2e5ec6fa0be320fcf`. Esta fotografia informa o que foi observado; não substitui a conferência de Git na retomada nem transfere autorizações.
+
+## Remoto verificado
+
+- A [main](https://github.com/MMaia-jr/digitap/commit/dd5d93194ad00171996c66a2e5ec6fa0be320fcf) inclui correção de autorreferência E4 da PR #15, com CI público pós-merge PASS. A [PR #8](https://github.com/MMaia-jr/digitap/pull/8), a [PR #10](https://github.com/MMaia-jr/digitap/pull/10) e a [PR #11](https://github.com/MMaia-jr/digitap/pull/11) permaneciam em draft, ainda não integradas. A PR #2 documental continua aberta.
+- Os instrumentos existentes são [Status](STATUS_REPORT.md), [Plano](PROJECT_PLAN.md), [AGENTS](../AGENTS.md) e os recibos por missão. Não abrir outro banco/canal de memória para resolver esta divergência.
+
+## Local relatado — NÃO VERIFICADO nesta reconciliação
+
+- A **BETA INTEGRADA 01** é descrita em relatos locais do Codex com 303/303 testes PASS, typecheck/lint/build PASS e recibo ENG-09. Esses resultados e os hashes atuais exigem conferência na worktree original: aqui estamos **sem acesso à worktree** do Mac, e uma descrição do fundador não comprova sincronização ou homologação física pendente.
+- Auth, PostgreSQL, migrations, transporte loopback seguro, proteção dos logs de bootstrap e jornada real no navegador com duas identidades seguem sem aceite físico demonstrado nesta leitura remota. Preservar FAIL/BLOCKED, inclusive DOG-E02, e a diferença entre simulação e inferência real.
+
+## Retomada sem repetir erros
+
+1. **Reconfirmar GitHub** e estado da worktree original em leitura: HEAD, índice, mudanças não commitadas, hashes, recibos e PRs correspondentes. Não atribuir os estados locais à main nem considerar status remoto como fotografia completa.
+2. Identificar exclusivamente as decisões/correções ainda não compartilhadas e os bloqueios vigentes. Para cada uma, ligar fonte, versão, ambiente, teste/resultado, limite e consequência para a próxima ação. Distinguir proveniência de opinião e conservar registro divergente.
+3. Preparar somente o delta sanitizado que melhora a continuidade; a reconciliação não autoriza escrita local, `git add -A`, merges, execução de serviços, novas migrations, deploy ou limpeza. Preservar worktrees e recibos existentes.
+4. Quando houver execução autorizada da candidata, selecionar um único gate material por vez, sem executar migrations nem testes físicos não autorizados. Aproveitar regressões no mesmo hash; novo teste exige uma mudança relevante ou lacuna demonstrada. O resultado deve informar o que uma pessoa consegue realizar, não apenas quantidade de testes.
+
+**Próxima decisão:** confirmar a fonte local atual da candidata e seus limites de autorização antes de qualquer integração técnica. A fotografia compartilhada é um índice de continuidade, não atestado de homologação nem permissão operacional.
+<!-- cons01:current:end -->
+
+## Histórico preservado — fotografia anterior (02/12/2026)
+
 # DigItap — continuidade após CONS-01
 
 **02/12/2026 · fechamento patrimonial após integração do código em `origin/main`.** Ler este bloco e o [Status](STATUS_REPORT.md), conferir Git e a [Issue4](https://github.com/MMaia-jr/digitap/issues/4). O [recibo final](../operations/cons-01/executive/completion.json) aponta os aceites e o [plano](PROJECT_PLAN.md) contém o próximo recorte. Não reconstruir conversas ou ler todo o histórico.
@@ -20,7 +46,7 @@ A autorização executiva consumida não inicia nova missão, funcionalidade, pe
 O próximo incremento está delimitado no [Roadmap](PROJECT_PLAN.md): uma necessidade e fonte próprias/consentidas → recuperação/interpretacão contextual → revisão humana → próxima ação privada materializada/realizada → recarga/nova sessão e evidência. Referência manual é baseline; uso de IA real exige admissão/dados/custo autorizados e resultado separado da simulação. Não construir busca unificada, motor paralelo ou delegação nova por antecipação.
 
 Não reabrir DOG-E02/ENG-02; preservar FAIL/PARTIAL e G6/G7 pendentes. Inteligência cooperativa e continuidade produtiva mantêm igual peso de segurança, privacidade, soberania e qualidade; patrimônio técnico não prova utilidade humana. A frente empresarial paralela e o objetivo candidato de primeiro cliente pagante continuam contemplados sem mercado/receita presumidos. Acervo restrito segue [catálogo](../docs/ACERVO-RESTRITO.md); histórias e recibos anteriores permanecem recuperáveis. Métricas ausentes: `null`.
-<!-- cons01:current:end -->
+
 
 ## Snapshot anterior preservado — anterior à correção focal
 
