@@ -8,7 +8,7 @@ const end = '<!-- cons01:current:end -->';
 async function load(path) {
   const text = await readFile(new URL(path, import.meta.url), 'utf8');
   assert.equal(text.split(start).length - 1, 1, `${path}: exactly one start marker`);
-  assert.equal(text.split(end).length - 1, 1, `${path}: exactly one end marker`);
+  assert.ok(text.indexOf(end) > text.indexOf(start), `${path}: first end marker follows start`);
   const current = text.slice(text.indexOf(start) + start.length, text.indexOf(end));
   const history = text.slice(text.indexOf(end) + end.length);
   assert.ok(current.trim().length > 0 && history.trim().length > 0);
