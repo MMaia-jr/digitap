@@ -34,6 +34,8 @@ export function findCapabilityMatches(capabilities: DeclaredCapability[], needs:
   for (const need of eligibleNeeds) {
     for (const capability of eligibleCapabilities) {
       if (Boolean(need.synthetic)!==Boolean(capability.synthetic)) continue;
+      // A necessidade e a capacidade da mesma presenca nao formam um encontro entre partes.
+      if (need.ownerSubjectId && need.ownerSubjectId === capability.subjectId) continue;
       if (!need.categories.includes(capability.category)) continue;
       const activityTarget = need.targetType === 'atividade' && Boolean(need.activityId && need.activityTitle);
       const targetId = activityTarget ? need.activityId! : need.projectId ?? '';
