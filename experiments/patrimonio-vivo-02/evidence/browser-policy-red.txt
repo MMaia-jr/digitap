@@ -1,0 +1,1 @@
+RED: node --test tests/browser-policy.test.cjs, exit 1. Módulo browser-launch.cjs ausente antes da implementação. Dados de ambiente e stack excluídos.

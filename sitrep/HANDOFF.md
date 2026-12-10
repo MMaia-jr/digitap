@@ -20,6 +20,11 @@ A autorização executiva consumida não inicia nova missão, funcionalidade, pe
 O próximo incremento está delimitado no [Roadmap](PROJECT_PLAN.md): uma necessidade e fonte próprias/consentidas → recuperação/interpretacão contextual → revisão humana → próxima ação privada materializada/realizada → recarga/nova sessão e evidência. Referência manual é baseline; uso de IA real exige admissão/dados/custo autorizados e resultado separado da simulação. Não construir busca unificada, motor paralelo ou delegação nova por antecipação.
 
 Não reabrir DOG-E02/ENG-02; preservar FAIL/PARTIAL e G6/G7 pendentes. Inteligência cooperativa e continuidade produtiva mantêm igual peso de segurança, privacidade, soberania e qualidade; patrimônio técnico não prova utilidade humana. A frente empresarial paralela e o objetivo candidato de primeiro cliente pagante continuam contemplados sem mercado/receita presumidos. Acervo restrito segue [catálogo](../docs/ACERVO-RESTRITO.md); histórias e recibos anteriores permanecem recuperáveis. Métricas ausentes: `null`.
+
+## Ponte paralela para o Codex do MVP-01 — 10/12/2026
+
+Leia o [handoff seletivo](../operations/patrimonio-vivo/experimento-02/HANDOFF-MVP.md), o [recibo](../operations/patrimonio-vivo/experimento-02/receipt.json) e a [proposta de consumo nativo](../docs/digitap/PATRIMONIO-VIVO-FRONTEND.md). São experimentos e linguagem visual em revisão, sem integração ao app. Antes de adotar, conferir seu HEAD e fonte real, QA acessível e permissões/versões. Não importar a ancestralidade nem as pendências do checkout paralelo; não reiniciar sua missão física. PR/commit são propostas delimitadas, sem merge/deploy.
+
 <!-- cons01:current:end -->
 
 ## Snapshot anterior preservado — anterior à correção focal

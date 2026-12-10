@@ -1,0 +1,26 @@
+"""Gera o explorador offline sem reutilizar a geometria do protótipo."""
+import json, pathlib, html
+ROOT=pathlib.Path(__file__).resolve().parent
+A=json.loads((ROOT/'inputs/acervo_sao_jose_avahy.json').read_text())
+keys=['metadata','facts','sources','events','scriptural_references','conflicts','regions','pending_verification']
+a={k:A[k] for k in keys}
+(ROOT/'acervo.js').write_text('globalThis.ACERVO = '+json.dumps(a,ensure_ascii=False).replace('<','\\u003c')+';\n')
+e=lambda value,**kwargs: html.escape(str(value) if value is not None else '',**kwargs)
+sources={s['id']:s for s in a['sources']}
+def links(r):
+ return ' · '.join(f'<a href="{e(sources[s]["url"],quote=True)}" target="_blank" rel="noopener noreferrer">{s}: {e(sources[s]["title"])}</a>' for s in r.get('source_ids',[]))
+cards=[]
+for key,label in [('facts','Afirmação'),('events','Evento'),('scriptural_references','Referência bíblica — resumo, não citação literal'),('conflicts','Divergência documental')]:
+ for r in a[key]:
+  title=r.get('title') or r.get('reference') or r['id']
+  body=r.get('statement') or r.get('summary') or r.get('description') or ''
+  region=r.get('region','')
+  search=' '.join(str(v) for v in r.values()).lower()
+  cards.append(f'<article id="{e(r["id"])}" data-kind="{key}" data-region="{region}" data-search="{e(search,quote=True)}"><small>{label} / {e(r["id"])} / {e(r.get("status","resumo_documental"))} / {e(r.get("subject",""))}</small><h3>{e(title)}</h3><p>{e(body)}</p><p>{e(r.get("date",""))} {e(r.get("precision",""))}</p><p>{e(r.get("resolution",""))}</p><footer>{links(r)}</footer></article>')
+for s in a['sources']:
+ cards.append(f'<article id="{s["id"]}" data-kind="sources" data-region="" data-search="{e(json.dumps(s,ensure_ascii=False).lower(),quote=True)}"><small>Fonte / {s["id"]} / {e(s["source_tier"])}</small><h3>{e(s["title"])}</h3><p>{e(s["organization"])}</p><p>{e(s["notes"])}</p><a href="{e(s["url"],quote=True)}" target="_blank" rel="noopener noreferrer">Consultar fonte original</a></article>')
+css='''*{box-sizing:border-box}body{margin:0;background:#050a15;color:#dce9f7;font:16px/1.6 system-ui,sans-serif}header,main{max-width:1260px;margin:auto;padding:32px}small,.muted{color:#93aac4}h1{font-size:clamp(2rem,5vw,4rem);line-height:1.05;margin:.5em 0}h2{font-weight:500}a{color:#62dded}button,input,select{font:inherit;color:inherit;background:#111d30;border:1px solid #45617e;border-radius:6px;padding:10px}button{cursor:pointer}label{display:inline-block;margin:8px}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #ed86df;outline-offset:3px}.notice{padding:16px;border-left:3px solid #bf86ec;background:#12152a}.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0}#records{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}article{background:#0c1423;border:1px solid #243a53;padding:24px;border-radius:8px;overflow-wrap:anywhere}article h3{font-size:1.1rem}article footer{font-size:.85rem}article[hidden]{display:none}nav{display:flex;gap:24px;flex-wrap:wrap}#count{color:#62dded}details{padding:12px;border:1px solid #243a53}.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:0;background:#111;padding:8px}'''
+(ROOT/'ui.css').write_text(css)
+options=''.join(f'<option value="{r["id"]}">{e(r["title"])}</option>' for r in a['regions'])
+page=f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Patrimônio Vivo · Acervo São José do Avahy</title><link rel="stylesheet" href="ui.css"><a class="skip" href="#records">Ir aos registros</a><header><small>DIGITAP / PATRIMÔNIO VIVO / EXPERIMENTO 02</small><h1>São José do Avahy<br><span style="color:#62dded">Memória documentada.</span></h1><p>Raízes no território. Conexões com o universo.</p><nav><a href="igreja_ascii_semantica.html">Abrir obra ASCII</a><a href="igreja_ascii_semantica.svg">SVG textual</a><a href="preview_ascii.png">PNG renderizado</a><a href="README.md">Reprodução e estado da entrega</a><a href="inputs/acervo_sao_jose_avahy.json">Acervo original JSON</a><a href="inputs/acervo_sao_jose_avahy.sqlite">SQLite original</a></nav></header><main><p class="notice">Obra disponível no link acima. Este explorador adicional conserva o acervo completo e suas divergências documentais.</p><h2>162 afirmações. Cada uma com seu contexto.</h2><p>31 fontes · 27 eventos · 16 referências bíblicas · 10 regiões · 4 divergências.</p><div class="toolbar"><label>Busca <input id="search" type="search" placeholder="Identificador, data ou tema"></label><label>Conteúdo <select id="kind"><option value="">Tudo</option><option value="facts">Afirmações</option><option value="events">Cronologia</option><option value="scriptural_references">Escrituras</option><option value="conflicts">Divergências</option><option value="sources">Fontes</option></select></label><label>Região <select id="region"><option value="">Todas</option>{options}</select></label><button id="reset">Limpar filtros</button></div><p id="count" role="status" aria-live="polite"></p><section id="records" aria-label="Registros do acervo">{''.join(cards)}</section></main><script src="explorer.js"></script></html>'''
+(ROOT/'explorador_acervo.html').write_text(page)

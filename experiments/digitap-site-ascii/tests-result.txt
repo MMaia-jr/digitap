@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: cena e letreiro são ASCII imprimível, retangulares e determinísticos
+ok 1 - cena e letreiro são ASCII imprimível, retangulares e determinísticos
+  ---
+  duration_ms: 12.6753
+  type: 'test'
+  ...
+# Subtest: todos os marcos têm região navegável sem fingir cartografia
+ok 2 - todos os marcos têm região navegável sem fingir cartografia
+  ---
+  duration_ms: 3.206263
+  type: 'test'
+  ...
+# Subtest: fatos, demonstrações e visão mantêm fontes e natureza distintas
+ok 3 - fatos, demonstrações e visão mantêm fontes e natureza distintas
+  ---
+  duration_ms: 0.829755
+  type: 'test'
+  ...
+# Subtest: conteúdo de teste não simula uso real nem alcance já realizado
+ok 4 - conteúdo de teste não simula uso real nem alcance já realizado
+  ---
+  duration_ms: 0.178042
+  type: 'test'
+  ...
+# Subtest: artefatos finais conservam a malha, cores e regiões após o letreiro
+ok 5 - artefatos finais conservam a malha, cores e regiões após o letreiro
+  ---
+  duration_ms: 5.898169
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 176.587193

@@ -1,0 +1,103 @@
+{
+  "width": 320,
+  "height": 131,
+  "runs": [
+    {
+      "id": "F0001",
+      "text": "AVAHY",
+      "region": "fachada"
+    },
+    {
+      "id": "F0003",
+      "text": "CENTRO",
+      "region": "fachada"
+    },
+    {
+      "id": "F0004",
+      "text": "ITAPERUNA",
+      "region": "fachada"
+    },
+    {
+      "id": "F0010",
+      "text": "ECLETICO",
+      "region": "fachada"
+    },
+    {
+      "id": "F0016",
+      "text": "AZULEJOS",
+      "region": "fachada"
+    },
+    {
+      "id": "F0021",
+      "text": "SAOJOSE",
+      "region": "mosaico"
+    },
+    {
+      "id": "F0022",
+      "text": "ANJOS",
+      "region": "mosaico"
+    },
+    {
+      "id": "F0078",
+      "text": "HUMBERTO",
+      "region": "torre-esquerda"
+    },
+    {
+      "id": "F0100",
+      "text": "CARPINTEIRO",
+      "region": "mosaico"
+    },
+    {
+      "id": "F0101",
+      "text": "JUSTO",
+      "region": "mosaico"
+    },
+    {
+      "id": "E017",
+      "text": "1973",
+      "region": "escada"
+    },
+    {
+      "id": "E027",
+      "text": "2026-12-18",
+      "region": "torre-direita"
+    }
+  ],
+  "metrics": {
+    "changed": 86,
+    "budget": 419,
+    "protected_edge_threshold": 0.22,
+    "max_density_error": 0.12,
+    "occupancy_preserved": true
+  },
+  "skipped": [
+    {
+      "id": "F0015",
+      "reason": "sem espaço seguro na região; conteúdo mantido no explorador"
+    },
+    {
+      "id": "F0104",
+      "reason": "sem espaço seguro na região; conteúdo mantido no explorador"
+    },
+    {
+      "id": "F0105",
+      "reason": "sem espaço seguro na região; conteúdo mantido no explorador"
+    },
+    {
+      "id": "B002",
+      "reason": "sem espaço seguro na região; conteúdo mantido no explorador"
+    },
+    {
+      "id": "B006",
+      "reason": "sem espaço seguro na região; conteúdo mantido no explorador"
+    },
+    {
+      "id": "B010",
+      "reason": "sem espaço seguro na região; conteúdo mantido no explorador"
+    },
+    {
+      "id": "B014",
+      "reason": "sem espaço seguro na região; conteúdo mantido no explorador"
+    }
+  ]
+}

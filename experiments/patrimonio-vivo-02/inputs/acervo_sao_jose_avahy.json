@@ -1,0 +1,7859 @@
+{
+  "metadata": {
+    "title": "São José do Avahy — acervo e arte semântica",
+    "version": "0.1.0",
+    "as_of": "2026-12-10",
+    "purpose": "Pesquisa verificável e protótipo exploratório, não publicação institucional nem base cadastral oficial.",
+    "method": "Busca direcionada, fontes institucionais e públicas, resumos próprios curtos e ligação fato→fonte→glifo.",
+    "artwork_geometry": "Aproximação algorítmica da fachada com base nas feições publicadas; NÃO é reconstrução fotogramétrica.",
+    "protected_data": "Sem dados pessoais sensíveis, sem transcrição integral de fontes protegidas e sem download de fotos de terceiros."
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "Paróquia São José do Avahy — ficha institucional",
+      "organization": "Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/paroquia/paroquia-sao-jose-do-avahy/",
+      "published_at": "2026",
+      "source_tier": "primaria",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S02",
+      "title": "Portal de Turismo — Itaperuna",
+      "organization": "Secretaria de Turismo do RJ",
+      "url": "https://www.turismo.rj.gov.br/cidades/itaperuna/",
+      "published_at": null,
+      "source_tier": "institucional",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S03",
+      "title": "Itaperuna: histórico e formação administrativa",
+      "organization": "IBGE",
+      "url": "https://www.ibge.gov.br/biblioteca/visualizacao/dtb/riodejaneiro/itaperuna.pdf",
+      "published_at": null,
+      "source_tier": "oficial",
+      "notes": "PDF recuperado textualmente pelo índice; visualização via screenshot não disponível para este arquivo.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S04",
+      "title": "Exposição sobre vida e obra do Pe. Humberto em Itaperuna",
+      "organization": "Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/exposicao-sobre-vida-e-obra-de-pe-humberto-em-itaperuna/",
+      "published_at": "2019-10-13",
+      "source_tier": "institucional",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S05",
+      "title": "Paróquia realiza exposição homenagem à memória do Pe. Humberto",
+      "organization": "Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/paroquia-sao-jose-do-avahy-em-itaperuna-realiza-exposicao-homenagem-a-memoria-do-pe-humberto-lindelauf/",
+      "published_at": "2019-08-31",
+      "source_tier": "institucional",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S06",
+      "title": "Padre Humberto Lindelauf: o legado de um homem de fé",
+      "organization": "Vatican News / Diocese de Campos",
+      "url": "https://www.vaticannews.va/pt/igreja/news/2021-08/padre-humberto-lindelauf-o-legado-de-um-homem-de-fe.html",
+      "published_at": "2021-08-31",
+      "source_tier": "institucional",
+      "notes": "Atribui afirmações biográficas e juízos ao pesquisador João Pedro Dutra.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S07",
+      "title": "50 anos sem Humberto Lindelauf — pesquisa histórica local",
+      "organization": "Adilson Ribeiro / João Pedro Dutra",
+      "url": "https://www.adilsonribeiro.net/2019/08/26/itaperuna-segunda-feira-1028-50-anos-sem-humberto-lindelauf-veja-abaixo",
+      "published_at": "2019-08-26",
+      "source_tier": "secundaria",
+      "notes": "Relata citações ao Livro de Tombo, que não foi consultado diretamente.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S08",
+      "title": "Itaperuna e sua Igreja Matriz — relato local",
+      "organization": "Fotoblog Marcel Peixoto",
+      "url": "https://fotoblogmp.blogspot.com/2014/02/post-0512014-itaperuna-e-sua-igreja.html",
+      "published_at": "2014-02-21",
+      "source_tier": "comunitaria",
+      "notes": "Cronologia histórica relatada em blog; verificar nos livros de tombo e arquivo municipal.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S09",
+      "title": "Centenário da Paróquia São José do Avahy — 2ª edição",
+      "organization": "Encontrografia Editora",
+      "url": "https://encontrografia.com/978-65-5456-220-1/",
+      "published_at": "2026",
+      "source_tier": "editora",
+      "notes": "Somente ficha bibliográfica; não foi acessado o texto completo.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S10",
+      "title": "Centenário da Paróquia São José do Avahy — 1ª edição",
+      "organization": "Encontrografia Editora",
+      "url": "https://encontrografia.com/978-65-5456-148-8/",
+      "published_at": "2026",
+      "source_tier": "editora",
+      "notes": "Somente ficha bibliográfica; não foi acessado o texto completo.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S11",
+      "title": "Paróquia de Itaperuna inicia celebração de centenário com lançamento de livro histórico",
+      "organization": "Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/paroquia-de-itaperuna-inicia-celebracao-de-centenario-com-lancamento-de-livro-historico/",
+      "published_at": "2025-07-29",
+      "source_tier": "institucional",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S12",
+      "title": "Preparação Centenário: Matriz inicia obras de troca do telhado",
+      "organization": "Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/preparacao-centenario-matriz-sao-jose-do-avahy-inicia-obras-de-troca-do-telhado/",
+      "published_at": "2025-05-12",
+      "source_tier": "institucional",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S13",
+      "title": "Bispo diocesano preside crisma na Paróquia São José do Avaí",
+      "organization": "Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/bispo-diocesano-preside-crisma-a-jovens-e-adultos-na-paroquia-sao-jose-do-avai/",
+      "published_at": "2026-11-09",
+      "source_tier": "institucional",
+      "notes": "Resumo recuperado por índice; página completa indisponível no momento da consulta.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S14",
+      "title": "Paróquia realiza investidura de 24 novos coroinhas",
+      "organization": "Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/paroquia-sao-jose-do-avahy-realiza-investidura-de-24-novos-coroinhas-em-itaperuna/",
+      "published_at": "2026-09-27",
+      "source_tier": "institucional",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S15",
+      "title": "Com corrida, luzes de Natal e igreja lotada, celebrações do Centenário",
+      "organization": "Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/com-corrida-luzes-de-natal-e-igreja-lotada-paroquia-sao-jose-do-avahy-realiza-celebracoes-do-centenario/",
+      "published_at": "2026-12-07",
+      "source_tier": "institucional",
+      "notes": "Resumo confirmado na página de notícias da Diocese; conteúdo completo indisponível.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S16",
+      "title": "Plano Municipal — Produto 03: caracterização de Itaperuna (2023)",
+      "organization": "Prefeitura Municipal de Itaperuna",
+      "url": "https://www.itaperuna.rj.gov.br/pmi/uploads/arquivos/secretaria-meio-ambiente/2024/P3_CM_Itaperuna_rev02.pdf",
+      "published_at": "2023-09-26",
+      "source_tier": "oficial",
+      "notes": "PDF inspecionado em páginas visualizadas, especialmente turismo e hidrologia.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S17",
+      "title": "Itaperuna — Cidades e Estados",
+      "organization": "IBGE",
+      "url": "https://www.ibge.gov.br/cidades-e-estados/rj/itaperuna.html",
+      "published_at": "2026",
+      "source_tier": "oficial",
+      "notes": "Cada indicador conserva seu ano de referência; portal pode ser atualizado.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S18",
+      "title": "Matriz São José do Avahy — horários e secretaria",
+      "organization": "Paróquia São José do Avahy",
+      "url": "https://psja.org.br/horarios/",
+      "published_at": null,
+      "source_tier": "primaria",
+      "notes": "Horários são os publicados na página; confirmação de vigência não realizada.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S19",
+      "title": "Página principal paroquial",
+      "organization": "Paróquia São José do Avahy",
+      "url": "https://psja.org.br/",
+      "published_at": "2024-06-09",
+      "source_tier": "primaria",
+      "notes": "Último aviso semanal visível na busca é de 2024, portanto evitar horário como garantia corrente.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S20",
+      "title": "Patris corde — Carta Apostólica",
+      "organization": "Santa Sé / Papa Francisco",
+      "url": "https://www.vatican.va/content/francesco/pt/apost_letters/documents/papa-francesco-lettera-ap_20201208_patris-corde.html",
+      "published_at": "2020-12-08",
+      "source_tier": "primaria",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S21",
+      "title": "Audiência geral: Festa do Trabalho e São José Operário",
+      "organization": "Santa Sé / João Paulo II",
+      "url": "https://www.vatican.va/content/john-paul-ii/pt/audiences/1984/documents/hf_jp-ii_aud_19840501.html",
+      "published_at": "1984-05-01",
+      "source_tier": "primaria",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S22",
+      "title": "São José trabalhador",
+      "organization": "CNBB",
+      "url": "https://www.cnbb.org.br/sao-jose-trabalhador/",
+      "published_at": "2022-05-02",
+      "source_tier": "institucional",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S23",
+      "title": "Itaperuna — Mapa CT&I do RJ",
+      "organization": "SECTI-RJ",
+      "url": "https://mapa.secti.rj.gov.br/municipio/3302205",
+      "published_at": "2026-11-27",
+      "source_tier": "oficial",
+      "notes": "Indicadores agregados de fontes de terceiros, sujeitos a revisão.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S24",
+      "title": "Autora escreve sobre história da Paróquia S. José do Avahy",
+      "organization": "O Dia",
+      "url": "https://odia.ig.com.br/itaperuna/2024/11/amp/6951886-autora-escreve-sobre-a-historia-da-paroquia-s-jose-do-avahy.html",
+      "published_at": "2024-11-12",
+      "source_tier": "jornalistica",
+      "notes": "Publicação cita 1925, em divergência com a ficha da Diocese 1926.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S25",
+      "title": "Corrida e caminhada destaque da Festa de São José",
+      "organization": "Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/caminhada-e-corrida-destaque-da-festa-de-sao-jose-em-itaperuna/",
+      "published_at": "2020-03-12",
+      "source_tier": "institucional",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S26",
+      "title": "Solenidade marca abertura do centenário da Paróquia",
+      "organization": "Jornal do Noroeste Online",
+      "url": "https://www.jornaldonoroesteonline.com.br/2025/12/solenidade-marca-abertura-das.html",
+      "published_at": "2025-12-20",
+      "source_tier": "jornalistica",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S27",
+      "title": "Igreja Matriz São José do Avahy — notícia de turismo",
+      "organization": "Rotas RJ",
+      "url": "https://www.rotasrj.com/2023/01/16/2638/",
+      "published_at": "2023-01-16",
+      "source_tier": "secundaria",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S28",
+      "title": "São José — solenidade litúrgica de 19 de março",
+      "organization": "Santa Sé / Papa Francisco",
+      "url": "https://www.vatican.va/content/francesco/pt/homilies/2013/documents/papa-francesco_20130319_omelia-inizio-pontificato.html",
+      "published_at": "2013-03-19",
+      "source_tier": "primaria",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S29",
+      "title": "História da região e papel de São José do Avaí",
+      "organization": "Tribunal de Contas do RJ",
+      "url": "https://www.tcerj.tc.br/documents/10180/74189685/Estudo%20Socioecon%C3%B4mico%202017%20-%20Itaperuna.pdf",
+      "published_at": "2017",
+      "source_tier": "oficial",
+      "notes": "O estudo tem provável erro gráfico 1895/1885; preferir IBGE para cronologia administrativa.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S30",
+      "title": "Consulta de bens culturais tombados",
+      "organization": "Iphan / gov.br",
+      "url": "https://www.gov.br/pt-br/servicos/consultar-banco-de-dados-de-bens-culturais-tombados",
+      "published_at": "2026-10-09",
+      "source_tier": "oficial",
+      "notes": "Página ensina consultar tombamentos, mas não comprova tombamento desta igreja.",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S31",
+      "title": "Detalhes sobre os 19 de março e São José",
+      "organization": "Santa Sé / João Paulo II",
+      "url": "https://www.vatican.va/content/john-paul-ii/pt/angelus/2002/documents/hf_jp-ii_ang_20020317.html",
+      "published_at": "2002-03-17",
+      "source_tier": "primaria",
+      "notes": "",
+      "consulted_at": "2026-12-10"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F0001",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "edificio",
+      "predicate": "nome",
+      "statement": "A denominação institucional da paróquia é São José do Avahy.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "AVAHY",
+      "source_ids": [
+        "S01",
+        "S18"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0002",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "edificio",
+      "predicate": "localizacao",
+      "statement": "O templo está na Avenida Cardoso Moreira, 380, Centro, Itaperuna, RJ.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "CARDOSOMOREIRA",
+      "source_ids": [
+        "S01",
+        "S18"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0003",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "edificio",
+      "predicate": "bairro",
+      "statement": "A matriz fica no Centro de Itaperuna.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "CENTRO",
+      "source_ids": [
+        "S01",
+        "S18"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0004",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "edificio",
+      "predicate": "municipio",
+      "statement": "A matriz está localizada em Itaperuna, estado do Rio de Janeiro.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ITAPERUNA",
+      "source_ids": [
+        "S01",
+        "S18"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0005",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "edificio",
+      "predicate": "cep",
+      "statement": "CEP cadastrado da paróquia: 28300-000.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "28300000",
+      "source_ids": [
+        "S01",
+        "S18"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0006",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "edificio",
+      "predicate": "vinculo",
+      "statement": "A Paróquia São José do Avahy integra a Diocese de Campos.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "DIOCESEDECAMPOS",
+      "source_ids": [
+        "S01",
+        "S18"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0007",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "edificio",
+      "predicate": "comunidade",
+      "statement": "A Diocese registra a natureza institucional como paróquia.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "PAROQUIA",
+      "source_ids": [
+        "S01",
+        "S18"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0008",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "edificio",
+      "predicate": "contato-telefone",
+      "statement": "Telefone público da secretaria paroquial: (22) 3822-2172.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "2238222172",
+      "source_ids": [
+        "S01",
+        "S18"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0009",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "edificio",
+      "predicate": "contato-email",
+      "statement": "Correio eletrônico institucional informado: psja@psja.org.br.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "PSJA",
+      "source_ids": [
+        "S01",
+        "S18"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0010",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "estilo",
+      "statement": "O estilo arquitetônico divulgado para a matriz é eclético.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ECLETICO",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0011",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "fachada",
+      "statement": "A igreja apresenta fachada frontal larga.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "FACHADA",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0012",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "torres",
+      "statement": "A fachada possui duas torres sineiras.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "DUASTORRES",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0013",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "escadaria",
+      "statement": "O acesso frontal possui duas escadarias laterais.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ESCADARIAS",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0014",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "posicao",
+      "statement": "O templo se situa elevado em relação ao logradouro e possui um muro de pedras.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ELEVAÇÃO",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0015",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "gruta",
+      "statement": "Entre as escadarias há uma gruta dedicada a Nossa Senhora de Lourdes.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "LOURDES",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0016",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "mosaico",
+      "statement": "A fachada possui representação de São José feita com azulejos.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "AZULEJOS",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0017",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "ponto-turistico",
+      "statement": "A matriz é incluída no inventário turístico estadual de Itaperuna.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "PATRIMONIO",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0018",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "ano-inauguracao",
+      "statement": "O portal de turismo informa a inauguração do templo atual em 1956.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1956",
+      "visual_token": "1956",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0019",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "ano-ampliacao",
+      "statement": "O portal de turismo informa ampliação em 1973.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1973",
+      "visual_token": "1973",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0020",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "salao",
+      "statement": "A ampliação de 1973 acrescentou um salão paroquial.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1973",
+      "visual_token": "SALAO1973",
+      "source_ids": [
+        "S02",
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0021",
+      "subject": "igreja-matriz",
+      "region": "mosaico",
+      "category": "arte",
+      "predicate": "icone",
+      "statement": "O painel de azulejos representa São José com o Menino Jesus.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "SAOJOSE",
+      "source_ids": [
+        "S04"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0022",
+      "subject": "igreja-matriz",
+      "region": "mosaico",
+      "category": "arte",
+      "predicate": "icone-anjo",
+      "statement": "A composição do painel inclui um coro de anjos, segundo relato diocesano.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ANJOS",
+      "source_ids": [
+        "S04"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0023",
+      "subject": "igreja-matriz",
+      "region": "mosaico",
+      "category": "arte",
+      "predicate": "sinos",
+      "statement": "Padre Humberto projetou dois campanários preparados para sinos.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "CAMPANARIOS",
+      "source_ids": [
+        "S04"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0024",
+      "subject": "igreja-matriz",
+      "region": "mosaico",
+      "category": "arte",
+      "predicate": "proporcao",
+      "statement": "Os campanários são descritos pela Diocese como parte de destaque da fachada.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "TORRES",
+      "source_ids": [
+        "S04"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0025",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "capela-anterior",
+      "statement": "Relato local situa uma capela anterior no lugar em 1887.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1887",
+      "visual_token": "CAPELA1887",
+      "source_ids": [
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0026",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "primeira-capela",
+      "statement": "O relato local usa o apelido Igrejinha de Minha Terra para a antiga capela.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "IGREJINHA",
+      "source_ids": [
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0027",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "arquitetura",
+      "predicate": "construcao-envolvente",
+      "statement": "Segundo memória publicada, a nova igreja foi erguida ao redor da antiga, sem demolição imediata.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "IGREJAVIVA",
+      "source_ids": [
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0028",
+      "subject": "igreja-matriz",
+      "region": "mosaico",
+      "category": "arte",
+      "predicate": "imagem-madeira",
+      "statement": "A imagem de São José entronizada em 1955 é descrita como escultura em madeira nobre.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "MADEIRA",
+      "source_ids": [
+        "S04",
+        "S07"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0029",
+      "subject": "igreja-matriz",
+      "region": "mosaico",
+      "category": "arte",
+      "predicate": "imagem-olhos",
+      "statement": "Relatos indicam olhos de vidro na escultura de São José.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "OLHOSDEVIDRO",
+      "source_ids": [
+        "S04",
+        "S07"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0030",
+      "subject": "igreja-matriz",
+      "region": "mosaico",
+      "category": "arte",
+      "predicate": "entronizacao",
+      "statement": "A imagem de São José foi entronizada em 10 de dezembro de 1955.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1955-12-10",
+      "visual_token": "1955",
+      "source_ids": [
+        "S04",
+        "S07"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0031",
+      "subject": "igreja-matriz",
+      "region": "mosaico",
+      "category": "arte",
+      "predicate": "artista",
+      "statement": "Fonte diocesana descreve autor da imagem como artista italiano não identificado.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ARTISTAITALIANO",
+      "source_ids": [
+        "S04",
+        "S07"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0032",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "historico",
+      "predicate": "bencao",
+      "statement": "Dom Antônio de Castro Mayer deu bênção solene à nova matriz em 1º de maio de 1959.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1959-05-01",
+      "visual_token": "1959",
+      "source_ids": [
+        "S07",
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0033",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "historico",
+      "predicate": "inacabados",
+      "statement": "Relato da bênção de 1959 menciona vitrais, sinos e órgão ainda pendentes naquele momento.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "VITRAIS",
+      "source_ids": [
+        "S07",
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0034",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "historico",
+      "predicate": "inicio-obras",
+      "statement": "Transcrição secundária do Livro de Tombo localiza a retomada das obras nos últimos dias de dezembro de 1948.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1948-12",
+      "visual_token": "1948",
+      "source_ids": [
+        "S07",
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0035",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "conservacao",
+      "predicate": "telhado",
+      "statement": "A Diocese noticiou início de substituição do telhado da matriz em maio de 2025.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2025-05-12",
+      "visual_token": "TELHADO",
+      "source_ids": [
+        "S12"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0036",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "conservacao",
+      "predicate": "conservacao",
+      "statement": "A manutenção do telhado foi associada à segurança estrutural e acolhimento dos fiéis.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2025-05",
+      "visual_token": "PRESERVACAO",
+      "source_ids": [
+        "S12"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0037",
+      "subject": "igreja-matriz",
+      "region": "fachada",
+      "category": "conservacao",
+      "predicate": "centenario-obras",
+      "statement": "A reforma foi divulgada como preparação para o centenário paroquial.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2025-05",
+      "visual_token": "CENTENARIO2026",
+      "source_ids": [
+        "S12"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0038",
+      "subject": "paroquia-sao-jose",
+      "region": "fachada",
+      "category": "institucional",
+      "predicate": "criacao",
+      "statement": "A Diocese registra a criação da paróquia em 18 de dezembro de 1926.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1926-12-18",
+      "visual_token": "1926",
+      "source_ids": [
+        "S01",
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0039",
+      "subject": "paroquia-sao-jose",
+      "region": "fachada",
+      "category": "institucional",
+      "predicate": "paroco",
+      "statement": "A ficha consultada identifica Pe. Luiz Carlos Reis de Amorim como pároco.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "LUIZCARLOS",
+      "source_ids": [
+        "S01",
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0040",
+      "subject": "paroquia-sao-jose",
+      "region": "fachada",
+      "category": "institucional",
+      "predicate": "vigario",
+      "statement": "A ficha consultada identifica Pe. Luís Filipe Cardoso de Azeredo como vigário paroquial.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "LUISFILIPE",
+      "source_ids": [
+        "S01",
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0041",
+      "subject": "paroquia-sao-jose",
+      "region": "fachada",
+      "category": "institucional",
+      "predicate": "diacono1",
+      "statement": "A ficha identifica Josilton Tostes dos Santos como diácono permanente.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "JOSILTON",
+      "source_ids": [
+        "S01",
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0042",
+      "subject": "paroquia-sao-jose",
+      "region": "fachada",
+      "category": "institucional",
+      "predicate": "diacono2",
+      "statement": "A ficha identifica Francelino da Silva Júnior como diácono permanente.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "FRANCELINO",
+      "source_ids": [
+        "S01",
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0043",
+      "subject": "paroquia-sao-jose",
+      "region": "fachada",
+      "category": "institucional",
+      "predicate": "diacono3",
+      "statement": "A ficha identifica Renato Merigue Rodrigues como diácono permanente.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "RENATO",
+      "source_ids": [
+        "S01",
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0044",
+      "subject": "paroquia-sao-jose",
+      "region": "fachada",
+      "category": "institucional",
+      "predicate": "ano-fundacao-divergente",
+      "statement": "Reportagem de 2024 menciona 18 de dezembro de 1925 como data da fundação da paróquia.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1925-12-18",
+      "visual_token": "1925",
+      "source_ids": [
+        "S24"
+      ],
+      "status": "conflicting"
+    },
+    {
+      "id": "F0045",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "servicos",
+      "predicate": "missas-semana",
+      "statement": "Página paroquial lista missas de segunda a sexta às 7h30 e às 19h.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "MISSAS",
+      "source_ids": [
+        "S18"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0046",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "servicos",
+      "predicate": "missas-sabado",
+      "statement": "Página paroquial lista missa aos sábados às 7h30.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "SABADO",
+      "source_ids": [
+        "S18"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0047",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "servicos",
+      "predicate": "missas-domingo",
+      "statement": "Página paroquial lista missas dominicais às 7h, 9h, 17h e 19h.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "DOMINGO",
+      "source_ids": [
+        "S18"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0048",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "servicos",
+      "predicate": "confissoes",
+      "statement": "Página paroquial lista confissões às segundas 18h e sextas 19h.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "CONFISSOES",
+      "source_ids": [
+        "S18"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0049",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "servicos",
+      "predicate": "secretaria",
+      "statement": "Página paroquial lista expediente da secretaria paroquial de segunda a sexta e aos sábados.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "SECRETARIA",
+      "source_ids": [
+        "S18"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0050",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "servicos",
+      "predicate": "batizados",
+      "statement": "Página paroquial menciona batizados nos 2º e 4º domingos, com horário sujeito a confirmação.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "BATIZADOS",
+      "source_ids": [
+        "S18"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0051",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "servicos",
+      "predicate": "casamentos",
+      "statement": "Página paroquial anuncia agendamento de casamentos sujeito a consulta à secretaria.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "CASAMENTOS",
+      "source_ids": [
+        "S18"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0052",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "servicos",
+      "predicate": "capela-pedro",
+      "statement": "Página da paróquia lista a Capela São Pedro entre as comunidades atendidas.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "SAOPEDRO",
+      "source_ids": [
+        "S18"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0053",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "servicos",
+      "predicate": "capela-tarcisio",
+      "statement": "Página da paróquia lista a Capela São Tarcísio entre as comunidades atendidas.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "SAOTARCISIO",
+      "source_ids": [
+        "S18"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0054",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "terco",
+      "statement": "Aviso paroquial de 2024 mencionava terço de São José pelas famílias às quartas.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "TERCODAS FAMILIAS",
+      "source_ids": [
+        "S19"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0055",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "oracao",
+      "statement": "Aviso paroquial de 2024 mencionava grupos de oração no salão paroquial.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ORACAO",
+      "source_ids": [
+        "S19"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0056",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "corrida",
+      "statement": "A Diocese descreveu Corrida e Caminhada de São José como tradição em 2020.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2020-03",
+      "visual_token": "CORRIDASAOJOSE",
+      "source_ids": [
+        "S25"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0057",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "corrida-data",
+      "statement": "A edição descrita em 2020 estava programada para o dia 19 de março.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2020-03-19",
+      "visual_token": "19MARCO",
+      "source_ids": [
+        "S25"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0058",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "corrida-largada",
+      "statement": "Em 2020 a Praça Nilo Peçanha foi indicada como local de largada da corrida.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2020-03-19",
+      "visual_token": "NILOPECANHA",
+      "source_ids": [
+        "S25"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0059",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "corrida-percurso",
+      "statement": "O percurso divulgado para 2020 era de 5 km.",
+      "value_number": 5,
+      "value_unit": "km",
+      "date": "2020-03-19",
+      "visual_token": "5KM",
+      "source_ids": [
+        "S25"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0060",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "coroinhas",
+      "statement": "A Diocese noticiou investidura de 24 novos coroinhas em setembro de 2026.",
+      "value_number": 24,
+      "value_unit": "pessoas",
+      "date": "2026-09-25",
+      "visual_token": "24COROINHAS",
+      "source_ids": [
+        "S14"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0061",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "investidura",
+      "statement": "A cerimônia ocorreu em missa de 25 de setembro de 2026, segundo reportagem publicada no dia 27.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2026-09-25",
+      "visual_token": "2026",
+      "source_ids": [
+        "S14"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0062",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "crisma",
+      "statement": "A Diocese informou crismas em 6 e 7 de novembro de 2026.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2026-11-06",
+      "visual_token": "CRISMA",
+      "source_ids": [
+        "S13"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0063",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "crismandos",
+      "statement": "A reportagem informa participação de mais de 120 jovens e adultos nas celebrações.",
+      "value_number": 120,
+      "value_unit": "pessoas (limite inferior)",
+      "date": "2026-11-07",
+      "visual_token": "120PESSOAS",
+      "source_ids": [
+        "S13"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0064",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "vida-comunitaria",
+      "predicate": "bispo",
+      "statement": "As celebrações de crisma em novembro de 2026 foram presididas por Dom Roberto Francisco.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2026-11-07",
+      "visual_token": "DOMROBERTO",
+      "source_ids": [
+        "S13"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0065",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "centenario",
+      "predicate": "centenario",
+      "statement": "A paróquia iniciou comemorações do quinzenário do centenário em 6 de dezembro de 2026.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2026-12-06",
+      "visual_token": "CENTENARIO",
+      "source_ids": [
+        "S15"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0066",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "centenario",
+      "predicate": "corrida-centenario",
+      "statement": "O início do quinzenário de 2026 incluiu Corrida do Centenário.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2026-12-06",
+      "visual_token": "CORRIDA2026",
+      "source_ids": [
+        "S15"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0067",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "centenario",
+      "predicate": "luzes-natal",
+      "statement": "Na abertura do quinzenário, houve inauguração de ornamentação natalina.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2026-12-06",
+      "visual_token": "LUZES2026",
+      "source_ids": [
+        "S15"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0068",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "centenario",
+      "predicate": "missa-abertura",
+      "statement": "O início do quinzenário teve celebração religiosa noturna.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2026-12-06",
+      "visual_token": "MISSA2026",
+      "source_ids": [
+        "S15"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0069",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "centenario",
+      "predicate": "livro-lancamento",
+      "statement": "O livro do centenário foi apresentado em solenidade em 18 de dezembro de 2025.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2025-12-18",
+      "visual_token": "LIVRO2025",
+      "source_ids": [
+        "S11",
+        "S26"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0070",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "centenario",
+      "predicate": "livro-autora",
+      "statement": "A obra histórica foi escrita por Suely de Paula Coutinho.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "SUELYCOUTINHO",
+      "source_ids": [
+        "S11",
+        "S26"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0071",
+      "subject": "paroquia-sao-jose",
+      "region": "porta",
+      "category": "centenario",
+      "predicate": "celebracao-2025",
+      "statement": "Notícia local registra missa e solenidade vinculadas ao lançamento do livro em dezembro de 2025.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2025-12-18",
+      "visual_token": "MEMORIA2025",
+      "source_ids": [
+        "S11",
+        "S26"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0072",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "nascimento-ano",
+      "statement": "Humberto Lindelauf nasceu na Alemanha em 1910, conforme notícia diocesana.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1910",
+      "visual_token": "1910",
+      "source_ids": [
+        "S05",
+        "S06"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0073",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "origem",
+      "statement": "Humberto Lindelauf era natural de Aachen, na Alemanha.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "AACHEN",
+      "source_ids": [
+        "S05",
+        "S06"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0074",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "chegada-itaperuna",
+      "statement": "O padre chegou a Itaperuna em 1947.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1947",
+      "visual_token": "1947",
+      "source_ids": [
+        "S05",
+        "S06"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0075",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "permanencia",
+      "statement": "Fontes religiosas descrevem permanência de 22 anos ligada a Itaperuna.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "22ANOS",
+      "source_ids": [
+        "S05",
+        "S06"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0076",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "formacao",
+      "statement": "A Diocese menciona conhecimentos de arquitetura e engenharia do sacerdote.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ARQUITETURA",
+      "source_ids": [
+        "S05",
+        "S06"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0077",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "ensino",
+      "statement": "O sacerdote é lembrado por atividades no ensino de matemática, química, línguas e música.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ENSINO",
+      "source_ids": [
+        "S05",
+        "S06"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0078",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "obra-matriz",
+      "statement": "A atual matriz foi construída sob liderança de Pe. Humberto, conforme relato religioso e biográfico.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "HUMBERTO",
+      "source_ids": [
+        "S05",
+        "S06"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0079",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "data-nascimento",
+      "statement": "Pesquisa histórica local informa nascimento em 18 de junho de 1910.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1910-06-18",
+      "visual_token": "1910",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0080",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "chegada-brasil",
+      "statement": "Pesquisa local relata chegada de Pe. Humberto ao Brasil em 26 de outubro de 1937.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1937-10-26",
+      "visual_token": "1937",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0081",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "posse",
+      "statement": "Transcrição local do Livro de Tombo registra posse em 24 de outubro de 1947.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1947-10-24",
+      "visual_token": "1947",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0082",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "posse-funcao",
+      "statement": "Segundo transcrição, tomou posse como co-pároco para auxiliar Pe. Salvador Cetrângulo.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1947-10-24",
+      "visual_token": "COPAROCO",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0083",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "iniciativa-fundos",
+      "statement": "Segundo jornal de época citado por pesquisador, novena de novembro de 1947 buscava recursos para obras da matriz.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1947-11-19",
+      "visual_token": "QUERMESSES",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0084",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "falecimento",
+      "statement": "Pesquisa histórica local informa falecimento na Alemanha em 9 de outubro de 1969.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1969-10-09",
+      "visual_token": "1969",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0085",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "obras-educacao",
+      "statement": "Fonte religiosa atribui-lhe atuação no Ginásio São José e na formação superior em Filosofia.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "EDUCACAO",
+      "source_ids": [
+        "S06"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0086",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "obras-asilo",
+      "statement": "Fonte religiosa o relaciona à fundação do Asilo Santo Antônio dos Pobres.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ASILO",
+      "source_ids": [
+        "S06"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0087",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "obras-patronato",
+      "statement": "Fonte religiosa o relaciona ao Patronato em Itaperuna.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "PATRONATO",
+      "source_ids": [
+        "S06"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0088",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "obras-igrejas",
+      "statement": "Fonte religiosa atribui-lhe intervenções em igrejas de São Benedito, Santa Rita e Nossa Senhora do Rosário de Fátima.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "COMUNIDADE",
+      "source_ids": [
+        "S06"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0089",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "obras-telefonia",
+      "statement": "Fonte religiosa registra seu envolvimento com iniciativas de telefonia e serviços locais.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "TELEFONIA",
+      "source_ids": [
+        "S06"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0090",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "producao-literaria",
+      "statement": "Fonte biográfica relata textos literários em alemão de autoria do sacerdote.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "LITERATURA",
+      "source_ids": [
+        "S06"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0091",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "organista",
+      "statement": "Fonte religiosa descreve Pe. Humberto como organista e compositor sacro.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "MUSICA",
+      "source_ids": [
+        "S06"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0092",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "pesquisa",
+      "statement": "João Pedro Dutra realizou pesquisa histórica sobre a trajetória de Pe. Humberto.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "HISTORIADOR",
+      "source_ids": [
+        "S06"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0093",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "memoria",
+      "predicate": "exposicao-2019",
+      "statement": "Exposição sobre vida e obra de Pe. Humberto foi aberta em 12 de outubro de 2019.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2019-10-12",
+      "visual_token": "EXPOSICAO2019",
+      "source_ids": [
+        "S04"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0094",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "memoria",
+      "predicate": "local-exposicao",
+      "statement": "A exposição de 2019 ocorreu no salão paroquial da matriz.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "SALAO",
+      "source_ids": [
+        "S04"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0095",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "memoria",
+      "predicate": "livro-tombo",
+      "statement": "Pesquisa publicada refere-se à página 33 do Livro de Tombo paroquial.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "LIVRODETOMBO",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0096",
+      "subject": "humberto-lindelauf",
+      "region": "torre-esquerda",
+      "category": "memoria",
+      "predicate": "pessoal",
+      "statement": "O texto histórico reproduz a profissão de fé vinculada à posse em outubro de 1947.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "MEMORIA1947",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0097",
+      "subject": "miguel-angelo-cetrangulo",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "terreno-1891",
+      "statement": "Relato local diz que Pe. Miguel Ângelo Cetrangulo solicitou doação de terreno à Câmara em 1891.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1891",
+      "visual_token": "1891",
+      "source_ids": [
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0098",
+      "subject": "miguel-angelo-cetrangulo",
+      "region": "torre-esquerda",
+      "category": "personagem",
+      "predicate": "faixa-terreno",
+      "statement": "O mesmo relato menciona pedido de 20 metros em cada lado da capela.",
+      "value_number": 20,
+      "value_unit": "m (relatados)",
+      "date": "1891",
+      "visual_token": "20METROS",
+      "source_ids": [
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0099",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "titulo",
+      "statement": "Na tradição católica, São José é esposo de Maria e pai legal de Jesus.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ESPOSODEMARIA",
+      "source_ids": [
+        "S20",
+        "S28",
+        "S22"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0100",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "oficio",
+      "statement": "A tradição evangélica o apresenta associado ao ofício de carpinteiro.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "CARPINTEIRO",
+      "source_ids": [
+        "S20",
+        "S28",
+        "S22"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0101",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "virtude",
+      "statement": "O Evangelho de Mateus descreve José como justo.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "JUSTO",
+      "source_ids": [
+        "S20",
+        "S28",
+        "S22"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0102",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "protecao",
+      "statement": "O texto Patris corde apresenta José como guardião de Jesus e Maria.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "GUARDIAO",
+      "source_ids": [
+        "S20",
+        "S28",
+        "S22"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0103",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "padroeiro",
+      "statement": "São José é venerado como padroeiro da Igreja universal.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "PADROEIRO",
+      "source_ids": [
+        "S20",
+        "S28",
+        "S22"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0104",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "festa-marco",
+      "statement": "A solenidade de São José, esposo de Maria, é associada a 19 de março.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "19MARCO",
+      "source_ids": [
+        "S20",
+        "S28",
+        "S22"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0105",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "festa-maio",
+      "statement": "A Festa de São José Operário é celebrada em 1º de maio.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "1MAIO",
+      "source_ids": [
+        "S20",
+        "S28",
+        "S22"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0106",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "trabalho",
+      "statement": "A reflexão cristã destaca a dignidade do trabalho na figura de José.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "TRABALHO",
+      "source_ids": [
+        "S20",
+        "S28",
+        "S22"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0107",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "patrocinio-1870",
+      "statement": "São José foi proclamado padroeiro da Igreja universal em 8 de dezembro de 1870.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1870-12-08",
+      "visual_token": "1870",
+      "source_ids": [
+        "S20",
+        "S21"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0108",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "festa-operario-1955",
+      "statement": "Pio XII instituiu a celebração de São José Operário em 1955.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1955",
+      "visual_token": "1955",
+      "source_ids": [
+        "S20",
+        "S21"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0109",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "patris-corde",
+      "statement": "Francisco publicou a carta apostólica Patris corde em 8 de dezembro de 2020.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2020-12-08",
+      "visual_token": "2020",
+      "source_ids": [
+        "S20",
+        "S21"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0110",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "ano-sao-jose",
+      "statement": "A carta Patris corde foi associada ao 150º aniversário da proclamação como patrono universal.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2020",
+      "visual_token": "150ANOS",
+      "source_ids": [
+        "S20",
+        "S21"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0111",
+      "subject": "sao-jose",
+      "region": "cruz",
+      "category": "santoral",
+      "predicate": "quatro-sonhos",
+      "statement": "Patris corde associa a vida de José a quatro sonhos narrados por Mateus.",
+      "value_number": 4,
+      "value_unit": "sonhos",
+      "date": null,
+      "visual_token": "4SONHOS",
+      "source_ids": [
+        "S20",
+        "S21"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0112",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "toponimo",
+      "statement": "Itaperuna é um nome associado historicamente à ideia de pedra preta, segundo histórico do IBGE.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "PEDRAPRETA",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0113",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "gentilico",
+      "statement": "O gentílico oficial é itaperunense.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ITAPERUNENSE",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0114",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "primeira-formacao",
+      "statement": "Em 24 de novembro de 1885, ato provincial elevou Natividade de Itaperuna à categoria de vila.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1885-11-24",
+      "visual_token": "1885",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0115",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "transferencia-sede",
+      "statement": "Lei provincial de 29 de dezembro de 1887 transferiu a sede para o Arraial de Porto Alegre, então São José do Avaí.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1887-12-29",
+      "visual_token": "1887",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0116",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "denominacao-1887",
+      "statement": "São José do Avaí foi denominação histórica do núcleo que se tornou a sede de Itaperuna.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1887",
+      "visual_token": "SAOJOSEDOAVAI",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0117",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "cidade-1889",
+      "statement": "Decreto de 6 de dezembro de 1889 elevou a localidade à condição de cidade com nome Itaperuna.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1889-12-06",
+      "visual_token": "1889",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0118",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "antigo-porto-alegre",
+      "statement": "A área da futura sede já foi chamada Arraial de Porto Alegre.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "PORTOALEGRE",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0119",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "regiao-hidrografica",
+      "statement": "Itaperuna integra a Região Hidrográfica IX — Baixo Paraíba do Sul e Itabapoana.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "RHIX",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0120",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "bacia",
+      "statement": "O município pertence à bacia hidrográfica do Rio Paraíba do Sul.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "PARAIBADOSUL",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0121",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "rio-urbano",
+      "statement": "O Rio Muriaé corta a área urbana de Itaperuna.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "RIOMURIAE",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0122",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "relief",
+      "statement": "A sede apresenta planícies e terraços fluviais acompanhando o Rio Muriaé.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "PLANICIES",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0123",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "relevo",
+      "statement": "O município possui áreas de morros altos e baixos em torno do vale urbano.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "MORROS",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0124",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "distritos-total",
+      "statement": "O plano municipal de 2023 enumera sete distritos.",
+      "value_number": 7,
+      "value_unit": "distritos",
+      "date": null,
+      "visual_token": "7DISTRITOS",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0125",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "distrito-itaperuna",
+      "statement": "Itaperuna integra a relação de distritos publicada no plano municipal de 2023.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ITAPERUNA",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0126",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "distrito-boa-ventura",
+      "statement": "Boa Ventura integra a relação de distritos publicada no plano municipal de 2023.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "BOA VENTURA",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0127",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "distrito-comendador-venâncio",
+      "statement": "Comendador Venâncio integra a relação de distritos publicada no plano municipal de 2023.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "COMENDADOR VENÂNCIO",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0128",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "distrito-itajara",
+      "statement": "Itajara integra a relação de distritos publicada no plano municipal de 2023.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ITAJARA",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0129",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "distrito-nossa-senhora-da-penha",
+      "statement": "Nossa Senhora da Penha integra a relação de distritos publicada no plano municipal de 2023.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "NOSSA SENHORA DA PENHA",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0130",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "distrito-raposo",
+      "statement": "Raposo integra a relação de distritos publicada no plano municipal de 2023.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "RAPOSO",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0131",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "territorio",
+      "predicate": "distrito-retiro-do-muriaé",
+      "statement": "Retiro do Muriaé integra a relação de distritos publicada no plano municipal de 2023.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "RETIRO DO MURIAÉ",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0132",
+      "subject": "rio-muriae",
+      "region": "rio",
+      "category": "hidrologia",
+      "predicate": "rio-funcao",
+      "statement": "O Rio Muriaé é afluente da margem esquerda do Rio Paraíba do Sul.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "AFLUENTE",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0133",
+      "subject": "rio-muriae",
+      "region": "rio",
+      "category": "hidrologia",
+      "predicate": "rio-origem",
+      "statement": "Sua origem é associada à confluência dos ribeirões Samambaia e Bonsucesso, perto de Miraí (MG).",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "MIRAI",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0134",
+      "subject": "rio-muriae",
+      "region": "rio",
+      "category": "hidrologia",
+      "predicate": "rio-comprimento",
+      "statement": "O documento municipal indica extensão aproximada de 300 km para o Rio Muriaé.",
+      "value_number": 300,
+      "value_unit": "km (aprox.)",
+      "date": null,
+      "visual_token": "300KM",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0135",
+      "subject": "rio-muriae",
+      "region": "rio",
+      "category": "hidrologia",
+      "predicate": "bacia-area",
+      "statement": "O documento municipal estima em 8.230 km² a área de drenagem do Rio Muriaé.",
+      "value_number": 8230,
+      "value_unit": "km² (aprox.)",
+      "date": null,
+      "visual_token": "8230KM2",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0136",
+      "subject": "rio-muriae",
+      "region": "rio",
+      "category": "hidrologia",
+      "predicate": "afluentes",
+      "statement": "O Rio Muriaé recebe contribuições dos rios Glória e Carangola.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "CARANGOLA",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0137",
+      "subject": "rio-muriae",
+      "region": "rio",
+      "category": "hidrologia",
+      "predicate": "planicie",
+      "statement": "No território fluminense, o documento descreve o Rio Muriaé com características de rio de planície.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "RIODEPLANICIE",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0138",
+      "subject": "rio-muriae",
+      "region": "rio",
+      "category": "hidrologia",
+      "predicate": "cheia-1997",
+      "statement": "Plano municipal relata cheia importante em 1997, com inundações em Itaperuna.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "1997",
+      "visual_token": "1997",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0139",
+      "subject": "rio-muriae",
+      "region": "rio",
+      "category": "hidrologia",
+      "predicate": "cheia-altura",
+      "statement": "Fonte técnica registra alturas de inundação acima de 1 metro na área central em evento de 1997.",
+      "value_number": 1,
+      "value_unit": "m (limite inferior)",
+      "date": "1997",
+      "visual_token": "1METRO",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0140",
+      "subject": "rio-muriae",
+      "region": "rio",
+      "category": "hidrologia",
+      "predicate": "monitoramento",
+      "statement": "O plano de recursos hídricos é citado como fonte de estudos de vazão e cheias no Muriaé.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "MONITORAMENTO",
+      "source_ids": [
+        "S16"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0141",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "codigo-ibge",
+      "statement": "Código IBGE de Itaperuna: 3302205.",
+      "value_number": 3302205,
+      "value_unit": "código",
+      "date": null,
+      "visual_token": "3302205",
+      "source_ids": [
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0142",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "censo-2022",
+      "statement": "O Censo 2022 registrou 101.041 habitantes em Itaperuna.",
+      "value_number": 101041,
+      "value_unit": "pessoas",
+      "date": "2022",
+      "visual_token": "101041",
+      "source_ids": [
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0143",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "estimativa-2026",
+      "statement": "Estimativa de população para 2026: 107.322 habitantes.",
+      "value_number": 107322,
+      "value_unit": "pessoas",
+      "date": "2026",
+      "visual_token": "107322",
+      "source_ids": [
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0144",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "area-2025",
+      "statement": "Área territorial informada para 2025: 1.106,694 km².",
+      "value_number": 1106.694,
+      "value_unit": "km²",
+      "date": "2025",
+      "visual_token": "1106694",
+      "source_ids": [
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0145",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "densidade-2022",
+      "statement": "Densidade demográfica no Censo 2022: 91,30 habitantes por km².",
+      "value_number": 91.3,
+      "value_unit": "hab./km²",
+      "date": "2022",
+      "visual_token": "9130",
+      "source_ids": [
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0146",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "idh-2010",
+      "statement": "IDHM publicado de Itaperuna: 0,730, referente a 2010.",
+      "value_number": 0.73,
+      "value_unit": "índice",
+      "date": "2010",
+      "visual_token": "IDH0730",
+      "source_ids": [
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0147",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "pib-per-capita-2023",
+      "statement": "PIB per capita publicado para 2023: R$ 40.257,29.",
+      "value_number": 40257.29,
+      "value_unit": "R$/habitante",
+      "date": "2023",
+      "visual_token": "PIB2023",
+      "source_ids": [
+        "S17"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0148",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "macrorregiao",
+      "statement": "O mapa de CT&I do RJ classifica Itaperuna na Região de Governo Noroeste Fluminense.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "NOROESTE",
+      "source_ids": [
+        "S23"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0149",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "pib-agregado",
+      "statement": "Fonte estadual informa PIB municipal aproximado de R$ 4,1 bilhões em 2023.",
+      "value_number": 4100000000.0,
+      "value_unit": "R$ (aprox.)",
+      "date": "2023",
+      "visual_token": "41BILHOES",
+      "source_ids": [
+        "S23"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0150",
+      "subject": "itaperuna",
+      "region": "base",
+      "category": "indicadores",
+      "predicate": "territorio-regional",
+      "statement": "O mapa estadual inclui Itaperuna entre 13 municípios do Noroeste Fluminense.",
+      "value_number": 13,
+      "value_unit": "municípios",
+      "date": null,
+      "visual_token": "13MUNICIPIOS",
+      "source_ids": [
+        "S23"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0151",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "autora",
+      "statement": "Suely de Paula Coutinho é autora do livro Centenário da Paróquia São José do Avahy.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "SUELYCOUTINHO",
+      "source_ids": [
+        "S09"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0152",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "edicao-2",
+      "statement": "A segunda edição do livro é datada de 2026.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2026",
+      "visual_token": "2026",
+      "source_ids": [
+        "S09"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0153",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "paginas-2",
+      "statement": "A segunda edição tem 502 páginas, conforme ficha editorial.",
+      "value_number": 502,
+      "value_unit": "páginas",
+      "date": "2026",
+      "visual_token": "502PAGINAS",
+      "source_ids": [
+        "S09"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0154",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "isbn-2",
+      "statement": "ISBN da segunda edição: 978-65-5456-220-1.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ISBN",
+      "source_ids": [
+        "S09"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0155",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "doi-2",
+      "statement": "DOI da segunda edição: 10.52695/978-65-5456-220-1.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "DOI",
+      "source_ids": [
+        "S09"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0156",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "edicao-1",
+      "statement": "A primeira edição bibliografada é datada de 2026.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2026",
+      "visual_token": "EDICAO1",
+      "source_ids": [
+        "S10"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0157",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "paginas-1",
+      "statement": "A primeira edição tem 434 páginas, segundo a editora.",
+      "value_number": 434,
+      "value_unit": "páginas",
+      "date": "2026",
+      "visual_token": "434PAGINAS",
+      "source_ids": [
+        "S10"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0158",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "isbn-1",
+      "statement": "ISBN da primeira edição: 978-65-5456-148-8.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "ISBN1",
+      "source_ids": [
+        "S10"
+      ],
+      "status": "confirmed_by_source"
+    },
+    {
+      "id": "F0159",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "projeto-2024",
+      "statement": "Em novembro de 2024, Suely Coutinho já preparava livro dedicado ao centenário da paróquia.",
+      "value_number": null,
+      "value_unit": null,
+      "date": "2024-11",
+      "visual_token": "PESQUISA2024",
+      "source_ids": [
+        "S24"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0160",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "capitulos-anunciados",
+      "statement": "Reportagem de 2024 mencionava projeto editorial com 27 capítulos.",
+      "value_number": 27,
+      "value_unit": "capítulos previstos",
+      "date": "2024",
+      "visual_token": "27CAPITULOS",
+      "source_ids": [
+        "S24"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0161",
+      "subject": "livro-centenario",
+      "region": "fachada",
+      "category": "bibliografia",
+      "predicate": "assuntos",
+      "statement": "O projeto editorial anunciava cobertura de sacerdotes, pastoral, história e Concílio Vaticano II.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "HISTORIA",
+      "source_ids": [
+        "S24"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "F0162",
+      "subject": "contexto-editorial",
+      "region": "fachada",
+      "category": "documentacao",
+      "predicate": "tombamento-indeterminado",
+      "statement": "A consulta oficial do Iphan permite verificar bens tombados; a existência de tombamento da igreja não foi confirmada nesta pesquisa.",
+      "value_number": null,
+      "value_unit": null,
+      "date": null,
+      "visual_token": "TOMBAMENTO",
+      "source_ids": [
+        "S30"
+      ],
+      "status": "unverified"
+    }
+  ],
+  "events": [
+    {
+      "id": "E001",
+      "date": "1870-12-08",
+      "precision": "dia",
+      "title": "Proclamação de São José padroeiro da Igreja universal",
+      "subject": "sao-jose",
+      "source_ids": [
+        "S20"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E002",
+      "date": "1885-11-24",
+      "precision": "dia",
+      "title": "Ato provincial da vila de Natividade de Itaperuna",
+      "subject": "itaperuna",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E003",
+      "date": "1887-12-29",
+      "precision": "dia",
+      "title": "Sede transferida para Arraial de Porto Alegre/São José do Avaí",
+      "subject": "itaperuna",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E004",
+      "date": "1887",
+      "precision": "ano",
+      "title": "Capela antiga mencionada em relato local",
+      "subject": "igreja-matriz",
+      "source_ids": [
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "E005",
+      "date": "1889-12-06",
+      "precision": "dia",
+      "title": "Elevação à condição de cidade chamada Itaperuna",
+      "subject": "itaperuna",
+      "source_ids": [
+        "S03"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E006",
+      "date": "1891",
+      "precision": "ano",
+      "title": "Pedido de terreno citado por narrativa local",
+      "subject": "igreja-matriz",
+      "source_ids": [
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "E007",
+      "date": "1910-06-18",
+      "precision": "dia",
+      "title": "Nascimento de Pe. Humberto segundo pesquisa local",
+      "subject": "humberto-lindelauf",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "E008",
+      "date": "1926-12-18",
+      "precision": "dia",
+      "title": "Data de criação paroquial no cadastro diocesano",
+      "subject": "paroquia-sao-jose",
+      "source_ids": [
+        "S01"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E009",
+      "date": "1937-10-26",
+      "precision": "dia",
+      "title": "Chegada de Pe. Humberto ao Brasil segundo pesquisa local",
+      "subject": "humberto-lindelauf",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "E010",
+      "date": "1947-10-24",
+      "precision": "dia",
+      "title": "Posse de Pe. Humberto segundo transcrição do Livro de Tombo",
+      "subject": "humberto-lindelauf",
+      "source_ids": [
+        "S05",
+        "S07"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E011",
+      "date": "1948-12",
+      "precision": "mes",
+      "title": "Início de obras segundo transcrição secundária do Livro de Tombo",
+      "subject": "igreja-matriz",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "E012",
+      "date": "1955",
+      "precision": "ano",
+      "title": "Instituição da festa de São José Operário",
+      "subject": "sao-jose",
+      "source_ids": [
+        "S21"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E013",
+      "date": "1955-12-10",
+      "precision": "dia",
+      "title": "Entronização da imagem de São José",
+      "subject": "igreja-matriz",
+      "source_ids": [
+        "S04"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E014",
+      "date": "1956",
+      "precision": "ano",
+      "title": "Inauguração do templo atual segundo turismo estadual",
+      "subject": "igreja-matriz",
+      "source_ids": [
+        "S02"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E015",
+      "date": "1959-05-01",
+      "precision": "dia",
+      "title": "Bênção solene relatada da nova matriz",
+      "subject": "igreja-matriz",
+      "source_ids": [
+        "S07",
+        "S08"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "E016",
+      "date": "1969-10-09",
+      "precision": "dia",
+      "title": "Falecimento de Pe. Humberto segundo pesquisa local",
+      "subject": "humberto-lindelauf",
+      "source_ids": [
+        "S07"
+      ],
+      "status": "attributed"
+    },
+    {
+      "id": "E017",
+      "date": "1973",
+      "precision": "ano",
+      "title": "Ampliação com salão paroquial segundo turismo estadual",
+      "subject": "igreja-matriz",
+      "source_ids": [
+        "S02"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E018",
+      "date": "2019-10-12",
+      "precision": "dia",
+      "title": "Abertura da exposição sobre Pe. Humberto",
+      "subject": "humberto-lindelauf",
+      "source_ids": [
+        "S04"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E019",
+      "date": "2020-03-19",
+      "precision": "dia",
+      "title": "Corrida e caminhada de São José programadas para 2020",
+      "subject": "paroquia-sao-jose",
+      "source_ids": [
+        "S25"
+      ],
+      "status": "announced"
+    },
+    {
+      "id": "E020",
+      "date": "2020-12-08",
+      "precision": "dia",
+      "title": "Publicação de Patris corde",
+      "subject": "sao-jose",
+      "source_ids": [
+        "S20"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E021",
+      "date": "2025-05-12",
+      "precision": "dia",
+      "title": "Notícia de troca do telhado",
+      "subject": "igreja-matriz",
+      "source_ids": [
+        "S12"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E022",
+      "date": "2025-12-18",
+      "precision": "dia",
+      "title": "Solenidade e lançamento do livro do centenário",
+      "subject": "paroquia-sao-jose",
+      "source_ids": [
+        "S26"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E023",
+      "date": "2026-09-25",
+      "precision": "dia",
+      "title": "Investidura de 24 coroinhas",
+      "subject": "paroquia-sao-jose",
+      "source_ids": [
+        "S14"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E024",
+      "date": "2026-11-06",
+      "precision": "dia",
+      "title": "Primeiro dia de crismas informado para novembro",
+      "subject": "paroquia-sao-jose",
+      "source_ids": [
+        "S13"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E025",
+      "date": "2026-11-07",
+      "precision": "dia",
+      "title": "Segundo dia de crismas informado para novembro",
+      "subject": "paroquia-sao-jose",
+      "source_ids": [
+        "S13"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E026",
+      "date": "2026-12-06",
+      "precision": "dia",
+      "title": "Início do quinzenário do centenário",
+      "subject": "paroquia-sao-jose",
+      "source_ids": [
+        "S15"
+      ],
+      "status": "documented"
+    },
+    {
+      "id": "E027",
+      "date": "2026-12-18",
+      "precision": "dia",
+      "title": "Data correspondente a cem anos do registro diocesano de 18/12/1926",
+      "subject": "paroquia-sao-jose",
+      "source_ids": [
+        "S01"
+      ],
+      "status": "derived"
+    }
+  ],
+  "scriptural_references": [
+    {
+      "id": "B001",
+      "reference": "Mt 1,18",
+      "theme": "Maria e José",
+      "summary": "Mateus situa José como esposo de Maria.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B002",
+      "reference": "Mt 1,19",
+      "theme": "Justiça",
+      "summary": "Mateus caracteriza José como justo.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B003",
+      "reference": "Mt 1,20",
+      "theme": "Primeiro sonho",
+      "summary": "José recebe em sonho uma orientação sobre Maria.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B004",
+      "reference": "Mt 1,21",
+      "theme": "Nome de Jesus",
+      "summary": "O anjo anuncia o nome que será dado à criança.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B005",
+      "reference": "Mt 1,24-25",
+      "theme": "Acolhimento",
+      "summary": "José acolhe Maria e cumpre a orientação recebida.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B006",
+      "reference": "Mt 2,13",
+      "theme": "Segundo sonho",
+      "summary": "José é avisado em sonho sobre a ameaça ao menino.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B007",
+      "reference": "Mt 2,14-15",
+      "theme": "Fuga para o Egito",
+      "summary": "José conduz Maria e Jesus ao Egito para protegê-los.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B008",
+      "reference": "Mt 2,19",
+      "theme": "Terceiro sonho",
+      "summary": "José recebe orientação para voltar do Egito.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B009",
+      "reference": "Mt 2,22-23",
+      "theme": "Quarto sonho",
+      "summary": "José é advertido e fixa residência em Nazaré.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B010",
+      "reference": "Mt 13,55",
+      "theme": "Ofício",
+      "summary": "A comunidade se refere a Jesus como filho do carpinteiro.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B011",
+      "reference": "Lc 1,27",
+      "theme": "Vínculo familiar",
+      "summary": "Lucas apresenta Maria prometida em casamento a José.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B012",
+      "reference": "Lc 2,4-7",
+      "theme": "Belém",
+      "summary": "José acompanha Maria na viagem a Belém, onde Jesus nasce.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B013",
+      "reference": "Lc 2,22-24",
+      "theme": "Templo",
+      "summary": "José e Maria participam dos ritos no templo.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B014",
+      "reference": "Lc 2,41-52",
+      "theme": "Busca e encontro",
+      "summary": "Os pais procuram Jesus e o reencontram no templo.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B015",
+      "reference": "Lc 3,23",
+      "theme": "Genealogia",
+      "summary": "Lucas situa José na genealogia apresentada de Jesus.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "id": "B016",
+      "reference": "Jo 6,42",
+      "theme": "Reconhecimento social",
+      "summary": "O texto registra como pessoas identificavam Jesus por sua família.",
+      "region": "cruz",
+      "source_ids": [
+        "S20"
+      ]
+    }
+  ],
+  "regions": [
+    {
+      "id": "cruz",
+      "title": "Cruz e São José",
+      "description": "São José, Escrituras, trabalho, família e devoção",
+      "color": "#F3C778"
+    },
+    {
+      "id": "torre-esquerda",
+      "title": "Torre da memória",
+      "description": "Pe. Humberto, capela antiga, documentos e personagens",
+      "color": "#03EFE3"
+    },
+    {
+      "id": "torre-direita",
+      "title": "Torre do tempo",
+      "description": "Cronologia da paróquia e do templo",
+      "color": "#03EFE3"
+    },
+    {
+      "id": "mosaico",
+      "title": "Azulejos e iconografia",
+      "description": "São José com o Menino Jesus e coro de anjos",
+      "color": "#DD65FF"
+    },
+    {
+      "id": "fachada",
+      "title": "Fachada e arquitetura",
+      "description": "Estilo eclético, salão paroquial, pesquisa e conservação",
+      "color": "#74C9FF"
+    },
+    {
+      "id": "porta",
+      "title": "Porta e comunidade",
+      "description": "Missas, serviços, coroinhas, crisma e centenário",
+      "color": "#F0BE7B"
+    },
+    {
+      "id": "escada",
+      "title": "Escadarias e encontro",
+      "description": "Acesso e espaços compartilhados",
+      "color": "#50C7D9"
+    },
+    {
+      "id": "gruta",
+      "title": "Gruta de Lourdes",
+      "description": "Patrimônio e devoção mariana sob as escadarias",
+      "color": "#C892FF"
+    },
+    {
+      "id": "base",
+      "title": "Território e Itaperuna",
+      "description": "Formação histórica, IBGE e distritos",
+      "color": "#33D3CB"
+    },
+    {
+      "id": "rio",
+      "title": "Rio Muriaé",
+      "description": "Bacia, geografia, águas e memória territorial",
+      "color": "#14B6FC"
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C001",
+      "title": "Fundação paroquial 1925 versus 1926",
+      "description": "A reportagem de 2024 cita 18/12/1925; a ficha oficial da Diocese cita 18/12/1926 e o centenário é celebrado em 2026.",
+      "source_ids": [
+        "S01",
+        "S24",
+        "S15"
+      ],
+      "resolution": "Usar 1926 como data institucional reportada, manter 1925 como variante não reconciliada; consultar decreto de ereção e Livro de Tombo."
+    },
+    {
+      "id": "C002",
+      "title": "Inauguração versus bênção solene",
+      "description": "O órgão estadual de turismo aponta inauguração em 1956; relato histórico local aponta bênção solene em 01/05/1959.",
+      "source_ids": [
+        "S02",
+        "S07",
+        "S08"
+      ],
+      "resolution": "Eventos distintos, sem contradizer automaticamente; conferir documentos litúrgicos e jornalísticos originais antes de reconstruir a cronologia."
+    },
+    {
+      "id": "C003",
+      "title": "Tombamento e proteção legal",
+      "description": "A igreja é descrita como patrimônio religioso e cultural, mas não se confirmou nesta pesquisa ato formal de tombamento federal, estadual ou municipal.",
+      "source_ids": [
+        "S12",
+        "S30"
+      ],
+      "resolution": "Não apresentar o bem como tombado; conferir inventários de patrimônio e eventuais atos oficiais."
+    },
+    {
+      "id": "C004",
+      "title": "Nome Avahy/Avaí e sua origem",
+      "description": "Variantes ortográficas constam em diferentes épocas. Hipóteses populares não foram confirmadas em documentação histórica primária.",
+      "source_ids": [
+        "S03",
+        "S01",
+        "S08"
+      ],
+      "resolution": "Conservar formas documentais e buscar origem toponímica em registros primários; não adotar comentário de blog como fato."
+    }
+  ],
+  "art": {
+    "width": 128,
+    "height": 62,
+    "lines": [
+      "                                                                                                                                ",
+      "                                                                                                                                ",
+      "                                                                                                                                ",
+      "                                                                                                                                ",
+      "                                                                                                                                ",
+      "                                                                                                                                ",
+      "                                                                                                                                ",
+      "                       1                                                                                 1                      ",
+      "                       1                                                                                 4                      ",
+      "                       C                                                                                 J                      ",
+      "                   PADROEIRO                                                                         19MARCO-1                  ",
+      "                       T                                                                                 1                      ",
+      "                   QUER1EDU                                                                          1926C19M                   ",
+      "            ASILO-PATROCCOMUNIDADE                                                            NILOPECANHAP24COROINHA            ",
+      "            TELEFONIA-LPMUSICA-HIS                                                            2026-LIVRO2TMEMORIA202            ",
+      "            HISTORIADOR-EXPOSICAO2                              T                             MEMORIA2025-1956-1973-            ",
+      "            LIVRODETOMBO-MEMORIA19                              2                             SALAO1973-1955-TELHADO            ",
+      "            AACHEN-1947-22ANOS-ARQ                              E                             PRESERVACAO-CENTENARIO            ",
+      "            ARQUITETURA-ENSINO-HUM                          GUARDIAO-                         CORRIDASAOJOSE-19MARCO            ",
+      "            1910-1937-1947-COPAROC                              1                             5KM-24COROINHAS-2026-L            ",
+      "            COPAROCO-QUERMESSES-19                   OLHOSDEVIDRO-1955-ARTIS                  LIVRO2025-MEMORIA2025-            ",
+      "            EDUCACAO-ASILO-PATRONA                 SAOJOSE-ANJOS-CAMPANARIOS-T                1973-SALAO1973-1955-TE            ",
+      "            COMUNIDA       TELEFON          502PAGOLHOSDEVIDRO-1955-ARTISTAITALDOI-ED         1926-COR       CORRIDA            ",
+      "            MUSICA-H       HISTORI          EDICASAOJOSE-ANJOS-CAMPANARIOS-TORREISBN1         NILOPECA       5KM-24C            ",
+      "            SALAO-LI       LIVRODE         AVAHY-TORRES-MADEIRA-OLHOSDEVIDRO-195CENTRO        2026-LIV       LIVRO20            ",
+      "            1910-AAC       AACHEN-         ITAPER1955-ARTISTAITALIANO-SAOJOSE-ANDIOCES        1956-197       1973-SA            ",
+      "            22ANOS-A       ARQUITE        PAROQUANJOS-CAMPANARIOS-TORRES-MADEIRA-PSJA-E       1955-TEL       TELHADO            ",
+      "            22382221       PSJA-ECLETICO-FACHADA-TORRES-MADEIRA-OLHOSDEVIDRO-195FACHADA-DUASTORRES-ESC       DUASTOR            ",
+      "            FACHADA-       DUASTORRES-ESCADARIAS-1955-ARTISTAITALIANO-SAOJOSE-ANELEVACAO-LOURDES-AZULE       LOURDES            ",
+      "            1969-EDUC     EDUCACAOAZULEJOS-PATRIMCAMPANARIOS-TORRES-MADEIRA-OLHO1956-1973-SALA24COROINH     2026-LIV            ",
+      "            PATRONATO-COMUNIDADE-T1956-1973-SALAO1MADEIRA-OLHOSDEVIDRO-1955-ARTSALAO1973-TELHALIVRO2025-MEMORIA2025-            ",
+      "            LITERATURA-MUSICA-HISTTELHADO-PRESERVACARTISTAITALIANO-SAOJOSE-ANJCENTENARIO2026-11973-SALAO1973-1955-TE            ",
+      "            EXPOSICAO2019-SALAO-LI1926-LUIZCARLOS-LUISFILIPE-JOSILTON-FRANCELINO-RENATO-SUELYCSALAO1973-1955-TELHADO            ",
+      "            MEMORIA1947-1910-AACHEJOSILTON-FRANCELINO-RENATO-SU   FRANCELINO-RENATO-SUELYCOUTICENTENARIO2026-1926-CO            ",
+      "            1947-22ANOS-ARQUITETURSUELYCOUTINHO-2026-502PAGIN       2026-502PAGINAS-ISBN-DOI-E19MARCO-NILOPECANHA-5K            ",
+      "            ENSINO-HUMBERTO-1910-1ISBN-DOI-EDICAO1-434PAGINA         DOI-EDICAO1-434PAGINAS-IS24COROINHAS-2026-LIVRO            ",
+      "            1937-1947-COPAROCO-QUE434PAGINAS-ISBN1-AVAHY-CAR         ISBN1-AVAHY-CARDOSOMOREIRMEMORIA2025-1956-1973-            ",
+      "            QUERMESSES-1969-EDUCACCARDOSOMOREIRA-CENTRO-ITAP         CENTRO-ITAPERUNA-28300000SALAO1973-1955-TELHADO            ",
+      "            ASILO-PATRONATO-COMUNI28300000-DIOCESEDECAMPOS-P         DIOCESEDECAMPOS-PAROQUIA-PRESERVACAO-CENTENARIO            ",
+      "            TELEFONIA-LITERATURA-M2238222172-PSJA-ECLETICO-CORRIDASAOJECLETICO-FACHADA-DUASTOR19MARCO-NILOPECANHA-5K            ",
+      "            HISTORIADOR-EXPOSICAO2FACHADA-DUASTORRES-ESCA5KM-24COROINHASESCADARIAS-ELEVACAO-LO24COROINHAS-2026-LIVRO            ",
+      "            LIVRODETOMBO-MEMORIA19ELEVACAO-LOURDES-AZULCRISMA-120PESSOAS-DAZULEJOS-PATRIMONIO-MEMORIA2025-1956-1973-            ",
+      "            AACHEN-1947-22ANOS-ARQPATRIMONIO-1956-1973-CENTENARIO-CORRIDA21973-SALAO1973-TELHASALAO1973-1955-TELHADO            ",
+      "            1973-SALAO1973-TELHADO-PRESERVACAO-CENTENARLUZES2026-MISSA2026TELHADO-PRESERVACAO-CENTENARIO2026-1926-LU            ",
+      "            PRESERVACAO-CENTENARIO2026-1926-LUIZCARLOS-SUELYCOUTINHO-MEMOR1926-LUIZCARLOS-LUISFILIPE-JOSILTON-FRANCE            ",
+      "                       ECLETICO-DUASTORRES-ESCADARIAS-LOURDSABADO-DOMESCADARIAS-LOURDES-AZULEJOS-ECLETICO-D                     ",
+      "                   LOURDES-AZULEJOS-ECLETICO-DUASTORRES-ESECRETARIA-BATECLETICO-DUASTORRES-ESCADARIAS-LOURDES-A                 ",
+      "               DUASTORRES-ESCADARIAS-LOURDES-AZULEJOS-E                  ESCADARIAS-LOURDES-AZULEJOS-ECLETICO-DUAST             ",
+      "           AZULEJOS-ECLETICOIDH0730-PIB2023-NOROESTE-41BILHOES-13MUNICIPIOS-PEDRAPRETA-ITAPERUNENSE-DUASTORRES-ESCADARI         ",
+      "       ESCADARIAS-LOURDES-AZ41BILHOES-13MUNICIPIOS-PEDRAPLOURDES-LOURDEPEDRAPRETA-ITAPERUNENSE-1885-DUASTORRES-ESCADARIAS-L     ",
+      "   ECLETICO-DUASTORRES-ESCAITAPERUNENSE-1885-1887-SAOJOLOURDES-LOURDES-LO1887-SAOJOSEDOAVAI-1889-PORTAZULEJOS-ECLETICO-DUASTORR ",
+      "                           1887-SAOJOSEDOAVAI-1889-POLOURDES-LOURDES-LOURDE1889-PORTOALEGRE-RHIX-PARA                           ",
+      "                          PORTOALEGRE-RHIX-PARAIBADLOURDES-LOURDES-LOURDES-LOPARAIBADOSUL-RIOMURIAE-PL                          ",
+      "                          RIOMURIAE-PLANICIES-MORLOURDES-LOURDES-LOURDES-LOURDEMORROS-7DISTRITOS-ITAPE                          ",
+      "                         7DISTRITOS-ITAPERUNA-BOLOURDES-LOURDES-LOURDES-LOURDES-BOAVENTURA-COMENDADORVE                         ",
+      "                         COMENDADORVENANCIO-ITLOURDES-LOURDES-LOURDES-LOURDES-LOURNOSSASENHORADAPENHA-R                         ",
+      "                        RAPOSO-RETIRODOMURIAELOURDES-LOURDES-LOURDES-LOURDES-LOURDE3302205-101041-107322                        ",
+      "                        101041-107322-110669LOURDES-LOURDES-LOURDES-LOURDES-LOURDES-1106694-9130-IDH0730                        ",
+      "8230 CARA RIOD 1997 1MET MONI AFLU MIRA 300K 8230 CARA RIOD 1997 1MET MONI AFLU MIRA 300K 8230 CARA RIOD 1997 1MET MONI AFLU MIR",
+      "19 1MET MONI AFLU MIRA 300K 8230 CARA RIOD 1997 1MET MONI AFLU MIRA 300K 8230 CARA RIOD 1997 1MET MONI AFLU MIRA 300K 8230 CARA ",
+      " AFLU MIRA 300K 8230 CARA RIOD 1997 1MET MONI AFLU MIRA 300K 8230 CARA RIOD 1997 1MET MONI AFLU MIRA 300K 8230 CARA RIOD 1997 1M",
+      "823 CARA RIOD 1997 1MET MONI AFLU MIRA 300K 8230 CARA RIOD 1997 1MET MONI AFLU MIRA 300K 8230 CARA RIOD 1997 1MET MONI AFLU MIRA"
+    ],
+    "runs": [
+      {
+        "y": 7,
+        "x": 23,
+        "region": "cruz",
+        "fact_id": "F0107",
+        "text": "1"
+      },
+      {
+        "y": 7,
+        "x": 105,
+        "region": "cruz",
+        "fact_id": "F0108",
+        "text": "1"
+      },
+      {
+        "y": 8,
+        "x": 23,
+        "region": "cruz",
+        "fact_id": "F0110",
+        "text": "1"
+      },
+      {
+        "y": 8,
+        "x": 105,
+        "region": "cruz",
+        "fact_id": "F0111",
+        "text": "4"
+      },
+      {
+        "y": 9,
+        "x": 23,
+        "region": "cruz",
+        "fact_id": "F0100",
+        "text": "C"
+      },
+      {
+        "y": 9,
+        "x": 105,
+        "region": "cruz",
+        "fact_id": "F0101",
+        "text": "J"
+      },
+      {
+        "y": 10,
+        "x": 19,
+        "region": "cruz",
+        "fact_id": "F0103",
+        "text": "PADROEIRO"
+      },
+      {
+        "y": 10,
+        "x": 101,
+        "region": "cruz",
+        "fact_id": "F0104",
+        "text": "19MARCO-"
+      },
+      {
+        "y": 10,
+        "x": 109,
+        "region": "cruz",
+        "fact_id": "F0105",
+        "text": "1"
+      },
+      {
+        "y": 11,
+        "x": 23,
+        "region": "cruz",
+        "fact_id": "F0106",
+        "text": "T"
+      },
+      {
+        "y": 11,
+        "x": 105,
+        "region": "cruz",
+        "fact_id": "F0107",
+        "text": "1"
+      },
+      {
+        "y": 12,
+        "x": 19,
+        "region": "torre-esquerda",
+        "fact_id": "F0083",
+        "text": "QUER"
+      },
+      {
+        "y": 12,
+        "x": 23,
+        "region": "cruz",
+        "fact_id": "F0110",
+        "text": "1"
+      },
+      {
+        "y": 12,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0085",
+        "text": "EDU"
+      },
+      {
+        "y": 12,
+        "x": 101,
+        "region": "torre-direita",
+        "fact_id": "F0038",
+        "text": "1926"
+      },
+      {
+        "y": 12,
+        "x": 105,
+        "region": "cruz",
+        "fact_id": "F0100",
+        "text": "C"
+      },
+      {
+        "y": 12,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0057",
+        "text": "19M"
+      },
+      {
+        "y": 13,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0086",
+        "text": "ASILO-"
+      },
+      {
+        "y": 13,
+        "x": 18,
+        "region": "torre-esquerda",
+        "fact_id": "F0087",
+        "text": "PATRO"
+      },
+      {
+        "y": 13,
+        "x": 23,
+        "region": "cruz",
+        "fact_id": "F0100",
+        "text": "C"
+      },
+      {
+        "y": 13,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0088",
+        "text": "COMUNIDADE"
+      },
+      {
+        "y": 13,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0058",
+        "text": "NILOPECANHA"
+      },
+      {
+        "y": 13,
+        "x": 105,
+        "region": "cruz",
+        "fact_id": "F0103",
+        "text": "P"
+      },
+      {
+        "y": 13,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0060",
+        "text": "24COROINHA"
+      },
+      {
+        "y": 14,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0089",
+        "text": "TELEFONIA-"
+      },
+      {
+        "y": 14,
+        "x": 22,
+        "region": "torre-esquerda",
+        "fact_id": "F0090",
+        "text": "L"
+      },
+      {
+        "y": 14,
+        "x": 23,
+        "region": "cruz",
+        "fact_id": "F0103",
+        "text": "P"
+      },
+      {
+        "y": 14,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0091",
+        "text": "MUSICA-"
+      },
+      {
+        "y": 14,
+        "x": 31,
+        "region": "torre-esquerda",
+        "fact_id": "F0092",
+        "text": "HIS"
+      },
+      {
+        "y": 14,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0061",
+        "text": "2026-"
+      },
+      {
+        "y": 14,
+        "x": 99,
+        "region": "torre-direita",
+        "fact_id": "F0069",
+        "text": "LIVRO2"
+      },
+      {
+        "y": 14,
+        "x": 105,
+        "region": "cruz",
+        "fact_id": "F0106",
+        "text": "T"
+      },
+      {
+        "y": 14,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0071",
+        "text": "MEMORIA202"
+      },
+      {
+        "y": 15,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0092",
+        "text": "HISTORIADOR-"
+      },
+      {
+        "y": 15,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0093",
+        "text": "EXPOSICAO2"
+      },
+      {
+        "y": 15,
+        "x": 64,
+        "region": "cruz",
+        "fact_id": "F0106",
+        "text": "T"
+      },
+      {
+        "y": 15,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0071",
+        "text": "MEMORIA2025-"
+      },
+      {
+        "y": 15,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0018",
+        "text": "1956-"
+      },
+      {
+        "y": 15,
+        "x": 111,
+        "region": "torre-direita",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 16,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0095",
+        "text": "LIVRODETOMBO-"
+      },
+      {
+        "y": 16,
+        "x": 25,
+        "region": "torre-esquerda",
+        "fact_id": "F0096",
+        "text": "MEMORIA19"
+      },
+      {
+        "y": 16,
+        "x": 64,
+        "region": "cruz",
+        "fact_id": "F0109",
+        "text": "2"
+      },
+      {
+        "y": 16,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0020",
+        "text": "SALAO1973-"
+      },
+      {
+        "y": 16,
+        "x": 104,
+        "region": "torre-direita",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 16,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0035",
+        "text": "TELHADO"
+      },
+      {
+        "y": 17,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0073",
+        "text": "AACHEN-"
+      },
+      {
+        "y": 17,
+        "x": 19,
+        "region": "torre-esquerda",
+        "fact_id": "F0074",
+        "text": "1947-"
+      },
+      {
+        "y": 17,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0075",
+        "text": "22ANOS-"
+      },
+      {
+        "y": 17,
+        "x": 31,
+        "region": "torre-esquerda",
+        "fact_id": "F0076",
+        "text": "ARQ"
+      },
+      {
+        "y": 17,
+        "x": 64,
+        "region": "cruz",
+        "fact_id": "F0099",
+        "text": "E"
+      },
+      {
+        "y": 17,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0036",
+        "text": "PRESERVACAO-"
+      },
+      {
+        "y": 17,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0037",
+        "text": "CENTENARIO"
+      },
+      {
+        "y": 18,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0076",
+        "text": "ARQUITETURA-"
+      },
+      {
+        "y": 18,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0077",
+        "text": "ENSINO-"
+      },
+      {
+        "y": 18,
+        "x": 31,
+        "region": "torre-esquerda",
+        "fact_id": "F0078",
+        "text": "HUM"
+      },
+      {
+        "y": 18,
+        "x": 60,
+        "region": "cruz",
+        "fact_id": "F0102",
+        "text": "GUARDIAO-"
+      },
+      {
+        "y": 18,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0056",
+        "text": "CORRIDASAOJOSE-"
+      },
+      {
+        "y": 18,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0057",
+        "text": "19MARCO"
+      },
+      {
+        "y": 19,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0079",
+        "text": "1910-"
+      },
+      {
+        "y": 19,
+        "x": 17,
+        "region": "torre-esquerda",
+        "fact_id": "F0080",
+        "text": "1937-"
+      },
+      {
+        "y": 19,
+        "x": 22,
+        "region": "torre-esquerda",
+        "fact_id": "F0081",
+        "text": "1947-"
+      },
+      {
+        "y": 19,
+        "x": 27,
+        "region": "torre-esquerda",
+        "fact_id": "F0082",
+        "text": "COPAROC"
+      },
+      {
+        "y": 19,
+        "x": 64,
+        "region": "cruz",
+        "fact_id": "F0105",
+        "text": "1"
+      },
+      {
+        "y": 19,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0059",
+        "text": "5KM-"
+      },
+      {
+        "y": 19,
+        "x": 98,
+        "region": "torre-direita",
+        "fact_id": "F0060",
+        "text": "24COROINHAS-"
+      },
+      {
+        "y": 19,
+        "x": 110,
+        "region": "torre-direita",
+        "fact_id": "F0061",
+        "text": "2026-"
+      },
+      {
+        "y": 19,
+        "x": 115,
+        "region": "torre-direita",
+        "fact_id": "F0069",
+        "text": "L"
+      },
+      {
+        "y": 20,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0082",
+        "text": "COPAROCO-"
+      },
+      {
+        "y": 20,
+        "x": 21,
+        "region": "torre-esquerda",
+        "fact_id": "F0083",
+        "text": "QUERMESSES-"
+      },
+      {
+        "y": 20,
+        "x": 32,
+        "region": "torre-esquerda",
+        "fact_id": "F0084",
+        "text": "19"
+      },
+      {
+        "y": 20,
+        "x": 53,
+        "region": "mosaico",
+        "fact_id": "F0029",
+        "text": "OLHOSDEVIDRO-"
+      },
+      {
+        "y": 20,
+        "x": 66,
+        "region": "mosaico",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 20,
+        "x": 71,
+        "region": "mosaico",
+        "fact_id": "F0031",
+        "text": "ARTIS"
+      },
+      {
+        "y": 20,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0069",
+        "text": "LIVRO2025-"
+      },
+      {
+        "y": 20,
+        "x": 104,
+        "region": "torre-direita",
+        "fact_id": "F0071",
+        "text": "MEMORIA2025-"
+      },
+      {
+        "y": 21,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0085",
+        "text": "EDUCACAO-"
+      },
+      {
+        "y": 21,
+        "x": 21,
+        "region": "torre-esquerda",
+        "fact_id": "F0086",
+        "text": "ASILO-"
+      },
+      {
+        "y": 21,
+        "x": 27,
+        "region": "torre-esquerda",
+        "fact_id": "F0087",
+        "text": "PATRONA"
+      },
+      {
+        "y": 21,
+        "x": 51,
+        "region": "mosaico",
+        "fact_id": "F0021",
+        "text": "SAOJOSE-"
+      },
+      {
+        "y": 21,
+        "x": 59,
+        "region": "mosaico",
+        "fact_id": "F0022",
+        "text": "ANJOS-"
+      },
+      {
+        "y": 21,
+        "x": 65,
+        "region": "mosaico",
+        "fact_id": "F0023",
+        "text": "CAMPANARIOS-"
+      },
+      {
+        "y": 21,
+        "x": 77,
+        "region": "mosaico",
+        "fact_id": "F0024",
+        "text": "T"
+      },
+      {
+        "y": 21,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 21,
+        "x": 99,
+        "region": "torre-direita",
+        "fact_id": "F0020",
+        "text": "SALAO1973-"
+      },
+      {
+        "y": 21,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 21,
+        "x": 114,
+        "region": "torre-direita",
+        "fact_id": "F0035",
+        "text": "TE"
+      },
+      {
+        "y": 22,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0088",
+        "text": "COMUNIDA"
+      },
+      {
+        "y": 22,
+        "x": 27,
+        "region": "torre-esquerda",
+        "fact_id": "F0089",
+        "text": "TELEFON"
+      },
+      {
+        "y": 22,
+        "x": 44,
+        "region": "fachada",
+        "fact_id": "F0153",
+        "text": "502PAG"
+      },
+      {
+        "y": 22,
+        "x": 50,
+        "region": "mosaico",
+        "fact_id": "F0029",
+        "text": "OLHOSDEVIDRO-"
+      },
+      {
+        "y": 22,
+        "x": 63,
+        "region": "mosaico",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 22,
+        "x": 68,
+        "region": "mosaico",
+        "fact_id": "F0031",
+        "text": "ARTISTAITAL"
+      },
+      {
+        "y": 22,
+        "x": 79,
+        "region": "fachada",
+        "fact_id": "F0155",
+        "text": "DOI-"
+      },
+      {
+        "y": 22,
+        "x": 83,
+        "region": "fachada",
+        "fact_id": "F0156",
+        "text": "ED"
+      },
+      {
+        "y": 22,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0038",
+        "text": "1926-"
+      },
+      {
+        "y": 22,
+        "x": 99,
+        "region": "torre-direita",
+        "fact_id": "F0056",
+        "text": "COR"
+      },
+      {
+        "y": 22,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0056",
+        "text": "CORRIDA"
+      },
+      {
+        "y": 23,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0091",
+        "text": "MUSICA-"
+      },
+      {
+        "y": 23,
+        "x": 19,
+        "region": "torre-esquerda",
+        "fact_id": "F0092",
+        "text": "H"
+      },
+      {
+        "y": 23,
+        "x": 27,
+        "region": "torre-esquerda",
+        "fact_id": "F0092",
+        "text": "HISTORI"
+      },
+      {
+        "y": 23,
+        "x": 44,
+        "region": "fachada",
+        "fact_id": "F0156",
+        "text": "EDICA"
+      },
+      {
+        "y": 23,
+        "x": 49,
+        "region": "mosaico",
+        "fact_id": "F0021",
+        "text": "SAOJOSE-"
+      },
+      {
+        "y": 23,
+        "x": 57,
+        "region": "mosaico",
+        "fact_id": "F0022",
+        "text": "ANJOS-"
+      },
+      {
+        "y": 23,
+        "x": 63,
+        "region": "mosaico",
+        "fact_id": "F0023",
+        "text": "CAMPANARIOS-"
+      },
+      {
+        "y": 23,
+        "x": 75,
+        "region": "mosaico",
+        "fact_id": "F0024",
+        "text": "TORRE"
+      },
+      {
+        "y": 23,
+        "x": 80,
+        "region": "fachada",
+        "fact_id": "F0158",
+        "text": "ISBN1"
+      },
+      {
+        "y": 23,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0058",
+        "text": "NILOPECA"
+      },
+      {
+        "y": 23,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0059",
+        "text": "5KM-"
+      },
+      {
+        "y": 23,
+        "x": 113,
+        "region": "torre-direita",
+        "fact_id": "F0060",
+        "text": "24C"
+      },
+      {
+        "y": 24,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0094",
+        "text": "SALAO-"
+      },
+      {
+        "y": 24,
+        "x": 18,
+        "region": "torre-esquerda",
+        "fact_id": "F0095",
+        "text": "LI"
+      },
+      {
+        "y": 24,
+        "x": 27,
+        "region": "torre-esquerda",
+        "fact_id": "F0095",
+        "text": "LIVRODE"
+      },
+      {
+        "y": 24,
+        "x": 43,
+        "region": "fachada",
+        "fact_id": "F0001",
+        "text": "AVAHY-"
+      },
+      {
+        "y": 24,
+        "x": 49,
+        "region": "mosaico",
+        "fact_id": "F0024",
+        "text": "TORRES-"
+      },
+      {
+        "y": 24,
+        "x": 56,
+        "region": "mosaico",
+        "fact_id": "F0028",
+        "text": "MADEIRA-"
+      },
+      {
+        "y": 24,
+        "x": 64,
+        "region": "mosaico",
+        "fact_id": "F0029",
+        "text": "OLHOSDEVIDRO-"
+      },
+      {
+        "y": 24,
+        "x": 77,
+        "region": "mosaico",
+        "fact_id": "F0030",
+        "text": "195"
+      },
+      {
+        "y": 24,
+        "x": 80,
+        "region": "fachada",
+        "fact_id": "F0003",
+        "text": "CENTRO"
+      },
+      {
+        "y": 24,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0061",
+        "text": "2026-"
+      },
+      {
+        "y": 24,
+        "x": 99,
+        "region": "torre-direita",
+        "fact_id": "F0069",
+        "text": "LIV"
+      },
+      {
+        "y": 24,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0069",
+        "text": "LIVRO20"
+      },
+      {
+        "y": 25,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0072",
+        "text": "1910-"
+      },
+      {
+        "y": 25,
+        "x": 17,
+        "region": "torre-esquerda",
+        "fact_id": "F0073",
+        "text": "AAC"
+      },
+      {
+        "y": 25,
+        "x": 27,
+        "region": "torre-esquerda",
+        "fact_id": "F0073",
+        "text": "AACHEN-"
+      },
+      {
+        "y": 25,
+        "x": 43,
+        "region": "fachada",
+        "fact_id": "F0004",
+        "text": "ITAPER"
+      },
+      {
+        "y": 25,
+        "x": 49,
+        "region": "mosaico",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 25,
+        "x": 54,
+        "region": "mosaico",
+        "fact_id": "F0031",
+        "text": "ARTISTAITALIANO-"
+      },
+      {
+        "y": 25,
+        "x": 70,
+        "region": "mosaico",
+        "fact_id": "F0021",
+        "text": "SAOJOSE-"
+      },
+      {
+        "y": 25,
+        "x": 78,
+        "region": "mosaico",
+        "fact_id": "F0022",
+        "text": "AN"
+      },
+      {
+        "y": 25,
+        "x": 80,
+        "region": "fachada",
+        "fact_id": "F0006",
+        "text": "DIOCES"
+      },
+      {
+        "y": 25,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0018",
+        "text": "1956-"
+      },
+      {
+        "y": 25,
+        "x": 99,
+        "region": "torre-direita",
+        "fact_id": "F0019",
+        "text": "197"
+      },
+      {
+        "y": 25,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 25,
+        "x": 114,
+        "region": "torre-direita",
+        "fact_id": "F0020",
+        "text": "SA"
+      },
+      {
+        "y": 26,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0075",
+        "text": "22ANOS-"
+      },
+      {
+        "y": 26,
+        "x": 19,
+        "region": "torre-esquerda",
+        "fact_id": "F0076",
+        "text": "A"
+      },
+      {
+        "y": 26,
+        "x": 27,
+        "region": "torre-esquerda",
+        "fact_id": "F0076",
+        "text": "ARQUITE"
+      },
+      {
+        "y": 26,
+        "x": 42,
+        "region": "fachada",
+        "fact_id": "F0007",
+        "text": "PAROQU"
+      },
+      {
+        "y": 26,
+        "x": 48,
+        "region": "mosaico",
+        "fact_id": "F0022",
+        "text": "ANJOS-"
+      },
+      {
+        "y": 26,
+        "x": 54,
+        "region": "mosaico",
+        "fact_id": "F0023",
+        "text": "CAMPANARIOS-"
+      },
+      {
+        "y": 26,
+        "x": 66,
+        "region": "mosaico",
+        "fact_id": "F0024",
+        "text": "TORRES-"
+      },
+      {
+        "y": 26,
+        "x": 73,
+        "region": "mosaico",
+        "fact_id": "F0028",
+        "text": "MADEIRA-"
+      },
+      {
+        "y": 26,
+        "x": 81,
+        "region": "fachada",
+        "fact_id": "F0009",
+        "text": "PSJA-"
+      },
+      {
+        "y": 26,
+        "x": 86,
+        "region": "fachada",
+        "fact_id": "F0010",
+        "text": "E"
+      },
+      {
+        "y": 26,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 26,
+        "x": 99,
+        "region": "torre-direita",
+        "fact_id": "F0035",
+        "text": "TEL"
+      },
+      {
+        "y": 26,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0035",
+        "text": "TELHADO"
+      },
+      {
+        "y": 27,
+        "x": 12,
+        "region": "fachada",
+        "fact_id": "F0008",
+        "text": "22382221"
+      },
+      {
+        "y": 27,
+        "x": 27,
+        "region": "fachada",
+        "fact_id": "F0009",
+        "text": "PSJA-"
+      },
+      {
+        "y": 27,
+        "x": 32,
+        "region": "fachada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 27,
+        "x": 41,
+        "region": "fachada",
+        "fact_id": "F0011",
+        "text": "FACHADA-"
+      },
+      {
+        "y": 27,
+        "x": 49,
+        "region": "mosaico",
+        "fact_id": "F0024",
+        "text": "TORRES-"
+      },
+      {
+        "y": 27,
+        "x": 56,
+        "region": "mosaico",
+        "fact_id": "F0028",
+        "text": "MADEIRA-"
+      },
+      {
+        "y": 27,
+        "x": 64,
+        "region": "mosaico",
+        "fact_id": "F0029",
+        "text": "OLHOSDEVIDRO-"
+      },
+      {
+        "y": 27,
+        "x": 77,
+        "region": "mosaico",
+        "fact_id": "F0030",
+        "text": "195"
+      },
+      {
+        "y": 27,
+        "x": 80,
+        "region": "fachada",
+        "fact_id": "F0011",
+        "text": "FACHADA-"
+      },
+      {
+        "y": 27,
+        "x": 88,
+        "region": "fachada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 27,
+        "x": 99,
+        "region": "fachada",
+        "fact_id": "F0013",
+        "text": "ESC"
+      },
+      {
+        "y": 27,
+        "x": 109,
+        "region": "fachada",
+        "fact_id": "F0012",
+        "text": "DUASTOR"
+      },
+      {
+        "y": 28,
+        "x": 12,
+        "region": "fachada",
+        "fact_id": "F0011",
+        "text": "FACHADA-"
+      },
+      {
+        "y": 28,
+        "x": 27,
+        "region": "fachada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 28,
+        "x": 38,
+        "region": "fachada",
+        "fact_id": "F0013",
+        "text": "ESCADARIAS-"
+      },
+      {
+        "y": 28,
+        "x": 49,
+        "region": "mosaico",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 28,
+        "x": 54,
+        "region": "mosaico",
+        "fact_id": "F0031",
+        "text": "ARTISTAITALIANO-"
+      },
+      {
+        "y": 28,
+        "x": 70,
+        "region": "mosaico",
+        "fact_id": "F0021",
+        "text": "SAOJOSE-"
+      },
+      {
+        "y": 28,
+        "x": 78,
+        "region": "mosaico",
+        "fact_id": "F0022",
+        "text": "AN"
+      },
+      {
+        "y": 28,
+        "x": 80,
+        "region": "fachada",
+        "fact_id": "F0014",
+        "text": "ELEVACAO-"
+      },
+      {
+        "y": 28,
+        "x": 89,
+        "region": "fachada",
+        "fact_id": "F0015",
+        "text": "LOURDES-"
+      },
+      {
+        "y": 28,
+        "x": 97,
+        "region": "fachada",
+        "fact_id": "F0016",
+        "text": "AZULE"
+      },
+      {
+        "y": 28,
+        "x": 109,
+        "region": "fachada",
+        "fact_id": "F0015",
+        "text": "LOURDES"
+      },
+      {
+        "y": 29,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0084",
+        "text": "1969-"
+      },
+      {
+        "y": 29,
+        "x": 17,
+        "region": "torre-esquerda",
+        "fact_id": "F0085",
+        "text": "EDUC"
+      },
+      {
+        "y": 29,
+        "x": 26,
+        "region": "torre-esquerda",
+        "fact_id": "F0085",
+        "text": "EDUCACAO"
+      },
+      {
+        "y": 29,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0016",
+        "text": "AZULEJOS-"
+      },
+      {
+        "y": 29,
+        "x": 43,
+        "region": "fachada",
+        "fact_id": "F0017",
+        "text": "PATRIM"
+      },
+      {
+        "y": 29,
+        "x": 49,
+        "region": "mosaico",
+        "fact_id": "F0023",
+        "text": "CAMPANARIOS-"
+      },
+      {
+        "y": 29,
+        "x": 61,
+        "region": "mosaico",
+        "fact_id": "F0024",
+        "text": "TORRES-"
+      },
+      {
+        "y": 29,
+        "x": 68,
+        "region": "mosaico",
+        "fact_id": "F0028",
+        "text": "MADEIRA-"
+      },
+      {
+        "y": 29,
+        "x": 76,
+        "region": "mosaico",
+        "fact_id": "F0029",
+        "text": "OLHO"
+      },
+      {
+        "y": 29,
+        "x": 80,
+        "region": "fachada",
+        "fact_id": "F0018",
+        "text": "1956-"
+      },
+      {
+        "y": 29,
+        "x": 85,
+        "region": "fachada",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 29,
+        "x": 90,
+        "region": "fachada",
+        "fact_id": "F0020",
+        "text": "SALA"
+      },
+      {
+        "y": 29,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0060",
+        "text": "24COROINH"
+      },
+      {
+        "y": 29,
+        "x": 108,
+        "region": "torre-direita",
+        "fact_id": "F0061",
+        "text": "2026-"
+      },
+      {
+        "y": 29,
+        "x": 113,
+        "region": "torre-direita",
+        "fact_id": "F0069",
+        "text": "LIV"
+      },
+      {
+        "y": 30,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0087",
+        "text": "PATRONATO-"
+      },
+      {
+        "y": 30,
+        "x": 22,
+        "region": "torre-esquerda",
+        "fact_id": "F0088",
+        "text": "COMUNIDADE-"
+      },
+      {
+        "y": 30,
+        "x": 33,
+        "region": "torre-esquerda",
+        "fact_id": "F0089",
+        "text": "T"
+      },
+      {
+        "y": 30,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0018",
+        "text": "1956-"
+      },
+      {
+        "y": 30,
+        "x": 39,
+        "region": "fachada",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 30,
+        "x": 44,
+        "region": "fachada",
+        "fact_id": "F0020",
+        "text": "SALAO1"
+      },
+      {
+        "y": 30,
+        "x": 50,
+        "region": "mosaico",
+        "fact_id": "F0028",
+        "text": "MADEIRA-"
+      },
+      {
+        "y": 30,
+        "x": 58,
+        "region": "mosaico",
+        "fact_id": "F0029",
+        "text": "OLHOSDEVIDRO-"
+      },
+      {
+        "y": 30,
+        "x": 71,
+        "region": "mosaico",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 30,
+        "x": 76,
+        "region": "mosaico",
+        "fact_id": "F0031",
+        "text": "ART"
+      },
+      {
+        "y": 30,
+        "x": 79,
+        "region": "fachada",
+        "fact_id": "F0020",
+        "text": "SALAO1973-"
+      },
+      {
+        "y": 30,
+        "x": 89,
+        "region": "fachada",
+        "fact_id": "F0035",
+        "text": "TELHA"
+      },
+      {
+        "y": 30,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0069",
+        "text": "LIVRO2025-"
+      },
+      {
+        "y": 30,
+        "x": 104,
+        "region": "torre-direita",
+        "fact_id": "F0071",
+        "text": "MEMORIA2025-"
+      },
+      {
+        "y": 31,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0090",
+        "text": "LITERATURA-"
+      },
+      {
+        "y": 31,
+        "x": 23,
+        "region": "torre-esquerda",
+        "fact_id": "F0091",
+        "text": "MUSICA-"
+      },
+      {
+        "y": 31,
+        "x": 30,
+        "region": "torre-esquerda",
+        "fact_id": "F0092",
+        "text": "HIST"
+      },
+      {
+        "y": 31,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0035",
+        "text": "TELHADO-"
+      },
+      {
+        "y": 31,
+        "x": 42,
+        "region": "fachada",
+        "fact_id": "F0036",
+        "text": "PRESERVAC"
+      },
+      {
+        "y": 31,
+        "x": 51,
+        "region": "mosaico",
+        "fact_id": "F0031",
+        "text": "ARTISTAITALIANO-"
+      },
+      {
+        "y": 31,
+        "x": 67,
+        "region": "mosaico",
+        "fact_id": "F0021",
+        "text": "SAOJOSE-"
+      },
+      {
+        "y": 31,
+        "x": 75,
+        "region": "mosaico",
+        "fact_id": "F0022",
+        "text": "ANJ"
+      },
+      {
+        "y": 31,
+        "x": 78,
+        "region": "fachada",
+        "fact_id": "F0037",
+        "text": "CENTENARIO2026-"
+      },
+      {
+        "y": 31,
+        "x": 93,
+        "region": "fachada",
+        "fact_id": "F0038",
+        "text": "1"
+      },
+      {
+        "y": 31,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 31,
+        "x": 99,
+        "region": "torre-direita",
+        "fact_id": "F0020",
+        "text": "SALAO1973-"
+      },
+      {
+        "y": 31,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 31,
+        "x": 114,
+        "region": "torre-direita",
+        "fact_id": "F0035",
+        "text": "TE"
+      },
+      {
+        "y": 32,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0093",
+        "text": "EXPOSICAO2019-"
+      },
+      {
+        "y": 32,
+        "x": 26,
+        "region": "torre-esquerda",
+        "fact_id": "F0094",
+        "text": "SALAO-"
+      },
+      {
+        "y": 32,
+        "x": 32,
+        "region": "torre-esquerda",
+        "fact_id": "F0095",
+        "text": "LI"
+      },
+      {
+        "y": 32,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0038",
+        "text": "1926-"
+      },
+      {
+        "y": 32,
+        "x": 39,
+        "region": "fachada",
+        "fact_id": "F0039",
+        "text": "LUIZCARLOS-"
+      },
+      {
+        "y": 32,
+        "x": 50,
+        "region": "fachada",
+        "fact_id": "F0040",
+        "text": "LUISFILIPE-"
+      },
+      {
+        "y": 32,
+        "x": 61,
+        "region": "fachada",
+        "fact_id": "F0041",
+        "text": "JOSILTON-"
+      },
+      {
+        "y": 32,
+        "x": 70,
+        "region": "fachada",
+        "fact_id": "F0042",
+        "text": "FRANCELINO-"
+      },
+      {
+        "y": 32,
+        "x": 81,
+        "region": "fachada",
+        "fact_id": "F0043",
+        "text": "RENATO-"
+      },
+      {
+        "y": 32,
+        "x": 88,
+        "region": "fachada",
+        "fact_id": "F0151",
+        "text": "SUELYC"
+      },
+      {
+        "y": 32,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0020",
+        "text": "SALAO1973-"
+      },
+      {
+        "y": 32,
+        "x": 104,
+        "region": "torre-direita",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 32,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0035",
+        "text": "TELHADO"
+      },
+      {
+        "y": 33,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0096",
+        "text": "MEMORIA1947-"
+      },
+      {
+        "y": 33,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0072",
+        "text": "1910-"
+      },
+      {
+        "y": 33,
+        "x": 29,
+        "region": "torre-esquerda",
+        "fact_id": "F0073",
+        "text": "AACHE"
+      },
+      {
+        "y": 33,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0041",
+        "text": "JOSILTON-"
+      },
+      {
+        "y": 33,
+        "x": 43,
+        "region": "fachada",
+        "fact_id": "F0042",
+        "text": "FRANCELINO-"
+      },
+      {
+        "y": 33,
+        "x": 54,
+        "region": "fachada",
+        "fact_id": "F0043",
+        "text": "RENATO-"
+      },
+      {
+        "y": 33,
+        "x": 61,
+        "region": "fachada",
+        "fact_id": "F0151",
+        "text": "SU"
+      },
+      {
+        "y": 33,
+        "x": 66,
+        "region": "fachada",
+        "fact_id": "F0042",
+        "text": "FRANCELINO-"
+      },
+      {
+        "y": 33,
+        "x": 77,
+        "region": "fachada",
+        "fact_id": "F0043",
+        "text": "RENATO-"
+      },
+      {
+        "y": 33,
+        "x": 84,
+        "region": "fachada",
+        "fact_id": "F0151",
+        "text": "SUELYCOUTI"
+      },
+      {
+        "y": 33,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0037",
+        "text": "CENTENARIO2026-"
+      },
+      {
+        "y": 33,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0038",
+        "text": "1926-"
+      },
+      {
+        "y": 33,
+        "x": 114,
+        "region": "torre-direita",
+        "fact_id": "F0056",
+        "text": "CO"
+      },
+      {
+        "y": 34,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0074",
+        "text": "1947-"
+      },
+      {
+        "y": 34,
+        "x": 17,
+        "region": "torre-esquerda",
+        "fact_id": "F0075",
+        "text": "22ANOS-"
+      },
+      {
+        "y": 34,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0076",
+        "text": "ARQUITETUR"
+      },
+      {
+        "y": 34,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0151",
+        "text": "SUELYCOUTINHO-"
+      },
+      {
+        "y": 34,
+        "x": 48,
+        "region": "fachada",
+        "fact_id": "F0152",
+        "text": "2026-"
+      },
+      {
+        "y": 34,
+        "x": 53,
+        "region": "fachada",
+        "fact_id": "F0153",
+        "text": "502PAGIN"
+      },
+      {
+        "y": 34,
+        "x": 68,
+        "region": "fachada",
+        "fact_id": "F0152",
+        "text": "2026-"
+      },
+      {
+        "y": 34,
+        "x": 73,
+        "region": "fachada",
+        "fact_id": "F0153",
+        "text": "502PAGINAS-"
+      },
+      {
+        "y": 34,
+        "x": 84,
+        "region": "fachada",
+        "fact_id": "F0154",
+        "text": "ISBN-"
+      },
+      {
+        "y": 34,
+        "x": 89,
+        "region": "fachada",
+        "fact_id": "F0155",
+        "text": "DOI-"
+      },
+      {
+        "y": 34,
+        "x": 93,
+        "region": "fachada",
+        "fact_id": "F0156",
+        "text": "E"
+      },
+      {
+        "y": 34,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0057",
+        "text": "19MARCO-"
+      },
+      {
+        "y": 34,
+        "x": 102,
+        "region": "torre-direita",
+        "fact_id": "F0058",
+        "text": "NILOPECANHA-"
+      },
+      {
+        "y": 34,
+        "x": 114,
+        "region": "torre-direita",
+        "fact_id": "F0059",
+        "text": "5K"
+      },
+      {
+        "y": 35,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0077",
+        "text": "ENSINO-"
+      },
+      {
+        "y": 35,
+        "x": 19,
+        "region": "torre-esquerda",
+        "fact_id": "F0078",
+        "text": "HUMBERTO-"
+      },
+      {
+        "y": 35,
+        "x": 28,
+        "region": "torre-esquerda",
+        "fact_id": "F0079",
+        "text": "1910-"
+      },
+      {
+        "y": 35,
+        "x": 33,
+        "region": "torre-esquerda",
+        "fact_id": "F0080",
+        "text": "1"
+      },
+      {
+        "y": 35,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0154",
+        "text": "ISBN-"
+      },
+      {
+        "y": 35,
+        "x": 39,
+        "region": "fachada",
+        "fact_id": "F0155",
+        "text": "DOI-"
+      },
+      {
+        "y": 35,
+        "x": 43,
+        "region": "fachada",
+        "fact_id": "F0156",
+        "text": "EDICAO1-"
+      },
+      {
+        "y": 35,
+        "x": 51,
+        "region": "fachada",
+        "fact_id": "F0157",
+        "text": "434PAGINA"
+      },
+      {
+        "y": 35,
+        "x": 69,
+        "region": "fachada",
+        "fact_id": "F0155",
+        "text": "DOI-"
+      },
+      {
+        "y": 35,
+        "x": 73,
+        "region": "fachada",
+        "fact_id": "F0156",
+        "text": "EDICAO1-"
+      },
+      {
+        "y": 35,
+        "x": 81,
+        "region": "fachada",
+        "fact_id": "F0157",
+        "text": "434PAGINAS-"
+      },
+      {
+        "y": 35,
+        "x": 92,
+        "region": "fachada",
+        "fact_id": "F0158",
+        "text": "IS"
+      },
+      {
+        "y": 35,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0060",
+        "text": "24COROINHAS-"
+      },
+      {
+        "y": 35,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0061",
+        "text": "2026-"
+      },
+      {
+        "y": 35,
+        "x": 111,
+        "region": "torre-direita",
+        "fact_id": "F0069",
+        "text": "LIVRO"
+      },
+      {
+        "y": 36,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0080",
+        "text": "1937-"
+      },
+      {
+        "y": 36,
+        "x": 17,
+        "region": "torre-esquerda",
+        "fact_id": "F0081",
+        "text": "1947-"
+      },
+      {
+        "y": 36,
+        "x": 22,
+        "region": "torre-esquerda",
+        "fact_id": "F0082",
+        "text": "COPAROCO-"
+      },
+      {
+        "y": 36,
+        "x": 31,
+        "region": "torre-esquerda",
+        "fact_id": "F0083",
+        "text": "QUE"
+      },
+      {
+        "y": 36,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0157",
+        "text": "434PAGINAS-"
+      },
+      {
+        "y": 36,
+        "x": 45,
+        "region": "fachada",
+        "fact_id": "F0158",
+        "text": "ISBN1-"
+      },
+      {
+        "y": 36,
+        "x": 51,
+        "region": "fachada",
+        "fact_id": "F0001",
+        "text": "AVAHY-"
+      },
+      {
+        "y": 36,
+        "x": 57,
+        "region": "fachada",
+        "fact_id": "F0002",
+        "text": "CAR"
+      },
+      {
+        "y": 36,
+        "x": 69,
+        "region": "fachada",
+        "fact_id": "F0158",
+        "text": "ISBN1-"
+      },
+      {
+        "y": 36,
+        "x": 75,
+        "region": "fachada",
+        "fact_id": "F0001",
+        "text": "AVAHY-"
+      },
+      {
+        "y": 36,
+        "x": 81,
+        "region": "fachada",
+        "fact_id": "F0002",
+        "text": "CARDOSOMOREIR"
+      },
+      {
+        "y": 36,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0071",
+        "text": "MEMORIA2025-"
+      },
+      {
+        "y": 36,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0018",
+        "text": "1956-"
+      },
+      {
+        "y": 36,
+        "x": 111,
+        "region": "torre-direita",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 37,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0083",
+        "text": "QUERMESSES-"
+      },
+      {
+        "y": 37,
+        "x": 23,
+        "region": "torre-esquerda",
+        "fact_id": "F0084",
+        "text": "1969-"
+      },
+      {
+        "y": 37,
+        "x": 28,
+        "region": "torre-esquerda",
+        "fact_id": "F0085",
+        "text": "EDUCAC"
+      },
+      {
+        "y": 37,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0002",
+        "text": "CARDOSOMOREIRA-"
+      },
+      {
+        "y": 37,
+        "x": 49,
+        "region": "fachada",
+        "fact_id": "F0003",
+        "text": "CENTRO-"
+      },
+      {
+        "y": 37,
+        "x": 56,
+        "region": "fachada",
+        "fact_id": "F0004",
+        "text": "ITAP"
+      },
+      {
+        "y": 37,
+        "x": 69,
+        "region": "fachada",
+        "fact_id": "F0003",
+        "text": "CENTRO-"
+      },
+      {
+        "y": 37,
+        "x": 76,
+        "region": "fachada",
+        "fact_id": "F0004",
+        "text": "ITAPERUNA-"
+      },
+      {
+        "y": 37,
+        "x": 86,
+        "region": "fachada",
+        "fact_id": "F0005",
+        "text": "28300000"
+      },
+      {
+        "y": 37,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0020",
+        "text": "SALAO1973-"
+      },
+      {
+        "y": 37,
+        "x": 104,
+        "region": "torre-direita",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 37,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0035",
+        "text": "TELHADO"
+      },
+      {
+        "y": 38,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0086",
+        "text": "ASILO-"
+      },
+      {
+        "y": 38,
+        "x": 18,
+        "region": "torre-esquerda",
+        "fact_id": "F0087",
+        "text": "PATRONATO-"
+      },
+      {
+        "y": 38,
+        "x": 28,
+        "region": "torre-esquerda",
+        "fact_id": "F0088",
+        "text": "COMUNI"
+      },
+      {
+        "y": 38,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0005",
+        "text": "28300000-"
+      },
+      {
+        "y": 38,
+        "x": 43,
+        "region": "fachada",
+        "fact_id": "F0006",
+        "text": "DIOCESEDECAMPOS-"
+      },
+      {
+        "y": 38,
+        "x": 59,
+        "region": "fachada",
+        "fact_id": "F0007",
+        "text": "P"
+      },
+      {
+        "y": 38,
+        "x": 69,
+        "region": "fachada",
+        "fact_id": "F0006",
+        "text": "DIOCESEDECAMPOS-"
+      },
+      {
+        "y": 38,
+        "x": 85,
+        "region": "fachada",
+        "fact_id": "F0007",
+        "text": "PAROQUIA-"
+      },
+      {
+        "y": 38,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0036",
+        "text": "PRESERVACAO-"
+      },
+      {
+        "y": 38,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0037",
+        "text": "CENTENARIO"
+      },
+      {
+        "y": 39,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0089",
+        "text": "TELEFONIA-"
+      },
+      {
+        "y": 39,
+        "x": 22,
+        "region": "torre-esquerda",
+        "fact_id": "F0090",
+        "text": "LITERATURA-"
+      },
+      {
+        "y": 39,
+        "x": 33,
+        "region": "torre-esquerda",
+        "fact_id": "F0091",
+        "text": "M"
+      },
+      {
+        "y": 39,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0008",
+        "text": "2238222172-"
+      },
+      {
+        "y": 39,
+        "x": 45,
+        "region": "fachada",
+        "fact_id": "F0009",
+        "text": "PSJA-"
+      },
+      {
+        "y": 39,
+        "x": 50,
+        "region": "fachada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 39,
+        "x": 59,
+        "region": "porta",
+        "fact_id": "F0056",
+        "text": "CORRIDASAOJ"
+      },
+      {
+        "y": 39,
+        "x": 70,
+        "region": "fachada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 39,
+        "x": 79,
+        "region": "fachada",
+        "fact_id": "F0011",
+        "text": "FACHADA-"
+      },
+      {
+        "y": 39,
+        "x": 87,
+        "region": "fachada",
+        "fact_id": "F0012",
+        "text": "DUASTOR"
+      },
+      {
+        "y": 39,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0057",
+        "text": "19MARCO-"
+      },
+      {
+        "y": 39,
+        "x": 102,
+        "region": "torre-direita",
+        "fact_id": "F0058",
+        "text": "NILOPECANHA-"
+      },
+      {
+        "y": 39,
+        "x": 114,
+        "region": "torre-direita",
+        "fact_id": "F0059",
+        "text": "5K"
+      },
+      {
+        "y": 40,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0092",
+        "text": "HISTORIADOR-"
+      },
+      {
+        "y": 40,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0093",
+        "text": "EXPOSICAO2"
+      },
+      {
+        "y": 40,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0011",
+        "text": "FACHADA-"
+      },
+      {
+        "y": 40,
+        "x": 42,
+        "region": "fachada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 40,
+        "x": 53,
+        "region": "fachada",
+        "fact_id": "F0013",
+        "text": "ESCA"
+      },
+      {
+        "y": 40,
+        "x": 57,
+        "region": "porta",
+        "fact_id": "F0059",
+        "text": "5KM-"
+      },
+      {
+        "y": 40,
+        "x": 61,
+        "region": "porta",
+        "fact_id": "F0060",
+        "text": "24COROINHAS"
+      },
+      {
+        "y": 40,
+        "x": 72,
+        "region": "fachada",
+        "fact_id": "F0013",
+        "text": "ESCADARIAS-"
+      },
+      {
+        "y": 40,
+        "x": 83,
+        "region": "fachada",
+        "fact_id": "F0014",
+        "text": "ELEVACAO-"
+      },
+      {
+        "y": 40,
+        "x": 92,
+        "region": "fachada",
+        "fact_id": "F0015",
+        "text": "LO"
+      },
+      {
+        "y": 40,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0060",
+        "text": "24COROINHAS-"
+      },
+      {
+        "y": 40,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0061",
+        "text": "2026-"
+      },
+      {
+        "y": 40,
+        "x": 111,
+        "region": "torre-direita",
+        "fact_id": "F0069",
+        "text": "LIVRO"
+      },
+      {
+        "y": 41,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0095",
+        "text": "LIVRODETOMBO-"
+      },
+      {
+        "y": 41,
+        "x": 25,
+        "region": "torre-esquerda",
+        "fact_id": "F0096",
+        "text": "MEMORIA19"
+      },
+      {
+        "y": 41,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0014",
+        "text": "ELEVACAO-"
+      },
+      {
+        "y": 41,
+        "x": 43,
+        "region": "fachada",
+        "fact_id": "F0015",
+        "text": "LOURDES-"
+      },
+      {
+        "y": 41,
+        "x": 51,
+        "region": "fachada",
+        "fact_id": "F0016",
+        "text": "AZUL"
+      },
+      {
+        "y": 41,
+        "x": 55,
+        "region": "porta",
+        "fact_id": "F0062",
+        "text": "CRISMA-"
+      },
+      {
+        "y": 41,
+        "x": 62,
+        "region": "porta",
+        "fact_id": "F0063",
+        "text": "120PESSOAS-"
+      },
+      {
+        "y": 41,
+        "x": 73,
+        "region": "porta",
+        "fact_id": "F0064",
+        "text": "D"
+      },
+      {
+        "y": 41,
+        "x": 74,
+        "region": "fachada",
+        "fact_id": "F0016",
+        "text": "AZULEJOS-"
+      },
+      {
+        "y": 41,
+        "x": 83,
+        "region": "fachada",
+        "fact_id": "F0017",
+        "text": "PATRIMONIO-"
+      },
+      {
+        "y": 41,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0071",
+        "text": "MEMORIA2025-"
+      },
+      {
+        "y": 41,
+        "x": 106,
+        "region": "torre-direita",
+        "fact_id": "F0018",
+        "text": "1956-"
+      },
+      {
+        "y": 41,
+        "x": 111,
+        "region": "torre-direita",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 42,
+        "x": 12,
+        "region": "torre-esquerda",
+        "fact_id": "F0073",
+        "text": "AACHEN-"
+      },
+      {
+        "y": 42,
+        "x": 19,
+        "region": "torre-esquerda",
+        "fact_id": "F0074",
+        "text": "1947-"
+      },
+      {
+        "y": 42,
+        "x": 24,
+        "region": "torre-esquerda",
+        "fact_id": "F0075",
+        "text": "22ANOS-"
+      },
+      {
+        "y": 42,
+        "x": 31,
+        "region": "torre-esquerda",
+        "fact_id": "F0076",
+        "text": "ARQ"
+      },
+      {
+        "y": 42,
+        "x": 34,
+        "region": "fachada",
+        "fact_id": "F0017",
+        "text": "PATRIMONIO-"
+      },
+      {
+        "y": 42,
+        "x": 45,
+        "region": "fachada",
+        "fact_id": "F0018",
+        "text": "1956-"
+      },
+      {
+        "y": 42,
+        "x": 50,
+        "region": "fachada",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 42,
+        "x": 55,
+        "region": "porta",
+        "fact_id": "F0065",
+        "text": "CENTENARIO-"
+      },
+      {
+        "y": 42,
+        "x": 66,
+        "region": "porta",
+        "fact_id": "F0066",
+        "text": "CORRIDA2"
+      },
+      {
+        "y": 42,
+        "x": 74,
+        "region": "fachada",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 42,
+        "x": 79,
+        "region": "fachada",
+        "fact_id": "F0020",
+        "text": "SALAO1973-"
+      },
+      {
+        "y": 42,
+        "x": 89,
+        "region": "fachada",
+        "fact_id": "F0035",
+        "text": "TELHA"
+      },
+      {
+        "y": 42,
+        "x": 94,
+        "region": "torre-direita",
+        "fact_id": "F0020",
+        "text": "SALAO1973-"
+      },
+      {
+        "y": 42,
+        "x": 104,
+        "region": "torre-direita",
+        "fact_id": "F0030",
+        "text": "1955-"
+      },
+      {
+        "y": 42,
+        "x": 109,
+        "region": "torre-direita",
+        "fact_id": "F0035",
+        "text": "TELHADO"
+      },
+      {
+        "y": 43,
+        "x": 12,
+        "region": "fachada",
+        "fact_id": "F0019",
+        "text": "1973-"
+      },
+      {
+        "y": 43,
+        "x": 17,
+        "region": "fachada",
+        "fact_id": "F0020",
+        "text": "SALAO1973-"
+      },
+      {
+        "y": 43,
+        "x": 27,
+        "region": "fachada",
+        "fact_id": "F0035",
+        "text": "TELHADO-"
+      },
+      {
+        "y": 43,
+        "x": 35,
+        "region": "fachada",
+        "fact_id": "F0036",
+        "text": "PRESERVACAO-"
+      },
+      {
+        "y": 43,
+        "x": 47,
+        "region": "fachada",
+        "fact_id": "F0037",
+        "text": "CENTENAR"
+      },
+      {
+        "y": 43,
+        "x": 55,
+        "region": "porta",
+        "fact_id": "F0067",
+        "text": "LUZES2026-"
+      },
+      {
+        "y": 43,
+        "x": 65,
+        "region": "porta",
+        "fact_id": "F0068",
+        "text": "MISSA2026"
+      },
+      {
+        "y": 43,
+        "x": 74,
+        "region": "fachada",
+        "fact_id": "F0035",
+        "text": "TELHADO-"
+      },
+      {
+        "y": 43,
+        "x": 82,
+        "region": "fachada",
+        "fact_id": "F0036",
+        "text": "PRESERVACAO-"
+      },
+      {
+        "y": 43,
+        "x": 94,
+        "region": "fachada",
+        "fact_id": "F0037",
+        "text": "CENTENARIO2026-"
+      },
+      {
+        "y": 43,
+        "x": 109,
+        "region": "fachada",
+        "fact_id": "F0038",
+        "text": "1926-"
+      },
+      {
+        "y": 43,
+        "x": 114,
+        "region": "fachada",
+        "fact_id": "F0039",
+        "text": "LU"
+      },
+      {
+        "y": 44,
+        "x": 12,
+        "region": "fachada",
+        "fact_id": "F0036",
+        "text": "PRESERVACAO-"
+      },
+      {
+        "y": 44,
+        "x": 24,
+        "region": "fachada",
+        "fact_id": "F0037",
+        "text": "CENTENARIO2026-"
+      },
+      {
+        "y": 44,
+        "x": 39,
+        "region": "fachada",
+        "fact_id": "F0038",
+        "text": "1926-"
+      },
+      {
+        "y": 44,
+        "x": 44,
+        "region": "fachada",
+        "fact_id": "F0039",
+        "text": "LUIZCARLOS-"
+      },
+      {
+        "y": 44,
+        "x": 55,
+        "region": "porta",
+        "fact_id": "F0070",
+        "text": "SUELYCOUTINHO-"
+      },
+      {
+        "y": 44,
+        "x": 69,
+        "region": "porta",
+        "fact_id": "F0071",
+        "text": "MEMOR"
+      },
+      {
+        "y": 44,
+        "x": 74,
+        "region": "fachada",
+        "fact_id": "F0038",
+        "text": "1926-"
+      },
+      {
+        "y": 44,
+        "x": 79,
+        "region": "fachada",
+        "fact_id": "F0039",
+        "text": "LUIZCARLOS-"
+      },
+      {
+        "y": 44,
+        "x": 90,
+        "region": "fachada",
+        "fact_id": "F0040",
+        "text": "LUISFILIPE-"
+      },
+      {
+        "y": 44,
+        "x": 101,
+        "region": "fachada",
+        "fact_id": "F0041",
+        "text": "JOSILTON-"
+      },
+      {
+        "y": 44,
+        "x": 110,
+        "region": "fachada",
+        "fact_id": "F0042",
+        "text": "FRANCE"
+      },
+      {
+        "y": 45,
+        "x": 23,
+        "region": "escada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 45,
+        "x": 32,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 45,
+        "x": 43,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "ESCADARIAS-"
+      },
+      {
+        "y": 45,
+        "x": 54,
+        "region": "escada",
+        "fact_id": "F0015",
+        "text": "LOURD"
+      },
+      {
+        "y": 45,
+        "x": 59,
+        "region": "porta",
+        "fact_id": "F0046",
+        "text": "SABADO-"
+      },
+      {
+        "y": 45,
+        "x": 66,
+        "region": "porta",
+        "fact_id": "F0047",
+        "text": "DOM"
+      },
+      {
+        "y": 45,
+        "x": 69,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "ESCADARIAS-"
+      },
+      {
+        "y": 45,
+        "x": 80,
+        "region": "escada",
+        "fact_id": "F0015",
+        "text": "LOURDES-"
+      },
+      {
+        "y": 45,
+        "x": 88,
+        "region": "escada",
+        "fact_id": "F0016",
+        "text": "AZULEJOS-"
+      },
+      {
+        "y": 45,
+        "x": 97,
+        "region": "escada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 45,
+        "x": 106,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "D"
+      },
+      {
+        "y": 46,
+        "x": 19,
+        "region": "escada",
+        "fact_id": "F0015",
+        "text": "LOURDES-"
+      },
+      {
+        "y": 46,
+        "x": 27,
+        "region": "escada",
+        "fact_id": "F0016",
+        "text": "AZULEJOS-"
+      },
+      {
+        "y": 46,
+        "x": 36,
+        "region": "escada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 46,
+        "x": 45,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 46,
+        "x": 56,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "E"
+      },
+      {
+        "y": 46,
+        "x": 57,
+        "region": "porta",
+        "fact_id": "F0049",
+        "text": "SECRETARIA-"
+      },
+      {
+        "y": 46,
+        "x": 68,
+        "region": "porta",
+        "fact_id": "F0050",
+        "text": "BAT"
+      },
+      {
+        "y": 46,
+        "x": 71,
+        "region": "escada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 46,
+        "x": 80,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 46,
+        "x": 91,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "ESCADARIAS-"
+      },
+      {
+        "y": 46,
+        "x": 102,
+        "region": "escada",
+        "fact_id": "F0015",
+        "text": "LOURDES-"
+      },
+      {
+        "y": 46,
+        "x": 110,
+        "region": "escada",
+        "fact_id": "F0016",
+        "text": "A"
+      },
+      {
+        "y": 47,
+        "x": 15,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 47,
+        "x": 26,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "ESCADARIAS-"
+      },
+      {
+        "y": 47,
+        "x": 37,
+        "region": "escada",
+        "fact_id": "F0015",
+        "text": "LOURDES-"
+      },
+      {
+        "y": 47,
+        "x": 45,
+        "region": "escada",
+        "fact_id": "F0016",
+        "text": "AZULEJOS-"
+      },
+      {
+        "y": 47,
+        "x": 54,
+        "region": "escada",
+        "fact_id": "F0010",
+        "text": "E"
+      },
+      {
+        "y": 47,
+        "x": 73,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "ESCADARIAS-"
+      },
+      {
+        "y": 47,
+        "x": 84,
+        "region": "escada",
+        "fact_id": "F0015",
+        "text": "LOURDES-"
+      },
+      {
+        "y": 47,
+        "x": 92,
+        "region": "escada",
+        "fact_id": "F0016",
+        "text": "AZULEJOS-"
+      },
+      {
+        "y": 47,
+        "x": 101,
+        "region": "escada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 47,
+        "x": 110,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "DUAST"
+      },
+      {
+        "y": 48,
+        "x": 11,
+        "region": "escada",
+        "fact_id": "F0016",
+        "text": "AZULEJOS-"
+      },
+      {
+        "y": 48,
+        "x": 20,
+        "region": "escada",
+        "fact_id": "F0010",
+        "text": "ECLETICO"
+      },
+      {
+        "y": 48,
+        "x": 28,
+        "region": "base",
+        "fact_id": "F0146",
+        "text": "IDH0730-"
+      },
+      {
+        "y": 48,
+        "x": 36,
+        "region": "base",
+        "fact_id": "F0147",
+        "text": "PIB2023-"
+      },
+      {
+        "y": 48,
+        "x": 44,
+        "region": "base",
+        "fact_id": "F0148",
+        "text": "NOROESTE-"
+      },
+      {
+        "y": 48,
+        "x": 53,
+        "region": "base",
+        "fact_id": "F0149",
+        "text": "41BILHOES-"
+      },
+      {
+        "y": 48,
+        "x": 63,
+        "region": "base",
+        "fact_id": "F0150",
+        "text": "13MUNICIPIOS-"
+      },
+      {
+        "y": 48,
+        "x": 76,
+        "region": "base",
+        "fact_id": "F0112",
+        "text": "PEDRAPRETA-"
+      },
+      {
+        "y": 48,
+        "x": 87,
+        "region": "base",
+        "fact_id": "F0113",
+        "text": "ITAPERUNENSE-"
+      },
+      {
+        "y": 48,
+        "x": 100,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 48,
+        "x": 111,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "ESCADARI"
+      },
+      {
+        "y": 49,
+        "x": 7,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "ESCADARIAS-"
+      },
+      {
+        "y": 49,
+        "x": 18,
+        "region": "escada",
+        "fact_id": "F0015",
+        "text": "LOURDES-"
+      },
+      {
+        "y": 49,
+        "x": 26,
+        "region": "escada",
+        "fact_id": "F0016",
+        "text": "AZ"
+      },
+      {
+        "y": 49,
+        "x": 28,
+        "region": "base",
+        "fact_id": "F0149",
+        "text": "41BILHOES-"
+      },
+      {
+        "y": 49,
+        "x": 38,
+        "region": "base",
+        "fact_id": "F0150",
+        "text": "13MUNICIPIOS-"
+      },
+      {
+        "y": 49,
+        "x": 51,
+        "region": "base",
+        "fact_id": "F0112",
+        "text": "PEDRAP"
+      },
+      {
+        "y": 49,
+        "x": 57,
+        "region": "gruta",
+        "fact_id": "F0015",
+        "text": "LOURDES-LOURDE"
+      },
+      {
+        "y": 49,
+        "x": 71,
+        "region": "base",
+        "fact_id": "F0112",
+        "text": "PEDRAPRETA-"
+      },
+      {
+        "y": 49,
+        "x": 82,
+        "region": "base",
+        "fact_id": "F0113",
+        "text": "ITAPERUNENSE-"
+      },
+      {
+        "y": 49,
+        "x": 95,
+        "region": "base",
+        "fact_id": "F0114",
+        "text": "1885-"
+      },
+      {
+        "y": 49,
+        "x": 100,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 49,
+        "x": 111,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "ESCADARIAS-"
+      },
+      {
+        "y": 49,
+        "x": 122,
+        "region": "escada",
+        "fact_id": "F0015",
+        "text": "L"
+      },
+      {
+        "y": 50,
+        "x": 3,
+        "region": "escada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 50,
+        "x": 12,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "DUASTORRES-"
+      },
+      {
+        "y": 50,
+        "x": 23,
+        "region": "escada",
+        "fact_id": "F0013",
+        "text": "ESCA"
+      },
+      {
+        "y": 50,
+        "x": 27,
+        "region": "base",
+        "fact_id": "F0113",
+        "text": "ITAPERUNENSE-"
+      },
+      {
+        "y": 50,
+        "x": 40,
+        "region": "base",
+        "fact_id": "F0114",
+        "text": "1885-"
+      },
+      {
+        "y": 50,
+        "x": 45,
+        "region": "base",
+        "fact_id": "F0115",
+        "text": "1887-"
+      },
+      {
+        "y": 50,
+        "x": 50,
+        "region": "base",
+        "fact_id": "F0116",
+        "text": "SAOJO"
+      },
+      {
+        "y": 50,
+        "x": 55,
+        "region": "gruta",
+        "fact_id": "F0015",
+        "text": "LOURDES-LOURDES-LO"
+      },
+      {
+        "y": 50,
+        "x": 73,
+        "region": "base",
+        "fact_id": "F0115",
+        "text": "1887-"
+      },
+      {
+        "y": 50,
+        "x": 78,
+        "region": "base",
+        "fact_id": "F0116",
+        "text": "SAOJOSEDOAVAI-"
+      },
+      {
+        "y": 50,
+        "x": 92,
+        "region": "base",
+        "fact_id": "F0117",
+        "text": "1889-"
+      },
+      {
+        "y": 50,
+        "x": 97,
+        "region": "base",
+        "fact_id": "F0118",
+        "text": "PORT"
+      },
+      {
+        "y": 50,
+        "x": 101,
+        "region": "escada",
+        "fact_id": "F0016",
+        "text": "AZULEJOS-"
+      },
+      {
+        "y": 50,
+        "x": 110,
+        "region": "escada",
+        "fact_id": "F0010",
+        "text": "ECLETICO-"
+      },
+      {
+        "y": 50,
+        "x": 119,
+        "region": "escada",
+        "fact_id": "F0012",
+        "text": "DUASTORR"
+      },
+      {
+        "y": 51,
+        "x": 27,
+        "region": "base",
+        "fact_id": "F0115",
+        "text": "1887-"
+      },
+      {
+        "y": 51,
+        "x": 32,
+        "region": "base",
+        "fact_id": "F0116",
+        "text": "SAOJOSEDOAVAI-"
+      },
+      {
+        "y": 51,
+        "x": 46,
+        "region": "base",
+        "fact_id": "F0117",
+        "text": "1889-"
+      },
+      {
+        "y": 51,
+        "x": 51,
+        "region": "base",
+        "fact_id": "F0118",
+        "text": "PO"
+      },
+      {
+        "y": 51,
+        "x": 53,
+        "region": "gruta",
+        "fact_id": "F0015",
+        "text": "LOURDES-LOURDES-LOURDE"
+      },
+      {
+        "y": 51,
+        "x": 75,
+        "region": "base",
+        "fact_id": "F0117",
+        "text": "1889-"
+      },
+      {
+        "y": 51,
+        "x": 80,
+        "region": "base",
+        "fact_id": "F0118",
+        "text": "PORTOALEGRE-"
+      },
+      {
+        "y": 51,
+        "x": 92,
+        "region": "base",
+        "fact_id": "F0119",
+        "text": "RHIX-"
+      },
+      {
+        "y": 51,
+        "x": 97,
+        "region": "base",
+        "fact_id": "F0120",
+        "text": "PARA"
+      },
+      {
+        "y": 52,
+        "x": 26,
+        "region": "base",
+        "fact_id": "F0118",
+        "text": "PORTOALEGRE-"
+      },
+      {
+        "y": 52,
+        "x": 38,
+        "region": "base",
+        "fact_id": "F0119",
+        "text": "RHIX-"
+      },
+      {
+        "y": 52,
+        "x": 43,
+        "region": "base",
+        "fact_id": "F0120",
+        "text": "PARAIBAD"
+      },
+      {
+        "y": 52,
+        "x": 51,
+        "region": "gruta",
+        "fact_id": "F0015",
+        "text": "LOURDES-LOURDES-LOURDES-LO"
+      },
+      {
+        "y": 52,
+        "x": 77,
+        "region": "base",
+        "fact_id": "F0120",
+        "text": "PARAIBADOSUL-"
+      },
+      {
+        "y": 52,
+        "x": 90,
+        "region": "base",
+        "fact_id": "F0121",
+        "text": "RIOMURIAE-"
+      },
+      {
+        "y": 52,
+        "x": 100,
+        "region": "base",
+        "fact_id": "F0122",
+        "text": "PL"
+      },
+      {
+        "y": 53,
+        "x": 26,
+        "region": "base",
+        "fact_id": "F0121",
+        "text": "RIOMURIAE-"
+      },
+      {
+        "y": 53,
+        "x": 36,
+        "region": "base",
+        "fact_id": "F0122",
+        "text": "PLANICIES-"
+      },
+      {
+        "y": 53,
+        "x": 46,
+        "region": "base",
+        "fact_id": "F0123",
+        "text": "MOR"
+      },
+      {
+        "y": 53,
+        "x": 49,
+        "region": "gruta",
+        "fact_id": "F0015",
+        "text": "LOURDES-LOURDES-LOURDES-LOURDE"
+      },
+      {
+        "y": 53,
+        "x": 79,
+        "region": "base",
+        "fact_id": "F0123",
+        "text": "MORROS-"
+      },
+      {
+        "y": 53,
+        "x": 86,
+        "region": "base",
+        "fact_id": "F0124",
+        "text": "7DISTRITOS-"
+      },
+      {
+        "y": 53,
+        "x": 97,
+        "region": "base",
+        "fact_id": "F0125",
+        "text": "ITAPE"
+      },
+      {
+        "y": 54,
+        "x": 25,
+        "region": "base",
+        "fact_id": "F0124",
+        "text": "7DISTRITOS-"
+      },
+      {
+        "y": 54,
+        "x": 36,
+        "region": "base",
+        "fact_id": "F0125",
+        "text": "ITAPERUNA-"
+      },
+      {
+        "y": 54,
+        "x": 46,
+        "region": "base",
+        "fact_id": "F0126",
+        "text": "BO"
+      },
+      {
+        "y": 54,
+        "x": 48,
+        "region": "gruta",
+        "fact_id": "F0015",
+        "text": "LOURDES-LOURDES-LOURDES-LOURDES-"
+      },
+      {
+        "y": 54,
+        "x": 80,
+        "region": "base",
+        "fact_id": "F0126",
+        "text": "BOAVENTURA-"
+      },
+      {
+        "y": 54,
+        "x": 91,
+        "region": "base",
+        "fact_id": "F0127",
+        "text": "COMENDADORVE"
+      },
+      {
+        "y": 55,
+        "x": 25,
+        "region": "base",
+        "fact_id": "F0127",
+        "text": "COMENDADORVENANCIO-"
+      },
+      {
+        "y": 55,
+        "x": 44,
+        "region": "base",
+        "fact_id": "F0128",
+        "text": "IT"
+      },
+      {
+        "y": 55,
+        "x": 46,
+        "region": "gruta",
+        "fact_id": "F0015",
+        "text": "LOURDES-LOURDES-LOURDES-LOURDES-LOUR"
+      },
+      {
+        "y": 55,
+        "x": 82,
+        "region": "base",
+        "fact_id": "F0129",
+        "text": "NOSSASENHORADAPENHA-"
+      },
+      {
+        "y": 55,
+        "x": 102,
+        "region": "base",
+        "fact_id": "F0130",
+        "text": "R"
+      },
+      {
+        "y": 56,
+        "x": 24,
+        "region": "base",
+        "fact_id": "F0130",
+        "text": "RAPOSO-"
+      },
+      {
+        "y": 56,
+        "x": 31,
+        "region": "base",
+        "fact_id": "F0131",
+        "text": "RETIRODOMURIAE"
+      },
+      {
+        "y": 56,
+        "x": 45,
+        "region": "gruta",
+        "fact_id": "F0015",
+        "text": "LOURDES-LOURDES-LOURDES-LOURDES-LOURDE"
+      },
+      {
+        "y": 56,
+        "x": 83,
+        "region": "base",
+        "fact_id": "F0141",
+        "text": "3302205-"
+      },
+      {
+        "y": 56,
+        "x": 91,
+        "region": "base",
+        "fact_id": "F0142",
+        "text": "101041-"
+      },
+      {
+        "y": 56,
+        "x": 98,
+        "region": "base",
+        "fact_id": "F0143",
+        "text": "107322"
+      },
+      {
+        "y": 57,
+        "x": 24,
+        "region": "base",
+        "fact_id": "F0142",
+        "text": "101041-"
+      },
+      {
+        "y": 57,
+        "x": 31,
+        "region": "base",
+        "fact_id": "F0143",
+        "text": "107322-"
+      },
+      {
+        "y": 57,
+        "x": 38,
+        "region": "base",
+        "fact_id": "F0144",
+        "text": "110669"
+      },
+      {
+        "y": 57,
+        "x": 44,
+        "region": "gruta",
+        "fact_id": "F0015",
+        "text": "LOURDES-LOURDES-LOURDES-LOURDES-LOURDES-"
+      },
+      {
+        "y": 57,
+        "x": 84,
+        "region": "base",
+        "fact_id": "F0144",
+        "text": "1106694-"
+      },
+      {
+        "y": 57,
+        "x": 92,
+        "region": "base",
+        "fact_id": "F0145",
+        "text": "9130-"
+      },
+      {
+        "y": 57,
+        "x": 97,
+        "region": "base",
+        "fact_id": "F0146",
+        "text": "IDH0730"
+      },
+      {
+        "y": 58,
+        "x": 0,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 58,
+        "x": 5,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 58,
+        "x": 10,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 58,
+        "x": 15,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 58,
+        "x": 20,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 58,
+        "x": 25,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 58,
+        "x": 30,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 58,
+        "x": 35,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 58,
+        "x": 40,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 58,
+        "x": 45,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 58,
+        "x": 50,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 58,
+        "x": 55,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 58,
+        "x": 60,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 58,
+        "x": 65,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 58,
+        "x": 70,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 58,
+        "x": 75,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 58,
+        "x": 80,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 58,
+        "x": 85,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 58,
+        "x": 90,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 58,
+        "x": 95,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 58,
+        "x": 100,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 58,
+        "x": 105,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 58,
+        "x": 110,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 58,
+        "x": 115,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 58,
+        "x": 120,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 58,
+        "x": 125,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIR"
+      },
+      {
+        "y": 59,
+        "x": 0,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "19"
+      },
+      {
+        "y": 59,
+        "x": 3,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 59,
+        "x": 8,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 59,
+        "x": 13,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 59,
+        "x": 18,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 59,
+        "x": 23,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 59,
+        "x": 28,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 59,
+        "x": 33,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 59,
+        "x": 38,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 59,
+        "x": 43,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 59,
+        "x": 48,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 59,
+        "x": 53,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 59,
+        "x": 58,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 59,
+        "x": 63,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 59,
+        "x": 68,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 59,
+        "x": 73,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 59,
+        "x": 78,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 59,
+        "x": 83,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 59,
+        "x": 88,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 59,
+        "x": 93,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 59,
+        "x": 98,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 59,
+        "x": 103,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 59,
+        "x": 108,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 59,
+        "x": 113,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 59,
+        "x": 118,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 59,
+        "x": 123,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 60,
+        "x": 1,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 60,
+        "x": 6,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 60,
+        "x": 11,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 60,
+        "x": 16,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 60,
+        "x": 21,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 60,
+        "x": 26,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 60,
+        "x": 31,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 60,
+        "x": 36,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 60,
+        "x": 41,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 60,
+        "x": 46,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 60,
+        "x": 51,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 60,
+        "x": 56,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 60,
+        "x": 61,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 60,
+        "x": 66,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 60,
+        "x": 71,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 60,
+        "x": 76,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 60,
+        "x": 81,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 60,
+        "x": 86,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 60,
+        "x": 91,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 60,
+        "x": 96,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 60,
+        "x": 101,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 60,
+        "x": 106,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 60,
+        "x": 111,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 60,
+        "x": 116,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 60,
+        "x": 121,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 60,
+        "x": 126,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1M"
+      },
+      {
+        "y": 61,
+        "x": 0,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "823"
+      },
+      {
+        "y": 61,
+        "x": 4,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 61,
+        "x": 9,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 61,
+        "x": 14,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 61,
+        "x": 19,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 61,
+        "x": 24,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 61,
+        "x": 29,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 61,
+        "x": 34,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 61,
+        "x": 39,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 61,
+        "x": 44,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 61,
+        "x": 49,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 61,
+        "x": 54,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 61,
+        "x": 59,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 61,
+        "x": 64,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 61,
+        "x": 69,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 61,
+        "x": 74,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 61,
+        "x": 79,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      },
+      {
+        "y": 61,
+        "x": 84,
+        "region": "rio",
+        "fact_id": "F0134",
+        "text": "300K"
+      },
+      {
+        "y": 61,
+        "x": 89,
+        "region": "rio",
+        "fact_id": "F0135",
+        "text": "8230"
+      },
+      {
+        "y": 61,
+        "x": 94,
+        "region": "rio",
+        "fact_id": "F0136",
+        "text": "CARA"
+      },
+      {
+        "y": 61,
+        "x": 99,
+        "region": "rio",
+        "fact_id": "F0137",
+        "text": "RIOD"
+      },
+      {
+        "y": 61,
+        "x": 104,
+        "region": "rio",
+        "fact_id": "F0138",
+        "text": "1997"
+      },
+      {
+        "y": 61,
+        "x": 109,
+        "region": "rio",
+        "fact_id": "F0139",
+        "text": "1MET"
+      },
+      {
+        "y": 61,
+        "x": 114,
+        "region": "rio",
+        "fact_id": "F0140",
+        "text": "MONI"
+      },
+      {
+        "y": 61,
+        "x": 119,
+        "region": "rio",
+        "fact_id": "F0132",
+        "text": "AFLU"
+      },
+      {
+        "y": 61,
+        "x": 124,
+        "region": "rio",
+        "fact_id": "F0133",
+        "text": "MIRA"
+      }
+    ]
+  },
+  "pending_verification": [
+    "Consultar o ato original de ereção canônica para reconciliar as datas 1925/1926.",
+    "Consultar o Livro de Tombo: página 33, transcrições e registros de obras.",
+    "Acessar legalmente o livro de Suely de Paula Coutinho (2026) e avaliar incorporação com licença adequada.",
+    "Confirmar documentação de 1956 (inauguração) e 1959 (bênção) em fontes originais.",
+    "Verificar eventual tombamento nos registros municipais, estaduais e do Iphan.",
+    "Obter fotografia frontal autoral ou licenciada, com crédito e autorização para conversão fiel.",
+    "Validar terminologia e conteúdo religioso com curadoria humana, sem alterar fontes.",
+    "Testar legibilidade em celular, leitor de telas e zoom com pessoas reais."
+  ]
+}

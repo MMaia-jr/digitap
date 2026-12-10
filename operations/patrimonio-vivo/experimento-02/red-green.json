@@ -1,0 +1,15 @@
+{
+  "browser_policy": {
+    "red": "módulo ausente, exit1 antes da implementação",
+    "green": "2 testes PASS",
+    "new_browser_execution": false
+  },
+  "site": {
+    "initial_red": "gerador ausente, exit1 antes da implementação",
+    "initial_green": "4 testes PASS",
+    "artifact_red": "mapa com região de 82 linhas após letreiro de 8 linhas, esperado 17280 células, observado 15744",
+    "artifact_correction": "prefixar 1536 regiões null do letreiro, sem mudar desenho",
+    "artifact_green": "5 testes PASS"
+  },
+  "origin": "TDD do compositor original permanece identificado no relatório; raw logs privados excluídos"
+}

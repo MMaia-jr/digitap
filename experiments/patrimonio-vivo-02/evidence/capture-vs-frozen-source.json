@@ -1,0 +1,24 @@
+{
+  "direct_capture": {
+    "igreja_ascii_puro.txt": "830ee9f71a465ad545d008185aa6fc3b711a772ee89ba62863dc5d7d070e71e7",
+    "igreja_ascii_semantica.txt": "f89690551f499284eefc718d20ddb4c70f46b3b96df629f249f73ecd88fbec1f",
+    "igreja_ascii_semantica.svg": "e6cca12ad8a9efebede8258294307f7d5280168272c98e6f39adc538929c8f32",
+    "mapa_glifos.json": "69ea0f2bcdf8d760496531ec1ff8c21bf8134e83cbc3616585557de55b95f30b",
+    "preview_ascii.png": "bd09a548af278da20f8ff64f498d4bb11a462eedadf3a0d190b218cb76f1e11f"
+  },
+  "frozen_cropped_png": {
+    "igreja_ascii_puro.txt": "830ee9f71a465ad545d008185aa6fc3b711a772ee89ba62863dc5d7d070e71e7",
+    "igreja_ascii_semantica.txt": "f89690551f499284eefc718d20ddb4c70f46b3b96df629f249f73ecd88fbec1f",
+    "igreja_ascii_semantica.svg": "ac32008c3f011f939987ce1576e09d20e2004664212950d3db6a561ebcc23cb0",
+    "mapa_glifos.json": "3eefc676f1b6187cb7bf28d3f5e566614d47ee7aa838d2693bde6a937701b36b",
+    "preview_ascii.png": "32e8327e5b0709611c4d9a2ae370e1321f30ad413bb3fba9dc4767208ea47123"
+  },
+  "observation": "TXT idênticos, cores e amostras de borda diferem após round-trip de cor/raster da captura para PNG recortado. A reprodução canônica passa a partir do PNG recortado incluído, sem acesso à captura pessoal.",
+  "equal": {
+    "igreja_ascii_puro.txt": true,
+    "igreja_ascii_semantica.txt": true,
+    "igreja_ascii_semantica.svg": false,
+    "mapa_glifos.json": false,
+    "preview_ascii.png": false
+  }
+}

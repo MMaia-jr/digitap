@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "mission": "PATRIMONIO-VIVO-02-ENG-SITE",
+  "date": "2026-12-10",
+  "status": "PREPARED_LOCAL_FOR_REVIEW_REMOTE_PR_BLOCKED",
+  "scope": [
+    "experimento ASCII da igreja independente",
+    "proposta local de site/ASCII territorial",
+    "direção de consumo recorrente pelos contratos nativos",
+    "handoff seletivo para o MVP-01"
+  ],
+  "authorization": "Pedido humano nesta sessão, confirmado ENG-01–12 proporcional; checkout MVP-01 confirmado para continuidade; proposta criativa e pesquisa pública acrescentadas pelo fundador",
+  "base_sha": "787832d218410f1578898b11d4adc76ee95838fa",
+  "branch": "experiment/patrimonio-vivo-02-eng-review-20261210",
+  "parallel_mvp": {
+    "head_observed": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+    "app_changes_made": false,
+    "infrastructure_changes_made": false,
+    "existing_dirty_index_preserved": true,
+    "handoff_bridge": "destino confirmado pelo fundador; nota local seletiva será vinculada após checkpoint"
+  },
+  "verification": {
+    "unit_policy_site_tests": 18,
+    "dom_tap_tests_including_container": 8,
+    "church_artifact_assertions": 42711,
+    "current_full_reproduction_exit": 0,
+    "deterministic_finish_hashes_equal": true,
+    "syntax": "PASS",
+    "independent_review": "R2/R3 completed; dispositions in REVIEW.md",
+    "browser_real": "BLOCKED / NOT_HOMOLOGATED",
+    "assistive_accessibility": "NOT_HOMOLOGATED",
+    "eng09": "PASS: manifesto final e relatório artifact-verification.json",
+    "git_diff": "PASS: unstaged e staged conferidos separadamente; padding da malha preservado por atributos explícitos",
+    "application_build_typecheck": "NOT_APPLICABLE: nenhum consumidor, rota, schema ou TypeScript do app foi alterado; Swift compilado e sintaxe Node/Python verificada",
+    "new_logo_approval": "NOT_GRANTED; letreiro tipográfico é parte do conceito experimental"
+  },
+  "actions": {
+    "installations": 0,
+    "new_services": 0,
+    "app_integration": false,
+    "database_import": false,
+    "private_memory_read": false,
+    "deploy": false,
+    "merge": false,
+    "push": false,
+    "pr_url": null,
+    "commit_proposal": "feat(experiments): preserve territorial ASCII proposals"
+  },
+  "remote": {
+    "github_cli_preflight": "error connecting to api.github.com",
+    "github_connector": "available but not installed; not installed by this task",
+    "base_freshness": "NOT_VERIFIED",
+    "git_event_guard": "versioned false policy preserved; current remote consumer state not revalidated; do not push until verified"
+  },
+  "dimensions": {
+    "technical": "PASS in explicit local artifact/code/DOM scope",
+    "authority_privacy": "sanitized candidate and sandbox policy tested; photograph authorization declared, no private data ingestion",
+    "intelligence": "no real inference; rule-based demo and synthetic fixture",
+    "human_productive_utility": "NOT_MEASURED"
+  },
+  "metrics": {
+    "model": null,
+    "tokens": null,
+    "cost": null,
+    "human_effort": null,
+    "duration_attributable": null
+  },
+  "rollback": "remove/revert only candidate commit/files; preserve MVP work and all runtime resources",
+  "limits": [
+    "not a published website",
+    "not a delivered or homologated MVP",
+    "not a new approved logo",
+    "no automated ingestion/publication mandate",
+    "real browser, mobile, keyboard and assistive QA remain independent gates"
+  ]
+}

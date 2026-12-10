@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: explorador real: filtros, vínculos, controles e conteúdo integral
+    # Subtest: todos os registros e 162 afirmações disponíveis
+    ok 1 - todos os registros e 162 afirmações disponíveis
+      ---
+      duration_ms: 58.868757
+      type: 'test'
+      ...
+    # Subtest: quatro divergências e fontes preservadas
+    ok 2 - quatro divergências e fontes preservadas
+      ---
+      duration_ms: 88.818847
+      type: 'test'
+      ...
+    # Subtest: busca por identificador e região
+    ok 3 - busca por identificador e região
+      ---
+      duration_ms: 166.126898
+      type: 'test'
+      ...
+    # Subtest: zoom, modo puro, cor e destaque
+    ok 4 - zoom, modo puro, cor e destaque
+      ---
+      duration_ms: 40.365882
+      type: 'test'
+      ...
+    # Subtest: ativação do trecho abre e foca o registro integral
+    ok 5 - ativação do trecho abre e foca o registro integral
+      ---
+      duration_ms: 193.72934
+      type: 'test'
+      ...
+    # Subtest: relações de fonte retornam registros do acervo
+    ok 6 - relações de fonte retornam registros do acervo
+      ---
+      duration_ms: 41.623282
+      type: 'test'
+      ...
+    1..6
+ok 1 - explorador real: filtros, vínculos, controles e conteúdo integral
+  ---
+  duration_ms: 3470.934942
+  type: 'test'
+  ...
+1..1
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5318.735883

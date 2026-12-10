@@ -1,0 +1,7 @@
+# Padding is part of these fixed-width ASCII matrices and their HTML rendering.
+igreja_ascii_puro.txt whitespace=-blank-at-eol
+igreja_ascii_semantica.txt whitespace=-blank-at-eol
+igreja_ascii_semantica.html whitespace=-blank-at-eol
+variants/*.txt whitespace=-blank-at-eol
+inputs/igreja_memoria_ascii.txt whitespace=-blank-at-eol
+inputs/igreja_memoria_ascii.html whitespace=-blank-at-eol

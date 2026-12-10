@@ -1,0 +1,22 @@
+{
+  "status": "passed",
+  "assertions": 42711,
+  "counts": {
+    "facts": 162,
+    "sources": 31,
+    "events": 27,
+    "scriptural_references": 16,
+    "regions": 10,
+    "conflicts": 4
+  },
+  "width": 320,
+  "height": 131,
+  "insertions": 12,
+  "changed_cells": 86,
+  "changed_percent": 0.2052,
+  "matrix_hashes": {
+    "igreja_ascii_puro.txt": "830ee9f71a465ad545d008185aa6fc3b711a772ee89ba62863dc5d7d070e71e7",
+    "igreja_ascii_semantica.txt": "f89690551f499284eefc718d20ddb4c70f46b3b96df629f249f73ecd88fbec1f"
+  },
+  "browser_interaction": "não homologada; ver evidence/browser.txt"
+}

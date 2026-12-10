@@ -29,6 +29,11 @@ O gate foi corrigido para o contrato público vigente: copy atual, cadastro por 
 DOG-E02 mantém segurança FAIL/delegação bloqueada; ENG-02/isolamento, LAN/repetibilidade e segurança integral permanecem parciais; DOG-E01 sem homologação exploratória independente completa; G6 não iniciado, G7 integral não demonstrado. Nenhuma dessas missões foi reaberta. Evidências antigas de 1461 unitários/31 contratos, typecheck/lint/build permanecem nos hashes respectivos e não foram repetidas sem mudança pertinente. Recibos e histórias anteriores intactos; [acervo restrito](../docs/ACERVO-RESTRITO.md) não exportado.
 
 Próxima realização funcional: recuperar conhecimento próprio, interpretá-lo sob autoridade, materializar/realizar uma próxima ação privada e retomá-la com proveniência e observação independente, conforme o [recorte existente](PROJECT_PLAN.md). Não reduzir inteligência cooperativa a documentos/mensagens nem antecipar utilidade. Frente empresarial paralela, primeiro cliente pagante e serviços permanecem hipóteses/recomendações pendentes, sem nova pesquisa/contato. Modelo/tokens/custo/duração desconhecidos: `null`.
+
+## Candidata paralela — Patrimônio Vivo 02, 10/12/2026
+
+Experimento da igreja e proposta territorial ASCII selecionados em branch isolada para revisão, sem modificar o produto/MVP. A [operação](../operations/patrimonio-vivo/experimento-02/receipt.json) registra a versão/hashes, testes e limites; a [revisão independente](../operations/patrimonio-vivo/experimento-02/REVIEW.md) identificou e acompanhou correções de launcher/sanitização. DOM e teste não homologam navegador real ou MVP. Push/PR remotos bloqueados por rede nesta sessão; não existe URL de PR confirmada nem deploy. O estado MVP lido em seu checkout paralelo continua separado desta base local de main.
+
 <!-- cons01:current:end -->
 
 ## Snapshot anterior preservado — anterior à correção focal

@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: módulo original executa correspondência de forma, sem IA
+ok 1 - módulo original executa correspondência de forma, sem IA
+  ---
+  duration_ms: 1.639243
+  type: 'test'
+  ...
+# Subtest: operador de bordas distingue parede plana e abertura
+ok 2 - operador de bordas distingue parede plana e abertura
+  ---
+  duration_ms: 0.419127
+  type: 'test'
+  ...
+# Subtest: Chromium exige sandbox e ambiente filho mínimo
+ok 3 - Chromium exige sandbox e ambiente filho mínimo
+  ---
+  duration_ms: 2.586508
+  type: 'test'
+  ...
+# Subtest: launcher não inventa caminho pessoal de navegador
+ok 4 - launcher não inventa caminho pessoal de navegador
+  ---
+  duration_ms: 0.128276
+  type: 'test'
+  ...
+# Subtest: entrada estrita: ASCII, linhas, larguras, proporção
+ok 5 - entrada estrita: ASCII, linhas, larguras, proporção
+  ---
+  duration_ms: 2.557227
+  type: 'test'
+  ...
+# Subtest: todos os vínculos apontam a registros e fontes existentes
+ok 6 - todos os vínculos apontam a registros e fontes existentes
+  ---
+  duration_ms: 29.281669
+  type: 'test'
+  ...
+# Subtest: bordas, ocupação e orçamento preservados
+ok 7 - bordas, ocupação e orçamento preservados
+  ---
+  duration_ms: 92.872597
+  type: 'test'
+  ...
+# Subtest: referências bíblicas só do acervo, sem paráfrase apresentada como citação
+ok 8 - referências bíblicas só do acervo, sem paráfrase apresentada como citação
+  ---
+  duration_ms: 4.536997
+  type: 'test'
+  ...
+# Subtest: divergências excluídas da fachada e preservadas no explorador
+ok 9 - divergências excluídas da fachada e preservadas no explorador
+  ---
+  duration_ms: 1.755571
+  type: 'test'
+  ...
+# Subtest: reprodução determinística, sem mutação do acervo
+ok 10 - reprodução determinística, sem mutação do acervo
+  ---
+  duration_ms: 55.428449
+  type: 'test'
+  ...
+# Subtest: SVG contém exclusivamente texto no desenho e conserva malha
+ok 11 - SVG contém exclusivamente texto no desenho e conserva malha
+  ---
+  duration_ms: 27.083553
+  type: 'test'
+  ...
+# Subtest: conserva integralmente o acervo explorável
+ok 12 - conserva integralmente o acervo explorável
+  ---
+  duration_ms: 0.205188
+  type: 'test'
+  ...
+# Subtest: dados inválidos de foto e bordas falham de forma fechada
+ok 13 - dados inválidos de foto e bordas falham de forma fechada
+  ---
+  duration_ms: 1.786568
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 390.790009

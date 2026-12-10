@@ -1,0 +1,1 @@
+{"name":"digitap-patrimonio-vivo-02","private":true,"type":"commonjs","scripts":{"test":"node --test tests/compositor.test.cjs tests/asciify.test.cjs tests/browser-policy.test.cjs"}}

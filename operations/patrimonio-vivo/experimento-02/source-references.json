@@ -1,0 +1,40 @@
+{
+  "base": "787832d218410f1578898b11d4adc76ee95838fa",
+  "read_only_references": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "142719d04c34fa9ab357c73e88f98a766d0d141cff728e5556f7cb70aa319a7b"
+    },
+    {
+      "path": "docs/COMO-REVISAR-ENTREGAS.md",
+      "sha256": "e998c88143912a2cdb2e354d2d8bc107b27f853714a9b8aa8ef94b52e01e6399"
+    },
+    {
+      "path": "docs/COMO-SELECIONAR-EXECUTORES.md",
+      "sha256": "4304bcca595821bdba81990adf1175e9c82052085bc1cd7a5fdc45457596c15b"
+    },
+    {
+      "path": ".agents/skills/digitap-engineering-close/SKILL.md",
+      "sha256": "9a6cd49dd0df70a2821f7ece2ed04ad4bf02226208010ff9692736ce9bc52a03"
+    },
+    {
+      "path": "scripts/verify-engineering-artifacts.mjs",
+      "sha256": "69a003f7917574fa88b9c2896d07c88568065cec623b9a2cafea9a7dd16ad82a"
+    },
+    {
+      "path": "src/lib/memory/domain.ts",
+      "sha256": "9ce3aa2c44922a210406d7e305017387a0b7ff32316516eac432a34a31658294"
+    },
+    {
+      "path": "src/lib/memory/read.server.ts",
+      "sha256": "1e2395830fee18a121f9b3d50f8bb708472db03988343bdfa5fc3450395fc7bf"
+    },
+    {
+      "path": "src/lib/memory/import.server.ts",
+      "sha256": "1f129f45dcd6cc2002fc01e70f26eb50b0fc8d2d8287bf14b54900d7c3c9ce4e"
+    }
+  ],
+  "parallel_checkpoint": "MVP-01 em checkout separado, HEAD observado f90ad06; pendências não transportadas",
+  "private_auth_memory_access": "não realizado",
+  "thread_id_of_parallel_execution": null
+}

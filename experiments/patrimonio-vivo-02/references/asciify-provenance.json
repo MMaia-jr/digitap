@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/dwooods/asciify",
+  "module_url": "https://raw.githubusercontent.com/dwooods/asciify/main/dither.js",
+  "license": "MIT",
+  "retrieved_via": "Consulta web de fonte textual, reunindo as linhas 0–754, sem lacunas; HTTP do terminal indisponível. Conteúdo de main em snapshot do índice web, não um commit Git confirmado.",
+  "retrieval_date": "2026-12-10",
+  "version_pin": "sha256:3d877a76f743b0b5e00f434ef303778be0c5d33aa828007d13b210500037e6e0",
+  "license_sha256": "55621ced57d78c4917991ba28ce2bbc8363efa370bc174ddf887a574f79df272",
+  "git_commit": null,
+  "runtime": "Módulo matemático original CommonJS executado em Node.js; rasterização substituída por AppKit/Menlo. Não é execução da interface web nem CLI oficial.",
+  "original_functions_executed": [
+    "buildGlyphAtlas",
+    "matchGlyph",
+    "sobelGradient",
+    "sobelMagnitude",
+    "edgeAngle",
+    "bilateralBlurLuminance",
+    "localContrastNormalize",
+    "nonMaxSuppress",
+    "hysteresisThreshold",
+    "computeComplexityMap",
+    "adjustLevels",
+    "luminanceToChar",
+    "meanInk"
+  ],
+  "deviations": [
+    "AppKit em lugar de Canvas e conversão Rec.709 em lugar do composite luminosity do navegador",
+    "Fonte Menlo rasterizada em célula 10x18 px; proporção de malha 0,55",
+    "Fundo celeste homogêneo convertido em espaços por cromaticidade e contraste, sem máscara raster",
+    "Arte final em modo Standard tonal; modo Hand-drawn/Trace preservado nas variantes de comparação",
+    "Adaptive Detail não atua no ramo Trace outline first da versão consultada; comparação adaptativa feita no ramo de tons."
+  ]
+}

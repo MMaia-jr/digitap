@@ -1,0 +1,59 @@
+TAP version 13
+# Subtest: proposta navegável conserva fontes e demonstração local
+ok 1 - proposta navegável conserva fontes e demonstração local
+  ---
+  duration_ms: 918.549212
+  type: 'test'
+  ...
+# Subtest: explorador real: filtros, vínculos, controles e conteúdo integral
+    # Subtest: todos os registros e 162 afirmações disponíveis
+    ok 1 - todos os registros e 162 afirmações disponíveis
+      ---
+      duration_ms: 61.898559
+      type: 'test'
+      ...
+    # Subtest: quatro divergências e fontes preservadas
+    ok 2 - quatro divergências e fontes preservadas
+      ---
+      duration_ms: 91.570688
+      type: 'test'
+      ...
+    # Subtest: busca por identificador e região
+    ok 3 - busca por identificador e região
+      ---
+      duration_ms: 179.798539
+      type: 'test'
+      ...
+    # Subtest: zoom, modo puro, cor e destaque
+    ok 4 - zoom, modo puro, cor e destaque
+      ---
+      duration_ms: 39.557016
+      type: 'test'
+      ...
+    # Subtest: ativação do trecho abre e foca o registro integral
+    ok 5 - ativação do trecho abre e foca o registro integral
+      ---
+      duration_ms: 182.309465
+      type: 'test'
+      ...
+    # Subtest: relações de fonte retornam registros do acervo
+    ok 6 - relações de fonte retornam registros do acervo
+      ---
+      duration_ms: 44.527709
+      type: 'test'
+      ...
+    1..6
+ok 2 - explorador real: filtros, vínculos, controles e conteúdo integral
+  ---
+  duration_ms: 4546.91109
+  type: 'test'
+  ...
+1..2
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6920.273936

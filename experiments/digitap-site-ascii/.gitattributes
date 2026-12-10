@@ -1,0 +1,3 @@
+# Preserve fixed-width ASCII rows, including the experimental wordmark in HTML.
+digitap_ascii.txt whitespace=-blank-at-eol,-blank-at-eof
+index.html whitespace=-blank-at-eol

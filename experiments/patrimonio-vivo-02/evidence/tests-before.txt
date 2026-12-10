@@ -1,0 +1,1 @@
+RED histórico anterior ao compositor: node --test tests/compositor.test.cjs, exit 1, MODULE_NOT_FOUND para compositor.js ainda inexistente. Stack e caminhos pessoais excluídos. Fonte original permaneceu no pacote local do experimento.

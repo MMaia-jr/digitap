@@ -1,0 +1,4 @@
+__pycache__/
+evidence/raster-*
+evidence/features-*.json
+evidence/browser-inline.js

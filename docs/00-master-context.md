@@ -70,6 +70,11 @@ Esses estados são recuperados dos recibos, não reensaiados nesta CONS-01. O St
 
 A [matriz de responsabilidades e o procedimento seletivo](COMO-USAR-SITREP.md#responsabilidades-dos-instrumentos) definem onde cada informação é mantida. Começar por Status/Handoff vigentes e Git; ler deste contexto somente requisitos/decisões pertinentes e do plano apenas a fila/frente necessária. Abrir histórico para origem, divergência, contrato ou evidência específica, registrando caminho/seção/data/SHA ou hash quando aplicável. Leitura seletiva não dispensa controle necessário ou amplia autorização.
 
+
+## Direção humana adicional — Patrimônio Vivo, 10/12/2026
+
+O fundador autorizou avaliar o experimento ASCII da Matriz e uma proposta territorial de site como patrimônio reutilizável, em paralelo ao MVP-01, com ENG-01–12 proporcional e revisão pelo Codex daquele MVP. Pretende que esse processo possa se repetir com dados e memórias de múltiplas origens. A [proposta de consumo](digitap/PATRIMONIO-VIVO-FRONTEND.md) mantém contratos nativos, fontes/versões/qualificação, correções humanas e decisão de publicidade; não concede ingestão automática, nova arquitetura, integração ou publicação. A visão territorial e as ambições globais do site são propostas, sem adoção ou impacto presumidos.
+
 <!-- cons01:current:end -->
 
 > Copia patrimonial seletiva: o historico integral e os originais privados permanecem preservados na worktree dev/digitap. Referencias a esses originais podem exigir acesso local; o recibo publico agregado fica em operations/cons-01/public-evidence.json. Esta exportacao nao publica uma release nem declara conter todo o historico.

@@ -1,0 +1,560 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "docs/00-master-context.md",
+      "sha256": "7a598ecac7372f91bfb04c200da37dab739590b17cd619ede90995f7ee1daf53",
+      "links": true
+    },
+    {
+      "path": "docs/digitap/PATRIMONIO-VIVO-FRONTEND.md",
+      "sha256": "3ca10b4f70dc3bc6176dbce2e383d43540f57b540a02d5775a8c26b23a57cef7",
+      "links": true
+    },
+    {
+      "path": "experiments/digitap-site-ascii/README.md",
+      "sha256": "447d851a167de63079d9948573e97beb4b174e7d1eb60d66cc2b0f9b8e4a21fc",
+      "links": true
+    },
+    {
+      "path": "experiments/digitap-site-ascii/build.cjs",
+      "sha256": "8355478e7fc454c2729ade5313e71a63fc96b77f2b3abc2d6935cd1820d5c6d1"
+    },
+    {
+      "path": "experiments/digitap-site-ascii/content.json",
+      "sha256": "2ab5c7ea700bb7bec1e5591e58da3e256791af95ce9df15f93be24ebc82be3c3",
+      "json": true
+    },
+    {
+      "path": "experiments/digitap-site-ascii/digitap_ascii.png",
+      "sha256": "e99516e4c45b3b0141b854f93abfb21761d99fb9526ad2cdd192600d7d1499d0"
+    },
+    {
+      "path": "experiments/digitap-site-ascii/digitap_ascii.svg",
+      "sha256": "2d6f333a5d8f30fa4f696a901dfde883b574f431964dbca9791ae6b019b5e3b5"
+    },
+    {
+      "path": "experiments/digitap-site-ascii/digitap_ascii.txt",
+      "sha256": "11b9605f2ebb8fc86eea34781bc1582dc9e818cc19d33a5c4315f1cd58c167f0"
+    },
+    {
+      "path": "experiments/digitap-site-ascii/evidence/dom.txt",
+      "sha256": "517a8030d08b906e452df2c0e50ad8b48207fb7dc15f01c439ce3456ef4a56f5"
+    },
+    {
+      "path": "experiments/digitap-site-ascii/index.html",
+      "sha256": "fc900a92dd27f472bd2e5290d15eb2e5f77bf48217189b53bdd48d600d8f4997"
+    },
+    {
+      "path": "experiments/digitap-site-ascii/mapa_ascii.json",
+      "sha256": "72c15dfdd692e66bbc4394feb75878e1e2f91f421add62e0033fcdc52a77fed0",
+      "json": true
+    },
+    {
+      "path": "experiments/digitap-site-ascii/package.json",
+      "sha256": "456bb8cc6152072f3b19e88ad71417d7230458cda21a97ae0dcff9700395dd0f",
+      "json": true
+    },
+    {
+      "path": "experiments/digitap-site-ascii/scene.cjs",
+      "sha256": "2ab5c89a916d650e5a99b8a7e04567416825539a8d98b3a62442fcbfd46fe0d4"
+    },
+    {
+      "path": "experiments/digitap-site-ascii/tests-result.txt",
+      "sha256": "b568ada2be99ba7a2b221c2e6c3fa524de2482d0947abee8c2de7312bf80b7c1"
+    },
+    {
+      "path": "experiments/digitap-site-ascii/tests/site.dom.cjs",
+      "sha256": "51e52bd6728bbf551464c5c0b5fa83145eabee8f96bffb669195b32a60491cde"
+    },
+    {
+      "path": "experiments/digitap-site-ascii/tests/site.test.cjs",
+      "sha256": "86cc924f00f247c7676e3b3222c989be6def9054a6b4189b81c0ccc8e7f2cd05"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/README.md",
+      "sha256": "98c565f0dd706ad402d33e8e755e9a5d5627c2b7ab7996647506026a1934955b",
+      "links": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/RELATORIO.md",
+      "sha256": "906f867e18e2d33fb31c22371c2a6461f35e9bfd39fe9e4f8451a686dbdd6d50",
+      "links": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/acervo.js",
+      "sha256": "c2a25f87ebf15e130e19622c6957cdc6bc2043010d61b22ec7c5592b790bedc6"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/browser-launch.cjs",
+      "sha256": "d4f1c2e66a0139efd1b534d1ec86ce767368eb99260cc7b7903284ceb01568f9"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/build_art_view.py",
+      "sha256": "95a6310cd7e517b8c406b1930349225071c2622e79adac826bddd324dc16f609"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/build_explorer.py",
+      "sha256": "5e713755345403539a5e86b7686aad194d5ae869e7630ff141c30fd4b6950424"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/compositor.js",
+      "sha256": "e84c0e470f722842079f0ac6ae62b4c2cbf912665e52decec8b9f7914bfce906"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/convert.cjs",
+      "sha256": "4748fb9198beaf2a7470c4143ad391e08bdbff20252894d131510bd83bf797ae"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/ascii-puro-colorido.png",
+      "sha256": "5a4bd7047bfa50f630789df118a019af19bfdd801927f9d82aff6ca98a1e1a3d"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/browser-policy-green.txt",
+      "sha256": "7b0c53f22f1d3de6c1bc9a5ff0e5712d0b8b7902234cbf8e369de665f289479a"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/browser-policy-red.txt",
+      "sha256": "5af1dfa3cb4cb727dd91a56d2fd224b4979068aff9ec5bb438b262d9f56564b1"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/browser.txt",
+      "sha256": "eb8c59ceff60fbe4d36e9f2c5ee84655516d3a4230bc394d26cbc27ffe07753d"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/capture-vs-frozen-source.json",
+      "sha256": "98b99180aaeb3aa3fdce176e461a98baa1febc1476b1fb97667f5627ed5a1a13",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/comparacao_visual.png",
+      "sha256": "fb5db8ed61344e4cb08646ffe9291a416466d20252346b2959a9ac894b06d934"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/composicao.json",
+      "sha256": "02b580f1704cdc9caf1c7f8cfa6844755672ea708802985640e768c9e6775f8b",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/current-selection-reproduction.json",
+      "sha256": "9cfca421003149f00046d919fd737517ce4a326f4dc31d03812946480323c55b",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/dom-tests.txt",
+      "sha256": "738400f325bc8b259ce64eb48f6d0ca0c4a9e95ddf29e697532f751ab2514eb5"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/environment.json",
+      "sha256": "4457bfe7b505c0753ea9a12c3f79b1d7b42eea2804f7fa6540c306d74dca9a59",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/output-verification.json",
+      "sha256": "3dd8fedc5d23cc4f3285cd59344d7046cb3b7514bf5782d3d4fafc85dd09c973",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/reproducibility.json",
+      "sha256": "875d33e1815f93f8316d8dcbf3243fcccd6937fa9019563ac9244cb07a783368",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/tests-before.txt",
+      "sha256": "ffb7b6de67e863112da9b60af40fbf518a7dde929e45463b35b6cefef36eeaef"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/evidence/tests-final.txt",
+      "sha256": "12ef237eb6dd8e9d74637c3e6f3904c238c3ccc597ac08c6fdc979a7dde81021"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/explorador_acervo.html",
+      "sha256": "707a6701bcbe67509b3e23b7ccfa326b88dde8e341ace9b60df1f24caa0ada35"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/explorer.js",
+      "sha256": "00399f315236131ccea81e11ddc340e8e02d71af5dfc22bf5d00ab0c5114fd78"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/finish.cjs",
+      "sha256": "598ff00fb07684688ceaed2f1a56cb12c3150c27b2852e7fc533ee9888696558"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/igreja_ascii_puro.txt",
+      "sha256": "830ee9f71a465ad545d008185aa6fc3b711a772ee89ba62863dc5d7d070e71e7"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/igreja_ascii_semantica.html",
+      "sha256": "57e2f39e3fde594f2ca13e39691f2fdce2728a028306bf1ce75d43ed2a0190fe"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/igreja_ascii_semantica.svg",
+      "sha256": "ac32008c3f011f939987ce1576e09d20e2004664212950d3db6a561ebcc23cb0"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/igreja_ascii_semantica.txt",
+      "sha256": "f89690551f499284eefc718d20ddb4c70f46b3b96df629f249f73ecd88fbec1f"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/inputs/acervo_sao_jose_avahy.json",
+      "sha256": "348d711afe609902278347c5c8837e1da5265c19021272021d6f1c9c76f96afb",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/inputs/acervo_sao_jose_avahy.sqlite",
+      "sha256": "38eea882cb9ee9fd42dfd51f38a59f5beef03c53e2396a7aacf34f7d93c006fa"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/inputs/igreja_memoria_ascii.html",
+      "sha256": "bdbda51e8e41e65e6144b5d792dbe2b3275e3de6c0f325253034e6238eeb9454"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/inputs/igreja_memoria_ascii.txt",
+      "sha256": "c270e781c06a013ee38199c7c2664c07251db389c99f16f0b6b207fe9d342e8a"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/inputs/referencia_frontal.png",
+      "sha256": "3c36ef61ba65cf59e0472ec803bec423e1f04134ec0b407cfec485cccf50a41a"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/mapa_glifos.json",
+      "sha256": "c251c6c158c3e4a6c313411e9056a5fb7dfe1c5ea788998f371d49b9ae7d3754",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/package.json",
+      "sha256": "439365978746e601813cf5208546b5fe5e474a1f6ec6268582545bdc630a16d9",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/preview_ascii.png",
+      "sha256": "32e8327e5b0709611c4d9a2ae370e1321f30ad413bb3fba9dc4767208ea47123"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/raster.swift",
+      "sha256": "8fe62be33d5461893f067cf41436521b65d078fc586ba230ce290ff8719a3be8"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/references/asciify-provenance.json",
+      "sha256": "d4adb1d11a8de166ee04a8b6ffc77270c6eec8fbf8992fab694ba5ffa388feda",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/references/branding.json",
+      "sha256": "e60ce31b30197233b8f4d48fd93e054996ecd50ca91b933d9e1aa571f9e60d95",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/references/criterios.md",
+      "sha256": "769d042eec51aeab733277a9c1842a110bfcf86c037b802531e39caab73c410e",
+      "links": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/references/fotografia.json",
+      "sha256": "9ad3f5b9b85214228e1dbf11ac8d3cdfcc8d72f9aeda75969e8c23d93e96e011",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/reproduce.py",
+      "sha256": "4077dd733fdaa55216b5e6657e6df5a8d761f9a24886d14cab5e616c670de972"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/tests/asciify.test.cjs",
+      "sha256": "7f8b96ea43ebdbee1a6fd7bbe005926787b4ba8159d031492a5617c9a55b1642"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/tests/browser-policy.test.cjs",
+      "sha256": "53ea523bb3794328bf71ed9cacd93de921eed3c5514a5761dece6900719c540d"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/tests/browser.cjs",
+      "sha256": "2387e988db14bc6ef19bc1f0547297f641b9393ed42c4f902e95fef242485dee"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/tests/compositor.test.cjs",
+      "sha256": "e0c5027b97754838b206d9f9f8c21d252900f7a7190b495e774a047f2dc60859"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/tests/explorer.dom.cjs",
+      "sha256": "70c75e3ffe9607d43ae8940b6b4054ab1a40727a37ce29ea259a543753b3a8c5"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/tests/verify_outputs.py",
+      "sha256": "c24aed2618998b8d08a1f66164513a61a57fafc4d1682dbcb53c6549908985bc"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/tonal.cjs",
+      "sha256": "7bec76c9e08cea9a449fd86e6c32ba3b2befb1c993e0a2be091ac32d1b1433a1"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/ui.css",
+      "sha256": "088534028f5ff8f0ca6d9d3383d9ae6c41a88a90819b6f7dad3acf0239a4a0b2"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-ascii-tonal-negative.json",
+      "sha256": "58428924c6e28665df38d12f97bffe191d4e4b15cedf170dc381bdf11c41a9de",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-ascii-tonal-negative.svg",
+      "sha256": "bf08be5e8d64596614a037790031ab98e7ebf05b026cf054f51c0b3d2a9826b7"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-ascii-tonal-negative.txt",
+      "sha256": "1a0c33a918e15147d36f404132027b0d7984b2c358f7c88c4df6991a1a09c206"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-ascii-tonal.json",
+      "sha256": "dcbbd68fde4ea893513c901181057a506d353b8bb7fe33c5cefc799655487891",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-ascii-tonal.svg",
+      "sha256": "0ca35ff93b7a35016f1880a2f19319d3983688f62e7f9d8d7dee4a65806a4fd7"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-ascii-tonal.txt",
+      "sha256": "036da71b2c967d58b53f91079f861a244c415dd0e62c1f00d14a23f26d8d5af7"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-hand-drawn-adaptive.json",
+      "sha256": "4347aa426494b4729aac031c0e7ccb9965782a170b5774b689a58de71841a44c",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-hand-drawn-adaptive.svg",
+      "sha256": "0c37084228f945233bdb23e972b63294262a814a0a93df33e25ba6aa92a31d7f"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-hand-drawn-adaptive.txt",
+      "sha256": "9d94cc9db3511d9bd68f4631a5c4e505262d29a922347dcc7a4f20cfe71cf2c6"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-hand-drawn-outline-noise.json",
+      "sha256": "e6b7e845395776a93ef64379dffe4d3f6be98f63f4a02539cb57a57f5ef2baae",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-hand-drawn-outline-noise.svg",
+      "sha256": "6aa7ed9b3e1fdb5f1c641a629c2ff32ef4ba91b705bd13873ec1c05461a2fe39"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-hand-drawn-outline-noise.txt",
+      "sha256": "286e3db52da207a543f91394053586bba785f200ea910439f973a8f38602dd79"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-hand-drawn-tone.json",
+      "sha256": "ad6b0953447aedd6c05e5111e6ebac7ff51169a27163b3e289b059951c992887",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-hand-drawn-tone.svg",
+      "sha256": "b92be291111ba6740b9d4f1cc7aacd643523c0e44b36af92f44a4ef1905dfd6d"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/200-hand-drawn-tone.txt",
+      "sha256": "715f44210febeabd8a0465df01a5cdab5e0683715accdec69d875779db5ddc47"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-ascii-tonal-negative.json",
+      "sha256": "58428924c6e28665df38d12f97bffe191d4e4b15cedf170dc381bdf11c41a9de",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-ascii-tonal-negative.svg",
+      "sha256": "31332adb6d925507fe6fce38c05d5dd74fa550309e5a8221710ef21367d892b0"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-ascii-tonal-negative.txt",
+      "sha256": "e998795c76c9279db42cf3e5a8fda66c0fbc6c777a377a3f1f603e30d5cbcd43"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-ascii-tonal.json",
+      "sha256": "dcbbd68fde4ea893513c901181057a506d353b8bb7fe33c5cefc799655487891",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-ascii-tonal.svg",
+      "sha256": "4b3f8dd9628d95d22d38c5cae4d996382aeb22fcd33419bc4044d3e8e1bc4877"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-ascii-tonal.txt",
+      "sha256": "7af0c6e7ed4c53d2301fcf79c27fa6561bb7296db1588ea13bda0e253c6fc2d2"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-hand-drawn-adaptive.json",
+      "sha256": "4347aa426494b4729aac031c0e7ccb9965782a170b5774b689a58de71841a44c",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-hand-drawn-adaptive.svg",
+      "sha256": "f0122aadfa46152cf6c344cce43e2b18e46258da33e3d5e6d0fe8055379a57ba"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-hand-drawn-adaptive.txt",
+      "sha256": "42847bc3429cf4741feb4225796315df69fb3ad1e44c8dd7a142785b57736f5c"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-hand-drawn-outline-noise.json",
+      "sha256": "e6b7e845395776a93ef64379dffe4d3f6be98f63f4a02539cb57a57f5ef2baae",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-hand-drawn-outline-noise.svg",
+      "sha256": "66e75a3aa9c77975e5de9edba751e1e85b610f4acedea2fc99eae0fcafa91772"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-hand-drawn-outline-noise.txt",
+      "sha256": "65a773b444f1da853f9f0f8b25ad53216ffbe6fc012d9333090086c5da9d94cb"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-hand-drawn-tone.json",
+      "sha256": "ad6b0953447aedd6c05e5111e6ebac7ff51169a27163b3e289b059951c992887",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-hand-drawn-tone.svg",
+      "sha256": "224996aae3dcfa6f8a5223e23852e736c8f2adb54189d47f6ff3a44d45a4ffbf"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/260-hand-drawn-tone.txt",
+      "sha256": "38a91308fd254a60d87b12932707d7e0e6bd4ceb80f053a84ecb9612c0e6acfa"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-ascii-tonal-negative.json",
+      "sha256": "58428924c6e28665df38d12f97bffe191d4e4b15cedf170dc381bdf11c41a9de",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-ascii-tonal-negative.svg",
+      "sha256": "cb0f86018de1dcd079811519335d2948c5b855a115d8fef88eabc1c0dde399ed"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-ascii-tonal-negative.txt",
+      "sha256": "dd4ac696d36330e05703c1b81b39828ee76cd9f2b97974f5904adbcdbc0fb2fe"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-ascii-tonal.json",
+      "sha256": "dcbbd68fde4ea893513c901181057a506d353b8bb7fe33c5cefc799655487891",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-ascii-tonal.svg",
+      "sha256": "80f86a342ddd2652a19822a5105385a4ca50c184fa6cc46aad834e645fa6b5ac"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-ascii-tonal.txt",
+      "sha256": "ccbb51cd086a6ee44edae4628445043ca0299f3488727f51f5cb24fcc9a039e1"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-hand-drawn-adaptive.json",
+      "sha256": "4347aa426494b4729aac031c0e7ccb9965782a170b5774b689a58de71841a44c",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-hand-drawn-adaptive.svg",
+      "sha256": "c95809ecf2da9edc64480cc0ee749e0fb9f14cd46a7d438779fdd06ea89ec149"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-hand-drawn-adaptive.txt",
+      "sha256": "cc8904c067766954b32b4ffdd4954e1d672112a12dbfb6063bd5439aec128dd8"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-hand-drawn-outline-noise.json",
+      "sha256": "e6b7e845395776a93ef64379dffe4d3f6be98f63f4a02539cb57a57f5ef2baae",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-hand-drawn-outline-noise.svg",
+      "sha256": "f0ac9d14a3b2c2a1f52b43f548048111d5a33598f17a6f85751515b57cd2f56e"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-hand-drawn-outline-noise.txt",
+      "sha256": "5b36acdbc1ed45992809139b25a4a3fffdf1b058b21d12fdc7d2380bdaed7343"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-hand-drawn-tone.json",
+      "sha256": "ad6b0953447aedd6c05e5111e6ebac7ff51169a27163b3e289b059951c992887",
+      "json": true
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-hand-drawn-tone.svg",
+      "sha256": "277040d69465959dffc63ab16cc3a8d861eea4dfbe5ffe726a374b4bc8534ccd"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/variants/320-hand-drawn-tone.txt",
+      "sha256": "aeae2f72eefc396a4242c4fb71e8c03195cb223cce83bad8d1decc1f04695ad5"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/vendor/asciify/LICENSE",
+      "sha256": "55621ced57d78c4917991ba28ce2bbc8363efa370bc174ddf887a574f79df272"
+    },
+    {
+      "path": "experiments/patrimonio-vivo-02/vendor/asciify/dither.js",
+      "sha256": "3d877a76f743b0b5e00f434ef303778be0c5d33aa828007d13b210500037e6e0"
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/ENG-01-12.md",
+      "sha256": "2023b564f1329158b2e736adfae1e0708509f42269f2e350beb7b847414f1a90",
+      "links": true
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/HANDOFF-MVP.md",
+      "sha256": "6ec405b137193b2f4c2cebef90f037b08f5335326dde22b2cc3ccfeefc9903fe",
+      "links": true
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/PROPOSTA-COMMIT.md",
+      "sha256": "94ba43ea8aafcd71905b24ca3482251c5b103544e185e3657d9246b4ea15d884",
+      "links": true
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/PR_BODY.md",
+      "sha256": "2dcaec299656b92feb41519c27f0adcaea9fed6c2129e266def77dd32fc7d749",
+      "links": true
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/REVIEW.md",
+      "sha256": "adfc0576122e9dd259ce7d4ff8ae99124594d18f229f9164d157f352494802b8",
+      "links": true
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/dom.txt",
+      "sha256": "937584b5553ced938f61fb3e14e6fcfd0724931e5af43b629f4e001e81cea13b"
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/receipt.json",
+      "sha256": "25bf4c30c4a0599ddd2ae0dbef7cae7c78d68ebb5248bae37bd4d1f25d408877",
+      "json": true
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/red-green.json",
+      "sha256": "c3bcd5285f4caa96cd6d295c6e7773a671789c994d27c6fb8b3f26afbe647f50",
+      "json": true
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/source-references.json",
+      "sha256": "1802c0f9992e5392b38f136168fbc70bf0ec25bbfb6e9858bfed3a712ecbc580",
+      "json": true
+    },
+    {
+      "path": "operations/patrimonio-vivo/experimento-02/tests.txt",
+      "sha256": "71522a25167db9129c9bee787bbf1305b6138525ff0cd7af6355827142810e46"
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "c70625704cd8645739454c2ff028628301f2631f5d030ba4c5b12adf3f9429f3",
+      "links": true
+    },
+    {
+      "path": "sitrep/PROJECT_PLAN.md",
+      "sha256": "642015812964f48cf3a61d08b11a449a21966986b17d934a69ae0078c5dda97d",
+      "links": true
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "170cb92d5b1ab8db3c89fbd987904623bab69133508304a92d898a71ae520c37",
+      "links": true
+    }
+  ]
+}

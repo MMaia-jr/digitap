@@ -1,0 +1,11 @@
+{
+  "mode": "ASCII characters",
+  "style": "Hand-drawn",
+  "trace_outline_first": true,
+  "reduce_noise": true,
+  "outline_threshold": 38,
+  "structure_weight": 0.95,
+  "adaptive_detail": "sem efeito neste ramo do Asciify original",
+  "black": 12,
+  "white": 244
+}

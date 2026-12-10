@@ -1,0 +1,180 @@
+{
+  "title": "DigItap — uma internet com endereço",
+  "status": "proposta_conceitual_local",
+  "as_of": "2026-12-10",
+  "demo": {
+    "realUsers": false,
+    "persistent": false,
+    "network": false,
+    "origin": "Questão e contribuições sintéticas já usadas nos testes do MVP-01; adaptação editorial sem importar registros privados."
+  },
+  "sources": [
+    {
+      "id": "S17",
+      "title": "IBGE — Itaperuna",
+      "url": "https://www.ibge.gov.br/cidades-e-estados/rj/itaperuna.html",
+      "nature": "oficial",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S16",
+      "title": "Prefeitura de Itaperuna — Caracterização municipal, 2023",
+      "url": "https://www.itaperuna.rj.gov.br/pmi/uploads/arquivos/secretaria-meio-ambiente/2024/P3_CM_Itaperuna_rev02.pdf",
+      "nature": "oficial",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "S03",
+      "title": "IBGE — Histórico de Itaperuna",
+      "url": "https://www.ibge.gov.br/biblioteca/visualizacao/dtb/riodejaneiro/itaperuna.pdf",
+      "nature": "oficial",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "T02",
+      "title": "Turismo RJ — Itaperuna e seus marcos",
+      "url": "https://www.turismo.rj.gov.br/cidades/itaperuna/",
+      "nature": "institucional",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "T03",
+      "title": "IBGE Censo 2022 — descritivo do setor 330220505000211",
+      "url": "https://geoftp.ibge.gov.br/cartas_e_mapas/mapas_para_fins_de_levantamentos_estatisticos/censo_demografico_2022/mapas_e_descritivos_de_setores_censitarios/RJ/3302205/33022050500/MSU/330220505000211/d_330220505000211.pdf",
+      "nature": "oficial",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "V01",
+      "title": "Cristo de Itaperuna — referência visual, Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/cristo-redentor-de-bracos-abertos-abencoa-a-cidade-de-itaperuna/",
+      "nature": "inspiracao_visual_sem_copia",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "V02",
+      "title": "Praça Getúlio Vargas e concha acústica — referência visual",
+      "url": "https://wikimapia.org/14417171/Pra%C3%A7a-Getulio-Vargas-Concha-Ac%C3%BAstica",
+      "nature": "inspiracao_visual_sem_copia",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "D01",
+      "title": "Direção humana nesta sessão: território, memória, cooperação e ambição de futuro",
+      "url": null,
+      "nature": "decisao_humana_de_concepcao",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "Q01",
+      "title": "Fixture de engenharia MVP-01: recuperar uma decisão sem reconstruir a conversa",
+      "url": null,
+      "nature": "teste_sintetico",
+      "path": "tests/fixtures/intelligence-round.synthetic.ts no checkout MVP; não é memória real nem autorização de importação",
+      "snapshot_sha256": "89a06470343b70646c8e383e0891038a103ca42e5c2cdafb67eabd1989f514db"
+    }
+  ],
+  "records": [
+    {
+      "id": "territorio-populacao",
+      "origin_id": "F0142",
+      "nature": "documentado",
+      "title": "101.041 pessoas",
+      "text": "População de Itaperuna no Censo 2022. São dados do município, não número de usuários do DigItap.",
+      "year": 2022,
+      "source_ids": [
+        "S17"
+      ]
+    },
+    {
+      "id": "territorio-distritos",
+      "origin_id": "F0124",
+      "nature": "documentado",
+      "title": "7 distritos",
+      "text": "O plano municipal de 2023 enumera Itaperuna, Boa Ventura, Comendador Venâncio, Itajara, Nossa Senhora da Penha, Raposo e Retiro do Muriaé.",
+      "year": 2023,
+      "source_ids": [
+        "S16"
+      ]
+    },
+    {
+      "id": "territorio-tempo",
+      "origin_id": "F0117",
+      "nature": "documentado",
+      "title": "1889 · uma camada de história",
+      "text": "O histórico do IBGE registra em 6 de dezembro de 1889 a elevação à condição de cidade com a denominação Itaperuna. Este marco é distinto de outras datas administrativas e comemorativas.",
+      "year": 1889,
+      "source_ids": [
+        "S03"
+      ]
+    },
+    {
+      "id": "cristo",
+      "nature": "documentado",
+      "title": "Olhar o território inteiro",
+      "text": "O Cristo de Itaperuna fica no Morro do Castelo. O portal estadual de turismo informa sua inauguração em 1966. Na composição, ele inspira uma perspectiva ampla sobre o lugar onde vivemos.",
+      "year": 1966,
+      "source_ids": [
+        "T02",
+        "V01"
+      ]
+    },
+    {
+      "id": "ponte",
+      "nature": "documentado",
+      "title": "Conectar margens, aproximar possibilidades",
+      "text": "O descritivo de setor do Censo 2022 identifica a antiga ponte de ferro sobre o Muriaé entre a Rua General Osório e a Avenida João Dias da Silva. A forma desenhada aqui é uma interpretação, sem alegação de reconstrução arquitetônica.",
+      "year": 2022,
+      "source_ids": [
+        "T03"
+      ]
+    },
+    {
+      "id": "igreja",
+      "nature": "documentado",
+      "title": "Forma que guarda memória",
+      "text": "A Igreja Matriz São José do Avahy aparece a partir da matriz fotorreferenciada do Experimento 02. Seus registros mantêm fontes, datas e divergências consultáveis.",
+      "source_ids": [
+        "T02"
+      ]
+    },
+    {
+      "id": "praca",
+      "nature": "visao",
+      "title": "Um lugar para encontrar o que podemos fazer juntos",
+      "text": "A praça representa a presença cotidiana e o encontro. A concha acústica da Praça Getúlio Vargas foi consultada como inspiração visual; esta paisagem não funde a identidade dessa praça com a Praça Nilo Peçanha.",
+      "source_ids": [
+        "V02",
+        "D01"
+      ]
+    },
+    {
+      "id": "rio",
+      "origin_id": "F0121",
+      "nature": "documentado",
+      "title": "A vida já está conectada",
+      "text": "O Rio Muriaé atravessa a área urbana de Itaperuna. Ele inspira continuidade entre lugares, tempos e pessoas, sem transformar esta paisagem em mapa georreferenciado.",
+      "source_ids": [
+        "S16"
+      ]
+    },
+    {
+      "id": "memoria-exemplo",
+      "nature": "teste_sintetico",
+      "title": "Como recuperar uma decisão sem reconstruir a conversa?",
+      "text": "Exemplo adaptado de uma fixture do MVP: preservar fontes, contribuições divergentes e a decisão humana com suas versões. Não é depoimento, uso de uma IA ou decisão real de uma comunidade.",
+      "source_ids": [
+        "Q01"
+      ]
+    },
+    {
+      "id": "futuro",
+      "nature": "visao",
+      "title": "De Itaperuna para redes de cooperação entre territórios",
+      "text": "A ambição é que contribuições locais encontrem pessoas, conhecimentos e capacidades em outros lugares, gerando ações e memória recuperável. Esta é uma direção de futuro; não comprova alcance internacional, adoção ou impacto já realizado.",
+      "source_ids": [
+        "D01"
+      ]
+    }
+  ]
+}

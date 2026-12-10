@@ -181,6 +181,11 @@ Reutilizar a investigação comercial/COM-01 existente e a frente E deste backlo
 
 BNDES Garagem permanece oportunidade de aceleração e patrimônio reutilizável, sem presumir aprovação, financiamento ou condição de existência. Custos, simplificação, reutilização, escala e independência tecnológica permanecem frentes existentes; nenhuma pesquisa, contato, oferta, cliente ou viabilidade nova foi presumida ou executada.
 
+
+## Recorte paralelo autorizado — Patrimônio Vivo 02, 10/12/2026
+
+Candidata independente para revisão: experimento fotorreferenciado e proposta de site ASCII territorial. [Operação e gates](../operations/patrimonio-vivo/experimento-02/receipt.json), [handoff ao MVP](../operations/patrimonio-vivo/experimento-02/HANDOFF-MVP.md). Esta frente não substitui a missão principal MVP-01, não reabre ENGs encerradas nem altera sua fila. Recorrência de composição do frontend é direção a avaliar com os contratos existentes; adoção operacional depende do consumidor e dos gates descritos na proposta.
+
 <!-- cons01:current:end -->
 
 > Copia patrimonial seletiva: o historico integral e os originais privados permanecem preservados na worktree dev/digitap. Referencias a esses originais podem exigir acesso local; o recibo publico agregado fica em operations/cons-01/public-evidence.json. Esta exportacao nao publica uma release nem declara conter todo o historico.

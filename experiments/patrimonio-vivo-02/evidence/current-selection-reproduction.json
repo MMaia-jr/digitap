@@ -1,0 +1,21 @@
+{
+  "scope": "seleção sanitizada desta candidata",
+  "full_pipeline_exit_code": 0,
+  "driver": "reproduce.py com TemporaryDirectory exclusivo",
+  "result": "PASS",
+  "finish_repeated_hashes_equal": true,
+  "before": {
+    "igreja_ascii_puro.txt": "830ee9f71a465ad545d008185aa6fc3b711a772ee89ba62863dc5d7d070e71e7",
+    "igreja_ascii_semantica.txt": "f89690551f499284eefc718d20ddb4c70f46b3b96df629f249f73ecd88fbec1f",
+    "igreja_ascii_semantica.svg": "ac32008c3f011f939987ce1576e09d20e2004664212950d3db6a561ebcc23cb0",
+    "mapa_glifos.json": "c251c6c158c3e4a6c313411e9056a5fb7dfe1c5ea788998f371d49b9ae7d3754"
+  },
+  "after": {
+    "igreja_ascii_puro.txt": "830ee9f71a465ad545d008185aa6fc3b711a772ee89ba62863dc5d7d070e71e7",
+    "igreja_ascii_semantica.txt": "f89690551f499284eefc718d20ddb4c70f46b3b96df629f249f73ecd88fbec1f",
+    "igreja_ascii_semantica.svg": "ac32008c3f011f939987ce1576e09d20e2004664212950d3db6a561ebcc23cb0",
+    "mapa_glifos.json": "c251c6c158c3e4a6c313411e9056a5fb7dfe1c5ea788998f371d49b9ae7d3754"
+  },
+  "image_sha256": "32e8327e5b0709611c4d9a2ae370e1321f30ad413bb3fba9dc4767208ea47123",
+  "origin_reproducibility": "As duas execuções completas da origem estão em reproducibility.json; não se presume identidade do mapa original após sanitização dos metadados."
+}

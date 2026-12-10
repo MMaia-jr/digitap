@@ -1,0 +1,1 @@
+Estado histórico: BLOCKED. Chrome e Chromium não iniciaram no ambiente do experimento original. O launcher original não cumpria a política de sandbox; foi corrigido antes da admissão nesta branch, com RED/GREEN de browser-policy.test.cjs. Nenhuma homologação de navegador decorre da correção. Logs brutos ficam fora do Git.

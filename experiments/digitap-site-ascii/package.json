@@ -1,0 +1,1 @@
+{"name":"digitap-site-ascii-proposal","private":true,"type":"commonjs","scripts":{"test":"node --test tests/site.test.cjs","build":"node build.cjs"}}

@@ -1,0 +1,12 @@
+{
+  "mode": "ASCII characters",
+  "style": "Hand-drawn",
+  "trace_outline_first": false,
+  "structure_weight_clean": 0.75,
+  "structure_weight_busy": 0.15,
+  "adaptive_detail": true,
+  "complexity_window": 2,
+  "busy_threshold": 0.12,
+  "black": 12,
+  "white": 244
+}
