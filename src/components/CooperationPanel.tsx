@@ -17,7 +17,7 @@ const statusLabels:Record<string,string>={
 };
 const currency=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 export function CooperationPanel({activity,initial}:{activity:string;initial:CooperationView[]}){
- return <>{initial.map(item=><Conversation key={item.provider} activity={activity} item={item}/>)}</>;
+ return <>{initial.map(item=><Conversation key={item.negotiationId??item.provider} activity={activity} item={item}/>)}</>;
 }
 function Conversation({activity,item}:{activity:string;item:CooperationView}){
  const router=useRouter();
@@ -56,7 +56,7 @@ function Conversation({activity,item}:{activity:string;item:CooperationView}){
   const price=String(form.get('amount')??'').trim();
   if(monetary&&!/^\d{1,9}([.,]\d{1,2})?$/.test(price)){setMessage('Informe um valor com até duas casas decimais.');return;}
   const [whole,fraction='']=price.split(/[.,]/);
-  const command={subject:item.subject,provider:item.provider,requestId:key,kind:current,expected:version,
+  const command={subject:item.subject,provider:item.provider,...(item.negotiationId?{negotiationId:item.negotiationId}:{}),requestId:key,kind:current,expected:version,
    ...(needsText?{text:form.get('text')}:{}),
    ...(monetary?{amount:Number(whole)*100+Number(fraction.padEnd(2,'0'))}:{}),
    ...(current==='proposta'?{modality,expires:form.get('expires')}:{}),
@@ -77,7 +77,7 @@ function Conversation({activity,item}:{activity:string;item:CooperationView}){
  return <section className="record-section" id={item.purpose?'necessidade-'+formationRepairNeed:undefined}>
   <h2>{item.purpose&&<>{item.purpose} · </>}{name(item.requester)} e {name(item.provider)}</h2>
   <p>Você atua como {name(item.subject)}. <strong>{statusLabels[item.state]}</strong>{version>0&&<> · versão {version}</>}</p>
-  <ol>{item.history.map(event=><li key={event.sequence} id={event.kind==='realizacao'&&event.subject===item.subject?`realizacao-${event.sequence}`:undefined}>
+  <ol>{item.history.map(event=><li key={event.sequence} id={event.kind==='realizacao'&&event.subject===item.subject?`realizacao-${event.legacySequence??event.sequence}`:undefined}>
    <strong>{labels[event.kind]} · versão {event.version}</strong>
    <p>Registro {event.sequence} · {name(event.subject)} · <time dateTime={event.created}>{new Date(event.created).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})}</time></p>
    {event.payload.text&&<p className="preserve-lines">{event.payload.text}</p>}
@@ -87,7 +87,7 @@ function Conversation({activity,item}:{activity:string;item:CooperationView}){
    {event.payload.occurred&&<p>Ocorrência em <time dateTime={event.payload.occurred}>{event.payload.occurred}</time></p>}
    {event.payload.target&&<p>Sobre o registro {event.payload.target}</p>}
    {event.kind==='realizacao'&&event.subject===item.subject&&<p><Link prefetch={false}
-    href={`/meu-espaco/capacidades?presenca=${item.subject}&atividade=${activity}&registro=${event.sequence}`}>Relacionar à minha capacidade</Link></p>}
+    href={`/meu-espaco/capacidades?presenca=${item.subject}&atividade=${activity}&registro=${event.legacySequence??event.sequence}`}>Relacionar à minha capacidade</Link></p>}
    {event.hasPublicReference&&<p><Link prefetch={false} href={'/atividade/'+activity+'#registros-autorais-titulo'}>Consultar relatos públicos relacionados</Link></p>}
   </li>)}</ol>
   {current&&<form onSubmit={save}>
