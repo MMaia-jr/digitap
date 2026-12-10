@@ -72,6 +72,9 @@ Referências: [implementação PostgreSQL](src/lib/database.server.ts), [serviç
 
 ## Engenharia e metodologia
 
+Para a passagem entre Codex, ChatGPT, Dot e o DigItap, use o [protocolo curto de comunicação em AGENTS](AGENTS.md#comunicação-entre-codex-chatgpt-dot-e-digitap): estado com SHA, evidência, limitações, próxima ação e autoridade, sem presumir sincronização automática. O [ENG-01 e seus instrumentos](docs/COMO-USAR-SITREP.md) continuam sendo a fonte operacional; memória contextual não substitui Status/Handoff.
+
+
 O desenvolvimento combina direção humana, engenharia assistida por IA e instrumentos determinísticos. A sequência **ADOPT → MAP → COMPOSE → EXTEND → BUILD** orienta reutilizar infraestrutura madura e construir a menor extensão necessária ao domínio.
 
 - Partir de necessidade concreta, contrato e critério de aceite; trabalhar em incrementos pequenos, reversíveis e com autorização delimitada.
