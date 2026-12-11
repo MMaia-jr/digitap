@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "status": "GENERATED_PREVIEW_HUMAN_ACCEPTANCE_PENDING",
+  "sha256": "b8d9155c2670f0930485b892bb74b43475f91b008862f2ba5d2b38fd3e6e63fa",
+  "width": 1672,
+  "height": 941,
+  "bytes": 3401450,
+  "method": "built-in image_gen; five referenceimages and public repositoryvocabulary; noCLIorAPIkey",
+  "requestedNativeSize": "preferably3840x2160; actualdimensionsrecordedwithoutupscaling",
+  "isUpscaledOldCrop": false,
+  "classification": "AI-assistedartisticillustration; notliteralASCIIrasterizer, not verifiedperglyphcode, not geographyor scientificdata",
+  "verifiedCodeOrDataInImage": false,
+  "factualLimits": [
+    "Photoreferencedchurchinspiredarchitecture; artisticplacementnotphysicalmap",
+    "No realpublicinvestment/flood/biodiversitydatasetsadded",
+    "Colorfamiliesartisticsemantics, not proof ofdataauthority"
+  ],
+  "deployed": false,
+  "integratedInProduct": false,
+  "productAcceptance": false,
+  "file": "territorio-generativo-01.png",
+  "promptFile": "territorio-generativo-01-prompt.txt",
+  "promptSha256": "978571ccd7661646dec9aa42c21c412cb472b779aab88c79abae49be07d2200b",
+  "inputReferences": [
+    {
+      "role": "approved-brand-do-not-redraw",
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/referencias/01-logo-identidade-original.png",
+      "commit": "c942bca9ce2af9701f4bae0524845dee4c20de63",
+      "sha256": "d998a8503894f386a25223297e9bf9929bff3b94d5e93c3e8b01dcabe3538108"
+    },
+    {
+      "role": "approved-interface-language",
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/referencias/02-linguagem-ascii-original.png",
+      "commit": "c942bca9ce2af9701f4bae0524845dee4c20de63",
+      "sha256": "ffacea622043f8db12cb7a3468b62f166e95ef5c1d1395d14decfd4a12258acd"
+    },
+    {
+      "role": "approved-artistic-synthesis",
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/referencias/03-prancha-mestra-aprovada-original.png",
+      "commit": "c942bca9ce2af9701f4bae0524845dee4c20de63",
+      "sha256": "6441c3110fd3b602c31b40ee35a4ccf9921c043c431b8bcb7811b4eadc7450ae"
+    },
+    {
+      "role": "real-Matriz-photo",
+      "path": "experiments/patrimonio-vivo-02/inputs/referencia_frontal.png",
+      "commit": "65bb44327aafb79052bbb4f15f7255b1bd13918e",
+      "sha256": "3c36ef61ba65cf59e0472ec803bec423e1f04134ec0b407cfec485cccf50a41a"
+    },
+    {
+      "role": "real-code-generated-ASCII",
+      "path": "experiments/patrimonio-vivo-02/evidence/ascii-puro-colorido.png",
+      "commit": "65bb44327aafb79052bbb4f15f7255b1bd13918e",
+      "sha256": "5a4bd7047bfa50f630789df118a019af19bfdd801927f9d82aff6ca98a1e1a3d"
+    }
+  ],
+  "codeMaterial": [
+    {
+      "path": "src/lib/memory/domain.ts",
+      "commit": "787832d218410f1578898b11d4adc76ee95838fa",
+      "sourceSha256": "9ce3aa2c44922a210406d7e305017387a0b7ff32316516eac432a34a31658294",
+      "literalMaterial": [
+        "export const memoryKinds=['experiencia','producao','conhecimento','memoria','decisao_historica'] as const;",
+        "export type MemorySource={title:string;author:string;nature:string;date:string|null;url:string|null;license:string|null;pages:string|null};"
+      ]
+    },
+    {
+      "path": "src/lib/proposals/interpret.server.ts",
+      "commit": "787832d218410f1578898b11d4adc76ee95838fa",
+      "sourceSha256": "598b06db004dae6d8e4944b97bde784de0767b26c0ffce214693a83d48949aad",
+      "literalMaterial": [
+        "  estado: 'revisao_humana_pendente';",
+        "  verificacao: 'nao_verificada';",
+        "  return { estado: 'revisao_humana_pendente', verificacao: 'nao_verificada', dados };"
+      ]
+    }
+  ],
+  "publicSources": [
+    {
+      "id": "S16",
+      "title": "Prefeitura de Itaperuna — Caracterização municipal, 2023",
+      "url": "https://www.itaperuna.rj.gov.br/pmi/uploads/arquivos/secretaria-meio-ambiente/2024/P3_CM_Itaperuna_rev02.pdf",
+      "nature": "oficial",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "T02",
+      "title": "Turismo RJ — Itaperuna e seus marcos",
+      "url": "https://www.turismo.rj.gov.br/cidades/itaperuna/",
+      "nature": "institucional",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "T03",
+      "title": "IBGE Censo 2022 — descritivo do setor 330220505000211",
+      "url": "https://geoftp.ibge.gov.br/cartas_e_mapas/mapas_para_fins_de_levantamentos_estatisticos/censo_demografico_2022/mapas_e_descritivos_de_setores_censitarios/RJ/3302205/33022050500/MSU/330220505000211/d_330220505000211.pdf",
+      "nature": "oficial",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "V01",
+      "title": "Cristo de Itaperuna — referência visual, Diocese de Campos",
+      "url": "https://diocesedecampos.org.br/cristo-redentor-de-bracos-abertos-abencoa-a-cidade-de-itaperuna/",
+      "nature": "inspiracao_visual_sem_copia",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "V02",
+      "title": "Praça Getúlio Vargas e concha acústica — referência visual",
+      "url": "https://wikimapia.org/14417171/Pra%C3%A7a-Getulio-Vargas-Concha-Ac%C3%BAstica",
+      "nature": "inspiracao_visual_sem_copia",
+      "consulted_at": "2026-12-10"
+    },
+    {
+      "id": "D01",
+      "title": "Direção humana nesta sessão: território, memória, cooperação e ambição de futuro",
+      "url": null,
+      "nature": "decisao_humana_de_concepcao",
+      "consulted_at": "2026-12-10"
+    }
+  ],
+  "photoRights": "Founderdeclaredauthorpermission; photographer/instrumentnotprovided; notgenerallicense",
+  "thematicPalette": {
+    "cyan-blue": "river/environmentalflows",
+    "teal": "urban/infrastructure/codepaths",
+    "gold": "heritage",
+    "green": "riparianvegetation",
+    "violet": "memory/cosmichorizon",
+    "magenta": "humanconnections"
+  },
+  "lineageLimit": "Palette is artistic semantics, not per-pixel proof of source lineage, geolocation or factual validity. Code/data provenance must remain an independently inspectable native application layer.",
+  "humanFeedback": "Previousmacroprototype passed publicinteractiontests but was rejected for low art resolution; this newgenerationispreview-only, nofounderacceptanceyet.",
+  "localInteractionCheckpoint": {
+    "buildId": "RabEDc3C7NzOvSPyOgiNy",
+    "head": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+    "sourceHashes": {
+      "src/components/DigItapLogo.tsx": "8e69c90714c646ba1b7d04a33bc2699ffe0ab64b9e22b3ebaa3f27a195ea6f74",
+      "src/components/TerritoryAscii.tsx": "f56197a22d97aa3b7aafe5bcd2eded0e5c67bf020d56dc7d5a98f20e4ba1e8d9",
+      "src/components/TerritoryAscii.module.css": "3d9e14fb0ac714c8ffc46b692182737776e35c9b8bf113ae2f5931e5f0f1815e",
+      "src/app/page.tsx": "84b069a60479b48a948ac20580664e97f2a9914766fa5e4e9b7425c708d357fe",
+      "src/components/HomeMultimedia.module.css": "e8a2c2878e49a0ad147e3da7facb38adc6f887b2be2fb157813af6dd2d82407d",
+      "src/app/product-system.css": "51cc91be018bd903eb83d4aa384bf574db8582729d6bd7fba8bad62cd37f41b8",
+      "public/branding/digitap-horizontal-approved.png": "e8f0df70e36d7dec454d7f5ffd9261338451cb0efc13185f4425cb19278d8115",
+      "public/branding/digitap-approved-territory.png": "1bb19487deb37cdbf4f6dfc206fffbccfb8c5e61f487d50c866c8cfe0ad06f5a",
+      "tests/components/approved-brand.test.tsx": "1becb493d23694a7d2119d28055628e2207bcc77f6405a538b71c6f5a0f58d35",
+      "tests/components/approved-territory.test.tsx": "6443c09b95cc9c49a878e227055f8af390c0a6c8e99f403c8e929d9126c2ed30",
+      "tests/components/home-territorial-composition.test.tsx": "ad2829cb3bba26726135f3b70e360d3721803b04af95d7c4a9076e360a467d0b",
+      "tests/e2e/territory-ascii.spec.mjs": "aa7f5524d7027855e0bc7ca76b0d31ab799a6cd553f278b0b46af43dde31ec4b"
+    },
+    "componentTests": 484,
+    "browserViewports": [
+      320,
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "independentBrowserSizes": [
+      [
+        390,
+        844
+      ],
+      [
+        1440,
+        1000
+      ]
+    ],
+    "humanArtResult": "REJECTED_LOW_RESOLUTION",
+    "generatedImageNotInTestedBuild": true,
+    "privateJourney": "NOT_HOMOLOGATED"
+  }
+}

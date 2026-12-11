@@ -50,3 +50,33 @@ Preservar incrementos A/B, visão protegida em `/meu-espaco/mvp-01`, três entra
 Primeiro testes de regressão e proposta focal autorizada; evidências antes/depois em desktop/mobile, teclado, foco, nomes acessíveis, contraste, zoom, movimento reduzido, overflow e rollback seletivo. Não repetir gates imutáveis sem delta material. Aprovação visual do fundador é independente dos testes e da homologação privada. Sem Auth, banco, Docker, migrations, serviços, merge, deploy ou ampliação do escopo por causa deste adendo.
 
 Ver [handoff operacional](PARA-O-CODEX.md). Nenhuma implementação ou homologação decorre desta documentação.
+
+## Decisão posterior do fundador — superfície territorial contínua (11/12/2026)
+
+Esta direção complementa a seleção das imagens e prevalece sobre a leitura da paisagem como banner isolado. A referência-mestra continua sendo repertório; não é uma homepage pronta nem uma imagem de interface para receber botões sobrepostos.
+
+A arte deve oferecer visão macro integrada do território e áreas temáticas reconhecíveis: Cristo, Rio Muriaé, ponte/infraestrutura, área urbana, igreja/centro e horizonte/expansão. A navegação pode aprofundar do micro ao macro. O fundador reconheceu a logo horizontal como correta; rejeitou a repetição da composição ASCII simples e pediu superar o recorte territorial pobre. Isso não constitui aceite da interface inteira.
+
+| Área | Sentido de aprofundamento, mediante fontes |
+|---|---|
+| Cristo | História, patrimônio, identidade e investimentos públicos. |
+| Rio Muriaé | Enchentes, biodiversidade, clima, bacia e dados ambientais. |
+| Ponte/infraestrutura | Mobilidade, drenagem e conexão urbana. |
+| Área urbana | Ruas, serviços, comércio, moradia e diagnósticos participativos. |
+| Território | Integração de dados territoriais e inteligência pública. |
+
+**Recorte da Beta:** preservar a sensação de paisagem inteira, integrar melhor a home, conservar Explorar/Continuar meu trabalho/Contribuir e preparar o reúso futuro. Um ou dois aprofundamentos conceituais são suficientes; não criar GIS completo, nova frente, backend ou plataforma de dados por consequência desta decisão.
+
+A candidata local agora demonstra a visão macro na largura da composição e dois zooms conceituais reversíveis, Cristo/Rio, sobre a mesma ilustração da referência 03. A matriz ASCII real da PR #19, seus caracteres e fontes permanecem em exploração explícita. As fontes já disponíveis não provam séries sobre investimentos, enchentes ou biodiversidade; a interface identifica esses conjuntos como ainda não reunidos. Não houve ingestão ou pesquisa adicional de dados neste incremento.
+
+**Limite do ativo:** a seleção ilustrada é uma região raster da prancha aprovada, preservada pixel a pixel. A visão macro não adiciona cortes sobre esse ativo; isso não recupera pixels fora da prancha, detalhe inexistente ou um original panorâmico separado. Ainda não há fundo contínuo em todas as páginas, novas rotas temáticas ou GIS. A evolução não autoriza reconstrução artística automática.
+
+**Evidência local, não aceite:** os ensaios de interação macro/Cristo/Rio e as capturas completas ficam na candidata; o checkpoint técnico e os hashes constam no manifesto da proposta abaixo. A implementação permanece somente local. Homologação funcional privada, aceite visual do fundador e DOG-E02 mantêm seus gates próprios.
+
+### Proposta artística posterior — resolução e dados (11/12/2026)
+
+O fundador rejeitou também a resolução do ensaio macro: ampliar um recorte de 662 × 314 pixels não cria detalhe para zoom. Os testes de interação permanecem evidência técnica, nunca aceite da arte.
+
+Foi preparada uma [nova proposta gerada](propostas/territorio-generativo-01.png), com cinco referências, incluindo fotografia real da Matriz, ASCII original e vocabulário de duas fontes públicas de código. [Manifesto](propostas/territorio-generativo-01.json) e [prompt integral](propostas/territorio-generativo-01-prompt.txt) preservam a origem e os limites. A saída efetiva é **1672 × 941 pixels nativos**, não 4K nem ampliação do recorte anterior. É proposta pendente de avaliação; ainda não está aplicada ao produto.
+
+Os glifos de uma imagem gerada não comprovam bytes de código, linhagem por fragmento ou dados reais. A camada artística e a camada verificável de fontes/código/dados devem permanecer distintas. A cor organiza temas artísticos; não certifica autoridade. Dados públicos novos, séries ambientais, valores de investimento e memórias privadas não foram incorporados por esta geração. Não refazer a logo reconhecida como correta, não promover essa proposta ao lugar dos três originais aprovados e não abrir outra frente de produto.
