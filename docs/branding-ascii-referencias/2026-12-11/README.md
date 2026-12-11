@@ -75,3 +75,35 @@ Antes de implementar, preservar preimages/hashes e conferir pendências; rollbac
 ## Integridade e limites
 
 `manifest.json` registra arquivos, origem, dimensões, recortes e hashes. As três capturas são sanitizadas; os quatro mockups conservam seus pixels, sem geração ou reconstrução. Arquivos brutos, nomes de usuário locais, histórico pessoal do navegador, credenciais, perfis e conversas não fazem parte da seleção. Nenhuma mudança no código do MVP consta nesta PR.
+
+
+---
+
+## Atualização — direção visual territorial/ASCII posterior (11/12/2026)
+
+**Status: exploração, não marca final aprovada.** A PR contém os painéis do lote anterior, mas NÃO contém as quatro variações de composição mais recentes, produzidas em duas pranchas na conversa do fundador. Não alegar transferência dessas imagens enquanto os arquivos visuais não estiverem neste repositório. Esta atualização é documental; não modifica código, logo, identidade aprovada ou MVP.
+
+### Linguagem recuperada da investigação
+
+- **Integração da marca ao território:** lettering `DigItap` e marcos de Itaperuna precisam formar uma composição única, não uma cidade ornamental separada da marca.
+- **Toque no rio:** o `i` minúsculo ciano, com ponto, deve sugerir toque e ondulações que se fundem ao Rio Muriaé. Não confundir com `I` maiúsculo.
+- **Geografia e arquitetura reconhecíveis:** Cristo de Itaperuna de braços abertos no Morro do Castelo, fachada de duas torres da Matriz São José do Avahy, ponte sobre o Rio Muriaé e rio sinuoso. Pontes arqueadas desenhadas em mockups são estilização, não registro da forma real.
+- **Estética:** ASCII/terminal de traços finos, pontilhados, branco, ciano e magenta sobre azul quase preto; aurora de pôr do sol, constelações e galáxias como atmosfera discreta. Reduzir peso visual. Priorizar legibilidade, contraste, mobile e possibilidade de redesenho em SVG; raster não é vetor.
+- **Assinatura experimental:** `DO TERRITÓRIO PARA O MUNDO`, sem inferir aprovação de logo final.
+
+As quatro variantes raster ainda não estão publicadas na PR. Referência descritiva do acervo original:
+
+| Conceito | Motivo dominante | Estado |
+| --- | --- | --- |
+| D01 | Marca em primeiro plano, `i`/ondas, Cristo e arco do pôr do sol. | Exploração visual |
+| D02 | Matriz, Cristo, ponte e rio integrados ao lettering. | Exploração visual |
+| D03 | Igreja à esquerda, ponte e Cristo na linha territorial acima da marca. | Exploração visual |
+| D04 | Composição mais mínima, ponte e rio como extensão da tipografia. | Exploração visual |
+
+**Referências fotográficas de inspeção, não republicadas aqui:** [Cristo](https://turisita.blogspot.com/2011/02/cristo-redentor.html) · [Matriz](https://www.tripadvisor.ca/Attraction_Review-g2343250-d7732256-Reviews-Igreja_Matriz_Sao_Jose_Do_Avai-Itaperuna_State_of_Rio_de_Janeiro.html) · [Ponte](https://mindtrip.ai/location/itaperuna-state-rio-de-janeiro/itaperuna/lo-BssYyJsq) · [Rio Muriaé e entardecer](https://guialugaresturisticos.com/brasil/rio-de-janeiro/itaperuna/). Direitos das fotografias permanecem com titulares; os links não autorizam cópia.
+
+### Precedência sobre a UX descrita anteriormente
+
+A orientação original desta PR de **duas entradas** é histórica. As decisões posteriores do MVP-01 determinaram e implementaram tecnicamente, na **BETA INTEGRADA 01 local**, **três entradas por intenção: Explorar, Continuar meu trabalho e Contribuir**. O incremento A implementou a visão read-only de realização em `/meu-espaco/mvp-01`; o B implementou os três caminhos. Ambos ainda dependem de navegador, autenticação e aceite humano. Não reverter B, não confundir implementação local com merge/release, e não substituir a marca sem escolha e autorização humana.
+
+**Limite:** adendo apenas de proveniência/direção artística; PRs Draft intactas, sem integração, migrations, Auth, deploy ou código de produção.
