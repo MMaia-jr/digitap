@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "operation": "Transferência dos originais canônicos da referência-mestra",
+  "observedAt": "2026-12-11T16:24:00.954445+00:00",
+  "baseCommit": "7c8c9b0ecd7be688ba5e6d345f1ac6d889949807",
+  "sourcePackage": {
+    "name": "DigItap_Branding_2026-12-11.zip",
+    "sha256": "94965737827bdbd586e5732d94732e403b2cc8c4cbefc2151ff8d685cd83627b",
+    "crc": "PASS"
+  },
+  "manifestSource": {
+    "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/manifesto-ativos.json",
+    "gitBlobSha": "64956df46b01310210a726700f9ae543e30894f1",
+    "historicalStatusPreserved": true
+  },
+  "selection": [
+    {
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/referencias/01-logo-identidade-original.png",
+      "sha256": "d998a8503894f386a25223297e9bf9929bff3b94d5e93c3e8b01dcabe3538108",
+      "gitBlobSha": "8b22cb80a3ca16fe9c451b8cf47cd0dbb3b7686b",
+      "bytes": 2510579,
+      "remoteReadbackByteEqual": true
+    },
+    {
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/referencias/02-linguagem-ascii-original.png",
+      "sha256": "ffacea622043f8db12cb7a3468b62f166e95ef5c1d1395d14decfd4a12258acd",
+      "gitBlobSha": "d019340968f9a607b1e8ef8fefd6a0449e498710",
+      "bytes": 3746706,
+      "remoteReadbackByteEqual": true
+    },
+    {
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/referencias/03-prancha-mestra-aprovada-original.png",
+      "sha256": "6441c3110fd3b602c31b40ee35a4ccf9921c043c431b8bcb7811b4eadc7450ae",
+      "gitBlobSha": "9365bcd8651dd03b269bcecf2f5fa055d9ca4868",
+      "bytes": 2701130,
+      "remoteReadbackByteEqual": true
+    }
+  ],
+  "verification": "Três blobs remotos relidos, decodificados e comparados byte a byte ao ZIP antes de compor este commit. Presença na branch é conferida após fast-forward; SHA final e resultado no comentário de fechamento da PR20.",
+  "commitIdentity": "Este recibo acompanha os ativos no mesmo commit; o SHA final fica no comentário de fechamento para evitar referência circular.",
+  "scope": {
+    "reference01": "logo escolhida",
+    "reference02": "linguagem de site/páginas",
+    "reference03": "síntese aprovada; não homepage literal",
+    "PR19": "fonte preservada de tecnologia ASCII/proveniência territorial",
+    "productChanged": false,
+    "BetaCandidateChanged": false,
+    "privateMemoryIncluded": false,
+    "rawZipIncluded": false,
+    "inspectionDerivativesIncluded": false,
+    "runtimeAssetsCreated": false,
+    "mergeOrDeployExecuted": false
+  },
+  "gitEventGate": {
+    "knownVercelProjectGitLinkObservedAbsent": true,
+    "branchPolicyDeploymentEnabled": false,
+    "workflowInspected": "Chromium public read-only gate, contents:read; no deploy step"
+  },
+  "rollback": "Se necessário, reverter somente os quatro caminhos deste commit por novo commit autorizado; sem force-push ou alteração de main/PR19."
+}
