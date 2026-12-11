@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "date": "2026-12-11",
+  "scope": "Referência visual aprovada pelo fundador, sem aceite da implementação.",
+  "sourcePackage": "DigItap_Branding_2026-12-11.zip",
+  "statusAtRecord": "DOCUMENTACAO_PUBLICADA_TRANSFERENCIA_BINARIA_PENDENTE",
+  "verification": {
+    "sourcePackageIntegrity": "PASS no ambiente preparador; seis imagens e três documentos correspondem aos SHA-256 do manifesto original; ZIP sem erro de CRC",
+    "remoteBinaryTransfer": "NOT_EXECUTED"
+  },
+  "files": [
+    {
+      "path": "referencias/01-logo-identidade-original.png",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2510579,
+      "sha256": "d998a8503894f386a25223297e9bf9929bff3b94d5e93c3e8b01dcabe3538108",
+      "gitBlobSha": "8b22cb80a3ca16fe9c451b8cf47cd0dbb3b7686b",
+      "role": "fonte_primaria_marca",
+      "selection": "canonical_original",
+      "method": "cópia integral, byte a byte"
+    },
+    {
+      "path": "referencias/02-linguagem-ascii-original.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 3746706,
+      "sha256": "ffacea622043f8db12cb7a3468b62f166e95ef5c1d1395d14decfd4a12258acd",
+      "gitBlobSha": "d019340968f9a607b1e8ef8fefd6a0449e498710",
+      "role": "fonte_primaria_linguagem",
+      "selection": "canonical_original",
+      "method": "cópia integral, byte a byte"
+    },
+    {
+      "path": "referencias/03-prancha-mestra-aprovada-original.png",
+      "width": 1672,
+      "height": 941,
+      "bytes": 2701130,
+      "sha256": "6441c3110fd3b602c31b40ee35a4ccf9921c043c431b8bcb7811b4eadc7450ae",
+      "gitBlobSha": "9365bcd8651dd03b269bcecf2f5fa055d9ca4868",
+      "role": "prancha_mestra_aprovada",
+      "selection": "canonical_original",
+      "method": "cópia integral, byte a byte"
+    },
+    {
+      "path": "referencias/04-prancha-mestra-aprovada-4x.png",
+      "width": 6688,
+      "height": 3764,
+      "bytes": 22301965,
+      "sha256": "20156ee66dba38a9339c5db8672c423c35350f13a2caea44927986ed5c780f1b",
+      "gitBlobSha": "d8c8cbd1d3a4b37c0c755117f4f4be84090ee92a",
+      "role": "derivado_inspecao",
+      "selection": "optional_inspection_derivative",
+      "source": "referencias/03-prancha-mestra-aprovada-original.png",
+      "scale": 4,
+      "method": "Pillow Lanczos"
+    },
+    {
+      "path": "detalhes/logo-principal-recorte-3x.png",
+      "width": 2988,
+      "height": 1737,
+      "bytes": 3460344,
+      "sha256": "edf30bfb399770757df20f37d68fd4d3ad19b4733c380721b84c883e94bea4e4",
+      "gitBlobSha": "15bf5f54ff08a11a6a64574c9cbf457bdf0a0533",
+      "role": "derivado_inspecao",
+      "selection": "optional_inspection_derivative",
+      "source": "referencias/01-logo-identidade-original.png",
+      "scale": 3,
+      "cropLTRB": [
+        270,
+        5,
+        1266,
+        584
+      ],
+      "method": "Pillow Lanczos"
+    },
+    {
+      "path": "detalhes/logo-horizontal-recorte-3x.png",
+      "width": 1443,
+      "height": 552,
+      "bytes": 566128,
+      "sha256": "ef1baac825fc781f5bcff805875b177703ad535f49e8e0b4ce3856bcc2218df3",
+      "gitBlobSha": "687d4d6a2018de5ded28656c080dbc386f46e1f8",
+      "role": "derivado_inspecao",
+      "selection": "optional_inspection_derivative",
+      "source": "referencias/01-logo-identidade-original.png",
+      "scale": 3,
+      "cropLTRB": [
+        56,
+        647,
+        537,
+        831
+      ],
+      "method": "Pillow Lanczos"
+    }
+  ],
+  "references": [
+    {
+      "pr": 19,
+      "sha": "65bb44327aafb79052bbb4f15f7255b1bd13918e"
+    },
+    {
+      "pr": 20,
+      "sha": "c3e2468ef56161f8ad1bce8d25197e3263ba47e0",
+      "role": "referência histórica anterior"
+    }
+  ],
+  "privacy": "A seleção pública não inclui memoria-privada-branding.json, conversas privadas, capturas brutas, credenciais ou fotos de terceiros."
+}
