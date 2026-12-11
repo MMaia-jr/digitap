@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "status": "PROPOSTA_LOCAL_RENDERIZADA_AJUSTE_HUMANO_PENDENTE",
+  "candidateHead": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+  "buildId": "SuaESWTofYcm6YYrowYJq",
+  "sourceReferenceCommit": "c942bca9ce2af9701f4bae0524845dee4c20de63",
+  "source01Sha256": "d998a8503894f386a25223297e9bf9929bff3b94d5e93c3e8b01dcabe3538108",
+  "source03Sha256": "6441c3110fd3b602c31b40ee35a4ccf9921c043c431b8bcb7811b4eadc7450ae",
+  "sourceCodeHashes": {
+    "src/components/DigItapLogo.tsx": "8e69c90714c646ba1b7d04a33bc2699ffe0ab64b9e22b3ebaa3f27a195ea6f74",
+    "src/components/TerritoryAscii.tsx": "39c47995c49e4ab90b54119f267b53fd969d4b8f77879c4cf16991e2604c4cf5",
+    "src/components/TerritoryAscii.module.css": "336701f9e52facbf66ade090169c6a67f0b342274f9855bd55c2210830bf831c",
+    "src/app/page.tsx": "84b069a60479b48a948ac20580664e97f2a9914766fa5e4e9b7425c708d357fe",
+    "src/components/HomeMultimedia.module.css": "4af3f8b297c79da3d8f0549cbf56ab8e76703683fb9a0c7e1977c99668de92a7",
+    "src/app/product-system.css": "51cc91be018bd903eb83d4aa384bf574db8582729d6bd7fba8bad62cd37f41b8",
+    "public/branding/digitap-horizontal-approved.png": "e8f0df70e36d7dec454d7f5ffd9261338451cb0efc13185f4425cb19278d8115",
+    "public/branding/digitap-approved-territory.png": "1bb19487deb37cdbf4f6dfc206fffbccfb8c5e61f487d50c866c8cfe0ad06f5a",
+    "tests/components/approved-brand.test.tsx": "1becb493d23694a7d2119d28055628e2207bcc77f6405a538b71c6f5a0f58d35",
+    "tests/components/approved-territory.test.tsx": "432ee043f61277b6b4a804a5a43559b2263799c64a1666d327358d00df7efa2b",
+    "tests/components/home-territorial-composition.test.tsx": "6b2e739fc59f3a54eccd195a48ddcdc2bc03bb0d9ac958190fb2b7ade2186633",
+    "tests/e2e/territory-ascii.spec.mjs": "adf30471eca3abb557ba338fc3abeceb901922c45c9744adf6f075250178c038"
+  },
+  "tests": {
+    "components": 482,
+    "browserViewports": [
+      320,
+      390,
+      768,
+      1280,
+      1440
+    ],
+    "typecheck": "PASS",
+    "lintFocal": "PASS",
+    "build": "PASS",
+    "privateJourney": "NOT_HOMOLOGATED"
+  },
+  "humanFeedback": {
+    "logo": "Founder stated logo correct",
+    "initialHome": "REJECTED: same sparse territorialcomposition",
+    "richProposal": "Founder likedproposal, rejects croppedart; finalacceptanceNOTgranted",
+    "latestDirection": "Continuous territorialvisualenvironment or contextualzooms acrosssurfaces; microtomacro; Cristo/rio/urbansources mayincludehistory/publicinvestment/floods/biodiversity/drainage/participatorydiagnosis onlywithverifieddataandauthority. Notimplementedasdataexplorer."
+  },
+  "preserved": [
+    "A/B",
+    "original192x82ASCIIandfivepubliccontexts",
+    "privateguards",
+    "DOG-E02BLOCKED"
+  ],
+  "limitations": [
+    "Currentprincipalartisexactrastercropofapproved03, notnewASCIIengineor livecartography",
+    "Independentreviewoffiles/pixels/captures; noindependentauthenticatedsession",
+    "No codeproductpublished; PR20 remains documentaryDraft",
+    "Continuousbackgroundandmicrotomacrozoomdirectionnotimplemented"
+  ],
+  "captures": [
+    {
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/validacao-local/antes-rejeitado-390.png",
+      "sha256": "49d3126a5062f2a22ebec0107ced47b9444158bc28bb24313deb53fd9958c204",
+      "bytes": 268726,
+      "width": 390,
+      "height": 1574,
+      "transformation": "Lossless crop of actual Chromium capture, header+hero only; no browser chrome, footer or private content",
+      "state": "REJECTED_BY_FOUNDER"
+    },
+    {
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/validacao-local/proposta-390.png",
+      "sha256": "7f1c47c125733e033af9bed35bc0a072a8b578f822f5a1788be4c98c99798f91",
+      "bytes": 362700,
+      "width": 390,
+      "height": 1536,
+      "transformation": "Lossless crop of actual Chromium capture, header+hero only; no browser chrome, footer or private content",
+      "state": "HUMAN_ACCEPTANCE_PENDING"
+    },
+    {
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/validacao-local/antes-rejeitado-1440.png",
+      "sha256": "98e2183e32204b17ad8535afd647d212346eb2025a5ad0a2cfa28f2503b46cc4",
+      "bytes": 469161,
+      "width": 1440,
+      "height": 1075,
+      "transformation": "Lossless crop of actual Chromium capture, header+hero only; no browser chrome, footer or private content",
+      "state": "REJECTED_BY_FOUNDER"
+    },
+    {
+      "path": "docs/branding-ascii-referencias/2026-12-11/referencia-mestra/validacao-local/proposta-1440.png",
+      "sha256": "9aefe139352756ba426546ed1de472fd5c68fc48837ce314a22d90e04408a6b0",
+      "bytes": 966228,
+      "width": 1440,
+      "height": 1116,
+      "transformation": "Lossless crop of actual Chromium capture, header+hero only; no browser chrome, footer or private content",
+      "state": "HUMAN_ACCEPTANCE_PENDING"
+    }
+  ]
+}
