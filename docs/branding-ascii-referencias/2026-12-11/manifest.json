@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "asOf": "2026-12-11",
+  "scope": "Referências visuais fornecidas pelo fundador. Nenhum código de produto, inferência ou integração funcional. Capturas recortadas, sem interface pessoal do navegador; pixels selecionados preservados em WebP lossless.",
+  "files": [
+    {
+      "group": "A",
+      "nature": "captura_real_nao_aceita_como_direcao_visual",
+      "sourceSha256": "29cfe71fd0145512eed2d74eaff67468443b8c62188af397171cb0eec4c0203b",
+      "sha256": "63bada9aba10fa01ac9d66b655218ad43388e1f37d3321962175b87bdc35f5a5",
+      "crop": {
+        "left": 0,
+        "top": 292,
+        "width": 2960,
+        "height": 1640
+      },
+      "width": 2960,
+      "height": 1640,
+      "metadataRemoved": true,
+      "path": "assets/a01-estado-atual.webp"
+    },
+    {
+      "group": "A",
+      "nature": "captura_real_nao_aceita_como_direcao_visual",
+      "sourceSha256": "c735d9c0de63256fcdd1231174a8adb34fb995dd0fb614c565877887e85fdaff",
+      "sha256": "7b887b212ce263f70ff08f5b7ba72413a44fd53a7eb4552ca0d5bc6f9b28218e",
+      "crop": {
+        "left": 0,
+        "top": 292,
+        "width": 2960,
+        "height": 1640
+      },
+      "width": 2960,
+      "height": 1640,
+      "metadataRemoved": true,
+      "path": "assets/a02-estado-atual.webp"
+    },
+    {
+      "group": "A",
+      "nature": "captura_real_nao_aceita_como_direcao_visual",
+      "sourceSha256": "33ad8c879f587a61b8b78a75c47c7da40bb9ee531792b9afe0a89cdcbbd02ebb",
+      "sha256": "de365b070b497d217b5ab4c3b0d4301698785e495ac815832b246d90be5a2486",
+      "crop": {
+        "left": 0,
+        "top": 292,
+        "width": 2960,
+        "height": 1640
+      },
+      "width": 2960,
+      "height": 1640,
+      "metadataRemoved": true,
+      "path": "assets/a03-estado-atual.webp"
+    },
+    {
+      "group": "B",
+      "nature": "direcao_estetica_sem_aceite_funcional",
+      "source": "Portal Neon Digitap_ Itaperuna em Rede.png",
+      "sourceSha256": "d6830db390bcf5d40d191d7dae7e1b7ea551e5143b54b5b4818e0ee668a99c51",
+      "sha256": "5853bdbe02e23207410cdca163a28f17edda6ccdff083bb9f78940c4c6141c9b",
+      "width": 1672,
+      "height": 941,
+      "metadataRemoved": true,
+      "path": "assets/b01-portal-ascii-neon.webp"
+    },
+    {
+      "group": "B",
+      "nature": "direcao_estetica_sem_aceite_funcional",
+      "source": "Painel ASCII Neon de Itaperuna.png",
+      "sourceSha256": "9e58e3f2b7429e5a17ea78adc8b89738dd6b73fde5cfb69b7e41105b77ffa600",
+      "sha256": "9918fbc80660b9f9ee3fcadab306f4aa4e50369cbe53dbaf52c867e88215c2be",
+      "width": 1672,
+      "height": 941,
+      "metadataRemoved": true,
+      "path": "assets/b02-painel-ascii-neon.webp"
+    },
+    {
+      "group": "C",
+      "nature": "inspiracao_conceitual_sem_substituicao_de_marca",
+      "source": "Painel de Identidade DIGITAP em ASCII.png",
+      "sourceSha256": "584cb15cec5c0f72b0b0aa0c91c8ca19eebee5891e39976991c2ba38a7357343",
+      "sha256": "a89ffa0bca6c97c4741c24961b5b67aab835cfbe2f17036c030df455406f8e65",
+      "width": 1672,
+      "height": 941,
+      "metadataRemoved": true,
+      "path": "assets/c01-brand-identity-41.webp"
+    },
+    {
+      "group": "C",
+      "nature": "inspiracao_conceitual_sem_substituicao_de_marca",
+      "source": "Onboarding DigItap_ Raízes no Território-2.png",
+      "sourceSha256": "949060d773cbb8b0b530a4b3ac203a0536d25c5b80bc03e1730a1a4e848cdc18",
+      "sha256": "a892fce2eb3b7132aeac86a9104143d5ec7cb2d8fd69a6ebeb14dcbc90094a40",
+      "width": 941,
+      "height": 1672,
+      "metadataRemoved": true,
+      "path": "assets/c02-onboarding-conceitual.webp"
+    }
+  ],
+  "documents": [
+    {
+      "path": "README.md",
+      "sha256": "ddae4982824a0ed64e7ffec0475715b15de392111ba2c2c00461522305468687"
+    }
+  ]
+}
