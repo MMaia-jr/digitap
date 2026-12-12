@@ -1,3 +1,16 @@
+
+
+## Precedência humana — 11/12/2026
+
+Direção confirmada: desenvolvimento contínuo e promoção seletiva, com candidatos congelados durante ensaios e trabalhos independentes somente quando houver escopo/recursos/autoridade. A prioridade imediata continua sendo corrigir a prova consumidora e concluir a jornada cooperativa; não reabrir outras frentes por consequência. [Origem](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7632102974).
+
+
+Direção econômica complementar recuperada: [fonte](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631866337), REC-01 e frente COM-01 já existentes. Distinguir entrega comercial possível, hipótese a validar, correção de produto e pesquisa; sem receita/ROI/adoção presumidos ou novo mecanismo financeiro. A execução física 4ccfd96b…d174988 foi consumida: admissão PASS, prontidão PG observada, prova consumidora falhou em MVP01_POSTMASTER_NAME; rollback PASS. Não repetir o lote. Diagnóstico e seleção pública permanecem na missão MVP-01, sem reabrir outras frentes.
+
+
+Única missão: BETA INTEGRADA 01 / MVP-01. Priorizar primeira cooperação produtiva entre duas pessoas e suas IAs independentes: contexto autorizado → contribuição/revisão → aceites → materialização/recebimento → continuidade. O ensaio sintético prepara essa capacidade; não comprova utilidade humana nem decide pela participante. A preparação local autorizada corrige insumos JWT derivados expirados, reaproveita navegador nativo e completa a cobertura cooperativa. A execução física requer manifesto e autorização novos. Não reabrir branding, ASCII-GIS, Ecolofia, Célula Zero ou IA local como frentes de implementação. [Fonte de direção](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631168129). Registros anteriores abaixo são preservados; não concedem autoridade atual.
+
+
 <!-- cons01:current:start -->
 # DigItap — Roadmap Mestre e backlog
 

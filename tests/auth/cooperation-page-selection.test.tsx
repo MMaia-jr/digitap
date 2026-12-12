@@ -1,0 +1,21 @@
+import {beforeEach,expect,it,vi} from 'vitest';
+import {renderToStaticMarkup} from 'react-dom/server';
+const mocks=vi.hoisted(()=>({resolve:vi.fn(),read:vi.fn(),history:vi.fn(),public:vi.fn()}));
+vi.mock('server-only',()=>({}));
+vi.mock('next/navigation',()=>({notFound:()=>{throw Error('NOT_FOUND');},redirect:()=>{throw Error('LOGIN_REQUIRED');}}));
+vi.mock('../../src/lib/cooperation/service.server',()=>({cooperation:{resolveContext:mocks.resolve,readNegotiation:mocks.read,read:mocks.history}}));
+vi.mock('../../src/lib/queries/public.server',()=>({publicActivities:{get:mocks.public}}));
+vi.mock('../../src/lib/cooperation/memory.server',()=>({visibleMemory:async()=>[]}));
+vi.mock('../../src/components/CooperationPanel',()=>({CooperationPanel:()=> <div>Histórico autorizado</div>,StartCooperation:()=> <button>Iniciar negociação independente</button>}));
+import Page from '../../src/app/atividade/[id]/cooperacao/page';
+import {ActivityError} from '../../src/lib/activities/domain';
+const uuid=(n:number)=>`a1100000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const activity=uuid(1),query={need:uuid(2),interest:uuid(3),provider:uuid(4),subject:uuid(4)};
+const open=(searchParams:Record<string,string|string[]|undefined>)=>Page({params:Promise.resolve({id:activity}),searchParams:Promise.resolve(searchParams)});
+beforeEach(()=>{vi.clearAllMocks();mocks.public.mockResolvedValue({titulo:'Atividade autorizada'});mocks.resolve.mockResolvedValue({selection:'explicit',agreement:false,activity:{id:activity,title:'Atividade autorizada',version:2},need:{description:'Necessidade selecionada',version:3},requester:{name:'Solicitante'},interested:{name:'Interessada'},interest:{version:4}});mocks.read.mockResolvedValue({subject:uuid(4),history:[],names:[],state:'sem proposta',provider:uuid(4),requester:uuid(7),negotiationId:uuid(6)});});
+it('GET com seleção completa consulta contexto sem iniciar ou manifestar acordo',async()=>{const html=renderToStaticMarkup(await open(query));expect(mocks.resolve).toHaveBeenCalledExactlyOnceWith({activityId:activity,needId:query.need,interestId:query.interest,providerId:query.provider,subjectId:query.subject});expect(html).toContain('Iniciar negociação independente');expect(html).toContain('Necessidade selecionada');expect(html).toContain('não registra proposta nem acordo');expect(mocks.read).not.toHaveBeenCalled();});
+it('reabertura entrega atividade esperada ao readback autorizado',async()=>{const html=renderToStaticMarkup(await open({negotiation:uuid(6),subject:uuid(4)}));expect(mocks.read).toHaveBeenCalledExactlyOnceWith(uuid(6),uuid(4),activity);expect(html).toContain('Histórico autorizado');expect(mocks.resolve).not.toHaveBeenCalled();});
+it.each([{...query,need:['a','b']},{...query,url:'https://evil.invalid'},{...query,need:undefined as unknown as string},{negotiation:uuid(6),subject:uuid(4),need:uuid(2)}])('seleção incompleta, duplicada ou adicional falha fechada',async q=>{await expect(open(q)).rejects.toThrow('NOT_FOUND');expect(mocks.resolve).not.toHaveBeenCalled();expect(mocks.read).not.toHaveBeenCalled();});
+it('negativa do domínio não expõe contexto privado',async()=>{mocks.resolve.mockRejectedValueOnce(new ActivityError(404,'Indisponível'));await expect(open(query)).rejects.toThrow('NOT_FOUND');});
+
+it('oferece referência selecionável para a outra parte com sessão própria e sem concessão automática',async()=>{const html=renderToStaticMarkup(await open({negotiation:uuid(6),subject:uuid(4)}));expect(html).toContain('Referência para a outra parte');expect(html).toContain(`/atividade/${activity}/cooperacao?negotiation=${uuid(6)}&amp;subject=${uuid(7)}`);expect(html).toContain('própria sessão');expect(html).toContain('não concede acesso');expect(mocks.resolve).not.toHaveBeenCalled();});

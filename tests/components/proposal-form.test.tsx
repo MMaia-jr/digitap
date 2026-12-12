@@ -21,7 +21,7 @@ beforeEach(()=>{viewer.mockResolvedValue({kind:'ready',name:'Ana',dashboard:'/me
 afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.clearAllMocks();});
 it('entrada em Meu espaço e navegação de perfil existente permitem descrever ideia',async()=>{
  render(await Workspace());expect(screen.getByRole('link',{name:'Organizar uma ideia'}).getAttribute('href')).toBe('/meu-espaco/ideia');cleanup();
- viewer.mockResolvedValue({kind:'ready',name:'Ana',dashboard:'/dashboard/pessoa-fisica'});render(await AppHeader());expect(screen.getByRole('link',{name:'Descreva sua ideia'}).getAttribute('href')).toBe('/meu-espaco/ideia');
+ viewer.mockResolvedValue({kind:'ready',name:'Ana',dashboard:'/dashboard/pessoa-fisica'});render(await AppHeader());expect(screen.getByRole('link',{name:'Criar'}).getAttribute('href')).toBe('/meu-espaco/ideia');
 });
 it('página exige sessão e falha fechada se indisponível',async()=>{
  viewer.mockResolvedValue({kind:'visitor'});await expect(IdeaPage({})).rejects.toThrow('redirect:/login');viewer.mockResolvedValue({kind:'unavailable'});render(await IdeaPage({}));expect(screen.queryByRole('textbox')).toBeNull();

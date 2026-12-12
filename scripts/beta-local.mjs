@@ -1,8 +1,9 @@
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, lstatSync } from 'node:fs';
+import {createHash} from 'node:crypto';
 import path from 'node:path';
 import pg from 'pg';
-import {inspect,boundary,probes,volumeSafety,migrationDrift} from '../operations/productive-memory/local-unblock/network-binding/check.mjs';
+import {inspect,boundary,probes,volumeSafety,migrationDrift,convergencePreparationGate,loadConvergenceRuntime,loadMvpRuntime} from '../operations/productive-memory/local-unblock/network-binding/check.mjs';
 
 const root = process.cwd();
 const mode = process.argv[2] ?? 'check';
@@ -106,4 +107,39 @@ async function preflight() {
   });
 }
 
-await preflight();
+if(['--mvp-check','--mvp-demo','mvp-check','mvp-demo'].includes(mode)){
+ try{
+  await loadMvpRuntime();
+  console.log('MVP native runtime identity and schema verified.');
+  if(mode.endsWith('demo')){
+   const env={...Object.fromEntries(['HOME','PATH','TMPDIR'].filter(k=>process.env[k]).map(k=>[k,process.env[k]])),NODE_ENV:'development',A_PRACA_EVIDENCE_DIR:'operations/evidence/mvp-01-homolog-20261210'};
+   const child=spawn(process.execPath,['scripts/e2e-server.mjs','--mvp-demo'],{cwd:root,env,stdio:'inherit'});
+   process.once('SIGINT',()=>child.kill('SIGINT'));process.once('SIGTERM',()=>child.kill('SIGTERM'));
+   child.once('error',()=>stop('supervisor MVP indisponível.'));child.once('exit',code=>{process.exitCode=code??1;});
+  }
+ }catch(error){stop(error?.message==='PHYSICAL_RESOURCE_MANIFEST_REQUIRED'?'PHYSICAL_RESOURCE_MANIFEST_REQUIRED':'MVP_RUNTIME_UNAVAILABLE; nada iniciado.');}
+}else if(['convergence-check','convergence-demo'].includes(mode)){
+ try{
+  await loadConvergenceRuntime();
+  console.log('Convergence runtime identity and native schema verified.');
+  if(mode==='convergence-demo'){
+   const env={...Object.fromEntries(['HOME','PATH','TMPDIR'].filter(k=>process.env[k]).map(k=>[k,process.env[k]])),NODE_ENV:'development',A_PRACA_EVIDENCE_DIR:'operations/evidence/convergencia-01-20261210'};
+   const child=spawn(process.execPath,['scripts/e2e-server.mjs'],{cwd:root,env,stdio:'inherit'});
+   process.once('SIGINT',()=>child.kill('SIGINT'));process.once('SIGTERM',()=>child.kill('SIGTERM'));
+   child.once('exit',code=>{process.exitCode=code??1;});
+  }
+ }catch{stop('PHYSICAL_RESOURCE_MANIFEST_REQUIRED ou runtime/schema não comprovado; nada iniciado.');}
+}else if(mode==='convergence-prepare'){
+ // This branch never calls Supabase status, Docker, PostgreSQL or Next.
+ try{
+  const file=path.join(root,'operations/productive-memory/convergencia-01/profile-proposal.json');
+  if(!lstatSync(file).isFile()||lstatSync(file).isSymbolicLink())throw Error('invalid profile');
+  const raw=readFileSync(file),profile=JSON.parse(raw.toString('utf8'));
+  const gate=convergencePreparationGate(profile,root);
+  if(!gate.pass)throw Error('invalid profile');
+  console.log(JSON.stringify({state:profile.state,runtimeAllowed:gate.runtimeAllowed,
+   profileSha256:createHash('sha256').update(raw).digest('hex'),
+   blockers:['PHYSICAL_RESOURCE_MANIFEST_REQUIRED'],
+   limits:'Proposed namespace only. Images, ports, resources, schema, recovery and credentials not admitted.'}));
+ }catch{stop('perfil de preparação ausente ou inválido; nenhum efeito executado.');}
+}else await preflight();

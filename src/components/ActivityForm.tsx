@@ -11,6 +11,9 @@ function suggestedDescription(idea:IdeaView){
  return interpretation.dados.atividades.map(item=>item.descricao).join('\n');
 }
 export function ActivityForm({activity,sourceIdea,actionTemplate,returnTo,onNavigate,allowRetrospective=false,organizationConsent,sendOnly=false,projects=[],publisher}:{publisher?:{id:string;name:string};projects?:{id:string;titulo:string}[];activity?:PrivateActivity;sourceIdea?:IdeaView;actionTemplate?:ActionTemplate;returnTo?:'/dashboard/pessoa-fisica';onNavigate?:(path:string)=>void;allowRetrospective?:boolean;organizationConsent?:'required'|'unavailable';sendOnly?:boolean}){
+ const sourceKey=sourceIdea?`${sourceIdea.id}:${sourceIdea.version}`:null;
+ const [reviewedSource]=useState(sourceKey);
+ const sourceChanged=reviewedSource!==sourceKey;
  const ready=useSyncExternalStore(subscribeHydration,()=>true,()=>false);const [pending,setPending]=useState(false);
  const [dirty,setDirty]=useState(false);
  const [consentedVersion,setConsentedVersion]=useState<string|null>(null);
@@ -33,7 +36,7 @@ export function ActivityForm({activity,sourceIdea,actionTemplate,returnTo,onNavi
   finally{inFlight.current=false;setPending(false);}
  }
  async function save(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();if(sendOnly)return;const data=new FormData(event.currentTarget);
+  event.preventDefault();if(sendOnly||sourceChanged)return;const data=new FormData(event.currentTarget);
   try{
    const inicio_previsto=ongoing?new Date().toISOString():localStartToInstant(String(data.get('inicio_previsto')??''),new Date(),retrospective);
    await request({...(publisher&&!activity?{presenca:publisher.id}:{}),... (ongoing?{acontecendo_agora:true}:{}),...(retrospective?{retrospectiva:true}:{}),...(projects.length?{projeto_id:data.get('projeto_id')||null}:{}),titulo:data.get('titulo'),descricao:data.get('descricao'),inicio_previsto,orientacao_acesso:data.get('orientacao_acesso'),referencia_oficial:data.get('referencia_oficial'),...(activity?{versao_esperada:activity.versao_submetida}:{}),...(sourceIdea?{versao_esperada:sourceIdea.version,pedido_id:globalThis.crypto.randomUUID()}:{})});
@@ -55,7 +58,8 @@ export function ActivityForm({activity,sourceIdea,actionTemplate,returnTo,onNavi
   <p>{activity?.estado_editorial==='publicada'?'Salvar cria uma versão pendente; a versão pública atual continua visível até a aprovação editorial.':'O rascunho e o envio permanecem privados. Enviar não significa publicar.'}</p>
   {actionTemplate&&<p>Modelo sugerido; ainda não é uma atividade real. Adapte o título e a descrição, informe os dados verdadeiros e confirme para criar um rascunho privado. O modelo não fornece data, local, autorização ou resultado realizado.</p>}
   {sourceIdea&&<p>Usar a ideia não a altera. {sourceIdea.revised_text!==null&&sourceIdea.revised_interpretation===null?'O texto revisado não possui interpretação atualizada. Descreva manualmente a atividade; sugestões anteriores não serão usadas.':'Confira as sugestões.'} Complete os campos e confirme a criação; a atividade ficará privada como rascunho.</p>}
-  <button type="submit" disabled={!ready||pending}>{pending?'Aguarde…':sourceIdea?'Criar rascunho privado a partir desta ideia':activity?'Salvar alterações':'Salvar rascunho'}</button>
+  {sourceChanged&&<div role="alert">A ideia de origem mudou enquanto você revisava esta atividade. Seus campos foram preservados. Reabra a ideia e confira a versão antes de criar o rascunho. <a href="/meu-espaco/ideia">Reabrir ideia para revisão</a></div>}
+  <button type="submit" disabled={!ready||pending||sourceChanged}>{pending?'Aguarde…':sourceIdea?'Criar rascunho privado a partir desta ideia':activity?'Salvar alterações':'Salvar rascunho'}</button>
   </>}
   {!returnTo&&activity?.estado_editorial==='rascunho'&&<>
    <p>{sendOnly?'Versão pronta para envio: ':'Salve as alterações antes de enviar a versão '}{activity.versao_submetida}.</p>

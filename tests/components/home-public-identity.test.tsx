@@ -28,5 +28,5 @@ it('VIS03 supplements discovery without overriding the first authorized snapshot
  expect(within(region).getByRole('link',{name:'Ver perfil e portfólio de Nome do snapshot autorizado'})).toBeTruthy();expect(within(region).queryByText(presence.nome_publico)).toBeNull();expect(mock.media).toHaveBeenCalledWith([sid]);
 });
 it('VIS03 does not invent identities or widen discovery when the identity source is unavailable',async()=>{
- mock.identities.mockRejectedValue(Error('unavailable'));mock.media.mockResolvedValue({});render(await Home());expect(screen.queryByRole('region',{name:'Trajetórias para conhecer'})).toBeNull();expect(screen.getByRole('link',{name:'Entrar'}).getAttribute('href')).toBe('/login');
+ mock.identities.mockRejectedValue(Error('unavailable'));mock.media.mockResolvedValue({});render(await Home());expect(screen.queryByRole('region',{name:'Trajetórias para conhecer'})).toBeNull();expect(screen.getByRole('link',{name:'Continuar meu trabalho'}).getAttribute('href')).toBe('/meu-espaco');
 });

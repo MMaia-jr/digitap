@@ -12,4 +12,4 @@ export default defineConfig([...nextVitals,...nextTs,{
   'operations/eng-02-2/seccomp-baseline/runtime-02/payload.cjs',
  ],
  rules:{'@typescript-eslint/no-require-imports':'off'},
-},globalIgnores(['.next/**','.npm-cache/**','.playwright-browsers/**','.playwright-results/**','node_modules/**','next-env.d.ts','operations/garagem30-g5-dispatch/prototype/prototype.test.ts'])]);
+},globalIgnores(['.next/**','.next-mvp01/**','.npm-cache/**','.playwright-browsers/**','.playwright-results/**','node_modules/**','next-env.d.ts','operations/garagem30-g5-dispatch/prototype/prototype.test.ts'])]);

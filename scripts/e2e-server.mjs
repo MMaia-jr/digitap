@@ -1,14 +1,20 @@
+import {userInfo} from 'node:os';
+const ownerHome=userInfo().homedir;
 import { parseEnv } from 'node:util';
+import {convergenceRoot,loadConvergenceRuntime,loadMvpRuntime} from '../operations/productive-memory/local-unblock/network-binding/check.mjs';
 import { execFileSync,spawn } from 'node:child_process';
 import { mkdirSync,appendFileSync,existsSync,realpathSync,readFileSync,lstatSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const root=process.cwd();
+const mvp=(process.argv.includes('--mvp-demo')||process.env.DIGITAP_MVP01==='1')?await loadMvpRuntime():null;
+const convergence=!mvp&&root===convergenceRoot?await loadConvergenceRuntime():null;
+const nativeRuntime=mvp??convergence;
 const live=process.env.DIGITAP_G4_03B_GATEWAY_REAL==='1';
 const mock=process.env.DIGITAP_G4_03B_GATEWAY_MOCK==='1';
 const g4=live||mock;
 if(live&&mock)throw new Error('Escolha somente um transporte G4-03B.');
-const g4Root='/Users/alexandrechagasleaocryptoboy/projects/digitap-ia-core-recuperacao-20261124';
+const g4Root=ownerHome+'/projects/digitap-ia-core-recuperacao-20261124';
 const out=process.env.A_PRACA_EVIDENCE_DIR??'operations/evidence/incremento-2c';
 let childEnv=process.env;
 if(g4){
@@ -43,7 +49,16 @@ if(g4){
     if(!/^oss01d-private-[a-z0-9-]+$/.test(fixtureBucket))throw new Error('Bucket fora do escopo sintético.');
     childEnv.SUPABASE_PRIVATE_EVIDENCE_BUCKET=fixtureBucket;
   }
-}else if(root==='/Users/alexandrechagasleaocryptoboy/projects/digitap-dev'){
+}else if(mvp){
+ childEnv={...Object.fromEntries(['HOME','PATH','TMPDIR'].filter(name=>process.env[name]).map(name=>[name,process.env[name]])),
+  NODE_ENV:'development',NODE_OPTIONS:'--max-old-space-size=2048',DIGITAP_MVP01_NATIVE:'1',DIGITAP_MVP01:'1',DIGITAP_LOCAL_PROFILE:'mvp01',NEXT_PUBLIC_DIGITAP_LOCAL_PROFILE:'mvp01',A_PRACA_EVIDENCE_DIR:out};
+}else if(convergence){
+ const preload=root+'/tests/e2e/helpers/gateway-preload.mjs';
+ childEnv={...Object.fromEntries(['HOME','PATH','TMPDIR'].filter(name=>process.env[name]).map(name=>[name,process.env[name]])),
+  NODE_ENV:'development',DIGITAP_LOCAL_PROFILE:'convergencia01',NEXT_PUBLIC_DIGITAP_LOCAL_PROFILE:'convergencia01',
+  NODE_OPTIONS:'--import='+preload,DIGITAP_E1_GATEWAY_MOCK:'1',AI_GATEWAY_API_KEY:'e1-synthetic-only',
+  A_PRACA_EVIDENCE_DIR:out};
+}else if(root===ownerHome+'/projects/digitap-dev'){
   const sourceRoot=fileURLToPath(new URL('../',import.meta.url)).replace(/\/$/,'');
   const preload=root+'/tests/e2e/helpers/gateway-preload.mjs';
   if(realpathSync(root)!==root||sourceRoot!==root||realpathSync(sourceRoot)!==root||
@@ -58,15 +73,15 @@ if(g4){
   childEnv={...Object.fromEntries(['HOME','PATH','TMPDIR'].filter(name=>process.env[name]).map(name=>[name,process.env[name]])),
     NODE_ENV:'development',NODE_OPTIONS:'--import='+preload,SUPABASE_TELEMETRY_DISABLED:'1',
     DIGITAP_E1_GATEWAY_MOCK:'1',A_PRACA_ALLOW_FIXTURE_CLEANUP:'1',AI_GATEWAY_API_KEY:'e1-synthetic-only',A_PRACA_EVIDENCE_DIR:out};
-}else if(!['/Users/alexandrechagasleaocryptoboy/projects/a-praca-v1-5','/private/tmp/digitap-recovery-prod-db-01'].includes(root)){
+}else if(![ownerHome+'/projects/a-praca-v1-5','/private/tmp/digitap-recovery-prod-db-01'].includes(root)){
   throw new Error('Diretório não autorizado.');
 }
 const cliEnv=g4?{HOME:childEnv.HOME,PATH:childEnv.PATH,TMPDIR:childEnv.TMPDIR,SUPABASE_TELEMETRY_DISABLED:'1'}:process.env;
-const local=JSON.parse(execFileSync('./node_modules/.bin/supabase',['status','--workdir',root,'--output','json'],{env:cliEnv,encoding:'utf8',stdio:['ignore','pipe','pipe']}));
-const canonicalDev=root==='/Users/alexandrechagasleaocryptoboy/projects/digitap-dev';
-if(local.API_URL!==(canonicalDev?'http://127.0.0.1:57651':'http://127.0.0.1:56151')||!local.SECRET_KEY?.startsWith('sb_secret_')||!local.PUBLISHABLE_KEY?.startsWith('sb_publishable_'))throw new Error('Stack local incompatível.');
+const local=nativeRuntime?{API_URL:nativeRuntime.local.NEXT_PUBLIC_SUPABASE_URL,DB_URL:nativeRuntime.local.SUPABASE_DB_URL,PUBLISHABLE_KEY:nativeRuntime.local.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,SECRET_KEY:nativeRuntime.local.SUPABASE_SECRET_KEY}:JSON.parse(execFileSync('./node_modules/.bin/supabase',['status','--workdir',root,'--output','json'],{env:cliEnv,encoding:'utf8',stdio:['ignore','pipe','pipe']}));
+const canonicalDev=root===ownerHome+'/projects/digitap-dev';
+if(local.API_URL!==(mvp?'http://127.0.0.1:59651':convergence?'http://127.0.0.1:58651':canonicalDev?'http://127.0.0.1:57651':'http://127.0.0.1:56151')||!local.SECRET_KEY?.startsWith('sb_secret_')||!local.PUBLISHABLE_KEY?.startsWith('sb_publishable_'))throw new Error('Stack local incompatível.');
 const dbUrl=new URL(local.DB_URL);
-if(dbUrl.hostname!=='127.0.0.1'||dbUrl.port!==(canonicalDev?'57652':'56152')||((g4||root==='/Users/alexandrechagasleaocryptoboy/projects/digitap-dev')&&dbUrl.pathname!=='/postgres'))throw new Error('Banco fora do escopo.');
+if(dbUrl.hostname!=='127.0.0.1'||dbUrl.port!==(mvp?'59652':convergence?'58652':canonicalDev?'57652':'56152')||((nativeRuntime||g4||root===ownerHome+'/projects/digitap-dev')&&dbUrl.pathname!=='/postgres'))throw new Error('Banco fora do escopo.');
 // Refuse to reuse or stop an existing process, even on the approved port.
 const guard=createServer();await new Promise((resolve,reject)=>guard.once('error',reject).listen(3215,'127.0.0.1',resolve));await new Promise(resolve=>guard.close(resolve));
 if(!/^operations\/evidence\/[a-zA-Z0-9-]+$/.test(out))throw new Error('Diretório inválido.');

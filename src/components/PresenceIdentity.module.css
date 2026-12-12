@@ -1,2 +1,2 @@
-.identity{display:inline-flex;flex:0 0 2.5rem;width:2.5rem;height:2.5rem;border-radius:50%;overflow:hidden;align-items:center;justify-content:center;background:var(--light-green,#e6eddf);color:var(--green,#244e3c);font-weight:700;vertical-align:middle;margin-inline-end:.5rem}
+.identity{display:inline-flex;flex:0 0 2.5rem;width:2.5rem;height:2.5rem;border-radius:50%;overflow:hidden;align-items:center;justify-content:center;background:var(--soft);color:var(--accent);font-weight:700;vertical-align:middle;margin-inline-end:.5rem}
 .identity img{width:100%;height:100%;object-fit:cover}

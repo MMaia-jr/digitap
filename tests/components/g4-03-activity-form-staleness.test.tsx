@@ -90,3 +90,31 @@ it('permite criar rascunho privado com descrição manual sem invocar interpreta
   expect(fetcher.mock.calls.every(([url]) => !String(url).includes('interpretar'))).toBe(true);
   await waitFor(() => expect(navigate).toHaveBeenCalledWith('/dashboard/pessoa-fisica'));
 });
+
+it.each(['version','identity','removed'] as const)('preserva revisão humana e recusa conversão se a origem mudar: %s',async change=>{
+ const fetcher=vi.fn().mockResolvedValue({ok:true,json:async()=>({next:'/dashboard/atividade/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'})});
+ vi.stubGlobal('fetch',fetcher);const navigate=vi.fn();
+ const page=render(<ActivityForm sourceIdea={idea} returnTo="/dashboard/pessoa-fisica" onNavigate={navigate}/>);
+ fireEvent.change(description(),{target:{value:'Revisão humana situada na memória versão 2, sem execução automática.'}});
+ fireEvent.change(screen.getByLabelText('Data e horário (America/Sao_Paulo)'),{target:{value:'2035-04-12T18:30'}});
+ fireEvent.change(screen.getByLabelText('Orientação de acesso'),{target:{value:'A combinar pelo titular.'}});
+ const next=change==='removed'?undefined:{...idea,version:change==='version'?2:1,id:change==='identity'?'dddddddd-dddd-4ddd-8ddd-dddddddddddd':idea.id,revised_text:'Outra revisão de origem.'};
+ page.rerender(<ActivityForm sourceIdea={next} returnTo="/dashboard/pessoa-fisica" onNavigate={navigate}/>);
+ expect(description().value).toBe('Revisão humana situada na memória versão 2, sem execução automática.');
+ // Submit directly as well: disabling a button alone cannot guard Enter/programmatic submits.
+ fireEvent.submit(screen.getByRole('form',{name:'Nova atividade'}));
+ await waitFor(()=>expect(fetcher).not.toHaveBeenCalled());
+ expect(screen.getByRole('alert').textContent).toMatch(/origem.*mudou/i);
+ expect(navigate).not.toHaveBeenCalled();
+});
+it('atualização das props sem mudar identidade/versão preserva e permite a revisão humana',async()=>{
+ const fetcher=vi.fn().mockResolvedValue({ok:true,json:async()=>({next:'/dashboard/atividade/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'})});
+ vi.stubGlobal('fetch',fetcher);const page=render(<ActivityForm sourceIdea={idea} onNavigate={vi.fn()}/>);
+ fireEvent.change(description(),{target:{value:'Minha descrição revisada manualmente.'}});
+ fireEvent.change(screen.getByLabelText('Data e horário (America/Sao_Paulo)'),{target:{value:'2035-04-12T18:30'}});
+ fireEvent.change(screen.getByLabelText('Orientação de acesso'),{target:{value:'A combinar.'}});
+ page.rerender(<ActivityForm sourceIdea={{...idea}} onNavigate={vi.fn()}/>);
+ fireEvent.submit(screen.getByRole('form',{name:'Nova atividade'}));
+ await waitFor(()=>expect(fetcher).toHaveBeenCalledOnce());
+ expect(JSON.parse(String(fetcher.mock.calls[0][1].body))).toMatchObject({versao_esperada:1,descricao:'Minha descrição revisada manualmente.'});
+});

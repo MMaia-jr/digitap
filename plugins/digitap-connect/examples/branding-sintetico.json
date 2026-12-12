@@ -1,0 +1,37 @@
+{
+  "agent": {
+    "id": "digitap-connect-v0",
+    "name": "Preparação assistida por ChatGPT"
+  },
+  "operationId": "exemplo-branding-sintetico-v1",
+  "purpose": "ativacao_documental_privada",
+  "records": [
+    {
+      "sourceKey": "exemplo-branding-01",
+      "classification": "inferida",
+      "content": {
+        "title": "Exemplo sintético de proposta artística",
+        "text": "Um coletivo artístico fictício propõe desenvolver um sistema visual para DigItap com arte original, paleta, tipografia e exemplos de interface. A proposta solicita avaliação do conceito, acessibilidade e licenças antes de qualquer incorporação. Os artefatos ainda não foram entregues. As condições de remuneração e uso estão em aberto. A proposta não autoriza uso de marca nem alteração do código.",
+        "kind": "conhecimento",
+        "qualification": "EXEMPLO SINTÉTICO. Proposta, não realização.",
+        "start": null,
+        "end": null,
+        "precision": "Data da conversa ou do registro, não da implementação.",
+        "sources": [
+          {
+            "title": "Cenário de teste DigItap Connect v0",
+            "author": "Exemplo produzido por ChatGPT",
+            "nature": "Exemplo sintético para teste de importação",
+            "date": null,
+            "url": null,
+            "license": null,
+            "pages": null
+          }
+        ],
+        "limits": "Não representa o GRAFFITA ou qualquer pessoa real; não existe parceria, acordo ou arte entregue.",
+        "public": false,
+        "projectIds": []
+      }
+    }
+  ]
+}

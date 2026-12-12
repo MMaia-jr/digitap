@@ -1,3 +1,18 @@
+
+## Decisão humana — materialização cooperativa do MVP-01 (11/12/2026)
+
+Fonte: [direção canônica do fundador](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631168129), [contribuição independente da Melkia](https://github.com/MMaia-jr/digitap/issues/9#issuecomment-7631214798) e [trabalho conjunto](https://github.com/MMaia-jr/digitap/issues/9#issuecomment-7631360669), recuperados pelo executor local. A proposta da participante não atribui responsabilidade, prazo, remuneração ou aceite em seu nome.
+
+Preservar a visão integral e materializar consequências verificáveis: Sonhar, Planejar, Materializar e Celebrar, confrontando capacidades, necessidades, recursos, custos, limites e aprendizagem. Ecolofia, Dragon Dreaming e Karabirrdt permanecem fundamentos/repertório, sem novos módulos por consequência. Memória Viva, soberania tecnológica, IA local, emancipação, governança, economia e escala orientam a evolução; não são resultados já homologados.
+
+A primeira realização pretendida é cooperação entre Marcos e Mekya e suas IAs, com identidades/contextos independentes, seleção consentida, contribuições revisáveis, aceites separados, realização, recebimento e recuperação. A metodologia da Melkia orienta distinguir relato, observação, constatação, hipótese e lacuna. Sua participação é voluntária e não bloqueia a execução técnica. Ensaios usam somente identidades e dados sintéticos autorizados; não representam pessoas reais ou inferência real. DOG-E02 permanece bloqueado.
+
+Direção econômica complementar: [fonte humana de 11/12](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631866337). Ambição de escala global e força econômica com prosperidade compartilhada, autonomia e distribuição legítima de oportunidades/resultados, preservando [REC-01](digitap/REC-01-2026-11-28.md). Vender aquilo que efetivamente se pode entregar, validar necessidades/hipóteses e pesquisar fronteiras com perda limitada e aprendizagem recuperável. Custos, esforço, receitas e retornos só são resultados quando observados. Contribuição voluntária não é dívida; pagamento declarado não é liquidação; nenhum aceite pode ser produzido por IA em nome de uma pessoa. Governança, repartição, incubação, infraestrutura financeira regulada e IA local são horizontes condicionados a estrutura/consentimento/autoridade, sem novo token, ledger, banco ou mecanismo econômico neste incremento. A Praça permanece autônoma, sem representação ou apropriação presumida.
+
+Desenvolvimento contínuo, implementação exigente, inteligência cooperativa, integração qualificada e promoção seletiva são direção confirmada pelo fundador em11/12/2026, a partir da [proposta compartilhada](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7632102974). Congelar os insumos de uma candidata durante homologação não congela a empresa. Investigações independentes exigem fronteiras de escrita, contratos, recursos, dados, manutenção e autoridade demonstrados; worktree não é isolamento. Falha bloqueia a operação e dependentes, não todas as iniciativas. Experimento, patrimônio, incremento testado, composição revisável, base integrada, candidata homologada, release e produto ativo exigem evidências distintas. Nenhuma pesquisa é obrigada a virar funcionalidade; publicação e promoção continuam atos próprios. Esta decisão não abre frentes arbitrárias nem libera DOG-E02.
+
+Branding/ASCII e os experimentos territoriais preservados continuam patrimônio, com aceite visual separado. Nenhuma expansão artística, infraestrutura nova, publicação ou acesso privado delegado é autorizada por esta decisão.
+
 <!-- cons01:current:start -->
 # DigItap — contexto canônico vigente
 
