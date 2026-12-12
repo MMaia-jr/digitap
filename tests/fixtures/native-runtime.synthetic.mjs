@@ -5,7 +5,10 @@ export const proof={sha256:'a'.repeat(64),before:'1:2:100:101:64:1',after:'1:2:1
 export function runtimeFixture({consumerContinuation=false}={}){
  const r=Object.create(ResumeRuntime.prototype);
  const operation=resume+(consumerContinuation?'native-proof/':'');
- Object.assign(r,{consumerContinuation,operation,recordPath:operation+(consumerContinuation?'consumer-exe-execution.json':'execution.json'),raw:privateRoot+'evidence/remaining01/'+(consumerContinuation?'consumer-exe-proof01/':'key-fix01/'),principalBefore:{startedAt:'2000-01-01T00:00:00.000Z'},continuationState:{proofSha256:'b'.repeat(64),keyIdentity:proof.before},hash:'synthetic',managed:new Map(),touched:new Set(),branches:[],keys:{},sequence:0,interrupted:false,endAt:Infinity,record:{version:1,authorizedManifest:'synthetic',status:'RUNNING',created:[],events:[],productAccepted:false}});
+ Object.assign(r,{consumerContinuation,operation,recordPath:undefined,raw:privateRoot+'evidence/remaining01/'+(consumerContinuation?'consumer-exe-proof01/':'key-fix01/'),principalBefore:{startedAt:'2000-01-01T00:00:00.000Z'},continuationState:{proofSha256:'b'.repeat(64),keyIdentity:proof.before},hash:'synthetic',managed:new Map(),touched:new Set(),branches:[],keys:{},sequence:0,interrupted:false,endAt:Infinity,record:{version:1,authorizedManifest:'synthetic',status:'RUNNING',created:[],events:[],productAccepted:false}});
+ r.persist=()=>{};
+ r.docker=()=>{throw Error('SYNTHETIC_DOCKER_NOT_CONFIGURED');};
+ r.invoke=()=>{throw Error('SYNTHETIC_COMMAND_NOT_CONFIGURED');};
  const originalProof=r.verifyExistingKey;
  r.verifyExistingKey=function(){const original=fs.readFileSync;try{fs.readFileSync=(file,...args)=>String(file)===resume+'key-fingerprint.json'?Buffer.from(JSON.stringify({sha256:proof.sha256})):original(file,...args);syncBuiltinESMExports();return originalProof.call(this);}finally{fs.readFileSync=original;syncBuiltinESMExports();}};
  return r;
