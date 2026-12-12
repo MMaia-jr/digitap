@@ -1,0 +1,18 @@
+{
+  "kind": "PUBLIC_SOURCE_BASELINES_NOT_VISUAL_ACCEPTANCE",
+  "approvedBrand": {
+    "src/lib/territory/ascii-public-scene.json": "78a86bfc44de86b878e76c20d00c29e36a5ece0bbdfa773b3024f4244af83b45",
+    "src/components/TerritoryAscii.tsx": "f029a5d73c59ae58a8f89856dd3976adfe7e4c9dc6db32911ed6322580c49963",
+    "src/components/TerritoryAscii.module.css": "9e995f5208dde7ea5ca88d96ca54e576e82db07046a0691b89e37b478d93dae4",
+    "src/app/meu-espaco/mvp-01/page.tsx": "2ba03b7a1d25770f1387ddca6dab9240f219e6c56684d2fb1b31e16b558fda0b",
+    "src/components/MvpRealizationView.tsx": "9475f5004462e9572b12570d658a3ebc87db579cd68cadede4c9072bd7e4c824",
+    "src/lib/mvp-01.snapshot.json": "19627dff9d2c8e58f6f831cc977101d3a8f11831f9a9c0b78d19e273cd7cc2ed",
+    "src/components/AppHeader.tsx": "a12335175963103a83b4a46f9d1fd3c7a5c1e6e719764174a73068ea4cd5d2c1"
+  },
+  "territorial": {
+    "src/lib/territory/ascii-public-scene.json": "78a86bfc44de86b878e76c20d00c29e36a5ece0bbdfa773b3024f4244af83b45",
+    "src/app/meu-espaco/mvp-01/page.tsx": "2ba03b7a1d25770f1387ddca6dab9240f219e6c56684d2fb1b31e16b558fda0b",
+    "src/components/MvpRealizationView.tsx": "9475f5004462e9572b12570d658a3ebc87db579cd68cadede4c9072bd7e4c824",
+    "src/lib/mvp-01.snapshot.json": "19627dff9d2c8e58f6f831cc977101d3a8f11831f9a9c0b78d19e273cd7cc2ed"
+  }
+}

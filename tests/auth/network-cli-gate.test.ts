@@ -2,7 +2,7 @@ import {it,expect,vi} from 'vitest';
 import {EventEmitter} from 'node:events';
 import path from 'node:path';
 const calls=vi.hoisted(()=>({tcp:0}));
-vi.mock('node:os',()=>({networkInterfaces:()=>({fixture:[{address:'192.0.2.1',family:'IPv4',internal:false}]})}));
+vi.mock('node:os',async importOriginal=>({...await importOriginal<typeof import('node:os')>(),networkInterfaces:()=>({fixture:[{address:'192.0.2.1',family:'IPv4',internal:false}]})}));
 vi.mock('node:net',()=>({createConnection:({host}:{host:string})=>{calls.tcp++;const s=new EventEmitter() as EventEmitter&{destroy:()=>void;setTimeout:()=>void};s.destroy=()=>{};s.setTimeout=()=>{};queueMicrotask(()=>host==='127.0.0.1'?s.emit('connect'):s.emit('error',{code:'ECONNREFUSED'}));return s;}}));
 vi.mock('node:child_process',()=>({execFileSync:(_cmd:string,args:string[])=>{
  expect(_cmd).toBe('docker');

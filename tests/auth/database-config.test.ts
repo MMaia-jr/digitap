@@ -196,3 +196,30 @@ describe('AF-P0-02-G — regressão transacional sem PostgreSQL', () => {
     expect(operation).not.toHaveBeenCalled(); expect(mock.query).not.toHaveBeenCalled(); expect(mock.release).not.toHaveBeenCalled();
   });
 });
+
+describe('CONVERGENCIA conexão isolada',()=>{
+ it('perfil explícito admite somente postgres loopback58652 e não usa banco vigente',async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE','convergencia01');
+  vi.stubEnv('SUPABASE_DB_URL','postgresql://postgres:fixture-password@127.0.0.1:58652/postgres');
+  const db=await adapter();expect(await db.withTransaction(operation)).toBe('resultado');
+  await db.closeDatabasePool();mock.Pool.mockClear();mock.connect.mockClear();operation.mockClear();
+  vi.stubEnv('SUPABASE_DB_URL',local);await denied();
+ });
+});
+
+describe('MVP-01 fixed native database profile',()=>{
+ it('accepts port59652 only with explicit mvp01 profile',async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE','mvp01');vi.stubEnv('SUPABASE_DB_URL',local.replace('57652','59652'));
+  const db=await adapter();expect(await db.withTransaction(operation)).toBe('resultado');
+  expect(mock.Pool).toHaveBeenCalledWith(expect.objectContaining({connectionString:local.replace('57652','59652')}));
+ });
+ for(const profile of [undefined,'unknown','com01','convergencia01'])it('rejects MVP port with profile '+profile,async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE',profile);vi.stubEnv('SUPABASE_DB_URL',local.replace('57652','59652'));await denied();
+ });
+ for(const port of ['57652','58652','56252'])it('rejects old port '+port+' under MVP profile',async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE','mvp01');vi.stubEnv('SUPABASE_DB_URL',local.replace('57652',port));await denied();
+ });
+ it('does not admit native loopback in production',async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE','mvp01');production(local.replace('57652','59652'),'postgresql://127.0.0.1:59652/postgres');await denied();
+ });
+});

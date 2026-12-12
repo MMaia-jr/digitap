@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "status": "LOCAL_VERIFIED_NOT_PUBLISHED",
+  "sourceCommit": "e721894827858872449f5ee0a5736a34208dce51",
+  "reviewSource": "https://github.com/MMaia-jr/digitap/pull/22#issuecomment-7644123328",
+  "changes": [
+    {
+      "path": "tests/fixtures/native-runtime.synthetic.mjs",
+      "sha256": "8a1e33eec932087fb180c6a5d27b06d96050512a92c4340076860ba71f582e94"
+    },
+    {
+      "path": "tests/auth/native-runtime-isolation.test.mjs",
+      "sha256": "e6d7d100ec713972bb5a3c4e67502bf8a525cb2ef2525a8e320934c6320a020d"
+    },
+    {
+      "path": "operations/productive-memory/mvp-01/physical/remaining/resume/key-fix/native-proof/continuation.test.mjs",
+      "sha256": "b1a2650b1183d0d34cbf585eb3b5a6c64f156af2e85eff84dff09957874a8a58"
+    }
+  ],
+  "red": {
+    "failed": 8,
+    "passed": 0,
+    "subject": "Legacy published fixture, byte-identical preimage; output writes and subprocess execution intercepted before effects"
+  },
+  "green": {
+    "passed": 19,
+    "failed": 0,
+    "scope": "8 deterministic fixture-isolation cases and 11 continuation consumers"
+  },
+  "reused": {
+    "priorNodePassed": 88,
+    "scope": "Local A/C snapshot before extracting this minimal publication delta; not a new physical claim"
+  },
+  "safety": {
+    "receiptHashBeforeAndAfter": "e5145f10148a8a789955c7f49ac1a9334546e0ccfec04442508e74b7de1c7c50",
+    "realDockerCalls": 0,
+    "serviceStarts": 0,
+    "databaseWrites": 0,
+    "rawRecoveryExcluded": true,
+    "privateInputsRequired": false
+  },
+  "limitations": [
+    "Not physical homologation, authenticated journey, release or human approval",
+    "Whole legacy runtime is not a sandbox; isolated fixture defaults refuse persistence and subprocesses, intentional real subprocess test confines logs to an exclusive temporary directory"
+  ],
+  "command": "node --test tests/auth/native-runtime-isolation.test.mjs operations/productive-memory/mvp-01/physical/remaining/resume/key-fix/native-proof/continuation.test.mjs",
+  "independentReview": {
+    "reviewer": "/root/mvp_cooperative_review",
+    "mode": "read-only",
+    "disposition": "PASS_FOCAL_MINIMAL_DELTA",
+    "qualification": "Interception covers writeFileSync/spawnSync and tested persist/invoke/docker paths, not a sandbox of all inherited methods."
+  },
+  "pr22OnlyComposition": {
+    "status": "PASS",
+    "passed": 19,
+    "failed": 0,
+    "source": "Frozen portable PR22 export, only four selected destinations overlaid in an exclusive temporary test directory",
+    "runtime": "Published B runtime; no A/C gates or product changes copied",
+    "privateInputsRequired": false,
+    "realDockerCalls": 0,
+    "databaseWrites": 0
+  }
+}
