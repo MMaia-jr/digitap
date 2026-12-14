@@ -1,6 +1,12 @@
 <!-- cons01:current:start -->
 # DigItap — Roadmap Mestre e backlog
 
+## Precedência experimental de 14/12/2026
+
+1. [Experimentar a base social nativa do Hylo](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7687631038). Priorizar a correção da entrega incerta antes de ampliar a interface. Reavaliar o reaproveitamento pelo resultado e custo total. A escolha arquitetural permanece aberta.
+2. Preservar a [candidata integrada](https://github.com/MMaia-jr/digitap/pull/22) para comparação e homologação própria. Suspender a extensão de E4 para necessidades avulsas. Não condicionar a correção a Tracks, identidade integrada ou entrada sem comunidade.
+3. Em paralelo, concluir a prova de continuidade da [PR #24](https://github.com/MMaia-jr/digitap/pull/24) e avaliar curadoria e contribuições separadamente. O roteiro de 02/12 abaixo conserva dependências e decisões anteriores. Esta precedência prevalece quando houver divergência.
+
 **Referência: 02/12/2026 · fechamento CONS-01 após integração patrimonial e gates; próxima realização produtiva delimitada.**
 
 Este bloco é a entrada única de planejamento e precedência. Reutiliza o plano, os contratos e os instrumentos existentes; o conteúdo anterior permanece integralmente ao final como histórico datado. Estados antigos como “ENG-03 não iniciada”, “AUT-01 não publicada” ou “stack indisponível” não substituem os checkpoints posteriores aqui referenciados. A CONS-01 de 24/11 é antecedente histórico; esta retomada documental não reabre sua autorização operacional.

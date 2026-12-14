@@ -1,4 +1,55 @@
 <!-- cons01:current:start -->
+# DigItap — retomada imediata
+
+Verificação remota: `2026-12-14`
+main verificada (SHA): `f051df046fe3a643d0697a164770f51ae37c6235`
+Frente: https://github.com/MMaia-jr/digitap/pull/25
+Homologação: pendente
+
+## Remoto verificado
+
+1. Reconfirmar GitHub, HEAD, comentários posteriores e autorização da sessão. Ler [Status](STATUS_REPORT.md) e [produto](../docs/produto-em-uma-pagina-2026-12-13.md). A [mudança experimental](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7687631038) suspendeu a extensão de E4 por inércia.
+2. Codex conduz [idempotência](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7688614854). Evitar execução paralela no mesmo laboratório. Para revisar, exigir retorno do mesmo ID e efeitos únicos sob concorrência e retomada, distinção de nova intenção e conteúdo divergente, autorização revalidada após revogação.
+3. ChatGPT revisa as evidências e o ciclo da [PR de continuidade](https://github.com/MMaia-jr/digitap/pull/24). TxAI/Muse mantém suas contribuições separadas. Conferir os blocos vigentes até o primeiro delimitador final. Reconciliação documental não concede autoridade para merge, release, deploy, coleta, gastos ou contato.
+
+## Local relatado — NÃO VERIFICADO
+
+Sem acesso à worktree do Codex. Conferir recibos e recuperação antes de qualquer ação física autorizada. Preservar evidência negativa e patches. Prosseguir em leitura, sem executar migrations ou reiniciar serviços por conta desta passagem. Só promover com evidência de aceite independente dos testes locais.
+<!-- cons01:current:end -->
+
+## Histórico preservado — 13/12/2026
+
+# DigItap — handoff vigente (13/12/2026, noite)
+
+**Referência de leitura.** Estado observado no GitHub em 2026-12-13 à
+noite e registrado na branch da
+[PR #24](https://github.com/MMaia-jr/digitap/pull/24) (draft, sem merge).
+Reconferir Git na retomada; esta fotografia não transfere autorizações.
+Histórico anterior preservado abaixo do marcador.
+
+## Onde retomar
+
+1. Ler o corpo da PR #24 (índice e critérios) e os três documentos:
+   `docs/ciclo-fechado-entre-ias-2026-12-13.md`,
+   `docs/produto-em-uma-pagina-2026-12-13.md` e
+   `docs/primeiro-ciclo-entre-ias-evidencia-2026-12-13.md`.
+2. Conferir main (`f051df0` na fotografia), head da branch e PRs
+   abertas; `ESTADO_ATUAL.md` da raiz está defasado (05/11/2026).
+3. Revisão independente já feita: PARTIAL, correções aplicadas no
+   mesmo incremento. Falta retomada por sessão nova/outro modelo só
+   pelo repo e aceite entre contribuintes.
+4. Não promover draft a integrado/homologado/entregue; BETA INTEGRADA
+   01 segue NÃO VERIFICADA remotamente; Memória Viva sem conexão aos
+   dados vivos demonstrada.
+
+**Autorização necessária:** merge, deploy, publicação, contato externo,
+gasto ou coleta de dados exigem autorização humana específica de Maia.
+Autoridade de decisão acompanha contribuição e responsabilidade pelo
+incremento, não cargo.
+
+
+## Histórico preservado — 10/12/2026
+
 # DigItap — handoff ENG-01 entre worktrees (10/12/2026)
 
 **Referência de leitura.** Verificação remota: `2026-12-10`. main verificada (SHA): `dd5d93194ad00171996c66a2e5ec6fa0be320fcf`. Esta fotografia informa o que foi observado; não substitui a conferência de Git na retomada nem transfere autorizações.
@@ -21,7 +72,7 @@
 4. Quando houver execução autorizada da candidata, selecionar um único gate material por vez, sem executar migrations nem testes físicos não autorizados. Aproveitar regressões no mesmo hash; novo teste exige uma mudança relevante ou lacuna demonstrada. O resultado deve informar o que uma pessoa consegue realizar, não apenas quantidade de testes.
 
 **Próxima decisão:** confirmar a fonte local atual da candidata e seus limites de autorização antes de qualquer integração técnica. A fotografia compartilhada é um índice de continuidade, não atestado de homologação nem permissão operacional.
-<!-- cons01:current:end -->
+
 
 ## Histórico preservado — fotografia anterior (02/12/2026)
 

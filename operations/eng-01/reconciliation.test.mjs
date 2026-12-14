@@ -4,56 +4,66 @@ import { test } from 'node:test';
 
 const start = '<!-- cons01:current:start -->';
 const end = '<!-- cons01:current:end -->';
+// The first end marker closes the live snapshot. Older archives can contain end markers.
+function inspect(text, role) {
+  assert.ok(text.startsWith(start) && text.split(start).length === 2);
+  const boundary = text.indexOf(end);
+  assert.ok(boundary > start.length);
+  const current = text.slice(start.length, boundary);
+  const history = text.slice(boundary + end.length);
+  assert.match(history, /CONS-01/);
+  const previous = history.split('## Histórico preservado — 13/12/2026')[1]?.split('## Histórico preservado — 10/12/2026')[0];
+  assert.match(previous ?? '', /https:\/\/github\.com\/MMaia-jr\/digitap\/pull\/24\)/);
+  const archive = history.split('## Histórico preservado — 10/12/2026')[1] ?? '';
+  const prior = archive.split('## Histórico preservado — fotografia anterior')[0];
+  assert.match(prior, /BETA INTEGRADA 01/);
+  assert.match(prior, /homologação física pendente/i);
+  assert.match(prior, /sem acesso à worktree/i);
+  if (role === 'status') {
+    for (const ref of ['PR #8 ', 'PR #10 ', 'PR #11 ']) assert.ok(prior.includes(ref));
+    assert.match(prior, /CI.*PASS/);
+    assert.match(prior, /303\/303.*relatad/i);
+  } else {
+    assert.match(current, /reconfirmar.*GitHub/i);
+    assert.match(current, /sem executar.*migrations/i);
+    assert.match(current, /\[Status\]\(STATUS_REPORT\.md\)/);
+  }
 
-async function load(path) {
-  const text = await readFile(new URL(path, import.meta.url), 'utf8');
-  assert.equal(text.split(start).length - 1, 1, `${path}: exactly one start marker`);
-  assert.ok(text.indexOf(end) > text.indexOf(start), `${path}: first end marker follows start`);
-  const current = text.slice(text.indexOf(start) + start.length, text.indexOf(end));
-  const history = text.slice(text.indexOf(end) + end.length);
-  assert.ok(current.trim().length > 0 && history.trim().length > 0);
-  assert.match(history, /CONS-01/, 'the historical baseline must remain recoverable');
-  return current;
+  assert.doesNotMatch(text, /\/Users\/|\/home\/|SERVICE_ROLE_KEY|secret_key|-----BEGIN .*PRIVATE KEY-----|github_pat_|ghp_|Bearer\s+\S+/i);
+  const sections = current.split(/^## /m);
+  assert.equal(sections.length, 3);
+  const [header, remote, local] = sections;
+  assert.match(remote, /^Remoto verificado\n\s*\S/);
+  assert.match(local, /^Local relatado — NÃO VERIFICADO\n\s*\S/);
+  assert.match(local, /sem acesso à worktree/i);
+  function field(label, pattern) {
+    const lines = current.split('\n').filter(line => line.startsWith(label));
+    assert.equal(lines.length, 1, label);
+    assert.ok(header.includes(lines[0]));
+    const value = lines[0].slice(label.length);
+    assert.match(value, pattern);
+    return value;
+  }
+  const date = field('Verificação remota: ', /^`\d{4}-\d{2}-\d{2}`$/).slice(1, -1);
+  const instant = Date.parse(date);
+  assert.ok(Number.isFinite(instant) && new Date(instant).toISOString().startsWith(date));
+  const sha = field('main verificada (SHA): ', /^`[a-f0-9]{40}`$/);
+  const focus = field('Frente: ', /^https:\/\/github\.com\/MMaia-jr\/digitap\/(pull|issues)\/[1-9]\d*$/);
+  const acceptance = field('Homologação: ', /^(pendente|bloqueada|reprovada|aprovada com evidência https:\/\/github\.com\/MMaia-jr\/digitap\/(issues|pull)\/\d+#issuecomment-\d+)$/);
+  const links = [...remote.matchAll(/\]\(([^)#\s]+)/g)].map(match => match[1]);
+  assert.ok(links.includes(focus), 'missing remote evidence for the active focus');
+  // Guard common explicit promotions. Human review still checks the linked receipt.
+  const claims = acceptance.startsWith('aprovada') ? local : current;
+  const affirmative = claims.replace(/não\s+(?:foi\s+)?homologad[ao]s?\b/gi, '');
+  assert.doesNotMatch(affirmative, /\bhomologad[ao]s?\b|homologação\s+(?:aprovada|concluída|PASS)|liberad[ao] para produção/i);
+  return { date, sha, focus, acceptance };
 }
 
-const status = await load('../../sitrep/STATUS_REPORT.md');
-const handoff = await load('../../sitrep/HANDOFF.md');
+function reconcile(report, resume) {
+  assert.deepEqual(inspect(report, 'status'), inspect(resume, 'handoff'));
+}
 
-test('ENG-01: shared state distinguishes verified remote from unverified local', () => {
-  for (const text of [status, handoff]) {
-    assert.match(text, /Remoto verificado/);
-    assert.match(text, /Local relatado — NÃO VERIFICADO/);
-    assert.match(text, /BETA INTEGRADA 01/);
-    assert.match(text, /homologação física pendente/i);
-    assert.match(text, /sem acesso à worktree/i);
-  }
-});
-
-test('ENG-01: Status and Handoff agree on one observed main SHA and date', () => {
-  const sha = /main verificada \(SHA\): `([a-f0-9]{40})`/;
-  const asOf = /verificação remota: `(\d{4}-\d{2}-\d{2})`/i;
-  const sSha = status.match(sha)?.[1];
-  const hSha = handoff.match(sha)?.[1];
-  const sDate = status.match(asOf)?.[1];
-  const hDate = handoff.match(asOf)?.[1];
-  assert.ok(sSha && hSha && sDate && hDate, 'missing provenance');
-  assert.equal(sSha, hSha, 'operational pointers must agree');
-  assert.equal(sDate, hDate, 'snapshot dates must agree');
-});
-
-test('ENG-01: shared checkpoint preserves open PRs and cannot promote local tests to release', () => {
-  assert.match(status, /PR #8/);
-  assert.match(status, /PR #10/);
-  assert.match(status, /PR #11/);
-  assert.match(status, /CI.*PASS/);
-  assert.match(status, /303\/303.*relatad/i);
-  assert.match(handoff, /reconfirmar.*GitHub/i);
-  assert.match(handoff, /sem executar.*migrations/i);
-  assert.doesNotMatch(status + handoff, /\/Users\/|SERVICE_ROLE_KEY|secret_key/i);
-});
-
-test('ENG-01: even interrupted worktrees retain reusable learning and explicit ENG selection', async () => {
-  const agents = await readFile(new URL('../../AGENTS.md', import.meta.url), 'utf8');
+function checkRules(agents) {
   assert.match(agents, /Toda nova worktree e toda sess[aã]o/i);
   assert.match(agents, /ENG-01[–-]12/);
   assert.match(agents, /tentativa interrompida/i);
@@ -61,4 +71,80 @@ test('ENG-01: even interrupted worktrees retain reusable learning and explicit E
   assert.match(agents, /sem commit.*aprendizado/i);
   assert.match(agents, /n[aã]o executar todas as ENGs/i);
   assert.match(agents, /reconcilia[cç][aã]o.*sanitizada/i);
+}
+const read = path => readFile(new URL(path, import.meta.url), 'utf8');
+const status = await read('../../sitrep/STATUS_REPORT.md');
+const handoff = await read('../../sitrep/HANDOFF.md');
+const agents = await read('../../AGENTS.md');
+
+test('ENG-01: operational pair and preserved history', () => reconcile(status, handoff));
+// Fixed synthetic inputs decouple mutation tests from the live choice of PR.
+function example(doc) {
+  return start + `
+Verificação remota: \`2027-01-02\`
+main verificada (SHA): \`bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\`
+Frente: https://github.com/MMaia-jr/digitap/issues/99
+Homologação: bloqueada
+
+## Remoto verificado
+Reconfirmar GitHub e [Status](STATUS_REPORT.md), sem executar migrations.
+[Retomada](https://github.com/MMaia-jr/digitap/issues/99)
+
+## Local relatado — NÃO VERIFICADO
+Sem acesso à worktree.
+` + doc.slice(doc.indexOf(end));
+}
+const sample = example(status);
+const resume = example(handoff);
+test('ENG-01: a later snapshot can change date, SHA, acceptance and focus', () => {
+  reconcile(sample, resume);
+});
+
+const mutations = [
+  ['date absent', /Verificação remota: .*/, ''],
+  ['impossible date', /Verificação remota: .*/, 'Verificação remota: `2027-02-30`'],
+  ['date drift', /Verificação remota: .*/, 'Verificação remota: `2000-01-01`'],
+  ['SHA absent', /main verificada .*/, ''],
+  ['SHA drift', /main verificada .*/, 'main verificada (SHA): `' + 'c'.repeat(40) + '`'],
+  ['duplicate source', /main verificada .*/, '$&\n$&'],
+  ['acceptance drift', 'Homologação: bloqueada', 'Homologação: pendente'],
+  ['missing reference', /Frente: .*/, ''],
+  ['remote ambiguity', '## Remoto verificado', '## Relato'],
+  ['local promoted', '## Local relatado — NÃO VERIFICADO', '## Remoto verificado'],
+  ['local PASS as acceptance', /Homologação: .*/, 'Homologação: PASS local'],
+  ['contradictory prose', '## Local relatado — NÃO VERIFICADO', '$&\nTestes locais PASS. Produto homologado.'],
+  ['private path', '## Remoto verificado', '$&\n/Users/example/private'],
+  ['restricted assignment', '## Remoto verificado', '$&\nSERVICE_ROLE_KEY=example'],
+  ['false remote promotion', '## Remoto verificado', '$&\nProduto homologado.'],
+  ['empty snapshot', /13\/12\/2026[\s\S]*?## Histórico preservado — 10/, '13/12/2026\n## Histórico preservado — 10'],
+  ['lost archive', /<!-- cons01:current:end -->[\s\S]*/, end],
+  ['lost historical evidence', '303/303', 'omitido'],
+  ['missing boundary', end, ''],
+];
+for (const [name, pattern, value] of mutations) {
+  test('ENG-01 rejects ' + name, () => {
+    const bad = sample.replace(pattern, value);
+    assert.ok(bad !== sample, 'mutation did not apply');
+    assert.throws(() => reconcile(bad, resume), assert.AssertionError);
+  });
+}
+test('ENG-01 rejects a shared false promotion', () => {
+  const promote = doc => doc.replace(/Homologação: .*/, 'Homologação: homologado');
+  assert.throws(() => reconcile(promote(sample), promote(resume)), assert.AssertionError);
+});
+test('ENG-01 preserves #17 even for interrupted work', () => {
+  checkRules(agents);
+  assert.throws(() => checkRules(agents.replace(/tentativa interrompida/gi, '')), assert.AssertionError);
+});
+test('ENG-01 rejects a shared dangling reference', () => {
+  const orphan = doc => doc.replace(/Frente: .*/, 'Frente: https://github.com/MMaia-jr/digitap/issues/777');
+  assert.throws(() => reconcile(orphan(sample), orphan(resume)), assert.AssertionError);
+});
+test('ENG-01 permits explicitly negative local results', () => {
+  reconcile(sample.replace('NÃO VERIFICADO', 'NÃO VERIFICADO\nProduto não homologado.'), resume);
+});
+test('ENG-01 rejects divergent, individually valid active references', () => {
+  const different = sample.replaceAll('issues/99', 'pull/100');
+  inspect(different, 'status');
+  assert.throws(() => reconcile(different, resume), assert.AssertionError);
 });

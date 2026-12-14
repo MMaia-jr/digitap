@@ -1,6 +1,10 @@
 <!-- cons01:current:start -->
 # DigItap — contexto canônico vigente
 
+## Base de produto aprovada em 13/12/2026
+
+O proponente aprovou [a definição de produto](produto-em-uma-pagina-2026-12-13.md) como base de trabalho. O DigItap transforma intenção em realização com memória. Recupera contexto, conecta pessoas e capacidades e conserva o próximo passo, seu responsável e a evidência para a retomada. A arquitetura deve demonstrar como serve a esse propósito. A aprovação da definição não homologa um produto nem fixa uma plataforma.
+
 **Consolidado em 02/12/2026 · CONS-01.** Este bloco mantém identidade, princípios, requisitos e decisões; estado operacional fica no [Status](../sitrep/STATUS_REPORT.md), execução imediata no [Handoff](../sitrep/HANDOFF.md) e prioridades no [Roadmap Mestre](../sitrep/PROJECT_PLAN.md). Ler até o marcador de fim do bloco vigente; consultar o histórico somente para a decisão/evidência pertinente. Consolidação documental não renova autorizações anteriores.
 
 ## Identidade e princípios permanentes

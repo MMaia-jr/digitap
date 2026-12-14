@@ -1,4 +1,76 @@
 <!-- cons01:current:start -->
+# DigItap — estado observado
+
+Verificação remota: `2026-12-14`
+main verificada (SHA): `f051df046fe3a643d0697a164770f51ae37c6235`
+Frente: https://github.com/MMaia-jr/digitap/pull/25
+Homologação: pendente
+
+## Remoto verificado
+
+- [Ciclo cooperativo](https://github.com/MMaia-jr/digitap/pull/24#issuecomment-7689377513) PARTIAL. A definição foi aprovada como base de trabalho. A retomada exigiu acionamento humano. A revisão ENG-01 parte de `fefde98`, com [CI anterior em falha](https://github.com/MMaia-jr/digitap/actions/runs/49218987523).
+- [Candidata integrada](https://github.com/MMaia-jr/digitap/pull/22#issuecomment-7651046465) `9b26f50` em revisão. A [home](https://github.com/MMaia-jr/digitap/pull/25) `c1805e9` deriva dela. A publicação nativa pelo Hylo ainda não está ligada ao botão da home.
+- [Curadoria](https://github.com/MMaia-jr/digitap/pull/18) `df48c52` aguarda prova independente. [Cinco contribuições e rotina de sete campos](https://github.com/MMaia-jr/digitap/pull/26) `1fd6d34` estão em revisão. Nenhuma das duas foi incorporada à main observada.
+- [Digitap-TxAI](https://github.com/MMaia-jr/Digitap-TxAI/commit/adf0b4c) mantém o [Encontro 001](https://github.com/MMaia-jr/Digitap-TxAI/pull/13) em revisão em `029b8c6`. Ensaio humano inconclusivo e divergência anterior no manifesto de transferência.
+
+## Local relatado — NÃO VERIFICADO
+
+Relatos do laboratório do Codex, sem acesso à worktree original. A base Hylo `a733ba1` sozinha não inclui os patches.
+
+- [HYLO-03](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7687631038) reparou a revogação no recorte de 14 subcasos físicos e 11 testes legados relatados. [HYLO-04](https://github.com/MMaia-jr/digitap/pull/24#issuecomment-7687015608) PASS_SCOPED para pedido, oferta, comentários, retomada e negativas em jornada sintética.
+- [A0](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7688540166) PARTIAL. Link nativo, audiência e persistência funcionaram. Após gravação com resposta perdida, o reenvio criou dois registros. Duplicidade FAIL. A correção está atribuída ao Codex pelo proponente. Até o corte, o último resultado publicado é o RED, sem confirmação remota de GREEN.
+- A prova do consumidor da candidata não encerra o diagnóstico nativo nem o aceite humano. Testes locais não concedem homologação.
+<!-- cons01:current:end -->
+
+## Histórico preservado — 13/12/2026
+
+# DigItap — estado vigente (13/12/2026, noite)
+
+**Fonte e alcance.** Fotografia do GitHub observado em 2026-12-13 à
+noite (America/Sao_Paulo), registrada na branch da
+[PR #24](https://github.com/MMaia-jr/digitap/pull/24) (draft, sem merge).
+Não é ponteiro em tempo real: reconferir Git antes de qualquer ação.
+Histórico anterior preservado abaixo do marcador.
+
+## Remoto verificado
+
+- Main: `f051df046fe3a643d0697a164770f51ae37c6235` (10/12/2026,
+  reconciliação ENG-01 via PR #17). A fotografia anterior deste bloco
+  apontava `dd5d931`; o `ESTADO_ATUAL.md` da raiz segue de 05/11/2026
+  com HEAD `70c7ef9` — ambos defasados, divergência nomeada.
+- PRs abertas: #24 ciclo fechado entre IAs + definição de produto
+  (draft), #23 InovaCAR (draft), #22 candidata MVP (draft), #21, #20,
+  #19, #18 (draft), #11/#10/#8 (draft, base antiga `787832d`) e #2
+  (aberta, base `ab2da55`). Nenhuma tratada como integrada, homologada
+  ou entregue. Detalhe com head/base/data em
+  `docs/primeiro-ciclo-entre-ias-evidencia-2026-12-13.md` na PR #24.
+- Definição de produto aprovada por Maia como base de trabalho em
+  13/12/2026 23:31 -03, anexada na PR #24
+  (`docs/produto-em-uma-pagina-2026-12-13.md`): DigItap transforma
+  intenção em realização com memória; TxAI é operador dentro do
+  produto. Hipótese a demonstrar, não anúncio nem homologação.
+- Primeiro ciclo entre IAs executado como experimento documental:
+  revisão independente com veredito PARTIAL registrada na evidência;
+  transportes de contexto por Marcos = 0 no recorte declarado, com
+  limites nomeados (origem local, acionamento externo do revisor,
+  autoria não auditável pela conta compartilhada). Ciclo não declarado
+  fechado.
+
+## Não verificado / bloqueios
+
+- BETA INTEGRADA 01 e worktree do Mac: relatos locais, **NÃO
+  VERIFICADO** remotamente. Memória Viva não conectada aos dados vivos
+  para as IAs. Objeto "realização" com estado visível, critério de
+  conexão testado, homologação do MVP e uso por pessoa real ainda não
+  demonstrados.
+
+**Próxima ação:** retomada da PR #24 por sessão nova ou outro modelo
+só pelo repo, sem acionamento externo; aceite entre quem contribuiu;
+merge só com autorização humana específica de Maia.
+
+
+## Histórico preservado — 10/12/2026
+
 # DigItap — reconciliação operacional ENG-01 (10/12/2026)
 
 **Fonte e alcance.** Verificação remota: `2026-12-10`. main verificada (SHA): `dd5d93194ad00171996c66a2e5ec6fa0be320fcf`. A referência é uma fotografia do GitHub observado nesta reconciliação, **não** um ponteiro de atualização em tempo real. Reconferir Git antes de qualquer ação. O fechamento anterior da CONS-01 de 02/12/2026 foi preservado abaixo, sem revogar suas decisões ou limites.
@@ -20,7 +92,7 @@
 **Falha de continuidade identificada:** os apontadores públicos Status/Handoff estavam datados de 02/12 enquanto correções e candidatas posteriores eram relatadas em branches/worktrees e PRs diferentes. Para não repetir erros, o próximo agente começa pela divergência explícita **remoto verificado × local relatado**, consulta apenas evidências pertinentes e marca o que não conseguiu alcançar. Um TESTADO local não vira INTEGRADO, HOMOLOGADO ou ENTREGUE por resumo ou pela quantidade de testes.
 
 **Próxima ação delimitada:** titular da worktree original confronta somente em leitura HEAD, status, recibos/versões da BETA INTEGRADA 01 e gates físicos, sem repetir testes aprovados sem alteração material. Produz delta mínimo sanitizado com evidências verificáveis antes de solicitar qualquer sincronização. Preservar origem/histórico, DOG-E02 bloqueado, dados privados locais e separação de autoridade. Sem novas migrations, mudanças Docker, merge, deploy ou limpeza decorrentes deste checkpoint.
-<!-- cons01:current:end -->
+
 
 ## Histórico preservado — fotografia anterior (02/12/2026)
 
