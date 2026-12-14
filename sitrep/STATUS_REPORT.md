@@ -1,4 +1,29 @@
 <!-- cons01:current:start -->
+# DigItap — estado observado
+
+Verificação remota: `2026-12-14`
+main verificada (SHA): `f051df046fe3a643d0697a164770f51ae37c6235`
+Frente: https://github.com/MMaia-jr/digitap/pull/25
+Homologação: pendente
+
+## Remoto verificado
+
+- [Ciclo cooperativo](https://github.com/MMaia-jr/digitap/pull/24#issuecomment-7689377513) PARTIAL. A definição foi aprovada como base de trabalho. A retomada exigiu acionamento humano. A revisão ENG-01 parte de `fefde98`, com [CI anterior em falha](https://github.com/MMaia-jr/digitap/actions/runs/49218987523).
+- [Candidata integrada](https://github.com/MMaia-jr/digitap/pull/22#issuecomment-7651046465) `9b26f50` em revisão. A [home](https://github.com/MMaia-jr/digitap/pull/25) `c1805e9` deriva dela. A publicação nativa pelo Hylo ainda não está ligada ao botão da home.
+- [Curadoria](https://github.com/MMaia-jr/digitap/pull/18) `df48c52` aguarda prova independente. [Cinco contribuições e rotina de sete campos](https://github.com/MMaia-jr/digitap/pull/26) `1fd6d34` estão em revisão. Nenhuma das duas foi incorporada à main observada.
+- [Digitap-TxAI](https://github.com/MMaia-jr/Digitap-TxAI/commit/adf0b4c) mantém o [Encontro 001](https://github.com/MMaia-jr/Digitap-TxAI/pull/13) em revisão em `029b8c6`. Ensaio humano inconclusivo e divergência anterior no manifesto de transferência.
+
+## Local relatado — NÃO VERIFICADO
+
+Relatos do laboratório do Codex, sem acesso à worktree original. A base Hylo `a733ba1` sozinha não inclui os patches.
+
+- [HYLO-03](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7687631038) reparou a revogação no recorte de 14 subcasos físicos e 11 testes legados relatados. [HYLO-04](https://github.com/MMaia-jr/digitap/pull/24#issuecomment-7687015608) PASS_SCOPED para pedido, oferta, comentários, retomada e negativas em jornada sintética.
+- [A0](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7688540166) PARTIAL. Link nativo, audiência e persistência funcionaram. Após gravação com resposta perdida, o reenvio criou dois registros. Duplicidade FAIL. A correção está atribuída ao Codex pelo proponente. Até o corte, o último resultado publicado é o RED, sem confirmação remota de GREEN.
+- A prova do consumidor da candidata não encerra o diagnóstico nativo nem o aceite humano. Testes locais não concedem homologação.
+<!-- cons01:current:end -->
+
+## Histórico preservado — 13/12/2026
+
 # DigItap — estado vigente (13/12/2026, noite)
 
 **Fonte e alcance.** Fotografia do GitHub observado em 2026-12-13 à
@@ -43,7 +68,31 @@ Histórico anterior preservado abaixo do marcador.
 só pelo repo, sem acionamento externo; aceite entre quem contribuiu;
 merge só com autorização humana específica de Maia.
 
-<!-- cons01:current:end -->
+
+## Histórico preservado — 10/12/2026
+
+# DigItap — reconciliação operacional ENG-01 (10/12/2026)
+
+**Fonte e alcance.** Verificação remota: `2026-12-10`. main verificada (SHA): `dd5d93194ad00171996c66a2e5ec6fa0be320fcf`. A referência é uma fotografia do GitHub observado nesta reconciliação, **não** um ponteiro de atualização em tempo real. Reconferir Git antes de qualquer ação. O fechamento anterior da CONS-01 de 02/12/2026 foi preservado abaixo, sem revogar suas decisões ou limites.
+
+## Remoto verificado
+
+- GitHub [main](https://github.com/MMaia-jr/digitap/commit/dd5d93194ad00171996c66a2e5ec6fa0be320fcf): correção E4 contra autorreferência integrada via [PR #15](https://github.com/MMaia-jr/digitap/pull/15), [CI pós-merge PASS](https://github.com/MMaia-jr/digitap/actions/runs/48489363162). PASS de CI **não comprova** Auth/banco/navegador privados, release, deploy ou utilidade humana.
+- PR #8 (Memória Viva → ideia/atividade, [draft](https://github.com/MMaia-jr/digitap/pull/8)), PR #10 (contexto/negociação independente, [draft](https://github.com/MMaia-jr/digitap/pull/10)) e PR #11 (Missões Vivas internas, [draft](https://github.com/MMaia-jr/digitap/pull/11)) **não estão integradas**. A PR #2 documental também permanece aberta. Não tratar funcionalidades dessas PRs como entregues.
+- [AGENTS.md](../AGENTS.md) já contém a passagem curta Codex/ChatGPT/Dot; ENG-03/04/09/10 e regressão E4 rodam no workflow. A comunicação automatizada com a worktree local não foi demonstrada.
+
+## Local relatado — NÃO VERIFICADO nesta reconciliação
+
+- Registros anteriores do Codex, fornecidos pelo fundador, descrevem uma **BETA INTEGRADA 01** em worktree local distinta, com 303/303 testes relatados PASS, typecheck/lint/build PASS e recibo ENG-09, além de trabalho de composição Memória Viva, ideias, atividades e cooperação. Os hashes efetivos e o estado **atual** dessa worktree precisam ser confirmados nela; estamos sem acesso à worktree do Mac; a leitura do GitHub não alcança alterações não commitadas.
+- A homologação física pendente envolve Auth, PostgreSQL/migrations, porta publicada no loopback, sigilo no bootstrap e jornada pelo navegador com duas identidades. Tentativas anteriores de transporte ficaram BLOCKED; o registro de testes simulados não as homologa. Não inferir que todo perfil de Docker esteja bloqueado nem que qualquer perfil já tenha sido aprovado.
+- Outras worktrees têm SitRep, Handoff, recibos e mudanças exclusivas; não presumir identidade de estado, incorporar ancestrais experimentais ou fundir o conteúdo automaticamente. Relatos de sucesso local devem ser reconciliados com SHA/hashes, ambiente, limites, autorização e fonte antes de ingressarem no estado compartilhado.
+
+## Aprendizagem que muda a execução
+
+**Falha de continuidade identificada:** os apontadores públicos Status/Handoff estavam datados de 02/12 enquanto correções e candidatas posteriores eram relatadas em branches/worktrees e PRs diferentes. Para não repetir erros, o próximo agente começa pela divergência explícita **remoto verificado × local relatado**, consulta apenas evidências pertinentes e marca o que não conseguiu alcançar. Um TESTADO local não vira INTEGRADO, HOMOLOGADO ou ENTREGUE por resumo ou pela quantidade de testes.
+
+**Próxima ação delimitada:** titular da worktree original confronta somente em leitura HEAD, status, recibos/versões da BETA INTEGRADA 01 e gates físicos, sem repetir testes aprovados sem alteração material. Produz delta mínimo sanitizado com evidências verificáveis antes de solicitar qualquer sincronização. Preservar origem/histórico, DOG-E02 bloqueado, dados privados locais e separação de autoridade. Sem novas migrations, mudanças Docker, merge, deploy ou limpeza decorrentes deste checkpoint.
+
 
 ## Histórico preservado — fotografia anterior (02/12/2026)
 
