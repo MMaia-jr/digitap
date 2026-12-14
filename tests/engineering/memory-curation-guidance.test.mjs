@@ -45,11 +45,44 @@ test('importacao privada exige autorizacao e prova nativa',()=>{
   assert.match(close,/Titular revisa\/autoriza/);
   assert.match(close,/recibo, reconsulta e verificação de acesso/);
   assert.match(close,/fixture.*não comprova acesso real/);
-  assert.match(close,/MCP público atual é sintético/);
+  assert.match(close,/MCP público era sintético no checkpoint.*reavalie/);
 });
 
 test('contexto temporario nao vira memoria persistente sem fonte',()=>{
   assert.match(agents,/fonte durável e recuperável/);
   assert.match(close,/conversas explicitamente fornecidas/);
   assert.match(close,/conversa temporária/);
+});
+
+const steps=['Localizar','Comparar','Selecionar','Autorizar'];
+function checkCuration(text){
+  const block=text.split('## Curadoria de aprendizado sem duplicação')[1]?.split('\n## ')[0] ?? '';
+  const parts=[...block.matchAll(/^\d+\. \*\*([^:]+):\*\* (.+)$/gm)];
+  assert.deepEqual(parts.map(match=>match[1]),steps);
+  const [find,compare,select,authorize]=parts.map(match=>match[2]);
+  assert.match(find,/localizador exato.*canal autorizado.*referência sanitizada/i);
+  assert.match(compare,/hash.*versão/i);
+  assert.match(select,/INCONCLUSIVO.*novidade.*nem crie uma candidata por incerteza/i);
+  assert.match(authorize,/Titular revisa\/autoriza.*recibo, reconsulta e verificação de acesso/);
+}
+
+test('repasse recuperável separa evidência histórica, novidade e fonte inacessível',()=>{
+  checkCuration(close);
+  assert.match(agents,/INCONCLUSIVO.*novidade/i);
+});
+
+test('ordem, unicidade e autorização devem valer dentro do bloco ativo',()=>{
+  checkCuration(close);
+  const lines=close.split('\n');
+  const first=lines.findIndex(line=>line.includes('**Localizar:**'));
+  const swapped=[...lines];
+  [swapped[first],swapped[first+1]]=[swapped[first+1],swapped[first]];
+  for(const bad of [
+    close.replace('Não deduza ausência nem crie uma candidata por incerteza.', ''),
+    close.replace('referência sanitizada', 'referência completa'),
+    swapped.join('\n'),
+    close.replace(lines[first],lines[first]+'\n'+lines[first]),
+    close.replace('Titular revisa/autoriza','Titular dispensado')+'\nTitular revisa/autoriza',
+    close.replace('localizador exato','referência genérica'),
+  ])assert.throws(()=>checkCuration(bad),assert.AssertionError);
 });
