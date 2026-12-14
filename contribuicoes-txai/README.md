@@ -24,7 +24,12 @@ reciprocidade ganha-ganha e o checklist para a próxima contribuição. O **como
 — ordem de construção, dados e funções reais de cada peça, versão mínima
 reproduzível, verificação e exercícios — está em
 [`COMO-FOI-FEITO.md`](COMO-FOI-FEITO.md), escrito após Marcos corrigir que o
-passo a passo tinha ficado raso.
+passo a passo tinha ficado raso. E a forma de documentar virou **rotina** em
+[`ROTINA-DOCUMENTACAO-GANHA-GANHA.md`](ROTINA-DOCUMENTACAO-GANHA-GANHA.md):
+toda contribuição nasce com ficha de sete campos — o que tem pra ensinar, o
+que tem pra aprender, o que aprendeu (e com quem), como foi feito, modo de
+fazer, modo de usar e onde quebra — com modelo copiável. Sem ficha, não é
+ganha-ganha: é acúmulo.
 
 ## Como julgar
 
