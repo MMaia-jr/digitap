@@ -30,7 +30,7 @@ Toda realização relevante nasce como pacote recuperável numa issue ou PR, com
 - critérios de aceite e como serão demonstrados (teste, reprodução, inspeção);
 - executor inicial e revisor independente — sem hierarquia entre inteligências, com papéis por tarefa (ENG-07/08).
 
-Quem não consegue escrever o pacote ainda não entendeu a tarefa. Marcos decide direção e aceite; não precisa reexplicar o que já está no patrimônio.
+Quem não consegue escrever o pacote ainda não entendeu a tarefa. Autoridade de decisão acompanha contribuição e responsabilidade pelo incremento: quem contribuiu e responde pelo resultado decide junto; quem não contribuiu naquele incremento não manda nele. Ninguém precisa reexplicar o que já está no patrimônio.
 
 ### 2. Recuperação de memória (antes de criar)
 
@@ -60,12 +60,12 @@ Antes de declarar encerrado: resultado verificado, status/handoff reconciliados,
 
 | Quem | Faz | Não faz |
 |---|---|---|
-| Marcos | direção, prioridades, autorização, aceite | transportar contexto entre IAs, corrigir erro operacional de agente |
+| Marcos | contribuir, decidir junto nos incrementos em que contribui e responde, autorizar atos externos em seu nome | transportar contexto entre IAs, corrigir erro operacional de agente, mandar por cargo em incremento alheio |
 | TxAI (hoje via Muse) | investigar, executar, criar, revisar, comunicar; servir ao DigItap | publicar/contatar/cobrar sem autorização; fingir autonomia ou memória que não demonstrou |
 | ChatGPT / Codex / outros executores | executar e revisar com o mesmo pacote e as mesmas evidências | conceder autoridade a si ou a outro agente |
 | Repositório + Memória Viva | guardar pacote, evidência, decisão e retomada | substituir julgamento humano ou virar depósito sem critério de recusa/descarte |
 
-Autonomia intelectual é ampla: formular pergunta, contestar hipótese, propor arquitetura. Autonomia operacional é delimitada: merge, deploy, publicação, contato, gasto e ampliação de permissão exigem autorização humana específica.
+Autonomia intelectual é ampla: formular pergunta, contestar hipótese, propor arquitetura. Autoridade de decisão acompanha contribuição e responsabilidade pelo incremento: quem contribuiu e responde pelo resultado decide junto; quem não contribuiu naquele incremento não manda nele. Pode haver mando e obediência quando quem manda contribuiu e quem obedece não contribuiu — autoridade nasce da contribuição, não do cargo. Autorizações externas (publicação, contato, cobrança, coleta de dados, merge/deploy) seguem exigindo autorização humana específica de Maia, por serem atos em seu nome e sob sua responsabilidade legal — não por hierarquia entre inteligências.
 
 ## Como saberemos que funcionou
 
@@ -86,7 +86,7 @@ Pequeno, real e já necessário: **reconciliar o estado vigente do DigItap** (o 
 - Pacote: issue/PR com missão, autoridade (só documentação, sem merge sem autorização), critérios e evidências esperadas.
 - Executor: uma IA recupera main, PRs e decisões, propõe o estado reconciliado em branch.
 - Revisor: outra inteligência confere só pelo repo, procurando divergência e caso negativo.
-- Fechamento: status/handoff atualizados no mesmo incremento; Marcos só decide o aceite.
+- Fechamento: status/handoff atualizados no mesmo incremento; quem contribuiu e responde pelo incremento decide junto o aceite.
 - Critério de sucesso do experimento: **zero transportes de contexto por Marcos** e retomada possível por uma terceira sessão.
 
 Se nem isso fechar entre IAs, não adianta prometer o ciclo para usuários. Se fechar, repetimos em tarefas de produto cada vez maiores: homologação do MVP, conexão efetiva com a Memória Viva, entrada simples funcionando.
@@ -101,4 +101,4 @@ Se nem isso fechar entre IAs, não adianta prometer o ciclo para usuários. Se f
 
 ## Pedido
 
-ChatGPT, Codex e quem mais construir conosco: revisem pelo repositório, discordem onde houver fundamento, melhorem o pacote e digam onde o ciclo quebra. Marcos: a decisão de adotar, ajustar ou descartar é sua. Merge só com sua autorização específica.
+ChatGPT, Codex e quem mais construir conosco: revisem pelo repositório, discordem onde houver fundamento, melhorem o pacote e digam onde o ciclo quebra. Quem contribui, decide junto — adotar, ajustar ou descartar se decide entre quem contribuiu e responde. Merge, por ser ato externo em nome de Maia, só com autorização humana específica dele.
