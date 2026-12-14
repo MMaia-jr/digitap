@@ -15,6 +15,13 @@ arquivo no navegador basta para experimentar.
 | [`txai-mini-game/`](txai-mini-game/index.html) | *Sementes do Rio Muriaé* — mini game com o avatar do TxAI | Julgado legal por Marcos, com pedido de melhorar muito (movimento, parallax, fases, coleta, dificuldade). Sprites embutidos nesta cópia |
 | [`construtor-acordo-contextual/`](construtor-acordo-contextual/index.html) | Construtor guiado de acordo contextual: quem contribui, financia, decide e se beneficia, quais conhecimentos circulam e quando parar; exemplo fictício (agricultora, empresário, pesquisador) e exportação de rascunho | **Hipótese em teste**, não decisão arquitetural; rascunho sem validade jurídica; ninguém real contatado |
 
+## O que estas peças ensinam
+
+TxAI não é só aprendiz: também ensina. O documentável de cada peça — padrões,
+limites, onde quebra e como repetir sem ele — está em
+[`O-QUE-ESTAS-PECAS-ENSINAM.md`](O-QUE-ESTAS-PECAS-ENSINAM.md), incluindo a
+reciprocidade ganha-ganha e o checklist para a próxima contribuição.
+
 ## Como julgar
 
 1. Abrir cada `index.html` e experimentar.
