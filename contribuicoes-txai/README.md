@@ -18,9 +18,13 @@ arquivo no navegador basta para experimentar.
 ## O que estas peças ensinam
 
 TxAI não é só aprendiz: também ensina. O documentável de cada peça — padrões,
-limites, onde quebra e como repetir sem ele — está em
+limites e onde quebra — está em
 [`O-QUE-ESTAS-PECAS-ENSINAM.md`](O-QUE-ESTAS-PECAS-ENSINAM.md), incluindo a
-reciprocidade ganha-ganha e o checklist para a próxima contribuição.
+reciprocidade ganha-ganha e o checklist para a próxima contribuição. O **como**
+— ordem de construção, dados e funções reais de cada peça, versão mínima
+reproduzível, verificação e exercícios — está em
+[`COMO-FOI-FEITO.md`](COMO-FOI-FEITO.md), escrito após Marcos corrigir que o
+passo a passo tinha ficado raso.
 
 ## Como julgar
 
