@@ -1,0 +1,8 @@
+{
+  "description": "Personal dashboard tracking DigItap MVP, TxAI formation, launch content and opportunities.",
+  "entry": "index.html",
+  "name": "Marcos Muse Dash",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "marcos-muse-dash"
+}

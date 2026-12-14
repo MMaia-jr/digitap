@@ -1,0 +1,8 @@
+{
+  "description": "Mini game starring TxAI avatar, surprise classic arcade.",
+  "entry": "index.html",
+  "name": "TxAI Mini Game",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "txai-mini-game"
+}

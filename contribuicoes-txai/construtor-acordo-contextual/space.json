@@ -1,0 +1,8 @@
+{
+  "description": "Protótipo clicável em português de um construtor guiado de acordo contextual para cooperação entre uma agricultora, um empresário e um pesquisador, com exportação de rascunho legível.",
+  "entry": "index.html",
+  "name": "Construtor de Acordo Contextual",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "construtor-de-acordo-contextual"
+}

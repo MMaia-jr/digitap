@@ -1,0 +1,1336 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>DigItap — Do território para o mundo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    /* Branding 4.1 — paleta oficial */
+    --bg:#050B14; --bg2:#071224; --ink:#f2f6ff; --muted:#a9b8d8;
+    --cyan:#00E5FF; --turq:#00EFA3; --blue:#287CFF; --violet:#8738F2;
+    --magenta:#FF2EA6; --gold:#C58B44;
+    --line:rgba(120,170,255,.22); --panel:rgba(9,18,38,.78); --panel2:rgba(13,26,54,.66);
+    --sans:"Archivo",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,input,textarea{font-family:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+  [hidden]{display:none!important}
+
+  /* ---------- barra de conceito ---------- */
+  .conceptbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:.7rem;
+    padding:.5rem .9rem;background:rgba(5,11,20,.92);backdrop-filter:blur(10px);
+    border-bottom:1px dashed var(--line);font-family:var(--mono)}
+  .conceptbar .tag{font-size:.66rem;letter-spacing:.08em;color:var(--gold);text-transform:uppercase;white-space:nowrap}
+  .conceptbar nav{display:flex;gap:.3rem;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+  .conceptbar a{color:var(--muted);text-decoration:none;font-size:.76rem;font-weight:600;
+    padding:.45rem .65rem;border-radius:999px;border:1px solid transparent;min-height:36px;
+    display:inline-flex;align-items:center}
+  .conceptbar a:hover{color:#fff;border-color:var(--cyan)}
+  @media(max-width:680px){.conceptbar .tag{display:none}.conceptbar nav{margin:0 auto;justify-content:center;flex-wrap:nowrap;gap:.1rem}
+    .conceptbar a{padding:.4rem .3rem;font-size:.62rem;white-space:nowrap}}
+
+  .wrap{position:relative;z-index:2;width:min(1240px,100%);margin:0 auto;padding:1.2rem 1.25rem 2rem}
+  @media(min-width:900px){.wrap{padding:1.6rem 2.5rem 2.6rem}}
+  .eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--turq)}
+  .eyebrow::before{content:">_ ";color:var(--magenta);font-weight:800}
+  h1,h2{margin:0;font-weight:900;letter-spacing:-.025em;line-height:1.04;text-wrap:balance}
+  h1 .hl,h2 .hl{color:transparent;background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--magenta));
+    -webkit-background-clip:text;background-clip:text}
+  h1 .gold,h2 .gold{color:var(--gold)}
+  .sub{color:var(--muted);line-height:1.6;margin:0;text-wrap:pretty}
+  .sub b{color:var(--ink)}
+  section{scroll-margin-top:64px}
+
+  .ctas{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}
+  .cta{min-height:54px;padding:.9rem 1.5rem;border-radius:14px;font-size:1rem;font-weight:800;
+    display:inline-flex;align-items:center;gap:.55rem;border:1px solid transparent;
+    transition:transform .15s ease,box-shadow .15s ease}
+  .cta:active{transform:scale(.98)}
+  .cta-primary{background:linear-gradient(92deg,var(--magenta),#c724e8);color:#fff;
+    box-shadow:0 10px 34px rgba(255,46,166,.35)}
+  .cta-primary:hover{box-shadow:0 12px 42px rgba(255,46,166,.55)}
+  .cta-ghost{background:rgba(0,229,255,.06);border-color:rgba(0,229,255,.55);color:var(--cyan)}
+  .cta-ghost:hover{background:rgba(0,229,255,.14)}
+  .cta-quiet{background:transparent;border-color:var(--line);color:var(--ink)}
+  .cta-quiet:hover{border-color:var(--turq);color:var(--turq)}
+
+  /* ---------- TxAI: corpo ASCII ---------- */
+  .txai-body{font-family:var(--mono);white-space:pre;line-height:1.18;font-weight:600;
+    color:var(--cyan);text-shadow:0 0 14px rgba(0,229,255,.55);user-select:none}
+  .txai-body .m{color:var(--magenta);text-shadow:0 0 14px rgba(255,46,166,.7)}
+  .txai-body .g{color:var(--gold);text-shadow:0 0 12px rgba(197,139,68,.85)}
+  .txai-body .v{color:var(--violet)}
+  .txai-body .t{color:var(--turq);text-shadow:0 0 12px rgba(0,239,163,.7)}
+  .online{display:inline-flex;align-items:center;gap:.45rem;font-family:var(--mono);
+    font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--turq)}
+  .online::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--turq);
+    box-shadow:0 0 12px var(--turq);animation:pulse 1.8s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  .cursor{display:inline-block;width:.55em;height:1.05em;vertical-align:-.15em;
+    background:var(--magenta);animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ================= 1 · ENTRADA TERRITORIAL ================= */
+  .hero{position:relative;overflow:hidden;min-height:calc(100svh - 57px);
+    display:flex;flex-direction:column;
+    background:
+      radial-gradient(900px 520px at 85% -10%,rgba(135,56,242,.30),transparent 60%),
+      radial-gradient(760px 480px at -10% 110%,rgba(0,229,255,.16),transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 72%)}
+  .stars{position:absolute;inset:0;pointer-events:none;opacity:.85}
+  .hero .wrap{flex:1;display:flex;flex-direction:column}
+  .topnav{display:flex;align-items:center;gap:1rem}
+  .wordmark{font-weight:900;font-size:1.6rem;letter-spacing:-.02em;line-height:1}
+  .wordmark b{color:var(--magenta);font-weight:900}
+  .wordmark i{color:var(--gold);font-style:normal}
+  .topnav .place{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--muted);text-align:right}
+  .topnav .place b{color:var(--turq);font-weight:600}
+  @media(max-width:560px){.topnav .place{display:none}}
+
+  .hero-grid{flex:1;display:grid;gap:1.2rem;align-items:center;padding:1.4rem 0 9.5rem;position:relative;z-index:3}
+  .hero-copy{display:flex;flex-direction:column;gap:1rem;align-items:flex-start}
+  .hero-copy h1{font-size:clamp(2.4rem,6.2vw,4.4rem);max-width:13ch}
+  .hero-copy .sub{font-size:clamp(1.02rem,1.6vw,1.22rem);max-width:33rem}
+  .hero-note{font-family:var(--mono);font-size:.74rem;color:var(--gold);margin:0}
+  .hero-txai{position:relative;display:flex;flex-direction:column;align-items:center;gap:.45rem;text-align:center}
+  .hero-txai .txai-body{font-size:clamp(.85rem,2.4vw,1.15rem);text-align:left}
+  .hero-txai .say{font-size:clamp(1.15rem,2.6vw,1.5rem);font-weight:800;line-height:1.3;max-width:24rem;margin:0;min-height:2.6em}
+  .hero-txai .who{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;color:var(--magenta);font-weight:800}
+  .arc-svg{position:absolute;inset:0;z-index:1;pointer-events:none;width:100%;height:100%}
+  .arc-path{fill:none;stroke:url(#arcgrad);stroke-width:2;stroke-linecap:round;
+    stroke-dasharray:6 7;animation:dashmove 3.2s linear infinite;opacity:.8}
+  @keyframes dashmove{to{stroke-dashoffset:-130}}
+  .landscape{position:absolute;left:0;right:0;bottom:2.6rem;z-index:1;pointer-events:none;
+    display:flex;justify-content:center;overflow:hidden}
+  .landscape pre{margin:0;font-family:var(--mono);font-weight:600;line-height:1.12;
+    font-size:clamp(6.5px,1.55vw,13px);white-space:pre;color:var(--cyan);
+    text-shadow:0 0 10px rgba(0,229,255,.35)}
+  .landscape .m{color:var(--magenta)} .landscape .g{color:var(--gold)}
+  .landscape .v{color:var(--violet)} .landscape .t{color:var(--turq)}
+  .marcos{position:absolute;z-index:4;left:0;right:0;bottom:.8rem;display:flex;
+    justify-content:center;gap:.5rem;flex-wrap:wrap;padding:0 1rem}
+  .marco{min-height:42px;padding:.55rem .9rem;border-radius:999px;border:1px solid var(--line);
+    background:rgba(5,11,20,.78);color:var(--muted);font-family:var(--mono);font-size:.74rem;
+    letter-spacing:.08em;text-transform:uppercase;font-weight:600}
+  .marco b{color:var(--gold);font-weight:600}
+  .marco:hover{color:#fff;border-color:var(--magenta)}
+  .marco:hover b{color:var(--magenta)}
+  @media(min-width:900px){.hero-grid{grid-template-columns:1.05fr .95fr;gap:3rem}}
+  @media(max-width:899px){
+    .hero{min-height:calc(100svh - 46px)}
+    .hero-grid{align-content:center;gap:.7rem;padding:.7rem 0 7.4rem}
+    .hero-copy{gap:.7rem}
+    .hero-copy h1{font-size:2.05rem}
+    .hero-copy .sub{font-size:.98rem;line-height:1.5}
+    .hero .ctas{width:100%;gap:.5rem}
+    .hero .cta{flex:1 1 100%;justify-content:center;min-height:48px;padding:.65rem 1rem}
+    .hero-txai{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:1rem;text-align:left;width:100%}
+    .hero-txai .online{grid-column:1/-1}
+    .hero-txai .txai-body{font-size:.5rem}
+    .hero-txai .say{font-size:1.05rem;min-height:0}
+    .landscape{bottom:3.2rem}
+    .landscape pre{font-size:2.35vw}
+    .arc-svg{opacity:.45}
+    .marcos{gap:.35rem;padding:0 .6rem;flex-wrap:nowrap}
+    .marco{min-height:38px;padding:.45rem .5rem;font-size:.6rem;letter-spacing:.04em;white-space:nowrap}
+  }
+
+  /* ================= 2 · PLATAFORMA ================= */
+  .platform{background:linear-gradient(180deg,var(--bg),var(--bg2) 30%,var(--bg))}
+  .sec-head{display:flex;flex-direction:column;gap:.7rem;max-width:46rem;margin-bottom:1.4rem}
+  .sec-head h2{font-size:clamp(1.9rem,4.4vw,3rem)}
+  .sec-head .sub{font-size:1.02rem}
+  .app{border:1px solid var(--line);border-radius:22px;background:var(--panel);
+    box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden}
+  .app-top{display:flex;align-items:center;gap:.8rem;padding:.85rem 1.1rem;
+    border-bottom:1px solid var(--line);background:rgba(5,11,20,.55);flex-wrap:wrap}
+  .app-top .wordmark{font-size:1.25rem}
+  .app-top .rede{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .app-top .rede b{color:var(--turq);font-weight:600}
+  .app-top .status{margin-left:auto;font-family:var(--mono);font-size:.72rem;color:var(--gold)}
+  .app-grid{display:grid}
+  @media(min-width:1024px){.app-grid{grid-template-columns:210px 1fr 300px}}
+  @media(min-width:720px) and (max-width:1023px){.app-grid{grid-template-columns:190px 1fr}
+    .rail{grid-column:1/-1;border-top:1px solid var(--line)}}
+
+  .sidenav{padding:1rem .8rem;border-bottom:1px solid var(--line)}
+  .sidenav .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;color:var(--muted);
+    text-transform:uppercase;padding:0 .5rem .5rem}
+  .sidenav ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.35rem}
+  .navitem{display:flex;align-items:center;gap:.55rem;width:100%;min-height:44px;
+    padding:.6rem .7rem;border-radius:12px;border:1px solid transparent;background:transparent;
+    color:var(--muted);font-size:.95rem;font-weight:700;text-align:left}
+  .navitem .dot{color:var(--cyan);font-family:var(--mono);font-size:.8rem}
+  .navitem:hover{color:#fff;border-color:var(--line)}
+  .navitem[aria-current="page"]{background:rgba(255,46,166,.13);border-color:rgba(255,46,166,.5);color:#fff}
+  .navitem[aria-current="page"] .dot{color:var(--magenta)}
+  @media(min-width:720px){.sidenav{border-bottom:0;border-right:1px solid var(--line)}
+    .sidenav ul{flex-direction:column;flex-wrap:nowrap}}
+  @media(max-width:719px){.sidenav{padding:.9rem .55rem}
+    .sidenav ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+    .sidenav li{min-width:0}
+    .navitem{width:100%;min-width:0;justify-content:center;padding:.55rem .2rem;font-size:.82rem;text-align:center}
+    .sidenav .k{display:none}}
+
+  .feed{padding:1.2rem 1.1rem 1.4rem;min-width:0}
+  @media(min-width:900px){.feed{padding:1.5rem 1.6rem 1.8rem}}
+  .feed h3{margin:0;font-size:clamp(1.5rem,3.4vw,2.1rem);font-weight:900;letter-spacing:-.02em}
+  .feed .lede{color:var(--muted);margin:.45rem 0 0;line-height:1.55}
+  .entry-status{font-family:var(--mono);font-size:.76rem;color:var(--gold);min-height:1.2em;margin:.6rem 0 0}
+  .actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.1rem 0 .8rem}
+  .action{min-height:46px;padding:.65rem 1.05rem;border-radius:999px;border:1px solid var(--line);
+    background:rgba(40,124,255,.08);color:var(--ink);font-size:.94rem;font-weight:800}
+  .action:hover{border-color:var(--cyan)}
+  .action[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:#03222b}
+  .composer{border:1px solid var(--line);border-radius:16px;background:rgba(5,11,20,.55);padding:.9rem}
+  .composer label{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--turq);display:block;margin-bottom:.55rem}
+  .composer textarea{width:100%;min-height:74px;resize:vertical;border:1px solid var(--line);
+    border-radius:12px;background:rgba(9,18,38,.8);color:var(--ink);padding:.8rem;
+    font-size:1rem;line-height:1.5}
+  .composer textarea::placeholder{color:#7d8fb8}
+  .composer .row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-top:.7rem}
+  .composer .hint{font-family:var(--mono);font-size:.72rem;color:var(--muted);margin:0;flex:1;min-width:12rem}
+  .btn{min-height:46px;padding:.65rem 1.2rem;border-radius:12px;border:1px solid transparent;
+    font-weight:800;font-size:.95rem}
+  .btn-primary{background:linear-gradient(92deg,var(--magenta),#c724e8);color:#fff}
+  .btn-ghost{background:transparent;border-color:rgba(0,229,255,.55);color:var(--cyan)}
+  .btn-ghost:hover{background:rgba(0,229,255,.12)}
+
+  .cards{display:grid;gap:.9rem;margin-top:1.2rem}
+  .card{border:1px solid var(--line);border-radius:18px;padding:1.1rem 1.2rem;background:var(--panel2)}
+  .card .kind{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase}
+  .card.need .kind{color:var(--magenta)}
+  .card.cap .kind{color:var(--turq)}
+  .card.draft .kind{color:var(--gold)}
+  .card h4{margin:.45rem 0 .4rem;font-size:1.18rem;letter-spacing:-.01em}
+  .card p{margin:0;color:var(--muted);line-height:1.6}
+  .card .meta{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.8rem}
+  .tagchip{font-family:var(--mono);font-size:.7rem;color:var(--muted);border:1px solid var(--line);
+    border-radius:999px;padding:.3rem .6rem}
+  .tagchip b{color:var(--cyan);font-weight:600}
+  .card .row{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1rem}
+  .card .row .btn{min-height:44px;padding:.55rem 1rem;font-size:.9rem}
+  .feed-status{font-family:var(--mono);font-size:.78rem;color:var(--turq);min-height:1.3em;margin:.9rem 0 0}
+
+  .altview{margin-top:1.2rem}
+  .altview .rows{display:grid;gap:.7rem;margin-top:1rem}
+  .altrow{display:flex;gap:.9rem;align-items:flex-start;border:1px solid var(--line);
+    border-radius:16px;padding:1rem 1.1rem;background:var(--panel2)}
+  .altrow .glyph{font-family:var(--mono);color:var(--gold);font-size:1.05rem;line-height:1.4}
+  .altrow h4{margin:0 0 .3rem;font-size:1.05rem}
+  .altrow p{margin:0;color:var(--muted);line-height:1.55;font-size:.95rem}
+
+  .rail{padding:1.2rem 1.1rem 1.4rem;border-top:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(135,56,242,.10),transparent 55%)}
+  @media(min-width:1024px){.rail{border-top:0;border-left:1px solid var(--line)}}
+  .rail .txai-body{font-size:.62rem;margin:.6rem 0 .2rem}
+  .rail h3{margin:.4rem 0 .4rem;font-size:1.15rem;letter-spacing:-.01em}
+  .rail .say{color:var(--muted);line-height:1.6;margin:0;font-size:.96rem}
+  .rail .say b{color:var(--ink)}
+  .rail form{margin-top:1rem}
+  .rail label{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--turq);display:block;margin-bottom:.5rem}
+  .rail .askrow{display:flex;gap:.5rem}
+  .rail input{flex:1;min-width:0;min-height:48px;border:1px solid var(--line);border-radius:12px;
+    background:rgba(5,11,20,.7);color:var(--ink);padding:.7rem .8rem;font-size:.98rem}
+  .rail input::placeholder{color:#7d8fb8}
+  .rail .fine{font-family:var(--mono);font-size:.7rem;color:var(--muted);line-height:1.6;margin:.8rem 0 0}
+  .suggest{display:flex;gap:.45rem;flex-wrap:wrap;margin-top:.8rem}
+  .suggest button{min-height:40px;padding:.45rem .75rem;border-radius:999px;border:1px solid var(--line);
+    background:transparent;color:var(--muted);font-size:.82rem;font-weight:700}
+  .suggest button:hover{color:#fff;border-color:var(--magenta)}
+  .app-note{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin:1rem 0 0;line-height:1.7}
+  .app-note b{color:var(--gold);font-weight:600}
+
+  /* ================= 3 · ESPAÇOS CONECTADOS ================= */
+  .spaces-grid{display:grid;gap:1.2rem;align-items:start}
+  @media(min-width:900px){.spaces-grid{grid-template-columns:1.15fr .85fr;gap:2.2rem}}
+  .constellation{position:relative;border:1px solid var(--line);border-radius:22px;
+    background:radial-gradient(520px 320px at 50% 0%,rgba(135,56,242,.22),transparent 65%),var(--panel);
+    padding:1.4rem 1.1rem 1.2rem;overflow:hidden}
+  .constellation svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.55}
+  .constellation svg path{fill:none;stroke:var(--blue);stroke-width:1.4;stroke-dasharray:4 6}
+  .space-nodes{position:relative;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;padding:.6rem 0}
+  .space-node{min-height:52px;padding:.7rem 1.1rem;border-radius:999px;border:1px solid var(--line);
+    background:rgba(5,11,20,.82);color:var(--ink);font-weight:800;font-size:.98rem}
+  .space-node::before{content:"◉ ";color:var(--cyan);font-family:var(--mono)}
+  .space-node:hover{border-color:var(--cyan)}
+  .space-node[aria-pressed="true"]{background:rgba(255,46,166,.16);border-color:var(--magenta);color:#fff}
+  .space-node[aria-pressed="true"]::before{color:var(--magenta)}
+  .space-node.big{font-size:1.12rem;padding:.85rem 1.35rem}
+  .constellation .cap{position:relative;text-align:center;font-family:var(--mono);
+    font-size:.72rem;color:var(--muted);margin:.7rem 0 0;line-height:1.7}
+  .space-detail{border:1px solid var(--line);border-radius:22px;background:var(--panel);padding:1.4rem 1.4rem 1.5rem}
+  .space-detail .kind{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--gold)}
+  .space-detail h3{margin:.45rem 0 .55rem;font-size:1.6rem;letter-spacing:-.02em}
+  .space-detail p{margin:0;color:var(--muted);line-height:1.65}
+  .space-detail p b{color:var(--ink)}
+  .space-detail ul{margin:1rem 0 0;padding:0;list-style:none;display:grid;gap:.55rem}
+  .space-detail li{color:var(--muted);line-height:1.55;padding-left:1.3rem;position:relative}
+  .space-detail li::before{content:"◉";position:absolute;left:0;color:var(--turq);font-size:.8rem;top:.15em}
+  .space-detail li b{color:var(--ink)}
+
+  /* ================= 4 · CAMADAS ================= */
+  .layers{display:grid;gap:1.2rem;align-items:start}
+  @media(min-width:900px){.layers{grid-template-columns:.9fr 1.1fr;gap:2.4rem}}
+  .layer-table{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel)}
+  .layer-row{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;
+    padding:.95rem 1.15rem;border-top:1px solid var(--line)}
+  .layer-row:first-child{border-top:0;background:rgba(5,11,20,.55)}
+  .layer-row .what{font-weight:700;line-height:1.4}
+  .layer-row .who{font-family:var(--mono);font-size:.76rem;font-weight:800;letter-spacing:.06em;
+    text-transform:uppercase;white-space:nowrap}
+  .who.hylo{color:var(--cyan)} .who.ours{color:var(--magenta)} .who.txai{color:var(--turq)}
+  .layer-row.head .what,.layer-row.head .who{font-family:var(--mono);font-size:.68rem;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  @media(max-width:520px){.layer-row{grid-template-columns:1fr;gap:.25rem}}
+
+  /* ================= 5 · CAMINHO TÉCNICO ================= */
+  .steps{display:grid;gap:.9rem;margin-top:1.4rem}
+  @media(min-width:900px){.steps{grid-template-columns:repeat(5,1fr)}}
+  .step{border:1px solid var(--line);border-radius:18px;padding:1.1rem 1.15rem;background:var(--panel)}
+  .step .n{font-family:var(--mono);color:var(--magenta);font-weight:800;font-size:.8rem}
+  .step h3{margin:.4rem 0 .45rem;font-size:1.02rem;line-height:1.35}
+  .step p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.6}
+  .step.test{border-color:rgba(197,139,68,.65);background:linear-gradient(180deg,rgba(197,139,68,.12),var(--panel))}
+  .step.test .n{color:var(--gold)}
+  .honest{margin-top:1.2rem;border:1px dashed rgba(197,139,68,.6);border-radius:18px;
+    padding:1.15rem 1.3rem;background:rgba(197,139,68,.06)}
+  .honest p{margin:0;color:var(--muted);line-height:1.65}
+  .honest b{color:var(--ink)}
+  .foot{margin-top:2.2rem;padding-top:1.2rem;border-top:1px solid var(--line);
+    font-family:var(--mono);font-size:.74rem;color:var(--muted);display:flex;gap:1rem;flex-wrap:wrap;line-height:1.7}
+  .foot b{color:var(--turq);font-weight:600}
+
+  /* ================= 6 · ARQUIVO: TRÊS VARIAÇÕES ================= */
+  .archive{background:linear-gradient(180deg,var(--bg),var(--bg2) 35%,var(--bg))}
+  .archive-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+  .archive-tab{min-height:48px;padding:.7rem 1.15rem;border-radius:999px;border:1px solid var(--line);
+    background:rgba(5,11,20,.7);color:var(--muted);font-family:var(--mono);font-size:.85rem;font-weight:800}
+  .archive-tab:hover{color:#fff;border-color:var(--cyan)}
+  .archive-tab[aria-selected="true"]{background:linear-gradient(92deg,var(--magenta),#c724e8);
+    border-color:transparent;color:#fff;box-shadow:0 8px 28px rgba(255,46,166,.35)}
+  .archive-stage{position:relative;border:1px solid var(--line);border-radius:24px;overflow:hidden;
+    background:
+      radial-gradient(820px 460px at 85% -10%,rgba(135,56,242,.28),transparent 60%),
+      radial-gradient(680px 420px at -10% 110%,rgba(0,229,255,.14),transparent 60%),
+      linear-gradient(180deg,var(--bg2),var(--bg) 75%);
+    box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  .archive-stage .stars{opacity:.7}
+  .var-panel{position:relative;z-index:2;min-height:600px;padding:1.5rem 1.6rem 2rem;
+    display:flex;flex-direction:column}
+  .var-panel h3{margin:0;font-weight:900;letter-spacing:-.025em;line-height:1.05;text-wrap:balance;
+    font-size:clamp(2.1rem,4.8vw,3.7rem)}
+  .var-panel h3 .hl{color:transparent;background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--magenta));
+    -webkit-background-clip:text;background-clip:text}
+  .var-panel h3 .gold{color:var(--gold)}
+  .var-copy{display:flex;flex-direction:column;gap:1rem;align-items:flex-start}
+  .var-copy .sub{font-size:clamp(1rem,1.5vw,1.18rem);max-width:32rem}
+  .var-txai{display:flex;flex-direction:column;align-items:center;gap:.45rem;text-align:center}
+  .var-txai .txai-body{font-size:clamp(.8rem,2vw,1.05rem);text-align:left}
+  .var-txai .say{font-size:clamp(1.1rem,2.4vw,1.45rem);font-weight:800;line-height:1.3;margin:0;max-width:24rem}
+  .var-txai .who{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;color:var(--magenta);font-weight:800}
+  .var-chips{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+  .var-chip{min-height:44px;padding:.6rem 1rem;border-radius:999px;border:1px solid var(--line);
+    background:rgba(5,11,20,.78);color:var(--muted);font-family:var(--mono);font-size:.8rem;font-weight:700}
+  .var-chip::before{content:"◉ ";color:var(--cyan)}
+  .var-chip:hover{color:#fff;border-color:var(--cyan)}
+  .var-chip[aria-pressed="true"]{background:rgba(255,46,166,.16);border-color:var(--magenta);color:#fff}
+  .var-chip[aria-pressed="true"]::before{color:var(--magenta)}
+  .var-status{font-family:var(--mono);font-size:.78rem;color:var(--turq);min-height:1.3em;margin:.9rem 0 0}
+  /* variação 1 · principal */
+  .var1-grid{flex:1;display:grid;gap:1.4rem;align-items:center;padding-top:1.4rem}
+  @media(min-width:900px){.var1-grid{grid-template-columns:1.05fr .95fr;gap:2.6rem}}
+  /* variação 2 · realização */
+  .var2-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;gap:1rem;padding-top:1.2rem}
+  .var2-body .sub{max-width:36rem;font-size:clamp(1rem,1.5vw,1.18rem)}
+  .var2-body .txai-body{font-size:.72rem;text-align:left}
+  .var2-body .ctas{justify-content:center}
+  .var2-line{font-family:var(--mono);font-size:.85rem;color:var(--muted);margin:0;min-height:1.4em}
+  .var2-line b{color:var(--magenta);font-weight:800}
+  /* variação 3 · território */
+  .var3-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:1rem;
+    padding:1.4rem 0 10.5rem;max-width:36rem}
+  .var3-body .sub{font-size:clamp(1rem,1.5vw,1.18rem)}
+  .var3-txai{position:absolute;right:2.2rem;bottom:9.5rem;z-index:3;display:flex;
+    flex-direction:column;align-items:center;gap:.3rem}
+  .var3-txai .txai-body{font-size:.62rem;text-align:left}
+  .var-panel .landscape{bottom:2.9rem}
+  .var-panel .landscape pre{font-size:clamp(6px,1.35vw,11.5px)}
+  @media(max-width:899px){
+    .var-panel{min-height:0;padding:1.2rem 1.1rem 1.6rem}
+    .var-panel h3{font-size:2.05rem}
+    .var-panel .ctas{width:100%}
+    .var-panel .cta{flex:1 1 100%;justify-content:center;min-height:50px}
+    .var1-grid{gap:1rem;padding-top:1rem}
+    .var1 .var-txai{display:grid;grid-template-columns:auto 1fr;align-items:center;
+      column-gap:1rem;text-align:left;width:100%}
+    .var1 .var-txai .online{grid-column:1/-1}
+    .var1 .var-txai .txai-body{font-size:.5rem}
+    .var1 .var-chips{grid-column:1/-1;justify-content:flex-start}
+    .var2-body .txai-body{font-size:.58rem}
+    .var3-body{padding-bottom:13.5rem}
+    .var3-txai{right:1rem;bottom:10.4rem}
+    .var3-txai .txai-body{font-size:.46rem}
+    .var-panel .landscape{bottom:3.1rem}
+    .var-panel .landscape pre{font-size:2.1vw}
+  }
+  .hypothesis{margin-top:1.2rem;border:1px solid var(--line);border-radius:20px;
+    background:var(--panel);padding:1.3rem 1.4rem}
+  .hypothesis .kind{font-family:var(--mono);font-size:.7rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--gold)}
+  .hypothesis h3{margin:.45rem 0 .55rem;font-size:1.45rem;letter-spacing:-.02em}
+  .hypothesis p{margin:0;color:var(--muted);line-height:1.65;max-width:58rem}
+  .hypothesis p b{color:var(--ink)}
+  .five-sec{display:grid;gap:.9rem;margin-top:1.2rem}
+  @media(min-width:900px){.five-sec{grid-template-columns:repeat(3,1fr)}}
+  .five-sec .cell{border:1px solid var(--line);border-radius:18px;padding:1.05rem 1.15rem;background:var(--panel2)}
+  .five-sec .n{font-family:var(--mono);color:var(--magenta);font-weight:800;font-size:.78rem}
+  .five-sec h4{margin:.4rem 0 .4rem;font-size:1.02rem}
+  .five-sec p{margin:0;color:var(--muted);font-size:.93rem;line-height:1.6}
+
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="conceptbar">
+  <span class="tag">Conceito · direção de produto</span>
+  <nav aria-label="Seções do conceito">
+    <a href="#entrada">Entrada</a>
+    <a href="#plataforma">Plataforma</a>
+    <a href="#espacos">Espaços</a>
+    <a href="#camadas">Camadas</a>
+    <a href="#caminho">Caminho</a>
+    <a href="#arquivo">Arquivo</a>
+  </nav>
+</div>
+
+<!-- ================= 1 · A ENTRADA DO DIGITAP ================= -->
+<section class="hero" id="entrada">
+  <canvas class="stars" aria-hidden="true"></canvas>
+  <svg class="arc-svg" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="arcgrad" x1="0" x2="1">
+        <stop offset="0" stop-color="#00E5FF"/><stop offset=".55" stop-color="#8738F2"/>
+        <stop offset="1" stop-color="#FF2EA6"/>
+      </linearGradient>
+    </defs>
+    <path class="arc-path" d="M60,480 Q500,50 940,450"/>
+    <circle cx="60" cy="480" r="5" fill="#00E5FF"/>
+    <circle cx="500" cy="205" r="5" fill="#C58B44"/>
+    <circle cx="940" cy="450" r="5" fill="#FF2EA6"/>
+  </svg>
+
+  <div class="wrap">
+    <nav class="topnav" aria-label="DigItap">
+      <span class="wordmark">Dig<b>Itap</b><i>.</i></span>
+      <span class="place">Itaperuna, RJ · Brasil<br /><b>raízes no território, conexões com o universo</b></span>
+    </nav>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">Do território para o mundo</span>
+        <h1>A inteligência do território, <span class="hl">conectada para agir.</span></h1>
+        <p class="sub">Pessoas, coletivos e organizações de Itaperuna transformando
+          <b>conhecimentos, capacidades e necessidades</b> em ação, cooperação e memória.</p>
+        <div class="ctas">
+          <button class="cta cta-primary" data-enter="feed">Explorar <span aria-hidden="true">→</span></button>
+          <button class="cta cta-ghost" data-enter="meu-espaco">Meu Espaço</button>
+          <button class="cta cta-quiet" data-enter="contribuir">Contribuir</button>
+        </div>
+        <p class="hero-note">a paisagem é a interface — toque num marco para entrar por ele</p>
+      </div>
+
+      <div class="hero-txai" aria-label="TxAI, inteligência cooperativa do DigItap, guia opcional da entrada">
+        <span class="online">TxAI online · guia opcional</span>
+        <div class="txai-body" data-txai aria-hidden="true"></div>
+        <div>
+          <span class="who">txai@digitap:~$</span>
+          <p class="say"><span data-typed>O que vamos realizar hoje?</span><span class="cursor" aria-hidden="true"></span></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="landscape" aria-hidden="true"><pre data-landscape></pre></div>
+  <div class="marcos" role="group" aria-label="Marcos do território — cada um leva a uma funcionalidade">
+    <button class="marco" data-enter="territorio" data-via="Rio Muriaé"><b>◉</b> Rio Muriaé</button>
+    <button class="marco" data-enter="comunidades" data-via="Matriz"><b>◉</b> Matriz</button>
+    <button class="marco" data-enter="encontros" data-via="Ponte"><b>◉</b> Ponte</button>
+    <button class="marco" data-enter="memoria" data-via="Cristo"><b>◉</b> Cristo</button>
+  </div>
+</section>
+
+<!-- ================= 2 · AO ENTRAR NA PLATAFORMA ================= -->
+<section class="platform" id="plataforma">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Ao entrar</span>
+      <h2>Capacidade social por baixo, <span class="hl">nossa cara por cima.</span></h2>
+      <p class="sub">Grupos interconectados, conversas, pedidos, ofertas, eventos, mapas e
+        governança trabalhando por trás de uma experiência simples. Quem usa não precisa
+        saber o que roda por baixo — <b>precisa conseguir realizar.</b></p>
+    </div>
+
+    <div class="app" aria-label="Conceito da interface autenticada do DigItap">
+      <div class="app-top">
+        <span class="wordmark">Dig<b>Itap</b><i>.</i></span>
+        <span class="rede">Minha rede / <b>Itaperuna</b></span>
+        <span class="status">conceito · conteúdo ilustrativo</span>
+      </div>
+
+      <div class="app-grid">
+        <nav class="sidenav" aria-label="Navegação da plataforma">
+          <div class="k">Navegação</div>
+          <ul id="sidenav-list"></ul>
+        </nav>
+
+        <div class="feed">
+          <h3 id="view-title">O que vamos realizar hoje?</h3>
+          <p class="lede" id="view-lede">Publique, peça ajuda, ofereça o que sabe ou crie uma
+            atividade. O TxAI ajuda a conectar pessoas, conhecimentos e oportunidades.</p>
+          <p class="entry-status" id="entry-status" aria-live="polite"></p>
+
+          <div id="feed-view">
+            <div class="actions" role="group" aria-label="O que você quer fazer">
+              <button class="action" data-action="publicar" aria-pressed="true">Publicar</button>
+              <button class="action" data-action="pedir" aria-pressed="false">Pedir ajuda</button>
+              <button class="action" data-action="oferecer" aria-pressed="false">Oferecer</button>
+              <button class="action" data-action="atividade" aria-pressed="false">Criar atividade</button>
+            </div>
+
+            <form class="composer" id="composer">
+              <label for="composer-text" id="composer-label">Publicar na minha rede</label>
+              <textarea id="composer-text" placeholder="Compartilhe uma ideia, necessidade ou conhecimento…"></textarea>
+              <div class="row">
+                <p class="hint" id="composer-hint">por trás: Memória Viva, identidade e proveniência</p>
+                <button class="btn btn-primary" type="submit">Preparar</button>
+              </div>
+            </form>
+
+            <div class="cards" id="cards">
+              <article class="card need">
+                <span class="kind">Necessidade · exemplo</span>
+                <h4>Mapear áreas vulneráveis às enchentes</h4>
+                <p>Precisamos reunir conhecimentos, registros e colaboradores.</p>
+                <div class="meta">
+                  <span class="tagchip"><b>território</b> Rio Muriaé</span>
+                  <span class="tagchip"><b>procura</b> registros · pessoas · mapa</span>
+                </div>
+                <div class="row">
+                  <button class="btn btn-primary" data-respond="contribuir">Contribuir</button>
+                  <button class="btn btn-ghost" data-respond="cooperar">Cooperar</button>
+                </div>
+              </article>
+
+              <article class="card cap">
+                <span class="kind">Capacidade · exemplo</span>
+                <h4>Fotografia e documentação territorial</h4>
+                <p>Disponibilidade para colaborar em iniciativas locais.</p>
+                <div class="meta">
+                  <span class="tagchip"><b>oferece</b> fotografia · documentação</span>
+                  <span class="tagchip"><b>identidade produtiva</b> portfólio vivo</span>
+                </div>
+                <div class="row">
+                  <button class="btn btn-primary" data-respond="conhecer">Conhecer</button>
+                  <button class="btn btn-ghost" data-respond="conectar">Conectar</button>
+                </div>
+              </article>
+            </div>
+            <p class="feed-status" id="feed-status" aria-live="polite"></p>
+          </div>
+
+          <div class="altview" id="alt-view" hidden>
+            <div class="rows" id="alt-rows"></div>
+          </div>
+        </div>
+
+        <aside class="rail" aria-label="TxAI, inteligência cooperativa">
+          <span class="online">TxAI · articulando</span>
+          <div class="txai-body" data-txai aria-hidden="true"></div>
+          <h3>Como posso ajudar você a realizar sua próxima ação?</h3>
+          <p class="say" id="txai-say" aria-live="polite">Eu recupero o que a rede já sabe,
+            encontro quem pode cooperar e deixo a decisão com você.</p>
+          <div class="suggest" role="group" aria-label="Perguntas de exemplo">
+            <button data-ask="Quero mapear as áreas de enchente">Mapear enchentes</button>
+            <button data-ask="Quero organizar uma oficina de arte">Oficina de arte</button>
+            <button data-ask="Tenho uma habilidade para oferecer">Oferecer habilidade</button>
+          </div>
+          <form id="txai-form">
+            <label for="txai-input">Converse com TxAI</label>
+            <div class="askrow">
+              <input id="txai-input" type="text" placeholder="Converse com TxAI…" autocomplete="off" />
+              <button class="btn btn-primary" type="submit">Enviar</button>
+            </div>
+          </form>
+          <p class="fine">neste conceito, as respostas são ilustrativas — a inteligência
+            contextual real entra com a conexão à Memória Viva.</p>
+        </aside>
+      </div>
+    </div>
+    <p class="app-note"><b>leitura:</b> a complexidade fica por trás da simplicidade.
+      Privacidade, fontes, autorização e compromissos aparecem no momento pertinente —
+      não como menu para decorar.</p>
+  </div>
+</section>
+
+<!-- ================= 3 · CADA PRESENÇA, SEU ESPAÇO ================= -->
+<section id="espacos">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Praças conectadas</span>
+      <h2>Cada presença com <span class="gold">seu próprio espaço.</span></h2>
+      <p class="sub">Grupos independentes, subgrupos e relações entre grupos: ambientes próprios,
+        conectados entre si — com <b>identidade produtiva, patrimônio e continuidade</b> das
+        realizações de cada um.</p>
+    </div>
+
+    <div class="spaces-grid">
+      <div class="constellation">
+        <svg viewBox="0 0 600 340" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M60,290 Q300,20 540,280"/>
+          <path d="M110,120 L490,120 M300,60 L120,300 M300,60 L480,300"/>
+        </svg>
+        <div class="space-nodes" id="space-nodes" role="group" aria-label="Presenças com espaço próprio"></div>
+        <p class="cap">toque numa presença para ver o que o espaço dela guarda e conecta</p>
+      </div>
+
+      <article class="space-detail" aria-live="polite">
+        <span class="kind" id="space-kind">Espaço</span>
+        <h3 id="space-name">A Praça</h3>
+        <p id="space-desc"></p>
+        <ul id="space-list"></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4 · O QUE É APROVEITADO, O QUE É NOSSO ================= -->
+<section id="camadas">
+  <div class="wrap">
+    <div class="layers">
+      <div class="sec-head" style="margin:0">
+        <span class="eyebrow">Composição</span>
+        <h2>O que seria aproveitado, <span class="hl">o que seria nosso.</span></h2>
+        <p class="sub">A camada social madura entra como infraestrutura; a identidade, a memória
+          e a cooperação produtiva são do DigItap. O TxAI articula as duas — <b>sem que quem
+          usa precise conhecer a arquitetura</b> para aproveitar tudo o que ela oferece.</p>
+        <p class="sub">O DigItap não deveria parecer complexo. <b>Deveria parecer poderoso.</b></p>
+      </div>
+
+      <div class="layer-table" role="table" aria-label="Camadas da plataforma e suas origens">
+        <div class="layer-row head" role="row"><span class="what">Camada</span><span class="who">Origem</span></div>
+        <div class="layer-row" role="row"><span class="what">Feed, chat e notificações</span><span class="who hylo">Hylo</span></div>
+        <div class="layer-row" role="row"><span class="what">Comunidades e grupos</span><span class="who hylo">Hylo</span></div>
+        <div class="layer-row" role="row"><span class="what">Eventos e organização coletiva</span><span class="who hylo">Hylo</span></div>
+        <div class="layer-row" role="row"><span class="what">Marca, arte e experiência territorial</span><span class="who ours">DigItap + Muse</span></div>
+        <div class="layer-row" role="row"><span class="what">Memória Viva</span><span class="who ours">DigItap</span></div>
+        <div class="layer-row" role="row"><span class="what">Biblioteca de Ações</span><span class="who ours">DigItap</span></div>
+        <div class="layer-row" role="row"><span class="what">Cooperação produtiva e econômica</span><span class="who ours">DigItap</span></div>
+        <div class="layer-row" role="row"><span class="what">Inteligência contextual e corpo computacional</span><span class="who txai">TxAI</span></div>
+        <div class="layer-row" role="row"><span class="what">Comunicação entre inteligências</span><span class="who ours">DigItap + MCP</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5 · CAMINHO TÉCNICO ================= -->
+<section id="caminho">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Tecnicamente</span>
+      <h2>Preservar o núcleo, <span class="gold">mudar a apresentação,</span> conectar por contratos.</h2>
+      <p class="sub">Um fork integral é um ponto de partida funcional muito mais amplo que um
+        template de site: frontend, backend, mobile e pacotes compartilhados. A decisão de
+        adotá-lo como base vem de evidência, não de entusiasmo.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Fork integral</h3>
+        <p>Partir do repositório completo, preservando inicialmente o núcleo funcional.</p></div>
+      <div class="step"><span class="n">02</span><h3>Camada de apresentação</h3>
+        <p>Modificar a experiência: identidade visual do Muse, território, TxAI como guia.</p></div>
+      <div class="step"><span class="n">03</span><h3>Contratos de API</h3>
+        <p>Conectar as funcionalidades do DigItap resolvendo identidade, permissões e
+          consistência dos dados.</p></div>
+      <div class="step"><span class="n">04</span><h3>Sem misturar bancos</h3>
+        <p>Não fundir os dois bancos de imediato nem abandonar o MVP atual.</p></div>
+      <div class="step test"><span class="n">05 · primeiro teste</span><h3>Hylo com a nossa cara + Memória Viva</h3>
+        <p>Rodar com a experiência visual do Muse e uma conexão real com a Memória Viva.
+          Se demonstrar menos esforço, boa experiência humana e segurança, há evidência
+          para decidir se o fork vira a base principal.</p></div>
+    </div>
+
+    <div class="honest">
+      <p><b>Estado honesto:</b> ainda não criamos esse fork integrado, e a interface local
+        precisa ser desbloqueada e homologada. Esta página mostra a direção de produto —
+        entrada, plataforma, espaços e camadas — <b>não funcionalidades já integradas.</b></p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================= 6 · ARQUIVO: AS TRÊS VARIAÇÕES ================= -->
+<section class="archive" id="arquivo">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="eyebrow">Arquivo · 1º viewport</span>
+      <h2>As três variações, <span class="hl">preservadas.</span></h2>
+      <p class="sub">Restauradas como arquivo neste mesmo espaço: as propostas originais de
+        primeiro viewport, com headline, CTAs, presença do TxAI e a hipótese de cada uma.
+        A direção atual continua acima — <b>aqui fica o registro para revisão e decisão</b>,
+        sem substituir o que já avançou.</p>
+    </div>
+
+    <div class="archive-tabs" role="tablist" aria-label="Variações arquivadas do primeiro viewport">
+      <button class="archive-tab" role="tab" id="tab-var1" aria-selected="true"
+        aria-controls="panel-var1" data-var="1">1 · Principal</button>
+      <button class="archive-tab" role="tab" id="tab-var2" aria-selected="false"
+        aria-controls="panel-var2" data-var="2">2 · Realização</button>
+      <button class="archive-tab" role="tab" id="tab-var3" aria-selected="false"
+        aria-controls="panel-var3" data-var="3">3 · Território</button>
+    </div>
+
+    <div class="archive-stage">
+      <canvas class="stars" aria-hidden="true"></canvas>
+
+      <!-- Variação 1 · Principal -->
+      <article class="var-panel var1" id="panel-var1" role="tabpanel" aria-labelledby="tab-var1">
+        <nav class="topnav" aria-label="DigItap — variação 1">
+          <span class="wordmark">Dig<b>Itap</b><i>.</i></span>
+          <span class="place">Itaperuna, RJ<br /><b>do território para o mundo</b></span>
+        </nav>
+        <div class="var1-grid">
+          <div class="var-copy">
+            <span class="eyebrow">DigItap</span>
+            <h3>Um mundo de possibilidades <span class="hl">começa onde você está.</span></h3>
+            <p class="sub">Conecte <b>conhecimentos, pessoas e oportunidades</b>.
+              Transforme ideias em realizações.</p>
+            <div class="ctas">
+              <button class="cta cta-primary" data-archive-cta="Explorar possibilidades">Explorar possibilidades <span aria-hidden="true">→</span></button>
+              <button class="cta cta-ghost" data-archive-cta="Conhecer o DigItap">Conhecer o DigItap</button>
+            </div>
+          </div>
+          <div class="var-txai" aria-label="TxAI online, fazendo a pergunta de abertura">
+            <span class="online">TxAI online</span>
+            <div class="txai-body" data-txai aria-hidden="true"></div>
+            <div>
+              <span class="who">txai@digitap:~$</span>
+              <p class="say">O que você quer realizar hoje?<span class="cursor" aria-hidden="true"></span></p>
+            </div>
+            <div class="var-chips" role="group" aria-label="O que se conecta">
+              <button class="var-chip" data-archive-chip="conhecimento" aria-pressed="false">conhecimento</button>
+              <button class="var-chip" data-archive-chip="pessoas" aria-pressed="false">pessoas</button>
+              <button class="var-chip" data-archive-chip="oportunidades" aria-pressed="false">oportunidades</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Variação 2 · Realização -->
+      <article class="var-panel var2" id="panel-var2" role="tabpanel" aria-labelledby="tab-var2" hidden>
+        <nav class="topnav" aria-label="DigItap — variação 2">
+          <span class="wordmark">Dig<b>Itap</b><i>.</i></span>
+          <span class="place">Itaperuna, RJ<br /><b>do território para o mundo</b></span>
+        </nav>
+        <div class="var2-body">
+          <span class="eyebrow">DigItap · realização</span>
+          <h3>Sua ideia pode virar <span class="hl">realização</span> aqui.</h3>
+          <p class="sub">O DigItap conecta <b>o que você sabe, quem você conhece e o que
+            você precisa</b> — em Itaperuna e além.</p>
+          <span class="online">TxAI online · escutando</span>
+          <div class="txai-body" data-txai aria-hidden="true"></div>
+          <div class="var-chips" role="group" aria-label="O que você traz">
+            <button class="var-chip" data-archive-chip="ideia" aria-pressed="false">Tenho uma ideia</button>
+            <button class="var-chip" data-archive-chip="habilidade" aria-pressed="false">Tenho uma habilidade</button>
+            <button class="var-chip" data-archive-chip="pessoas2" aria-pressed="false">Procuro pessoas</button>
+          </div>
+          <p class="var2-line" id="var2-line"><b>txai&gt;</b> me conta o que você traz — eu ajudo a conectar.</p>
+          <div class="ctas">
+            <button class="cta cta-primary" data-archive-cta="Começar uma realização">Começar uma realização <span aria-hidden="true">→</span></button>
+            <button class="cta cta-ghost" data-archive-cta="Ver como funciona">Ver como funciona</button>
+          </div>
+        </div>
+      </article>
+
+      <!-- Variação 3 · Território -->
+      <article class="var-panel var3" id="panel-var3" role="tabpanel" aria-labelledby="tab-var3" hidden>
+        <nav class="topnav" aria-label="DigItap — variação 3">
+          <span class="wordmark">Dig<b>Itap</b><i>.</i></span>
+          <span class="place">Itaperuna, RJ<br /><b>do território para o mundo</b></span>
+        </nav>
+        <div class="var3-body">
+          <span class="eyebrow">DigItap · Itaperuna</span>
+          <h3>Uma internet <span class="gold">com raízes.</span></h3>
+          <p class="sub">Tecnologia que nasce no território, conecta pessoas e transforma
+            conhecimento em <b>realização</b> — do território para o mundo.</p>
+          <div class="ctas">
+            <button class="cta cta-primary" data-archive-cta="Entrar no território">Entrar no território <span aria-hidden="true">→</span></button>
+            <button class="cta cta-ghost" data-archive-cta="Conhecer o DigItap">Conhecer o DigItap</button>
+          </div>
+        </div>
+        <div class="var3-txai" aria-label="TxAI explorando a paisagem de Itaperuna">
+          <div class="txai-body" data-txai aria-hidden="true"></div>
+          <span class="online">TxAI</span>
+        </div>
+        <div class="landscape" aria-hidden="true"><pre data-landscape></pre></div>
+        <div class="marcos" role="group" aria-label="Marcos do território">
+          <button class="marco" data-archive-chip="rio" aria-pressed="false"><b>◉</b> Rio Muriaé</button>
+          <button class="marco" data-archive-chip="matriz" aria-pressed="false"><b>◉</b> Matriz</button>
+          <button class="marco" data-archive-chip="ponte" aria-pressed="false"><b>◉</b> Ponte</button>
+          <button class="marco" data-archive-chip="cristo" aria-pressed="false"><b>◉</b> Cristo</button>
+        </div>
+      </article>
+    </div>
+
+    <p class="var-status" id="archive-status" aria-live="polite"></p>
+
+    <article class="hypothesis" aria-live="polite">
+      <span class="kind" id="hyp-kind">Hipótese · Variação 1</span>
+      <h3 id="hyp-title">Principal — possibilidade + pergunta viva</h3>
+      <p id="hyp-text"></p>
+    </article>
+
+    <div class="five-sec" aria-label="Critério dos cinco segundos">
+      <div class="cell"><span class="n">5s · 01</span><h4>O que é o DigItap?</h4>
+        <p>A pessoa deve responder com as próprias palavras: conectar conhecimentos,
+          pessoas e oportunidades para realizar.</p></div>
+      <div class="cell"><span class="n">5s · 02</span><h4>Há alguém vivo aqui?</h4>
+        <p>O TxAI aparece online, com corpo, nome e uma pergunta dirigida a quem chegou —
+          não como chatbot flutuante.</p></div>
+      <div class="cell"><span class="n">5s · 03</span><h4>Para onde clicar?</h4>
+        <p>Um CTA principal evidente e um secundário discreto. Nenhum dos dois sob o
+          avatar, nenhum competindo com a paisagem.</p></div>
+    </div>
+
+    <p class="foot">
+      <span><b>identidade</b> branding 4.1 · ASCII · terminal · código vivo</span>
+      <span><b>composição</b> capacidade social + experiência territorial + inteligência cooperativa</span>
+      <span><b>arquivo</b> três variações do 1º viewport, preservadas para revisão</span>
+      <span><b>decisão</b> revisão crítica do ChatGPT · direção de Marcos</span>
+    </p>
+  </div>
+</section>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- corpo ASCII do TxAI (companheiro neon) ---------- */
+  var TXAI =
+"      <span class='t'>❧</span>  <span class='g'>✦</span>\n" +
+"       <span class='v'>╲│╱</span>\n" +
+"    <span class='m'>╭──┴──╮</span>\n" +
+"  <span class='m'>╭╱</span> <span class='v'>░▒░▒░</span> <span class='m'>╲╮</span>   <span class='g'>✦</span>\n" +
+" <span class='m'>◉</span>│ <span class='eyes'>◉   ◉</span> │<span class='m'>◉</span> <span class='v'>╱</span>\n" +
+"  <span class='m'>╰╲</span>  <span class='g'>⌒</span>  <span class='m'>╱╯</span><span class='v'>╱</span>\n" +
+"    <span class='m'>╰──┬──╯</span>\n" +
+" <span class='t'>╱╱</span>│<span class='v'>▓▒</span><span class='m'>◉</span><span class='v'>▒▓</span>│<span class='v'>╲</span>\n" +
+"<span class='t'>╱╱</span> │<span class='v'>▓</span>&lt;/&gt;<span class='v'>▓</span>│\n" +
+"<span class='t'>╱</span>  │<span class='v'>▓▒▓▒▓</span>│\n" +
+"    <span class='v'>╱</span>│   │<span class='v'>╲</span>\n" +
+"   <span class='v'>╱</span> <span class='m'>╰───╯</span> <span class='v'>╲</span>\n" +
+"  <span class='m'>▓▓▓</span>     <span class='m'>▓▓▓</span>\n" +
+" <span class='t'>╱│╲</span>     <span class='t'>╱│╲</span>";
+  document.querySelectorAll("[data-txai]").forEach(function(el){ el.innerHTML = TXAI; });
+  if(!reduced){
+    setInterval(function(){
+      document.querySelectorAll(".txai-body .eyes").forEach(function(e){
+        e.textContent = "─   ─";
+        setTimeout(function(){ e.textContent = "◉   ◉"; }, 160);
+      });
+    }, 3400);
+  }
+
+  /* ---------- constelação da entrada ---------- */
+  document.querySelectorAll(".stars").forEach(function(cv){
+    var ctx = cv.getContext("2d"), pts = [], W, H;
+    function size(){
+      var r = cv.parentElement.getBoundingClientRect();
+      W = cv.width = Math.max(320, r.width); H = cv.height = Math.max(420, r.height);
+      pts = [];
+      var n = Math.round(W * H / 24000);
+      for(var i=0;i<n;i++) pts.push({x:Math.random()*W, y:Math.random()*H,
+        r:Math.random()*1.4+.4, p:Math.random()*6.28,
+        c:["#00E5FF","#8738F2","#FF2EA6","#C58B44"][i%4]});
+    }
+    function draw(t){
+      ctx.clearRect(0,0,W,H);
+      pts.forEach(function(p){
+        ctx.globalAlpha = reduced ? .55 : .35 + .45*Math.abs(Math.sin(t/1400 + p.p));
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.29); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+      if(!reduced) requestAnimationFrame(draw);
+    }
+    size(); draw(0);
+    window.addEventListener("resize", function(){ size(); draw(0); });
+  });
+
+  /* ---------- paisagem ASCII de Itaperuna ---------- */
+  var LAND = [
+"                                                                                    ✦",
+"        ✦                    ·                ✦                      ·",
+"                                          †",
+"                                         ╱│╲",
+"      ╭─╮   ╭─╮                          │ │              ╱╲",
+"      │◉│   │◉│        ╱╲                │◉│            ╱  ╲        ╱╲",
+"   ___│ │___│ │___    ╱  ╲    __________│ │________  ╱    ╲______╱  ╲___",
+"  ╱  ▓▓▓▓▓▓▓▓▓▓▓  ╲ ╱ ▒▒ ╲  ╱  ░░  ░░  ░░  ░░  ╲╱  ▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒  ╲",
+" ╱ ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ╲▒▒▒▒╲╱ ░░  ░░  ░░  ░░  ░░  ░╲▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒╲",
+"╱▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓╲▒▒╲ ░░  ░░  ░░  ░░  ░░  ░░ ╲▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒╲",
+"▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓",
+"▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒",
+"≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈",
+" ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~  ~ ~",
+"≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈≈"
+  ].join("\n");
+  document.querySelectorAll("[data-landscape]").forEach(function(landEl){
+    landEl.innerHTML = LAND
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/†/g,"<span class='g'>†</span>")
+      .replace(/✦/g,"<span class='g'>✦</span>")
+      .replace(/◉/g,"<span class='m'>◉</span>")
+      .replace(/≈+/g,function(s){return "<span class='t'>"+s+"</span>";})
+      .replace(/▓+/g,function(s){return "<span class='v'>"+s+"</span>";});
+  });
+
+  /* ---------- pergunta digitada na entrada ---------- */
+  var typedEl = document.querySelector("[data-typed]");
+  var QUESTION = "O que vamos realizar hoje?";
+  if(typedEl && !reduced){
+    var ti = 0; typedEl.textContent = "";
+    var timer = setInterval(function(){
+      ti++; typedEl.textContent = QUESTION.slice(0, ti);
+      if(ti >= QUESTION.length) clearInterval(timer);
+    }, 46);
+  }
+
+  /* ================= plataforma: visões ================= */
+  var VIEWS = {
+    "feed":       { label:"Feed", title:"O que vamos realizar hoje?",
+      lede:"Publique, peça ajuda, ofereça o que sabe ou crie uma atividade. O TxAI ajuda a conectar pessoas, conhecimentos e oportunidades.",
+      txai:"Eu recupero o que a rede já sabe, encontro quem pode cooperar e deixo a decisão com você." },
+    "comunidades":{ label:"Comunidades", title:"Comunidades conectadas",
+      lede:"Grupos independentes e subgrupos, cada um com seu ambiente — ligados por relações, não fundidos num feed só.",
+      txai:"Posso mostrar quais comunidades conversam com a sua e onde uma necessidade encontra capacidade.",
+      rows:[
+        ["◉","A Praça","Iniciativa comunitária de Itaperuna e região, com espaço próprio e pontes para os demais."],
+        ["◉","MÃE — Movimento dos Atingidos por Enchentes","Voz própria de causa, conectada ao território e à memória das águas."],
+        ["◉","Subgrupos e relações","Um coletivo dentro de outro, uma comunidade parceira de outra: governança de cada espaço preservada."]
+      ]},
+    "territorio": { label:"Território", title:"O território como interface",
+      lede:"Mapa, marcos e registros do lugar onde a realização acontece — do Rio Muriaé às praças.",
+      txai:"Entrando pelo rio, eu junto registros, conhecimentos e quem já cuida dessas margens.",
+      rows:[
+        ["≈","Rio Muriaé","Registros, memória e iniciativas ao longo do rio, ponta a ponta."],
+        ["◉","Marcos vivos","Matriz, ponte, Cristo: pontos de referência que abrem comunidades, encontros e memória."],
+        ["▦","Mapa de capacidades","Quem sabe o quê, onde: necessidades e ofertas lidas no território."]
+      ]},
+    "encontros":  { label:"Encontros", title:"Encontros que viram realização",
+      lede:"Conversas e mensagens que aproximam quem precisa de quem pode — com contexto, não só contato.",
+      txai:"Quando duas presenças se encontram, eu trago o que cada uma já realizou e o que procuram.",
+      rows:[
+        ["◉","Necessidade × capacidade","O encontro nasce do cruzamento: quem pede, quem oferece, quem conhece o caminho."],
+        ["✦","Conversas com memória","A conversa carrega proveniência: de onde veio cada conhecimento compartilhado."],
+        ["◉","Acordos claros","Compromissos aparecem no momento pertinente, com autorização de quem participa."]
+      ]},
+    "atividades": { label:"Atividades", title:"Atividades e organização coletiva",
+      lede:"Eventos, oficinas e mutirões organizados pela rede — do convite à evidência do que foi feito.",
+      txai:"Posso ajudar a montar a atividade: pessoas, materiais, espaço e o registro do resultado.",
+      rows:[
+        ["✦","Criar atividade","Uma ideia vira atividade com responsáveis, recursos e território definidos."],
+        ["◉","Organização coletiva","Papéis e governança do grupo que realiza, sem burocracia de sistema."],
+        ["▦","Evidência e continuidade","O que foi feito vira realização registrada, não post que some no feed."]
+      ]},
+    "memoria":    { label:"Memória Viva", title:"Memória Viva",
+      lede:"O que o território aprendeu, investigou, decidiu e produziu — consultável, com proveniência e guardiões.",
+      txai:"É aqui que eu trabalho a partir do que já construímos, em vez de começar do zero a cada conversa.",
+      rows:[
+        ["❧","Conhecimento com proveniência","Cada registro sabe de onde veio, quem cuida dele e quem pode acessá-lo."],
+        ["◉","Correções vivas","A memória reconhece correções e trabalhos anteriores — não é cópia estática."],
+        ["✦","Contribuir de volta","Realizações novas alimentam a memória, mediante aprovação de quem guarda."]
+      ]},
+    "biblioteca": { label:"Biblioteca", title:"Biblioteca de Ações",
+      lede:"Caminhos já percorridos por outros: como uma oficina, um mapa ou uma cooperativa foi realizada.",
+      txai:"Antes de reinventar, eu procuro na biblioteca quem já fez algo parecido — e o que aprendeu.",
+      rows:[
+        ["▦","Ações reutilizáveis","Procedimentos, materiais e aprendizados prontos para adaptar ao seu contexto."],
+        ["◉","Quem já fez","A ação aponta para as pessoas e espaços que a realizaram."],
+        ["❧","Patrimônio produtivo","Cada realização bem registrada vira capacidade para a próxima."]
+      ]},
+    "meu-espaco": { label:"Meu Espaço", title:"Meu Espaço",
+      lede:"Sua identidade produtiva: o que você sabe, o que já realizou e o que procura — sob seu controle.",
+      txai:"Seu espaço é seu: eu só uso o que você autorizar, e mostro o que foi compartilhado.",
+      rows:[
+        ["◉","Identidade produtiva","Habilidades, portfólio e histórico de realizações que permanecem seus."],
+        ["✦","Minhas conexões","Comunidades, encontros e cooperações em que você participa."],
+        ["❧","Autorizações","Privacidade e permissões visíveis e revogáveis, no momento em que importam."]
+      ]}
+  };
+  var ORDER = ["feed","comunidades","territorio","encontros","atividades","memoria","biblioteca","meu-espaco"];
+
+  var navList = document.getElementById("sidenav-list");
+  var viewTitle = document.getElementById("view-title");
+  var viewLede = document.getElementById("view-lede");
+  var feedView = document.getElementById("feed-view");
+  var altView = document.getElementById("alt-view");
+  var altRows = document.getElementById("alt-rows");
+  var txaiSay = document.getElementById("txai-say");
+  var entryStatus = document.getElementById("entry-status");
+
+  ORDER.forEach(function(id){
+    var li = document.createElement("li");
+    var btn = document.createElement("button");
+    btn.className = "navitem";
+    btn.setAttribute("data-view", id);
+    if(id === "feed") btn.setAttribute("aria-current", "page");
+    var dot = document.createElement("span"); dot.className = "dot"; dot.textContent = "◉";
+    btn.appendChild(dot);
+    btn.appendChild(document.createTextNode(VIEWS[id].label));
+    btn.addEventListener("click", function(){ showView(id); });
+    li.appendChild(btn);
+    navList.appendChild(li);
+  });
+
+  function showView(id, keepStatus){
+    var v = VIEWS[id];
+    if(!v) return;
+    if(!keepStatus) entryStatus.textContent = "";
+    navList.querySelectorAll(".navitem").forEach(function(b){
+      if(b.getAttribute("data-view") === id) b.setAttribute("aria-current","page");
+      else b.removeAttribute("aria-current");
+    });
+    viewTitle.textContent = v.title;
+    viewLede.textContent = v.lede;
+    txaiSay.textContent = v.txai;
+    if(id === "feed"){
+      feedView.hidden = false; altView.hidden = true;
+    } else {
+      feedView.hidden = true; altView.hidden = false;
+      altRows.innerHTML = "";
+      v.rows.forEach(function(r){
+        var row = document.createElement("div"); row.className = "altrow";
+        var g = document.createElement("span"); g.className = "glyph"; g.textContent = r[0];
+        var box = document.createElement("div");
+        var h = document.createElement("h4"); h.textContent = r[1];
+        var p = document.createElement("p"); p.textContent = r[2];
+        box.appendChild(h); box.appendChild(p);
+        row.appendChild(g); row.appendChild(box);
+        altRows.appendChild(row);
+      });
+    }
+  }
+
+  /* entrada: elementos da paisagem levam a funcionalidades */
+  document.querySelectorAll("[data-enter]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var dest = btn.getAttribute("data-enter");
+      var via = btn.getAttribute("data-via");
+      if(dest === "contribuir"){
+        showView("feed");
+        setAction("oferecer");
+        entryStatus.textContent = "→ você entrou para contribuir: conte o que você oferece.";
+        document.getElementById("plataforma").scrollIntoView({behavior: reduced ? "auto" : "smooth"});
+        setTimeout(function(){ document.getElementById("composer-text").focus({preventScroll:true}); }, reduced ? 0 : 650);
+        return;
+      }
+      showView(dest);
+      entryStatus.textContent = via
+        ? "→ você entrou pelo marco " + via + ": " + VIEWS[dest].label + "."
+        : "";
+      document.getElementById("plataforma").scrollIntoView({behavior: reduced ? "auto" : "smooth"});
+    });
+  });
+
+  /* ---------- composer: ação simples, infraestrutura por trás ---------- */
+  var ACTIONS = {
+    publicar:  { label:"Publicar na minha rede", ph:"Compartilhe uma ideia, necessidade ou conhecimento…",
+      hint:"por trás: Memória Viva, identidade e proveniência", kind:"Publicação",
+      txai:"Publicando, eu registro com proveniência e conecto com quem pode se importar." },
+    pedir:     { label:"Pedir ajuda à rede", ph:"Do que você precisa? Pessoas, materiais, conhecimento, espaço…",
+      hint:"por trás: capacidades, necessidades e Encontros", kind:"Necessidade",
+      txai:"Me conta a necessidade que eu procuro capacidades e conhecimentos na rede." },
+    oferecer:  { label:"Oferecer uma capacidade", ph:"O que você sabe fazer e pode oferecer ao território?",
+      hint:"por trás: identidade produtiva, portfólio e descoberta", kind:"Capacidade",
+      txai:"O que você sabe fazer é patrimônio. Eu ajudo a encontrar quem precisa disso." },
+    atividade: { label:"Criar uma atividade", ph:"Que atividade você quer realizar? Onde, com quem, com o quê?",
+      hint:"por trás: Atividades, cooperação e território", kind:"Atividade",
+      txai:"Vamos montar: pessoas, materiais, espaço — e o registro do que for realizado." }
+  };
+  var currentAction = "publicar";
+  var composerLabel = document.getElementById("composer-label");
+  var composerText = document.getElementById("composer-text");
+  var composerHint = document.getElementById("composer-hint");
+  var feedStatus = document.getElementById("feed-status");
+  var cards = document.getElementById("cards");
+
+  function setAction(id){
+    currentAction = id;
+    document.querySelectorAll("[data-action]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-action") === id ? "true" : "false");
+    });
+    composerLabel.textContent = ACTIONS[id].label;
+    composerText.placeholder = ACTIONS[id].ph;
+    composerHint.textContent = ACTIONS[id].hint;
+    txaiSay.textContent = ACTIONS[id].txai;
+  }
+  document.querySelectorAll("[data-action]").forEach(function(btn){
+    btn.addEventListener("click", function(){ setAction(btn.getAttribute("data-action")); });
+  });
+
+  document.getElementById("composer").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var text = composerText.value.trim();
+    if(!text){
+      feedStatus.textContent = "txai> escreve uma linha primeiro — ideia, necessidade ou conhecimento.";
+      composerText.focus();
+      return;
+    }
+    var card = document.createElement("article");
+    card.className = "card draft";
+    var kind = document.createElement("span");
+    kind.className = "kind";
+    kind.textContent = ACTIONS[currentAction].kind + " · rascunho seu";
+    var h = document.createElement("h4");
+    h.textContent = text.length > 90 ? text.slice(0, 90) + "…" : text;
+    var p = document.createElement("p");
+    p.textContent = "Preparado nesta tela para você revisar. Nada foi publicado nem salvo — " +
+      "na plataforma real, publicar pede sua confirmação e mostra quem pode ver.";
+    card.appendChild(kind); card.appendChild(h); card.appendChild(p);
+    cards.insertBefore(card, cards.firstChild);
+    composerText.value = "";
+    feedStatus.textContent = "txai> rascunho pronto no topo do feed. Revisar antes de publicar é parte do caminho.";
+    txaiSay.textContent = "Preparei seu rascunho. Quando publicar de verdade, eu conecto com pessoas e conhecimentos relevantes — com sua autorização.";
+  });
+
+  /* ---------- respostas aos cartões de exemplo ---------- */
+  var RESPOND = {
+    contribuir:"Boa. Contribuir aqui é entrar na realização: registros, conhecimento ou presença. Eu junto você a quem já está mapeando.",
+    cooperar:"Cooperar é assumir uma parte junto. Eu mostro o que falta, quem já está e onde sua capacidade encaixa.",
+    conhecer:"Conhecer é ver a identidade produtiva da pessoa: o que já realizou e como trabalha.",
+    conectar:"Conectar abre a conversa com contexto: sua necessidade de um lado, a capacidade dela do outro."
+  };
+  document.querySelectorAll("[data-respond]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var msg = RESPOND[btn.getAttribute("data-respond")];
+      txaiSay.textContent = msg;
+      feedStatus.textContent = "txai> " + msg;
+    });
+  });
+
+  /* ---------- conversa ilustrativa com TxAI ---------- */
+  function txaiReply(q){
+    var s = q.toLowerCase();
+    if(/enchente|rio|muria|mapa|mapear|vulner/.test(s))
+      return "Para mapear áreas de enchente, eu recupero registros da Memória Viva, junto quem conhece as margens e proponho um mutirão de documentação. Começamos pelo trecho que você conhece?";
+    if(/oficina|arte|curso|aula|ensinar/.test(s))
+      return "Uma oficina precisa de pessoas, materiais e espaço. Posso procurar quem oferece cada parte na rede e recuperar como oficinas parecidas foram feitas na Biblioteca de Ações.";
+    if(/oferec|habilidade|sei fazer|trabalho|servi/.test(s))
+      return "Sua habilidade vira capacidade no seu espaço, com seu histórico de realizações. Eu conecto com necessidades parecidas — você decide com quem conversa.";
+    if(/ajuda|preciso|procuro|necessidade/.test(s))
+      return "Me conta a necessidade com o máximo de contexto: onde, para quando, o que já tentou. Eu procuro capacidades, conhecimentos e encontros possíveis.";
+    if(/memória|memoria|história|historia|registro/.test(s))
+      return "A Memória Viva guarda o que o território aprendeu, com proveniência e guardiões. Eu consulto o que você tem autorização de ver e mostro as fontes.";
+    if(/comunidade|grupo|praça|praca|mãe|mae/.test(s))
+      return "Cada presença tem seu espaço conectado aos outros: A Praça, MÃE, coletivos, comércios, pesquisadores. Posso mostrar quais conversam com o que você procura.";
+    return "Entendi. Eu articulo a rede por trás: procuro pessoas, conhecimentos e realizações parecidas, e trago caminhos para você decidir. Quer detalhar um pouco mais?";
+  }
+  document.getElementById("txai-form").addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var input = document.getElementById("txai-input");
+    var q = input.value.trim();
+    if(!q) return;
+    txaiSay.textContent = txaiReply(q);
+    input.value = "";
+  });
+  document.querySelectorAll("[data-ask]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      txaiSay.textContent = txaiReply(btn.getAttribute("data-ask"));
+    });
+  });
+
+  /* ================= espaços conectados ================= */
+  var SPACES = [
+    { id:"praca", name:"A Praça", big:true, kind:"Iniciativa comunitária · Itaperuna e região",
+      desc:"Ambiente próprio da iniciativa, conectado às demais presenças do território — <b>praça que conversa com praças</b>, sem perder a própria governança.",
+      list:["<b>Guarda:</b> realizações, registros e aprendizados da iniciativa",
+            "<b>Conecta:</b> pessoas, coletivos e instituições do entorno",
+            "<b>Continuidade:</b> patrimônio que permanece além de cada ação"] },
+    { id:"mae", name:"MÃE", big:true, kind:"Movimento dos Atingidos por Enchentes",
+      desc:"Voz própria de causa, com espaço próprio: o movimento decide o que publica, o que guarda e com quem coopera.",
+      list:["<b>Guarda:</b> memória das enchentes e das lutas do território",
+            "<b>Conecta:</b> atingidos, pesquisadores e iniciativas de prevenção",
+            "<b>Continuidade:</b> evidência organizada para o próximo ciclo das águas"] },
+    { id:"digitap", name:"DigItap", big:true, kind:"Infraestrutura de memória e realização",
+      desc:"O espaço da própria plataforma: investigações, decisões e realizações públicas, com transparência verificável.",
+      list:["<b>Guarda:</b> Memória Viva, Biblioteca de Ações e histórico de decisões",
+            "<b>Conecta:</b> todas as presenças, sem possuir o que é delas",
+            "<b>Continuidade:</b> patrimônio do território, não da ferramenta"] },
+    { id:"artistas", name:"Artistas", kind:"Presenças criadoras",
+      desc:"Portfólio vivo e identidade produtiva: obra, processo e disponibilidade para colaborar, no mesmo espaço.",
+      list:["<b>Guarda:</b> obra e trajetória com proveniência",
+            "<b>Conecta:</b> oficinas, encomendas e colaborações locais",
+            "<b>Continuidade:</b> reputação construída por realizações"] },
+    { id:"comerciantes", name:"Comerciantes", kind:"Economia do território",
+      desc:"O comércio local como presença: oferta, necessidade e cooperação produtiva com a rede ao redor.",
+      list:["<b>Guarda:</b> identidade do negócio e histórico de trocas",
+            "<b>Conecta:</b> clientes, fornecedores e iniciativas do bairro",
+            "<b>Continuidade:</b> prosperidade que circula no território"] },
+    { id:"instituicoes", name:"Instituições", kind:"Presenças institucionais",
+      desc:"Escolas, órgãos e organizações com ambiente próprio e relações claras com comunidades e coletivos.",
+      list:["<b>Guarda:</b> programas, registros e compromissos públicos",
+            "<b>Conecta:</b> comunidades atendidas e parceiros de execução",
+            "<b>Continuidade:</b> memória institucional além de cada gestão"] },
+    { id:"pesquisadores", name:"Pesquisadores", kind:"Investigação com o território",
+      desc:"Pesquisa que devolve: dados, métodos e resultados conectados a quem vive o que é estudado.",
+      list:["<b>Guarda:</b> investigações com fontes e autorizações claras",
+            "<b>Conecta:</b> comunidades, dados territoriais e outros estudos",
+            "<b>Continuidade:</b> conhecimento que fica onde foi produzido"] },
+    { id:"pessoas", name:"Pessoas", kind:"Cada pessoa, um espaço",
+      desc:"Seu espaço é sua identidade produtiva: o que sabe, o que realizou, o que procura — sob seu controle.",
+      list:["<b>Guarda:</b> habilidades, realizações e conexões suas",
+            "<b>Conecta:</b> comunidades e oportunidades a partir do que você oferece",
+            "<b>Continuidade:</b> sua trajetória permanece sua, mude a ferramenta que mudar"] }
+  ];
+  var nodesBox = document.getElementById("space-nodes");
+  var spaceKind = document.getElementById("space-kind");
+  var spaceName = document.getElementById("space-name");
+  var spaceDesc = document.getElementById("space-desc");
+  var spaceList = document.getElementById("space-list");
+
+  function showSpace(sp){
+    nodesBox.querySelectorAll(".space-node").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-space") === sp.id ? "true" : "false");
+    });
+    spaceKind.textContent = sp.kind;
+    spaceName.textContent = sp.name;
+    spaceDesc.innerHTML = sp.desc;
+    spaceList.innerHTML = "";
+    sp.list.forEach(function(item){
+      var li = document.createElement("li");
+      li.innerHTML = item;
+      spaceList.appendChild(li);
+    });
+  }
+  SPACES.forEach(function(sp){
+    var btn = document.createElement("button");
+    btn.className = "space-node" + (sp.big ? " big" : "");
+    btn.setAttribute("data-space", sp.id);
+    btn.setAttribute("aria-pressed", "false");
+    btn.textContent = sp.name;
+    btn.addEventListener("click", function(){ showSpace(sp); });
+    nodesBox.appendChild(btn);
+  });
+  showSpace(SPACES[0]);
+  showView("feed");
+
+  /* ================= arquivo: três variações ================= */
+  var HYPOTHESES = {
+    "1": { kind:"Hipótese · Variação 1", title:"Principal — possibilidade + pergunta viva",
+      text:"A headline promete possibilidade a partir de onde a pessoa está e a subheadline " +
+        "explica o mecanismo sem metáfora: conectar conhecimentos, pessoas e oportunidades. " +
+        "O TxAI aparece dentro da interface, online, fazendo a pergunta que abre a relação — " +
+        "“O que você quer realizar hoje?” — enquanto os CTAs ficam livres, grandes e fora do " +
+        "alcance do avatar. Microinteração: os três nós acendem ao toque, nomeando o que se " +
+        "conecta. Risco a observar: a cena do TxAI competir com o CTA no mobile." },
+    "2": { kind:"Hipótese · Variação 2", title:"Realização — começar pelo que a pessoa traz",
+      text:"A headline coloca a ideia da pessoa no centro e a subheadline nomeia as três " +
+        "matérias da conexão: o que você sabe, quem você conhece e o que você precisa. " +
+        "O TxAI escuta no meio da tela, não no canto: os chips deixam a pessoa se declarar — " +
+        "ideia, habilidade ou procura — antes do CTA, e a fala dele responde a cada escolha. " +
+        "Risco a observar: o centro cheio atrasar a leitura do CTA principal." },
+    "3": { kind:"Hipótese · Variação 3", title:"Território — raízes antes da função",
+      text:"A headline afirma pertencimento — uma internet com raízes — e a paisagem de " +
+        "Itaperuna em ASCII ocupa a base da tela: Rio Muriaé, Matriz, ponte e Cristo como " +
+        "marcos tocáveis. O TxAI explora a paisagem em vez de flutuar sobre ela, e o CTA " +
+        "convida a entrar no território. Risco a observar: a metáfora das raízes pedir um " +
+        "segundo a mais de interpretação que as outras duas." }
+  };
+  var hypKind = document.getElementById("hyp-kind");
+  var hypTitle = document.getElementById("hyp-title");
+  var hypText = document.getElementById("hyp-text");
+  var archiveStatus = document.getElementById("archive-status");
+  var archiveTabs = document.querySelectorAll(".archive-tab");
+
+  function showVariation(n){
+    archiveTabs.forEach(function(tab){
+      tab.setAttribute("aria-selected", tab.getAttribute("data-var") === n ? "true" : "false");
+    });
+    ["1","2","3"].forEach(function(i){
+      document.getElementById("panel-var" + i).hidden = i !== n;
+    });
+    hypKind.textContent = HYPOTHESES[n].kind;
+    hypTitle.textContent = HYPOTHESES[n].title;
+    hypText.textContent = HYPOTHESES[n].text;
+    archiveStatus.textContent = "";
+  }
+  archiveTabs.forEach(function(tab){
+    tab.addEventListener("click", function(){ showVariation(tab.getAttribute("data-var")); });
+  });
+  showVariation("1");
+
+  /* microinterações restauradas: nós, chips e marcos acendem ao toque */
+  var CHIP_LINES = {
+    conhecimento:"txai> conhecimento é o que o território já sabe — eu ajudo a encontrar e conectar.",
+    pessoas:"txai> pessoas são quem realiza: eu aproximo quem procura de quem pode.",
+    oportunidades:"txai> oportunidades nascem do encontro entre necessidade e capacidade.",
+    ideia:"txai> uma ideia é o começo. Me conta ela que eu procuro pessoas e conhecimentos.",
+    habilidade:"txai> o que você sabe fazer é patrimônio. Eu encontro quem precisa disso.",
+    pessoas2:"txai> me diz quem você procura — eu conecto com contexto, não só contato.",
+    rio:"txai> o Rio Muriaé guarda registros, memória e iniciativas ao longo das margens.",
+    matriz:"txai> a Matriz é ponto de encontro: comunidades e coletivos do centro.",
+    ponte:"txai> a ponte liga margens — e aqui, liga quem precisa a quem pode ajudar.",
+    cristo:"txai> do alto, o território inteiro: memória, marcos e o que já foi realizado."
+  };
+  var var2Line = document.getElementById("var2-line");
+  document.querySelectorAll("[data-archive-chip]").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      var on = chip.getAttribute("aria-pressed") === "true";
+      var group = chip.closest("[role='group']");
+      if(group) group.querySelectorAll("[data-archive-chip]").forEach(function(c){
+        c.setAttribute("aria-pressed", "false");
+      });
+      chip.setAttribute("aria-pressed", on ? "false" : "true");
+      var line = CHIP_LINES[chip.getAttribute("data-archive-chip")];
+      if(on || !line) return;
+      archiveStatus.textContent = line;
+      if(var2Line && chip.closest("#panel-var2")){
+        var2Line.innerHTML = "";
+        var b = document.createElement("b"); b.textContent = "txai>";
+        var2Line.appendChild(b);
+        var2Line.appendChild(document.createTextNode(line.replace(/^txai>/, "")));
+      }
+    });
+  });
+  document.querySelectorAll("[data-archive-cta]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      archiveStatus.textContent = "→ “" + btn.getAttribute("data-archive-cta") +
+        "” é o CTA registrado nesta proposta. A entrada viva da direção atual está no topo da página.";
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Construtor de Acordo Contextual — hipótese em teste</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#050a14; --bg2:#081120; --panel:#0a1526; --panel2:#0d1b31;
+        --line:#1d3350; --line-soft:#16283f;
+        --ink:#e9f2f4; --muted:#9db4c4; --faint:#6e879c;
+        --cyan:#3fe3d2; --cyan-dim:#1d8f86; --magenta:#ff3ea5; --amber:#ffb454;
+        --radius:14px;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0; background:
+          radial-gradient(900px 480px at 85% -10%, rgba(255,62,165,.10), transparent 60%),
+          radial-gradient(900px 520px at -10% 0%, rgba(63,227,210,.09), transparent 60%),
+          var(--bg);
+        color:var(--ink);
+        font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:16px; line-height:1.55;
+        padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+      }
+      .mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+      .wrap{max-width:1240px;margin:0 auto;padding:0 20px 96px}
+      a{color:var(--cyan)}
+      button,input,textarea{font:inherit}
+      button{min-height:40px;cursor:pointer}
+      :focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+
+      /* ---------- topo ---------- */
+      .hypothesis{
+        margin:18px 0 0; border:1px solid var(--amber); border-radius:var(--radius);
+        background:rgba(255,180,84,.07); padding:14px 18px;
+        display:flex; gap:14px; align-items:flex-start;
+      }
+      .hypothesis .tag{
+        flex:none; font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:600;
+        letter-spacing:.08em; color:#1a1206; background:var(--amber);
+        padding:4px 10px; border-radius:999px; margin-top:2px; white-space:nowrap;
+      }
+      .hypothesis p{margin:0;font-size:15px}
+      @media (max-width:640px){.hypothesis{flex-direction:column;gap:10px}.hypothesis .tag{align-self:flex-start}}
+      .hypothesis strong{color:var(--amber)}
+      header.hero{padding:38px 0 8px}
+      .prompt{font-family:"IBM Plex Mono",monospace;color:var(--cyan);font-size:14px;margin:0 0 10px}
+      .prompt .cursor{display:inline-block;width:9px;height:1.05em;background:var(--cyan);vertical-align:-.18em;margin-left:4px;animation:blink 1.1s steps(1) infinite}
+      @keyframes blink{50%{opacity:0}}
+      @media (prefers-reduced-motion:reduce){.prompt .cursor{animation:none} html{scroll-behavior:auto}}
+      h1{font-size:clamp(32px,5.4vw,54px);line-height:1.05;margin:0 0 14px;font-weight:800;letter-spacing:-.02em}
+      h1 .accent{color:var(--magenta)}
+      .lede{font-size:clamp(17px,2.2vw,20px);color:var(--muted);max-width:760px;margin:0}
+      .lede strong{color:var(--ink)}
+      .guardrails{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 6px;padding:0;list-style:none}
+      .guardrails li{
+        font-family:"IBM Plex Mono",monospace;font-size:13.5px;
+        border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:var(--panel);
+      }
+      .guardrails b{color:var(--cyan);font-weight:600}
+      .guardrails .neq{color:var(--magenta);font-weight:600;padding:0 2px}
+
+      /* ---------- layout ---------- */
+      .layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:28px;align-items:start;margin-top:30px}
+      @media (max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}}
+      section.block{margin-top:38px}
+      .block > h2{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+      .block > .sub{color:var(--muted);margin:0 0 18px;max-width:720px}
+      .step-label{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.1em;color:var(--cyan);text-transform:uppercase;margin:0 0 6px}
+
+      label.field-label{display:block;font-weight:600;margin:0 0 6px}
+      .hint{color:var(--faint);font-size:13.5px;margin:6px 0 0}
+      input[type="text"],textarea{
+        width:100%;background:var(--bg2);color:var(--ink);
+        border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+      }
+      input[type="text"]{min-height:44px}
+      textarea{resize:vertical;line-height:1.55}
+      input[type="text"]:focus,textarea:focus{border-color:var(--cyan-dim);outline:none;box-shadow:0 0 0 2px rgba(63,227,210,.25)}
+      .title-input{font-size:18px;font-weight:600}
+
+      /* partes / prosperidades */
+      .parties{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+      @media (max-width:860px){.parties{grid-template-columns:minmax(0,1fr)}}
+      .party{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:16px}
+      .party .role{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px}
+      .party:nth-child(1) .role{color:var(--cyan)}
+      .party:nth-child(2) .role{color:var(--magenta)}
+      .party:nth-child(3) .role{color:var(--amber)}
+      .party input[type="text"]{font-weight:600;margin-bottom:12px}
+      .party label{font-size:13.5px;color:var(--muted);display:block;margin-bottom:6px}
+      .party textarea{min-height:104px;font-size:15px}
+
+      /* seis campos */
+      .fields{display:grid;gap:16px}
+      .field{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:20px}
+      .field.critical{border-color:#5a3d16}
+      .field-head{display:flex;gap:14px;align-items:baseline;margin-bottom:4px}
+      .field-num{font-family:"IBM Plex Mono",monospace;color:var(--magenta);font-size:15px;font-weight:600;flex:none}
+      .field-head h3{margin:0;font-size:20px}
+      .field .guide{color:var(--muted);margin:0 0 4px 38px}
+      .field .trap{color:var(--amber);font-size:14px;margin:0 0 14px 38px}
+      .field .trap::before{content:"⚠ ";font-family:"IBM Plex Mono",monospace}
+      .field textarea{min-height:118px}
+      .field .status{font-family:"IBM Plex Mono",monospace;font-size:12.5px;margin-top:8px;color:var(--faint)}
+      .field .status.ok{color:var(--cyan)}
+      .field .status.open{color:var(--amber)}
+      @media (max-width:560px){.field .guide,.field .trap{margin-left:0}.field{padding:16px}}
+
+      .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+      .btn{
+        border:1px solid var(--line);background:var(--panel2);color:var(--ink);
+        border-radius:10px;padding:10px 18px;font-weight:600;font-size:15px;
+      }
+      .btn:hover{border-color:var(--cyan-dim)}
+      .btn.primary{background:var(--cyan);border-color:var(--cyan);color:#04211d}
+      .btn.primary:hover{background:#63ecdd}
+      .btn.magenta{background:transparent;border-color:var(--magenta);color:var(--magenta)}
+      .btn.magenta:hover{background:rgba(255,62,165,.1)}
+
+      /* prévia / rascunho */
+      .preview-col{position:sticky;top:18px}
+      @media (max-width:980px){.preview-col{position:static}}
+      .preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+      .preview-head h2{font-size:19px;margin:0}
+      .completeness{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+      .completeness b{color:var(--cyan)}
+      .bar{height:6px;border-radius:999px;background:var(--line-soft);overflow:hidden;margin-bottom:14px}
+      .bar > div{height:100%;background:linear-gradient(90deg,var(--cyan),var(--magenta));width:0%;transition:width .3s ease}
+      @media (prefers-reduced-motion:reduce){.bar > div{transition:none}}
+      .draft{
+        border:1px solid var(--line);border-radius:var(--radius);background:#f4f1e8;color:#1c2430;
+        padding:26px 26px 22px;max-height:640px;overflow:auto;
+        box-shadow:0 18px 44px rgba(0,0,0,.45);
+      }
+      .draft .stamp{
+        display:inline-block;font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;
+        letter-spacing:.08em;border:1.5px solid #b3541e;color:#b3541e;border-radius:6px;
+        padding:3px 9px;transform:rotate(-1.2deg);margin-bottom:14px;text-transform:uppercase;
+      }
+      .draft h3{margin:0 0 4px;font-size:21px;line-height:1.25}
+      .draft .draft-sub{color:#5a6572;font-size:13.5px;margin:0 0 16px;font-family:"IBM Plex Mono",monospace}
+      .draft h4{margin:20px 0 6px;font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:#7a4a12;font-family:"IBM Plex Mono",monospace}
+      .draft p{margin:0 0 8px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+      .draft .open-item{color:#b3541e;font-style:italic}
+      .draft .legal{
+        margin-top:22px;border-top:1px dashed #c9c2ae;padding-top:14px;
+        font-size:13.5px;color:#5a6572;
+      }
+      .export-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+      .export-btns .btn{width:100%}
+      .copy-feedback{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--cyan);min-height:20px;margin:8px 0 0}
+      .open-warning{
+        display:none;border:1px solid var(--amber);background:rgba(255,180,84,.08);
+        border-radius:10px;padding:12px 14px;font-size:14.5px;margin-top:14px;
+      }
+      .open-warning.show{display:block}
+      .open-warning strong{color:var(--amber)}
+
+      /* onde quebra */
+      .breaks{margin-top:56px}
+      .breaks > h2{font-size:clamp(26px,3.6vw,34px);margin:0 0 8px;letter-spacing:-.01em}
+      .breaks > .sub{color:var(--muted);max-width:780px;margin:0 0 22px}
+      .break-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+      @media (max-width:860px){.break-grid{grid-template-columns:minmax(0,1fr)}}
+      .break-card{border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:20px}
+      .break-card .against{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan);margin:0 0 8px}
+      .break-card h3{margin:0 0 10px;font-size:18.5px;line-height:1.3}
+      .break-card p{margin:0 0 10px;color:var(--muted);font-size:15px}
+      .break-card p strong{color:var(--ink)}
+      .break-card .test{border-top:1px solid var(--line-soft);padding-top:12px;margin-bottom:0}
+      .break-card .test span{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--magenta);display:block;margin-bottom:4px}
+      .verdict{
+        margin-top:16px;border:1px solid var(--line);border-radius:var(--radius);
+        background:var(--panel2);padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:22px;
+      }
+      @media (max-width:720px){.verdict{grid-template-columns:minmax(0,1fr)}}
+      .verdict h3{margin:0 0 10px;font-size:17px}
+      .verdict .proves h3{color:var(--cyan)}
+      .verdict .not-proves h3{color:var(--magenta)}
+      .verdict ul{margin:0;padding-left:20px;color:var(--muted)}
+      .verdict li{margin-bottom:7px}
+      footer{margin-top:52px;border-top:1px solid var(--line-soft);padding-top:20px;color:var(--faint);font-size:14px}
+      footer .mono{color:var(--cyan-dim)}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="hypothesis" role="note">
+        <span class="tag">HIPÓTESE EM TESTE</span>
+        <p>Este construtor é um <strong>protótipo para criticar</strong>, não uma decisão arquitetural do DigItap.
+        O exemplo abaixo é fictício: <strong>nenhuma pessoa real foi contatada</strong> e nada aqui foi publicado.
+        O rascunho exportado <strong>não tem validade jurídica</strong> e não registra o aceite de ninguém.</p>
+      </div>
+
+      <header class="hero">
+        <p class="prompt">&gt; acordo_contextual --hipotese<span class="cursor" aria-hidden="true"></span></p>
+        <h1>Três pessoas, três prosperidades, <span class="accent">um acordo</span> — sem consenso forçado.</h1>
+        <p class="lede">A hipótese: antes de cooperar, vale responder por escrito a <strong>seis perguntas</strong> —
+        quem contribui, quem financia, quem decide, quem se beneficia, quais conhecimentos podem circular e quando parar.
+        Cada parte declara a própria ideia de prosperidade; o acordo não precisa fundi-las numa só.</p>
+        <ul class="guardrails">
+          <li><b>financiar</b><span class="neq">≠</span>governar</li>
+          <li><b>circular</b><span class="neq">≠</span>liberar tudo</li>
+          <li><b>publicar</b><span class="neq">≠</span>comprometer-se</li>
+          <li><b>parar</b><span class="neq">≠</span>fracassar</li>
+        </ul>
+      </header>
+
+      <div class="layout">
+        <div class="editor-col">
+
+          <section class="block" aria-labelledby="h-contexto" style="margin-top:10px">
+            <p class="step-label">Passo 0 · o caso</p>
+            <h2 id="h-contexto">O que está em jogo</h2>
+            <p class="sub">Exemplo fictício preenchido de ponta a ponta. Edite qualquer campo — a prévia do rascunho acompanha.</p>
+            <label class="field-label" for="f-titulo">Título do acordo</label>
+            <input class="title-input" type="text" id="f-titulo" data-bind="titulo"
+              value="Piloto de solo, água e renda — uma safra de teste (exemplo fictício)" />
+            <div style="height:14px"></div>
+            <label class="field-label" for="f-contexto">Contexto</label>
+            <textarea id="f-contexto" rows="4" data-bind="contexto">Uma agricultora familiar quer recuperar o solo e a água da sua área sem se endividar. Um empresário local quer fornecimento previsível de alimentos da região. Um pesquisador quer estudar manejo de solo e água com dados de campo reais. Os três cogitam um piloto de uma safra — se as condições ficarem explícitas antes de começar.</textarea>
+          </section>
+
+          <section class="block" aria-labelledby="h-partes">
+            <p class="step-label">Passo 1 · as partes</p>
+            <h2 id="h-partes">Prosperidade, na palavra de cada um</h2>
+            <p class="sub">Sem consenso forçado: cada concepção fica registrada como foi declarada. O acordo precisa funcionar
+            com as três ao mesmo tempo — ou dizer onde não funciona.</p>
+            <div class="parties">
+              <div class="party">
+                <p class="role">Parte A · quem produz</p>
+                <label for="nome-a">Nome (fictício no exemplo)</label>
+                <input type="text" id="nome-a" data-bind="nomeA" value="Agricultora — nome fictício" />
+                <label for="prosp-a">“Prosperidade, para mim, é…”</label>
+                <textarea id="prosp-a" data-bind="prospA">Renda estável sem perder a terra nem as sementes da família. Solo mais vivo a cada safra, água guardada na propriedade e tempo para cuidar de quem eu amo.</textarea>
+              </div>
+              <div class="party">
+                <p class="role">Parte B · quem compra e financia</p>
+                <label for="nome-b">Nome (fictício no exemplo)</label>
+                <input type="text" id="nome-b" data-bind="nomeB" value="Empresário local — nome fictício" />
+                <label for="prosp-b">“Prosperidade, para mim, é…”</label>
+                <textarea id="prosp-b" data-bind="prospB">Fornecimento previsível, qualidade consistente e margem justa para o meu negócio continuar de pé — sem virar dono da produção dos outros.</textarea>
+              </div>
+              <div class="party">
+                <p class="role">Parte C · quem pesquisa</p>
+                <label for="nome-c">Nome (fictício no exemplo)</label>
+                <input type="text" id="nome-c" data-bind="nomeC" value="Pesquisador — nome fictício" />
+                <label for="prosp-c">“Prosperidade, para mim, é…”</label>
+                <textarea id="prosp-c" data-bind="prospC">Dados confiáveis de solo e água, um método que outras pessoas possam repetir e liberdade para publicar o que aprendermos — sem expor o que a comunidade guarda.</textarea>
+              </div>
+            </div>
+          </section>
+
+          <section class="block" aria-labelledby="h-campos">
+            <p class="step-label">Passo 2 · os seis campos</p>
+            <h2 id="h-campos">As seis perguntas do acordo</h2>
+            <p class="sub">Cada campo traz a pergunta guia e a armadilha conhecida. Os campos 05 e 06 — limites de circulação
+            e condição de interrupção — são obrigatórios para o rascunho não nascer torto.</p>
+
+            <div class="fields">
+              <article class="field">
+                <div class="field-head"><span class="field-num">01</span><h3>Quem contribui</h3></div>
+                <p class="guide">O que cada parte coloca na mesa: trabalho, terra, conhecimento, rede, tempo?</p>
+                <p class="trap">Armadilha: contar só dinheiro como contribuição e apagar trabalho e conhecimento.</p>
+                <label class="field-label" for="f-contribui" style="position:absolute;left:-9999px">Quem contribui</label>
+                <textarea id="f-contribui" data-field="contribui" data-title="1 · Quem contribui">Agricultora: a área do piloto, o trabalho de manejo, as sementes crioulas e o conhecimento prático do solo e das águas do lugar.
+Empresário: logística de coleta, rede de venda e compra antecipada de parte da produção.
+Pesquisador: análises de solo e água, método de registro e formação das pessoas envolvidas no piloto.</textarea>
+                <p class="status" data-status="contribui"></p>
+              </article>
+
+              <article class="field">
+                <div class="field-head"><span class="field-num">02</span><h3>Quem financia</h3></div>
+                <p class="guide">Quem paga o quê, até que teto, e o que acontece se o custo passar do combinado?</p>
+                <p class="trap">Armadilha: quem financia passar a decidir tudo. Financiar não compra governança.</p>
+                <label class="field-label" for="f-financia" style="position:absolute;left:-9999px">Quem financia</label>
+                <textarea id="f-financia" data-field="financia" data-title="2 · Quem financia">O empresário financia os insumos do piloto e as análises laboratoriais, até um teto combinado por escrito antes do plantio. Custo acima do teto só entra com novo acordo.
+O trabalho da agricultora é contribuição, não dívida: se a safra falhar, ela não deve o financiamento.
+O pesquisador busca bolsa ou fomento para o próprio tempo; isso não cria obrigação das outras partes.
+Financiar não compra voto: as decisões seguem o campo 03, não o tamanho do aporte.</textarea>
+                <p class="status" data-status="financia"></p>
+              </article>
+
+              <article class="field">
+                <div class="field-head"><span class="field-num">03</span><h3>Quem decide</h3></div>
+                <p class="guide">Qual decisão é de quem? Autoridade segue a contribuição e o risco de cada um — não o cargo nem o bolso.</p>
+                <p class="trap">Armadilha: “decidimos juntos” sem dizer o que acontece quando discordarem.</p>
+                <label class="field-label" for="f-decide" style="position:absolute;left:-9999px">Quem decide</label>
+                <textarea id="f-decide" data-field="decide" data-title="3 · Quem decide">Manejo da área (o que plantar, como cuidar do solo e da água): decide a agricultora, ouvindo o pesquisador.
+Preço e quantidade da compra antecipada: agricultora e empresário, juntos; sem acordo, não há compra obrigatória.
+Método de coleta e análise de dados: decide o pesquisador, com veto da agricultora sobre qualquer dado que identifique a família ou a localização exata da área.
+Mudança de escopo do piloto: só com as três partes de acordo. Na dúvida, vale a decisão de quem corre o risco maior naquela escolha.</textarea>
+                <p class="status" data-status="decide"></p>
+              </article>
+
+              <article class="field">
+                <div class="field-head"><span class="field-num">04</span><h3>Quem se beneficia</h3></div>
+                <p class="guide">O que cada parte ganha — na sua própria concepção de prosperidade — e o que sobra para além delas?</p>
+                <p class="trap">Armadilha: benefício de um virando custo escondido do outro.</p>
+                <label class="field-label" for="f-beneficia" style="position:absolute;left:-9999px">Quem se beneficia</label>
+                <textarea id="f-beneficia" data-field="beneficia" data-title="4 · Quem se beneficia">Agricultora: renda da compra antecipada, solo e água recuperados e o conhecimento registrado do próprio manejo.
+Empresário: fornecimento regional previsível e a história verificável de onde o alimento vem.
+Pesquisador: dados de campo e um método publicável, com autoria reconhecida de quem contribuiu.
+Além das três partes: o método geral e os resultados agregados podem beneficiar outras famílias produtoras da região, nos limites do campo 05.</textarea>
+                <p class="status" data-status="beneficia"></p>
+              </article>
+
+              <article class="field critical">
+                <div class="field-head"><span class="field-num">05</span><h3>Quais conhecimentos podem circular</h3></div>
+                <p class="guide">O que pode circular, para quem, com que autoria — e o que fica guardado, sob cuidado de quem?</p>
+                <p class="trap">Armadilha: conhecimento com guardiões virar acesso irrestrito porque “foi registrado”.</p>
+                <label class="field-label" for="f-circula" style="position:absolute;left:-9999px">Quais conhecimentos podem circular</label>
+                <textarea id="f-circula" data-field="circula" data-title="5 · Quais conhecimentos podem circular" data-critical="circulação de conhecimento">PODE circular, com autoria de quem contribuiu: o método geral de manejo, resultados agregados e anonimizados de solo e água, e o relato da experiência do piloto.
+NÃO circula sem autorização expressa da guardiã: localização exata da área, dados pessoais da família, preços e condições individuais de venda, e o conhecimento de sementes e práticas que a família guarda.
+Guardiã do conhecimento da área e das sementes: a agricultora. O pesquisador guarda os dados brutos de laboratório e só publica o que este campo permite.
+Registrar não é liberar: cada conhecimento circula na visibilidade combinada aqui, com autoria e histórico preservados.</textarea>
+                <p class="status" data-status="circula"></p>
+              </article>
+
+              <article class="field critical">
+                <div class="field-head"><span class="field-num">06</span><h3>Quando parar</h3></div>
+                <p class="guide">Quais sinais interrompem o acordo, quem pode puxar o freio e o que acontece com o que já foi feito?</p>
+                <p class="trap">Armadilha: acordo sem saída vira armadilha — parar precisa ser legítimo, não traição.</p>
+                <label class="field-label" for="f-parar" style="position:absolute;left:-9999px">Quando parar</label>
+                <textarea id="f-parar" data-field="parar" data-title="6 · Quando parar" data-critical="condição de interrupção">Qualquer parte pode pausar o piloto avisando as outras, sem penalidade, se: o financiamento atrasar além do combinado; algum conhecimento circular fora dos limites do campo 05; seca, enchente ou perda inviabilizar a safra; ou surgir divergência que as três não consigam resolver em duas conversas.
+Revisão obrigatória aos 90 dias: continuar, ajustar ou encerrar — as três opções são legítimas.
+Ao parar: o que já foi plantado e colhido é da agricultora; os dados já coletados seguem os limites do campo 05; ninguém deve a ninguém pelo que foi contribuição.</textarea>
+                <p class="status" data-status="parar"></p>
+              </article>
+            </div>
+
+            <div class="toolbar">
+              <button type="button" class="btn" id="btn-restore">Restaurar o exemplo</button>
+              <button type="button" class="btn magenta" id="btn-clear">Começar do zero</button>
+            </div>
+            <p class="hint">Nada é salvo nem enviado: o texto vive só nesta aba, até você exportar.</p>
+          </section>
+        </div>
+
+        <aside class="preview-col" aria-labelledby="h-previa">
+          <div class="preview-head">
+            <h2 id="h-previa">Rascunho do acordo</h2>
+            <span class="completeness"><b id="filled-count">6</b>/6 campos</span>
+          </div>
+          <div class="bar" aria-hidden="true"><div id="bar-fill"></div></div>
+
+          <div class="draft" id="draft" aria-live="polite"></div>
+
+          <div class="open-warning" id="open-warning" role="alert"></div>
+
+          <div class="export-btns">
+            <button type="button" class="btn primary" id="btn-download">Baixar rascunho (.md)</button>
+            <button type="button" class="btn" id="btn-copy">Copiar rascunho</button>
+          </div>
+          <p class="copy-feedback" id="copy-feedback" aria-live="polite"></p>
+          <p class="hint">O arquivo exportado carrega o mesmo aviso: hipótese em teste, sem validade jurídica,
+          sem assinatura e sem aceite registrado de nenhuma parte.</p>
+        </aside>
+      </div>
+
+      <section class="breaks" aria-labelledby="h-quebra">
+        <p class="step-label">Registro de tensão</p>
+        <h2 id="h-quebra">Onde a hipótese quebra frente ao patrimônio atual do DigItap</h2>
+        <p class="sub">O DigItap já tem código e investigação em andamento. Este protótipo não se integra a nada disso —
+        ele existe para ser confrontado com o que já existe, antes de qualquer decisão.</p>
+
+        <div class="break-grid">
+          <article class="break-card">
+            <p class="against">Contra · negociação bilateral existente</p>
+            <h3>Pode duplicar o que já funciona</h3>
+            <p>O DigItap já possui em código <strong>negociação bilateral com propostas versionadas, aceites independentes,
+            recusas e desistências</strong>. Um “acordo contextual” de seis campos pode ser só outra tela para a mesma coisa —
+            ou pior: um segundo lugar onde o combinado mora, divergindo do primeiro.</p>
+            <p class="test"><span>Pergunta a testar</span>O que este acordo faz que uma proposta versionada não faz?
+            A aposta é o contexto multi-parte (três ou mais, com prosperidades distintas) — mas isso ainda é aposta.</p>
+          </article>
+
+          <article class="break-card">
+            <p class="against">Contra · autoridade por contribuição</p>
+            <h3>Quem financia tende a mandar</h3>
+            <p>A regra vigente é <strong>autoridade por contribuição</strong>. No exemplo, o empresário financia quase tudo em dinheiro;
+            na prática, quem paga costuma ganhar poder de decisão informal, mesmo com o campo 03 dizendo o contrário.
+            Escrever “financiar não compra governança” não garante que ela não seja comprada.</p>
+            <p class="test"><span>Pergunta a testar</span>Que mecanismo — não só que frase — impede o aporte de virar governança
+            quando a safra aperta?</p>
+          </article>
+
+          <article class="break-card">
+            <p class="against">Contra · Memória Viva</p>
+            <h3>Registrar não pode virar liberar</h3>
+            <p>A Memória Viva já trabalha com <strong>autoria, fontes, visibilidade e histórico</strong>. O campo 05 promete limites de
+            circulação e guardiões — mas, se o acordo um dia for registrado nela, cada conhecimento precisa herdar a visibilidade
+            combinada. Conhecimento com guardiões <strong>não vira acesso irrestrito</strong> porque entrou num sistema.</p>
+            <p class="test"><span>Pergunta a testar</span>Os limites do campo 05 são expressáveis nas visibilidades que a Memória Viva
+            já tem, ou exigiriam um modelo novo de permissão?</p>
+          </article>
+
+          <article class="break-card">
+            <p class="against">Contra · Hylo como infraestrutura candidata</p>
+            <h3>Publicação social não vira compromisso</h3>
+            <p>O Hylo está em <strong>investigação como infraestrutura social candidata — não integrado, não homologado</strong>.
+            Se um pedido ou oferta publicado lá um dia encontrar este acordo, comentar, reagir ou até combinar por mensagem
+            <strong>não é aceite</strong>. Compromisso exigiria um ato explícito e separado, como o aceite independente que a negociação já tem.</p>
+            <p class="test"><span>Pergunta a testar</span>Onde termina a conversa social e começa o acordo — e a pessoa percebe essa fronteira?</p>
+          </article>
+
+          <article class="break-card">
+            <p class="against">Contra · a própria hipótese</p>
+            <h3>Nunca foi testada com pessoas reais</h3>
+            <p>Agricultora, empresário e pesquisador aqui são <strong>personagens de exemplo</strong>. Prosperidades reais divergem mais,
+            a linguagem dos seis campos pode não fazer sentido fora da tela, e ninguém sabe se alguém preencheria isto
+            antes de cooperar — ou se o acordo sobreviveria ao primeiro conflito.</p>
+            <p class="test"><span>Pergunta a testar</span>Com pessoas reais, em conversa real: as seis perguntas ajudam a cooperar
+            ou viram burocracia que atrasa a realização?</p>
+          </article>
+
+          <article class="break-card">
+            <p class="against">Contra · compromisso e prova</p>
+            <h3>Rascunho legível não obriga ninguém</h3>
+            <p>Este protótipo gera um texto bonito — e só. <strong>Não registra aceite, não prova autoria, não tem validade jurídica.</strong>
+            Se um acordo contextual um dia valer como compromisso, ele precisará da forma própria disso
+            (aceites independentes, histórico, proteção de dados pessoais) em vez de fingir que um arquivo exportado basta.</p>
+            <p class="test"><span>Pergunta a testar</span>Qual é o menor ato que transforma rascunho em compromisso — e quem precisa fazê-lo?</p>
+          </article>
+        </div>
+
+        <div class="verdict">
+          <div class="proves">
+            <h3>O que este protótipo mostra</h3>
+            <ul>
+              <li>As seis perguntas cabem numa página e geram um rascunho legível de ponta a ponta.</li>
+              <li>Prosperidades diferentes coexistem no mesmo documento, sem serem fundidas.</li>
+              <li>Limites de circulação e condição de parada podem ser campos explícitos, não rodapé.</li>
+            </ul>
+          </div>
+          <div class="not-proves">
+            <h3>O que ele não mostra</h3>
+            <ul>
+              <li>Que pessoas reais aceitariam, entenderiam ou cumpririam um acordo assim.</li>
+              <li>Que ele acrescenta algo à negociação bilateral que o DigItap já tem em código.</li>
+              <li>Qualquer integração com Memória Viva ou Hylo — nenhuma foi feita nem aprovada.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p><span class="mono">&gt;</span> Construtor de acordo contextual · protótipo de hipótese do DigItap.
+        Exemplo fictício, nenhuma pessoa contatada, nada publicado, rascunho sem validade jurídica.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var bound = {};
+        document.querySelectorAll("[data-bind]").forEach(function (el) {
+          bound[el.getAttribute("data-bind")] = el;
+        });
+        var fieldEls = Array.prototype.slice.call(document.querySelectorAll("[data-field]"));
+        var draftEl = document.getElementById("draft");
+        var warningEl = document.getElementById("open-warning");
+        var countEl = document.getElementById("filled-count");
+        var barEl = document.getElementById("bar-fill");
+        var feedbackEl = document.getElementById("copy-feedback");
+
+        // Snapshot do exemplo para restaurar.
+        var initial = {};
+        Object.keys(bound).forEach(function (k) { initial[k] = bound[k].value; });
+        fieldEls.forEach(function (el) { initial["field:" + el.getAttribute("data-field")] = el.value; });
+
+        function val(el) { return (el.value || "").trim(); }
+        function esc(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function collect() {
+          var fields = fieldEls.map(function (el) {
+            return {
+              key: el.getAttribute("data-field"),
+              title: el.getAttribute("data-title"),
+              critical: el.getAttribute("data-critical"),
+              text: val(el)
+            };
+          });
+          return {
+            titulo: val(bound.titulo),
+            contexto: val(bound.contexto),
+            partes: [
+              { nome: val(bound.nomeA), prosp: val(bound.prospA) },
+              { nome: val(bound.nomeB), prosp: val(bound.prospB) },
+              { nome: val(bound.nomeC), prosp: val(bound.prospC) }
+            ],
+            fields: fields,
+            open: fields.filter(function (f) { return !f.text; }),
+            openCritical: fields.filter(function (f) { return !f.text && f.critical; })
+          };
+        }
+
+        var LEGAL = "Este documento é um rascunho gerado por um protótipo de hipótese em teste. " +
+          "Não tem validade jurídica, não foi assinado e não registra o aceite de nenhuma das partes. " +
+          "Nenhuma pessoa real foi contatada na sua elaboração.";
+
+        function render() {
+          var d = collect();
+          var filled = d.fields.length - d.open.length;
+          countEl.textContent = String(filled);
+          barEl.style.width = Math.round((filled / d.fields.length) * 100) + "%";
+
+          d.fields.forEach(function (f) {
+            var st = document.querySelector('[data-status="' + f.key + '"]');
+            if (!st) return;
+            if (f.text) {
+              st.textContent = "✓ preenchido";
+              st.className = "status ok";
+            } else if (f.critical) {
+              st.textContent = "✗ em aberto — " + f.critical + " precisa ficar explícita";
+              st.className = "status open";
+            } else {
+              st.textContent = "○ em aberto";
+              st.className = "status open";
+            }
+          });
+
+          var html = "";
+          html += '<span class="stamp">Hipótese em teste · rascunho</span>';
+          html += "<h3>" + esc(d.titulo || "Acordo contextual (sem título)") + "</h3>";
+          html += '<p class="draft-sub">acordo contextual · protótipo DigItap · sem validade jurídica</p>';
+          if (d.contexto) {
+            html += "<h4>Contexto</h4><p>" + esc(d.contexto) + "</p>";
+          }
+          html += "<h4>As partes e suas prosperidades</h4>";
+          d.partes.forEach(function (p) {
+            html += "<p><strong>" + esc(p.nome || "Parte sem nome") + "</strong> — “" +
+              esc(p.prosp || "prosperidade ainda não declarada") + "”</p>";
+          });
+          html += '<p style="color:#5a6572;font-size:13.5px">As concepções acima coexistem como declaradas; ' +
+            "este acordo não exige que sejam fundidas numa definição única de prosperidade.</p>";
+          d.fields.forEach(function (f) {
+            html += "<h4>" + esc(f.title) + "</h4>";
+            if (f.text) {
+              html += "<p>" + esc(f.text) + "</p>";
+            } else {
+              html += '<p class="open-item">[em aberto — este campo ainda não foi respondido' +
+                (f.critical ? "; " + esc(f.critical) + " precisa ficar explícita" : "") + "]</p>";
+            }
+          });
+          html += '<p class="legal">' + esc(LEGAL) + "</p>";
+          draftEl.innerHTML = html;
+
+          if (d.openCritical.length) {
+            warningEl.innerHTML = "<strong>Atenção:</strong> " +
+              d.openCritical.map(function (f) { return "a " + esc(f.critical); }).join(" e ") +
+              " ainda está em aberto. O rascunho pode ser exportado, mas sai marcado como incompleto — " +
+              "acordo sem limite de circulação ou sem condição de parada nasce torto.";
+            warningEl.className = "open-warning show";
+          } else if (d.open.length) {
+            warningEl.innerHTML = "<strong>Atenção:</strong> " + d.open.length +
+              (d.open.length === 1 ? " campo ainda está" : " campos ainda estão") +
+              " em aberto e sairá marcado assim no rascunho exportado.";
+            warningEl.className = "open-warning show";
+          } else {
+            warningEl.className = "open-warning";
+            warningEl.innerHTML = "";
+          }
+        }
+
+        function exportText() {
+          var d = collect();
+          var lines = [];
+          lines.push("# " + (d.titulo || "Acordo contextual (sem título)"));
+          lines.push("");
+          lines.push("> HIPÓTESE EM TESTE — rascunho de protótipo, sem validade jurídica.");
+          lines.push("> Não foi assinado e não registra o aceite de nenhuma das partes.");
+          lines.push("");
+          if (d.contexto) {
+            lines.push("## Contexto");
+            lines.push("");
+            lines.push(d.contexto);
+            lines.push("");
+          }
+          lines.push("## As partes e suas prosperidades");
+          lines.push("");
+          d.partes.forEach(function (p) {
+            lines.push("- **" + (p.nome || "Parte sem nome") + "** — “" +
+              (p.prosp || "prosperidade ainda não declarada") + "”");
+          });
+          lines.push("");
+          lines.push("As concepções acima coexistem como declaradas; este acordo não exige " +
+            "que sejam fundidas numa definição única de prosperidade.");
+          lines.push("");
+          d.fields.forEach(function (f) {
+            lines.push("## " + f.title);
+            lines.push("");
+            if (f.text) {
+              lines.push(f.text);
+            } else {
+              lines.push("[EM ABERTO — campo ainda não respondido" +
+                (f.critical ? "; " + f.critical + " precisa ficar explícita" : "") + "]");
+            }
+            lines.push("");
+          });
+          if (d.open.length) {
+            lines.push("## Pontos em aberto");
+            lines.push("");
+            d.open.forEach(function (f) {
+              lines.push("- " + f.title + (f.critical ? " (obrigatório explicitar)" : ""));
+            });
+            lines.push("");
+          }
+          lines.push("---");
+          lines.push("");
+          lines.push(LEGAL);
+          lines.push("");
+          return lines.join("\n");
+        }
+
+        document.querySelectorAll("input, textarea").forEach(function (el) {
+          el.addEventListener("input", render);
+        });
+
+        document.getElementById("btn-download").addEventListener("click", function () {
+          var blob = new Blob([exportText()], { type: "text/markdown;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = "rascunho-acordo-contextual.md";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          feedbackEl.textContent = "✓ rascunho baixado (hipótese em teste, sem validade jurídica)";
+        });
+
+        document.getElementById("btn-copy").addEventListener("click", function () {
+          var text = exportText();
+          function done() { feedbackEl.textContent = "✓ rascunho copiado"; }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); done(); }
+            catch (e) { feedbackEl.textContent = "Não consegui copiar — use o download."; }
+            document.body.removeChild(ta);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+          } else {
+            fallback();
+          }
+        });
+
+        document.getElementById("btn-restore").addEventListener("click", function () {
+          Object.keys(bound).forEach(function (k) { bound[k].value = initial[k]; });
+          fieldEls.forEach(function (el) {
+            el.value = initial["field:" + el.getAttribute("data-field")];
+          });
+          feedbackEl.textContent = "";
+          render();
+        });
+
+        document.getElementById("btn-clear").addEventListener("click", function () {
+          bound.titulo.value = "";
+          bound.contexto.value = "";
+          [bound.prospA, bound.prospB, bound.prospC].forEach(function (el) { el.value = ""; });
+          fieldEls.forEach(function (el) { el.value = ""; });
+          feedbackEl.textContent = "";
+          render();
+          bound.titulo.focus();
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>

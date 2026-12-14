@@ -1,0 +1,8 @@
+{
+  "description": "Três variações de primeiro viewport da home do DigItap, mobile e desktop, com presença do TxAI.",
+  "entry": "index.html",
+  "name": "DigItap Primeiro Viewport",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "digitap-primeiro-viewport"
+}

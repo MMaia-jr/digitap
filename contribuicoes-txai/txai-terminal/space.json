@@ -1,0 +1,8 @@
+{
+  "description": "Terminal interativo do TxAI, inteligência em construção de Itaperuna, onde ele anda, expressa emoções e conversa.",
+  "entry": "index.html",
+  "name": "TxAI Terminal",
+  "platformVersion": 15,
+  "runtime": "static",
+  "slug": "txai-terminal"
+}
