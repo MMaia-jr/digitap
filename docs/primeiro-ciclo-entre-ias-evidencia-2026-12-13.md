@@ -1,8 +1,9 @@
 # Primeiro ciclo entre IAs — evidência (PR #24)
 
 Data: 2026-12-13, noite (America/Sao_Paulo). Executor: TxAI (manifestado
-hoje pelo Muse). Estado: **execução registrada; revisão independente
-pendente neste commit**. Draft, sem merge, sem deploy, sem publicação.
+hoje pelo Muse). Estado: **execução e revisão independente registradas; veredito da
+revisão: PARTIAL, correções aplicadas neste incremento**. Ciclo não
+declarado fechado nem homologado. Draft, sem merge, sem deploy, sem publicação.
 
 ## Pacote
 
@@ -32,7 +33,10 @@ pendente neste commit**. Draft, sem merge, sem deploy, sem publicação.
 
 - Definição de produto local aprovada, SHA-256 da origem
   `62d45164f83e709d9addd7f8c5fd561b328eb93b9fae2110c81ba262a222480b`
-  (cabeçalho atualizado na cópia para registrar a aprovação).
+  (cabeçalho atualizado na cópia para registrar a aprovação; SHA-256
+  da cópia anexada:
+  `72657a17a67193eabc5f524cc9aa680f1fc7b9855699fa1c7c287d425616cd48`,
+  blob na branch `025c62c373ff469946717c2b8d6ece374108e13c`).
 - PR #24 pelo GitHub: aberta, draft, não mergeada, mergeable clean,
   head `2601e7e92b77f915e3f1f4522154a90b8fa483d2`, base main
   `f051df046fe3a643d0697a164770f51ae37c6235`, 1 arquivo antes deste
@@ -55,13 +59,18 @@ pendente neste commit**. Draft, sem merge, sem deploy, sem publicação.
   além da fotografia `dd5d931` do Status/Handoff no mesmo dia; os blocos
   vigentes também estão defasados, em menor grau que o
   `ESTADO_ATUAL.md`.
-- PRs abertas observadas: #24 (este ciclo, draft), #23 InovaCAR
-  (draft), #22 candidata MVP integrada para revisão (draft), #21
-  checkpoint ASCII-GIS (draft), #20 branding ASCII (draft), #19
-  patrimônio territorial ASCII (draft), #18 curadoria de memória
-  (draft), #11 Missões Vivas (draft), #10 cooperação/contexto (draft),
-  #8 Memória Viva (draft) e #2 one-tap memória (aberta, não draft).
-  Nenhuma delas é tratada aqui como integrada, homologada ou entregue.
+- PRs abertas observadas (head/base/atualização conferidos no GitHub;
+  datas em UTC): #24 draft head `7580fc3` base main `f051df0`
+  2026-12-14; #23 draft `3e5fd0a`/`f051df0` 2026-12-14; #22 draft
+  `9b26f50`/`f051df0` 2026-12-12; #21 draft `0f19d4b`/`f051df0`
+  2026-12-11; #20 draft `422db56`/`f051df0` 2026-12-12; #19 draft
+  `65bb443`/`f051df0` 2026-12-10; #18 draft `df48c52`/`f051df0`
+  2026-12-10; #11 draft `25febd6` base antiga `787832d` 2026-12-07;
+  #10 draft `31b1693`/`787832d` 2026-12-12; #8 draft `e92da0b`/`787832d`
+  2026-12-11; #2 aberta não-draft `2a8a5d2` base `ab2da55` 2026-11-22.
+  Bases antigas de #11/#10/#8/#2 são divergência registrada pela
+  revisão independente. Nenhuma é tratada como integrada, homologada
+  ou entregue.
 - Divergências registradas, não maquiadas: `ESTADO_ATUAL.md` (05/11,
   HEAD `70c7ef9`) × main real (`f051df0`, 10/12); Status/Handoff
   (`dd5d931`) × main real (`f051df0`); BETA INTEGRADA 01 relatada
@@ -79,32 +88,54 @@ pendente neste commit**. Draft, sem merge, sem deploy, sem publicação.
   primeira prova interna, não o produto inteiro.
 - Este arquivo registra pacote, recuperação, divergências e limites.
 - Nenhum código, teste de produto, merge ou deploy foi executado.
-  Ausência de CI/check neste incremento documental não é PASS.
+  O check `Chromium public journeys (read-only)` rodou sobre o head
+  `7580fc3` e concluiu success em 2026-12-14T02:34:46Z; durante a
+  revisão ele estava in_progress e o mergeable_state, unstable —
+  estado congelado em documento envelhece, como a revisão apontou.
+  Check verde não é homologação nem aceite.
 
 ## Transportes de contexto por Marcos
 
-**0 neste incremento.** Marcos deu a autorização/decisão ("Serve:
-anexa essa definição à PR #24 e roda o primeiro ciclo entre IAs"), mas
-não transportou contexto entre inteligências: a definição foi
-recuperada do patrimônio local, a PR e o estado foram recuperados do
-GitHub, e a revisão independente deve recuperar só pelo repo. Decisão
-humana não é transporte de contexto; se a revisão precisar que Marcos
-cole algo de uma IA para outra, este número deve ser corrigido e o
-ciclo marcado como falho naquele ponto.
+**0 transportes por Marcos neste incremento, com recorte declarado.**
+Marcos deu a autorização/decisão ("Serve: anexa essa definição à PR
+#24 e roda o primeiro ciclo entre IAs"), mas não transportou contexto
+entre inteligências: a definição foi recuperada do patrimônio local, a
+PR e o estado foram recuperados do GitHub, e a revisão independente
+recuperou só pelo repo. Limites da contagem, apontados pela revisão e
+aceitos: (a) é autodeclarada, sem instrumento de medida — ausência de
+medida não vira zero por decreto, o zero aqui é contagem de eventos
+observados neste recorte; (b) a origem da definição é patrimônio local
+fora do repo, cujo contexto anterior não entra na conta; (c) o
+acionamento do revisor aconteceu fora do repo, por outra inteligência,
+não por Marcos — o ciclo ainda não se autoaciona pelo repositório;
+(d) a aprovação de Marcos e a autoria dos commits não são auditáveis
+pelo GitHub, pois executor e fundador compartilham a conta `MMaia-jr`.
+Como métrica do incremento: 0. Como prova de ciclo fechado
+autossuficiente: ainda não.
 
 ## Revisão independente
 
-Pendente neste commit. O revisor deve receber apenas esta PR e os
-critérios de aceite acima, sem conclusões antecipadas, e procurar o
-caso negativo: onde o pacote quebra, o que não dá para retomar só pelo
-repo e onde a métrica de transportes pode estar maquiada.
+Realizada por outra inteligência, recuperando somente pelo GitHub, sem
+gabarito: **veredito PARTIAL**. Conferiu e confirmou main, PRs abertas,
+SHAs e divergências. Achados principais, aceitos e corrigidos neste
+incremento quando cabia: corpo da PR desatualizado (atualizado com
+índice e critérios); métrica de transportes com recorte e limites
+declarados junto ao número; tabela de PRs com head/base/data; hash da
+cópia anexada registrado; estado de CI/mergeable corrigido; blocos
+vigentes de Status/Handoff atualizados nesta branch apontando para
+esta PR, sem promover nada a integrado ou homologado. Achados que
+seguem abertos: autoridade/autoria não auditáveis pela conta
+compartilhada; acionamento do revisor fora do repo; origem da
+definição em patrimônio local; ENG-01–12 sem link direto neste pacote.
 
 ## Fechamento parcial e próximo ponto de retomada
 
 - Feito: definição anexada, estado reconciliado com divergências
-  nomeadas, métrica contada.
-- Falta para fechar o ciclo: revisão independente registrada nesta PR
-  e correção do que ela encontrar, no mesmo incremento.
+  nomeadas, revisão independente PARTIAL registrada e correções
+  aplicadas no mesmo incremento, Status/Handoff apontando para cá.
+- O ciclo **não** é declarado fechado: falta uma retomada por sessão
+  nova ou outro modelo (ex.: ChatGPT/Codex) só pelo repo, sem
+  acionamento externo, e o aceite de quem contribuiu.
 - Depois disso, quem contribuiu e responde pelo incremento decide
   junto o aceite; merge segue exigindo autorização humana específica
   de Maia, por ser ato em seu nome.

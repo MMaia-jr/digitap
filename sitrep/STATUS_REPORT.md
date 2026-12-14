@@ -1,25 +1,48 @@
 <!-- cons01:current:start -->
-# DigItap — reconciliação operacional ENG-01 (10/12/2026)
+# DigItap — estado vigente (13/12/2026, noite)
 
-**Fonte e alcance.** Verificação remota: `2026-12-10`. main verificada (SHA): `dd5d93194ad00171996c66a2e5ec6fa0be320fcf`. A referência é uma fotografia do GitHub observado nesta reconciliação, **não** um ponteiro de atualização em tempo real. Reconferir Git antes de qualquer ação. O fechamento anterior da CONS-01 de 02/12/2026 foi preservado abaixo, sem revogar suas decisões ou limites.
+**Fonte e alcance.** Fotografia do GitHub observado em 2026-12-13 à
+noite (America/Sao_Paulo), registrada na branch da
+[PR #24](https://github.com/MMaia-jr/digitap/pull/24) (draft, sem merge).
+Não é ponteiro em tempo real: reconferir Git antes de qualquer ação.
+Histórico anterior preservado abaixo do marcador.
 
 ## Remoto verificado
 
-- GitHub [main](https://github.com/MMaia-jr/digitap/commit/dd5d93194ad00171996c66a2e5ec6fa0be320fcf): correção E4 contra autorreferência integrada via [PR #15](https://github.com/MMaia-jr/digitap/pull/15), [CI pós-merge PASS](https://github.com/MMaia-jr/digitap/actions/runs/48489363162). PASS de CI **não comprova** Auth/banco/navegador privados, release, deploy ou utilidade humana.
-- PR #8 (Memória Viva → ideia/atividade, [draft](https://github.com/MMaia-jr/digitap/pull/8)), PR #10 (contexto/negociação independente, [draft](https://github.com/MMaia-jr/digitap/pull/10)) e PR #11 (Missões Vivas internas, [draft](https://github.com/MMaia-jr/digitap/pull/11)) **não estão integradas**. A PR #2 documental também permanece aberta. Não tratar funcionalidades dessas PRs como entregues.
-- [AGENTS.md](../AGENTS.md) já contém a passagem curta Codex/ChatGPT/Dot; ENG-03/04/09/10 e regressão E4 rodam no workflow. A comunicação automatizada com a worktree local não foi demonstrada.
+- Main: `f051df046fe3a643d0697a164770f51ae37c6235` (10/12/2026,
+  reconciliação ENG-01 via PR #17). A fotografia anterior deste bloco
+  apontava `dd5d931`; o `ESTADO_ATUAL.md` da raiz segue de 05/11/2026
+  com HEAD `70c7ef9` — ambos defasados, divergência nomeada.
+- PRs abertas: #24 ciclo fechado entre IAs + definição de produto
+  (draft), #23 InovaCAR (draft), #22 candidata MVP (draft), #21, #20,
+  #19, #18 (draft), #11/#10/#8 (draft, base antiga `787832d`) e #2
+  (aberta, base `ab2da55`). Nenhuma tratada como integrada, homologada
+  ou entregue. Detalhe com head/base/data em
+  `docs/primeiro-ciclo-entre-ias-evidencia-2026-12-13.md` na PR #24.
+- Definição de produto aprovada por Maia como base de trabalho em
+  13/12/2026 23:31 -03, anexada na PR #24
+  (`docs/produto-em-uma-pagina-2026-12-13.md`): DigItap transforma
+  intenção em realização com memória; TxAI é operador dentro do
+  produto. Hipótese a demonstrar, não anúncio nem homologação.
+- Primeiro ciclo entre IAs executado como experimento documental:
+  revisão independente com veredito PARTIAL registrada na evidência;
+  transportes de contexto por Marcos = 0 no recorte declarado, com
+  limites nomeados (origem local, acionamento externo do revisor,
+  autoria não auditável pela conta compartilhada). Ciclo não declarado
+  fechado.
 
-## Local relatado — NÃO VERIFICADO nesta reconciliação
+## Não verificado / bloqueios
 
-- Registros anteriores do Codex, fornecidos pelo fundador, descrevem uma **BETA INTEGRADA 01** em worktree local distinta, com 303/303 testes relatados PASS, typecheck/lint/build PASS e recibo ENG-09, além de trabalho de composição Memória Viva, ideias, atividades e cooperação. Os hashes efetivos e o estado **atual** dessa worktree precisam ser confirmados nela; estamos sem acesso à worktree do Mac; a leitura do GitHub não alcança alterações não commitadas.
-- A homologação física pendente envolve Auth, PostgreSQL/migrations, porta publicada no loopback, sigilo no bootstrap e jornada pelo navegador com duas identidades. Tentativas anteriores de transporte ficaram BLOCKED; o registro de testes simulados não as homologa. Não inferir que todo perfil de Docker esteja bloqueado nem que qualquer perfil já tenha sido aprovado.
-- Outras worktrees têm SitRep, Handoff, recibos e mudanças exclusivas; não presumir identidade de estado, incorporar ancestrais experimentais ou fundir o conteúdo automaticamente. Relatos de sucesso local devem ser reconciliados com SHA/hashes, ambiente, limites, autorização e fonte antes de ingressarem no estado compartilhado.
+- BETA INTEGRADA 01 e worktree do Mac: relatos locais, **NÃO
+  VERIFICADO** remotamente. Memória Viva não conectada aos dados vivos
+  para as IAs. Objeto "realização" com estado visível, critério de
+  conexão testado, homologação do MVP e uso por pessoa real ainda não
+  demonstrados.
 
-## Aprendizagem que muda a execução
+**Próxima ação:** retomada da PR #24 por sessão nova ou outro modelo
+só pelo repo, sem acionamento externo; aceite entre quem contribuiu;
+merge só com autorização humana específica de Maia.
 
-**Falha de continuidade identificada:** os apontadores públicos Status/Handoff estavam datados de 02/12 enquanto correções e candidatas posteriores eram relatadas em branches/worktrees e PRs diferentes. Para não repetir erros, o próximo agente começa pela divergência explícita **remoto verificado × local relatado**, consulta apenas evidências pertinentes e marca o que não conseguiu alcançar. Um TESTADO local não vira INTEGRADO, HOMOLOGADO ou ENTREGUE por resumo ou pela quantidade de testes.
-
-**Próxima ação delimitada:** titular da worktree original confronta somente em leitura HEAD, status, recibos/versões da BETA INTEGRADA 01 e gates físicos, sem repetir testes aprovados sem alteração material. Produz delta mínimo sanitizado com evidências verificáveis antes de solicitar qualquer sincronização. Preservar origem/histórico, DOG-E02 bloqueado, dados privados locais e separação de autoridade. Sem novas migrations, mudanças Docker, merge, deploy ou limpeza decorrentes deste checkpoint.
 <!-- cons01:current:end -->
 
 ## Histórico preservado — fotografia anterior (02/12/2026)

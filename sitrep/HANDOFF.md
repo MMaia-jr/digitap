@@ -1,26 +1,32 @@
 <!-- cons01:current:start -->
-# DigItap — handoff ENG-01 entre worktrees (10/12/2026)
+# DigItap — handoff vigente (13/12/2026, noite)
 
-**Referência de leitura.** Verificação remota: `2026-12-10`. main verificada (SHA): `dd5d93194ad00171996c66a2e5ec6fa0be320fcf`. Esta fotografia informa o que foi observado; não substitui a conferência de Git na retomada nem transfere autorizações.
+**Referência de leitura.** Estado observado no GitHub em 2026-12-13 à
+noite e registrado na branch da
+[PR #24](https://github.com/MMaia-jr/digitap/pull/24) (draft, sem merge).
+Reconferir Git na retomada; esta fotografia não transfere autorizações.
+Histórico anterior preservado abaixo do marcador.
 
-## Remoto verificado
+## Onde retomar
 
-- A [main](https://github.com/MMaia-jr/digitap/commit/dd5d93194ad00171996c66a2e5ec6fa0be320fcf) inclui correção de autorreferência E4 da PR #15, com CI público pós-merge PASS. A [PR #8](https://github.com/MMaia-jr/digitap/pull/8), a [PR #10](https://github.com/MMaia-jr/digitap/pull/10) e a [PR #11](https://github.com/MMaia-jr/digitap/pull/11) permaneciam em draft, ainda não integradas. A PR #2 documental continua aberta.
-- Os instrumentos existentes são [Status](STATUS_REPORT.md), [Plano](PROJECT_PLAN.md), [AGENTS](../AGENTS.md) e os recibos por missão. Não abrir outro banco/canal de memória para resolver esta divergência.
+1. Ler o corpo da PR #24 (índice e critérios) e os três documentos:
+   `docs/ciclo-fechado-entre-ias-2026-12-13.md`,
+   `docs/produto-em-uma-pagina-2026-12-13.md` e
+   `docs/primeiro-ciclo-entre-ias-evidencia-2026-12-13.md`.
+2. Conferir main (`f051df0` na fotografia), head da branch e PRs
+   abertas; `ESTADO_ATUAL.md` da raiz está defasado (05/11/2026).
+3. Revisão independente já feita: PARTIAL, correções aplicadas no
+   mesmo incremento. Falta retomada por sessão nova/outro modelo só
+   pelo repo e aceite entre contribuintes.
+4. Não promover draft a integrado/homologado/entregue; BETA INTEGRADA
+   01 segue NÃO VERIFICADA remotamente; Memória Viva sem conexão aos
+   dados vivos demonstrada.
 
-## Local relatado — NÃO VERIFICADO nesta reconciliação
+**Autorização necessária:** merge, deploy, publicação, contato externo,
+gasto ou coleta de dados exigem autorização humana específica de Maia.
+Autoridade de decisão acompanha contribuição e responsabilidade pelo
+incremento, não cargo.
 
-- A **BETA INTEGRADA 01** é descrita em relatos locais do Codex com 303/303 testes PASS, typecheck/lint/build PASS e recibo ENG-09. Esses resultados e os hashes atuais exigem conferência na worktree original: aqui estamos **sem acesso à worktree** do Mac, e uma descrição do fundador não comprova sincronização ou homologação física pendente.
-- Auth, PostgreSQL, migrations, transporte loopback seguro, proteção dos logs de bootstrap e jornada real no navegador com duas identidades seguem sem aceite físico demonstrado nesta leitura remota. Preservar FAIL/BLOCKED, inclusive DOG-E02, e a diferença entre simulação e inferência real.
-
-## Retomada sem repetir erros
-
-1. **Reconfirmar GitHub** e estado da worktree original em leitura: HEAD, índice, mudanças não commitadas, hashes, recibos e PRs correspondentes. Não atribuir os estados locais à main nem considerar status remoto como fotografia completa.
-2. Identificar exclusivamente as decisões/correções ainda não compartilhadas e os bloqueios vigentes. Para cada uma, ligar fonte, versão, ambiente, teste/resultado, limite e consequência para a próxima ação. Distinguir proveniência de opinião e conservar registro divergente.
-3. Preparar somente o delta sanitizado que melhora a continuidade; a reconciliação não autoriza escrita local, `git add -A`, merges, execução de serviços, novas migrations, deploy ou limpeza. Preservar worktrees e recibos existentes.
-4. Quando houver execução autorizada da candidata, selecionar um único gate material por vez, sem executar migrations nem testes físicos não autorizados. Aproveitar regressões no mesmo hash; novo teste exige uma mudança relevante ou lacuna demonstrada. O resultado deve informar o que uma pessoa consegue realizar, não apenas quantidade de testes.
-
-**Próxima decisão:** confirmar a fonte local atual da candidata e seus limites de autorização antes de qualquer integração técnica. A fotografia compartilhada é um índice de continuidade, não atestado de homologação nem permissão operacional.
 <!-- cons01:current:end -->
 
 ## Histórico preservado — fotografia anterior (02/12/2026)

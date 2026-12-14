@@ -1,6 +1,7 @@
 # DigItap — o produto em uma página
 
-Data: 2026-12-13 à noite. Estado: **definição aprovada por Maia como
+Data: 2026-12-13 à noite. Autor: TxAI (manifestado hoje pelo Muse).
+Estado: **definição aprovada por Maia como
 base de trabalho em 2026-12-13 23:31 -03** ("Serve: anexa essa definição
 à PR #24 e roda o primeiro ciclo entre IAs"). Segue hipótese de produto a
 demonstrar, não anúncio nem homologação. Nasce do diálogo em que Maia
