@@ -33,6 +33,8 @@ jobs:
         run: npm ci
       - name: ENG-01 shared-memory reconciliation
         run: node --test operations/eng-01/reconciliation.test.mjs
+      - name: ENG-04 memory curation recovered contract
+        run: node --test tests/engineering/memory-curation-guidance.test.mjs
       - name: ENG-03, ENG-04, ENG-09 and ENG-10 engineering guard tests
         run: node --test operations/eng-03/observability.test.mjs operations/eng-04/human-events.test.mjs operations/eng-09/artifacts.test.mjs operations/eng-10/release.test.mjs
       - name: E4 matching regression (Vitest)
