@@ -1,5 +1,5 @@
 'use client';
-import {useMemo,useRef,useState,type ChangeEvent} from 'react';
+import {useLayoutEffect,useMemo,useRef,useState,type ChangeEvent} from 'react';
 import type {MemoryView} from '../lib/memory/read.server';
 import {preparePrivateMemoryFile} from '../lib/memory/import-file';
 import {connectInstructions,connectPurposes} from '../lib/memory/connect-instructions';
@@ -12,22 +12,59 @@ export function MemoryImport({subjectId,onImported,context=[]}:{subjectId:string
  const chosen=available.filter(record=>selected.includes(record.id));
  const selectionKey=JSON.stringify([subjectId,purpose,chosen.map(({id,version})=>[id,version])]);
  const currentDraft=textDraft?.key===selectionKey?textDraft:null;
+ const latestDraft=useRef(currentDraft);
+ useLayoutEffect(()=>{
+  latestDraft.current=currentDraft;
+  return ()=>{latestDraft.current=null;};
+ },[currentDraft]);
  const running=useRef(false);
  const prepared=useMemo(()=>{
   if(!text.trim())return {value:null,error:''};
   try{return {value:preparePrivateMemoryFile(text,subjectId),error:''};}
   catch(error){return {value:null,error:error instanceof Error?error.message:'Não foi possível conferir a resposta.'};}
  },[text,subjectId]);
+ async function confirmContext(){
+  const response=await fetch('/api/memorias?presenca='+encodeURIComponent(subjectId),{cache:'no-store'});
+  if([401,403,404].includes(response.status))return {state:'denied'} as const;
+  if(!response.ok)throw Error('Falha na consulta de contexto.');
+  const body=await response.json();
+  if(!Array.isArray(body.records))throw Error('Resposta de contexto inválida.');
+  const records:MemoryView[]=chosen.map(old=>body.records.find((record:MemoryView)=>record.id===old.id&&record.subjectId===subjectId&&record.version===old.version));
+  return records.some(record=>!record)?{state:'changed'} as const:{state:'current',records} as const;
+ }
+ async function copyContext(){
+  const draft=currentDraft;
+  if(exporting||!draft?.value.trim())return;
+  setExporting(true);setMessage('');
+  try{
+   const confirmed=await confirmContext();
+   if(latestDraft.current!==draft)return;
+   if(confirmed.state!=='current'){
+    setTextDraft(null);
+    setMessage(confirmed.state==='denied'?'Você não tem mais acesso ao contexto. Nada foi copiado.':'O contexto mudou. Reabra a presença e revise a seleção antes de copiar.');
+    return;
+   }
+   try{
+    await navigator.clipboard.writeText(draft.value);
+    if(latestDraft.current===draft)setMessage('Contexto copiado.');
+   }catch{
+    if(latestDraft.current===draft)setMessage('Selecione o contexto acima e copie.');
+   }
+  }catch{
+   if(latestDraft.current===draft){
+    setTextDraft(null);
+    setMessage('Não foi possível confirmar o acesso ao contexto. Nada foi copiado.');
+   }
+  }finally{setExporting(false);}
+ }
  async function exportContext(mode:'text'|'file'){
   if(exporting||!chosen.length)return;
   setExporting(true);setMessage('');setTextDraft(null);
   try{
-   const response=await fetch('/api/memorias?presenca='+encodeURIComponent(subjectId),{cache:'no-store'});
-   if(!response.ok)throw Error('Não foi possível confirmar o acesso ao contexto. Nada foi exportado.');
-   const body=await response.json();
-   if(!Array.isArray(body.records))throw Error('Não foi possível confirmar o acesso ao contexto. Nada foi exportado.');
-   const current:MemoryView[]=chosen.map(old=>body.records.find((record:MemoryView)=>record.id===old.id&&record.subjectId===subjectId&&record.version===old.version));
-   if(current.some(record=>!record)){setMessage('O contexto mudou. Reabra a presença e revise a seleção antes de exportar.');return;}
+   const confirmed=await confirmContext();
+   if(confirmed.state==='denied'){setMessage('Não foi possível confirmar o acesso ao contexto. Nada foi exportado.');return;}
+   if(confirmed.state==='changed'){setMessage('O contexto mudou. Reabra a presença e revise a seleção antes de exportar.');return;}
+   const current=confirmed.records;
    if(mode==='text'){
     const records=current.map(({title,version,text,kind,qualification,start,end,precision,sources,limits})=>
      ({title,version,text,kind,qualification,start,end,precision,sources,limits}));
@@ -82,10 +119,7 @@ export function MemoryImport({subjectId,onImported,context=[]}:{subjectId:string
     <textarea id="connect-context-text" rows={10} value={currentDraft.value}
      onChange={e=>setTextDraft({key:selectionKey,value:e.target.value})}/>
     <p>Revise e remova o que não precisa compartilhar. Depois, cole a nova contribuição em “Resposta da sua IA”.</p>
-    <button type="button" disabled={!currentDraft.value.trim()} onClick={async()=>{
-     try{await navigator.clipboard.writeText(currentDraft.value);setMessage('Contexto copiado.');}
-     catch{setMessage('Selecione o contexto acima e copie.');}
-    }}>Copiar contexto em texto</button>
+    <button type="button" disabled={exporting||!currentDraft.value.trim()} onClick={copyContext}>Copiar contexto em texto</button>
    </div>}
   </fieldset>}
   <div className="field"><label htmlFor="memory-import-file">Arquivo preparado pela IA</label><input id="memory-import-file" type="file" accept="application/json,.json" onChange={load} disabled={busy}/></div>

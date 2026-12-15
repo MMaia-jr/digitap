@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
+import {act,cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {MemoryImport} from '../../src/components/MemoryImport';
 import example from '../../plugins/digitap-connect/examples/branding-sintetico.json';
 import type {MemoryView} from '../../src/lib/memory/read.server';
@@ -87,6 +87,7 @@ it('prepares selected context as text and previews a follow-up contribution befo
  const fresh={...own,text:'Decisão sintética preservada com revisão e fonte.',publisherName:'MARCADOR OPERACIONAL'};
  const receive=vi.fn();
  fetchMock.mockResolvedValueOnce(Response.json({records:[fresh,other]}))
+  .mockResolvedValueOnce(Response.json({records:[fresh,other]}))
   .mockResolvedValueOnce(Response.json({message:'Lote privado importado.',results:[{record:{id:'followup',version:1}}]}));
  render(<MemoryImport subjectId={subject} context={[own,other]} onImported={receive}/>);
  fireEvent.click(screen.getByRole('checkbox',{name:own.title+' · versão 1'}));
@@ -115,11 +116,11 @@ it('prepares selected context as text and previews a follow-up contribution befo
  fireEvent.change(screen.getByLabelText('Resposta da sua IA'),{target:{value:JSON.stringify(followup)}});
  const followupPreview=screen.getByRole('region',{name:'Prévia da contribuição'});
  expect(within(followupPreview).getByText(followup.records[0].content.sources[0].title)).toBeTruthy();
- expect(fetchMock).toHaveBeenCalledTimes(1);
+ expect(fetchMock).toHaveBeenCalledTimes(2);
  fireEvent.click(screen.getByRole('button',{name:'Importar lote privado'}));
  await waitFor(()=>expect(receive).toHaveBeenCalledExactlyOnceWith([{id:'followup',version:1}]));
- expect(fetchMock.mock.calls[1][0]).toBe('/api/memorias/importar');
- const request=JSON.parse(String(fetchMock.mock.calls[1][1].body));
+ expect(fetchMock.mock.calls[2][0]).toBe('/api/memorias/importar');
+ const request=JSON.parse(String(fetchMock.mock.calls[2][1].body));
  expect(request.records[0].content.text).toContain(fresh.text);
  expect(request.records[0].content.public).toBe(false);
 });
@@ -128,6 +129,7 @@ it('keeps text available for manual copy and clears it when a new confirmation i
  const clipboard=vi.fn().mockRejectedValue(Error('Clipboard indisponível'));
  vi.stubGlobal('navigator',Object.assign(Object.create(navigator),{clipboard:{writeText:clipboard}}));
  fetchMock.mockResolvedValueOnce(Response.json({records:[own]}))
+  .mockResolvedValueOnce(Response.json({records:[own]}))
   .mockResolvedValueOnce(Response.json({message:'Presença indisponível.'},{status:404}));
  render(<MemoryImport subjectId={subject} context={[own]} onImported={()=>{}}/>);
  fireEvent.click(screen.getByRole('checkbox',{name:own.title+' · versão 1'}));
@@ -155,6 +157,7 @@ it.each([true,false])('hands a reviewed community context to a second synthetic 
  const unselected={...own,id:'33333333-3333-4333-8333-333333333333',title:'SENTINELA NÃO SELECIONADA'};
  const received=vi.fn();
  fetchMock.mockResolvedValueOnce(Response.json({records:[original,unselected]}))
+  .mockResolvedValueOnce(Response.json({records:[original,unselected]}))
   .mockResolvedValueOnce(Response.json({message:'Lote privado importado.',results:[{record:{id:'new-activity-proposal',version:1}}]}));
  render(<MemoryImport subjectId={subject} context={[original,unselected]} onImported={received}/>);
  fireEvent.click(screen.getByRole('checkbox',{name:original.title+' · versão 1'}));
@@ -186,13 +189,52 @@ it.each([true,false])('hands a reviewed community context to a second synthetic 
   title:'Oficina em A Praça · versão 1',author:'IA A sintética'};
  fireEvent.change(screen.getByLabelText('Resposta da sua IA'),{target:{value:JSON.stringify(followup)}});
  expect(within(screen.getByRole('region',{name:'Prévia da contribuição'})).getByText(/IA B sintética/)).toBeTruthy();
- expect(fetchMock).toHaveBeenCalledTimes(1);
+ expect(fetchMock).toHaveBeenCalledTimes(2);
  fireEvent.click(screen.getByRole('button',{name:'Importar lote privado'}));
  await waitFor(()=>expect(received).toHaveBeenCalledOnce());
- const posted=JSON.parse(String(fetchMock.mock.calls[1][1].body));
+ const posted=JSON.parse(String(fetchMock.mock.calls[2][1].body));
  expect(posted).toMatchObject({subjectId:subject,agent:followup.agent,operationId:followup.operationId});
  expect(posted.records[0]).toMatchObject({sourceKey:followup.records[0].sourceKey,content:{
   text:followup.records[0].content.text,public:false,projectIds:[],
   sources:[{title:'Oficina em A Praça · versão 1',author:'IA A sintética'}]
  }});
+});
+
+it.each([
+ ['revoked',()=>Promise.resolve(Response.json({},{status:404}))],
+ ['version changed',()=>Promise.resolve(Response.json({records:[{...own,version:2}]}))],
+ ['request failed',()=>Promise.reject(Error('Offline'))],
+])('refuses a direct clipboard copy when authorization changes after preview: %s',async(_,recheck)=>{
+ const clipboard=vi.fn().mockResolvedValue(undefined);
+ vi.stubGlobal('navigator',Object.assign(Object.create(navigator),{clipboard:{writeText:clipboard}}));
+ fetchMock.mockResolvedValueOnce(Response.json({records:[own]})).mockImplementationOnce(recheck);
+ render(<MemoryImport subjectId={subject} context={[own]} onImported={()=>{}}/>);
+ fireEvent.click(screen.getByRole('checkbox',{name:own.title+' · versão 1'}));
+ fireEvent.click(screen.getByRole('button',{name:'Preparar contexto em texto'}));
+ const preview=await screen.findByLabelText('Contexto em texto para sua IA');
+ fireEvent.change(preview,{target:{value:'Texto editado'}});
+ await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'Copiar contexto em texto'}));});
+ expect(clipboard).not.toHaveBeenCalled();
+ expect(fetchMock).toHaveBeenCalledTimes(2);
+ expect(screen.queryByLabelText('Contexto em texto para sua IA')).toBeNull();
+});
+
+it.each(['draft','selection'])('discards a successful clipboard check if the %s changed while it was pending',async(change)=>{
+ const clipboard=vi.fn().mockResolvedValue(undefined);
+ vi.stubGlobal('navigator',Object.assign(Object.create(navigator),{clipboard:{writeText:clipboard}}));
+ let complete:(response:Response)=>void=()=>{};
+ const pending=new Promise<Response>(resolve=>{complete=resolve;});
+ fetchMock.mockResolvedValueOnce(Response.json({records:[own]})).mockReturnValueOnce(pending);
+ render(<MemoryImport subjectId={subject} context={[own]} onImported={()=>{}}/>);
+ fireEvent.click(screen.getByRole('checkbox',{name:own.title+' · versão 1'}));
+ fireEvent.click(screen.getByRole('button',{name:'Preparar contexto em texto'}));
+ const preview=await screen.findByLabelText('Contexto em texto para sua IA');
+ fireEvent.click(screen.getByRole('button',{name:'Copiar contexto em texto'}));
+ if(change==='draft')fireEvent.change(preview,{target:{value:'Edição durante a consulta'}});
+ else fireEvent.click(screen.getByRole('checkbox',{name:own.title+' · versão 1'}));
+ await act(async()=>{complete(Response.json({records:[own]}));await pending;});
+ expect(clipboard).not.toHaveBeenCalled();
+ expect(fetchMock).toHaveBeenCalledTimes(2);
+ if(change==='draft')expect((preview as HTMLTextAreaElement).value).toBe('Edição durante a consulta');
+ else expect(screen.queryByLabelText('Contexto em texto para sua IA')).toBeNull();
 });
