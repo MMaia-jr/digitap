@@ -23,6 +23,10 @@ Checkpoint operacional de interrupção/transferência é obrigatório mesmo com
 
 Para fechamento exclusivamente documental, reutilizar `scripts/verify-engineering-artifacts.mjs` e validações de formatos/referências/hashes pertinentes. Não repetir auditorias, testes de produto ou experimentos já encerrados. No preparo de versionamento seletivo, produzir seleção explícita, versão/hashes e limites da revisão; alterações anteriores em arquivos selecionados também precisam de inspeção. Preparação não autoriza staging/commit/push/deploy. Preservar íntegros os históricos e qualquer trabalho fora do recorte; atualizar somente entradas vigentes e novas decisões, sem empilhar o mesmo relato nos quatro instrumentos.
 
+## Verificar a decisão de reúso
+
+Recupere a [verificação da ENG-01](../../../AGENTS.md#eng-01--verificação-de-reúso) da entrada da missão. Confira se a evidência continua válida e se a intervenção preservou o que já funcionava. No Handoff, aponte para o registro e a próxima verificação. Se o agente seguinte não acessar a fonte, explicite o limite e preserve a decisão como pendente. Não peça ao titular que transporte material já acessível.
+
 ## Curadoria de aprendizado sem duplicação
 
 Ao fechar uma missão, selecione aprendizado somente quando houver ganho material reutilizável, sem criar catálogo ou banco paralelo nem varrer conversas e arquivos privados indiscriminadamente:

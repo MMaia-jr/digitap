@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { test } from 'node:test';
 
 const start = '<!-- cons01:current:start -->';
@@ -148,3 +149,105 @@ test('ENG-01 rejects divergent, individually valid active references', () => {
   inspect(different, 'status');
   assert.throws(() => reconcile(different, resume), assert.AssertionError);
 });
+
+const guide = await read('../../docs/COMO-USAR-SITREP.md');
+const closing = await read('../../.agents/skills/digitap-engineering-close/SKILL.md');
+const reuseHeading = '### ENG-01 — Verificação de reúso';
+const fields = ['Recurso', 'Fonte', 'Última prova', 'Limite', 'Ação', 'Preservação'];
+const decision = `${reuseHeading}
+
+- **Recurso** Leitor privado com autorização individual.
+- **Fonte** operações de leitura, revisão abc1234.
+- **Última prova** 2026-12-14, leitura confirmada na sessão original.
+- **Limite** INCONCLUSIVO — a segunda sessão não está acessível.
+- **Ação** ESTACIONAR — conferir a rota na sessão autorizada.
+- **Preservação** Manter a leitura e a configuração originais.`;
+
+function checkGuidance(instructions, procedure, skill, resumeText) {
+  const sections = instructions.split(/^## ENG-01 — Verificação de reúso$/m);
+  assert.equal(sections.length, 2, 'AGENTS sem regra única de reúso');
+  const rule = sections[1].split('\n## ')[0];
+  assert.match(rule, /todo agente.*worktree.*antes de propor/i);
+  assert.match(rule, /INCONCLUSIVO.*CONSTRUIR/);
+  for (const field of fields) assert.ok(rule.includes('**' + field + '**'), field);
+  for (const doc of [procedure, skill, resumeText.split(end)[0]]) {
+    assert.ok(doc.includes('AGENTS.md#eng-01--verificação-de-reúso'));
+  }
+}
+
+test('ENG-01 exposes reuse before a proposal across agent entry points', () => {
+  checkGuidance(agents, guide, closing, handoff);
+});
+
+// Compare a second authorized worktree without importing or running its code.
+const target = process.env.DIGITAP_MEMORY_GUIDANCE_ROOT;
+if (target) {
+  test('ENG-01 checks the selected worktree in addition to this checkout', async () => {
+    const load = path => readFile(resolve(target, path), 'utf8');
+    checkGuidance(await load('AGENTS.md'), await load('docs/COMO-USAR-SITREP.md'),
+      await load('.agents/skills/digitap-engineering-close/SKILL.md'), await load('sitrep/HANDOFF.md'));
+    checkReuse(await load('sitrep/STATUS_REPORT.md'));
+  });
+}
+
+test('ENG-01 validates the current decision, never an archived substitute', () => {
+  checkReuse(status);
+  assert.throws(() => checkReuse(start + '\n' + end + '\n' + decision), /reúso/);
+});
+
+const snapshot = body => start + '\n' + body + '\n' + end;
+test('ENG-01 admits an open question, a substantiated gap or no material decision', () => {
+  checkReuse(snapshot(decision));
+  checkReuse(snapshot(decision.replace(/INCONCLUSIVO.*/, 'COMPROVADO — formato incompatível em def4567.')
+    .replace(/ESTACIONAR.*/, 'CONSTRUIR — adaptar apenas o formato.')));
+  checkReuse(snapshot(reuseHeading + '\n\nSem decisão de reúso — correção ortográfica.'));
+});
+
+test('ENG-01 rejects rebuilding from uncertainty or unreferenced claims', () => {
+  const build = decision.replace('ESTACIONAR', 'CONSTRUIR');
+  for (const bad of [build, build.replace('INCONCLUSIVO', 'COMPROVADO'),
+    decision.replace('abc1234', 'algum lugar'), decision.replace('2026-12-14', 'antes'),
+    decision.replace('ESTACIONAR', 'DUPLICAR'), decision.replace('2026-12-14', '2026-02-30'),
+    decision.replace('abc1234', '123456789012345'), decision + '\n' + decision]) {
+    assert.throws(() => checkReuse(snapshot(bad)), assert.AssertionError);
+  }
+});
+
+test('ENG-01 rejects missing, blank and repeated answers', () => {
+  for (const field of fields) {
+    const key = '- **' + field + '**';
+    const line = decision.split('\n').find(l => l.startsWith(key));
+    for (const replacement of ['', key + '  ', line + '\n' + line]) {
+      assert.throws(() => checkReuse(snapshot(decision.replace(line, replacement))), assert.AssertionError);
+    }
+  }
+});
+
+// Checks the shape of the evidence, not the truth of the cited receipt.
+function checkReuse(report) {
+  assert.ok(report.startsWith(start) && report.includes(end), 'bloco vigente ausente');
+  const blocks = report.split(end)[0].split(/^### ENG-01 — Verificação de reúso\s*$/m);
+  assert.equal(blocks.length, 2, 'esperada uma verificação de reúso vigente');
+  const body = blocks[1].split(/^#{1,3} /m)[0].trim();
+  if (/^Sem decisão de reúso — \S.*$/.test(body)) return;
+  const rows = body.split(/\r?\n/).filter(line => line.trim());
+  assert.equal(rows.length, fields.length, 'esperadas seis respostas de reúso');
+  const values = rows.map((row, i) => {
+    const label = '- **' + fields[i] + '** ';
+    assert.ok(row.startsWith(label) && row.slice(label.length).trim(), fields[i]);
+    return row.slice(label.length).trim();
+  });
+  const [, source, proof, limit, action] = values;
+  const ref = /\b(?:[0-9a-f]{7,12}|[0-9a-f]{40}|[0-9a-f]{64})\b|#(?:issuecomment-|discussion_r)\d+\b/i;
+  assert.match(source, ref, 'cite a versão ou o comentário da busca');
+  assert.match(proof, /^\d{4}-\d\d-\d\d, \S/);
+  const date = proof.slice(0, 10);
+  const instant = Date.parse(date);
+  assert.ok(Number.isFinite(instant) && new Date(instant).toISOString().startsWith(date), 'data da prova');
+  assert.match(limit, /^(COMPATÍVEL|COMPROVADO|INCONCLUSIVO) — \S/);
+  assert.match(action, /^(REUTILIZAR|REATIVAR|CONECTAR|CORRIGIR|CONSTRUIR|ESTACIONAR) — \S/);
+  if (action.startsWith('CONSTRUIR')) {
+    assert.match(limit, /^COMPROVADO — /, 'necessidade de construir ainda não demonstrada');
+    assert.match(limit, ref, 'cite a evidência específica da lacuna');
+  }
+}

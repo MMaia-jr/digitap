@@ -1,6 +1,35 @@
 <!-- cons01:current:start -->
 # DigItap — estado observado
 
+Verificação remota: `2026-12-15`
+main verificada (SHA): `61317d5570da37576d12e4948dbd4280b6cab6bc`
+Frente: https://github.com/MMaia-jr/digitap/pull/25
+Homologação: pendente
+
+## Remoto verificado
+
+- A base inclui o [ciclo cooperativo](https://github.com/MMaia-jr/digitap/pull/24) e a [curadoria](https://github.com/MMaia-jr/digitap/pull/27). A [Jornada 01](https://github.com/MMaia-jr/digitap/pull/25) segue aberta em `73fa338`. A ENG-01 passa a exigir a comparação antes de recomendar nova infraestrutura nesta proposta.
+- A [leitura privada do Work](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7720661540) recuperou a tarefa sintética e a autoria. A [janela posterior](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7741949531) encerrou sem nova leitura. Renovação automática pendente.
+
+### ENG-01 — Verificação de reúso
+
+- **Recurso** Transporte privado e supervisão do W1 para conectar o Work ao G3.
+- **Fonte** [Comparação do Codex](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7745186403) e [revisão da decisão](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7745446599).
+- **Última prova** 2026-12-15, Codex validou dois canais em configuração local. A leitura hospedada do W1 em 14/12 só demonstra acesso de leitura.
+- **Limite** INCONCLUSIVO — falta demonstrar se o cliente hospedado distingue os recursos e recusa concessões cruzadas.
+- **Ação** ESTACIONAR — adiar novo provisionamento. Conferir primeiro se o transporte existente permite separar os recursos na descoberta e no acesso autenticado.
+- **Preservação** Reaproveitar o lançador e as provas anteriores. Manter W1 somente leitura e o perfil público intacto. Horas e custos evitados seguem desconhecidos (`null`).
+
+## Local relatado — NÃO VERIFICADO
+
+Sem acesso à worktree do Codex. O [adaptador HTTP](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7744764755) passou em ambiente descartável segundo o relato local. C1, seis contribuições recuperadas e contagens de intervenções humanas nos três clientes seguem sem comprovação.
+
+<!-- cons01:current:end -->
+
+## Histórico preservado — 14/12/2026
+
+# DigItap — estado observado
+
 Verificação remota: `2026-12-14`
 main verificada (SHA): `f051df046fe3a643d0697a164770f51ae37c6235`
 Frente: https://github.com/MMaia-jr/digitap/pull/25
@@ -20,7 +49,6 @@ Relatos do laboratório do Codex, sem acesso à worktree original. A base Hylo `
 - [HYLO-03](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7687631038) reparou a revogação no recorte de 14 subcasos físicos e 11 testes legados relatados. [HYLO-04](https://github.com/MMaia-jr/digitap/pull/24#issuecomment-7687015608) PASS_SCOPED para pedido, oferta, comentários, retomada e negativas em jornada sintética.
 - [A0](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7688540166) PARTIAL. Link nativo, audiência e persistência funcionaram. Após gravação com resposta perdida, o reenvio criou dois registros. Duplicidade FAIL. A correção está atribuída ao Codex pelo proponente. Até o corte, o último resultado publicado é o RED, sem confirmação remota de GREEN.
 - A prova do consumidor da candidata não encerra o diagnóstico nativo nem o aceite humano. Testes locais não concedem homologação.
-<!-- cons01:current:end -->
 
 ## Histórico preservado — 13/12/2026
 

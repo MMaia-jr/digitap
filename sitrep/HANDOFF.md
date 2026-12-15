@@ -1,6 +1,26 @@
 <!-- cons01:current:start -->
 # DigItap — retomada imediata
 
+Verificação remota: `2026-12-15`
+main verificada (SHA): `61317d5570da37576d12e4948dbd4280b6cab6bc`
+Frente: https://github.com/MMaia-jr/digitap/pull/25
+Homologação: pendente
+
+## Remoto verificado
+
+1. Reconfirmar no GitHub a base, o HEAD e as novidades da [PR #25](https://github.com/MMaia-jr/digitap/pull/25). Conferir a autorização da sessão e ler o [Status](STATUS_REPORT.md).
+2. Aplicar a [ENG-01](../AGENTS.md#eng-01--verificação-de-reúso) em toda retomada. Conferir a [decisão vigente](STATUS_REPORT.md#eng-01--verificação-de-reúso) antes de propor outro recurso. Em worktree antiga, comparar com a regra compartilhada por SHA e registrar diferenças.
+3. Codex verifica se a rota existente distingue os recursos. Work confere a evidência disponível e o alcance das permissões. A meta é a cooperação na tarefa em duas rodadas, com autoria e recuperação verificadas.
+
+## Local relatado — NÃO VERIFICADO
+
+Sem acesso à worktree original. Reconferir a última prova e o isolamento antes de qualquer janela autorizada, sem executar migrations, abrir serviços ou mudar permissões por conta desta passagem. Merge e deploy dependem de autorização própria.
+<!-- cons01:current:end -->
+
+## Histórico preservado — 14/12/2026
+
+# DigItap — retomada imediata
+
 Verificação remota: `2026-12-14`
 main verificada (SHA): `f051df046fe3a643d0697a164770f51ae37c6235`
 Frente: https://github.com/MMaia-jr/digitap/pull/25
@@ -15,7 +35,6 @@ Homologação: pendente
 ## Local relatado — NÃO VERIFICADO
 
 Sem acesso à worktree do Codex. Conferir recibos e recuperação antes de qualquer ação física autorizada. Preservar evidência negativa e patches. Prosseguir em leitura, sem executar migrations ou reiniciar serviços por conta desta passagem. Só promover com evidência de aceite independente dos testes locais.
-<!-- cons01:current:end -->
 
 ## Histórico preservado — 13/12/2026
 
