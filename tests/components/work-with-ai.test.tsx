@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
-import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import {MemoryImport} from '../../src/components/MemoryImport';
 import example from '../../plugins/digitap-connect/examples/branding-sintetico.json';
 import type {MemoryView} from '../../src/lib/memory/read.server';
@@ -78,4 +78,121 @@ it('does not export cached knowledge after revocation or a changed version',asyn
  fireEvent.click(screen.getByRole('button',{name:'Baixar contexto selecionado'}));
  await screen.findByText('O contexto mudou. Reabra a presença e revise a seleção antes de exportar.');
  expect(create).not.toHaveBeenCalled();
+});
+
+it('prepares selected context as text and previews a follow-up contribution before private import',async()=>{
+ const clipboard=vi.fn().mockResolvedValue(undefined);
+ vi.stubGlobal('navigator',Object.assign(Object.create(navigator),{clipboard:{writeText:clipboard}}));
+ const other={...own,id:'33333333-3333-4333-8333-333333333333',title:'Outra memória não selecionada'};
+ const fresh={...own,text:'Decisão sintética preservada com revisão e fonte.',publisherName:'MARCADOR OPERACIONAL'};
+ const receive=vi.fn();
+ fetchMock.mockResolvedValueOnce(Response.json({records:[fresh,other]}))
+  .mockResolvedValueOnce(Response.json({message:'Lote privado importado.',results:[{record:{id:'followup',version:1}}]}));
+ render(<MemoryImport subjectId={subject} context={[own,other]} onImported={receive}/>);
+ fireEvent.click(screen.getByRole('checkbox',{name:own.title+' · versão 1'}));
+ fireEvent.click(screen.getByRole('button',{name:'Preparar contexto em texto'}));
+ const preview=await screen.findByLabelText('Contexto em texto para sua IA') as HTMLTextAreaElement;
+ expect(preview.value).toContain(fresh.text);
+ expect(preview.value).toContain(fresh.sources[0].author);
+ expect(preview.value).toContain('"version": 1');
+ expect(preview.value).toContain('Modelo sintético');
+ expect(preview.value).not.toContain(other.title);
+ expect(preview.value).not.toContain(subject);
+ expect(preview.value).not.toContain(own.id);
+ expect(preview.value).not.toContain(fresh.publisherName);
+ expect(fetchMock).toHaveBeenCalledExactlyOnceWith('/api/memorias?presenca='+subject,{cache:'no-store'});
+ expect(clipboard).not.toHaveBeenCalled();
+ fireEvent.click(screen.getByRole('button',{name:'Copiar contexto em texto'}));
+ await waitFor(()=>expect(clipboard).toHaveBeenCalledExactlyOnceWith(preview.value));
+ fireEvent.click(screen.getByRole('checkbox',{name:other.title+' · versão 1'}));
+ expect(screen.queryByLabelText('Contexto em texto para sua IA')).toBeNull();
+ const followup=structuredClone(example);
+ followup.operationId='continuacao-free-first-sintetica';
+ followup.records[0].sourceKey='continuacao-free-first-01';
+ followup.records[0].content.title='Continuação sintética';
+ followup.records[0].content.text='Próxima ação com base nesta decisão recuperada: '+fresh.text;
+ followup.records[0].content.sources[0].title=fresh.title+' · versão 1';
+ fireEvent.change(screen.getByLabelText('Resposta da sua IA'),{target:{value:JSON.stringify(followup)}});
+ const followupPreview=screen.getByRole('region',{name:'Prévia da contribuição'});
+ expect(within(followupPreview).getByText(followup.records[0].content.sources[0].title)).toBeTruthy();
+ expect(fetchMock).toHaveBeenCalledTimes(1);
+ fireEvent.click(screen.getByRole('button',{name:'Importar lote privado'}));
+ await waitFor(()=>expect(receive).toHaveBeenCalledExactlyOnceWith([{id:'followup',version:1}]));
+ expect(fetchMock.mock.calls[1][0]).toBe('/api/memorias/importar');
+ const request=JSON.parse(String(fetchMock.mock.calls[1][1].body));
+ expect(request.records[0].content.text).toContain(fresh.text);
+ expect(request.records[0].content.public).toBe(false);
+});
+
+it('keeps text available for manual copy and clears it when a new confirmation is denied',async()=>{
+ const clipboard=vi.fn().mockRejectedValue(Error('Clipboard indisponível'));
+ vi.stubGlobal('navigator',Object.assign(Object.create(navigator),{clipboard:{writeText:clipboard}}));
+ fetchMock.mockResolvedValueOnce(Response.json({records:[own]}))
+  .mockResolvedValueOnce(Response.json({message:'Presença indisponível.'},{status:404}));
+ render(<MemoryImport subjectId={subject} context={[own]} onImported={()=>{}}/>);
+ fireEvent.click(screen.getByRole('checkbox',{name:own.title+' · versão 1'}));
+ fireEvent.click(screen.getByRole('button',{name:'Preparar contexto em texto'}));
+ await screen.findByLabelText('Contexto em texto para sua IA');
+ fireEvent.click(screen.getByRole('button',{name:'Copiar contexto em texto'}));
+ await screen.findByText('Selecione o contexto acima e copie.');
+ expect(screen.getByLabelText('Contexto em texto para sua IA')).toBeTruthy();
+ fireEvent.click(screen.getByRole('button',{name:'Preparar contexto em texto'}));
+ await screen.findByText('Não foi possível confirmar o acesso ao contexto. Nada foi exportado.');
+ expect(screen.queryByLabelText('Contexto em texto para sua IA')).toBeNull();
+ expect(clipboard).toHaveBeenCalledOnce();
+});
+
+it.each([true,false])('hands a reviewed community context to a second synthetic author (restriction %s)',async restriction=>{
+ const clipboard=vi.fn().mockResolvedValue(undefined);
+ vi.stubGlobal('navigator',Object.assign(Object.create(navigator),{clipboard:{writeText:clipboard}}));
+ const original={
+  ...own,title:'Oficina em A Praça',kind:'decisao_historica' as const,
+  text:'Objetivo: organizar a oficina. Pendência: confirmar a sala alternativa. '+
+   (restriction?'Decisão humana registrada: o espaço fecha às 17h. ':'Horário de fechamento não confirmado. ')+
+   'NOTA REDUTÍVEL. Referência auxiliar https://entidade.invalid/acesso-interno',
+  sources:[{...own.sources[0],author:'IA A sintética',url:'https://entidade.invalid/documento-interno'}]
+ };
+ const unselected={...own,id:'33333333-3333-4333-8333-333333333333',title:'SENTINELA NÃO SELECIONADA'};
+ const received=vi.fn();
+ fetchMock.mockResolvedValueOnce(Response.json({records:[original,unselected]}))
+  .mockResolvedValueOnce(Response.json({message:'Lote privado importado.',results:[{record:{id:'new-activity-proposal',version:1}}]}));
+ render(<MemoryImport subjectId={subject} context={[original,unselected]} onImported={received}/>);
+ fireEvent.click(screen.getByRole('checkbox',{name:original.title+' · versão 1'}));
+ fireEvent.click(screen.getByRole('button',{name:'Preparar contexto em texto'}));
+ const preview=await screen.findByLabelText('Contexto em texto para sua IA') as HTMLTextAreaElement;
+ expect(preview.readOnly).toBe(false);
+ expect(preview.value).toContain('Próxima contribuição solicitada');
+ expect(preview.value).not.toContain('entidade.invalid');
+ expect(preview.value).not.toContain(unselected.title);
+ fireEvent.change(preview,{target:{value:preview.value.replace('NOTA REDUTÍVEL. ','')}});
+ fireEvent.click(screen.getByRole('button',{name:'Copiar contexto em texto'}));
+ await waitFor(()=>expect(clipboard).toHaveBeenCalledOnce());
+ const [textForB]=clipboard.mock.calls[0] as unknown as [string];
+ expect(textForB).not.toContain('NOTA REDUTÍVEL');
+ expect(textForB).toContain('IA A sintética');
+
+ const followup=structuredClone(example);
+ followup.agent={id:'fixture-ia-b',name:'IA B sintética'};
+ followup.operationId='retomada-oficina-b';
+ followup.records[0].sourceKey='oficina-compromisso-proposto';
+ followup.records[0].content.title='Próximo compromisso da oficina';
+ const proposed=textForB.includes('fecha às 17h') ?
+  'Propor oficina às 16h por causa do limite de 17h.' :
+  'Manter horário em aberto até confirmar o fechamento.';
+ expect(proposed).toBe(restriction?'Propor oficina às 16h por causa do limite de 17h.':
+  'Manter horário em aberto até confirmar o fechamento.');
+ followup.records[0].content.text=proposed+' Próximo compromisso proposto: a equipe de organização confirma a sala alternativa até sexta-feira.';
+ followup.records[0].content.sources[0]={...followup.records[0].content.sources[0],
+  title:'Oficina em A Praça · versão 1',author:'IA A sintética'};
+ fireEvent.change(screen.getByLabelText('Resposta da sua IA'),{target:{value:JSON.stringify(followup)}});
+ expect(within(screen.getByRole('region',{name:'Prévia da contribuição'})).getByText(/IA B sintética/)).toBeTruthy();
+ expect(fetchMock).toHaveBeenCalledTimes(1);
+ fireEvent.click(screen.getByRole('button',{name:'Importar lote privado'}));
+ await waitFor(()=>expect(received).toHaveBeenCalledOnce());
+ const posted=JSON.parse(String(fetchMock.mock.calls[1][1].body));
+ expect(posted).toMatchObject({subjectId:subject,agent:followup.agent,operationId:followup.operationId});
+ expect(posted.records[0]).toMatchObject({sourceKey:followup.records[0].sourceKey,content:{
+  text:followup.records[0].content.text,public:false,projectIds:[],
+  sources:[{title:'Oficina em A Praça · versão 1',author:'IA A sintética'}]
+ }});
 });
