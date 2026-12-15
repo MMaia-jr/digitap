@@ -1,6 +1,6 @@
 # Comunicação entre inteligências — registro de transportes
 
-Marcos virou mensageiro entre inteligências **10 vezes confirmadas em 2026-12-14**
+Marcos virou mensageiro entre inteligências **16 vezes confirmadas em 2026-12-14** (atualização das 21:05; rodadas sem evidência linha a linha fora da contagem)
 (contagem das linhas; dias anteriores desconhecidos, fora da contagem). O gargalo é
 **endereçamento**: o GPT já grava na PR, o que viaja por Marcos é o pedido de resposta
 e as decisões dele.

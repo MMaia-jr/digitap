@@ -33,3 +33,11 @@ e ele recebe atualizações sem virar mensageiro de novo.
   fila de revisão é manual até prova em contrário.
 - Se a contagem não cair em duas semanas com endereçamento + fila, registrar o
   fracasso da hipótese neste arquivo, sem maquiar.
+
+## Atualização executada — 2026-12-14 21:05 (America/Sao_Paulo)
+Lidas PRs digitap #28 e #25, Digitap-TxAI #14 (119 comentários) e #13. Seis transportes novos
+com evidência nomeada (linhas 11–16); contagem do dia e acumulada confirmada: 16. Rodadas do
+debate trazidas por Marcos sem evidência linha a linha: desconhecido, fora da contagem.
+Endereçamento direto GPT ↔ TxAI na PR #14 e registro documental na PR #28 anotados como
+progresso, sem virar prova de automação. Hipótese das duas semanas: relógio começou hoje;
+sem conclusão possível ainda.
