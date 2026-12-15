@@ -149,3 +149,28 @@ it('AUT-01: an editing context label never asks to reassign an existing activity
  render(<ActivityForm activity={activity} publisher={{id:'10000000-0000-4000-8000-000000000001',name:'Presença original'}} onNavigate={vi.fn()}/>);
  fireEvent.submit(screen.getByRole('form',{name:'Editar rascunho'}));await waitFor(()=>expect(fetcher).toHaveBeenCalledOnce());expect(JSON.parse(fetcher.mock.calls[0][1].body).presenca).toBeUndefined();
 });
+
+it('E3: preserva o pedido após resposta perdida e libera outra intenção após sucesso',async()=>{
+ const interpretation={estado:'revisao_humana_pendente' as const,verificacao:'nao_verificada' as const,dados:{sujeitos:[],projetos:[],atividades:[{descricao:'Oficina sugerida pela pessoa',trecho:'oficina comunitária'}],capacidades:[],relacoes:[],fontes:[],informacoes_nao_verificadas:[]}};
+ const idea:IdeaView={id:'33333333-3333-4333-8333-333333333333',title:'Raízes em Movimento',original_text:'Pessoa relata oficina comunitária.',revised_text:'Texto revisado da proposta.',original_interpretation:interpretation,revised_interpretation:interpretation,version:4,created_at:'2026-11-15T00:00:00Z',updated_at:'2026-11-15T00:00:00Z'};
+ const navigate=vi.fn();
+ const randomUUID=vi.fn().mockReturnValueOnce('44444444-4444-4444-8444-444444444444').mockReturnValueOnce('66666666-6666-4666-8666-666666666666');
+ const fetcher=vi.fn().mockRejectedValueOnce(new Error('resposta perdida')).mockResolvedValue({ok:true,json:async()=>({next:'/dashboard/atividade/55555555-5555-4555-8555-555555555555'})});
+ vi.stubGlobal('crypto',{randomUUID});
+ vi.stubGlobal('fetch',fetcher);
+ render(<ActivityForm sourceIdea={idea} onNavigate={navigate}/>);
+ fireEvent.change(screen.getByLabelText('Descrição'),{target:{value:'Oficina de escrita comunitária.'}});
+ fireEvent.change(screen.getByLabelText('Data e horário (America/Sao_Paulo)'),{target:{value:'2035-04-12T18:30'}});
+ fireEvent.change(screen.getByLabelText('Orientação de acesso'),{target:{value:'Entrada pelo portão principal.'}});
+ const form=screen.getByRole('form',{name:'Nova atividade'});
+ fireEvent.submit(form);
+ fireEvent.submit(form);
+ expect((await screen.findByRole('alert')).textContent).toMatch(/recarregar/i);
+ expect(fetcher).toHaveBeenCalledTimes(1);
+ fireEvent.submit(form);
+ await waitFor(()=>expect(navigate).toHaveBeenCalledTimes(1));
+ expect(fetcher.mock.calls[1][1].body).toBe(fetcher.mock.calls[0][1].body);
+ fireEvent.submit(form);
+ await waitFor(()=>expect(navigate).toHaveBeenCalledTimes(2));
+ expect(JSON.parse(fetcher.mock.calls[2][1].body).pedido_id).toBe('66666666-6666-4666-8666-666666666666');
+});

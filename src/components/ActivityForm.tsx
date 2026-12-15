@@ -22,6 +22,8 @@ export function ActivityForm({activity,sourceIdea,actionTemplate,returnTo,onNavi
  const [retrospective,setRetrospective]=useState(allowRetrospective&&activity?.retrospectiva===true);
  const [ongoing,setOngoing]=useState(false);const dateInput=useRef<HTMLInputElement>(null),previousDate=useRef('');
  const [feedback,setFeedback]=useState<{message:string;fields?:Record<string,string>}|null>(null);
+ // The server compares the payload under this key and rejects conflicting edits.
+ const conversion=useRef<{id:string;startedAt?:string}|null>(null);
  const inFlight=useRef(false),summary=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(feedback)summary.current?.focus();},[feedback]);
  async function request(body:Record<string,unknown>,send=false){
@@ -30,16 +32,22 @@ export function ActivityForm({activity,sourceIdea,actionTemplate,returnTo,onNavi
    const path=sourceIdea?'/api/ideias/'+sourceIdea.id+'/atividade':activity?'/api/atividades/'+activity.id+(send?'/enviar':''):'/api/atividades';
    const response=await fetch(path,{method:activity&&!send?'PATCH':'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const result=await response.json();
-   if(response.ok&&typeof result.next==='string'&&/^\/dashboard\/atividade\/[0-9a-f-]{36}$/.test(result.next)){const destination=returnTo??result.next;if(onNavigate)onNavigate(destination);else window.location.assign(destination);}
+   if(response.ok&&typeof result.next==='string'&&/^\/dashboard\/atividade\/[0-9a-f-]{36}$/.test(result.next)){if(sourceIdea)conversion.current=null;const destination=returnTo??result.next;if(onNavigate)onNavigate(destination);else window.location.assign(destination);}
    else setFeedback({message:result.message??'Não foi possível concluir.',fields:result.fields});
-  }catch{setFeedback({message:'Não foi possível conectar. Tente novamente.'});}
+  }catch{setFeedback({message:sourceIdea?'Não foi possível confirmar a criação. Tente novamente sem alterar os campos. Se recarregar a página, confira seus rascunhos antes de repetir.':'Não foi possível conectar. Tente novamente.'});}
   finally{inFlight.current=false;setPending(false);}
  }
  async function save(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();if(sendOnly||sourceChanged)return;const data=new FormData(event.currentTarget);
+  event.preventDefault();if(sendOnly||sourceChanged||inFlight.current)return;const data=new FormData(event.currentTarget);
   try{
-   const inicio_previsto=ongoing?new Date().toISOString():localStartToInstant(String(data.get('inicio_previsto')??''),new Date(),retrospective);
-   await request({...(publisher&&!activity?{presenca:publisher.id}:{}),... (ongoing?{acontecendo_agora:true}:{}),...(retrospective?{retrospectiva:true}:{}),...(projects.length?{projeto_id:data.get('projeto_id')||null}:{}),titulo:data.get('titulo'),descricao:data.get('descricao'),inicio_previsto,orientacao_acesso:data.get('orientacao_acesso'),referencia_oficial:data.get('referencia_oficial'),...(activity?{versao_esperada:activity.versao_submetida}:{}),...(sourceIdea?{versao_esperada:sourceIdea.version,pedido_id:globalThis.crypto.randomUUID()}:{})});
+   const inicio_previsto=ongoing
+    ? (conversion.current?.startedAt??new Date().toISOString())
+    : localStartToInstant(String(data.get('inicio_previsto')??''),new Date(),retrospective);
+   if(sourceIdea){
+    conversion.current??={id:globalThis.crypto.randomUUID()};
+    if(ongoing)conversion.current.startedAt=inicio_previsto;
+   }
+   await request({...(publisher&&!activity?{presenca:publisher.id}:{}),... (ongoing?{acontecendo_agora:true}:{}),...(retrospective?{retrospectiva:true}:{}),...(projects.length?{projeto_id:data.get('projeto_id')||null}:{}),titulo:data.get('titulo'),descricao:data.get('descricao'),inicio_previsto,orientacao_acesso:data.get('orientacao_acesso'),referencia_oficial:data.get('referencia_oficial'),...(activity?{versao_esperada:activity.versao_submetida}:{}),...(sourceIdea&&conversion.current?{versao_esperada:sourceIdea.version,pedido_id:conversion.current.id}:{})});
   }catch(error){setFeedback(error instanceof ActivityError?{message:error.message,fields:error.fields}:{message:'Confira os campos indicados.'});}
  }
  const field=(name:'titulo'|'descricao'|'inicio_previsto'|'orientacao_acesso'|'referencia_oficial',label:string,max:number,type='text')=>{
