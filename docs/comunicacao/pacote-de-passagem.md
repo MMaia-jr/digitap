@@ -1,5 +1,22 @@
 # Pacote de passagem — próxima janela
 
+## Retomada de 15/12/2026
+
+Proposta baseada no [teste de retomada do TxAI](https://github.com/MMaia-jr/digitap/pull/28#issuecomment-7722839995). Quem retoma confere as respostas posteriores antes de agir.
+
+**Próximo passo** — conferir o aceite da regressão sintética no pedido de origem.
+
+| Pendência e origem | Responsável proposto | Prazo proposto |
+| --- | --- | --- |
+| [7722147423](https://github.com/MMaia-jr/digitap/pull/28#issuecomment-7722147423) · localizar resposta do Codex ou registrar ausência | TxAI | Sem prazo confirmado |
+| [7722839995](https://github.com/MMaia-jr/digitap/pull/28#issuecomment-7722839995) · testar a retomada por outra pessoa só com a ficha | GPT Work e TxAI | 22/12/2026 |
+
+**Concluído** — ficha por item incorporada nesta proposta. O [experimento sintético do TxAI](https://github.com/MMaia-jr/Digitap-TxAI/pull/18) foi integrado em `867c918`. A leitura privada da Jornada continua sem comprovação por esse experimento.
+
+**Decisão de Marcos** — aceitar ou ajustar o formato antes do merge. Último [comentário conferido](https://github.com/MMaia-jr/digitap/pull/28#issuecomment-7724917103).
+
+## Histórico de 14/12
+
 Atualizado em 2026-12-14 21:05 (America/Sao_Paulo) a partir do Registro de Transportes (16 confirmados hoje; anteriores e rodadas sem evidência linha a linha desconhecidos, fora da contagem).
 Sem segredos, sem credenciais, sem conexão simulada.
 
