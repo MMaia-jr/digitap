@@ -61,6 +61,22 @@ de comandos externos. Não há `.claude/commands/` neste repo. Os hooks declarad
    nunca concede nova autorização. Não remover worktrees sem inspecionar seus diffs.
 2. Consultar somente decisões/evidências pertinentes; conferir fonte publicada distinta
    do HEAD local e do checkpoint documental. Registrar autoridade e escopo antes de agir.
+   Aplique a [verificação de reúso](../AGENTS.md#eng-01--verificação-de-reúso)
+   antes de recomendar intervenção. No [Status](../sitrep/STATUS_REPORT.md#eng-01--verificação-de-reúso),
+   mantenha uma seção vigente para a decisão em foco. Referencie outras decisões
+   pelo checkpoint da missão. Use os seis rótulos na ordem indicada, um por linha.
+   Em Fonte, indique SHA/hash (7 a 12, 40 ou 64 dígitos hexadecimais) ou
+   link com `#issuecomment-` ou `#discussion_r` seguido do ID.
+   Em Última prova, inicie com `AAAA-MM-DD, `. Em Limite e Ação, use a categoria
+   seguida de ` — ` e da justificativa. Para CONSTRUIR, inclua no Limite a referência
+   que comprova a lacuna. Sem decisão material ao renovar a fotografia, basta
+   `Sem decisão de reúso — motivo` nessa seção. Preserve o registro anterior.
+   Rode `node --test operations/eng-01/reconciliation.test.mjs`. O teste confere
+   a estrutura da decisão vigente. A revisão verifica se as fontes a sustentam.
+   Para conferir outra worktree autorizada a partir desta versão, use
+   `DIGITAP_MEMORY_GUIDANCE_ROOT=../outra-worktree node --test operations/eng-01/reconciliation.test.mjs`.
+   O teste adicional lê os documentos do destino sem rodar o código dele.
+   Falha em branch antiga indica divergência a reconciliar, sem atualização automática.
 3. Antes de parada/transferência, atualizar STATUS_REPORT (estado), PROJECT_PLAN (fila,
    se mudou), HANDOFF (instrumentos/retomada) e sessão em `.sitrep-data.json`/history.
    Preservar sessões antigas. Usar o formato já presente e referências, sem duplicar logs.

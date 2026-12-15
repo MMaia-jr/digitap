@@ -34,6 +34,23 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - **Memória local não é memória compartilhada.** Quando o trabalho precisar ser retomado por outra worktree ou IA, preparar reconciliação sanitizada e seletiva com fonte, SHA/hashes, data, escopo, limite e divergências; não fazer merge automático de handoffs, anexar logs brutos, expor dados privados ou afirmar que atualização local já existe na main. Aprendizados úteis que permanecerem locais devem estar identificados como indisponíveis remotamente, não desaparecer do estado relatado.
 - **Autoridade continua separada da continuidade.** Atualizar arquivos só sob autorização vigente; na ausência dela, a aprendizagem deve constar na resposta. Não usar o pretexto de preservar memória para escrever, publicar, migrar, instalar, alterar worktrees ou consumir recursos sem aprovação. O sucessor confere a proveniência e corrige a compreensão quando novas evidências contradizem o registro.
 
+## ENG-01 — Verificação de reúso
+
+Vale para todo agente, em qualquer sessão ou worktree, **antes de propor** criação, substituição, instalação, novo acesso ou repetição de trabalho, inclusive antes de pedir uma ação humana. Compare a necessidade com o que já existe. Em uma branch antiga, confira a regra vigente na referência compartilhada e as decisões posteriores da missão. Informe divergências sem sobrescrever alterações locais. Ao delegar, transmita a referência da decisão e peça a conferência do que mudou.
+
+Use o checkpoint da própria missão. Reaproveite uma verificação ainda válida por referência e atualize só o que mudou. Para cada decisão material, responda em seis linhas, sem criar outro inventário.
+
+- **Recurso** O que já resolve a necessidade, mesmo sob outro nome? Separe componentes, acesso e resultado de produto.
+- **Fonte** Onde está? Cite caminho e SHA/hash ou comentário específico. Confira worktrees, diffs pendentes, PRs, SitRep e recibos pertinentes que puder consultar. Se nada foi localizado, delimite a busca e sua versão.
+- **Última prova** Quando e em qual ambiente funcionou ou falhou, para quem e com qual alcance? Se desconhecida, date a consulta e marque NÃO VERIFICADO.
+- **Limite** O que impede o reúso para este fim? Classifique como COMPATÍVEL, COMPROVADO ou INCONCLUSIVO. Diferencie falha reproduzida, falta de permissão, serviço parado e ausência de evidência.
+- **Ação** Qual a menor intervenção e por quê? Use REUTILIZAR, REATIVAR, CONECTAR, CORRIGIR, CONSTRUIR ou ESTACIONAR. Compare custo, risco e trabalho evitado na medida disponível.
+- **Preservação** O que permanece válido ou intacto? Indique a parcela aproveitada, as permissões a preservar e a medida de economia, se conhecida. Custo ou tempo desconhecido fica `null`.
+
+Se uma fonte decisiva estiver inacessível, registre INCONCLUSIVO e a menor verificação pendente. Mantenha CONSTRUIR como hipótese e prossiga nas partes independentes. Só recomende construção como necessária diante de lacuna demonstrada, com evidência específica e justificativa de por que adaptar não basta. Um teste anterior não concede autoridade para reativar, instalar, ampliar acesso ou publicar.
+
+Na [retomada](docs/COMO-USAR-SITREP.md#procedimento-de-continuidade), confira se outro agente consegue localizar a prova e reproduzir a decisão sem repasse humano. Sem escrita autorizada, faça a verificação na resposta.
+
 ## Comunicação entre Codex, ChatGPT, Dot e DigItap
 
 Esta é uma regra de passagem sobre os instrumentos existentes, não uma integração automática ou nova fonte canônica. O [experimento bidirecional da Issue #4](https://github.com/MMaia-jr/digitap/issues/4) demonstrou leitura e resposta por Codex/ChatGPT via GitHub sob acionamento explícito, não sincronização contínua.
