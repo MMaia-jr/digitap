@@ -7,7 +7,7 @@ export function MemoryImport({subjectId,onImported,context=[]}:{subjectId:string
  const [text,setText]=useState(''),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const [purpose,setPurpose]=useState('conhecimento'),[prompt,setPrompt]=useState(''),[correction,setCorrection]=useState('');
  const [selected,setSelected]=useState<string[]>([]),[exporting,setExporting]=useState(false);
- const [textDraft,setTextDraft]=useState<{key:string;value:string}|null>(null);
+ const [textDraft,setTextDraft]=useState<{key:string;scope:symbol;value:string}|null>(null);
  const available=context.filter(record=>typeof record.subjectId==='string'&&record.subjectId.toLowerCase()===subjectId.toLowerCase());
  const chosen=available.filter(record=>selected.includes(record.id));
  const selectionKey=JSON.stringify([subjectId,purpose,chosen.map(({id,version})=>[id,version])]);
@@ -38,12 +38,13 @@ export function MemoryImport({subjectId,onImported,context=[]}:{subjectId:string
   setExporting(true);setMessage('');
   try{
    const confirmed=await confirmContext();
-   if(latestDraft.current!==draft)return;
    if(confirmed.state!=='current'){
-    setTextDraft(null);
+    if(latestDraft.current?.scope!==draft.scope)return;
+    setTextDraft(current=>current?.scope===draft.scope?null:current);
     setMessage(confirmed.state==='denied'?'Você não tem mais acesso ao contexto. Nada foi copiado.':'O contexto mudou. Reabra a presença e revise a seleção antes de copiar.');
     return;
    }
+   if(latestDraft.current!==draft)return;
    try{
     await navigator.clipboard.writeText(draft.value);
     if(latestDraft.current===draft)setMessage('Contexto copiado.');
@@ -51,8 +52,8 @@ export function MemoryImport({subjectId,onImported,context=[]}:{subjectId:string
     if(latestDraft.current===draft)setMessage('Selecione o contexto acima e copie.');
    }
   }catch{
-   if(latestDraft.current===draft){
-    setTextDraft(null);
+   if(latestDraft.current?.scope===draft.scope){
+    setTextDraft(current=>current?.scope===draft.scope?null:current);
     setMessage('Não foi possível confirmar o acesso ao contexto. Nada foi copiado.');
    }
   }finally{setExporting(false);}
@@ -75,7 +76,7 @@ export function MemoryImport({subjectId,onImported,context=[]}:{subjectId:string
      JSON.stringify(records,(key,field)=>key==='url'?undefined:typeof field==='string'?
       field.replace(/\b(?:https?:\/\/|www\.)[^\s<>"']+/giu,'[link omitido]'):field,2)
     ].join('\n\n');
-    setTextDraft({key:selectionKey,value});
+    setTextDraft({key:selectionKey,scope:Symbol(),value});
     return;
    }
    const file={format:'digitap-contexto-privado.v1',purpose:'preparacao_documental',public:false,records:current};
@@ -117,7 +118,7 @@ export function MemoryImport({subjectId,onImported,context=[]}:{subjectId:string
    {currentDraft&&<div className="field">
     <label htmlFor="connect-context-text">Contexto em texto para sua IA</label>
     <textarea id="connect-context-text" rows={10} value={currentDraft.value}
-     onChange={e=>setTextDraft({key:selectionKey,value:e.target.value})}/>
+     onChange={e=>setTextDraft({...currentDraft,value:e.target.value})}/>
     <p>Revise e remova o que não precisa compartilhar. Depois, cole a nova contribuição em “Resposta da sua IA”.</p>
     <button type="button" disabled={exporting||!currentDraft.value.trim()} onClick={copyContext}>Copiar contexto em texto</button>
    </div>}

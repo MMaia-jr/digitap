@@ -238,3 +238,48 @@ it.each(['draft','selection'])('discards a successful clipboard check if the %s 
  if(change==='draft')expect((preview as HTMLTextAreaElement).value).toBe('Edição durante a consulta');
  else expect(screen.queryByLabelText('Contexto em texto para sua IA')).toBeNull();
 });
+
+it.each([
+ ['revoked',()=>Response.json({},{status:404})],
+ ['version changed',()=>Response.json({records:[{...own,version:2}]})],
+ ['request failed',()=>Error('Offline')],
+])('clears an edited draft for the same selection when the pending check fails: %s',async(_,outcome)=>{
+ const clipboard=vi.fn().mockResolvedValue(undefined);
+ vi.stubGlobal('navigator',Object.assign(Object.create(navigator),{clipboard:{writeText:clipboard}}));
+ let complete:(result:Response|Error)=>void=()=>{};
+ const pending=new Promise<Response>((resolve,reject)=>{complete=result=>result instanceof Error?reject(result):resolve(result);});
+ fetchMock.mockResolvedValueOnce(Response.json({records:[own]})).mockReturnValueOnce(pending);
+ render(<MemoryImport subjectId={subject} context={[own]} onImported={()=>{}}/>);
+ fireEvent.click(screen.getByRole('checkbox',{name:own.title+' · versão 1'}));
+ fireEvent.click(screen.getByRole('button',{name:'Preparar contexto em texto'}));
+ const preview=await screen.findByLabelText('Contexto em texto para sua IA');
+ fireEvent.click(screen.getByRole('button',{name:'Copiar contexto em texto'}));
+ fireEvent.change(preview,{target:{value:'Edição durante a consulta'}});
+ await act(async()=>{complete(outcome());await pending.catch(()=>{});});
+ expect(fetchMock).toHaveBeenCalledTimes(2);
+ expect(clipboard).not.toHaveBeenCalled();
+ expect(screen.queryByLabelText('Contexto em texto para sua IA')).toBeNull();
+});
+
+it('does not report the old denial against a different selection',async()=>{
+ const clipboard=vi.fn().mockResolvedValue(undefined);
+ vi.stubGlobal('navigator',Object.assign(Object.create(navigator),{clipboard:{writeText:clipboard}}));
+ const another={...own,id:'33333333-3333-4333-8333-333333333333',title:'Segunda seleção'};
+ let complete:(response:Response)=>void=()=>{};
+ const pending=new Promise<Response>(resolve=>{complete=resolve;});
+ fetchMock.mockResolvedValueOnce(Response.json({records:[own]})).mockReturnValueOnce(pending);
+ render(<MemoryImport subjectId={subject} context={[own,another]} onImported={()=>{}}/>);
+ const initial=screen.getByRole('checkbox',{name:own.title+' · versão 1'});
+ fireEvent.click(initial);
+ fireEvent.click(screen.getByRole('button',{name:'Preparar contexto em texto'}));
+ await screen.findByLabelText('Contexto em texto para sua IA');
+ fireEvent.click(screen.getByRole('button',{name:'Copiar contexto em texto'}));
+ fireEvent.click(initial);
+ const next=screen.getByRole('checkbox',{name:'Segunda seleção · versão 1'}) as HTMLInputElement;
+ fireEvent.click(next);
+ await act(async()=>{complete(Response.json({},{status:404}));await pending;});
+ expect(next.checked).toBe(true);
+ expect(screen.queryByText('Você não tem mais acesso ao contexto. Nada foi copiado.')).toBeNull();
+ expect(clipboard).not.toHaveBeenCalled();
+ expect(screen.queryByLabelText('Contexto em texto para sua IA')).toBeNull();
+});
