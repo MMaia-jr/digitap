@@ -14,6 +14,8 @@ import {publicPublisher,type PublicActivity,type PublicPublisher} from '../lib/a
 import {getViewer} from '../components/Viewer.server';
 import {ActivityCard,demonstrationMarker} from '../components/ActivityCard';
 import {ActivityDiscoveryHeading,HomeExploreAnchor} from '../components/ActivityDiscoveryHeading';
+
+import {EntryIntentSurface} from '../components/EntryIntentSurface';
 export const dynamic='force-dynamic';
 export default async function Home(){
  const [viewer,result,memoryResult,identityPresences]=await Promise.all([getViewer(),publicActivities.list().then(activities=>({activities,unavailable:false})).catch(()=>({activities:[] as PublicActivity[],unavailable:true})),publicMemory.list().catch(()=>[]),publicIdentityPresences().catch(()=>[])]);
@@ -61,6 +63,8 @@ export default async function Home(){
     </details>
    </div>
   </section>
+  <EntryIntentSurface viewer={viewer.kind}/>
+
   <section id="contribuir" tabIndex={-1} className={styles.contribution} aria-labelledby="contribuir-titulo">
    <h2 id="contribuir-titulo">Como você quer contribuir?</h2>
    <p>Você escolhe o que oferecer ou realizar. Consultar estes caminhos não cria registros, publica conteúdo nem envia informações para IA.</p>

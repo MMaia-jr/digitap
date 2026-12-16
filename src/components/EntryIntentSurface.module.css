@@ -1,0 +1,9 @@
+/* Tokens da referência-mestra (PR #20): ciano/magenta/branco sobre azul quase preto. */
+.surface { padding: clamp(1.5rem, 5vw, 3rem); background: #050b14; color: #fff; }
+.eyebrow { color: #00e5ff; letter-spacing: .08em; text-transform: uppercase; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.action { border: 1px solid rgb(0 229 255 / 45%); border-radius: 1rem; padding: 1rem; }
+.link { color: #fff; font-weight: 700; text-decoration-color: #ff2ea6; text-underline-offset: .25rem; }
+.link:focus-visible { outline: 3px solid #00efa3; outline-offset: 3px; }
+.action p { color: rgb(255 255 255 / 82%); }
+@media (prefers-reduced-motion: reduce) { .surface * { animation: none; transition: none; } }

@@ -1,18 +1,16 @@
-
-
-## Precedência humana — 11/12/2026
-
-Direção confirmada: desenvolvimento contínuo e promoção seletiva, com candidatos congelados durante ensaios e trabalhos independentes somente quando houver escopo/recursos/autoridade. A prioridade imediata continua sendo corrigir a prova consumidora e concluir a jornada cooperativa; não reabrir outras frentes por consequência. [Origem](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7632102974).
-
-
-Direção econômica complementar recuperada: [fonte](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631866337), REC-01 e frente COM-01 já existentes. Distinguir entrega comercial possível, hipótese a validar, correção de produto e pesquisa; sem receita/ROI/adoção presumidos ou novo mecanismo financeiro. A execução física 4ccfd96b…d174988 foi consumida: admissão PASS, prontidão PG observada, prova consumidora falhou em MVP01_POSTMASTER_NAME; rollback PASS. Não repetir o lote. Diagnóstico e seleção pública permanecem na missão MVP-01, sem reabrir outras frentes.
-
-
-Única missão: BETA INTEGRADA 01 / MVP-01. Priorizar primeira cooperação produtiva entre duas pessoas e suas IAs independentes: contexto autorizado → contribuição/revisão → aceites → materialização/recebimento → continuidade. O ensaio sintético prepara essa capacidade; não comprova utilidade humana nem decide pela participante. A preparação local autorizada corrige insumos JWT derivados expirados, reaproveita navegador nativo e completa a cobertura cooperativa. A execução física requer manifesto e autorização novos. Não reabrir branding, ASCII-GIS, Ecolofia, Célula Zero ou IA local como frentes de implementação. [Fonte de direção](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631168129). Registros anteriores abaixo são preservados; não concedem autoridade atual.
-
-
 <!-- cons01:current:start -->
 # DigItap — Roadmap Mestre e backlog
+
+## Prioridade vigente · Jornada Cooperativa 01 · 14/12/2026
+
+1. Confirmar janela do laboratório e conectar o GPT Work à tarefa privada com principal próprio, aproveitando a via de leitura demonstrada pelo Muse. A correção da escrita segue em paralelo.
+2. Fixar a autorização na mesma operação transacional da contribuição, validar mudanças concorrentes e submeter as evidências à revisão. Retomar escrita remota após aprovação.
+3. Fechar a prova de autoria, persistência, recuperação e revogação por cliente. Demonstrar passagem recuperável com uma execução independente e preservar a [fotografia única](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7690834494).
+
+## Plano anterior preservado
+
+Os registros abaixo conservam decisões e dependências das frentes anteriores. A precedência desta janela está no bloco acima.
+
 
 **Referência: 02/12/2026 · fechamento CONS-01 após integração patrimonial e gates; próxima realização produtiva delimitada.**
 
@@ -197,3 +195,14 @@ BNDES Garagem permanece oportunidade de aceleração e patrimônio reutilizável
 <!-- cons01:current:end -->
 
 > Copia patrimonial seletiva: o historico integral e os originais privados permanecem preservados na worktree dev/digitap. Referencias a esses originais podem exigir acesso local; o recibo publico agregado fica em operations/cons-01/public-evidence.json. Esta exportacao nao publica uma release nem declara conter todo o historico.
+
+## Contexto anterior à Jornada
+## Precedência humana — 11/12/2026
+
+Direção confirmada: desenvolvimento contínuo e promoção seletiva, com candidatos congelados durante ensaios e trabalhos independentes somente quando houver escopo/recursos/autoridade. A prioridade imediata continua sendo corrigir a prova consumidora e concluir a jornada cooperativa; não reabrir outras frentes por consequência. [Origem](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7632102974).
+
+
+Direção econômica complementar recuperada: [fonte](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631866337), REC-01 e frente COM-01 já existentes. Distinguir entrega comercial possível, hipótese a validar, correção de produto e pesquisa; sem receita/ROI/adoção presumidos ou novo mecanismo financeiro. A execução física 4ccfd96b…d174988 foi consumida: admissão PASS, prontidão PG observada, prova consumidora falhou em MVP01_POSTMASTER_NAME; rollback PASS. Não repetir o lote. Diagnóstico e seleção pública permanecem na missão MVP-01, sem reabrir outras frentes.
+
+
+Única missão: BETA INTEGRADA 01 / MVP-01. Priorizar primeira cooperação produtiva entre duas pessoas e suas IAs independentes: contexto autorizado → contribuição/revisão → aceites → materialização/recebimento → continuidade. O ensaio sintético prepara essa capacidade; não comprova utilidade humana nem decide pela participante. A preparação local autorizada corrige insumos JWT derivados expirados, reaproveita navegador nativo e completa a cobertura cooperativa. A execução física requer manifesto e autorização novos. Não reabrir branding, ASCII-GIS, Ecolofia, Célula Zero ou IA local como frentes de implementação. [Fonte de direção](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631168129). Registros anteriores abaixo são preservados; não concedem autoridade atual.
