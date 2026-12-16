@@ -1,0 +1,91 @@
+.panel {
+ --ascii-ink:#e3f5f6;
+ --ascii-muted:#b1c5d0;
+ box-sizing:border-box; min-width:0; margin:24px 0 36px; padding:28px;
+ color:var(--ascii-ink); background:radial-gradient(ellipse at 85% 0%,#18213a 0%,#050b14 65%);
+ border:1px solid #254352; border-radius:18px; overflow:hidden;
+}
+.heading { display:flex; justify-content:space-between; align-items:start; gap:24px; }
+.panel .eyebrow { margin:0 0 10px; font:11px/1.7 ui-monospace,Menlo,monospace; letter-spacing:.06em; color:#00e5ff; }
+.panel h2 { font-size:clamp(23px,3vw,36px); line-height:1.16; letter-spacing:-.025em; margin:0 0 12px; color:var(--ascii-ink); }
+.panel p { line-height:1.65; margin:8px 0; }
+.heading p:not(.eyebrow) { color:var(--ascii-muted); font-size:14px; }
+.coordinate { flex-shrink:0; max-width:180px; font:10px/1.8 ui-monospace,Menlo,monospace; color:#cba578; text-align:right; }
+.figure { margin:22px 0 12px; min-width:0; }
+.viewport { container-type: inline-size; min-width:0; border:1px solid #1c3544; border-radius:10px; background:#050b14; }
+.scroller { overflow-x: auto; max-width:100%; padding:12px 0; overscroll-behavior-x:contain; }
+.panel .art { margin:0; padding:0; border:0; background:transparent; width:max-content; white-space:pre; font-family:Menlo,Consolas,"Liberation Mono",monospace; font-size:min(10px,calc(100cqw / 116)); line-height:1.15; letter-spacing:0; font-variant-ligatures:none; tab-size:1; }
+.art [data-selected="true"] { text-shadow:0 0 5px currentColor; }
+.viewport[data-expanded="true"] .art { font-size:10px; }
+.caption { color:var(--ascii-muted); font-size:12px; line-height:1.7; margin-top:12px; max-width:75ch; }
+.controls { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin:18px 0; }
+.landmarks { display:flex; flex-wrap:wrap; gap:8px; }
+.panel button { font:13px/1.3 ui-monospace,Menlo,monospace; min-height:44px; padding:10px 14px; border:1px solid #527381; border-radius:6px; background:#0b1926; color:var(--ascii-ink); cursor:pointer; }
+.panel button[aria-pressed="true"] { color:#050b14; border-color:#00efa3; background:#00efa3; }
+.panel button:hover { border-color:#00e5ff; }
+.panel .zoom { background:transparent; }
+.panel .zoom[aria-pressed="true"] { background:#d8c4fa; border-color:#d8c4fa; color:#050b14; }
+.context { padding:20px; border:1px solid #294653; border-left:2px solid #00efa3; border-radius:8px; background:#0b1723; min-width:0; }
+.panel .context h3 { font-size:20px; line-height:1.3; color:var(--ascii-ink); margin:0 0 10px; }
+.context p:not(.eyebrow) { font-size:14px; color:var(--ascii-muted); }
+.sources { list-style:none; padding:0; margin:14px 0 0; font-size:12px; }
+.panel a { color:#77e5f4; text-decoration:underline; text-underline-offset:4px; overflow-wrap:anywhere; }
+.sources a { display:inline-flex; align-items:center; min-height:44px; }
+.sources span { color:var(--ascii-muted); }
+.provenance { margin-top:20px; font-size:12px; color:var(--ascii-muted); }
+.provenance summary { min-height:44px; cursor:pointer; color:#d8c4fa; align-content:center; }
+.provenance dl { margin:18px 0 0; }
+.provenance dt { color:var(--ascii-ink); margin-top:10px; }
+.provenance dd { margin:4px 0; overflow-wrap:anywhere; font-family:ui-monospace,Menlo,monospace; }
+.panel :is(button,a,summary,.scroller):focus-visible { outline:3px solid #ff79cd; outline-offset:3px; }
+.panel.hero { margin:0; padding:12px; background:transparent; border-color:var(--line,#315362); border-radius:5px; }
+.hero .heading { gap:8px; align-items:center; }
+.hero .heading .eyebrow { margin:0; font-size:10px; }
+.hero .coordinate { font-size:9px; max-width:160px; }
+.hero .figure { margin:8px 0; }
+.hero .viewport { border:0; border-radius:0; background:transparent; }
+.hero .art { font-size:min(8px,calc(100cqw / 116)); line-height:1; }
+.hero .viewport[data-expanded="true"] .art { font-size:10px; }
+.hero .scroller { padding:4px 0; }
+.hero .caption { margin-top:6px; font-size:11px; }
+.hero .controls { margin:10px 0; gap:8px; }
+.hero button { padding:9px 10px; font-size:12px; }
+.hero .landmarks { gap:6px; }
+.contextDisclosure { border-top:1px solid var(--line,#315362); font-size:12px; }
+.contextDisclosure summary { min-height:44px; padding:10px 0; cursor:pointer; align-content:center; color:#77e5f4; }
+.hero .provenance { margin-top:0; font-size:11px; }
+.hero .provenance summary { color:#d8c4fa; }
+.textEquivalent { position:absolute; width:1px; height:1px; padding:0; margin:-1px!important; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+@media(max-width:600px) {
+ .panel { padding:18px 14px; border-radius:12px; }
+ .heading { display:block; }
+ .coordinate { display:block; max-width:none; text-align:left; margin-top:16px; }
+ .context { padding:14px; }
+ .panel button { padding:10px 12px; }
+}
+@media(prefers-reduced-motion: reduce) {
+ .panel,.panel * { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+ .art [data-selected="true"] { text-shadow:none; }
+}
+
+/* The hero shares the page horizon instead of framing another standalone panel. */
+.panel.hero { border:0; padding:0; border-radius:0; background:radial-gradient(ellipse at 70% 25%,#8738f212,transparent 65%); }
+.hero .heading { padding:0; margin:0; border:0; background:none; max-width:none; }
+.hero .coordinate { color:var(--muted); font-size:9px; }
+.hero .figure { margin:16px 0 8px; }
+.hero .art { font-size:calc(100cqw / 116); line-height:1; filter:saturate(.72); }
+.hero .art [data-selected="true"] { text-shadow:none; }
+.hero .caption { max-width:none; color:var(--ascii-muted); }
+.hero .controls { border-top:1px solid var(--line); padding-top:10px; }
+@media(max-width:767px) {
+ .hero .heading { display:flex; flex-wrap:wrap; gap:4px 12px; }
+ .hero .coordinate { margin:0; max-width:none; }
+ .hero .controls { gap:6px; }
+ .hero button { padding:9px 10px; }
+}
+
+/* Keep the complete original matrix proportional and compact; zoom retains full-size glyphs. */
+@media(min-width:768px) {
+ .hero .viewport:not([data-expanded="true"]) .art { font-size:min(4.5px,calc(100cqw / 116)); }
+ .hero .viewport:not([data-expanded="true"]) .scroller { display:flex; justify-content:center; }
+}

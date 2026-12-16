@@ -2,49 +2,16 @@ import 'server-only';
 import {createHash} from 'node:crypto';
 import {withTransaction,type Transaction} from '../database.server';
 import {ActivityError} from '../activities/domain';
-import {uuid} from '../activities/publication';
 import {ownedProfile,profileUser} from '../queries/profiles.server';
-import {parseMemory,type MemoryContent} from './domain';
+import {parsePrivateMemoryImport as parse} from './import-contract';
 import {createMemoryService} from './service.server';
 import {memoryView,type MemoryRow} from './read.server';
 
 type User={id:string;email_confirmed_at?:string|null};
-const classifications=['documentada','autodeclarada','inferida','verificada','desconhecida'] as const;
 const purpose='ativacao_documental_privada';
-function invalid():never{throw new ActivityError(422,'Confira o lote, as fontes e a finalidade privada da importação.');}
-function object(value:unknown,keys:string[]){
- if(!value||typeof value!=='object'||Array.isArray(value))return invalid();
- const r=value as Record<string,unknown>;
- if(Object.keys(r).length!==keys.length||!keys.every(k=>Object.hasOwn(r,k)))return invalid();
- return r;
-}
-function key(value:unknown,max:number){if(typeof value!=='string'||value.length>max||! /^[a-z0-9][a-z0-9._:-]*$/.test(value))return invalid();return value;}
 function stableId(parts:string[]){
  const h=createHash('sha256').update(JSON.stringify(parts)).digest('hex');
  return `${h.slice(0,8)}-${h.slice(8,12)}-5${h.slice(13,16)}-8${h.slice(17,20)}-${h.slice(20,32)}`;
-}
-function parse(value:unknown){
- const b=object(value,['agent','operationId','subjectId','purpose','records']);
- const a=object(b.agent,['id','name']),agentId=key(a.id,64),operationId=key(b.operationId,100);
- if(typeof a.name!=='string'||!a.name.trim()||a.name.length>80||/[<>\u0000-\u001f\u007f]/.test(a.name)||!uuid(b.subjectId)||b.purpose!==purpose||!Array.isArray(b.records)||b.records.length<1||b.records.length>10)return invalid();
- const agent={id:agentId,name:a.name.trim()},seen=new Set<string>();
- const records=b.records.map(value=>{
-  const r=object(value,['sourceKey','classification','content']),sourceKey=key(r.sourceKey,100);
-  if(seen.has(sourceKey)||!classifications.includes(r.classification as typeof classifications[number]))return invalid();
-  seen.add(sourceKey);
-  const original=parseMemory(r.content);
-  // This endpoint only creates private versions. A later publication remains a
-  // separate human action through the existing manual workspace.
-  if(original.public||original.sources.length>=12)return invalid();
-  const content:MemoryContent=parseMemory({...original,sources:[...original.sources,{
-   title:`Importação privada ${operationId} / ${sourceKey}`,
-   author:`${agent.name} (${agent.id})`,
-   nature:`Agente informado; classificação declarada: ${r.classification}`,
-   date:null,url:null,license:null,pages:null,
-  }]});
-  return{sourceKey,content};
- }).sort((a,b)=>a.sourceKey.localeCompare(b.sourceKey));
- return{agent,operationId,subjectId:(b.subjectId as string).toLowerCase(),records};
 }
 
 /** A session-authorized import, not a standing agent credential or mandate.

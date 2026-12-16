@@ -16,8 +16,8 @@ const video={...image,id:'21000000-0000-4000-8000-000000000002',tipo:'video',des
 const memory={id:'40000000-0000-4000-8000-000000000001',public:true,subjectId:sid,publisherName:'Presença autorizada',publisherType:'pessoa_fisica',title:'Conhecimento público recuperável',text:'Experiência documentada com seus limites e fontes.',kind:'conhecimento',qualification:'Síntese documental',version:1,createdAt:'2026-11-27T00:00:00Z',projects:[],sources:[{author:'Autoria original',title:'Fonte pública',nature:'Documento',url:'https://example.org/fonte'}]};
 beforeEach(()=>{vi.clearAllMocks();m.ids.mockResolvedValue({});m.activities.mockResolvedValue([activity]);m.memories.mockResolvedValue([memory]);m.media.mockResolvedValue({[sid]:[image,video]});});
 afterEach(cleanup);
-it('presents a real authorized video next to the functional hero, never autoplay',async()=>{
- render(await Home());const player=document.querySelector('[data-vis-hero] video');expect(player).not.toBeNull();expect(player?.getAttribute('src')).toBe('/api/perfil/'+sid+'/midias/'+video.id);expect(player?.hasAttribute('controls')).toBe(true);expect(player?.hasAttribute('autoplay')).toBe(false);expect(m.media).toHaveBeenCalledOnce();
+it('preserves a real authorized video in discovery below the ASCII hero, never autoplay',async()=>{
+ render(await Home());const player=document.querySelector('[data-home-media] video');expect(player).not.toBeNull();expect(document.querySelector('[data-vis-hero] video')).toBeNull();expect(player?.getAttribute('src')).toBe('/api/perfil/'+sid+'/midias/'+video.id);expect(player?.hasAttribute('controls')).toBe(true);expect(player?.hasAttribute('autoplay')).toBe(false);expect(m.media).toHaveBeenCalledOnce();
 });
 it('keeps portfolio media attached to its owner, without inferring activity evidence',async()=>{
  render(await Home());const works=document.getElementById('trabalhos');expect(works).not.toBeNull();expect(within(works!).getByAltText(image.descricao).getAttribute('src')).toBe('/api/perfil/'+sid+'/midias/'+image.id);expect(within(works!).getByRole('link',{name:/Conhecer portfólio/}).getAttribute('href')).toBe('/perfil/'+sid);expect(document.querySelector('.activity-card-cover img')?.getAttribute('src')).toBe('/territorio-demo/pecas.webp');expect(document.querySelector('.activity-card-cover img')?.getAttribute('alt')).toContain('Referência');
@@ -32,7 +32,7 @@ it('never invents an activity illustration from an unrelated portfolio or extern
  m.activities.mockResolvedValue([{...activity,referencia_oficial:'https://example.org/unrelated.jpg'}]);render(await Home());expect(document.querySelector('.activity-card-cover img')).toBeNull();expect(document.querySelector('img[src="https://example.org/unrelated.jpg"]')).toBeNull();
 });
 it('preserves the visitor entry and useful manual exploration when media is unavailable',async()=>{
- m.media.mockRejectedValue(Error('fixture unavailable'));render(await Home());expect(screen.getByRole('link',{name:'Entrar'}).getAttribute('href')).toBe('/login');expect(screen.getByRole('link',{name:'Explorar'}).getAttribute('href')).toBe('#explorar');expect(document.querySelector('video')).toBeNull();expect(screen.getByRole('link',{name:memory.title})).toBeTruthy();
+ m.media.mockRejectedValue(Error('fixture unavailable'));render(await Home());expect(screen.getByRole('link',{name:'Continuar meu trabalho'}).getAttribute('href')).toBe('/meu-espaco');expect(screen.getByRole('link',{name:'Explorar'}).getAttribute('href')).toBe('#explorar');expect(document.querySelector('video')).toBeNull();expect(screen.getByRole('link',{name:memory.title})).toBeTruthy();
 });
 
 it('resolves a published legacy organization to its actual media-owning presence without borrowing another portfolio',async()=>{

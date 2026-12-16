@@ -64,9 +64,10 @@ function formatBrl(cents: number) {
   return `R$ ${whole},${String(cents % 100).padStart(2, '0')}`;
 }
 
-export function ExecutionPlanWorkspace({ activityId, initialPlan, memoryDraft, memorySources=[] }: {
+export function ExecutionPlanWorkspace({ activityId, initialPlan, memoryDraft, memorySources=[], canContinueToRealization=false }: {
   activityId: string; initialPlan: ExecutionPlan | null;
   memoryDraft?: {title:string;descricao:string}; memorySources?: {title:string;href:string}[];
+  canContinueToRealization?: boolean;
 }) {
   const [plan, setPlan] = useState(initialPlan);
   const [resources, setResources] = useState<DraftResource[]>(() => initialPlan?.recursos.map(resourceDraft) ?? [blankResource()]);
@@ -76,13 +77,16 @@ export function ExecutionPlanWorkspace({ activityId, initialPlan, memoryDraft, m
   const [error, setError] = useState('');
 
   let total: number | null = 0;
+  let valuedResources = 0;
   try {
     for (const resource of resources) {
       const cents = parseBrlCents(resource.valor);
+      if (cents !== null) valuedResources += 1;
       total += cents ?? 0;
       if (!Number.isSafeInteger(total)) { total = null; break; }
     }
   } catch { total = null; }
+  const pendingResources = resources.length - valuedResources;
 
   function change(index: number, key: keyof DraftResource, value: string) {
     setResources(current => current.map((resource, position) => position === index ? { ...resource, [key]: value } : resource));
@@ -169,11 +173,12 @@ export function ExecutionPlanWorkspace({ activityId, initialPlan, memoryDraft, m
       </div>}
       {dirty && <p role="status">Alterações ainda não salvas.</p>}
       <div aria-live="polite" aria-atomic="true">{message && <p role="status">{message}</p>}{error && <p id="execution-plan-error" role="alert">{error}</p>}</div>
+      <p id="execution-plan-value-help">Informe o valor previsto total de cada recurso, considerando a quantidade. Não há multiplicação automática pela quantidade.</p>
       <div>
         {resources.map((resource, index) => {
           const row = index + 1;
           return (
-            <fieldset key={row}>
+            <fieldset key={row} disabled={saving}>
               <legend>Recurso previsto {row}</legend>
               <label htmlFor={`plan-category-${row}`}>Categoria (opcional)</label>
               <input id={`plan-category-${row}`} value={resource.categoria} onChange={event => change(index, 'categoria', event.target.value)} />
@@ -185,15 +190,23 @@ export function ExecutionPlanWorkspace({ activityId, initialPlan, memoryDraft, m
               <label htmlFor={`plan-unit-${row}`}>Unidade (opcional)</label>
               <input id={`plan-unit-${row}`} value={resource.unidade} onChange={event => change(index, 'unidade', event.target.value)} />
               <label htmlFor={`plan-value-${row}`}>{row === 1 ? 'Valor previsto (R$)' : `Valor previsto (R$), recurso ${row}`}</label>
-              <input id={`plan-value-${row}`} inputMode="decimal" value={resource.valor} onChange={event => change(index, 'valor', event.target.value)} aria-describedby={error ? 'execution-plan-error' : undefined} />
+              <input id={`plan-value-${row}`} inputMode="decimal" value={resource.valor} onChange={event => change(index, 'valor', event.target.value)} aria-describedby={`execution-plan-value-help${!resource.valor.trim() ? ` plan-value-pending-${row}` : ''}${error ? ' execution-plan-error' : ''}`} />
+              {!resource.valor.trim() && <p id={`plan-value-pending-${row}`}>Valor ainda não informado.</p>}
               <button type="button" onClick={() => removeResource(index)} aria-label={`Remover recurso ${row}`}>Remover recurso</button>
             </fieldset>
           );
         })}
       </div>
-      <button type="button" onClick={addResource} disabled={resources.length >= 100}>Adicionar recurso</button>
-      <p aria-live="polite">{total === null ? 'Total previsto indisponível até corrigir os valores.' : `Total previsto: ${formatBrl(total)}`}</p>
+      <button type="button" onClick={addResource} disabled={saving || resources.length >= 100}>Adicionar recurso</button>
+      <p aria-live="polite">{total === null
+        ? 'Total previsto indisponível até corrigir os valores.'
+        : valuedResources === 0
+          ? 'Nenhum valor previsto informado.'
+          : pendingResources > 0
+            ? `Subtotal conhecido: ${formatBrl(total)}. ${pendingResources} ${pendingResources === 1 ? 'recurso com valor pendente' : 'recursos com valor pendente'}.`
+            : `Total previsto: ${formatBrl(total)}`}</p>
       <button type="button" onClick={save} disabled={saving}>{saving ? 'Salvando planejamento…' : 'Salvar planejamento'}</button>
+      {canContinueToRealization && message && !dirty && !saving && !error && <p><Link href="#realizacao-atividade">Continuar para a realização</Link></p>}
     </section>
   );
 }
