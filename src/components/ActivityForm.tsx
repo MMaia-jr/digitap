@@ -4,13 +4,36 @@ import { ActivityError,localStartToInstant,instantToLocalStart,type PrivateActiv
 import type { IdeaView } from '../lib/ideas/service.server';
 import type { ActionTemplate } from '../lib/actions/catalog';
 const subscribeHydration=()=>()=>{};
+const pendingRequestEvent='digitap:activity-draft-request';
+function subscribeDraftRequest(listener:()=>void){
+ window.addEventListener(pendingRequestEvent,listener);
+ return ()=>window.removeEventListener(pendingRequestEvent,listener);
+}
+function storedRequest(key:string,required=false){
+ try{return sessionStorage.getItem(key);}catch{if(required)throw new ActivityError(503,'Não foi possível consultar o pedido anterior. Tente novamente nesta aba.');return null;}
+}
+function parseDraftRequest(raw:string|null):{id:string;startedAt?:string}|null{
+ if(!raw)return null;
+ try{
+  const request=JSON.parse(raw);
+  if(typeof request?.id==='string'&&/^[a-f0-9-]{36}$/i.test(request.id))return request;
+ }catch{/* Ignore malformed client-side metadata. */}
+ return null;
+}
+function writeDraftRequest(key:string,value:string|null){
+ try{
+  if(value===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,value);
+ }catch{throw new ActivityError(503,'O navegador não conseguiu guardar o pedido para recuperação. Nenhum rascunho foi enviado.');}
+ window.dispatchEvent(new Event(pendingRequestEvent));
+}
+const draftUrl=(value:unknown):value is string=>typeof value==='string'&&/^\/dashboard\/atividade\/[0-9a-f-]{36}$/.test(value);
 function suggestedDescription(idea:IdeaView){
  // A manual text revision without a new interpretation invalidates old AI suggestions.
  if(idea.revised_text!==null&&idea.revised_interpretation===null)return '';
  const interpretation=idea.revised_interpretation??idea.original_interpretation;
  return interpretation.dados.atividades.map(item=>item.descricao).join('\n');
 }
-export function ActivityForm({activity,sourceIdea,actionTemplate,returnTo,onNavigate,allowRetrospective=false,organizationConsent,sendOnly=false,projects=[],publisher}:{publisher?:{id:string;name:string};projects?:{id:string;titulo:string}[];activity?:PrivateActivity;sourceIdea?:IdeaView;actionTemplate?:ActionTemplate;returnTo?:'/dashboard/pessoa-fisica';onNavigate?:(path:string)=>void;allowRetrospective?:boolean;organizationConsent?:'required'|'unavailable';sendOnly?:boolean}){
+export function ActivityForm({activity,sourceIdea,actionTemplate,returnTo,onNavigate,allowRetrospective=false,organizationConsent,sendOnly=false,projects=[],publisher,accountScope}:{accountScope?:string;publisher?:{id:string;name:string};projects?:{id:string;titulo:string}[];activity?:PrivateActivity;sourceIdea?:IdeaView;actionTemplate?:ActionTemplate;returnTo?:'/dashboard/pessoa-fisica';onNavigate?:(path:string)=>void;allowRetrospective?:boolean;organizationConsent?:'required'|'unavailable';sendOnly?:boolean}){
  const sourceKey=sourceIdea?`${sourceIdea.id}:${sourceIdea.version}`:null;
  const [reviewedSource]=useState(sourceKey);
  const sourceChanged=reviewedSource!==sourceKey;
@@ -22,32 +45,54 @@ export function ActivityForm({activity,sourceIdea,actionTemplate,returnTo,onNavi
  const [retrospective,setRetrospective]=useState(allowRetrospective&&activity?.retrospectiva===true);
  const [ongoing,setOngoing]=useState(false);const dateInput=useRef<HTMLInputElement>(null),previousDate=useRef('');
  const [feedback,setFeedback]=useState<{message:string;fields?:Record<string,string>}|null>(null);
- // The server compares the payload under this key and rejects conflicting edits.
- const conversion=useRef<{id:string;startedAt?:string}|null>(null);
+ // Persist an opaque request ID and optional timing, never the draft content.
+ const requestKey='digitap:activity-draft:'+JSON.stringify([accountScope??null,publisher?.id??null,sourceIdea?.id??null]);
+ const stored=useSyncExternalStore(subscribeDraftRequest,()=>activity?null:storedRequest(requestKey),()=>null);
+ const previousRequest=parseDraftRequest(stored);
  const inFlight=useRef(false),summary=useRef<HTMLDivElement>(null);
  useEffect(()=>{if(feedback)summary.current?.focus();},[feedback]);
+ function navigate(path:string){if(onNavigate)onNavigate(path);else window.location.assign(path);}
+ function clearRequest(id:unknown){
+  if(parseDraftRequest(storedRequest(requestKey))?.id===id)writeDraftRequest(requestKey,null);
+ }
+ async function recoverDraft(){
+  const previous=parseDraftRequest(storedRequest(requestKey));
+  if(activity||!previous||inFlight.current)return;
+  inFlight.current=true;setPending(true);setFeedback(null);
+  try{
+   const query=new URLSearchParams({pedido_id:previous.id,origem:sourceIdea?'ideia':'direta'});
+   if(publisher)query.set('presenca',publisher.id);
+   const response=await fetch('/api/atividades?'+query,{credentials:'same-origin',cache:'no-store'});
+   const result=await response.json();
+   if(response.ok&&draftUrl(result.next)){clearRequest(previous.id);navigate(result.next);}
+   else setFeedback({message:response.status===404?'Ainda não foi possível confirmar o rascunho. Confira novamente ou repita com os mesmos campos.':result.message??'Não foi possível verificar o pedido.'});
+  }catch{setFeedback({message:'Não foi possível verificar o pedido. Tente novamente.'});}
+  finally{inFlight.current=false;setPending(false);}
+ }
  async function request(body:Record<string,unknown>,send=false){
   if(inFlight.current)return;inFlight.current=true;setPending(true);setFeedback(null);
   try{
    const path=sourceIdea?'/api/ideias/'+sourceIdea.id+'/atividade':activity?'/api/atividades/'+activity.id+(send?'/enviar':''):'/api/atividades';
    const response=await fetch(path,{method:activity&&!send?'PATCH':'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const result=await response.json();
-   if(response.ok&&typeof result.next==='string'&&/^\/dashboard\/atividade\/[0-9a-f-]{36}$/.test(result.next)){if(sourceIdea)conversion.current=null;const destination=returnTo??result.next;if(onNavigate)onNavigate(destination);else window.location.assign(destination);}
-   else setFeedback({message:result.message??'Não foi possível concluir.',fields:result.fields});
-  }catch{setFeedback({message:sourceIdea?'Não foi possível confirmar a criação. Tente novamente sem alterar os campos. Se recarregar a página, confira seus rascunhos antes de repetir.':'Não foi possível conectar. Tente novamente.'});}
+   if(response.ok&&draftUrl(result.next)){
+    if(!activity)clearRequest(body.pedido_id);
+    navigate(returnTo??result.next);
+   }else setFeedback({message:result.message??'Não foi possível concluir.',fields:result.fields});
+  }catch{setFeedback({message:activity?'Não foi possível conectar. Tente novamente.':'Não foi possível confirmar a criação. Verifique o pedido anterior antes de repetir. Você pode fazer isso mesmo depois de recarregar.'});}
   finally{inFlight.current=false;setPending(false);}
  }
  async function save(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(sendOnly||sourceChanged||inFlight.current)return;const data=new FormData(event.currentTarget);
   try{
+   const previous=activity?null:parseDraftRequest(storedRequest(requestKey,true));
    const inicio_previsto=ongoing
-    ? (conversion.current?.startedAt??new Date().toISOString())
+    ? (previous?.startedAt??new Date().toISOString())
     : localStartToInstant(String(data.get('inicio_previsto')??''),new Date(),retrospective);
-   if(sourceIdea){
-    conversion.current??={id:globalThis.crypto.randomUUID()};
-    if(ongoing)conversion.current.startedAt=inicio_previsto;
-   }
-   await request({...(publisher&&!activity?{presenca:publisher.id}:{}),... (ongoing?{acontecendo_agora:true}:{}),...(retrospective?{retrospectiva:true}:{}),...(projects.length?{projeto_id:data.get('projeto_id')||null}:{}),titulo:data.get('titulo'),descricao:data.get('descricao'),inicio_previsto,orientacao_acesso:data.get('orientacao_acesso'),referencia_oficial:data.get('referencia_oficial'),...(activity?{versao_esperada:activity.versao_submetida}:{}),...(sourceIdea&&conversion.current?{versao_esperada:sourceIdea.version,pedido_id:conversion.current.id}:{})});
+   const startedAt=previous?.startedAt??(ongoing?inicio_previsto:undefined);
+   const draftRequest=activity?null:{id:previous?.id??globalThis.crypto.randomUUID(),startedAt};
+   if(draftRequest)writeDraftRequest(requestKey,JSON.stringify(draftRequest));
+   await request({...(publisher&&!activity?{presenca:publisher.id}:{}),...(ongoing?{acontecendo_agora:true}:{}),...(retrospective?{retrospectiva:true}:{}),...(projects.length?{projeto_id:data.get('projeto_id')||null}:{}),titulo:data.get('titulo'),descricao:data.get('descricao'),inicio_previsto,orientacao_acesso:data.get('orientacao_acesso'),referencia_oficial:data.get('referencia_oficial'),...(activity?{versao_esperada:activity.versao_submetida}:{}),...(sourceIdea?{versao_esperada:sourceIdea.version}:{}),...(draftRequest?{pedido_id:draftRequest.id}:{})});
   }catch(error){setFeedback(error instanceof ActivityError?{message:error.message,fields:error.fields}:{message:'Confira os campos indicados.'});}
  }
  const field=(name:'titulo'|'descricao'|'inicio_previsto'|'orientacao_acesso'|'referencia_oficial',label:string,max:number,type='text')=>{
@@ -59,6 +104,10 @@ export function ActivityForm({activity,sourceIdea,actionTemplate,returnTo,onNavi
  return <form onSubmit={save} onChange={()=>setDirty(true)} noValidate aria-label={sendOnly?'Enviar rascunho':activity?(activity.estado_editorial==='publicada'?'Editar atividade publicada':'Editar rascunho'):'Nova atividade'} aria-busy={pending}>
   {feedback&&<div className="feedback error" role="alert" ref={summary} tabIndex={-1}>{feedback.message}</div>}
   {publisher&&<p>Em nome de <strong>{publisher.name}</strong></p>}
+  {previousRequest&&<div>
+   <p>Há um pedido anterior nesta aba. Verifique se o rascunho já foi gravado antes de iniciar outro.</p>
+   <button type="button" disabled={!ready||pending||sourceChanged} onClick={recoverDraft}>Verificar rascunho do pedido anterior</button>
+  </div>}
   {!sendOnly&&<>
   <div className="field checkbox-field"><label><input type="checkbox" disabled={!ready||pending||retrospective} checked={ongoing} onChange={event=>{const checked=event.target.checked;setOngoing(checked);if(dateInput.current){if(checked){previousDate.current=dateInput.current.value;dateInput.current.value=instantToLocalStart(new Date().toISOString());}else dateInput.current.value=previousDate.current;}}}/> A atividade está acontecendo agora</label></div>
   {allowRetrospective&&<div className="field checkbox-field"><label><input type="checkbox" disabled={!ready||pending||ongoing} checked={retrospective} onChange={event=>setRetrospective(event.target.checked)}/> Esta atividade já aconteceu</label>{retrospective&&<p>Informe o horário da atividade declarada. O relato da realização é registrado separadamente.</p>}</div>}

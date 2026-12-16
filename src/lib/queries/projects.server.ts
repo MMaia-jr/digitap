@@ -12,6 +12,6 @@ export async function managedProfile(id?:string){
   const subject=await ownedProfile(sql,user.id,subjectId);if(!subject)throw new ActivityError(403,'Acesso indisponível.');
   const projects=(await sql.query<Project>('select id,sujeito_id,titulo,descricao,ano from public.projetos where sujeito_id=$1 order by ano desc,criado_em desc',[subject.id])).rows;
   const availableProjects=subject.tipo==='pessoa_fisica'?(await sql.query<Project>(`select p.id,p.sujeito_id,p.titulo,p.descricao,p.ano from public.projetos p left join public.vinculos_colaboracao v on v.projeto_id=p.id and v.sujeito_id=$1 and v.status='ativo' join public.sujeitos_publicadores s on s.id=p.sujeito_id where (p.sujeito_id=$1 or v.sujeito_id=$1) and s.estado in ('pendente','ativo') order by p.ano desc,p.titulo`,[subject.id])).rows:projects;
-  return {subject,projects,availableProjects};
+  return {subject,projects,availableProjects,accountScope:user.id};
  });
 }

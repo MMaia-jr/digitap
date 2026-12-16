@@ -7,6 +7,7 @@ import { createIdeasService } from '../../src/lib/ideas/service.server';
 import { createActivityService } from '../../src/lib/activities/service.server';
 import { closeDatabasePool, withTransaction, type Sql } from '../../src/lib/database.server';
 import { createPublicQueries } from '../../src/lib/queries/public.server';
+import { loadMvpRuntime } from '../../operations/productive-memory/local-unblock/network-binding/check.mjs';
 
 vi.mock('server-only', () => ({}));
 
@@ -61,10 +62,15 @@ async function cleanupFixtures(ids: string[]) {
 
 beforeAll(async () => {
   if (process.env.A_PRACA_ALLOW_FIXTURE_CLEANUP !== '1') throw new Error('Fixtures E3 exigem autorização local explícita.');
-  const local = JSON.parse(execFileSync('./node_modules/.bin/supabase', ['status', '--workdir', process.cwd(), '--output', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })) as Record<string, string>;
+  const mvp = process.env.DIGITAP_MVP01 === '1';
+  const admitted = mvp ? (await loadMvpRuntime()).local : null;
+  const local = admitted
+    ? { API_URL: admitted.NEXT_PUBLIC_SUPABASE_URL, DB_URL: admitted.SUPABASE_DB_URL, SECRET_KEY: admitted.SUPABASE_SECRET_KEY }
+    : JSON.parse(execFileSync('./node_modules/.bin/supabase', ['status', '--workdir', process.cwd(), '--output', 'json'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })) as Record<string, string>;
   const api = new URL(local.API_URL);
   const database = new URL(local.DB_URL);
-  if (api.origin !== 'http://127.0.0.1:56151' || database.hostname !== '127.0.0.1' || database.port !== '56152' || database.pathname !== '/postgres') throw new Error('Alvo E3 não é a stack local isolada.');
+  if (api.origin !== (mvp ? 'http://127.0.0.1:59651' : 'http://127.0.0.1:56151') || database.hostname !== '127.0.0.1' || database.port !== (mvp ? '59652' : '56152') || database.pathname !== '/postgres') throw new Error('Alvo E3 não é a stack local isolada.');
+  if (mvp) process.env.DIGITAP_LOCAL_PROFILE = 'mvp01';
   process.env.SUPABASE_DB_URL = local.DB_URL;
   db = new Client({ connectionString: local.DB_URL });
   await db.connect();
@@ -185,4 +191,31 @@ it('QA-03 valida e recupera o modo retrospectivo que o mesmo formulário oferece
   expect(await owner.get(created.id)).toMatchObject({ retrospectiva: true, estado_editorial: 'rascunho', inicio_previsto: '2026-01-10T13:30:00.000Z' });
   expect(await owner.convertIdea(idea.id, payload)).toMatchObject({ id: created.id, repetida: true });
   await expect(publicQueries.get(created.id)).rejects.toMatchObject({ status: 404 });
+});
+
+it('recupera criação direta com resposta perdida, mantém efeitos únicos e separa novas intenções',async()=>{
+ const startedAt=new Date().toISOString();
+ const input={...activityInput(),inicio_previsto:startedAt,acontecendo_agora:true,pedido_id:randomUUID()};
+ const concurrent=await Promise.all([services[0].create(input),services[0].create(input)]);
+ const id=concurrent[0].id;
+ expect(concurrent.map(row=>row.id)).toEqual([id,id]);
+ await expect(services[0].findCreatedDraft(input.pedido_id,'direct')).resolves.toMatchObject({id});
+ await expect(services[1].findCreatedDraft(input.pedido_id,'direct')).rejects.toMatchObject({status:404});
+ await expect(services[0].create({...input,titulo:'Conteúdo divergente'})).rejects.toMatchObject({status:409});
+ const query=await db.query("select acao,count(*)::int as total from public.eventos_editoriais where objeto_id=$1 and acao in ('atividade_criada_direta','atividade_horario_atual') group by acao order by acao",[id]);
+ expect(query.rows).toEqual([{acao:'atividade_criada_direta',total:1},{acao:'atividade_horario_atual',total:1}]);
+ const distinct=await services[0].create({...input,pedido_id:randomUUID()});
+ expect(distinct.id).not.toBe(id);
+ expect((await db.query('select count(*)::int as total from public.atividades where sujeito_id=$1 and titulo=$2',[subjectIds[0],input.titulo])).rows).toEqual([{total:2}]);
+});
+
+it('recupera pelo pedido a conversão já gravada, sem reenviar os campos',async()=>{
+ const idea=await ideas.create(userIds[0],{title:'Ideia para recuperar pedido',originalText:source,originalInterpretation:interpretation,revisedInterpretation:interpretation});
+ const input=command();
+ const created=await services[0].convertIdea(idea.id,input);
+ await expect(services[0].findCreatedDraft(input.pedido_id,'idea')).resolves.toMatchObject({id:created.id});
+ await expect(services[1].findCreatedDraft(input.pedido_id,'idea')).rejects.toMatchObject({status:404});
+ await expect(services[0].convertIdea(idea.id,input)).resolves.toMatchObject({id:created.id,repetida:true});
+ const count=await db.query("select count(*)::int as total from public.eventos_editoriais where objeto_id=$1 and acao='atividade_criada_de_ideia'",[created.id]);
+ expect(count.rows).toEqual([{total:1}]);
 });

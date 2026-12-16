@@ -6,7 +6,7 @@ import { ActivityForm } from '../../src/components/ActivityForm';
 import type { IdeaView } from '../../src/lib/ideas/service.server';
 import type { ActionTemplate } from '../../src/lib/actions/catalog';
 const activity={id:'30000000-0000-4000-8000-000000000001',titulo:'Atividade fictícia',descricao:'Descrição inteiramente fictícia.',inicio_previsto:'2030-04-12T18:30:00Z',orientacao_acesso:'Entrada fictícia gratuita.',referencia_oficial:null,estado_editorial:'rascunho' as const,versao_submetida:1};
-afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+afterEach(()=>{cleanup();sessionStorage.clear();vi.unstubAllGlobals();});
 it('B02/B04: mudança não salva impede envio acidental da versão anterior',()=>{
  render(<ActivityForm activity={activity}/>);
  expect(screen.getByRole('button',{name:'Enviar atividade'}).hasAttribute('disabled')).toBe(false);
@@ -173,4 +173,79 @@ it('E3: preserva o pedido após resposta perdida e libera outra intenção após
  fireEvent.submit(form);
  await waitFor(()=>expect(navigate).toHaveBeenCalledTimes(2));
  expect(JSON.parse(fetcher.mock.calls[2][1].body).pedido_id).toBe('66666666-6666-4666-8666-666666666666');
+});
+
+it.each(['direta','ideia'])('recupera criação %s após remontagem sem reenviar o conteúdo',async mode=>{
+ const idea:IdeaView={id:'33333333-3333-4333-8333-333333333333',title:'Ideia fictícia',original_text:'Descrição sintética de uma oficina.',revised_text:'Texto revisado.',original_interpretation:{estado:'revisao_humana_pendente',verificacao:'nao_verificada',dados:{sujeitos:[],projetos:[],atividades:[],capacidades:[],relacoes:[],fontes:[],informacoes_nao_verificadas:[]}},revised_interpretation:null,version:1,created_at:'2026-11-15T00:00:00Z',updated_at:'2026-11-15T00:00:00Z'};
+ const sourceIdea=mode==='ideia'?idea:undefined;
+ const navigate=vi.fn();
+ const next='/dashboard/atividade/55555555-5555-4555-8555-555555555555';
+ const fetcher=vi.fn().mockRejectedValueOnce(Error('resposta perdida')).mockResolvedValueOnce({ok:true,json:async()=>({next})});
+ vi.stubGlobal('fetch',fetcher);
+ const mount=render(<ActivityForm sourceIdea={sourceIdea} onNavigate={navigate}/>);
+ if(!sourceIdea)fireEvent.change(screen.getByLabelText('Título'),{target:{value:'Oficina fictícia'}});
+ fireEvent.change(screen.getByLabelText('Descrição'),{target:{value:'Descrição que não deve ser armazenada no navegador.'}});
+ fireEvent.change(screen.getByLabelText('Data e horário (America/Sao_Paulo)'),{target:{value:'2035-04-12T18:30'}});
+ fireEvent.change(screen.getByLabelText('Orientação de acesso'),{target:{value:'Acesso fictício.'}});
+ fireEvent.submit(screen.getByRole('form',{name:'Nova atividade'}));
+ await screen.findByRole('alert');
+ const {pedido_id}=JSON.parse(fetcher.mock.calls[0][1].body);
+ expect(pedido_id).toMatch(/^[a-f0-9-]{36}$/);
+ expect(JSON.stringify({...sessionStorage})).not.toContain('Descrição que não deve ser armazenada');
+ mount.unmount();
+ render(<ActivityForm sourceIdea={sourceIdea} onNavigate={navigate}/>);
+ fireEvent.click(await screen.findByRole('button',{name:'Verificar rascunho do pedido anterior'}));
+ await waitFor(()=>expect(navigate).toHaveBeenCalledExactlyOnceWith(next));
+ const [url,options]=fetcher.mock.calls[1];
+ expect(new URL(url,'https://teste.invalid').searchParams.get('pedido_id')).toBe(pedido_id);
+ expect(options?.method??'GET').toBe('GET');
+ expect(sessionStorage.length).toBe(0);
+});
+
+it('usa outro pedido para uma nova criação direta confirmada, mesmo com os mesmos campos',async()=>{
+ const next='/dashboard/atividade/55555555-5555-4555-8555-555555555555';
+ const navigate=vi.fn();
+ const fetcher=vi.fn().mockResolvedValue({ok:true,json:async()=>({next})});
+ vi.stubGlobal('fetch',fetcher);
+ render(<ActivityForm onNavigate={navigate}/>);
+ fireEvent.change(screen.getByLabelText('Título'),{target:{value:'Oficina fictícia'}});
+ fireEvent.change(screen.getByLabelText('Descrição'),{target:{value:'Descrição sintética da mesma intenção.'}});
+ fireEvent.change(screen.getByLabelText('Data e horário (America/Sao_Paulo)'),{target:{value:'2035-04-12T18:30'}});
+ fireEvent.change(screen.getByLabelText('Orientação de acesso'),{target:{value:'Acesso fictício.'}});
+ const form=screen.getByRole('form',{name:'Nova atividade'});
+ fireEvent.submit(form);
+ await waitFor(()=>expect(navigate).toHaveBeenCalledTimes(1));
+ fireEvent.submit(form);
+ await waitFor(()=>expect(navigate).toHaveBeenCalledTimes(2));
+ const [a,b]=fetcher.mock.calls.map(([,options])=>JSON.parse(options.body).pedido_id);
+ expect(a).toMatch(/^[a-f0-9-]{36}$/);
+ expect(b).not.toBe(a);
+});
+
+it('preserva o pedido de A após B concluir na mesma presença e aba',async()=>{
+ const publisher={id:'10000000-0000-4000-8000-000000000001',name:'Oficina'};
+ const form=(accountScope:string)=><ActivityForm accountScope={accountScope} publisher={publisher}/>;
+ const next='/dashboard/atividade/55555555-5555-4555-8555-555555555555';
+ const fetcher=vi.fn().mockRejectedValueOnce(Error('resposta perdida')).mockResolvedValue({ok:true,json:async()=>({next})});
+ vi.stubGlobal('fetch',fetcher);
+ const submit=()=>{for(const [label,value] of [['Título','Oficina'],['Descrição','Descrição da oficina comunitária'],['Data e horário (America/Sao_Paulo)','2035-04-12T18:30'],['Orientação de acesso','Entrada livre']])fireEvent.change(screen.getByLabelText(label),{target:{value}});fireEvent.submit(screen.getByRole('form',{name:'Nova atividade'}));};
+ const a=render(form('conta-A'));submit();await screen.findByRole('alert');a.unmount();
+ const b=render(form('conta-B'));expect(screen.queryByText('Verificar rascunho do pedido anterior')).toBeNull();submit();await waitFor(()=>expect(sessionStorage.length).toBe(1));b.unmount();
+ render(form('conta-A'));fireEvent.click(screen.getByText('Verificar rascunho do pedido anterior'));
+ await waitFor(()=>expect(fetcher).toHaveBeenCalledTimes(3));
+ expect(JSON.parse(fetcher.mock.calls[1][1].body).pedido_id).not.toBe(JSON.parse(fetcher.mock.calls[0][1].body).pedido_id);
+ expect(fetcher.mock.calls[2][0]).toContain(JSON.parse(fetcher.mock.calls[0][1].body).pedido_id);
+});
+
+it('interrompe a criação quando o navegador não consegue consultar o pedido',async()=>{
+ const spy=vi.spyOn(Storage.prototype,'getItem').mockImplementation(()=>{throw Error('indisponível');});
+ const fetcher=vi.fn();vi.stubGlobal('fetch',fetcher);
+ try{
+  render(<ActivityForm/>);
+  fireEvent.change(screen.getByLabelText('Data e horário (America/Sao_Paulo)'),{target:{value:'2035-04-12T18:30'}});
+  fireEvent.submit(screen.getByRole('form',{name:'Nova atividade'}));
+  await screen.findByRole('alert');
+  expect(screen.getByRole('alert').textContent).toContain('consultar o pedido');
+  expect(fetcher).not.toHaveBeenCalled();
+ }finally{spy.mockRestore();}
 });
