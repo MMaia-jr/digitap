@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1080" role="img" aria-label="Digitap">
+<title>Digitap</title>
+<rect width="1080" height="1080" fill="#050814"/>
+<g fill="none" stroke="#00e5ff" stroke-linecap="square">
+<path d="M250 262 H598 C758 262 848 388 848 540 C848 692 758 818 598 818 H212" stroke-width="118"/>
+<path d="M462 428 L578 540 L462 652" stroke-width="60" stroke-linejoin="miter"/>
+</g>
+<path fill="#00e5ff" d="M318 352 H394 L358 728 H282 Z"/>
+<rect x="606" y="606" width="112" height="42" fill="#00e5ff"/>
+</svg>
