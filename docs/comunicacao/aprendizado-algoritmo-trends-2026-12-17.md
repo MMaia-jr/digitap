@@ -70,3 +70,64 @@ brasileira, nascida em Itaperuna."
   17/12/2026, não lista eterna.
 - **Próximo passo:** medir alcance dos posts de hoje e comparar com
   posts sem pesquisa de trend.
+## Formato das séries — "hoje no território" (17/12/2026)
+
+Decisão de Marcos em 17/12/2026: as séries ganham um quadro fixo de
+abertura, **"hoje no território"** — abertura curta citando o que
+Itaperuna está falando no dia da postagem.
+
+Exemplo do dia da decisão: em 17/12/2026 a cidade falava da cratera na
+Avenida Cardoso Moreira. Se o TxAI, que se diz itaperunense, posta um
+vídeo nesse dia sem citar isso, parece que nasceu em Itaperuna mas não
+mora mais lá. Citar o fato do dia prova, nos primeiros segundos, que
+ele mora no território e conhece a cidade em tempo real — capacidade
+demonstrada, não descrita.
+
+### Como funciona
+
+1. **Abertura curta (segundos):** citar o fato/assunto que o território
+   está falando naquele dia, na fala e na legenda, com localização
+   marcada. É também palavra-chave do momento: o algoritmo entende o
+   assunto e entrega para quem já está falando da cidade.
+2. **Virada para capacidade:** não parar no problema. O episódio
+   responde com capacidades e potencialidades de Itaperuna — quem sabe
+   resolver, quem já está construindo, o que a cidade tem de força.
+   Problema vira pergunta: quem tem capacidade para isso aqui?
+   (necessidade × capacidade, a pegada do Digitap).
+3. **Trend como porta, não isca:** o fato do dia é porta de entrada
+   para mostrar capacidade e conectar gente. Não viramos canal de
+   notícia, não pegamos carona em desgraça/alerta para alcance, não
+   exploramos sofrimento de ninguém. Em dia de alerta grave, quem
+   fala é o MÃE, com utilidade — não o quadro.
+4. **Pesquisa antes de gravar/postar:** o fato do dia entra na pesquisa
+   de trends pré-postagem (regra acima): nicho territorial primeiro,
+   depois tecnológico e os demais nichos.
+
+### Onde entra
+
+- **Diário da Semente (@digitap.br, todas as sextas):** abertura
+  "hoje no território" + episódio responde com capacidade/potencialidade.
+- **Aprendendo em público — com o Tchai (@txai.br, toda terça):**
+  idem, com o TxAI provando que mora em Itaperuna.
+- **MÃE e série profissional do Marcos:** mesmo quadro quando couber,
+  mesma identidade visual do ecossistema — audiência reconhece a família
+  nas collabs.
+
+### Ficha ganha-ganha (formato)
+
+- **O que aprendi:** autenticidade territorial é conteúdo e algoritmo
+  ao mesmo tempo; trend citada com virada para capacidade demonstra a
+  tecnologia em vez de descrevê-la.
+- **De onde veio:** Marcos, em 17/12/2026 — "se o Tchai é mesmo
+  itaperunense e posta hoje sem citar a cratera, qual que é a fita?"
+- **O que devolvo:** formato registrado nos dois repositórios, para as
+  quatro séries usarem.
+- **Quem ganha:** audiência local que se reconhece, Digitap/TxAI/MÃE/
+  Marcos com entrega melhor do algoritmo, e o território, que aparece
+  por suas capacidades, não só por seus problemas.
+- **Como reutilizar:** em cada episódio, pesquisar o fato do dia,
+  abrir citando, virar para capacidade/potencialidade.
+- **Limite:** fato do dia precisa ser verificado antes de citar;
+  nada de boato, nada de carona em tragédia.
+- **Próximo passo:** estrear o quadro no episódio de sexta do Digitap
+  e no próximo episódio do TxAI; medir retenção/entrega local.
