@@ -7,14 +7,14 @@ export class FlowError extends Error {
     super(message); this.name = 'FlowError';
   }
 }
-export type AuthAction = 'complete_pf' | 'signup' | 'signup_pf' | 'signin' | 'signout' | 'recover' | 'confirm' | 'reset' | 'organization';
+export type AuthAction = 'complete_pf' | 'signup' | 'signup_pf' | 'signin' | 'signout' | 'recover' | 'confirm' | 'reset' | 'invite' | 'organization';
 interface ProviderResult { user?: VerifiedUser | null; session?: boolean; error?: { status?: number; code?: string } | null }
 export interface AuthGateway {
   signUp(email: string, password: string): Promise<ProviderResult>;
   signUpPF?(email: string, password: string, name?: string): Promise<ProviderResult>;
   signIn(email: string, password: string): Promise<ProviderResult>;
   recover(email: string): Promise<ProviderResult>;
-  verify(token: string, type: 'signup' | 'recovery'): Promise<ProviderResult>;
+  verify(token: string, type: 'signup' | 'recovery' | 'invite'): Promise<ProviderResult>;
   changePassword(password: string): Promise<ProviderResult>;
   logout(): Promise<ProviderResult>;
   currentUser(): Promise<VerifiedUser | null>;
@@ -83,13 +83,13 @@ async function clearOnFailure(gateway: AuthGateway, operation: () => Promise<Flo
 
 /** Validate before initializing any provider; reused at the HTTP boundary. */
 export function validateAuthInput(action:AuthAction,input:unknown):void {
- const keys:Record<AuthAction,string[]>={complete_pf:['nome_publico'],signup:['email','password'],signup_pf:['email','password','nome_publico'],signin:['email','password'],recover:['email'],confirm:['token_hash'],reset:['token_hash','password'],signout:[],organization:['nome_publico','canal_publico']};
+ const keys:Record<AuthAction,string[]>={complete_pf:['nome_publico'],signup:['email','password'],signup_pf:['email','password','nome_publico'],signin:['email','password'],recover:['email'],confirm:['token_hash'],reset:['token_hash','password'],invite:['token_hash','password'],signout:[],organization:['nome_publico','canal_publico']};
  if(!Object.hasOwn(keys,action))throw new FlowError(404,'Página não encontrada.');
  const body=payload(input,keys[action]);
  if(['signup','signup_pf','signin','recover'].includes(action))email(body.email);
- if(['signup','signup_pf','signin','reset'].includes(action))password(body.password);
+ if(['signup','signup_pf','signin','reset','invite'].includes(action))password(body.password);
  if(action==='complete_pf'||(action==='signup_pf'&&body.nome_publico!==undefined))personName(body.nome_publico);
- if(['confirm','reset'].includes(action))token(body.token_hash);
+ if(['confirm','reset','invite'].includes(action))token(body.token_hash);
  if(action==='organization'){
    channel(body.canal_publico);
    const name=text(body.nome_publico).trim().normalize('NFC');
@@ -157,15 +157,17 @@ export async function executeAuth(action: AuthAction, input: unknown, gateway: A
         const ended=await gateway.logout(); provider(ended); if(ended.error)throw unavailable();
       }
     }
-    if (action === 'reset') {
+    if (action === 'reset' || action === 'invite') {
       const body=payload(input,['token_hash','password']); const pass=password(body.password); const hash=token(body.token_hash);
       try {
-        const verified=await gateway.verify(hash,'recovery'); provider(verified);
+        const verified=await gateway.verify(hash,action==='invite'?'invite':'recovery'); provider(verified);
         if (verified.error || !verified.session || !hasConfirmedIdentity(verified.user)) throw new FlowError(422,'Link inválido ou expirado. Solicite um novo link.');
         const changed=await gateway.changePassword(pass); provider(changed);
         if (changed.error) throw new FlowError(422,'Não foi possível alterar a senha. Solicite um novo link.');
       } finally { const ended=await gateway.logout(); provider(ended); if(ended.error) throw unavailable(); }
-      return {message:'Senha atualizada. Entre novamente.',next:'/login?status=senha-atualizada'};
+      return action==='invite'
+        ? {message:'Convite aceito. Entre para continuar.',next:'/login'}
+        : {message:'Senha atualizada. Entre novamente.',next:'/login?status=senha-atualizada'};
     }
     if (action === 'signout') {
       payload(input,[]); const result=await gateway.logout(); provider(result); if(result.error) throw unavailable();

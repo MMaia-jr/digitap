@@ -1,5 +1,5 @@
 import 'server-only';
-import { Pool,type PoolClient,type PoolConfig } from 'pg';
+import { qualifyDetailTransaction } from './sql-tls-observation.mjs';import { Pool,type PoolClient,type PoolConfig } from 'pg';
 import { isIP } from 'node:net';
 import { X509Certificate } from 'node:crypto';
 export type Sql=Pick<PoolClient,'query'>;
@@ -54,3 +54,43 @@ export const withTransaction:Transaction=async operation=>{
  finally{client.release(discard);}
 };
 export async function closeDatabasePool(){if(pool){const closing=pool;pool=undefined;await closing.end();}}
+
+// Used only by the protected deployment's one synthetic activity-detail probe.
+export function protectedDetailTransaction(request: Request, id: string, confirmRaw:()=>void, confirmCommit:()=>void): Transaction | undefined {
+ const env = process.env;
+ if (env.VERCEL !== '1' || env.VERCEL_PROJECT_ID !== 'prj_4VYoWBzr1DrF52gD67qTxzL1Lcma' ||
+     !env.VERCEL_URL || new URL(request.url).host !== env.VERCEL_URL ||
+     !env.DIGITAP_QUALIFICATION_DETAIL_ID || id !== env.DIGITAP_QUALIFICATION_DETAIL_ID) return;
+ const expected = {
+  hostname:env.DIGITAP_QUALIFICATION_SQL_HOST,
+  routingUser:env.DIGITAP_QUALIFICATION_SQL_ROUTING_USER,
+  database:env.DIGITAP_QUALIFICATION_SQL_DATABASE,
+  sessionRole:env.DIGITAP_QUALIFICATION_SQL_SESSION_ROLE,
+  currentRole:env.DIGITAP_QUALIFICATION_SQL_CURRENT_ROLE,
+  marker:env.DIGITAP_QUALIFICATION_SQL_MARKER,
+ };
+ return async operation => {
+  const client = await databasePool().connect();
+  let confirmed = false;
+  try {
+   const { result } = await qualifyDetailTransaction({
+    client, expected, branch:'detail',
+    detail:async (sql:Sql) => {
+     const detail = await operation(sql);
+     confirmRaw();
+     return detail;
+    },
+    readMarker:async (sql:Sql) => {
+     const {rows} = await sql.query<{ marker:string }>(
+      'select system_identifier::text as marker from pg_catalog.pg_control_system()');
+     return rows[0]?.marker;
+    },
+   });
+   confirmed = true;
+   confirmCommit();
+   return result;
+  } finally {
+   client.release(!confirmed);
+  }
+ };
+}

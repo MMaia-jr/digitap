@@ -3,10 +3,11 @@ import { useEffect,useRef,useState,useSyncExternalStore,type FormEvent } from 'r
 import { browserClient } from '../lib/supabase/browser';
 import {authorRecordReturn,cooperationReturn,ideaReturn,discoveryReturn,commerceReturn} from '../lib/auth/author-record-return';
 const subscribeHydration=()=>()=>{};
-type Mode='complete_pf'|'signup'|'signup_pf'|'signin'|'recover'|'confirm'|'reset'|'organization'|'signout';
+type Mode='complete_pf'|'signup'|'signup_pf'|'signin'|'recover'|'confirm'|'reset'|'invite'|'organization'|'signout';
 const config={
  complete_pf:{endpoint:'/api/auth/completar-pf',label:'Concluir cadastro'},
  signup:{endpoint:'/api/auth/cadastro',label:'Criar acesso'},signin:{endpoint:'/api/auth/login',label:'Entrar'},recover:{endpoint:'/api/auth/recuperar',label:'Enviar link de recuperação'},confirm:{endpoint:'/api/auth/confirmar',label:'Confirmar meu e-mail'},reset:{endpoint:'/api/auth/redefinir',label:'Atualizar senha'},organization:{endpoint:'/api/organizacoes',label:'Vincular organização'},signout:{endpoint:'/api/auth/sair',label:'Sair'},
+ invite:{endpoint:'/api/auth/aceitar-convite',label:'Aceitar convite'},
  signup_pf:{endpoint:'/api/auth/cadastro-pf',label:'Criar acesso como pessoa física'},
 };
 const destinations=new Set(['/','/cadastro/pessoa-fisica/completar','/dashboard','/dashboard/organizacao','/dashboard/pessoa-fisica','/admin/atividades','/login','/login?status=senha-atualizada']);
@@ -17,7 +18,7 @@ export function AuthForm({mode,tokenHash,onNavigate,returnActivityId,returnCoope
  const inFlight=useRef(false);
  useEffect(()=>{if(feedback)summary.current?.focus();},[feedback]);
  useEffect(()=>{if(tokenHash)window.history.replaceState(null,'','/auth/confirm');},[tokenHash]);
- const email=['signup','signup_pf','signin','recover'].includes(mode);const password=['signup','signup_pf','signin','reset'].includes(mode);
+ const email=['signup','signup_pf','signin','recover'].includes(mode);const password=['signup','signup_pf','signin','reset','invite'].includes(mode);
  async function submit(event:FormEvent<HTMLFormElement>){
    event.preventDefault();if(inFlight.current)return;inFlight.current=true;const form=event.currentTarget;const data=new FormData(form);const body:Record<string,unknown>={};
    if(email)body.email=data.get('email');if(password)body.password=data.get('password');if(mode==='organization'){body.nome_publico=data.get('nome_publico');const channel=data.get('canal_publico');if(typeof channel==='string'&&channel.trim())body.canal_publico=channel;}if(tokenHash)body.token_hash=tokenHash;
@@ -62,7 +63,7 @@ export function AuthForm({mode,tokenHash,onNavigate,returnActivityId,returnCoope
  return <form method="post" action={config[mode].endpoint} onSubmit={submit} aria-label={config[mode].label} aria-busy={pending}>
    {process.env.NEXT_PUBLIC_GOOGLE_OAUTH_ENABLED==='true'&&['signup','signup_pf','signin'].includes(mode)&&<button type="button" disabled={pending||!ready} onClick={google}>Continuar com Google</button>}
    {feedback&&<div ref={summary} tabIndex={-1} role={feedback.error?'alert':'status'} className={feedback.error?'feedback error':'feedback'}>{feedback.message}</div>}
-   {email&&field('email','E-mail','email')}{password&&field('password',mode==='reset'?'Nova senha':'Senha','password')}{mode==='organization'&&<>{field('nome_publico','Nome público da organização')}{field('canal_publico','Canal público (opcional)','url',false)}</>}
+   {email&&field('email','E-mail','email')}{password&&field('password',['reset','invite'].includes(mode)?'Nova senha':'Senha','password')}{mode==='organization'&&<>{field('nome_publico','Nome público da organização')}{field('canal_publico','Canal público (opcional)','url',false)}</>}
    {mode==='complete_pf'&&<>{field('nome_publico','Nome público')}<p className="hint">Escolha como quer ser identificado. Não informe CPF ou documentos. O cadastro fica pendente de curadoria.</p></>}
    <button type="submit" disabled={pending||!ready}>{pending?'Aguarde…':config[mode].label}</button>
  </form>;

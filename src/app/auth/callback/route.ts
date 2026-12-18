@@ -1,15 +1,16 @@
 import { userClient, clearAuthCookies } from '../../../lib/supabase/server';
 import { adminClient } from '../../../lib/supabase/admin.server';
-import { appOrigin } from '../../../lib/supabase/config.server';
+import { appOrigin, mutationOrigins } from '../../../lib/supabase/config.server';
 import { createGateway } from '../../../lib/auth/gateway.server';
 import { oauthDestination } from '../../../lib/auth/oauth.server';
 import { privateHeaders } from '../../../lib/auth/http.server';
 import {authorRecordReturn,cooperationReturn,ideaReturn,discoveryReturn,commerceReturn} from '../../../lib/auth/author-record-return';
 
 export async function GET(request: Request) {
-  const origin = appOrigin();
-  const redirect = (path: string) => new Response(null, { status: 303, headers: { ...privateHeaders, Location: origin + path } });
   const url = new URL(request.url);
+  const origin = mutationOrigins(appOrigin()).find(allowed => allowed === url.origin);
+  if (!origin) return Response.json({message:'Origem não permitida.'}, {status:400, headers:privateHeaders});
+  const redirect = (path: string) => new Response(null, { status: 303, headers: { ...privateHeaders, Location: origin + path } });
   const code = url.searchParams.get('code');
   if (!code || url.searchParams.has('error')) return redirect('/login?status=oauth-falhou');
   const clear = await clearAuthCookies();

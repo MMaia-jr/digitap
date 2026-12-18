@@ -670,9 +670,7 @@ export async function activityResponse(operation:()=>Promise<unknown>){
  try{return Response.json(await operation(),{headers:privateHeaders});}catch(error){return Response.json({message:error instanceof ActivityError?error.message:'Serviço indisponível. Tente novamente.'},{status:error instanceof ActivityError?error.status:503,headers:privateHeaders});}
 }
 export async function activityMutation(request:Request,action:'create'|'convertIdea'|'update'|'submit'|'review'|'publish'|'withdraw'|'schedule'|'createRecord'|'addEvidence'|'recordSend'|'recordReview'|'revokeAuthorization'|'contestRecord'|'editorialDecision'|'registerRealization'|'decideRealization',id?:string){
- // Route exports limit methods. Normalize PATCH only for reuse of the existing
- // JSON/origin/payload boundary; the original method is still PATCH over HTTP.
- return handleMutation(request.method==='PATCH'?new Request(request,{method:'POST'}):request,appOrigin(),async input=>{
+ return handleMutation(request,appOrigin(),async input=>{
   try{
    let service=activities;
    if((action==='create'||action==='convertIdea')&&input&&typeof input==='object'&&!Array.isArray(input)&&Object.hasOwn(input,'presenca')){
@@ -695,5 +693,5 @@ export async function activityMutation(request:Request,action:'create'|'convertI
    const activity=action==='schedule'?await service.schedule(id!,input):action==='create'?await service.create(input):action==='update'?await service.update(id!,input):action==='review'?await service.review(id!,input):action==='publish'?await service.publish(id!,input):action==='withdraw'?await service.withdraw(id!,input):await service.submit(id!,input);
    return {message:action==='schedule'?'Programação atualizada.':action==='withdraw'?'Publicação retirada.':action==='publish'?'Snapshot da versão aprovada publicado.':action==='review'?'Decisão editorial registrada.':action==='submit'?'Atividade enviada. Ela continua privada.':('repetida' in activity&&activity.repetida?'Rascunho recuperado.':'Rascunho salvo.'),atividade:activity,next:'/dashboard/atividade/'+activity.id};
   }catch(error){if(error instanceof ActivityError)throw new FlowError(error.status,error.message,error.fields);throw error;}
- });
+ },8192,action==='update'?'PATCH':'POST');
 }
