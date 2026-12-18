@@ -1,0 +1,20 @@
+.view { display: grid; gap: 1.5rem; min-width: 0; overflow-wrap: anywhere; }
+.navigation { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; }
+.panel { min-width: 0; padding: clamp(.8rem, 3vw, 1.4rem); border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.lead { font-size: 1.1rem; }
+.references { font-size: .85rem; color: var(--muted); }
+.status { font-weight: 700; color: var(--ink); }
+.states { margin: 1rem 0; }
+.states > div { border-top: 1px solid var(--line); padding: .6rem 0; }
+.view dt { font-weight: 700; color: var(--muted); }
+.view dd { margin: .35rem 0 1rem; }
+.view dd p { margin: .35rem 0 0; }
+.view details { margin: .75rem 0; }
+.view summary { cursor: pointer; color: var(--accent); padding: .65rem .2rem; }
+.view a { text-decoration: underline; text-underline-offset: .2em; }
+.view :is(a, summary):focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.view :is(section, article, li, dd, code) { min-width: 0; }
+.view :is(section, .source) { scroll-margin-top: 6rem; }
+.source { border-top: 1px solid var(--line); padding: .75rem 0; }
+@media (min-width: 60rem) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

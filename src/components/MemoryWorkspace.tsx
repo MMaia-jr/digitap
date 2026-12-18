@@ -18,7 +18,7 @@ export function MemoryWorkspace({subjectId,entries,projects}:{subjectId:string;e
  }catch(error){setMessage(error instanceof Error?error.message:'Não foi possível salvar.');}finally{setBusy(false);}}
  async function versions(id:string){try{const response=await fetch('/api/memorias?historico=1&id='+encodeURIComponent(id),{cache:'no-store'});const body=await response.json();if(!response.ok)throw Error(body.message);setHistory(body.records);}catch{setMessage('Histórico indisponível. Verifique sua autorização.');}}
  return <section className="workspace-panel" aria-labelledby="memory-workspace"><h2 id="memory-workspace">Minhas memórias e conhecimentos</h2><p>Reúna experiências, produções e fontes. Você decide o que compartilhar. Curadoria não concede representação de pessoas ou movimentos mencionados.</p>
- <MemoryImport subjectId={subjectId} onImported={incoming=>setRecords(previous=>{const merged=new Map(previous.map(r=>[r.id,r]));for(const row of incoming){const old=merged.get(row.id);if(!old||old.version<=row.version)merged.set(row.id,row);}return [...merged.values()];})}/>
+ <MemoryImport subjectId={subjectId} context={records} onImported={incoming=>setRecords(previous=>{const merged=new Map(previous.map(r=>[r.id,r]));for(const row of incoming){const old=merged.get(row.id);if(!old||old.version<=row.version)merged.set(row.id,row);}return [...merged.values()];})}/>
  {message&&<p role="status">{message}</p>}
  <details open={Boolean(editing)}><summary>{editing?'Corrigir memória':'Registrar memória ou conhecimento'}</summary><form onSubmit={save}>
  <div className="field"><label htmlFor="memory-title">Título</label><input id="memory-title" value={content.title} onChange={e=>field('title',e.target.value)} minLength={3} maxLength={180} required/></div>

@@ -1,14 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createElement, type ReactNode } from 'react';
-import type { ExecutionPlan } from '../../src/components/ExecutionPlanWorkspace';
+import { ExecutionPlanWorkspace, type ExecutionPlan } from '../../src/components/ExecutionPlanWorkspace';
 
-const mocks = vi.hoisted(() => ({ get: vi.fn(), getRecord: vi.fn(), getPlan: vi.fn(), getIdeaDecisionSnapshot: vi.fn(), managedProfile: vi.fn(), getViewer: vi.fn() }));
+const mocks = vi.hoisted(() => ({ get: vi.fn(), getRecord: vi.fn(), getPlan: vi.fn(), getIdeaDecisionSnapshot: vi.fn(), getIdeaOriginSnapshot: vi.fn(), managedProfile: vi.fn(), getViewer: vi.fn() }));
 vi.mock('next/link', () => ({ default: ({ href, children, ...props }: { href: string; children: ReactNode }) => createElement('a', { href, ...props }, children) }));
 vi.mock('next/navigation', () => ({ notFound: vi.fn(), redirect: vi.fn() }));
-vi.mock('../../src/lib/activities/service.server', () => ({ activities: { get: mocks.get, getRecord: mocks.getRecord, getExecutionPlan: mocks.getPlan, getIdeaDecisionSnapshot: mocks.getIdeaDecisionSnapshot } }));
+vi.mock('../../src/lib/activities/service.server', () => ({ activities: { get: mocks.get, getRecord: mocks.getRecord, getExecutionPlan: mocks.getPlan, getIdeaDecisionSnapshot: mocks.getIdeaDecisionSnapshot, getIdeaOriginSnapshot: mocks.getIdeaOriginSnapshot } }));
 vi.mock('../../src/lib/queries/projects.server', () => ({ managedProfile: mocks.managedProfile }));
 vi.mock('../../src/components/Viewer.server', () => ({ getViewer: mocks.getViewer }));
 // Keep the existing activity editor independent: ECO-01 may be a distinct
@@ -56,13 +56,70 @@ async function renderActivityManagement(plan: ExecutionPlan | null = null) {
   mocks.getRecord.mockResolvedValue(undefined);
   mocks.getPlan.mockResolvedValue(plan);
   mocks.managedProfile.mockResolvedValue({ subject: { tipo: 'pessoa_fisica' }, availableProjects: [] });
-  render(await ActivityDetail({ params: Promise.resolve({ id: activity.id }) }));
+  return render(await ActivityDetail({ params: Promise.resolve({ id: activity.id }) }));
 }
 
 beforeEach(() => vi.clearAllMocks());
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+});
+
+it('recupera o relato registrado pelo serviço em duas renderizações independentes da atividade',async()=>{
+ const relato='Realizamos a oficina sintética e registramos os resultados para acompanhamento.';
+ const record={id:'40000000-0000-4000-8000-000000000072',atividade_id:activity.id,data_realizacao:'2026-12-05',descricao_factual:relato,origem_informacao:JSON.stringify({tipo:'realizacao-pf.v1',participantes:12,registrado_em:'2026-12-05T12:00:00Z'}),estado_apuracao:'declarado',estado_editorial:'enviada',evidencias:[{id:'evidence-id',tipo_fonte:'Foto ou vídeo informado pelo titular',afirmacao_sustentada:relato}],contestacoes:[],conteudo_sha256:'a'.repeat(64)};
+ mocks.get.mockResolvedValue({...activity,estado_editorial:'publicada'});
+ mocks.getRecord.mockResolvedValue(record);mocks.getPlan.mockResolvedValue(null);
+ mocks.managedProfile.mockResolvedValue({subject:{tipo:'pessoa_fisica'},availableProjects:[]});
+ vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({files:[]})}));
+ for(let session=0;session<2;session++){
+  render(await ActivityDetail({params:Promise.resolve({id:activity.id})}));
+  const section=screen.getByRole('region',{name:'Registro privado'});
+  expect(section.id).toBe('realizacao-atividade');
+  expect(within(section).getByText(relato,{exact:true})).toBeTruthy();
+  expect(section.textContent).toContain('Foto ou vídeo informado pelo titular');
+  expect(section.textContent).toContain('2026-12-05');
+  expect(screen.getByRole('link',{name:'Voltar à área restrita'}).getAttribute('href')).toBe('/dashboard/pessoa-fisica');
+  cleanup();
+ }
+ expect(mocks.getRecord.mock.calls).toEqual([[activity.id],[activity.id]]);
+});
+
+it('retoma contexto e resultado privados e não reexpõe a ideia excluída ao reabrir a atividade',async()=>{
+ const ideaId='50000000-0000-4000-8000-000000000072';
+ const sourceText='Trecho autorizado da memória, versão 2, revisto antes de criar esta atividade.';
+ const resultText='Resultado privado: oficina concluída e próximos passos anotados pela pessoa.';
+ mocks.get.mockResolvedValue({...activity,pode_ler_privado:true});
+ mocks.getRecord.mockResolvedValue({id:'private-record-id',atividade_id:activity.id,data_realizacao:'2026-12-05',descricao_factual:resultText,origem_informacao:'Declaração própria.',estado_apuracao:'declarado',estado_editorial:'rascunho',evidencias:[],contestacoes:[],conteudo_sha256:'a'.repeat(64)});
+ mocks.getPlan.mockResolvedValue({version:3,total_previsto_centavos:1250,recursos:[{descricao:'Material já planejado',valor_previsto_centavos:1250}]});
+ mocks.getIdeaOriginSnapshot.mockResolvedValue({ideaId,version:4,title:'Escolha revisada',text:sourceText});
+ mocks.getIdeaDecisionSnapshot.mockResolvedValue({versao_ideia:4,decisoes:[{chave:'proximo_passo',estado:'PENDENTE',descricao:'Confirmar o próximo encontro'}]});
+ mocks.managedProfile.mockResolvedValue({subject:{tipo:'pessoa_fisica'},availableProjects:[]});
+ const fetcher=vi.fn().mockResolvedValue({ok:true,json:async()=>({files:[]})});vi.stubGlobal('fetch',fetcher);
+ for(let visit=0;visit<3;visit++){
+  if(visit===2){mocks.getIdeaOriginSnapshot.mockResolvedValue(null);mocks.getIdeaDecisionSnapshot.mockResolvedValue(null);}
+  const {container}=render(await ActivityDetail({params:Promise.resolve({id:activity.id})}));
+  expect(within(screen.getByRole('region',{name:'Registro privado'})).getByText(resultText)).toBeTruthy();
+  expect(screen.getByLabelText('Descrição do recurso')).toHaveProperty('value','Material já planejado');
+  expect(screen.getByRole('link',{name:'Voltar à área restrita'}).getAttribute('href')).toBe('/dashboard/pessoa-fisica');
+  for(const link of within(screen.getByRole('navigation',{name:'Seções do acompanhamento'})).getAllByRole('link')){
+   expect(container.querySelector(link.getAttribute('href')!)).toBeTruthy();
+  }
+  if(visit<2){
+   expect(screen.getByText(sourceText).tagName).toBe('BLOCKQUOTE');
+   expect(screen.getByRole('link',{name:'Consultar ideia de origem'}).getAttribute('href')).toBe(`/meu-espaco/ideia?ideia=${ideaId}&versao=4`);
+   expect(screen.getByText('Confirmar o próximo encontro')).toBeTruthy();
+  }else{
+   expect(container.textContent).not.toContain(sourceText);
+   expect(container.textContent).not.toContain('Confirmar o próximo encontro');
+   expect(screen.queryByRole('link',{name:'Consultar ideia de origem'})).toBeNull();
+  }
+  expect(screen.queryByRole('button',{name:/Publicar/})).toBeNull();cleanup();
+ }
+ expect(mocks.getRecord.mock.calls).toEqual([[activity.id],[activity.id],[activity.id]]);
+ expect(mocks.getIdeaOriginSnapshot).toHaveBeenCalledTimes(3);
+ expect(mocks.getIdeaDecisionSnapshot).toHaveBeenCalledTimes(3);
+ expect(fetcher.mock.calls.every(([,options])=>!options?.method||options.method==='GET')).toBe(true);
 });
 
 it('apresenta o planejamento como área privada acessível pela gestão da atividade', async () => {
@@ -254,4 +311,206 @@ it('distingue as alternativas excluídas das decisões vigentes da versão de or
   expect(excluded?.textContent).toContain('Cobrar inscrição');
   expect(screen.getByRole('link', { name: 'Decisões da atividade' }).getAttribute('href')).toBe('#decisoes-atividade');
   expect(screen.getByRole('link', { name: 'Abrir o planejamento' }).getAttribute('href')).toBe('#planejamento-atividade');
+});
+
+ it('recupera a fotografia privada da ideia no acompanhamento autorizado', async()=>{
+ mocks.get.mockResolvedValue({...activity,pode_ler_privado:true});
+ mocks.getRecord.mockResolvedValue(undefined);
+ mocks.getPlan.mockResolvedValue(null);
+ mocks.managedProfile.mockResolvedValue({subject:{tipo:'pessoa_fisica'},availableProjects:[]});
+ mocks.getIdeaOriginSnapshot.mockResolvedValueOnce({ideaId:'50000000-0000-4000-8000-000000000001',version:3,title:'Memória usada na escolha',text:'Fonte consultada e necessidade revisadas pela pessoa.'});
+ render(await ActivityDetail({params:Promise.resolve({id:activity.id})}));
+ expect(mocks.getIdeaOriginSnapshot).toHaveBeenCalledWith(activity.id);
+ expect(screen.getByText('Fonte consultada e necessidade revisadas pela pessoa.').tagName).toBe('BLOCKQUOTE');
+ });
+ it('não busca fotografia de origem sem leitura privada da atividade', async()=>{
+ mocks.getIdeaOriginSnapshot.mockClear();
+ await renderActivityManagement();
+ expect(mocks.getIdeaOriginSnapshot).not.toHaveBeenCalled();
+ });
+
+function renderCostPlan(recursos: ExecutionPlan['recursos'], total = 0) {
+  const plan = { version: 7, total_previsto_centavos: total, recursos };
+  return render(createElement(ExecutionPlanWorkspace, { activityId: activity.id, initialPlan: plan }));
+}
+
+it('UX-02 apresenta total previsto somente quando todos os recursos têm valor informado', () => {
+  renderCostPlan([{ descricao: 'Papel', valor_previsto_centavos: 1250 }, { descricao: 'Tinta', valor_previsto_centavos: 500 }], 1750);
+  expect(screen.getByText('Total previsto: R$ 17,50')).toBeTruthy();
+  expect(screen.queryByText(/Subtotal conhecido/)).toBeNull();
+  expect(screen.queryByText(/valor pendente|Valor ainda não informado/)).toBeNull();
+});
+
+it('UX-02 identifica subtotal conhecido e exatamente quais recursos têm valores pendentes', () => {
+  renderCostPlan([{ descricao: 'Papel', valor_previsto_centavos: 1250 }, { descricao: 'Transporte' }, { descricao: 'Espaço', valor_previsto_centavos: null }], 1250);
+  expect(screen.getByText(/^Subtotal conhecido: R\$ 12,50/).textContent).toContain('2 recursos com valor pendente');
+  expect(screen.queryByText(/^Total previsto:/)).toBeNull();
+  const rows = screen.getAllByRole('group');
+  expect(within(rows[0]).queryByText('Valor ainda não informado.')).toBeNull();
+  for (const row of rows.slice(1)) expect(within(row).getByText('Valor ainda não informado.')).toBeTruthy();
+});
+
+it('UX-02 não transforma orçamento sem valores em total zero', () => {
+  renderCostPlan([{ descricao: 'Transporte' }, { descricao: 'Espaço', valor_previsto_centavos: null }]);
+  expect(screen.getByText('Nenhum valor previsto informado.')).toBeTruthy();
+  expect(screen.queryByText(/R\$ 0,00/)).toBeNull();
+  expect(screen.getAllByText('Valor ainda não informado.')).toHaveLength(2);
+});
+
+it('UX-02 distingue zero informado de valor ausente e acompanha o preenchimento sem salvar', () => {
+  const fetcher = vi.fn();vi.stubGlobal('fetch', fetcher);
+  renderCostPlan([{ descricao: 'Empréstimo', valor_previsto_centavos: 0 }, { descricao: 'Transporte' }]);
+  expect(screen.getByText(/^Subtotal conhecido: R\$ 0,00/).textContent).toContain('1 recurso com valor pendente');
+  expect(within(screen.getAllByRole('group')[0]).queryByText('Valor ainda não informado.')).toBeNull();
+  const amount = screen.getByLabelText('Valor previsto (R$), recurso 2');
+  fireEvent.change(amount, { target: { value: '0' } });
+  expect(screen.getByText('Total previsto: R$ 0,00')).toBeTruthy();
+  expect(screen.queryByText('Valor ainda não informado.')).toBeNull();
+  fireEvent.change(amount, { target: { value: '   ' } });
+  expect(screen.getByText(/^Subtotal conhecido:/)).toBeTruthy();
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('UX-02 esclarece valor total do recurso, preservando quantidade, centavos e versão no salvamento explícito', async () => {
+  const recursos = [{ descricao: 'Cadeiras', quantidade: 3, unidade: 'unidades', valor_previsto_centavos: 1250 }];
+  const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ plano: { version: 8, total_previsto_centavos: 1250, recursos } }) });
+  vi.stubGlobal('fetch', fetcher);
+  renderCostPlan(recursos, 1250);
+  const help = screen.getByText(/valor previsto total de cada recurso/i);
+  expect(help.textContent).toMatch(/não.*multiplicação.*quantidade/i);
+  expect(screen.getByLabelText('Valor previsto (R$)').getAttribute('aria-describedby')?.split(' ')).toContain(help.id);
+  expect(screen.getByText('Total previsto: R$ 12,50')).toBeTruthy();
+  expect(fetcher).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  await waitFor(() => expect(screen.getByText('Planejamento privado salvo.')).toBeTruthy());
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  const [url, options] = fetcher.mock.calls[0];
+  expect(url).toBe(`/api/atividades/${activity.id}/planejamento`);
+  expect(options.method).toBe('PATCH');
+  expect(JSON.parse(options.body)).toEqual({ versao_esperada: 7, recursos });
+});
+
+it('UX-02 mantém valores ausentes e zero distintos no payload e após resposta de salvamento', async () => {
+  const recursos = [{ descricao: 'Papel', valor_previsto_centavos: 1250 }, { descricao: 'Empréstimo', valor_previsto_centavos: 0 }, { descricao: 'Transporte' }];
+  const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ plano: { version: 8, total_previsto_centavos: 1250, recursos } }) });
+  vi.stubGlobal('fetch', fetcher);renderCostPlan(recursos, 1250);
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  await waitFor(() => expect(screen.getByText('Planejamento privado salvo.')).toBeTruthy());
+  expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ versao_esperada: 7, recursos });
+  expect(screen.getByText(/^Subtotal conhecido: R\$ 12,50/)).toBeTruthy();
+  expect(screen.getByLabelText('Valor previsto (R$), recurso 2')).toHaveProperty('value', '0,00');
+  expect(screen.getByLabelText('Valor previsto (R$), recurso 3')).toHaveProperty('value', '');
+});
+
+it.each(['-1', '1,234', 'NaN', '90071992547409,92'])('UX-02 mantém validação monetária e oculta totais com valor inválido %s', raw => {
+  const fetcher = vi.fn();vi.stubGlobal('fetch', fetcher);
+  renderCostPlan([{ descricao: 'Papel', valor_previsto_centavos: 1250 }], 1250);
+  const amount = screen.getByLabelText('Valor previsto (R$)');
+  fireEvent.change(amount, { target: { value: raw } });
+  expect(screen.getByText('Total previsto indisponível até corrigir os valores.')).toBeTruthy();
+  expect(screen.queryByText(/^(Total previsto:|Subtotal conhecido:)/)).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  const alert = screen.getByRole('alert');
+  expect(alert.textContent).toMatch(/valor previsto/i);
+  expect(amount.getAttribute('aria-describedby')?.split(' ')).toContain(alert.id);
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('UX-02 mantém a soma indisponível quando os centavos excedem o limite seguro', () => {
+  renderCostPlan([{ descricao: 'Primeiro', valor_previsto_centavos: Number.MAX_SAFE_INTEGER }, { descricao: 'Segundo', valor_previsto_centavos: 1 }]);
+  expect(screen.getByText('Total previsto indisponível até corrigir os valores.')).toBeTruthy();
+  expect(screen.queryByText(/^(Total previsto:|Subtotal conhecido:)/)).toBeNull();
+});
+
+it('UX-02 não exibe total zero em rascunho vazio nem após remover todos os recursos', () => {
+  render(createElement(ExecutionPlanWorkspace, { activityId: activity.id, initialPlan: null }));
+  expect(screen.getByText('Nenhum valor previsto informado.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Remover recurso 1' }));
+  expect(screen.getByText('Nenhum valor previsto informado.')).toBeTruthy();
+  expect(screen.queryByText(/R\$ 0,00/)).toBeNull();
+});
+
+const ux03Plan: ExecutionPlan = { version: 8, total_previsto_centavos: 1250, recursos: [{ descricao: 'Papel', quantidade: 2, valor_previsto_centavos: 1250 }] };
+const continueLink = () => screen.queryByRole('link', { name: 'Continuar para a realização' });
+
+it('UX-03 só oferece continuidade após confirmação do servidor, com destino real e acesso por teclado', async () => {
+  let confirm!: (response: Response) => void;
+  const fetcher = vi.fn(() => new Promise<Response>(resolve => { confirm = resolve; }));vi.stubGlobal('fetch', fetcher);
+  const { container } = await renderActivityManagement(ux03Plan);
+  expect(continueLink()).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(continueLink()).toBeNull();
+  await act(async () => confirm(Response.json({ plano: ux03Plan })));
+  expect(screen.getByText('Planejamento privado salvo.')).toBeTruthy();
+  const link = screen.getByRole('link', { name: 'Continuar para a realização' });
+  expect(link.getAttribute('href')).toBe('#realizacao-atividade');
+  expect(container.querySelector(link.getAttribute('href')!)).toBeTruthy();
+  screen.getByRole('button', { name: 'Salvar planejamento' }).focus();
+  await userEvent.setup().tab();
+  expect(document.activeElement).toBe(link);
+});
+
+it.each(['edit', 'add', 'remove'])('UX-03 retira a continuidade se houver alteração pendente: %s', async kind => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ plano: ux03Plan })));
+  await renderActivityManagement(ux03Plan);
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  await screen.findByRole('link', { name: 'Continuar para a realização' });
+  if (kind === 'edit') fireEvent.change(screen.getByLabelText('Descrição do recurso'), { target: { value: 'Papel revisado' } });
+  if (kind === 'add') fireEvent.click(screen.getByRole('button', { name: 'Adicionar recurso' }));
+  if (kind === 'remove') fireEvent.click(screen.getByRole('button', { name: 'Remover recurso 1' }));
+  expect(screen.getByText('Alterações ainda não salvas.')).toBeTruthy();
+  expect(continueLink()).toBeNull();
+});
+
+it.each(['network', 'conflict', 'http', 'json'])('UX-03 não mantém continuidade após falha %s e conserva o conteúdo editado', async kind => {
+  const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ plano: ux03Plan }));
+  if (kind === 'network') fetcher.mockRejectedValueOnce(new Error('offline'));
+  else if (kind === 'json') fetcher.mockResolvedValueOnce(new Response('invalid JSON'));
+  else fetcher.mockResolvedValueOnce(Response.json({ message: 'Não foi possível salvar.' }, { status: kind === 'conflict' ? 409 : 403 }));
+  vi.stubGlobal('fetch', fetcher);await renderActivityManagement(ux03Plan);
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  await screen.findByRole('link', { name: 'Continuar para a realização' });
+  fireEvent.change(screen.getByLabelText('Descrição do recurso'), { target: { value: 'Papel revisado' } });
+  fireEvent.change(screen.getByLabelText('Valor previsto (R$)'), { target: { value: '15,25' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  await screen.findByRole('alert');
+  expect(continueLink()).toBeNull();
+  expect(screen.getByLabelText('Descrição do recurso')).toHaveProperty('value', 'Papel revisado');
+  expect(screen.getByLabelText('Valor previsto (R$)')).toHaveProperty('value', '15,25');
+  expect(screen.getByText('Alterações ainda não salvas.')).toBeTruthy();
+});
+
+it.each(['unavailable', 'editorialWithoutRecord'])('UX-03 não oferece destino indisponível ou não autorizado: %s', async kind => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ plano: ux03Plan })));
+  if (kind === 'unavailable') mocks.getRecord.mockRejectedValueOnce(new Error('unavailable'));
+  else mocks.get.mockResolvedValueOnce({ ...activity, acesso_editorial: true });
+  const { container } = await renderActivityManagement(ux03Plan);
+  expect(container.querySelector('#realizacao-atividade')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  await screen.findByText('Planejamento privado salvo.');
+  expect(continueLink()).toBeNull();
+});
+
+it('UX-03 omite continuidade por padrão quando o consumidor não confirma a seção disponível', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ plano: ux03Plan })));
+  renderCostPlan(ux03Plan.recursos, 1250);
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  await screen.findByText('Planejamento privado salvo.');
+  expect(continueLink()).toBeNull();
+});
+
+it('UX-03 oculta continuidade e bloqueia edição enquanto aguarda nova confirmação', async () => {
+  let confirm!: (response: Response) => void;
+  const fetcher = vi.fn().mockResolvedValueOnce(Response.json({ plano: ux03Plan })).mockImplementationOnce(() => new Promise<Response>(resolve => { confirm = resolve; }));
+  vi.stubGlobal('fetch', fetcher);await renderActivityManagement(ux03Plan);
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  await screen.findByRole('link', { name: 'Continuar para a realização' });
+  fireEvent.click(screen.getByRole('button', { name: 'Salvar planejamento' }));
+  expect(continueLink()).toBeNull();
+  expect(screen.getByRole('group')).toHaveProperty('disabled', true);
+  expect(screen.getByRole('button', { name: 'Adicionar recurso' })).toHaveProperty('disabled', true);
+  await act(async () => confirm(Response.json({ plano: ux03Plan })));
+  expect(continueLink()).toBeTruthy();
+  expect(screen.getByRole('group')).toHaveProperty('disabled', false);
 });

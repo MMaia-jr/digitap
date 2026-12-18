@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 
 const mocks = vi.hoisted(() => ({ viewer: vi.fn() }));
 vi.mock('../../src/components/Viewer.server', () => ({ getViewer: mocks.viewer }));
@@ -37,7 +37,8 @@ it('não apresenta falha global de autenticação a visitantes de páginas públ
   mocks.viewer.mockResolvedValue({ kind: 'unavailable' });
   render(await AppHeader());
   expect(screen.queryByText(/Não foi possível verificar seu acesso/)).toBeNull();
-  expect(screen.getByRole('link', { name: 'Encontros' }).getAttribute('href')).toBe('/encontros');
+  fireEvent.click(screen.getByText('Menu'));
+  expect(screen.getByRole('link', { name: 'Descobrir' }).getAttribute('href')).toBe('/encontros');
 });
 
 it('a origem oficial configurada para convite conserva exploração pública sem formulário',async()=>{

@@ -2,10 +2,11 @@ import {ActivityError} from '../activities/domain';
 
 type Kind='proposta'|'aceite'|'recusa'|'desistencia'|'realizacao'|'recebimento'|'pagamento'|'avaliacao'|'contestacao';
 export type CooperationEvent={
+ negotiationId?:string;legacySequence?:number;
  sequence:number; version:number; kind:Kind; subject:string; account:string; created:string;
  payload:{outcome?:{finalCents:number;equivalent:boolean;receivedFull:boolean};text?:string;amount?:number;expires?:string;modality?:'remunerada'|'voluntaria'|'cessao'|'intercambio';target?:number;occurred?:string;authorRecord?:string};
 };
-type Context={requester:string;provider:string};
+type Context={requester:string;provider:string;negotiationId?:string};
 type Actor={subject:string;account:string};
 type Command=CooperationEvent['payload']&{kind:Kind;expected:number};
 const kinds=new Set(['proposta','aceite','recusa','desistencia','realizacao','recebimento','pagamento','avaliacao','contestacao']);
@@ -20,7 +21,9 @@ const stale=()=>new ActivityError(409,'A situação mudou. Recarregue e confira 
 const forbidden=()=>new ActivityError(403,'Esta presença não pode realizar essa ação.');
 function invalid():never{throw new ActivityError(422,'Confira as condições, a data e o valor informado.');}
 
-export function view(events:CooperationEvent[],now:Date){
+export function view(events:CooperationEvent[],now:Date,negotiationId?:string){
+ const identities=new Set(events.map(event=>event.negotiationId));
+ if(identities.size>1||(negotiationId&&events.some(event=>event.negotiationId!==negotiationId)))throw stale();
  const proposal=events.findLast(event=>event.kind==='proposta');
  const current=events.filter(event=>event.version===proposal?.version);
  const accepted=current.filter(event=>event.kind==='aceite');
@@ -31,11 +34,13 @@ export function view(events:CooperationEvent[],now:Date){
 }
 
 export function advance(events:CooperationEvent[],context:Context,actor:Actor,input:unknown,now:Date):CooperationEvent{
+ if((context.negotiationId&&events.some(event=>event.negotiationId!==context.negotiationId))||
+  (!context.negotiationId&&events.some(event=>event.negotiationId)))throw stale();
  if(![context.requester,context.provider].includes(actor.subject)||context.requester===context.provider)throw forbidden();
  if(!input||typeof input!=='object'||Array.isArray(input))invalid();
  const {kind,expected,text,amount,expires,modality,target,occurred,authorRecord,outcome}=input as Command;
  if(!kinds.has(kind)||!Number.isSafeInteger(expected))invalid();
- const state=view(events,now),version=state.proposal?.version??0;
+ const state=view(events,now,context.negotiationId),version=state.proposal?.version??0;
  if(expected!==version)throw stale();
  const note=typeof text==='string'?text.trim().normalize('NFC'):'';
  const hasAmount=Number.isSafeInteger(amount)&&amount!>0&&amount!<=100_000_000_00;
@@ -72,6 +77,6 @@ export function advance(events:CooperationEvent[],context:Context,actor:Actor,in
   if(kind!=='avaliacao'||actor.subject!==context.requester||source?.kind!=='recebimento'||source.subject!==actor.subject||!outcome||typeof outcome!=='object'||Array.isArray(outcome)||Object.keys(outcome).some(k=>!['finalCents','equivalent','receivedFull'].includes(k))||!Number.isSafeInteger(outcome.finalCents)||outcome.finalCents<0||outcome.finalCents>100_000_000||typeof outcome.equivalent!=='boolean'||typeof outcome.receivedFull!=='boolean')invalid();
   payload.outcome={finalCents:outcome.finalCents,equivalent:outcome.equivalent,receivedFull:outcome.receivedFull};
  }
- return {sequence:(events.at(-1)?.sequence??0)+1,version:kind==='proposta'?version+1:version,
+ return {...(context.negotiationId?{negotiationId:context.negotiationId}:{}),sequence:(events.at(-1)?.sequence??0)+1,version:kind==='proposta'?version+1:version,
   kind,subject:actor.subject,account:actor.account,created:now.toISOString(),payload};
 }
