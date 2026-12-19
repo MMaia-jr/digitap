@@ -1,11 +1,10 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse,type NextRequest } from 'next/server';
-import { appOrigin, localConfig } from './lib/supabase/config.server';
+import { appOrigin, betaHosts, localConfig } from './lib/supabase/config.server';
 import { authCookieOptions } from './lib/supabase/server';
 import { adminClient } from './lib/supabase/admin.server';
 import { createAccessDependencies } from './lib/auth/supabase-access.server';
 import { personStateForUser } from './lib/auth/person-access.server';
-const betaHost='beta-homolog.digitap.com.br';
 const participantId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const unavailable=()=>NextResponse.json({message:'Serviço indisponível.'},{status:503,headers:noStore});
 const forbidden=()=>NextResponse.json({message:'Acesso indisponível.'},{status:403,headers:noStore});
@@ -21,16 +20,19 @@ export async function proxy(request:NextRequest){
  const requestHost=request.headers.get('host');
  const forwardedHost=request.headers.get('x-forwarded-host');
  const closedBeta=process.env.DIGITAP_BETA_PERIMETER==='closed';
- const betaDeployment=closedBeta||host===betaHost||requestHost===betaHost;
+ const betaDeployment=closedBeta||betaHosts.some(betaHost=>host===betaHost||requestHost===betaHost);
  const participants=(process.env.DIGITAP_BETA_PARTICIPANT_IDS??'').split(',').filter(Boolean);
  if(betaDeployment){
+   let origin:string;
+   try{origin=appOrigin();}catch{return unavailable();}
+   const betaHost=betaHosts.find(name=>origin===`https://${name}`);
+   if(!betaHost)return unavailable();
    if(requestHost!==betaHost||(forwardedHost!==null&&forwardedHost!==betaHost)){
      return NextResponse.json({message:'Destino não autorizado.'},{status:421,headers:noStore});
    }
    if(!closedBeta||process.env.DIGITAP_ACCESS_MODE!=='invite-only'||
       participants.length<1||participants.length>5||new Set(participants).size!==participants.length||
       participants.some(id=>!participantId.test(id)))return unavailable();
-   try{if(appOrigin()!=='https://'+betaHost)return unavailable();}catch{return unavailable();}
    if(path==='/_next/image'||path.startsWith('/_next/image/')){
      return new NextResponse(null,{status:404,headers:noStore});
    }

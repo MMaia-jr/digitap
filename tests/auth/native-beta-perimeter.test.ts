@@ -4,8 +4,9 @@ import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 
 const auth = vi.hoisted(() => ({getUser:vi.fn(),account:vi.fn(),presence:vi.fn()}));
 vi.mock('@supabase/ssr', () => ({createServerClient: () => ({auth})}));
-vi.mock('../../src/lib/supabase/config.server', () => ({
-  appOrigin: () => 'https://beta-homolog.digitap.com.br',
+vi.mock('server-only',()=>({}));
+vi.mock(import('../../src/lib/supabase/config.server'), async importOriginal => ({
+  ...(await importOriginal()),
   localConfig: () => ({url:'https://synthetic.supabase.co',key:'fixture'}),
 }));
 vi.mock('../../src/lib/supabase/server', () => ({authCookieOptions:{}}));
@@ -19,6 +20,8 @@ const allowed={auth_user_id:actor,papel:'publicador',situacao:'ativa',organizaca
 const origin='https://beta-homolog.digitap.com.br';
 const req = (path:string,method='GET',headers:Record<string,string>={},base=origin) => new NextRequest(base+path,{method,headers:{host:new URL(base).host,...headers}});
 beforeEach(() => {
+  vi.stubEnv('NODE_ENV','production');
+  vi.stubEnv('APP_ORIGIN', origin);
   vi.stubEnv('DIGITAP_ACCESS_MODE','invite-only');
   vi.stubEnv('DIGITAP_BETA_PERIMETER','closed');
   vi.stubEnv('DIGITAP_BETA_PARTICIPANT_IDS',actor);
@@ -113,4 +116,33 @@ it('uses the HTTP authority when the Next.js listener supplies a local URL', asy
   const local = 'http://127.0.0.1:3999';
   expect((await proxy(req('/login', 'GET', {host:new URL(origin).host}, local))).headers.get('x-middleware-next')).toBe('1');
   expect((await proxy(new NextRequest(origin+'/login'))).status).toBe(421);
+});
+
+const stableOrigin='https://digitap-beta-fechado-20261116.vercel.app';
+it('accepts the configured stable Beta host and redirects private pages to its login',async()=>{
+  vi.stubEnv('APP_ORIGIN',stableOrigin);
+  expect((await proxy(req('/login','GET',{},stableOrigin))).headers.get('x-middleware-next')).toBe('1');
+  const privatePage=await proxy(req('/meu-espaco','GET',{},stableOrigin));
+  expect(privatePage.status).toBe(307);
+  expect(privatePage.headers.get('location')).toBe(stableOrigin+'/login');
+  expect(privatePage.headers.get('cache-control')).toBe('private, no-store');
+  expect((await proxy(req('/api/atividades','GET',{},stableOrigin))).status).toBe(401);
+});
+it('rejects the temporary host on a stable deployment and the stable host on a temporary deployment',async()=>{
+  vi.stubEnv('APP_ORIGIN',stableOrigin);
+  expect((await proxy(req('/login'))).status).toBe(421);
+  expect((await proxy(req('/login','GET',{'x-forwarded-host':new URL(origin).host},stableOrigin))).status).toBe(421);
+  vi.stubEnv('APP_ORIGIN',origin);
+  expect((await proxy(req('/login','GET',{},stableOrigin))).status).toBe(421);
+});
+it('fails closed on the stable host if the closed Beta flag is missing',async()=>{
+  vi.stubEnv('APP_ORIGIN',stableOrigin);
+  vi.stubEnv('DIGITAP_BETA_PERIMETER','');
+  expect((await proxy(req('/login','GET',{},stableOrigin))).status).toBe(503);
+});
+it('denies a non-Beta origin before calling Auth in a closed deployment',async()=>{
+  const wrong='https://digitap.com.br';
+  vi.stubEnv('APP_ORIGIN',wrong);
+  expect((await proxy(req('/login','GET',{},wrong))).status).toBe(503);
+  expect(auth.getUser).not.toHaveBeenCalled();
 });

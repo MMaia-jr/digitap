@@ -1,10 +1,13 @@
 import 'server-only';
+
+export const betaHosts = ['beta-homolog.digitap.com.br', 'digitap-beta-fechado-20261116.vercel.app'] as const;
 export function appOrigin(){
   const origin=process.env.APP_ORIGIN??(process.env.NODE_ENV==='production'?undefined:'http://127.0.0.1:3215');
   if(process.env.NODE_ENV==='production'){
     if(!origin)throw new Error('APP_ORIGIN ausente.');
     const parsed=new URL(origin);
     if(parsed.protocol!=='https:'||parsed.username||parsed.password||parsed.port||parsed.search||parsed.hash||parsed.pathname!=='/'||parsed.origin!==origin)throw new Error('Origem de produção inválida.');
+    if(process.env.DIGITAP_BETA_PERIMETER==='closed'&&!betaHosts.some(host=>origin===`https://${host}`))throw new Error('Origem fora do perímetro da Beta.');
     return origin;
   }
   if(origin!==(process.env.DIGITAP_LOCAL_PROFILE==='com01'?'http://127.0.0.1:3225':'http://127.0.0.1:3215'))throw new Error('Origem fora do escopo local autorizado.');
@@ -12,6 +15,7 @@ export function appOrigin(){
 }
 export function mutationOrigins(canonical: string): string[]{
   const origins=[canonical];
+  if(process.env.DIGITAP_BETA_PERIMETER==='closed')return origins;
   // Server deployment metadata only; request headers never establish trust.
   if(process.env.NODE_ENV!=='production'||process.env.VERCEL!=='1'||!['production','preview'].includes(process.env.VERCEL_ENV??''))return origins;
   if(canonical!==appOrigin())return origins;

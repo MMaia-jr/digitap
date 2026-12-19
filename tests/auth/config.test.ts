@@ -63,6 +63,17 @@ describe('PROD-11 — proveniência e formato do deployment',()=>{
   configure('production','https://fixture.supabase.co');vi.stubEnv('VERCEL','1');vi.stubEnv('VERCEL_ENV',mode);vi.stubEnv('VERCEL_URL',host);
   expect(appOrigin()).toBe('https://apraca.example');expect(await status('https://'+host)).toBe(200);
  });
+ it('limita mutações da Beta fechada à origem exata mesmo sem o proxy',async()=>{
+  configure('production','https://fixture.supabase.co');
+  vi.stubEnv('APP_ORIGIN','https://digitap-beta-fechado-20261116.vercel.app');
+  vi.stubEnv('VERCEL','1');
+  vi.stubEnv('VERCEL_ENV','production');
+  vi.stubEnv('VERCEL_URL',host);
+  vi.stubEnv('DIGITAP_BETA_PERIMETER','closed');
+  expect(await status(appOrigin())).toBe(200);
+  expect(await status('https://'+host)).toBe(403);
+  expect(await status('https://beta-homolog.digitap.com.br')).toBe(403);
+ });
  it.each([undefined,'',' '+host,host+' ', 'https://'+host,host+':443',host+'/',host+'?x=1',host+'#x','user@'+host,host+'.evil.example','*.vercel.app','-bad.vercel.app','bad..vercel.app','bad_name.vercel.app','vercel.app','a'.repeat(64)+'.vercel.app','bad%2ehost.vercel.app'])('ignora VERCEL_URL ausente ou malformada: %s',async value=>{
   configure('production','https://fixture.supabase.co');vi.stubEnv('VERCEL','1');vi.stubEnv('VERCEL_ENV','production');vi.stubEnv('VERCEL_URL',value);
   expect(await status('https://'+host)).toBe(403);expect(await status(appOrigin())).toBe(200);
