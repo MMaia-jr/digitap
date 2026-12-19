@@ -1,0 +1,37 @@
+// @vitest-environment jsdom
+import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {afterEach,expect,it,vi} from 'vitest';
+import {ProjectDiscussionComposer} from '../../src/components/ProjectDiscussionComposer';
+vi.mock('next/navigation',()=>({useRouter:()=>({refresh:vi.fn()})}));
+const project='10000000-0000-4000-8000-000000000001';
+const props={projectId:project,canWrite:true,activities:[],viewerScope:'account-a:presence-a'};
+const entryId='10000000-0000-4000-8000-000000000007';
+const recoveryButton='Verificar envio anterior';
+afterEach(()=>{cleanup();sessionStorage.clear();vi.unstubAllGlobals();vi.restoreAllMocks();});
+it('recupera após resposta perdida e recarga sem persistir texto ou emitir outro POST',async()=>{
+ const request=vi.fn().mockRejectedValueOnce(new Error('Resposta perdida'));
+ vi.stubGlobal('fetch',request);
+ const initial=render(<ProjectDiscussionComposer {...props}/>);
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Texto privado da fixture'}});
+ fireEvent.click(screen.getByRole('button',{name:'Registrar no fio'}));
+ await waitFor(()=>expect(request).toHaveBeenCalledTimes(1));
+ const operation=JSON.parse(request.mock.calls[0][1].body).operationId;
+ expect(Object.values(sessionStorage)).toContain(JSON.stringify({id:operation}));
+ expect(JSON.stringify(sessionStorage)).not.toContain('Texto privado');
+ initial.unmount();
+ const other=render(<ProjectDiscussionComposer {...props} viewerScope="account-b:presence-b"/>);
+ expect(screen.queryByRole('button',{name:recoveryButton})).toBeNull();
+ other.unmount();
+ request.mockResolvedValueOnce(Response.json({recovered:true,id:entryId}));
+ render(<ProjectDiscussionComposer {...props}/>);
+ fireEvent.click(await screen.findByRole('button',{name:recoveryButton}));
+ await screen.findByText('Registro recuperado.');
+ expect(request.mock.calls[1]).toEqual([expect.stringContaining('pedido_id='+operation),expect.objectContaining({method:'GET',cache:'no-store'})]);
+ expect(sessionStorage.length).toBe(0);
+ expect(screen.getByRole('link',{name:'Abrir o registro confirmado'}).getAttribute('href')).toContain('registro='+entryId);
+ request.mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Registro salvo.'}));
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Nova intenção'}});
+ fireEvent.click(screen.getByRole('button',{name:'Registrar no fio'}));
+ await screen.findByText('Registro salvo.');
+ expect(JSON.parse(request.mock.calls[2][1].body).operationId).not.toBe(operation);
+});

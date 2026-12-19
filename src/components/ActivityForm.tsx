@@ -3,29 +3,7 @@ import { useEffect,useRef,useState,useSyncExternalStore,type FormEvent } from 'r
 import { ActivityError,localStartToInstant,instantToLocalStart,type PrivateActivity } from '../lib/activities/domain';
 import type { IdeaView } from '../lib/ideas/service.server';
 import type { ActionTemplate } from '../lib/actions/catalog';
-const subscribeHydration=()=>()=>{};
-const pendingRequestEvent='digitap:activity-draft-request';
-function subscribeDraftRequest(listener:()=>void){
- window.addEventListener(pendingRequestEvent,listener);
- return ()=>window.removeEventListener(pendingRequestEvent,listener);
-}
-function storedRequest(key:string,required=false){
- try{return sessionStorage.getItem(key);}catch{if(required)throw new ActivityError(503,'Não foi possível consultar o pedido anterior. Tente novamente nesta aba.');return null;}
-}
-function parseDraftRequest(raw:string|null):{id:string;startedAt?:string}|null{
- if(!raw)return null;
- try{
-  const request=JSON.parse(raw);
-  if(typeof request?.id==='string'&&/^[a-f0-9-]{36}$/i.test(request.id))return request;
- }catch{/* Ignore malformed client-side metadata. */}
- return null;
-}
-function writeDraftRequest(key:string,value:string|null){
- try{
-  if(value===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,value);
- }catch{throw new ActivityError(503,'O navegador não conseguiu guardar o pedido para recuperação. Nenhum rascunho foi enviado.');}
- window.dispatchEvent(new Event(pendingRequestEvent));
-}
+import {subscribeHydration,subscribeTabRequest as subscribeDraftRequest,storedRequest,parseTabRequest as parseDraftRequest,writeTabRequest as writeDraftRequest} from '../lib/activities/tab-request';
 const draftUrl=(value:unknown):value is string=>typeof value==='string'&&/^\/dashboard\/atividade\/[0-9a-f-]{36}$/.test(value);
 function suggestedDescription(idea:IdeaView){
  // A manual text revision without a new interpretation invalidates old AI suggestions.

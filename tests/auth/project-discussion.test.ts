@@ -31,7 +31,7 @@ it('recusa leitura e escrita de terceiro antes de tocar a tabela de comentários
 it('deriva autor da sessão e revalida o vínculo dentro da transação mesmo no replay',async()=>{
  query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[item]});
  await expect(service().send(project,command)).resolves.toMatchObject({entry:item,repeated:false});
- expect(query.mock.calls[0][1]).toEqual([actor,project]);
+ expect(query.mock.calls[0][1]).toEqual([actor,project,true]);
  expect(query.mock.calls[1][1]).toEqual(expect.arrayContaining([project,author.conta_id,author.sujeito_id,operation]));
  query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[{...item,command_matches:true}]});
  await expect(service().send(project,command)).resolves.toMatchObject({entry:item,repeated:true});
@@ -43,4 +43,11 @@ it('resposta incerta não autoriza reuso da chave com outro conteúdo',async()=>
 it('não aceita autoria ou presença vindas do formulário',async()=>{
  await expect(service().send(project,{...command,actor})).rejects.toMatchObject({status:422});
  expect(query).not.toHaveBeenCalled();
+});
+it('recusa o escopo da aba anterior antes de qualquer escrita ou consulta de recibo',async()=>{
+ query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[author]});
+ await expect(service().send(project,command,'outra-conta:outra-presenca')).rejects.toMatchObject({status:404});
+ await expect(service().recover(project,operation,'outra-conta:outra-presenca')).rejects.toMatchObject({status:404});
+ expect(query.mock.calls).toHaveLength(2);
+ expect(query.mock.calls.every(([sql])=>String(sql).includes('vinculos_colaboracao'))).toBe(true);
 });
