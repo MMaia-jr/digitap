@@ -1,5 +1,6 @@
 import 'server-only';
 import { withTransaction, type Sql, type Transaction } from '../database.server';
+import { queryPersonState, type PilotPersonScope } from '../auth/person-access.server';
 import { decisionState, type Decision, type DecisionHistory, type DecisionRevision } from './decisions';
 import { currentDecisions } from './decisions.server';
 import type { ProposalInterpretation } from '../proposals/interpret.server';
@@ -115,10 +116,20 @@ async function owned(db: Sql, owner: string, id: string): Promise<Idea> {
 }
 
 export function createIdeasService(transaction: Transaction = withTransaction) {
+  function asOwner<T>(owner: string, scope: PilotPersonScope, operation: (db: Sql, pilot: boolean) => Promise<T>) {
+    return transaction(async db => {
+      const pilot = process.env.DIGITAP_BETA_PERIMETER === 'closed';
+      if (pilot && (await queryPersonState(db, owner, scope)).kind !== 'ready') {
+        throw new IdeasError(403, 'Acesso indisponível para esta conta.');
+      }
+      return operation(db, pilot);
+    });
+  }
+
   return {
     async create(owner: string, input: CreateIdea): Promise<Idea> {
       checkOwner(owner); checkCreate(input);
-      return transaction(async db => {
+      return asOwner(owner, 'editar', async db => {
         const result = await db.query(`insert into public.ideias_privadas(owner_id,title,original_text,original_interpretation,revised_interpretation) values($1,$2,$3,$4::jsonb,$5::jsonb) returning ${select}`,
           [owner, input.title.trim(), input.originalText, JSON.stringify(input.originalInterpretation), JSON.stringify(input.revisedInterpretation)]);
         return result.rows[0] as Idea;
@@ -126,15 +137,15 @@ export function createIdeasService(transaction: Transaction = withTransaction) {
     },
     async list(owner: string): Promise<Idea[]> {
       checkOwner(owner);
-      return transaction(async db => (await db.query(`select ${select} from public.ideias_privadas where owner_id=$1 order by updated_at desc,id`, [owner])).rows as Idea[]);
+      return asOwner(owner, 'ler_privado', async db => (await db.query(`select ${select} from public.ideias_privadas where owner_id=$1 order by updated_at desc,id`, [owner])).rows as Idea[]);
     },
     async get(owner: string, id: string): Promise<Idea> {
       checkOwner(owner); checkIdeaId(id);
-      return transaction(db => owned(db, owner, id));
+      return asOwner(owner, 'ler_privado', db => owned(db, owner, id));
     },
     async recover(owner: string, id: string): Promise<Idea> {
       checkOwner(owner); checkIdeaId(id);
-      return transaction(async db => {
+      return asOwner(owner, 'ler_privado', async db => {
         const idea = await owned(db, owner, id);
         // Decisions are bounded by the retrieved version, even if another
         // session confirms a newer decision while this read is in progress.
@@ -143,7 +154,7 @@ export function createIdeasService(transaction: Transaction = withTransaction) {
     },
     async update(owner: string, id: string, input: UpdateIdea): Promise<Idea> {
       checkOwner(owner); checkIdeaId(id); checkUpdate(input);
-      return transaction(async db => {
+      return asOwner(owner, 'editar', async db => {
         await owned(db, owner, id);
         const result = await db.query(`update public.ideias_privadas set title=$3,revised_text=$4,revised_interpretation=$5::jsonb,version=version+1,updated_at=now() where owner_id=$1 and id=$2 and version=$6 returning ${select}`,
           [owner, id, input.title.trim(), input.revisedText, input.revisedInterpretation === null ? null : JSON.stringify(input.revisedInterpretation), input.expectedVersion]);
@@ -156,10 +167,12 @@ export function createIdeasService(transaction: Transaction = withTransaction) {
     async confirmDecisions(owner: string, id: string, input: ConfirmDecisions): Promise<Idea> {
       checkOwner(owner); checkIdeaId(id);
       const decisions = checkDecisions(input);
-      return transaction(async db => {
-        const account = (await db.query<{ situacao: string }>(
-          'select situacao from public.contas_acesso where auth_user_id=$1 for share', [owner])).rows[0];
-        if (account && account.situacao !== 'ativa') throw new IdeasError(403, 'Acesso indisponível para esta conta.');
+      return asOwner(owner, 'editar', async (db, pilot) => {
+        if (!pilot) {
+          const account = (await db.query<{ situacao: string }>(
+            'select situacao from public.contas_acesso where auth_user_id=$1 for share', [owner])).rows[0];
+          if (account && account.situacao !== 'ativa') throw new IdeasError(403, 'Acesso indisponível para esta conta.');
+        }
         await owned(db, owner, id);
         const updated = (await db.query<Idea>(`update public.ideias_privadas set version=version+1,updated_at=now()
           where owner_id=$1 and id=$2 and version=$3 returning ${select}`, [owner, id, input.expectedVersion])).rows[0];
@@ -176,7 +189,7 @@ export function createIdeasService(transaction: Transaction = withTransaction) {
     },
     async decisionHistory(owner: string, id: string): Promise<DecisionHistory> {
       checkOwner(owner); checkIdeaId(id);
-      return transaction(async db => {
+      return asOwner(owner, 'ler_privado', async db => {
         const { version } = await owned(db, owner, id);
         const decisions = await currentDecisions(db, id, version);
         const { rows } = await db.query<DecisionRevision>(`select chave,estado,descricao,versao_ideia,confirmada_em
@@ -187,7 +200,7 @@ export function createIdeasService(transaction: Transaction = withTransaction) {
     },
     async delete(owner: string, id: string): Promise<true> {
       checkOwner(owner); checkIdeaId(id);
-      return transaction(async db => {
+      return asOwner(owner, 'editar', async db => {
         const result = await db.query('delete from public.ideias_privadas where owner_id=$1 and id=$2 returning id', [owner, id]);
         if (!result.rows[0]) throw new IdeasError(404, 'Rascunho não encontrado.');
         // Keep audit/idempotency metadata, but do not retain the newly copied

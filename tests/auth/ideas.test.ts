@@ -82,3 +82,51 @@ describe('rascunhos privados de ideias', () => {
     expect(db.query.mock.calls[0][0]).not.toMatch(/atividades|projetos|vinculos|sujeitos/);
   });
 });
+
+describe('autorização transacional das ideias na Beta fechada', () => {
+  const create = { title: 'Ideia', originalText: source, originalInterpretation: interpretation, revisedInterpretation: interpretation };
+  const update = { expectedVersion: 1, title: 'Nova', revisedText: source, revisedInterpretation: null };
+  const decisions = [
+    { chave: 'formato', estado: 'DEFINIDO', descricao: 'Presencial.' },
+    { chave: 'horario', estado: 'PROVISÓRIO', descricao: 'Sábado.' },
+    { chave: 'local', estado: 'PENDENTE', descricao: 'Escolher local.' },
+    { chave: 'cobranca', estado: 'EXCLUÍDO', descricao: 'Sem ingresso.' },
+  ] as const;
+  const operations = {
+    create: (service: ReturnType<typeof createIdeasService>) => service.create(owner, create),
+    list: (service: ReturnType<typeof createIdeasService>) => service.list(owner),
+    get: (service: ReturnType<typeof createIdeasService>) => service.get(owner, row.id),
+    recover: (service: ReturnType<typeof createIdeasService>) => service.recover(owner, row.id),
+    update: (service: ReturnType<typeof createIdeasService>) => service.update(owner, row.id, update),
+    confirmDecisions: (service: ReturnType<typeof createIdeasService>) => service.confirmDecisions(owner, row.id, { expectedVersion: 1, decisions: [...decisions] }),
+    decisionHistory: (service: ReturnType<typeof createIdeasService>) => service.decisionHistory(owner, row.id),
+    delete: (service: ReturnType<typeof createIdeasService>) => service.delete(owner, row.id),
+  };
+
+  it.each(Object.entries(operations))('nega %s antes de tocar o objeto sem autoridade transacional', async (_name, operation) => {
+    vi.stubEnv('DIGITAP_BETA_PERIMETER', 'closed');
+    try {
+      db.query.mockResolvedValue({ rows: [] });
+      await expect(operation(createIdeasService())).rejects.toMatchObject({ status: 403 });
+      expect(db.query).toHaveBeenCalledExactlyOnceWith(
+        expect.stringMatching(/for share of c,p,s,v/i), [owner, expect.any(String)],
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('usa o escopo de edição para escrever e mantém isolamento pelo titular após a admissão', async () => {
+    vi.stubEnv('DIGITAP_BETA_PERIMETER', 'closed');
+    try {
+      db.query.mockResolvedValueOnce({ rows: [{ sujeito_id: 'presenca' }] })
+        .mockResolvedValueOnce({ rows: [] });
+      await expect(createIdeasService().update(owner, row.id, update)).rejects.toMatchObject({ status: 404 });
+      expect(db.query.mock.calls[0][1]).toEqual([owner, 'editar']);
+      expect(db.query.mock.calls[1][0]).toMatch(/where owner_id=\$1 and id=\$2/);
+      expect(db.query.mock.calls[1][1]).toEqual([owner, row.id]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+});
