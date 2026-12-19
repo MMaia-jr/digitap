@@ -1,6 +1,21 @@
 // Qualification helper for a reserved node-postgres client. No logging or HTTP surface.
 import { checkServerIdentity } from 'node:tls';
 
+const canonicalBetaHost = 'beta-homolog.digitap.com.br';
+
+export function qualificationIngress(request, env) {
+  const {protocol, host} = new URL(request.url);
+  if (protocol !== 'https:' || !env.VERCEL_URL) return null;
+  if (env.DIGITAP_BETA_PERIMETER !== 'closed') {
+    return host === env.VERCEL_URL ? 'generated' : null;
+  }
+  const forwarded = request.headers.get('x-forwarded-host');
+  if (env.APP_ORIGIN !== 'https://' + canonicalBetaHost || host !== canonicalBetaHost ||
+      request.headers.get('host') !== canonicalBetaHost ||
+      (forwarded !== null && forwarded !== canonicalBetaHost)) return null;
+  return 'closed';
+}
+
 const trustedPeer = (hostname, certificate) =>
   Object.keys(certificate).length > 0 && checkServerIdentity(hostname, certificate) === undefined;
 

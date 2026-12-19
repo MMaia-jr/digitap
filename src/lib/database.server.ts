@@ -1,7 +1,8 @@
 import 'server-only';
-import { qualifyDetailTransaction } from './sql-tls-observation.mjs';import { Pool,type PoolClient,type PoolConfig } from 'pg';
+import { qualificationIngress, qualifyDetailTransaction } from './sql-tls-observation.mjs';import { Pool,type PoolClient,type PoolConfig } from 'pg';
 import { isIP } from 'node:net';
 import { X509Certificate } from 'node:crypto';
+import { userClient } from './supabase/server';
 export type Sql=Pick<PoolClient,'query'>;
 export type Transaction=<T>(operation:(client:Sql)=>Promise<T>)=>Promise<T>;
 let pool:Pool|undefined;
@@ -58,8 +59,9 @@ export async function closeDatabasePool(){if(pool){const closing=pool;pool=undef
 // Used only by the protected deployment's one synthetic activity-detail probe.
 export function protectedDetailTransaction(request: Request, id: string, confirmRaw:()=>void, confirmCommit:()=>void): Transaction | undefined {
  const env = process.env;
+ const ingress = qualificationIngress(request,env);
  if (env.VERCEL !== '1' || env.VERCEL_PROJECT_ID !== 'prj_4VYoWBzr1DrF52gD67qTxzL1Lcma' ||
-     !env.VERCEL_URL || new URL(request.url).host !== env.VERCEL_URL ||
+     !ingress ||
      !env.DIGITAP_QUALIFICATION_DETAIL_ID || id !== env.DIGITAP_QUALIFICATION_DETAIL_ID) return;
  const expected = {
   hostname:env.DIGITAP_QUALIFICATION_SQL_HOST,
@@ -70,6 +72,15 @@ export function protectedDetailTransaction(request: Request, id: string, confirm
   marker:env.DIGITAP_QUALIFICATION_SQL_MARKER,
  };
  return async operation => {
+  let participant: string | null = null;
+  if (ingress === 'closed') {
+   const {data,error} = await (await userClient()).auth.getUser();
+   const allowed = (env.DIGITAP_BETA_PARTICIPANT_IDS ?? '').split(',').filter(Boolean);
+   if (error || !data.user?.email_confirmed_at || !allowed.includes(data.user.id)) {
+    throw new Error('Beta SQL/TLS qualification refused');
+   }
+   participant = data.user.id;
+  }
   const client = await databasePool().connect();
   let confirmed = false;
   try {
@@ -82,7 +93,11 @@ export function protectedDetailTransaction(request: Request, id: string, confirm
     },
     readMarker:async (sql:Sql) => {
      const {rows} = await sql.query<{ marker:string }>(
-      'select system_identifier::text as marker from pg_catalog.pg_control_system()');
+      `select system_identifier::text as marker from pg_catalog.pg_control_system()
+       where $1::uuid is null or exists (
+        select 1 from public.contas_acesso c join public.pessoas_fisicas p on p.conta_id=c.id
+        where c.auth_user_id=$1 and c.situacao='ativa' and c.papel='publicador' and c.organizacao_id is null
+       )`,[participant]);
      return rows[0]?.marker;
     },
    });
