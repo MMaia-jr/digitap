@@ -6,7 +6,7 @@ vi.mock('next/navigation',()=>({useRouter:()=>({refresh:vi.fn()})}));
 const project='10000000-0000-4000-8000-000000000001';
 const props={projectId:project,canWrite:true,activities:[],viewerScope:'account-a:presence-a'};
 const entryId='10000000-0000-4000-8000-000000000007';
-const recoveryButton='Verificar envio anterior';
+const recoveryButton='Verificar se já foi gravado';
 afterEach(()=>{cleanup();sessionStorage.clear();vi.unstubAllGlobals();vi.restoreAllMocks();});
 it('recupera após resposta perdida e recarga sem persistir texto ou emitir outro POST',async()=>{
  const request=vi.fn().mockRejectedValueOnce(new Error('Resposta perdida'));
@@ -24,6 +24,9 @@ it('recupera após resposta perdida e recarga sem persistir texto ou emitir outr
  other.unmount();
  request.mockResolvedValueOnce(Response.json({recovered:true,id:entryId}));
  render(<ProjectDiscussionComposer {...props}/>);
+ expect(await screen.findByText(/O envio anterior pode já ter sido gravado/)).toBeTruthy();
+ expect(screen.getByText(/Verificar não envia de novo/)).toBeTruthy();
+ expect(screen.getByText(/enquanto esta mesma aba estiver aberta/)).toBeTruthy();
  fireEvent.click(await screen.findByRole('button',{name:recoveryButton}));
  await screen.findByText('Registro recuperado.');
  expect(request.mock.calls[1]).toEqual([expect.stringContaining('pedido_id='+operation),expect.objectContaining({method:'GET',cache:'no-store'})]);

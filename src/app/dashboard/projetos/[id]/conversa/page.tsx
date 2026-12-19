@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {ProjectDiscussionComposer} from '../../../../../components/ProjectDiscussionComposer';
 import {ActivityError} from '../../../../../lib/activities/domain';
+import {describeActivityList} from '../../../../../lib/activities/list-presentation';
 import {createActivityService} from '../../../../../lib/activities/service.server';
 import {discussionEnabled,projectDiscussion} from '../../../../../lib/discussions/service.server';
 
@@ -20,9 +21,9 @@ export default async function ProjectConversation({params,searchParams}:{
   if(error instanceof ActivityError&&error.status===404)notFound();
   throw error;
  }
- const activities=await createActivityService({subjectId:thread.subjectId}).list().catch(()=>[]);
- const linked=activities.filter(activity=>activity.projeto_id===id)
-  .map(activity=>({id:activity.id,title:activity.titulo}));
+ const activities=await createActivityService({subjectId:thread.subjectId}).list({includeCreatedAt:true}).catch(()=>[]);
+ const linked=describeActivityList(activities.filter(activity=>activity.projeto_id===id))
+  .map(({activity,label})=>({id:activity.id,title:label}));
  const path='/dashboard/projetos/'+id+'/conversa';
  return <section className="workspace-panel">
   <Link href="/dashboard/pessoa-fisica">Meus projetos</Link>
@@ -32,7 +33,10 @@ export default async function ProjectConversation({params,searchParams}:{
   {(antes||registro)&&<p><Link href={path}>Voltar aos registros recentes</Link></p>}
   {thread.entries.length?<ol>{thread.entries.map(entry=><li key={entry.id}>
    <article id={'registro-'+entry.id}>
-    <p><strong>{entry.autor}</strong>{entry.tipo==='decisao'?' · Registro de decisão por participante':''}</p>
+    {entry.tipo==='decisao'?<>
+     <p><strong>Decisão registrada por {entry.autor}</strong></p>
+     <p>Registro de participante. A aprovação institucional segue o fluxo de governança.</p>
+    </>:<p><strong>{entry.autor}</strong></p>}
     <p style={{whiteSpace:'pre-wrap'}}>{entry.texto}</p>
     {entry.atividade_id&&<Link href={'/dashboard/atividade/'+entry.atividade_id}>Consultar atividade vinculada</Link>}
     <p><Link href={path+'?registro='+entry.id+'#registro-'+entry.id}>Referência do registro</Link></p>

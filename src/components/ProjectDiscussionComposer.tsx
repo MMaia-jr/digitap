@@ -75,8 +75,8 @@ export function ProjectDiscussionComposer({projectId,viewerScope,canWrite,activi
 
  return <form onSubmit={submit} aria-busy={busy}>
   {previous&&<div>
-   <p>Há um envio anterior nesta aba. Verifique se ele foi gravado.{canWrite?' Para repeti-lo, informe os mesmos dados.':''}</p>
-   <button type="button" disabled={!ready||busy} onClick={()=>void resolve('recover')}>Verificar envio anterior</button>
+   <p>O envio anterior pode já ter sido gravado. Verificar não envia de novo. Você pode verificar enquanto esta mesma aba estiver aberta.{canWrite?' Para repeti-lo, informe os mesmos dados.':''}</p>
+   <button type="button" disabled={!ready||busy} onClick={()=>void resolve('recover')}>Verificar se já foi gravado</button>
   </div>}
   {canWrite?<><p>As pessoas com acesso ao projeto verão seu nome junto ao registro.</p>
   <fieldset disabled={!ready||busy}>

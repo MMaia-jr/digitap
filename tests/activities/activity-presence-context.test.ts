@@ -58,3 +58,21 @@ it('does not look up a stored request after the selected collective loses author
  await expect(service.findCreatedDraft('70000000-0000-4000-8000-000000000001','direct')).rejects.toMatchObject({status:404});
  expect(q.mock.calls.some(([sql])=>sql.includes('from public.eventos_editoriais'))).toBe(false);
 });
+
+it('projects the creation date only for the private lists that request it',async()=>{
+ const {service,q}=setup(pf);
+ const created=new Date('2026-12-19T15:00:00Z');
+ const base=q.getMockImplementation()!;
+ q.mockImplementation(async(sql,args)=>{
+  if(sql.includes('from public.atividades')&&sql.includes('order by criada_em')){
+   const row={id,...draft,estado_editorial:'rascunho',versao_submetida:1};
+   return {rows:[sql.includes(',criada_em,')?{...row,criada_em:created}:row]};
+  }
+  return base(sql,args);
+ });
+ await expect(service.list({includeCreatedAt:true})).resolves.toMatchObject([{id,criada_em:created.toISOString()}]);
+ const selected=q.mock.calls.find(([sql])=>sql.includes(',criada_em,'));
+ expect(selected?.[1]).toEqual([pf,account]);
+ const [defaultItem]=await service.list();
+ expect(defaultItem).not.toHaveProperty('criada_em');
+});
