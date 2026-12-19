@@ -1,6 +1,7 @@
 'use client';
 import { useEffect,useRef,useState,useSyncExternalStore,type FormEvent } from 'react';
 import { browserClient } from '../lib/supabase/browser';
+import { newPasswordError, newPasswordHelp } from '../lib/auth/password-policy';
 import {authorRecordReturn,cooperationReturn,ideaReturn,discoveryReturn,commerceReturn} from '../lib/auth/author-record-return';
 const subscribeHydration=()=>()=>{};
 type Mode='complete_pf'|'signup'|'signup_pf'|'signin'|'recover'|'confirm'|'reset'|'invite'|'organization'|'signout';
@@ -19,8 +20,20 @@ export function AuthForm({mode,tokenHash,onNavigate,returnActivityId,returnCoope
  useEffect(()=>{if(feedback)summary.current?.focus();},[feedback]);
  useEffect(()=>{if(tokenHash)window.history.replaceState(null,'','/auth/confirm');},[tokenHash]);
  const email=['signup','signup_pf','signin','recover'].includes(mode);const password=['signup','signup_pf','signin','reset','invite'].includes(mode);
+ const settingPassword = password && mode !== 'signin';
  async function submit(event:FormEvent<HTMLFormElement>){
-   event.preventDefault();if(inFlight.current)return;inFlight.current=true;const form=event.currentTarget;const data=new FormData(form);const body:Record<string,unknown>={};
+   event.preventDefault();if(inFlight.current)return;const form=event.currentTarget;const data=new FormData(form);
+   if (settingPassword) {
+     const error = newPasswordError(data.get('password'));
+     if (error) {
+       const message = mode === 'invite' ? 'Ajuste a senha nesta tela. Esta tentativa não usou o convite.'
+         : mode === 'reset' ? 'Ajuste a senha nesta tela. Esta tentativa não usou o link de recuperação.'
+           : 'Confira os campos indicados.';
+       setFeedback({message,error:true,fields:{password:error}});
+       return;
+     }
+   }
+   inFlight.current=true;const body:Record<string,unknown>={};
    if(email)body.email=data.get('email');if(password)body.password=data.get('password');if(mode==='organization'){body.nome_publico=data.get('nome_publico');const channel=data.get('canal_publico');if(typeof channel==='string'&&channel.trim())body.canal_publico=channel;}if(tokenHash)body.token_hash=tokenHash;
    if(mode==='complete_pf')body.nome_publico=data.get('nome_publico');
    setPending(true);setFeedback(null);
@@ -56,8 +69,8 @@ export function AuthForm({mode,tokenHash,onNavigate,returnActivityId,returnCoope
  }
  const field=(name:string,label:string,type='text',required=true)=><div className="field" key={name}>
    <label htmlFor={name}>{label}</label>
-   <input id={name} name={name} type={type} required={required} autoComplete={name==='email'?'email':name==='password'?(mode==='signin'?'current-password':'new-password'):name==='canal_publico'?'url':['signup_pf','complete_pf'].includes(mode)?'nickname':'organization'} minLength={name==='password'?12:name==='nome_publico'?2:undefined} maxLength={name==='password'?128:name==='email'?254:name==='canal_publico'?2048:160} aria-invalid={feedback?.fields?.[name]?'true':undefined} aria-describedby={[name==='password'?'password-help':'',feedback?.fields?.[name]?`${name}-error`:''].filter(Boolean).join(' ')||undefined}/>
-   {name==='password'&&<p id="password-help" className="hint">Use de 12 a 128 caracteres.</p>}
+   <input id={name} name={name} type={type} required={required} autoComplete={name==='email'?'email':name==='password'?(mode==='signin'?'current-password':'new-password'):name==='canal_publico'?'url':['signup_pf','complete_pf'].includes(mode)?'nickname':'organization'} minLength={name==='password'?12:name==='nome_publico'?2:undefined} maxLength={name==='password'?(settingPassword?undefined:128):name==='email'?254:name==='canal_publico'?2048:160} aria-invalid={feedback?.fields?.[name]?'true':undefined} aria-describedby={[name==='password'?'password-help':'',feedback?.fields?.[name]?`${name}-error`:''].filter(Boolean).join(' ')||undefined}/>
+   {name==='password'&&<p id="password-help" className="hint">{settingPassword?newPasswordHelp:'Use de 12 a 128 caracteres.'}</p>}
    {feedback?.fields?.[name]&&<p id={`${name}-error`} className="error">{feedback.fields[name]}</p>}
  </div>;
  return <form method="post" action={config[mode].endpoint} onSubmit={submit} aria-label={config[mode].label} aria-busy={pending}>

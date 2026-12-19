@@ -14,7 +14,9 @@ describe('componentes simulados de autenticação',()=>{
  it('recuperação pede somente e-mail',()=>{render(<AuthForm mode="recover"/>);expect(screen.queryByLabelText('Senha')).toBeNull();expect(screen.getByLabelText('E-mail')).toBeTruthy();});
  it('erros do servidor são associados ao campo e recebem foco',async()=>{
    vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:false,json:async()=>({message:'Confira os campos.',fields:{email:'E-mail inválido.'}})}));
-   render(<AuthForm mode="signup"/>);fireEvent.submit(screen.getByRole('button',{name:'Criar acesso'}).closest('form')!);
+   render(<AuthForm mode="signup"/>);
+   fireEvent.change(screen.getByLabelText('Senha'),{target:{value:'SenhaSintetica-123'}});
+   fireEvent.submit(screen.getByRole('button',{name:'Criar acesso'}).closest('form')!);
    const alert=await screen.findByRole('alert');expect(alert.textContent).toContain('Confira os campos.');
    expect(screen.getByLabelText('E-mail').getAttribute('aria-invalid')).toBe('true');
    expect(screen.getByLabelText('E-mail').getAttribute('aria-describedby')).toContain('email-error');
@@ -76,4 +78,29 @@ it('MVP: login pode navegar à conclusão PF e não a destinos arbitrários',asy
  const navigate=vi.fn();vi.stubGlobal('fetch',vi.fn().mockResolvedValue({ok:true,json:async()=>({message:'Acesso confirmado.',next:'/cadastro/pessoa-fisica/completar'})}));
  render(<AuthForm mode="signin" onNavigate={navigate}/>);fireEvent.submit(screen.getByRole('button',{name:'Entrar'}).closest('form')!);
  await waitFor(()=>expect(navigate).toHaveBeenCalledWith('/cadastro/pessoa-fisica/completar'));
+});
+
+it('pede correção em bytes antes de enviar o convite e preserva o link para nova tentativa', async () => {
+  const fetcher = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ message: 'Aceito.' }) });
+  vi.stubGlobal('fetch', fetcher);
+  const tokenHash = 'a'.repeat(64);
+  render(<AuthForm mode="invite" tokenHash={tokenHash} />);
+  const field = screen.getByLabelText('Nova senha') as HTMLInputElement;
+  const form = screen.getByRole('form', { name: 'Aceitar convite' });
+  const tooLong = 'é'.repeat(36) + 'a';
+  fireEvent.change(field, { target: { value: tooLong } });
+  fireEvent.submit(form);
+  expect(fetcher).not.toHaveBeenCalled();
+  expect(field.value).toBe(tooLong);
+  expect(field.getAttribute('aria-invalid')).toBe('true');
+  expect(screen.getByRole('alert').textContent).toContain('Esta tentativa não usou o convite');
+  expect(screen.getByText(/até 72 bytes/)).toBeTruthy();
+  expect(field.hasAttribute('maxlength')).toBe(false);
+
+  const password = 'é'.repeat(36);
+  fireEvent.change(field, { target: { value: password } });
+  fireEvent.submit(form);
+  await screen.findByRole('status');
+  expect(fetcher).toHaveBeenCalledOnce();
+  expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ password, token_hash: tokenHash });
 });

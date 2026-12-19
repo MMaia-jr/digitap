@@ -1,6 +1,7 @@
 import 'server-only';
 import type { AccessAccount, VerifiedUser } from './permissions.server';
 import { normalizePublicHttpUrl } from '../public-links';
+import { newPasswordError } from './password-policy';
 
 export class FlowError extends Error {
   constructor(public readonly status: number, message: string, public readonly fields?: Record<string, string>) {
@@ -39,9 +40,12 @@ function email(value: unknown) {
   if (result.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result)) throw new FlowError(422, 'Confira os campos indicados.', { email: 'Informe um e-mail válido.' });
   return result;
 }
-function password(value: unknown) {
+function password(value: unknown, existing = false) {
   const result = text(value);
-  if (result.length < 12 || result.length > 128) throw new FlowError(422, 'Confira os campos indicados.', { password: 'Use de 12 a 128 caracteres.' });
+  const error = existing
+    ? (result.length < 12 || result.length > 128 ? 'Use de 12 a 128 caracteres.' : undefined)
+    : newPasswordError(result);
+  if (error) throw new FlowError(422, 'Confira os campos indicados.', { password: error });
   return result;
 }
 function token(value: unknown) {
@@ -87,7 +91,7 @@ export function validateAuthInput(action:AuthAction,input:unknown):void {
  if(!Object.hasOwn(keys,action))throw new FlowError(404,'Página não encontrada.');
  const body=payload(input,keys[action]);
  if(['signup','signup_pf','signin','recover'].includes(action))email(body.email);
- if(['signup','signup_pf','signin','reset','invite'].includes(action))password(body.password);
+ if(['signup','signup_pf','signin','reset','invite'].includes(action))password(body.password, action === 'signin');
  if(action==='complete_pf'||(action==='signup_pf'&&body.nome_publico!==undefined))personName(body.nome_publico);
  if(['confirm','reset','invite'].includes(action))token(body.token_hash);
  if(action==='organization'){
@@ -134,7 +138,7 @@ export async function executeAuth(action: AuthAction, input: unknown, gateway: A
     if (action === 'signin') {
       const body=payload(input,['email','password']);
       return await clearOnFailure(gateway, async () => {
-        const result=await gateway.signIn(email(body.email), password(body.password)); provider(result);
+        const result=await gateway.signIn(email(body.email), password(body.password, true)); provider(result);
         if (result.error || !result.session || !hasConfirmedIdentity(result.user)) {
           throw new FlowError(401,loginMessage);
         }

@@ -149,3 +149,29 @@ describe('canal público opcional do cadastro',()=>{
    const g=setup();await expect(run('organization',{nome_publico:'Fictícia',canal_publico},g)).rejects.toMatchObject({status:422,fields:{canal_publico:expect.any(String)}});expect(g.registerOrganization).not.toHaveBeenCalled();
  });
 });
+
+describe('limite da nova senha antes de consumir o convite', () => {
+  const token_hash = 'a'.repeat(64);
+
+  it.each(['A'.repeat(75), 'é'.repeat(36) + 'a'])('recusa senha acima de 72 bytes sem chamar o Auth', async password => {
+    const gateway = setup();
+    await expect(run('invite', { token_hash, password }, gateway)).rejects.toMatchObject({
+      status: 422,
+      fields: { password: expect.stringContaining('72 bytes') },
+    });
+    expect(gateway.verify).not.toHaveBeenCalled();
+    expect(gateway.changePassword).not.toHaveBeenCalled();
+    expect(gateway.logout).not.toHaveBeenCalled();
+  });
+
+  it('envia uma senha admissível intacta depois de verificar o convite', async () => {
+    const gateway = setup();
+    const password = ' A!e\u0301' + 'b'.repeat(66);
+    expect(new TextEncoder().encode(password)).toHaveLength(72);
+    await expect(run('invite', { token_hash, password }, gateway)).resolves.toMatchObject({ next: '/login' });
+    expect(gateway.verify).toHaveBeenCalledExactlyOnceWith(token_hash, 'invite');
+    expect(gateway.changePassword).toHaveBeenCalledExactlyOnceWith(password);
+    expect(gateway.verify.mock.invocationCallOrder[0]).toBeLessThan(gateway.changePassword.mock.invocationCallOrder[0]);
+    expect(gateway.logout).toHaveBeenCalledOnce();
+  });
+});

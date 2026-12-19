@@ -8,6 +8,20 @@ describe('validação sem banco nem SDK inicializado',()=>{
   const response=await mutation('signup',new Request('http://127.0.0.1:3215/api/auth/cadastro',{method:'POST',headers:{origin:'http://127.0.0.1:3215','content-type':'application/json'},body:JSON.stringify({email:'inválido',password:'curta'})}));
   expect(response.status).toBe(422);expect(userClient).not.toHaveBeenCalled();
  });
+
+ it('recusa a senha de convite acima do limite antes de inicializar o SDK ou tocar cookies',async()=>{
+  const {clearAuthCookies}=await import('../../src/lib/supabase/server');
+  const origin='http://127.0.0.1:3215';
+  const response=await mutation('invite',new Request(origin+'/api/auth/convite',{
+   method:'POST',
+   headers:{origin,'content-type':'application/json'},
+   body:JSON.stringify({password:'á'.repeat(36)+'x',token_hash:'synthetic-invite-token'})
+  }));
+  expect(response.status).toBe(422);
+  expect((await response.json()).fields.password).toContain('72 bytes');
+  expect(userClient).not.toHaveBeenCalled();
+  expect(clearAuthCookies).not.toHaveBeenCalled();
+ });
 });
 
 afterEach(()=>{vi.unstubAllEnvs();vi.clearAllMocks();});
