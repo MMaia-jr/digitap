@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "sitrep/PROJECT_PLAN.md",
+      "sha256": "2a083085dc0a6f4bb37d13c9dfdf5500f94a9db098da2bb74398262a00e97f6a"
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "6f119b3c4aaa5dd2c9a7df9b91cf2d83fb78b94805d4ba6df4f2486d8b0cdfdb"
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "394f9d7c7020266b73e3b41e77b304caf44199f07e371ecd435c67bbce49d38a"
+    },
+    {
+      "path": "docs/investigacoes/OSS-02-primeira-operacao.md",
+      "sha256": "8e33c2e69849ff6c855a185c135ca49e1550cc67e7d819e6442dcab2b8929e86"
+    },
+    {
+      "path": "operations/beta-online-06/authorization.md",
+      "sha256": "20ba806550bc7f84011dd49e90eb16da4b3d3899e0a787f85b3ed34e59744e6a"
+    },
+    {
+      "path": "operations/beta-online-06/native-beta-confirmation-concurrency-tests.patch",
+      "sha256": "5b6146bb6be2c9be2757b9875a4331d7a6e1ef21686790279f865a44dc202bac"
+    }
+  ]
+}

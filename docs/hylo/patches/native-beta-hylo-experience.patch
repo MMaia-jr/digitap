@@ -1,0 +1,292 @@
+From cd38951bdbe7fd3b1d7347aebe6f5bcfe2743984 Mon Sep 17 00:00:00 2001
+From: Codex <codex@digitap.invalid>
+Date: Sat, 19 Dec 2026 12:49:01 -0300
+Subject: [PATCH] =?UTF-8?q?Esclarecer=20recupera=C3=A7=C3=A3o,=20autoria?=
+ =?UTF-8?q?=20e=20identifica=C3=A7=C3=A3o=20de=20rascunhos?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/app/dashboard/pessoa-fisica/page.tsx      |  7 ++-
+ .../dashboard/projetos/[id]/conversa/page.tsx | 12 ++--
+ src/components/ProjectDiscussionComposer.tsx  |  4 +-
+ src/lib/activities/domain.ts                  |  2 +-
+ src/lib/activities/list-presentation.ts       | 23 ++++++++
+ src/lib/activities/service.server.ts          | 14 +++--
+ .../activity-presence-context.test.ts         | 18 ++++++
+ ...discussion-and-draft-presentation.test.tsx | 59 +++++++++++++++++++
+ .../project-discussion-recovery.test.tsx      |  5 +-
+ 9 files changed, 128 insertions(+), 16 deletions(-)
+ create mode 100644 src/lib/activities/list-presentation.ts
+ create mode 100644 tests/components/discussion-and-draft-presentation.test.tsx
+
+diff --git a/src/app/dashboard/pessoa-fisica/page.tsx b/src/app/dashboard/pessoa-fisica/page.tsx
+index f6b70d9..4b4c98d 100644
+--- a/src/app/dashboard/pessoa-fisica/page.tsx
++++ b/src/app/dashboard/pessoa-fisica/page.tsx
+@@ -12,6 +12,7 @@ import {SubmitActivityForm} from '../../../components/SubmitActivityForm';
+ import {WorkspaceOverview} from '../../../components/WorkspaceOverview';
+ import {PortfolioEvidenceList} from '../../../components/PortfolioEvidenceList';
+ import {publicPortfolio} from '../../../lib/queries/portfolio.server';
++import {describeActivityList} from '../../../lib/activities/list-presentation';
+ import {createActivityService} from '../../../lib/activities/service.server';
+ import {ParticipationTaps} from '../../../components/ParticipationTaps';
+ import {getViewer} from '../../../components/Viewer.server';
+@@ -23,9 +24,9 @@ export default async function PersonDashboard({searchParams}:{searchParams:Promi
+  if(state.kind!=='ready')return <section className="card"><h1>{state.kind==='unavailable'?'Serviço indisponível':'Acesso indisponível'}</h1><p>Não foi possível verificar seu cadastro de pessoa física agora.</p><AuthForm mode="signout"/></section>;
+  const presentation=await managedProfile(state.person.sujeito_id);
+  const noticePresentation=await searchParams;
+- const [draftResult,portfolioResult,viewerResult]=await Promise.allSettled([createActivityService({subjectId:state.person.sujeito_id}).list(),publicPortfolio(state.person.sujeito_id),getViewer()]);
++ const [draftResult,portfolioResult,viewerResult]=await Promise.allSettled([createActivityService({subjectId:state.person.sujeito_id}).list({includeCreatedAt:true}),publicPortfolio(state.person.sujeito_id),getViewer()]);
+  const viewer=viewerResult.status==='fulfilled'?viewerResult.value:undefined;
+  const drafts=draftResult.status==='fulfilled'?draftResult.value:undefined,portfolio=portfolioResult.status==='fulfilled'?portfolioResult.value:undefined;
+- const labels={rascunho:'Rascunho privado',enviada:'Enviada para revisão',em_revisao:'Em revisão',aprovada:'Aprovada',devolvida:'Devolvida',rejeitada:'Rejeitada',publicada:'Publicada',retirada:'Retirada'};
+- return <section className="workspace-page">{notice==='enviado'&&<div role="status" className="realization-success"><strong>✓ Evidência registrada e enviada para revisão editorial.</strong><p>O relato e as referências selecionadas aparecerão em público após aprovação.</p></div>}{noticePresentation.salvo&&<p role="status" className="feedback">{noticePresentation.salvo==='projeto'?'Projeto criado. Agora você pode vincular suas atividades.':'Bio atualizada no portfólio.'}</p>}{noticePresentation.erro&&<p role="alert" className="feedback error">{noticePresentation.erro}</p>}{noticePresentation.colaboracao&&<p role="status" className="feedback">Resposta ao convite registrada.</p>}<ParticipationTaps variant="person" canInterpret={viewer?.kind==='ready'&&viewer.canInterpret} hasActivities={Boolean(drafts?.length)}/><div className="workspace-heading"><p className="eyebrow">Minha Praça · Espaço de gestão</p><h2>Suas atividades</h2><p className="workspace-name">{state.person.nome_publico}</p><p className="workspace-subtitle">Planeje suas ações. Guarde as realizações. Apresente sua trajetória.</p></div><p role="status">{state.person.estado==='pendente'?'Seu espaço já está pronto. Prepare sua atividade e envie para revisão.':'Cadastro de pessoa física ativo'}</p><p>Você já pode preparar rascunhos. A publicação depende de curadoria e não é automática.</p><WorkspaceOverview personal profileId={state.person.sujeito_id} activityCount={drafts?.length??null} evidenceCount={portfolio&&!portfolio.evidence.unavailable?portfolio.evidence.items.length:null} hasPublicActivity={Boolean(portfolio?.activities.length)}/><CollaborationInvitations subjectId={state.person.sujeito_id}/>{discussionEnabled()&&presentation.availableProjects.length>0&&<section className="workspace-panel" aria-labelledby="conversas-projetos"><h2 id="conversas-projetos">Conversas dos projetos</h2><ul>{presentation.availableProjects.map(project=><li key={project.id}><Link href={'/dashboard/projetos/'+project.id+'/conversa'}>{project.titulo}</Link></li>)}</ul></section>}<div id="profile-pessoa-fisica"><PublisherPresentation subject={presentation.subject} projects={presentation.projects} personal/></div><div className="actions workspace-actions"><Link className="button" href="/dashboard/pessoa-fisica/nova">Criar Atividade</Link><Link href={'/perfil/'+state.person.sujeito_id}>Ver meu perfil público</Link></div><section className="workspace-panel" aria-labelledby="minhas-atividades"><div className="section-heading"><div><p className="eyebrow">Planejamento e execução</p><h2 id="minhas-atividades">Minhas Atividades</h2></div></div>{drafts===undefined?<p>Não foi possível carregar suas atividades. Tente novamente em instantes.</p>:drafts.length===0?<p>Sua primeira atividade começa aqui. Use “Criar Atividade” para preparar um rascunho.</p>:<ul className="activity-list">{drafts.map(a=><li key={a.id}><article><h3>{a.titulo}</h3>{a.registro_estado?<div className="realization-badge"><strong>✓ Evidência registrada</strong><span>{a.registro_estado==='publicada'?'Relato publicado':a.registro_estado==='rejeitada'?'Relato rejeitado na revisão editorial':'Aguardando revisão editorial'}</span></div>:a.estado_editorial==='publicada'&&<Link className="button realization-link" href={'/dashboard/pessoa-fisica/atividade/'+a.id+'/evidencia'}>Registrar que aconteceu</Link>}<p>{labels[a.estado_editorial]}</p><Link href={`/dashboard/atividade/${a.id}#acompanhamento`} aria-label={`Acompanhar ${a.titulo}`}>Acompanhar</Link><ConfirmationCounts activityId={a.id}/>{a.projeto_aprovacao&&<p className="feedback">{a.projeto_aprovacao==='pendente'?'Projeto: aguardando envio ou aprovação da coordenação.':a.projeto_aprovacao==='aprovada'?'Projeto: aprovado pela coordenação.':'Projeto: rejeitado pela coordenação. Você pode editar e reenviar.'} {a.projeto_parecer}</p>}{(a.estado_editorial==='rascunho'||a.projeto_aprovacao==='rejeitada')&&<Link href={'/dashboard/atividade/'+a.id}>Editar atividade</Link>}<Link href={'/dashboard/pessoa-fisica/atividade/'+a.id+'/ajuda'}>Pedir ou gerenciar ajuda</Link><p>{a.descricao}</p><p><time dateTime={a.inicio_previsto}>{new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'long',timeStyle:'short'}).format(new Date(a.inicio_previsto))}</time></p>{a.motivo_editorial&&<p>Motivo da decisão: {a.motivo_editorial}</p>}{a.estado_editorial==='rascunho'&&<SubmitActivityForm id={a.id} version={a.versao_submetida} title={a.titulo}/>} {a.numero_versao_publicada&&<Link href={'/atividade/'+a.id}>Ver versão pública</Link>}</article></li>)}</ul>}</section><section className="workspace-panel" aria-labelledby="minhas-evidencias"><div className="section-heading"><div><p className="eyebrow">Acervo de realizações</p><h2 id="minhas-evidencias">Minha Trajetória</h2></div></div><p>Relatos publicados no seu portfólio. Envie o relato de cada atividade concluída para revisão; somente o conteúdo autorizado aparece em público.</p><p>Você também pode registrar experiências anteriores ao DigItap, com as datas e fontes que conhece. Corrigir uma memória preserva as versões anteriores.</p><p><Link className="button button-outline" href={'/meu-espaco/presencas/'+state.person.sujeito_id+'#memory-workspace'}>Registrar experiência ou conhecimento</Link></p>{portfolio?<PortfolioEvidenceList items={portfolio.evidence.items} unavailable={portfolio.evidence.unavailable}/>:<p role="status">Não foi possível consultar suas evidências agora.</p>}</section><div className="workspace-footer"><h2>Contato para contestação</h2><p>Fale com o editor provisório: <a href="mailto:muralitaperuna@gmail.com">muralitaperuna@gmail.com</a>.</p></div></section>;
++ const draftCards=describeActivityList(drafts??[]);
++ return <section className="workspace-page">{notice==='enviado'&&<div role="status" className="realization-success"><strong>✓ Evidência registrada e enviada para revisão editorial.</strong><p>O relato e as referências selecionadas aparecerão em público após aprovação.</p></div>}{noticePresentation.salvo&&<p role="status" className="feedback">{noticePresentation.salvo==='projeto'?'Projeto criado. Agora você pode vincular suas atividades.':'Bio atualizada no portfólio.'}</p>}{noticePresentation.erro&&<p role="alert" className="feedback error">{noticePresentation.erro}</p>}{noticePresentation.colaboracao&&<p role="status" className="feedback">Resposta ao convite registrada.</p>}<ParticipationTaps variant="person" canInterpret={viewer?.kind==='ready'&&viewer.canInterpret} hasActivities={Boolean(drafts?.length)}/><div className="workspace-heading"><p className="eyebrow">Minha Praça · Espaço de gestão</p><h2>Suas atividades</h2><p className="workspace-name">{state.person.nome_publico}</p><p className="workspace-subtitle">Planeje suas ações. Guarde as realizações. Apresente sua trajetória.</p></div><p role="status">{state.person.estado==='pendente'?'Seu espaço já está pronto. Prepare sua atividade e envie para revisão.':'Cadastro de pessoa física ativo'}</p><p>Você já pode preparar rascunhos. A publicação depende de curadoria e não é automática.</p><WorkspaceOverview personal profileId={state.person.sujeito_id} activityCount={drafts?.length??null} evidenceCount={portfolio&&!portfolio.evidence.unavailable?portfolio.evidence.items.length:null} hasPublicActivity={Boolean(portfolio?.activities.length)}/><CollaborationInvitations subjectId={state.person.sujeito_id}/>{discussionEnabled()&&presentation.availableProjects.length>0&&<section className="workspace-panel" aria-labelledby="conversas-projetos"><h2 id="conversas-projetos">Conversas dos projetos</h2><ul>{presentation.availableProjects.map(project=><li key={project.id}><Link href={'/dashboard/projetos/'+project.id+'/conversa'}>{project.titulo}</Link></li>)}</ul></section>}<div id="profile-pessoa-fisica"><PublisherPresentation subject={presentation.subject} projects={presentation.projects} personal/></div><div className="actions workspace-actions"><Link className="button" href="/dashboard/pessoa-fisica/nova">Criar Atividade</Link><Link href={'/perfil/'+state.person.sujeito_id}>Ver meu perfil público</Link></div><section className="workspace-panel" aria-labelledby="minhas-atividades"><div className="section-heading"><div><p className="eyebrow">Planejamento e execução</p><h2 id="minhas-atividades">Minhas Atividades</h2></div></div>{drafts===undefined?<p>Não foi possível carregar suas atividades. Tente novamente em instantes.</p>:drafts.length===0?<p>Sua primeira atividade começa aqui. Use “Criar Atividade” para preparar um rascunho.</p>:<ul className="activity-list">{draftCards.map(({activity:a,state,createdAt,createdLabel,reference})=><li key={a.id}><article><h3>{a.titulo}</h3>{a.registro_estado?<div className="realization-badge"><strong>✓ Evidência registrada</strong><span>{a.registro_estado==='publicada'?'Relato publicado':a.registro_estado==='rejeitada'?'Relato rejeitado na revisão editorial':'Aguardando revisão editorial'}</span></div>:a.estado_editorial==='publicada'&&<Link className="button realization-link" href={'/dashboard/pessoa-fisica/atividade/'+a.id+'/evidencia'}>Registrar que aconteceu</Link>}<p id={'atividade-estado-'+a.id}><span>{state}</span>{createdLabel&&<> · Criada em <time dateTime={createdAt}>{createdLabel}</time></>}{reference&&<> · Referência {reference}</>}</p><Link href={`/dashboard/atividade/${a.id}#acompanhamento`} aria-label={`Acompanhar ${a.titulo}`}>Acompanhar</Link><ConfirmationCounts activityId={a.id}/>{a.projeto_aprovacao&&<p className="feedback">{a.projeto_aprovacao==='pendente'?'Projeto: aguardando envio ou aprovação da coordenação.':a.projeto_aprovacao==='aprovada'?'Projeto: aprovado pela coordenação.':'Projeto: rejeitado pela coordenação. Você pode editar e reenviar.'} {a.projeto_parecer}</p>}{(a.estado_editorial==='rascunho'||a.projeto_aprovacao==='rejeitada')&&<Link href={'/dashboard/atividade/'+a.id} aria-describedby={'atividade-estado-'+a.id}>Editar atividade</Link>}<Link href={'/dashboard/pessoa-fisica/atividade/'+a.id+'/ajuda'}>Pedir ou gerenciar ajuda</Link><p>{a.descricao}</p><p><time dateTime={a.inicio_previsto}>{new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'long',timeStyle:'short'}).format(new Date(a.inicio_previsto))}</time></p>{a.motivo_editorial&&<p>Motivo da decisão: {a.motivo_editorial}</p>}{a.estado_editorial==='rascunho'&&<SubmitActivityForm id={a.id} version={a.versao_submetida} title={a.titulo}/>} {a.numero_versao_publicada&&<Link href={'/atividade/'+a.id}>Ver versão pública</Link>}</article></li>)}</ul>}</section><section className="workspace-panel" aria-labelledby="minhas-evidencias"><div className="section-heading"><div><p className="eyebrow">Acervo de realizações</p><h2 id="minhas-evidencias">Minha Trajetória</h2></div></div><p>Relatos publicados no seu portfólio. Envie o relato de cada atividade concluída para revisão; somente o conteúdo autorizado aparece em público.</p><p>Você também pode registrar experiências anteriores ao DigItap, com as datas e fontes que conhece. Corrigir uma memória preserva as versões anteriores.</p><p><Link className="button button-outline" href={'/meu-espaco/presencas/'+state.person.sujeito_id+'#memory-workspace'}>Registrar experiência ou conhecimento</Link></p>{portfolio?<PortfolioEvidenceList items={portfolio.evidence.items} unavailable={portfolio.evidence.unavailable}/>:<p role="status">Não foi possível consultar suas evidências agora.</p>}</section><div className="workspace-footer"><h2>Contato para contestação</h2><p>Fale com o editor provisório: <a href="mailto:muralitaperuna@gmail.com">muralitaperuna@gmail.com</a>.</p></div></section>;
+ }
+diff --git a/src/app/dashboard/projetos/[id]/conversa/page.tsx b/src/app/dashboard/projetos/[id]/conversa/page.tsx
+index a5b7df2..3fe0172 100644
+--- a/src/app/dashboard/projetos/[id]/conversa/page.tsx
++++ b/src/app/dashboard/projetos/[id]/conversa/page.tsx
+@@ -2,6 +2,7 @@ import Link from 'next/link';
+ import {notFound,redirect} from 'next/navigation';
+ import {ProjectDiscussionComposer} from '../../../../../components/ProjectDiscussionComposer';
+ import {ActivityError} from '../../../../../lib/activities/domain';
++import {describeActivityList} from '../../../../../lib/activities/list-presentation';
+ import {createActivityService} from '../../../../../lib/activities/service.server';
+ import {discussionEnabled,projectDiscussion} from '../../../../../lib/discussions/service.server';
+ 
+@@ -20,9 +21,9 @@ export default async function ProjectConversation({params,searchParams}:{
+   if(error instanceof ActivityError&&error.status===404)notFound();
+   throw error;
+  }
+- const activities=await createActivityService({subjectId:thread.subjectId}).list().catch(()=>[]);
+- const linked=activities.filter(activity=>activity.projeto_id===id)
+-  .map(activity=>({id:activity.id,title:activity.titulo}));
++ const activities=await createActivityService({subjectId:thread.subjectId}).list({includeCreatedAt:true}).catch(()=>[]);
++ const linked=describeActivityList(activities.filter(activity=>activity.projeto_id===id))
++  .map(({activity,label})=>({id:activity.id,title:label}));
+  const path='/dashboard/projetos/'+id+'/conversa';
+  return <section className="workspace-panel">
+   <Link href="/dashboard/pessoa-fisica">Meus projetos</Link>
+@@ -32,7 +33,10 @@ export default async function ProjectConversation({params,searchParams}:{
+   {(antes||registro)&&<p><Link href={path}>Voltar aos registros recentes</Link></p>}
+   {thread.entries.length?<ol>{thread.entries.map(entry=><li key={entry.id}>
+    <article id={'registro-'+entry.id}>
+-    <p><strong>{entry.autor}</strong>{entry.tipo==='decisao'?' · Registro de decisão por participante':''}</p>
++    {entry.tipo==='decisao'?<>
++     <p><strong>Decisão registrada por {entry.autor}</strong></p>
++     <p>Registro de participante. A aprovação institucional segue o fluxo de governança.</p>
++    </>:<p><strong>{entry.autor}</strong></p>}
+     <p style={{whiteSpace:'pre-wrap'}}>{entry.texto}</p>
+     {entry.atividade_id&&<Link href={'/dashboard/atividade/'+entry.atividade_id}>Consultar atividade vinculada</Link>}
+     <p><Link href={path+'?registro='+entry.id+'#registro-'+entry.id}>Referência do registro</Link></p>
+diff --git a/src/components/ProjectDiscussionComposer.tsx b/src/components/ProjectDiscussionComposer.tsx
+index 63f3ab9..9097368 100644
+--- a/src/components/ProjectDiscussionComposer.tsx
++++ b/src/components/ProjectDiscussionComposer.tsx
+@@ -75,8 +75,8 @@ export function ProjectDiscussionComposer({projectId,viewerScope,canWrite,activi
+ 
+  return <form onSubmit={submit} aria-busy={busy}>
+   {previous&&<div>
+-   <p>Há um envio anterior nesta aba. Verifique se ele foi gravado.{canWrite?' Para repeti-lo, informe os mesmos dados.':''}</p>
+-   <button type="button" disabled={!ready||busy} onClick={()=>void resolve('recover')}>Verificar envio anterior</button>
++   <p>O envio anterior pode já ter sido gravado. Verificar não envia de novo. Você pode verificar enquanto esta mesma aba estiver aberta.{canWrite?' Para repeti-lo, informe os mesmos dados.':''}</p>
++   <button type="button" disabled={!ready||busy} onClick={()=>void resolve('recover')}>Verificar se já foi gravado</button>
+   </div>}
+   {canWrite?<><p>As pessoas com acesso ao projeto verão seu nome junto ao registro.</p>
+   <fieldset disabled={!ready||busy}>
+diff --git a/src/lib/activities/domain.ts b/src/lib/activities/domain.ts
+index c48f52a..ef444a5 100644
+--- a/src/lib/activities/domain.ts
++++ b/src/lib/activities/domain.ts
+@@ -3,7 +3,7 @@ export class ActivityError extends Error {
+ }
+ export interface DraftInput {projeto_id?:string|null;titulo:string;descricao:string;inicio_previsto:string;orientacao_acesso:string;referencia_oficial:string|null}
+ export type PrivateState='rascunho'|'enviada'|'em_revisao'|'aprovada'|'devolvida'|'rejeitada'|'publicada'|'retirada';
+-export interface PrivateActivity extends DraftInput {retrospectiva?:true;pode_ler_privado?:boolean;criado_por_sujeito_id?:string;projeto_aprovacao?:'pendente'|'aprovada'|'rejeitada'|null;projeto_versao_aprovada?:number|null;projeto_parecer?:string|null;id:string;estado_editorial:PrivateState;versao_submetida:number;estado_programacao?:string;motivo_editorial?:string;registro_estado?:string|null;motivo_retirada?:string;numero_versao_publicada?:number|null}
++export interface PrivateActivity extends DraftInput {criada_em?:string;retrospectiva?:true;pode_ler_privado?:boolean;criado_por_sujeito_id?:string;projeto_aprovacao?:'pendente'|'aprovada'|'rejeitada'|null;projeto_versao_aprovada?:number|null;projeto_parecer?:string|null;id:string;estado_editorial:PrivateState;versao_submetida:number;estado_programacao?:string;motivo_editorial?:string;registro_estado?:string|null;motivo_retirada?:string;numero_versao_publicada?:number|null}
+ export type ReviewAction='iniciar'|'aprovar'|'devolver'|'rejeitar';
+ export interface ReviewInput {pedido_id:string;acao:ReviewAction;versao_esperada:number;estado_esperado:'enviada'|'em_revisao';motivo:string|null;autorizacao_id:string|null}
+ export const draftFields=['titulo','descricao','inicio_previsto','orientacao_acesso','referencia_oficial','acontecendo_agora','retrospectiva','projeto_id'] as const;
+diff --git a/src/lib/activities/list-presentation.ts b/src/lib/activities/list-presentation.ts
+new file mode 100644
+index 0000000..9739da6
+--- /dev/null
++++ b/src/lib/activities/list-presentation.ts
+@@ -0,0 +1,23 @@
++import type {PrivateActivity,PrivateState} from './domain';
++
++const labels:Record<PrivateState,string>={
++ rascunho:'Rascunho privado',enviada:'Enviada para revisão',em_revisao:'Em revisão',
++ aprovada:'Aprovada',devolvida:'Devolvida',rejeitada:'Rejeitada',publicada:'Publicada',retirada:'Retirada',
++};
++const dateTime=new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'medium'});
++
++export function describeActivityList(activities:PrivateActivity[]){
++ const descriptions=activities.map(activity=>{
++  const state=labels[activity.estado_editorial];
++  const createdAt=activity.criada_em;
++  const createdLabel=createdAt&&Number.isFinite(Date.parse(createdAt))?dateTime.format(new Date(createdAt)):null;
++  const label=[activity.titulo,state,createdLabel&&'Criada em '+createdLabel].filter(Boolean).join(' · ');
++  return {activity,state,createdAt,createdLabel,label};
++ });
++ const frequencies=new Map<string,number>();
++ for(const {label} of descriptions)frequencies.set(label,(frequencies.get(label)??0)+1);
++ return descriptions.map(item=>{
++  const reference=(frequencies.get(item.label)??0)>1?item.activity.id:null;
++  return {...item,reference,label:reference?item.label+' · Referência '+reference:item.label};
++ });
++}
+diff --git a/src/lib/activities/service.server.ts b/src/lib/activities/service.server.ts
+index 89b0bd2..af52dac 100644
+--- a/src/lib/activities/service.server.ts
++++ b/src/lib/activities/service.server.ts
+@@ -22,12 +22,15 @@ import { currentDecisions } from '../ideas/decisions.server';
+ const columns='criado_por_sujeito_id,projeto_aprovacao,projeto_versao_aprovada,projeto_parecer,projeto_id,id,titulo,descricao,inicio_previsto,orientacao_acesso,referencia_oficial,estado_editorial,versao_submetida,numero_versao_publicada,estado_programacao';
+ const privateStates="('rascunho','enviada','em_revisao','aprovada','devolvida','rejeitada','publicada','retirada')";
+ export type IdeaOriginSnapshot={ideaId:string;version:number;title:string;text:string};
+-type Row=Omit<PrivateActivity,'inicio_previsto'> & {inicio_previsto:Date|string};
++type Row=Omit<PrivateActivity,'inicio_previsto'|'criada_em'> & {inicio_previsto:Date|string;criada_em?:Date|string};
+ type Actor=AccessAccount & {id:string;sujeito_id?:string;sujeito_tipo?:string};
+ type ExecutionPlanRow={id:string;atividade_id:string;sujeito_id:string;criado_por_conta_id:string;versao:number;total_previsto_centavos:string|number};
+ type ExecutionPlanItemRow={categoria:string|null;descricao:string|null;quantidade:string|number|null;unidade:string|null;valor_previsto_centavos:string|number|null};
+ type ExecutionPlanView={id:string;activity_id:string;subject_id:string;version:number;estado:'privado';total_previsto_centavos:number;recursos:ExecutionPlanResource[]};
+-const dto=(row:Row):PrivateActivity=>({...row,inicio_previsto:row.inicio_previsto instanceof Date?row.inicio_previsto.toISOString():row.inicio_previsto});
++const dto=({criada_em,...row}:Row):PrivateActivity=>({
++ ...row,inicio_previsto:row.inicio_previsto instanceof Date?row.inicio_previsto.toISOString():row.inicio_previsto,
++ ...(criada_em?{criada_em:criada_em instanceof Date?criada_em.toISOString():criada_em}:{}),
++});
+ const unavailable=()=>new ActivityError(503,'Serviço indisponível. Tente novamente.');
+ function assertPrivateRecordActivity(actor:Actor,activity:PrivateActivity,clock:Date,date?:string){
+  if(!actor.sujeito_id)return;
+@@ -526,9 +529,10 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
+     return result.rows[0]??null;
+    }, id);
+   },
+-  async list(){return run('listar_rascunhos',async(sql,actor)=>{
+-    if(actor.sujeito_id)return (await sql.query<Row>(`select ${columns},(select estado_editorial from public.registros_realizacao r where r.atividade_id=atividades.id) as registro_estado,(select justificativa_restrita::jsonb->>'motivo' from public.eventos_editoriais e where e.objeto_tipo='atividade' and e.objeto_id=atividades.id and e.acao in ('atividade_revisao_rejeitada','atividade_revisao_devolvida') order by e.ocorrida_em desc,e.id desc limit 1) as motivo_editorial from public.atividades where sujeito_id=$1 and organizacao_id is null and criada_por_conta_id=$2 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.sujeito_id,actor.id])).rows.map(dto);
+-    return (await sql.query<Row>(`select ${columns} from public.atividades where organizacao_id=$1 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.organizacao_id])).rows.map(dto);
++  async list({includeCreatedAt=false}:{includeCreatedAt?:boolean}={}){return run('listar_rascunhos',async(sql,actor)=>{
++    const listColumns=includeCreatedAt?columns+',criada_em':columns;
++    if(actor.sujeito_id)return (await sql.query<Row>(`select ${listColumns},(select estado_editorial from public.registros_realizacao r where r.atividade_id=atividades.id) as registro_estado,(select justificativa_restrita::jsonb->>'motivo' from public.eventos_editoriais e where e.objeto_tipo='atividade' and e.objeto_id=atividades.id and e.acao in ('atividade_revisao_rejeitada','atividade_revisao_devolvida') order by e.ocorrida_em desc,e.id desc limit 1) as motivo_editorial from public.atividades where sujeito_id=$1 and organizacao_id is null and criada_por_conta_id=$2 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.sujeito_id,actor.id])).rows.map(dto);
++    return (await sql.query<Row>(`select ${listColumns} from public.atividades where organizacao_id=$1 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.organizacao_id])).rows.map(dto);
+   });},
+   async reviewQueue(){return run('editorial',async sql=>(await sql.query<Row&{nome_publicador:string}>(`select ${columns},(select nome_publico from public.sujeitos_publicadores where id=atividades.sujeito_id) as nome_publicador from public.atividades where estado_editorial in ('enviada','em_revisao','aprovada') and (projeto_aprovacao is null or (projeto_aprovacao='aprovada' and projeto_versao_aprovada=versao_submetida)) order by criada_em limit 100`)).rows.map(row=>({...dto(row),nome_publicador:row.nome_publicador})));},
+   async get(id:string){return run('leitura',async(sql,actor)=>{
+diff --git a/tests/activities/activity-presence-context.test.ts b/tests/activities/activity-presence-context.test.ts
+index ac1040e..457f075 100644
+--- a/tests/activities/activity-presence-context.test.ts
++++ b/tests/activities/activity-presence-context.test.ts
+@@ -58,3 +58,21 @@ it('does not look up a stored request after the selected collective loses author
+  await expect(service.findCreatedDraft('70000000-0000-4000-8000-000000000001','direct')).rejects.toMatchObject({status:404});
+  expect(q.mock.calls.some(([sql])=>sql.includes('from public.eventos_editoriais'))).toBe(false);
+ });
++
++it('projects the creation date only for the private lists that request it',async()=>{
++ const {service,q}=setup(pf);
++ const created=new Date('2026-12-19T15:00:00Z');
++ const base=q.getMockImplementation()!;
++ q.mockImplementation(async(sql,args)=>{
++  if(sql.includes('from public.atividades')&&sql.includes('order by criada_em')){
++   const row={id,...draft,estado_editorial:'rascunho',versao_submetida:1};
++   return {rows:[sql.includes(',criada_em,')?{...row,criada_em:created}:row]};
++  }
++  return base(sql,args);
++ });
++ await expect(service.list({includeCreatedAt:true})).resolves.toMatchObject([{id,criada_em:created.toISOString()}]);
++ const selected=q.mock.calls.find(([sql])=>sql.includes(',criada_em,'));
++ expect(selected?.[1]).toEqual([pf,account]);
++ const [defaultItem]=await service.list();
++ expect(defaultItem).not.toHaveProperty('criada_em');
++});
+diff --git a/tests/components/discussion-and-draft-presentation.test.tsx b/tests/components/discussion-and-draft-presentation.test.tsx
+new file mode 100644
+index 0000000..5e80246
+--- /dev/null
++++ b/tests/components/discussion-and-draft-presentation.test.tsx
+@@ -0,0 +1,59 @@
++// @vitest-environment jsdom
++import {cleanup,fireEvent,render,screen,within} from '@testing-library/react';
++import {afterEach,expect,it,vi} from 'vitest';
++import PersonDashboard from '../../src/app/dashboard/pessoa-fisica/page';
++import ProjectConversation from '../../src/app/dashboard/projetos/[id]/conversa/page';
++
++const {list,read}=vi.hoisted(()=>({list:vi.fn(),read:vi.fn()}));
++vi.mock('server-only',()=>({}));
++vi.mock('next/navigation',()=>({useRouter:()=>({refresh:vi.fn()})}));
++vi.mock('../../src/lib/discussions/service.server',()=>({discussionEnabled:()=>true,projectDiscussion:{read}}));
++vi.mock('../../src/lib/activities/service.server',()=>({createActivityService:()=>({list})}));
++vi.mock('../../src/lib/auth/person-access.server',()=>({personState:async()=>({kind:'ready',person:{sujeito_id:'p',nome_publico:'Pessoa A',estado:'ativo'}})}));
++vi.mock('../../src/lib/queries/projects.server',()=>({managedProfile:async()=>({subject:{},projects:[],availableProjects:[]})}));
++vi.mock('../../src/lib/queries/portfolio.server',()=>({publicPortfolio:async()=>undefined}));
++vi.mock('../../src/components/Viewer.server',()=>({getViewer:async()=>undefined}));
++vi.mock('../../src/components/PublisherPresentation',()=>({PublisherPresentation:()=>null}));
++vi.mock('../../src/components/ConfirmationCounts',()=>({ConfirmationCounts:()=>null}));
++vi.mock('../../src/components/CollaborationInvitations',()=>({CollaborationInvitations:()=>null}));
++
++const first={id:'10000000-0000-4000-8000-000000000001',titulo:'Mutirão',projeto_id:'projeto',inicio_previsto:'2026-12-30T12:00:00Z',criada_em:'2026-12-19T15:00:00Z',estado_editorial:'rascunho'};
++const second={...first,id:'10000000-0000-4000-8000-000000000002',criada_em:'2026-12-19T16:00:00Z',estado_editorial:'devolvida'};
++
++afterEach(()=>{cleanup();vi.clearAllMocks();});
++
++it('distingue homônimos no painel pela criação e pelo estado real',async()=>{
++ list.mockResolvedValue([first,second]);
++ render(await PersonDashboard({searchParams:Promise.resolve({})}));
++ const cards=screen.getAllByRole('heading',{name:'Mutirão'}).map(heading=>heading.closest('article')!);
++ expect(list).toHaveBeenCalledWith({includeCreatedAt:true});
++ expect(within(cards[0]).getByText('Rascunho privado')).toBeTruthy();
++ expect(within(cards[1]).getByText('Devolvida')).toBeTruthy();
++ expect(cards[0].querySelector('time[datetime="'+first.criada_em+'"]')).toBeTruthy();
++ expect(cards[1].querySelector('time[datetime="'+second.criada_em+'"]')).toBeTruthy();
++});
++
++it('identifica autoria e estado da decisão, separando-a do aval, e distingue opções de atividade',async()=>{
++ list.mockResolvedValue([first,second]);
++ read.mockResolvedValue({title:'Projeto',subjectId:'p',viewerScope:'a:p',canWrite:true,older:null,entries:[
++  {id:'decisao',autor:'Pessoa A',texto:'A próxima ação é reunir as fontes.',tipo:'decisao'},
++ ]});
++ render(await ProjectConversation({params:Promise.resolve({id:'projeto'}),searchParams:Promise.resolve({})}));
++ const article=screen.getByText('A próxima ação é reunir as fontes.').closest('article')!;
++ expect(within(article).getByText('Decisão registrada por Pessoa A')).toBeTruthy();
++ expect(within(article).getByText(/Registro de participante/)).toBeTruthy();
++ expect(within(article).getByText(/A aprovação institucional segue o fluxo de governança/)).toBeTruthy();
++ fireEvent.change(screen.getByLabelText('Tipo de registro'),{target:{value:'decisao'}});
++ const options=within(screen.getByLabelText('Vincular atividade deste projeto'));
++ expect(options.getByRole('option',{name:/Mutirão.*Rascunho privado.*12:00/})).toBeTruthy();
++ expect(options.getByRole('option',{name:/Mutirão.*Devolvida.*13:00/})).toBeTruthy();
++});
++
++it('mostra referências distintas quando título, data e estado coincidem',async()=>{
++ const twin={...first,id:second.id};
++ list.mockResolvedValue([first,twin]);
++ render(await PersonDashboard({searchParams:Promise.resolve({})}));
++ const cards=screen.getAllByRole('heading',{name:'Mutirão'}).map(heading=>heading.closest('article')!);
++ expect(cards[0].textContent).toContain('Referência '+first.id);
++ expect(cards[1].textContent).toContain('Referência '+twin.id);
++});
+diff --git a/tests/components/project-discussion-recovery.test.tsx b/tests/components/project-discussion-recovery.test.tsx
+index 5f7f74c..11a6968 100644
+--- a/tests/components/project-discussion-recovery.test.tsx
++++ b/tests/components/project-discussion-recovery.test.tsx
+@@ -6,7 +6,7 @@ vi.mock('next/navigation',()=>({useRouter:()=>({refresh:vi.fn()})}));
+ const project='10000000-0000-4000-8000-000000000001';
+ const props={projectId:project,canWrite:true,activities:[],viewerScope:'account-a:presence-a'};
+ const entryId='10000000-0000-4000-8000-000000000007';
+-const recoveryButton='Verificar envio anterior';
++const recoveryButton='Verificar se já foi gravado';
+ afterEach(()=>{cleanup();sessionStorage.clear();vi.unstubAllGlobals();vi.restoreAllMocks();});
+ it('recupera após resposta perdida e recarga sem persistir texto ou emitir outro POST',async()=>{
+  const request=vi.fn().mockRejectedValueOnce(new Error('Resposta perdida'));
+@@ -24,6 +24,9 @@ it('recupera após resposta perdida e recarga sem persistir texto ou emitir outr
+  other.unmount();
+  request.mockResolvedValueOnce(Response.json({recovered:true,id:entryId}));
+  render(<ProjectDiscussionComposer {...props}/>);
++ expect(await screen.findByText(/O envio anterior pode já ter sido gravado/)).toBeTruthy();
++ expect(screen.getByText(/Verificar não envia de novo/)).toBeTruthy();
++ expect(screen.getByText(/enquanto esta mesma aba estiver aberta/)).toBeTruthy();
+  fireEvent.click(await screen.findByRole('button',{name:recoveryButton}));
+  await screen.findByText('Registro recuperado.');
+  expect(request.mock.calls[1]).toEqual([expect.stringContaining('pedido_id='+operation),expect.objectContaining({method:'GET',cache:'no-store'})]);

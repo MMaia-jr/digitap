@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "operations/beta-online-06/native-beta-hylo-discussion.patch",
+      "sha256": "afb6bb7b1ee67132f7ab112b63f6097a4096b97041b07f2eb22a4996ded3cd08"
+    },
+    {
+      "path": "operations/beta-online-06/native-beta-hylo-discussion-recovery.patch",
+      "sha256": "680785e53051e989af619fc40ecf0e9b53c32686cf0401cff4f227dce9657f2b"
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "47a203ea36e1301dc7e810fe340b821b88d8a8207a5da702d92bbc3789acef9f"
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "a0d19f5d01ec6fc763952570035976a6d088eeafdd84c4bcb9083b0cdf290a3b"
+    },
+    {
+      "path": "operations/beta-online-06/native-beta-hylo-experience.patch",
+      "sha256": "ed110188d84b05dc600131d7b1dd2bee3ddd2a1836c39b81dad8681aa1b697e8"
+    },
+    {
+      "path": "operations/beta-online-06/authorization.md",
+      "sha256": "20157719519a12bfe94744a6d115e41fdd362c5fc8139c5fea257f6f33e30677"
+    },
+    {
+      "path": "sitrep/PROJECT_PLAN.md",
+      "sha256": "6702d29135e032e454e128f1432133de570556f341bcf8a160d789d42273ca99"
+    },
+    {
+      "path": "operations/beta-online-06/native-beta-sql-tls-host.patch",
+      "sha256": "b258808c2de3650cbb63b17f7f6f5b1ab1db70da6f3fbac519839b61439fb189"
+    },
+    {
+      "path": "operations/beta-online-06/auth-callback-admission.mjs",
+      "sha256": "61365bf624238b8c8bc97f920de41b96cc52d36178c01f70d19ee51baf3d94da"
+    },
+    {
+      "path": "operations/beta-online-06/auth-callback-admission.test.mjs",
+      "sha256": "9c56012102d7fb5be2fce0930a808c1c49636c12be5c3b6ffea6d36f861ba1b6"
+    },
+    {
+      "path": "operations/beta-online-06/native-beta-invite-password.patch",
+      "sha256": "4f8ccc1c41e1c27c9e7dc28f9c12ac51be154a3137d694eb95aa59aa60a1a6e1"
+    }
+  ]
+}

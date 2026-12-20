@@ -1,0 +1,532 @@
+From 3f7be3d4cbdb6b36deffc6db30b2b7a88af826e8 Mon Sep 17 00:00:00 2001
+From: Codex <codex@digitap.invalid>
+Date: Sat, 19 Dec 2026 10:26:20 -0300
+Subject: [PATCH] =?UTF-8?q?Compor=20conversa=20privada=20com=20atividades?=
+ =?UTF-8?q?=20e=20mem=C3=B3ria=20da=20Beta?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/app/api/projetos/[id]/conversa/route.ts   |  33 +++++
+ src/app/dashboard/pessoa-fisica/page.tsx      |   3 +-
+ .../dashboard/projetos/[id]/conversa/page.tsx |  45 +++++++
+ src/components/ProjectDiscussionComposer.tsx  |  73 +++++++++++
+ src/lib/discussions/service.server.ts         | 114 +++++++++++++++++
+ ...61219090000_private_project_discussion.sql |  21 ++++
+ tests/auth/project-discussion.test.ts         |  46 +++++++
+ .../project-discussion.database.test.ts       | 115 ++++++++++++++++++
+ 8 files changed, 449 insertions(+), 1 deletion(-)
+ create mode 100644 src/app/api/projetos/[id]/conversa/route.ts
+ create mode 100644 src/app/dashboard/projetos/[id]/conversa/page.tsx
+ create mode 100644 src/components/ProjectDiscussionComposer.tsx
+ create mode 100644 src/lib/discussions/service.server.ts
+ create mode 100644 supabase/migrations/20261219090000_private_project_discussion.sql
+ create mode 100644 tests/auth/project-discussion.test.ts
+ create mode 100644 tests/integration/project-discussion.database.test.ts
+
+diff --git a/src/app/api/projetos/[id]/conversa/route.ts b/src/app/api/projetos/[id]/conversa/route.ts
+new file mode 100644
+index 0000000..1c0baef
+--- /dev/null
++++ b/src/app/api/projetos/[id]/conversa/route.ts
+@@ -0,0 +1,33 @@
++import {ActivityError} from '../../../../../lib/activities/domain';
++import {FlowError} from '../../../../../lib/auth/flow.server';
++import {handleMutation,privateHeaders} from '../../../../../lib/auth/http.server';
++import {discussionEnabled,projectDiscussion} from '../../../../../lib/discussions/service.server';
++import {appOrigin} from '../../../../../lib/supabase/config.server';
++
++type Props={params:Promise<{id:string}>};
++
++export async function GET(request:Request,{params}:Props){
++ if(!discussionEnabled())return Response.json({message:'Conversa indisponível.'},{status:404,headers:privateHeaders});
++ try{
++  const {id}=await params;
++  const before=new URL(request.url).searchParams.get('antes')??undefined;
++  return Response.json(await projectDiscussion.read(id,before),{headers:privateHeaders});
++ }catch(error){
++  const status=error instanceof ActivityError?error.status:503;
++  return Response.json({message:error instanceof ActivityError?error.message:'Serviço indisponível. Tente novamente.'},{status,headers:privateHeaders});
++ }
++}
++
++export async function POST(request:Request,{params}:Props){
++ if(!discussionEnabled())return Response.json({message:'Conversa indisponível.'},{status:404,headers:privateHeaders});
++ return handleMutation(request,appOrigin(),async input=>{
++  try{
++   const {id}=await params;
++   const result=await projectDiscussion.send(id,input);
++   return {message:result.repeated?'Registro recuperado.':'Registro salvo.',...result};
++  }catch(error){
++   if(error instanceof ActivityError)throw new FlowError(error.status,error.message);
++   throw error;
++  }
++ },24576);
++}
+diff --git a/src/app/dashboard/pessoa-fisica/page.tsx b/src/app/dashboard/pessoa-fisica/page.tsx
+index d2bdd98..f6b70d9 100644
+--- a/src/app/dashboard/pessoa-fisica/page.tsx
++++ b/src/app/dashboard/pessoa-fisica/page.tsx
+@@ -1,3 +1,4 @@
++import {discussionEnabled} from '../../../lib/discussions/service.server';
+ import {ConfirmationCounts} from '../../../components/ConfirmationCounts';
+ import {CollaborationInvitations} from '../../../components/CollaborationInvitations';
+ import {institutionalState} from '../../../lib/auth/dashboard.server';
+@@ -26,5 +27,5 @@ export default async function PersonDashboard({searchParams}:{searchParams:Promi
+  const viewer=viewerResult.status==='fulfilled'?viewerResult.value:undefined;
+  const drafts=draftResult.status==='fulfilled'?draftResult.value:undefined,portfolio=portfolioResult.status==='fulfilled'?portfolioResult.value:undefined;
+  const labels={rascunho:'Rascunho privado',enviada:'Enviada para revisão',em_revisao:'Em revisão',aprovada:'Aprovada',devolvida:'Devolvida',rejeitada:'Rejeitada',publicada:'Publicada',retirada:'Retirada'};
+- return <section className="workspace-page">{notice==='enviado'&&<div role="status" className="realization-success"><strong>✓ Evidência registrada e enviada para revisão editorial.</strong><p>O relato e as referências selecionadas aparecerão em público após aprovação.</p></div>}{noticePresentation.salvo&&<p role="status" className="feedback">{noticePresentation.salvo==='projeto'?'Projeto criado. Agora você pode vincular suas atividades.':'Bio atualizada no portfólio.'}</p>}{noticePresentation.erro&&<p role="alert" className="feedback error">{noticePresentation.erro}</p>}{noticePresentation.colaboracao&&<p role="status" className="feedback">Resposta ao convite registrada.</p>}<ParticipationTaps variant="person" canInterpret={viewer?.kind==='ready'&&viewer.canInterpret} hasActivities={Boolean(drafts?.length)}/><div className="workspace-heading"><p className="eyebrow">Minha Praça · Espaço de gestão</p><h2>Suas atividades</h2><p className="workspace-name">{state.person.nome_publico}</p><p className="workspace-subtitle">Planeje suas ações. Guarde as realizações. Apresente sua trajetória.</p></div><p role="status">{state.person.estado==='pendente'?'Seu espaço já está pronto. Prepare sua atividade e envie para revisão.':'Cadastro de pessoa física ativo'}</p><p>Você já pode preparar rascunhos. A publicação depende de curadoria e não é automática.</p><WorkspaceOverview personal profileId={state.person.sujeito_id} activityCount={drafts?.length??null} evidenceCount={portfolio&&!portfolio.evidence.unavailable?portfolio.evidence.items.length:null} hasPublicActivity={Boolean(portfolio?.activities.length)}/><CollaborationInvitations subjectId={state.person.sujeito_id}/><div id="profile-pessoa-fisica"><PublisherPresentation subject={presentation.subject} projects={presentation.projects} personal/></div><div className="actions workspace-actions"><Link className="button" href="/dashboard/pessoa-fisica/nova">Criar Atividade</Link><Link href={'/perfil/'+state.person.sujeito_id}>Ver meu perfil público</Link></div><section className="workspace-panel" aria-labelledby="minhas-atividades"><div className="section-heading"><div><p className="eyebrow">Planejamento e execução</p><h2 id="minhas-atividades">Minhas Atividades</h2></div></div>{drafts===undefined?<p>Não foi possível carregar suas atividades. Tente novamente em instantes.</p>:drafts.length===0?<p>Sua primeira atividade começa aqui. Use “Criar Atividade” para preparar um rascunho.</p>:<ul className="activity-list">{drafts.map(a=><li key={a.id}><article><h3>{a.titulo}</h3>{a.registro_estado?<div className="realization-badge"><strong>✓ Evidência registrada</strong><span>{a.registro_estado==='publicada'?'Relato publicado':a.registro_estado==='rejeitada'?'Relato rejeitado na revisão editorial':'Aguardando revisão editorial'}</span></div>:a.estado_editorial==='publicada'&&<Link className="button realization-link" href={'/dashboard/pessoa-fisica/atividade/'+a.id+'/evidencia'}>Registrar que aconteceu</Link>}<p>{labels[a.estado_editorial]}</p><Link href={`/dashboard/atividade/${a.id}#acompanhamento`} aria-label={`Acompanhar ${a.titulo}`}>Acompanhar</Link><ConfirmationCounts activityId={a.id}/>{a.projeto_aprovacao&&<p className="feedback">{a.projeto_aprovacao==='pendente'?'Projeto: aguardando envio ou aprovação da coordenação.':a.projeto_aprovacao==='aprovada'?'Projeto: aprovado pela coordenação.':'Projeto: rejeitado pela coordenação. Você pode editar e reenviar.'} {a.projeto_parecer}</p>}{(a.estado_editorial==='rascunho'||a.projeto_aprovacao==='rejeitada')&&<Link href={'/dashboard/atividade/'+a.id}>Editar atividade</Link>}<Link href={'/dashboard/pessoa-fisica/atividade/'+a.id+'/ajuda'}>Pedir ou gerenciar ajuda</Link><p>{a.descricao}</p><p><time dateTime={a.inicio_previsto}>{new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'long',timeStyle:'short'}).format(new Date(a.inicio_previsto))}</time></p>{a.motivo_editorial&&<p>Motivo da decisão: {a.motivo_editorial}</p>}{a.estado_editorial==='rascunho'&&<SubmitActivityForm id={a.id} version={a.versao_submetida} title={a.titulo}/>} {a.numero_versao_publicada&&<Link href={'/atividade/'+a.id}>Ver versão pública</Link>}</article></li>)}</ul>}</section><section className="workspace-panel" aria-labelledby="minhas-evidencias"><div className="section-heading"><div><p className="eyebrow">Acervo de realizações</p><h2 id="minhas-evidencias">Minha Trajetória</h2></div></div><p>Relatos publicados no seu portfólio. Envie o relato de cada atividade concluída para revisão; somente o conteúdo autorizado aparece em público.</p><p>Você também pode registrar experiências anteriores ao DigItap, com as datas e fontes que conhece. Corrigir uma memória preserva as versões anteriores.</p><p><Link className="button button-outline" href={'/meu-espaco/presencas/'+state.person.sujeito_id+'#memory-workspace'}>Registrar experiência ou conhecimento</Link></p>{portfolio?<PortfolioEvidenceList items={portfolio.evidence.items} unavailable={portfolio.evidence.unavailable}/>:<p role="status">Não foi possível consultar suas evidências agora.</p>}</section><div className="workspace-footer"><h2>Contato para contestação</h2><p>Fale com o editor provisório: <a href="mailto:muralitaperuna@gmail.com">muralitaperuna@gmail.com</a>.</p></div></section>;
++ return <section className="workspace-page">{notice==='enviado'&&<div role="status" className="realization-success"><strong>✓ Evidência registrada e enviada para revisão editorial.</strong><p>O relato e as referências selecionadas aparecerão em público após aprovação.</p></div>}{noticePresentation.salvo&&<p role="status" className="feedback">{noticePresentation.salvo==='projeto'?'Projeto criado. Agora você pode vincular suas atividades.':'Bio atualizada no portfólio.'}</p>}{noticePresentation.erro&&<p role="alert" className="feedback error">{noticePresentation.erro}</p>}{noticePresentation.colaboracao&&<p role="status" className="feedback">Resposta ao convite registrada.</p>}<ParticipationTaps variant="person" canInterpret={viewer?.kind==='ready'&&viewer.canInterpret} hasActivities={Boolean(drafts?.length)}/><div className="workspace-heading"><p className="eyebrow">Minha Praça · Espaço de gestão</p><h2>Suas atividades</h2><p className="workspace-name">{state.person.nome_publico}</p><p className="workspace-subtitle">Planeje suas ações. Guarde as realizações. Apresente sua trajetória.</p></div><p role="status">{state.person.estado==='pendente'?'Seu espaço já está pronto. Prepare sua atividade e envie para revisão.':'Cadastro de pessoa física ativo'}</p><p>Você já pode preparar rascunhos. A publicação depende de curadoria e não é automática.</p><WorkspaceOverview personal profileId={state.person.sujeito_id} activityCount={drafts?.length??null} evidenceCount={portfolio&&!portfolio.evidence.unavailable?portfolio.evidence.items.length:null} hasPublicActivity={Boolean(portfolio?.activities.length)}/><CollaborationInvitations subjectId={state.person.sujeito_id}/>{discussionEnabled()&&presentation.availableProjects.length>0&&<section className="workspace-panel" aria-labelledby="conversas-projetos"><h2 id="conversas-projetos">Conversas dos projetos</h2><ul>{presentation.availableProjects.map(project=><li key={project.id}><Link href={'/dashboard/projetos/'+project.id+'/conversa'}>{project.titulo}</Link></li>)}</ul></section>}<div id="profile-pessoa-fisica"><PublisherPresentation subject={presentation.subject} projects={presentation.projects} personal/></div><div className="actions workspace-actions"><Link className="button" href="/dashboard/pessoa-fisica/nova">Criar Atividade</Link><Link href={'/perfil/'+state.person.sujeito_id}>Ver meu perfil público</Link></div><section className="workspace-panel" aria-labelledby="minhas-atividades"><div className="section-heading"><div><p className="eyebrow">Planejamento e execução</p><h2 id="minhas-atividades">Minhas Atividades</h2></div></div>{drafts===undefined?<p>Não foi possível carregar suas atividades. Tente novamente em instantes.</p>:drafts.length===0?<p>Sua primeira atividade começa aqui. Use “Criar Atividade” para preparar um rascunho.</p>:<ul className="activity-list">{drafts.map(a=><li key={a.id}><article><h3>{a.titulo}</h3>{a.registro_estado?<div className="realization-badge"><strong>✓ Evidência registrada</strong><span>{a.registro_estado==='publicada'?'Relato publicado':a.registro_estado==='rejeitada'?'Relato rejeitado na revisão editorial':'Aguardando revisão editorial'}</span></div>:a.estado_editorial==='publicada'&&<Link className="button realization-link" href={'/dashboard/pessoa-fisica/atividade/'+a.id+'/evidencia'}>Registrar que aconteceu</Link>}<p>{labels[a.estado_editorial]}</p><Link href={`/dashboard/atividade/${a.id}#acompanhamento`} aria-label={`Acompanhar ${a.titulo}`}>Acompanhar</Link><ConfirmationCounts activityId={a.id}/>{a.projeto_aprovacao&&<p className="feedback">{a.projeto_aprovacao==='pendente'?'Projeto: aguardando envio ou aprovação da coordenação.':a.projeto_aprovacao==='aprovada'?'Projeto: aprovado pela coordenação.':'Projeto: rejeitado pela coordenação. Você pode editar e reenviar.'} {a.projeto_parecer}</p>}{(a.estado_editorial==='rascunho'||a.projeto_aprovacao==='rejeitada')&&<Link href={'/dashboard/atividade/'+a.id}>Editar atividade</Link>}<Link href={'/dashboard/pessoa-fisica/atividade/'+a.id+'/ajuda'}>Pedir ou gerenciar ajuda</Link><p>{a.descricao}</p><p><time dateTime={a.inicio_previsto}>{new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'long',timeStyle:'short'}).format(new Date(a.inicio_previsto))}</time></p>{a.motivo_editorial&&<p>Motivo da decisão: {a.motivo_editorial}</p>}{a.estado_editorial==='rascunho'&&<SubmitActivityForm id={a.id} version={a.versao_submetida} title={a.titulo}/>} {a.numero_versao_publicada&&<Link href={'/atividade/'+a.id}>Ver versão pública</Link>}</article></li>)}</ul>}</section><section className="workspace-panel" aria-labelledby="minhas-evidencias"><div className="section-heading"><div><p className="eyebrow">Acervo de realizações</p><h2 id="minhas-evidencias">Minha Trajetória</h2></div></div><p>Relatos publicados no seu portfólio. Envie o relato de cada atividade concluída para revisão; somente o conteúdo autorizado aparece em público.</p><p>Você também pode registrar experiências anteriores ao DigItap, com as datas e fontes que conhece. Corrigir uma memória preserva as versões anteriores.</p><p><Link className="button button-outline" href={'/meu-espaco/presencas/'+state.person.sujeito_id+'#memory-workspace'}>Registrar experiência ou conhecimento</Link></p>{portfolio?<PortfolioEvidenceList items={portfolio.evidence.items} unavailable={portfolio.evidence.unavailable}/>:<p role="status">Não foi possível consultar suas evidências agora.</p>}</section><div className="workspace-footer"><h2>Contato para contestação</h2><p>Fale com o editor provisório: <a href="mailto:muralitaperuna@gmail.com">muralitaperuna@gmail.com</a>.</p></div></section>;
+ }
+diff --git a/src/app/dashboard/projetos/[id]/conversa/page.tsx b/src/app/dashboard/projetos/[id]/conversa/page.tsx
+new file mode 100644
+index 0000000..4efe544
+--- /dev/null
++++ b/src/app/dashboard/projetos/[id]/conversa/page.tsx
+@@ -0,0 +1,45 @@
++import Link from 'next/link';
++import {notFound,redirect} from 'next/navigation';
++import {ProjectDiscussionComposer} from '../../../../../components/ProjectDiscussionComposer';
++import {ActivityError} from '../../../../../lib/activities/domain';
++import {createActivityService} from '../../../../../lib/activities/service.server';
++import {discussionEnabled,projectDiscussion} from '../../../../../lib/discussions/service.server';
++
++export const dynamic='force-dynamic';
++
++export default async function ProjectConversation({params,searchParams}:{
++ params:Promise<{id:string}>;searchParams:Promise<{antes?:string}>;
++}){
++ if(!discussionEnabled())notFound();
++ const {id}=await params;
++ const {antes}=await searchParams;
++ let thread;
++ try{thread=await projectDiscussion.read(id,antes);}
++ catch(error){
++  if(error instanceof ActivityError&&error.status===401)redirect('/login');
++  if(error instanceof ActivityError&&error.status===404)notFound();
++  throw error;
++ }
++ const activities=await createActivityService({subjectId:thread.subjectId}).list().catch(()=>[]);
++ const linked=activities.filter(activity=>activity.projeto_id===id)
++  .map(activity=>({id:activity.id,title:activity.titulo}));
++ const path='/dashboard/projetos/'+id+'/conversa';
++ return <section className="workspace-panel">
++  <Link href="/dashboard/pessoa-fisica">Meus projetos</Link>
++  <h1>{thread.title}</h1>
++  <h2>Conversa privada</h2>
++  {thread.older&&<Link href={path+'?antes='+thread.older}>Ver registros anteriores</Link>}
++  {antes&&<p><Link href={path}>Voltar aos registros recentes</Link></p>}
++  {thread.entries.length?<ol>{thread.entries.map(entry=><li key={entry.id}>
++   <article id={'registro-'+entry.id}>
++    <p><strong>{entry.autor}</strong>{entry.tipo==='decisao'?' · Decisão registrada':''}</p>
++    <p style={{whiteSpace:'pre-wrap'}}>{entry.texto}</p>
++    {entry.atividade_id&&<Link href={'/dashboard/atividade/'+entry.atividade_id}>Consultar atividade vinculada</Link>}
++    <p><Link href={path+'#registro-'+entry.id}>Referência do registro</Link></p>
++   </article>
++  </li>)}</ol>:<p>Ainda não há registros nesta conversa.</p>}
++  {!antes&&<ProjectDiscussionComposer projectId={id} activities={linked}/>}
++  <p><Link href="/dashboard/pessoa-fisica/nova">Criar atividade</Link></p>
++  <p><Link href={'/meu-espaco/presencas/'+thread.subjectId+'#memory-workspace'}>Abrir Memória Viva</Link></p>
++ </section>;
++}
+diff --git a/src/components/ProjectDiscussionComposer.tsx b/src/components/ProjectDiscussionComposer.tsx
+new file mode 100644
+index 0000000..df69b3f
+--- /dev/null
++++ b/src/components/ProjectDiscussionComposer.tsx
+@@ -0,0 +1,73 @@
++'use client';
++import {useRef,useState,type FormEvent} from 'react';
++import {useRouter} from 'next/navigation';
++
++type Command={operationId:string;kind:'comentario'|'decisao';text:string;activityId?:string};
++type Activity={id:string;title:string};
++
++export function ProjectDiscussionComposer({projectId,activities}:{projectId:string;activities:Activity[]}){
++ const router=useRouter();
++ const pending=useRef<Command|null>(null);
++ const sending=useRef(false);
++ const [text,setText]=useState('');
++ const [kind,setKind]=useState<Command['kind']>('comentario');
++ const [activityId,setActivityId]=useState('');
++ const [locked,setLocked]=useState(false);
++ const [busy,setBusy]=useState(false);
++ const [message,setMessage]=useState('');
++
++ async function submit(event:FormEvent<HTMLFormElement>){
++  event.preventDefault();
++  if(sending.current)return;
++  sending.current=true;
++  setBusy(true);
++  setMessage('');
++  const command=pending.current??{
++   operationId:crypto.randomUUID(),kind,text,...(kind==='decisao'&&activityId?{activityId}:{}),
++  };
++  pending.current=command;
++  setLocked(true);
++  try{
++   const response=await fetch('/api/projetos/'+projectId+'/conversa',{
++    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command),
++   });
++   const result=await response.json();
++   if(!response.ok){
++    if(response.status<500){pending.current=null;setLocked(false);}
++    setMessage(result.message??'Não foi possível registrar.');
++    return;
++   }
++   pending.current=null;
++   setLocked(false);
++   setText('');
++   setActivityId('');
++   setMessage(result.message);
++   router.refresh();
++  }catch{
++   setMessage('A resposta não chegou. Confira a conversa ou tente recuperar o mesmo envio.');
++  }finally{
++   sending.current=false;
++   setBusy(false);
++  }
++ }
++
++ return <form onSubmit={submit}>
++  <fieldset disabled={busy||locked}>
++   <label htmlFor="tipo-conversa">Tipo de registro</label>
++   <select id="tipo-conversa" value={kind} onChange={event=>setKind(event.target.value as Command['kind'])}>
++    <option value="comentario">Comentário</option><option value="decisao">Decisão registrada</option>
++   </select>
++   <label htmlFor="texto-conversa">{kind==='decisao'?'Decisão e próximo passo':'Comentário'}</label>
++   <textarea id="texto-conversa" value={text} onChange={event=>setText(event.target.value)} required maxLength={4000} rows={4}/>
++   {kind==='decisao'&&activities.length>0&&<>
++    <label htmlFor="atividade-conversa">Vincular atividade deste projeto</label>
++    <select id="atividade-conversa" value={activityId} onChange={event=>setActivityId(event.target.value)}>
++     <option value="">Escolher depois</option>
++     {activities.map(activity=><option key={activity.id} value={activity.id}>{activity.title}</option>)}
++    </select>
++   </>}
++  </fieldset>
++  <button type="submit" disabled={busy||!text.trim()}>{locked?'Recuperar envio':'Registrar no fio'}</button>
++  {message&&<p aria-live="polite">{message}</p>}
++ </form>;
++}
+diff --git a/src/lib/discussions/service.server.ts b/src/lib/discussions/service.server.ts
+new file mode 100644
+index 0000000..162e46a
+--- /dev/null
++++ b/src/lib/discussions/service.server.ts
+@@ -0,0 +1,114 @@
++import 'server-only';
++import {ActivityError} from '../activities/domain';
++import {uuid} from '../activities/publication';
++import {withTransaction,type Sql,type Transaction} from '../database.server';
++import {profileUser} from '../queries/profiles.server';
++
++type Actor = {id:string;email_confirmed_at?:string|null};
++type Access = {conta_id:string;sujeito_id:string;titulo:string;nome_publico:string};
++type Kind='comentario'|'decisao';
++export type DiscussionEntry={
++ id:string;
++ ordem:string;
++ tipo:Kind;
++ texto:string;
++ autor:string;
++ criado_em:string;
++ atividade_id:string|null;
++};
++const entryColumns='id,ordem::text as ordem,tipo,texto,autor_nome as autor,criado_em::text as criado_em,atividade_id';
++
++export function discussionEnabled(){
++ return process.env.DIGITAP_BETA_PROJECT_DISCUSSION==='enabled'
++   && process.env.DIGITAP_BETA_PERIMETER==='closed'
++   && process.env.DIGITAP_ACCESS_MODE==='invite-only';
++}
++
++function missing(){return new ActivityError(404,'Conversa indisponível.');}
++function parseEntry(value:unknown){
++ if(!value||typeof value!=='object'||Array.isArray(value))throw new ActivityError(422,'Revise o texto e tente novamente.');
++ const input=value as Record<string,unknown>;
++ const text=typeof input.text==='string'?input.text.trim().normalize('NFC'):'';
++ if(Object.keys(input).some(key=>!['operationId','kind','text','activityId'].includes(key))||
++    !uuid(input.operationId)||(input.kind!=='comentario'&&input.kind!=='decisao')||
++    !text||text.length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)||
++    (input.activityId!==undefined&&(!uuid(input.activityId)||input.kind!=='decisao'))){
++  throw new ActivityError(422,'Revise o texto e tente novamente.');
++ }
++ return {key:String(input.operationId),kind:input.kind,text,activityId:input.activityId?String(input.activityId):null};
++}
++
++// Hylo HYLO-03/04 scopedCommentPolicy: authorize actor, target and audience
++// within the writer transaction. This adaptation uses the existing DigItap membership.
++async function access(sql:Sql,actor:string,project:string){
++ const {rows:[row]}=await sql.query<Access>(`
++  select c.id as conta_id,p.sujeito_id,pr.titulo,s.nome_publico
++  from public.contas_acesso c join public.pessoas_fisicas p on p.conta_id=c.id
++  join public.sujeitos_publicadores s on s.id=p.sujeito_id and s.criado_por_conta_id=c.id
++  join public.vinculos_publicadores v on v.sujeito_id=s.id and v.conta_id=c.id
++  join public.projetos pr on pr.id=$2
++  join public.sujeitos_publicadores titular on titular.id=pr.sujeito_id
++  left join lateral (
++   select id from public.vinculos_colaboracao
++   where projeto_id=pr.id and sujeito_id=s.id and status='ativo' for share
++  ) membro on pr.sujeito_id<>s.id
++  where c.auth_user_id=$1 and c.papel='publicador' and c.situacao='ativa' and c.organizacao_id is null
++  and s.tipo='pessoa_fisica' and s.estado in ('pendente','ativo') and titular.estado in ('pendente','ativo')
++  and v.atual and v.situacao='ativo' and v.papel_vinculo='titular' and 'ler_privado'=any(v.escopos)
++  and (pr.sujeito_id=s.id or membro.id is not null)
++  for share of c,p,s,v,pr,titular`,[actor,project]);
++ if(!row)throw missing();
++ return row;
++}
++
++export function createProjectDiscussion({transaction=withTransaction,actor=profileUser}:{
++ transaction?:Transaction; actor?:()=>Promise<Actor|null>;
++}={}){
++ async function run<T>(project:string,operation:(sql:Sql,viewer:Access)=>Promise<T>){
++  if(!uuid(project))throw missing();
++  const user=await actor();
++  if(!user?.id||!user.email_confirmed_at)throw new ActivityError(401,'Entre para acessar a conversa.');
++  return transaction(async sql=>operation(sql,await access(sql,user.id,project)));
++ }
++ return {
++  async read(project:string,before?:string){
++   if(before!==undefined&&(!/^[1-9][0-9]{0,18}$/.test(before)||(before.length===19&&before>'9223372036854775807')))throw missing();
++   return run(project,async(sql,viewer)=>{
++    const {rows}=await sql.query<DiscussionEntry>(
++     `select ${entryColumns} from public.comentarios_projeto
++      where projeto_id=$1 and ($2::bigint is null or ordem < $2) order by ordem desc limit 51`,[project,before??null]);
++    const entries=rows.slice(0,50);
++    return {title:viewer.titulo,subjectId:viewer.sujeito_id,entries:entries.reverse(),older:rows.length>50?entries[0].ordem:null};
++   });
++  },
++  async send(project:string,value:unknown){
++   const command=parseEntry(value);
++   return run(project,async(sql,viewer)=>{
++    if(command.activityId){
++     const linked=await sql.query(`select id from public.atividades
++        where id=$1 and projeto_id=$2 and criada_por_conta_id=$3 and criado_por_sujeito_id=$4
++        for share`,[command.activityId,project,viewer.conta_id,viewer.sujeito_id]);
++     if(!linked.rowCount)throw missing();
++    }
++    // A0: bind a stable operation to its original payload; a lost response
++    // can recover that operation after a fresh authorization and never rewrites history.
++    const {rows:[created]}=await sql.query<DiscussionEntry>(`
++     insert into public.comentarios_projeto(projeto_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
++     values($1,$2,$3,$4,$5,$6,$7,$8)
++     on conflict(projeto_id,autor_conta_id,pedido_id) do nothing returning ${entryColumns}`,
++     [project,viewer.conta_id,viewer.sujeito_id,viewer.nome_publico,command.key,command.kind,command.text,command.activityId]);
++    if(created)return {entry:created,repeated:false};
++    const {rows:[prior]}=await sql.query<DiscussionEntry&{command_matches:boolean}>(`
++     select ${entryColumns}, (tipo=$4 and texto=$5 and atividade_id is not distinct from $6::uuid
++      and autor_sujeito_id=$7) as command_matches
++     from public.comentarios_projeto where projeto_id=$1 and autor_conta_id=$2 and pedido_id=$3`,
++     [project,viewer.conta_id,command.key,command.kind,command.text,command.activityId,viewer.sujeito_id]);
++    if(!prior?.command_matches)throw new ActivityError(409,'Este pedido já foi usado com outro conteúdo.');
++    const {command_matches:_,...entry}=prior;
++    void _;
++    return {entry,repeated:true};
++   });
++  },
++ };
++}
++export const projectDiscussion=createProjectDiscussion();
+diff --git a/supabase/migrations/20261219090000_private_project_discussion.sql b/supabase/migrations/20261219090000_private_project_discussion.sql
+new file mode 100644
+index 0000000..4f1e8c0
+--- /dev/null
++++ b/supabase/migrations/20261219090000_private_project_discussion.sql
+@@ -0,0 +1,21 @@
++-- A project is the discussion space. Existing collaboration grants remain the sole audience.
++create table public.comentarios_projeto (
++ id uuid primary key default gen_random_uuid(),
++ ordem bigint generated always as identity unique,
++ projeto_id uuid not null references public.projetos(id),
++ autor_conta_id uuid not null references public.contas_acesso(id),
++ autor_sujeito_id uuid not null references public.sujeitos_publicadores(id),
++ autor_nome text not null,
++ pedido_id uuid not null,
++ tipo text not null check (tipo in ('comentario','decisao')),
++ texto text not null check (char_length(btrim(texto)) between 1 and 4000),
++ atividade_id uuid references public.atividades(id),
++ criado_em timestamptz not null default clock_timestamp(),
++ unique (projeto_id, autor_conta_id, pedido_id),
++ check (atividade_id is null or tipo='decisao')
++);
++create index comentarios_projeto_fio on public.comentarios_projeto(projeto_id,ordem desc);
++alter table public.comentarios_projeto enable row level security;
++revoke all on public.comentarios_projeto from public, anon, authenticated, service_role;
++grant select, insert on public.comentarios_projeto to postgres;
++grant usage on sequence public.comentarios_projeto_ordem_seq to postgres;
+diff --git a/tests/auth/project-discussion.test.ts b/tests/auth/project-discussion.test.ts
+new file mode 100644
+index 0000000..8ecd493
+--- /dev/null
++++ b/tests/auth/project-discussion.test.ts
+@@ -0,0 +1,46 @@
++import {beforeEach, expect, it, vi} from 'vitest';
++vi.mock('server-only',()=>({}));
++import type {Sql} from '../../src/lib/database.server';
++import {createProjectDiscussion} from '../../src/lib/discussions/service.server';
++
++const project='10000000-0000-4000-8000-000000000001';
++const actor='10000000-0000-4000-8000-000000000002';
++const operation='10000000-0000-4000-8000-000000000003';
++const author={conta_id:'10000000-0000-4000-8000-000000000004',sujeito_id:'10000000-0000-4000-8000-000000000005',titulo:'Projeto piloto'};
++const item={id:'10000000-0000-4000-8000-000000000006',ordem:'1',tipo:'comentario',texto:'Próximo passo',autor:'Pessoa A',criado_em:'2026-12-19T00:00:00Z',atividade_id:null};
++const query=vi.fn<(...args:unknown[])=>Promise<{rows:unknown[]}>>();
++let current: {id:string;email_confirmed_at:string}|null;
++const service=()=>createProjectDiscussion({transaction:async fn=>fn({query} as unknown as Sql),actor:async()=>current});
++beforeEach(()=>{
++ vi.resetAllMocks();
++ current={id:actor,email_confirmed_at:'synthetic'};
++ query.mockResolvedValue({rows:[]});
++});
++const command={operationId:operation,kind:'comentario',text:'Próximo passo'};
++it('nega anônimo antes de abrir SQL',async()=>{
++ current=null;
++ await expect(service().read(project)).rejects.toMatchObject({status:401});
++ expect(query).not.toHaveBeenCalled();
++});
++it('recusa leitura e escrita de terceiro antes de tocar a tabela de comentários',async()=>{
++ await expect(service().read(project)).rejects.toMatchObject({status:404});
++ await expect(service().send(project,command)).rejects.toMatchObject({status:404});
++ expect(query.mock.calls).toHaveLength(2);
++ expect(query.mock.calls.every(([sql])=>String(sql).includes('vinculos_colaboracao'))).toBe(true);
++});
++it('deriva autor da sessão e revalida o vínculo dentro da transação mesmo no replay',async()=>{
++ query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[item]});
++ await expect(service().send(project,command)).resolves.toMatchObject({entry:item,repeated:false});
++ expect(query.mock.calls[0][1]).toEqual([actor,project]);
++ expect(query.mock.calls[1][1]).toEqual(expect.arrayContaining([project,author.conta_id,author.sujeito_id,operation]));
++ query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[{...item,command_matches:true}]});
++ await expect(service().send(project,command)).resolves.toMatchObject({entry:item,repeated:true});
++});
++it('resposta incerta não autoriza reuso da chave com outro conteúdo',async()=>{
++ query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[{...item,command_matches:false}]});
++ await expect(service().send(project,command)).rejects.toMatchObject({status:409});
++});
++it('não aceita autoria ou presença vindas do formulário',async()=>{
++ await expect(service().send(project,{...command,actor})).rejects.toMatchObject({status:422});
++ expect(query).not.toHaveBeenCalled();
++});
+diff --git a/tests/integration/project-discussion.database.test.ts b/tests/integration/project-discussion.database.test.ts
+new file mode 100644
+index 0000000..03c78bc
+--- /dev/null
++++ b/tests/integration/project-discussion.database.test.ts
+@@ -0,0 +1,115 @@
++import {randomUUID} from 'node:crypto';
++import {Client} from 'pg';
++import {afterAll,beforeAll,expect,it,vi} from 'vitest';
++vi.mock('server-only',()=>({}));
++import {createProjectDiscussion} from '../../src/lib/discussions/service.server';
++import {createActivityService} from '../../src/lib/activities/service.server';
++import {createMemoryImporter} from '../../src/lib/memory/import.server';
++import {createMemoryService} from '../../src/lib/memory/service.server';
++import type {Transaction} from '../../src/lib/database.server';
++
++const dsn=process.env.DIGITAP_IDEAS_PILOT_TEST_SQL;
++const clients:Client[]=[];
++let primary:Client;
++let second:Client;
++let observer:Client;
++async function connect(){
++ const url=new URL(dsn??'');
++ if(url.protocol!=='postgresql:'||url.hostname!=='127.0.0.1'||Number(url.port)<1024||
++    !/^\/digitap_ideas_pilot_[a-f0-9]{8}$/.test(url.pathname)||url.search||url.hash)throw new Error('Somente PostgreSQL descartável em loopback.');
++ const client=new Client({connectionString:url.toString(),connectionTimeoutMillis:2400});
++ clients.push(client);await client.connect();
++ const {rows:[role]}=await client.query('select rolbypassrls and not rolsuper as bypass from pg_roles where rolname=current_user');
++ expect(role.bypass).toBe(true);
++ return client;
++}
++function tx(client:Client):Transaction{
++ return async fn=>{
++  await client.query('begin');
++  try{
++   await client.query("set local statement_timeout='4s'");
++   const result=await fn(client);
++   await client.query('commit');
++   return result;
++  }catch(error){await client.query('rollback');throw error;}
++ };
++}
++async function person(name:string){
++ const id=randomUUID();
++ await observer.query('insert into auth.users(id,email) values($1,$2)',[id,id+'@example.invalid']);
++ const {rows:[row]}=await observer.query('select public.criar_pf_com_sujeito($1,$2) as id',[id,name]);
++ return {id,subject:row.id as string};
++}
++const authenticated=(id:string)=>async()=>({id,email_confirmed_at:'synthetic'});
++const discussion=(client:Client,id:string)=>createProjectDiscussion({actor:authenticated(id),transaction:tx(client)});
++async function project(owner:string){
++ const {rows:[row]}=await observer.query("insert into public.projetos(sujeito_id,titulo,descricao,ano) values ($1,'Projeto sintético','',2026) returning id",[owner]);
++ return row.id as string;
++}
++async function grant(subject:string,projectId:string,state:'pendente'|'ativo'='ativo'){
++ await observer.query("insert into public.vinculos_colaboracao (sujeito_id,projeto_id,papel,status,origem) values ($1,$2,'colaborador',$3,'convite')",[subject,projectId,state]);
++}
++beforeAll(async()=>{if(dsn)[primary,second,observer]=await Promise.all([connect(),connect(),connect()]);});
++afterAll(async()=>{await Promise.allSettled(clients.map(client=>client.end()));});
++
++it.skipIf(!dsn)('reutiliza a presença e recupera conversa, decisão, atividade, evidência e memória em sessão nova',async()=>{
++ const a=await person('Pessoa A'),b=await person('Pessoa B'),c=await person('Pessoa C');
++ const projectId=await project(a.subject);
++ await grant(b.subject,projectId);
++ await grant(c.subject,projectId,'pendente');
++ const asA=discussion(primary,a.id),asB=discussion(second,b.id),asC=discussion(observer,c.id);
++ const input={operationId:randomUUID(),kind:'comentario',text:'Precisamos registrar o resultado da experiência.'};
++ const first=await asB.send(projectId,input);
++ expect(first.entry).toMatchObject({autor:'Pessoa B',texto:input.text});
++ const loggedAgain=await connect();
++ expect((await discussion(loggedAgain,b.id).send(projectId,input))).toMatchObject({repeated:true,entry:{id:first.entry.id}});
++ await expect(asC.read(projectId)).rejects.toMatchObject({status:404});
++
++ let clock = new Date('2026-12-18T14:00:00Z');
++ const activityService=createActivityService({verifyUser:authenticated(a.id),transaction:tx(primary),subjectId:a.subject,now:()=>clock});
++ const activity=await activityService.create({pedido_id:randomUUID(),titulo:'Realização sintética',descricao:'Registrar o resultado da experiência.',
++  inicio_previsto:'2026-12-18T12:00:00-03:00',orientacao_acesso:'Somente piloto',referencia_oficial:null,projeto_id:projectId});
++ const decision=await asA.send(projectId,{operationId:randomUUID(),kind:'decisao',text:'Manter a evidência restrita e registrar o resultado.',activityId:activity.id});
++ clock = new Date('2026-12-18T18:00:00Z');
++ await activityService.createRecord(activity.id,{pedido_id:randomUUID(),versao_esperada:1,data_realizacao:'2026-12-18',
++  descricao_factual:'O piloto sintetizou a evidência e a decisão.',origem_informacao:'Ensaio sintético'});
++ const proof=await activityService.addEvidence(activity.id,{pedido_id:randomUUID(),tipo_fonte:'Recibo de ensaio',
++  url_publica:'https://example.test/recibo-do-piloto',afirmacao_sustentada:'A atividade sintética foi registrada.',consultada_em:'2026-12-18T16:00:00Z'});
++ const nativeRecord=await activityService.getRecord(activity.id);
++ expect(nativeRecord.evidencias).toEqual([expect.objectContaining({id:proof.id,aprovada_publicacao:false})]);
++
++ const sourceKey='conversa:'+decision.entry.id;
++ const memoryRequest={agent:{id:'titular-piloto',name:'Titular do piloto'},operationId:'decisao-'+decision.entry.id,
++  subjectId:a.subject,purpose:'ativacao_documental_privada',records:[{sourceKey,classification:'documentada',content:{
++   kind:'decisao_historica',title:'Registro privado da decisão',text:decision.entry.texto,
++   qualification:'Síntese consentida em fixture',start:'2026-12-18',end:null,precision:'dia',
++   sources:[{title:'Decisão '+decision.entry.id,author:'Pessoa A',nature:'Fio do projeto',date:'2026-12-18',
++    url:null,license:null,pages:null},{title:'Recibo '+proof.id,author:'Pessoa A',nature:'Evidência privada',date:'2026-12-18',
++    url:null,license:null,pages:null}],limits:'Fixture sintética',public:false,projectIds:[projectId],
++  }}]};
++ const importer=(client:Client)=>createMemoryImporter({actor:authenticated(a.id),transaction:tx(client)});
++ const saved=await importer(primary).import(memoryRequest);
++ const id=saved.results[0].record.id;
++ await expect(importer(loggedAgain).import(memoryRequest)).resolves.toMatchObject({results:[{status:'repeated',record:{id,version:1}}]});
++ const recovery=createMemoryService({actor:authenticated(a.id),transaction:tx(loggedAgain)});
++ await expect(recovery.history(id)).resolves.toMatchObject([{id,version:1,public:false}]);
++ const participant=await asB.read(projectId);
++ expect(participant.entries.map(item=>item.id)).toEqual([first.entry.id,decision.entry.id]);
++ await expect(createMemoryService({actor:authenticated(b.id),transaction:tx(second)}).history(id)).rejects.toMatchObject({status:404});
++});
++
++it.skipIf(!dsn)('nega revogação antes de retornar o recibo e preserva acesso do titular',async()=>{
++ const a=await person('Pessoa titular'),b=await person('Pessoa participante');
++ const projectId=await project(a.subject);
++ await grant(b.subject,projectId);
++ const command={operationId:randomUUID(),kind:'comentario',text:'Mensagem isolada'};
++ const first=await discussion(second,b.id).send(projectId,command);
++ await observer.query("update public.vinculos_colaboracao set status='recusado' where projeto_id=$1 and sujeito_id=$2",[projectId,b.subject]);
++ await expect(discussion(second,b.id).send(projectId,command)).rejects.toMatchObject({status:404});
++ await expect(discussion(second,b.id).read(projectId)).rejects.toMatchObject({status:404});
++ expect((await discussion(primary,a.id).read(projectId)).entries).toMatchObject([{id:first.entry.id}]);
++ const {rows:[acl]}=await observer.query(`select relrowsecurity,
++   has_table_privilege('authenticated','public.comentarios_projeto','SELECT') as data_api
++   from pg_class where oid='public.comentarios_projeto'::regclass`);
++ expect(acl).toEqual({relrowsecurity:true,data_api:false});
++});

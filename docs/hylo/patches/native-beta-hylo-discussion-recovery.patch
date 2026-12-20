@@ -1,0 +1,668 @@
+From 0468740f74dd0587a618ab070bb855fe81c4571f Mon Sep 17 00:00:00 2001
+From: Codex <codex@digitap.invalid>
+Date: Sat, 19 Dec 2026 10:43:43 -0300
+Subject: [PATCH] =?UTF-8?q?Recuperar=20recibo=20da=20conversa=20ap=C3=B3s?=
+ =?UTF-8?q?=20recarga=20e=20limitar=20autoridade?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/app/api/projetos/[id]/conversa/route.ts   | 13 ++-
+ .../dashboard/projetos/[id]/conversa/page.tsx | 16 ++--
+ src/components/ActivityForm.tsx               | 24 +----
+ src/components/ProjectDiscussionComposer.tsx  | 79 ++++++++++------
+ src/lib/activities/tab-request.ts             | 25 ++++++
+ src/lib/discussions/service.server.ts         | 49 +++++++---
+ tests/auth/project-discussion-http.test.ts    | 49 ++++++++++
+ tests/auth/project-discussion.test.ts         |  9 +-
+ .../project-discussion-recovery.test.tsx      | 37 ++++++++
+ .../project-discussion.database.test.ts       | 89 ++++++++++++++++++-
+ 10 files changed, 315 insertions(+), 75 deletions(-)
+ create mode 100644 src/lib/activities/tab-request.ts
+ create mode 100644 tests/auth/project-discussion-http.test.ts
+ create mode 100644 tests/components/project-discussion-recovery.test.tsx
+
+diff --git a/src/app/api/projetos/[id]/conversa/route.ts b/src/app/api/projetos/[id]/conversa/route.ts
+index 1c0baef..07b86f7 100644
+--- a/src/app/api/projetos/[id]/conversa/route.ts
++++ b/src/app/api/projetos/[id]/conversa/route.ts
+@@ -10,8 +10,15 @@ export async function GET(request:Request,{params}:Props){
+  if(!discussionEnabled())return Response.json({message:'Conversa indisponível.'},{status:404,headers:privateHeaders});
+  try{
+   const {id}=await params;
+-  const before=new URL(request.url).searchParams.get('antes')??undefined;
+-  return Response.json(await projectDiscussion.read(id,before),{headers:privateHeaders});
++  const query=new URL(request.url).searchParams;
++  const operation=query.get('pedido_id');
++  if(operation!==null){
++   if(query.getAll('pedido_id').length!==1||query.has('antes'))throw new ActivityError(404,'Conversa indisponível.');
++   const receipt=await projectDiscussion.recover(id,operation,request.headers.get('x-digitap-discussion-scope')??'');
++   return Response.json(receipt,{headers:privateHeaders});
++  }
++  const {title,entries,older}=await projectDiscussion.read(id,query.get('antes')??undefined);
++  return Response.json({title,entries,older},{headers:privateHeaders});
+  }catch(error){
+   const status=error instanceof ActivityError?error.status:503;
+   return Response.json({message:error instanceof ActivityError?error.message:'Serviço indisponível. Tente novamente.'},{status,headers:privateHeaders});
+@@ -23,7 +30,7 @@ export async function POST(request:Request,{params}:Props){
+  return handleMutation(request,appOrigin(),async input=>{
+   try{
+    const {id}=await params;
+-   const result=await projectDiscussion.send(id,input);
++   const result=await projectDiscussion.send(id,input,request.headers.get('x-digitap-discussion-scope')??'');
+    return {message:result.repeated?'Registro recuperado.':'Registro salvo.',...result};
+   }catch(error){
+    if(error instanceof ActivityError)throw new FlowError(error.status,error.message);
+diff --git a/src/app/dashboard/projetos/[id]/conversa/page.tsx b/src/app/dashboard/projetos/[id]/conversa/page.tsx
+index 4efe544..a5b7df2 100644
+--- a/src/app/dashboard/projetos/[id]/conversa/page.tsx
++++ b/src/app/dashboard/projetos/[id]/conversa/page.tsx
+@@ -8,13 +8,13 @@ import {discussionEnabled,projectDiscussion} from '../../../../../lib/discussion
+ export const dynamic='force-dynamic';
+ 
+ export default async function ProjectConversation({params,searchParams}:{
+- params:Promise<{id:string}>;searchParams:Promise<{antes?:string}>;
++ params:Promise<{id:string}>;searchParams:Promise<{antes?:string;registro?:string}>;
+ }){
+  if(!discussionEnabled())notFound();
+  const {id}=await params;
+- const {antes}=await searchParams;
++ const {antes,registro}=await searchParams;
+  let thread;
+- try{thread=await projectDiscussion.read(id,antes);}
++ try{thread=await projectDiscussion.read(id,antes,registro);}
+  catch(error){
+   if(error instanceof ActivityError&&error.status===401)redirect('/login');
+   if(error instanceof ActivityError&&error.status===404)notFound();
+@@ -29,17 +29,17 @@ export default async function ProjectConversation({params,searchParams}:{
+   <h1>{thread.title}</h1>
+   <h2>Conversa privada</h2>
+   {thread.older&&<Link href={path+'?antes='+thread.older}>Ver registros anteriores</Link>}
+-  {antes&&<p><Link href={path}>Voltar aos registros recentes</Link></p>}
++  {(antes||registro)&&<p><Link href={path}>Voltar aos registros recentes</Link></p>}
+   {thread.entries.length?<ol>{thread.entries.map(entry=><li key={entry.id}>
+    <article id={'registro-'+entry.id}>
+-    <p><strong>{entry.autor}</strong>{entry.tipo==='decisao'?' · Decisão registrada':''}</p>
++    <p><strong>{entry.autor}</strong>{entry.tipo==='decisao'?' · Registro de decisão por participante':''}</p>
+     <p style={{whiteSpace:'pre-wrap'}}>{entry.texto}</p>
+     {entry.atividade_id&&<Link href={'/dashboard/atividade/'+entry.atividade_id}>Consultar atividade vinculada</Link>}
+-    <p><Link href={path+'#registro-'+entry.id}>Referência do registro</Link></p>
++    <p><Link href={path+'?registro='+entry.id+'#registro-'+entry.id}>Referência do registro</Link></p>
+    </article>
+   </li>)}</ol>:<p>Ainda não há registros nesta conversa.</p>}
+-  {!antes&&<ProjectDiscussionComposer projectId={id} activities={linked}/>}
++  {!antes&&!registro&&<ProjectDiscussionComposer key={thread.viewerScope+id} projectId={id} viewerScope={thread.viewerScope} canWrite={thread.canWrite} activities={linked}/>}
+   <p><Link href="/dashboard/pessoa-fisica/nova">Criar atividade</Link></p>
+-  <p><Link href={'/meu-espaco/presencas/'+thread.subjectId+'#memory-workspace'}>Abrir Memória Viva</Link></p>
++  <p><Link href={'/meu-espaco/presencas/'+thread.subjectId+'#memory-workspace'}>Abrir minha Memória Viva</Link></p>
+  </section>;
+ }
+diff --git a/src/components/ActivityForm.tsx b/src/components/ActivityForm.tsx
+index 00efde8..59088db 100644
+--- a/src/components/ActivityForm.tsx
++++ b/src/components/ActivityForm.tsx
+@@ -3,29 +3,7 @@ import { useEffect,useRef,useState,useSyncExternalStore,type FormEvent } from 'r
+ import { ActivityError,localStartToInstant,instantToLocalStart,type PrivateActivity } from '../lib/activities/domain';
+ import type { IdeaView } from '../lib/ideas/service.server';
+ import type { ActionTemplate } from '../lib/actions/catalog';
+-const subscribeHydration=()=>()=>{};
+-const pendingRequestEvent='digitap:activity-draft-request';
+-function subscribeDraftRequest(listener:()=>void){
+- window.addEventListener(pendingRequestEvent,listener);
+- return ()=>window.removeEventListener(pendingRequestEvent,listener);
+-}
+-function storedRequest(key:string,required=false){
+- try{return sessionStorage.getItem(key);}catch{if(required)throw new ActivityError(503,'Não foi possível consultar o pedido anterior. Tente novamente nesta aba.');return null;}
+-}
+-function parseDraftRequest(raw:string|null):{id:string;startedAt?:string}|null{
+- if(!raw)return null;
+- try{
+-  const request=JSON.parse(raw);
+-  if(typeof request?.id==='string'&&/^[a-f0-9-]{36}$/i.test(request.id))return request;
+- }catch{/* Ignore malformed client-side metadata. */}
+- return null;
+-}
+-function writeDraftRequest(key:string,value:string|null){
+- try{
+-  if(value===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,value);
+- }catch{throw new ActivityError(503,'O navegador não conseguiu guardar o pedido para recuperação. Nenhum rascunho foi enviado.');}
+- window.dispatchEvent(new Event(pendingRequestEvent));
+-}
++import {subscribeHydration,subscribeTabRequest as subscribeDraftRequest,storedRequest,parseTabRequest as parseDraftRequest,writeTabRequest as writeDraftRequest} from '../lib/activities/tab-request';
+ const draftUrl=(value:unknown):value is string=>typeof value==='string'&&/^\/dashboard\/atividade\/[0-9a-f-]{36}$/.test(value);
+ function suggestedDescription(idea:IdeaView){
+  // A manual text revision without a new interpretation invalidates old AI suggestions.
+diff --git a/src/components/ProjectDiscussionComposer.tsx b/src/components/ProjectDiscussionComposer.tsx
+index df69b3f..63f3ab9 100644
+--- a/src/components/ProjectDiscussionComposer.tsx
++++ b/src/components/ProjectDiscussionComposer.tsx
+@@ -1,64 +1,92 @@
+ 'use client';
+-import {useRef,useState,type FormEvent} from 'react';
++import {useRef,useState,useSyncExternalStore,type FormEvent} from 'react';
++import Link from 'next/link';
+ import {useRouter} from 'next/navigation';
++import {ActivityError} from '../lib/activities/domain';
++import {parseTabRequest,storedRequest,subscribeHydration,subscribeTabRequest,writeTabRequest} from '../lib/activities/tab-request';
+ 
+ type Command={operationId:string;kind:'comentario'|'decisao';text:string;activityId?:string};
+ type Activity={id:string;title:string};
+ 
+-export function ProjectDiscussionComposer({projectId,activities}:{projectId:string;activities:Activity[]}){
++export function ProjectDiscussionComposer({projectId,viewerScope,canWrite,activities}:{projectId:string;viewerScope:string;canWrite:boolean;activities:Activity[]}){
+  const router=useRouter();
+- const pending=useRef<Command|null>(null);
++ const requestKey='digitap:discussion:'+JSON.stringify([viewerScope,projectId]);
++ const ready=useSyncExternalStore(subscribeHydration,()=>true,()=>false);
++ const stored=useSyncExternalStore(subscribeTabRequest,()=>storedRequest(requestKey),()=>null);
++ const previous=parseTabRequest(stored);
+  const sending=useRef(false);
+  const [text,setText]=useState('');
+  const [kind,setKind]=useState<Command['kind']>('comentario');
+  const [activityId,setActivityId]=useState('');
+- const [locked,setLocked]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
++ const [confirmed,setConfirmed]=useState<string|null>(null);
++ const endpoint='/api/projetos/'+projectId+'/conversa';
+ 
+- async function submit(event:FormEvent<HTMLFormElement>){
+-  event.preventDefault();
++ async function resolve(mode:'send'|'recover'){
+   if(sending.current)return;
+   sending.current=true;
+   setBusy(true);
+   setMessage('');
+-  const command=pending.current??{
+-   operationId:crypto.randomUUID(),kind,text,...(kind==='decisao'&&activityId?{activityId}:{}),
+-  };
+-  pending.current=command;
+-  setLocked(true);
++  setConfirmed(null);
+   try{
+-   const response=await fetch('/api/projetos/'+projectId+'/conversa',{
+-    method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command),
+-   });
++   const prior=parseTabRequest(storedRequest(requestKey,true));
++   if(mode==='recover'&&!prior)return;
++   const operationId=prior?.id??crypto.randomUUID();
++   const headers={'x-digitap-discussion-scope':viewerScope};
++   let response:Response;
++   if(mode==='recover'){
++    const query=new URLSearchParams({pedido_id:operationId});
++    response=await fetch(endpoint+'?'+query,{method:'GET',credentials:'same-origin',cache:'no-store',headers});
++   }else{
++    // Same opaque request across reloads. Re-send content only after a deliberate submit.
++    writeTabRequest(requestKey,JSON.stringify({id:operationId}));
++    const command:Command={operationId,kind,text,...(kind==='decisao'&&activityId?{activityId}:{})};
++    response=await fetch(endpoint,{method:'POST',credentials:'same-origin',
++     headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(command)});
++   }
+    const result=await response.json();
+    if(!response.ok){
+-    if(response.status<500){pending.current=null;setLocked(false);}
+-    setMessage(result.message??'Não foi possível registrar.');
++    setMessage(mode==='recover'&&response.status===404
++     ?'O envio ainda não pôde ser confirmado. Confira novamente ou informe os mesmos dados para repetir o mesmo pedido.'
++     :result.message??'Não foi possível registrar.');
+     return;
+    }
+-   pending.current=null;
+-   setLocked(false);
++   const entryId=mode==='recover'&&result.recovered===true?result.id:result.entry?.id;
++   if(typeof entryId!=='string'||! /^[a-f0-9-]{36}$/i.test(entryId))throw new Error('Resposta incompleta.');
++   if(parseTabRequest(storedRequest(requestKey,true))?.id===operationId)writeTabRequest(requestKey,null);
+    setText('');
+    setActivityId('');
+-   setMessage(result.message);
++   setMessage(mode==='recover'?'Registro recuperado.':result.message);
++   setConfirmed(entryId);
+    router.refresh();
+-  }catch{
+-   setMessage('A resposta não chegou. Confira a conversa ou tente recuperar o mesmo envio.');
++  }catch(error){
++   setMessage(error instanceof ActivityError?error.message:'Não foi possível confirmar o envio. Verifique o pedido anterior nesta aba antes de repetir.');
+   }finally{
+    sending.current=false;
+    setBusy(false);
+   }
+  }
+ 
+- return <form onSubmit={submit}>
+-  <fieldset disabled={busy||locked}>
++ function submit(event:FormEvent<HTMLFormElement>){
++  event.preventDefault();
++  if(ready&&canWrite&&text.trim())void resolve('send');
++ }
++
++ return <form onSubmit={submit} aria-busy={busy}>
++  {previous&&<div>
++   <p>Há um envio anterior nesta aba. Verifique se ele foi gravado.{canWrite?' Para repeti-lo, informe os mesmos dados.':''}</p>
++   <button type="button" disabled={!ready||busy} onClick={()=>void resolve('recover')}>Verificar envio anterior</button>
++  </div>}
++  {canWrite?<><p>As pessoas com acesso ao projeto verão seu nome junto ao registro.</p>
++  <fieldset disabled={!ready||busy}>
+    <label htmlFor="tipo-conversa">Tipo de registro</label>
+    <select id="tipo-conversa" value={kind} onChange={event=>setKind(event.target.value as Command['kind'])}>
+-    <option value="comentario">Comentário</option><option value="decisao">Decisão registrada</option>
++    <option value="comentario">Comentário</option><option value="decisao">Registro de decisão por participante</option>
+    </select>
+    <label htmlFor="texto-conversa">{kind==='decisao'?'Decisão e próximo passo':'Comentário'}</label>
+    <textarea id="texto-conversa" value={text} onChange={event=>setText(event.target.value)} required maxLength={4000} rows={4}/>
++   {kind==='decisao'&&<p>Este registro tem sua autoria. A aprovação institucional segue o fluxo de governança.</p>}
+    {kind==='decisao'&&activities.length>0&&<>
+     <label htmlFor="atividade-conversa">Vincular atividade deste projeto</label>
+     <select id="atividade-conversa" value={activityId} onChange={event=>setActivityId(event.target.value)}>
+@@ -67,7 +95,8 @@ export function ProjectDiscussionComposer({projectId,activities}:{projectId:stri
+     </select>
+    </>}
+   </fieldset>
+-  <button type="submit" disabled={busy||!text.trim()}>{locked?'Recuperar envio':'Registrar no fio'}</button>
++  <button type="submit" disabled={!ready||busy||!text.trim()}>{previous?'Repetir o mesmo envio':'Registrar no fio'}</button></>:<p>Sua permissão neste projeto é de leitura.</p>}
+   {message&&<p aria-live="polite">{message}</p>}
++  {confirmed&&<Link href={`/dashboard/projetos/${projectId}/conversa?registro=${confirmed}#registro-${confirmed}`}>Abrir o registro confirmado</Link>}
+  </form>;
+ }
+diff --git a/src/lib/activities/tab-request.ts b/src/lib/activities/tab-request.ts
+new file mode 100644
+index 0000000..2f8a99d
+--- /dev/null
++++ b/src/lib/activities/tab-request.ts
+@@ -0,0 +1,25 @@
++import {ActivityError} from './domain';
++
++export const subscribeHydration=()=>()=>{};
++const pendingRequestEvent='digitap:tab-request';
++export function subscribeTabRequest(listener:()=>void){
++ window.addEventListener(pendingRequestEvent,listener);
++ return ()=>window.removeEventListener(pendingRequestEvent,listener);
++}
++export function storedRequest(key:string,required=false){
++ try{return sessionStorage.getItem(key);}catch{if(required)throw new ActivityError(503,'Não foi possível consultar o pedido anterior. Tente novamente nesta aba.');return null;}
++}
++export function parseTabRequest(raw:string|null):{id:string;startedAt?:string}|null{
++ if(!raw)return null;
++ try{
++  const request=JSON.parse(raw);
++  if(typeof request?.id==='string'&&/^[a-f0-9-]{36}$/i.test(request.id))return request;
++ }catch{/* Ignore malformed client-side metadata. */}
++ return null;
++}
++export function writeTabRequest(key:string,value:string|null){
++ try{
++  if(value===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,value);
++ }catch{throw new ActivityError(503,'O navegador não conseguiu guardar o pedido para recuperação. Nenhum novo envio foi feito.');}
++ window.dispatchEvent(new Event(pendingRequestEvent));
++}
+diff --git a/src/lib/discussions/service.server.ts b/src/lib/discussions/service.server.ts
+index 162e46a..bd345fc 100644
+--- a/src/lib/discussions/service.server.ts
++++ b/src/lib/discussions/service.server.ts
+@@ -5,7 +5,7 @@ import {withTransaction,type Sql,type Transaction} from '../database.server';
+ import {profileUser} from '../queries/profiles.server';
+ 
+ type Actor = {id:string;email_confirmed_at?:string|null};
+-type Access = {conta_id:string;sujeito_id:string;titulo:string;nome_publico:string};
++type Access = {conta_id:string;sujeito_id:string;titulo:string;nome_publico:string;pode_editar:boolean};
+ type Kind='comentario'|'decisao';
+ export type DiscussionEntry={
+  id:string;
+@@ -24,6 +24,12 @@ export function discussionEnabled(){
+    && process.env.DIGITAP_ACCESS_MODE==='invite-only';
+ }
+ 
++function viewerScope(viewer:Access){return viewer.conta_id+':'+viewer.sujeito_id;}
++
++function checkScope(viewer:Access,expected?:string){
++ if(expected!==undefined&&viewerScope(viewer)!==expected)throw missing();
++}
++
+ function missing(){return new ActivityError(404,'Conversa indisponível.');}
+ function parseEntry(value:unknown){
+  if(!value||typeof value!=='object'||Array.isArray(value))throw new ActivityError(422,'Revise o texto e tente novamente.');
+@@ -40,9 +46,9 @@ function parseEntry(value:unknown){
+ 
+ // Hylo HYLO-03/04 scopedCommentPolicy: authorize actor, target and audience
+ // within the writer transaction. This adaptation uses the existing DigItap membership.
+-async function access(sql:Sql,actor:string,project:string){
++async function access(sql:Sql,actor:string,project:string,write:boolean){
+  const {rows:[row]}=await sql.query<Access>(`
+-  select c.id as conta_id,p.sujeito_id,pr.titulo,s.nome_publico
++  select c.id as conta_id,p.sujeito_id,pr.titulo,s.nome_publico,'editar'=any(v.escopos) as pode_editar
+   from public.contas_acesso c join public.pessoas_fisicas p on p.conta_id=c.id
+   join public.sujeitos_publicadores s on s.id=p.sujeito_id and s.criado_por_conta_id=c.id
+   join public.vinculos_publicadores v on v.sujeito_id=s.id and v.conta_id=c.id
+@@ -55,8 +61,9 @@ async function access(sql:Sql,actor:string,project:string){
+   where c.auth_user_id=$1 and c.papel='publicador' and c.situacao='ativa' and c.organizacao_id is null
+   and s.tipo='pessoa_fisica' and s.estado in ('pendente','ativo') and titular.estado in ('pendente','ativo')
+   and v.atual and v.situacao='ativo' and v.papel_vinculo='titular' and 'ler_privado'=any(v.escopos)
++  and (not $3::boolean or 'editar'=any(v.escopos))
+   and (pr.sujeito_id=s.id or membro.id is not null)
+-  for share of c,p,s,v,pr,titular`,[actor,project]);
++  for share of c,p,s,v,pr,titular`,[actor,project,write]);
+  if(!row)throw missing();
+  return row;
+ }
+@@ -64,26 +71,44 @@ async function access(sql:Sql,actor:string,project:string){
+ export function createProjectDiscussion({transaction=withTransaction,actor=profileUser}:{
+  transaction?:Transaction; actor?:()=>Promise<Actor|null>;
+ }={}){
+- async function run<T>(project:string,operation:(sql:Sql,viewer:Access)=>Promise<T>){
++ async function run<T>(project:string,operation:(sql:Sql,viewer:Access)=>Promise<T>,write=false){
+   if(!uuid(project))throw missing();
+   const user=await actor();
+   if(!user?.id||!user.email_confirmed_at)throw new ActivityError(401,'Entre para acessar a conversa.');
+-  return transaction(async sql=>operation(sql,await access(sql,user.id,project)));
++  return transaction(async sql=>operation(sql,await access(sql,user.id,project,write)));
+  }
+  return {
+-  async read(project:string,before?:string){
++  async read(project:string,before?:string,reference?:string){
++   if(reference!==undefined&&(before!==undefined||!uuid(reference)))throw missing();
+    if(before!==undefined&&(!/^[1-9][0-9]{0,18}$/.test(before)||(before.length===19&&before>'9223372036854775807')))throw missing();
+    return run(project,async(sql,viewer)=>{
+     const {rows}=await sql.query<DiscussionEntry>(
+-     `select ${entryColumns} from public.comentarios_projeto
+-      where projeto_id=$1 and ($2::bigint is null or ordem < $2) order by ordem desc limit 51`,[project,before??null]);
++     `select id,ordem::text as ordem,tipo,texto,autor_nome as autor,criado_em::text as criado_em,
++        case when autor_conta_id=$4 and autor_sujeito_id=$5 then atividade_id end as atividade_id
++      from public.comentarios_projeto
++      where projeto_id=$1 and ($2::bigint is null or ordem < $2) and ($3::uuid is null or id=$3)
++      order by ordem desc limit 51`,[project,before??null,reference??null,viewer.conta_id,viewer.sujeito_id]);
++    if(reference&&!rows.length)throw missing();
+     const entries=rows.slice(0,50);
+-    return {title:viewer.titulo,subjectId:viewer.sujeito_id,entries:entries.reverse(),older:rows.length>50?entries[0].ordem:null};
++    return {title:viewer.titulo,subjectId:viewer.sujeito_id,viewerScope:viewerScope(viewer),canWrite:viewer.pode_editar,entries:entries.reverse(),older:rows.length>50?entries[0].ordem:null};
+    });
+   },
+-  async send(project:string,value:unknown){
++  async recover(project:string,operationId:string,expectedScope?:string){
++   if(!uuid(operationId))throw missing();
++   return run(project,async(sql,viewer)=>{
++    checkScope(viewer,expectedScope);
++    const {rows:[receipt]}=await sql.query<{id:string}>(`
++     select id from public.comentarios_projeto
++     where projeto_id=$1 and autor_conta_id=$2 and autor_sujeito_id=$3 and pedido_id=$4`,
++    [project,viewer.conta_id,viewer.sujeito_id,operationId]);
++    if(!receipt)throw missing();
++    return {recovered:true as const,id:receipt.id};
++   });
++  },
++  async send(project:string,value:unknown,expectedScope?:string){
+    const command=parseEntry(value);
+    return run(project,async(sql,viewer)=>{
++    checkScope(viewer,expectedScope);
+     if(command.activityId){
+      const linked=await sql.query(`select id from public.atividades
+         where id=$1 and projeto_id=$2 and criada_por_conta_id=$3 and criado_por_sujeito_id=$4
+@@ -107,7 +132,7 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
+     const {command_matches:_,...entry}=prior;
+     void _;
+     return {entry,repeated:true};
+-   });
++   },true);
+   },
+  };
+ }
+diff --git a/tests/auth/project-discussion-http.test.ts b/tests/auth/project-discussion-http.test.ts
+new file mode 100644
+index 0000000..5abd239
+--- /dev/null
++++ b/tests/auth/project-discussion-http.test.ts
+@@ -0,0 +1,49 @@
++import {afterEach,beforeEach,expect,it,vi} from 'vitest';
++import type {Sql} from '../../src/lib/database.server';
++import {GET,POST} from '../../src/app/api/projetos/[id]/conversa/route';
++vi.mock('server-only',()=>({}));
++const {query,user}=vi.hoisted(()=>({
++ query:vi.fn<(...args:unknown[])=>Promise<{rows:unknown[]}>>(),
++ user:vi.fn(),
++}));
++vi.mock('../../src/lib/database.server',()=>({withTransaction:(operation:(sql:Sql)=>unknown)=>operation({query} as unknown as Sql)}));
++vi.mock('../../src/lib/queries/profiles.server',()=>({profileUser:user}));
++
++const project='10000000-0000-4000-8000-000000000001';
++const operation='10000000-0000-4000-8000-000000000002';
++const account='10000000-0000-4000-8000-000000000003';
++const presence='10000000-0000-4000-8000-000000000004';
++const id='10000000-0000-4000-8000-000000000005';
++const origin='http://127.0.0.1:3215';
++const url=origin+'/api/projetos/'+project+'/conversa';
++const params={params:Promise.resolve({id:project})};
++const scope={'x-digitap-discussion-scope':account+':'+presence};
++
++beforeEach(()=>{
++ vi.resetAllMocks();
++ vi.stubEnv('APP_ORIGIN',origin);
++ vi.stubEnv('DIGITAP_BETA_PROJECT_DISCUSSION','enabled');
++ vi.stubEnv('DIGITAP_BETA_PERIMETER','closed');
++ vi.stubEnv('DIGITAP_ACCESS_MODE','invite-only');
++ user.mockResolvedValue({id:account,email_confirmed_at:'synthetic'});
++ query.mockResolvedValue({rows:[]});
++});
++afterEach(()=>vi.unstubAllEnvs());
++
++it('recusa POST HTTP direto de participante sem vínculo antes da gravação',async()=>{
++ const response=await POST(new Request(url,{method:'POST',headers:{...scope,origin,'content-type':'application/json'},
++  body:JSON.stringify({operationId:operation,kind:'comentario',text:'Mensagem sem autorização'})}),params);
++ expect(response.status).toBe(404);
++ expect(response.headers.get('cache-control')).toContain('no-store');
++ expect(query.mock.calls).toHaveLength(1);
++ expect(String(query.mock.calls[0][0])).toContain('vinculos_colaboracao');
++});
++
++it('resolve o recibo por GET com escopo verificável, sem texto nem cache',async()=>{
++ query.mockResolvedValueOnce({rows:[{conta_id:account,sujeito_id:presence}]}).mockResolvedValueOnce({rows:[{id}]});
++ const response=await GET(new Request(url+'?pedido_id='+operation,{headers:scope}),params);
++ expect(response.status).toBe(200);
++ expect(response.headers.get('cache-control')).toContain('no-store');
++ expect(await response.json()).toEqual({recovered:true,id});
++ expect(query.mock.calls[1][1]).toEqual([project,account,presence,operation]);
++});
+diff --git a/tests/auth/project-discussion.test.ts b/tests/auth/project-discussion.test.ts
+index 8ecd493..f04e347 100644
+--- a/tests/auth/project-discussion.test.ts
++++ b/tests/auth/project-discussion.test.ts
+@@ -31,7 +31,7 @@ it('recusa leitura e escrita de terceiro antes de tocar a tabela de comentários
+ it('deriva autor da sessão e revalida o vínculo dentro da transação mesmo no replay',async()=>{
+  query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[item]});
+  await expect(service().send(project,command)).resolves.toMatchObject({entry:item,repeated:false});
+- expect(query.mock.calls[0][1]).toEqual([actor,project]);
++ expect(query.mock.calls[0][1]).toEqual([actor,project,true]);
+  expect(query.mock.calls[1][1]).toEqual(expect.arrayContaining([project,author.conta_id,author.sujeito_id,operation]));
+  query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[{...item,command_matches:true}]});
+  await expect(service().send(project,command)).resolves.toMatchObject({entry:item,repeated:true});
+@@ -44,3 +44,10 @@ it('não aceita autoria ou presença vindas do formulário',async()=>{
+  await expect(service().send(project,{...command,actor})).rejects.toMatchObject({status:422});
+  expect(query).not.toHaveBeenCalled();
+ });
++it('recusa o escopo da aba anterior antes de qualquer escrita ou consulta de recibo',async()=>{
++ query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[author]});
++ await expect(service().send(project,command,'outra-conta:outra-presenca')).rejects.toMatchObject({status:404});
++ await expect(service().recover(project,operation,'outra-conta:outra-presenca')).rejects.toMatchObject({status:404});
++ expect(query.mock.calls).toHaveLength(2);
++ expect(query.mock.calls.every(([sql])=>String(sql).includes('vinculos_colaboracao'))).toBe(true);
++});
+diff --git a/tests/components/project-discussion-recovery.test.tsx b/tests/components/project-discussion-recovery.test.tsx
+new file mode 100644
+index 0000000..5f7f74c
+--- /dev/null
++++ b/tests/components/project-discussion-recovery.test.tsx
+@@ -0,0 +1,37 @@
++// @vitest-environment jsdom
++import {cleanup,fireEvent,render,screen,waitFor} from '@testing-library/react';
++import {afterEach,expect,it,vi} from 'vitest';
++import {ProjectDiscussionComposer} from '../../src/components/ProjectDiscussionComposer';
++vi.mock('next/navigation',()=>({useRouter:()=>({refresh:vi.fn()})}));
++const project='10000000-0000-4000-8000-000000000001';
++const props={projectId:project,canWrite:true,activities:[],viewerScope:'account-a:presence-a'};
++const entryId='10000000-0000-4000-8000-000000000007';
++const recoveryButton='Verificar envio anterior';
++afterEach(()=>{cleanup();sessionStorage.clear();vi.unstubAllGlobals();vi.restoreAllMocks();});
++it('recupera após resposta perdida e recarga sem persistir texto ou emitir outro POST',async()=>{
++ const request=vi.fn().mockRejectedValueOnce(new Error('Resposta perdida'));
++ vi.stubGlobal('fetch',request);
++ const initial=render(<ProjectDiscussionComposer {...props}/>);
++ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Texto privado da fixture'}});
++ fireEvent.click(screen.getByRole('button',{name:'Registrar no fio'}));
++ await waitFor(()=>expect(request).toHaveBeenCalledTimes(1));
++ const operation=JSON.parse(request.mock.calls[0][1].body).operationId;
++ expect(Object.values(sessionStorage)).toContain(JSON.stringify({id:operation}));
++ expect(JSON.stringify(sessionStorage)).not.toContain('Texto privado');
++ initial.unmount();
++ const other=render(<ProjectDiscussionComposer {...props} viewerScope="account-b:presence-b"/>);
++ expect(screen.queryByRole('button',{name:recoveryButton})).toBeNull();
++ other.unmount();
++ request.mockResolvedValueOnce(Response.json({recovered:true,id:entryId}));
++ render(<ProjectDiscussionComposer {...props}/>);
++ fireEvent.click(await screen.findByRole('button',{name:recoveryButton}));
++ await screen.findByText('Registro recuperado.');
++ expect(request.mock.calls[1]).toEqual([expect.stringContaining('pedido_id='+operation),expect.objectContaining({method:'GET',cache:'no-store'})]);
++ expect(sessionStorage.length).toBe(0);
++ expect(screen.getByRole('link',{name:'Abrir o registro confirmado'}).getAttribute('href')).toContain('registro='+entryId);
++ request.mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Registro salvo.'}));
++ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Nova intenção'}});
++ fireEvent.click(screen.getByRole('button',{name:'Registrar no fio'}));
++ await screen.findByText('Registro salvo.');
++ expect(JSON.parse(request.mock.calls[2][1].body).operationId).not.toBe(operation);
++});
+diff --git a/tests/integration/project-discussion.database.test.ts b/tests/integration/project-discussion.database.test.ts
+index 03c78bc..7127b47 100644
+--- a/tests/integration/project-discussion.database.test.ts
++++ b/tests/integration/project-discussion.database.test.ts
+@@ -1,6 +1,6 @@
+ import {randomUUID} from 'node:crypto';
+ import {Client} from 'pg';
+-import {afterAll,beforeAll,expect,it,vi} from 'vitest';
++import {afterAll,afterEach,beforeAll,expect,it,vi} from 'vitest';
+ vi.mock('server-only',()=>({}));
+ import {createProjectDiscussion} from '../../src/lib/discussions/service.server';
+ import {createActivityService} from '../../src/lib/activities/service.server';
+@@ -10,6 +10,7 @@ import type {Transaction} from '../../src/lib/database.server';
+ 
+ const dsn=process.env.DIGITAP_IDEAS_PILOT_TEST_SQL;
+ const clients:Client[]=[];
++const pids=new Map<Client,number>();
+ let primary:Client;
+ let second:Client;
+ let observer:Client;
+@@ -19,16 +20,18 @@ async function connect(){
+     !/^\/digitap_ideas_pilot_[a-f0-9]{8}$/.test(url.pathname)||url.search||url.hash)throw new Error('Somente PostgreSQL descartável em loopback.');
+  const client=new Client({connectionString:url.toString(),connectionTimeoutMillis:2400});
+  clients.push(client);await client.connect();
+- const {rows:[role]}=await client.query('select rolbypassrls and not rolsuper as bypass from pg_roles where rolname=current_user');
++ const {rows:[role]}=await client.query('select pg_backend_pid() as pid,rolbypassrls and not rolsuper as bypass from pg_roles where rolname=current_user');
+  expect(role.bypass).toBe(true);
++ pids.set(client,role.pid);
+  return client;
+ }
+-function tx(client:Client):Transaction{
++function tx(client:Client,beforeCommit?:()=>Promise<void>):Transaction{
+  return async fn=>{
+   await client.query('begin');
+   try{
+    await client.query("set local statement_timeout='4s'");
+    const result=await fn(client);
++   if(beforeCommit)await beforeCommit();
+    await client.query('commit');
+    return result;
+   }catch(error){await client.query('rollback');throw error;}
+@@ -50,6 +53,7 @@ async function grant(subject:string,projectId:string,state:'pendente'|'ativo'='a
+  await observer.query("insert into public.vinculos_colaboracao (sujeito_id,projeto_id,papel,status,origem) values ($1,$2,'colaborador',$3,'convite')",[subject,projectId,state]);
+ }
+ beforeAll(async()=>{if(dsn)[primary,second,observer]=await Promise.all([connect(),connect(),connect()]);});
++afterEach(async()=>{await Promise.allSettled(clients.map(client=>client.query('rollback')));});
+ afterAll(async()=>{await Promise.allSettled(clients.map(client=>client.end()));});
+ 
+ it.skipIf(!dsn)('reutiliza a presença e recupera conversa, decisão, atividade, evidência e memória em sessão nova',async()=>{
+@@ -95,6 +99,10 @@ it.skipIf(!dsn)('reutiliza a presença e recupera conversa, decisão, atividade,
+  await expect(recovery.history(id)).resolves.toMatchObject([{id,version:1,public:false}]);
+  const participant=await asB.read(projectId);
+  expect(participant.entries.map(item=>item.id)).toEqual([first.entry.id,decision.entry.id]);
++ expect((await asB.read(projectId,undefined,decision.entry.id)).entries[0].atividade_id).toBeNull();
++ expect((await asA.read(projectId,undefined,decision.entry.id)).entries[0].atividade_id).toBe(activity.id);
++ await expect(asB.recover(projectId,input.operationId)).resolves.toEqual({id:first.entry.id,recovered:true});
++ await expect(asA.recover(projectId,input.operationId)).rejects.toMatchObject({status:404});
+  await expect(createMemoryService({actor:authenticated(b.id),transaction:tx(second)}).history(id)).rejects.toMatchObject({status:404});
+ });
+ 
+@@ -113,3 +121,78 @@ it.skipIf(!dsn)('nega revogação antes de retornar o recibo e preserva acesso d
+    from pg_class where oid='public.comentarios_projeto'::regclass`);
+  expect(acl).toEqual({relrowsecurity:true,data_api:false});
+ });
++
++async function assertBlocked(waiting:Client,blocker:Client){
++ for(let attempt=0;attempt<90;attempt++){
++  const {rows:[state]}=await observer.query(
++   'select $1::int=any(pg_blocking_pids($2::int)) as blocked',[pids.get(blocker),pids.get(waiting)]);
++  if(state.blocked)return;
++  await new Promise(resolve=>setTimeout(resolve,20));
++ }
++ throw new Error('PostgreSQL não observou espera pela sessão esperada.');
++}
++const revoke=(client:Client,subject:string,projectId:string)=>client.query(
++ "update public.vinculos_colaboracao set status='recusado' where sujeito_id=$1 and projeto_id=$2",[subject,projectId]);
++
++it.skipIf(!dsn)('ordena revogação e escrita nos dois sentidos e bloqueia a recuperação após commit da revogação',async()=>{
++ const a=await person('Titular concorrente'),b=await person('Participante concorrente'),x=await person('Terceira identidade');
++ const projectId=await project(a.subject);
++ await grant(b.subject,projectId);
++ const input={operationId:randomUUID(),kind:'comentario',text:'Primeira ordem'};
++ const asB=discussion(second,b.id);
++ const asX=discussion(observer,x.id);
++ await primary.query('begin');
++ await revoke(primary,b.subject,projectId);
++ const rejectedWrite=asB.send(projectId,input).then(()=>null,error=>error);
++ try{await assertBlocked(second,primary);}finally{await primary.query('commit');}
++ expect(await rejectedWrite).toMatchObject({status:404});
++ await expect(asX.send(projectId,input)).rejects.toMatchObject({status:404});
++ expect((await discussion(observer,a.id).read(projectId)).entries).toEqual([]);
++
++ await observer.query("update public.vinculos_colaboracao set status='ativo' where sujeito_id=$1 and projeto_id=$2",[b.subject,projectId]);
++ const next={...input,operationId:randomUUID(),text:'Segunda ordem'};
++ let markEntered!:()=>void, allowCommit!:()=>void;
++ const entered=new Promise<void>(resolve=>{markEntered=resolve;});
++ const commit=new Promise<void>(resolve=>{allowCommit=resolve;});
++ const writer=createProjectDiscussion({
++  actor:authenticated(b.id),
++  transaction:tx(second,async()=>{markEntered();await commit;}),
++ });
++ const written=writer.send(projectId,next);
++ const actual=written.then(result=>({result}),error=>({error}));
++ await Promise.race([entered,written.then(()=>undefined)]);
++ await primary.query('begin');
++ await primary.query("set local statement_timeout='4s'");
++ const revoked=revoke(primary,b.subject,projectId).then(()=>null,error=>error);
++ try{await assertBlocked(primary,second);}finally{allowCommit();}
++ const outcome=await actual;
++ expect(outcome).toHaveProperty('result.entry');
++ expect(await revoked).toBeNull();
++ await primary.query('commit');
++ await expect(asB.recover(projectId,next.operationId)).rejects.toMatchObject({status:404});
++ await expect(asB.send(projectId,next)).rejects.toMatchObject({status:404});
++ expect((await discussion(observer,a.id).read(projectId)).entries).toMatchObject([{texto:'Segunda ordem',autor:'Participante concorrente'}]);
++});
++
++it.skipIf(!dsn)('exige autoridade de edição e estado vigente da presença sem apagar autoria anterior',async()=>{
++ const a=await person('Titular atual'),b=await person('Presença histórica');
++ const projectId=await project(a.subject);
++ await grant(b.subject,projectId);
++ const asB=discussion(second,b.id);
++ const input={operationId:randomUUID(),kind:'comentario',text:'Autoria preservada'};
++ const receipt=await asB.send(projectId,input);
++ await tx(observer)(async sql=>{
++  const {rows:[prior]}=await sql.query(
++   'update public.vinculos_publicadores set atual=false where sujeito_id=$1 and atual returning id,versao,sujeito_id,conta_id,papel_vinculo,origem',
++   [b.subject]);
++  await sql.query(`insert into public.vinculos_publicadores(id,versao,sujeito_id,conta_id,papel_vinculo,origem,escopos,situacao,ativada_em)
++   values($1,$2,$3,$4,$5,$6,array['ler_privado'],'ativo',now())`,
++   [prior.id,prior.versao+1,prior.sujeito_id,prior.conta_id,prior.papel_vinculo,prior.origem]);
++ });
++ await expect(asB.recover(projectId,input.operationId)).resolves.toMatchObject({id:receipt.entry.id});
++ await expect(asB.send(projectId,{...input,operationId:randomUUID()})).rejects.toMatchObject({status:404});
++ await observer.query("update public.sujeitos_publicadores set nome_publico='Nome posterior',estado='suspenso' where id=$1",[b.subject]);
++ await expect(asB.read(projectId)).rejects.toMatchObject({status:404});
++ await expect(asB.recover(projectId,input.operationId)).rejects.toMatchObject({status:404});
++ expect((await discussion(observer,a.id).read(projectId)).entries).toMatchObject([{id:receipt.entry.id,autor:'Presença histórica'}]);
++});
