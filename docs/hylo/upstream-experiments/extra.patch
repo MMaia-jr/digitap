@@ -1,0 +1,187 @@
+diff --git a/apps/backend/api/models/comment/createComment.js b/apps/backend/api/models/comment/createComment.js
+index b961ecd..fdcbb54 100644
+--- a/apps/backend/api/models/comment/createComment.js
++++ b/apps/backend/api/models/comment/createComment.js
+@@ -2,10 +2,40 @@ import { flatten, difference, uniq } from 'lodash'
+ import { postRoom, pushToSockets, userRoom } from '../../services/Websockets'
+ import { groupIdsForPost, trackComment } from '../../../lib/analytics/track'
+ import { refineOne, refineMany } from '../util/relations'
++import { authorizeScopedComment, validateScopedComment } from './scopedCommentPolicy.cjs'
+ 
+ export default async function createComment (commenterId, opts = {}) {
+-  const { text, post, parentComment } = opts
++  const { post } = opts
++  const mentioned = RichText.getUserMentions(opts.text)
++  const isThread = post.get('type') === Post.Type.THREAD
++  const existingFollowers = await post.followers().fetch().then(f => f.pluck('id'))
++  const comment = await bookshelf.transaction(trx => saveComment(commenterId, opts, isThread, trx))
++  return finishComment(commenterId, comment, post, existingFollowers, mentioned, isThread)
++}
+ 
++// Internal-only entry point. The caller supplies a server-owned scope after
++// identifying the native user. This does not add a public GraphQL operation.
++export async function createScopedTaskComment (authenticatedActorId, text, scope) {
++  if (typeof text !== 'string' || !text.trim() || text.length > 2000) {
++    throw new Error('INVALID_SCOPED_COMMENT')
++  }
++
++  const mentioned = RichText.getUserMentions(text)
++  const { comment, post, existingFollowers } = await bookshelf.transaction(async trx => {
++    await authorizeScopedComment(trx, scope, authenticatedActorId, scope?.postId)
++    const post = await Post.find(scope.postId, { transacting: trx })
++    if (!post) throw new Error('SCOPED_COMMENT_DENIED')
++    const existingFollowers = await post.followers().fetch({ transacting: trx }).then(f => f.pluck('id'))
++    validateScopedComment(scope, authenticatedActorId, post.id)
++    const comment = await saveComment(authenticatedActorId, { post, text }, false, trx)
++    validateScopedComment(scope, authenticatedActorId, post.id)
++    return { comment, post, existingFollowers }
++  })
++  return finishComment(authenticatedActorId, comment, post, existingFollowers, mentioned, false)
++}
++
++async function saveComment (commenterId, opts, isThread, trx) {
++  const { text, post, parentComment } = opts
+   const attrs = {
+     text,
+     created_at: new Date(),
+@@ -16,43 +46,36 @@ export default async function createComment (commenterId, opts = {}) {
+     active: true,
+     created_from: opts.created_from || null
+   }
++  const comment = await new Comment(attrs).save(null, { transacting: trx })
++  if (isThread) {
++    const postUser = await PostUser.find(post.id, commenterId, { transacting: trx })
++    if (postUser) {
++      // So it doesn't show a new message in a message thread for the person adding the message
++      await postUser.updateAndSave({ last_read_at: new Date() }, { transacting: trx })
++    }
++  }
++  await createMedia(comment, opts, trx)
++  return comment
++}
+ 
+-  const mentioned = RichText.getUserMentions(text)
+-
+-  const existingFollowers = await post.followers().fetch().then(f => f.pluck('id'))
+-  const isThread = post.get('type') === Post.Type.THREAD
+-
++async function finishComment (commenterId, comment, post, existingFollowers, mentioned, isThread) {
+   const newFollowers = difference(uniq(mentioned.concat(commenterId)), existingFollowers)
++  recordComment(comment, post, isThread)
++  await createOrUpdateConnections(commenterId, existingFollowers)
++  await post.addFollowers(newFollowers)
++  await notifySockets(comment, post, isThread)
+ 
+-  return bookshelf.transaction(async (trx) => {
+-    const comment = await new Comment(attrs).save(null, { transacting: trx })
+-    if (isThread) {
+-      const postUser = await PostUser.find(post.id, commenterId, { transacting: trx })
+-      if (postUser) {
+-        // So it doesn't show a new message in a message thread for the person adding the message
+-        await postUser.updateAndSave({ last_read_at: new Date() }, { transacting: trx })
+-      }
+-    }
+-    await createMedia(comment, opts, trx)
+-    return comment
+-  }).then(async (comment) => {
+-    recordComment(comment, post, isThread)
+-    await createOrUpdateConnections(commenterId, existingFollowers)
+-    await post.addFollowers(newFollowers)
+-    await notifySockets(comment, post, isThread)
+-
+-    if (isThread) {
+-      await Queue.classMethod('Comment', 'notifyAboutMessage', { commentId: comment.id })
+-    } else {
+-      await comment.createActivities()
+-    }
++  if (isThread) {
++    await Queue.classMethod('Comment', 'notifyAboutMessage', { commentId: comment.id })
++  } else {
++    await comment.createActivities()
++  }
+ 
+-    await Queue.classMethod('Post', 'updateFromNewComment', {
+-      postId: post.id,
+-      commentId: comment.id
+-    })
+-    return comment
++  await Queue.classMethod('Post', 'updateFromNewComment', {
++    postId: post.id,
++    commentId: comment.id
+   })
++  return comment
+ }
+ 
+ export const createMedia = (comment, opts, trx) => {
+diff --git a/apps/backend/api/models/comment/scopedCommentPolicy.cjs b/apps/backend/api/models/comment/scopedCommentPolicy.cjs
+new file mode 100644
+index 0000000..72e749f
+--- /dev/null
++++ b/apps/backend/api/models/comment/scopedCommentPolicy.cjs
+@@ -0,0 +1,32 @@
++const isId = value => typeof value === 'string' && /^[1-9][0-9]{0,17}$/.test(value)
++const denied = () => new Error('SCOPED_COMMENT_DENIED')
++
++function validateScopedComment (scope, actorId, postId) {
++  if (!scope || ![scope.actorId, scope.postId, scope.groupId].every(isId) ||
++      String(actorId) !== scope.actorId || String(postId) !== scope.postId ||
++      typeof scope.isActive !== 'function' || scope.isActive() !== true) throw denied()
++}
++
++// Only the isolated lab uses this writer. The relationship table needs a
++// predicate lock here because checking existing rows does not protect against
++// a new relationship. NOWAIT makes contention fail closed without retry.
++async function authorizeScopedComment (tx, scope, actorId, postId) {
++  validateScopedComment(scope, actorId, postId)
++  await tx.raw("SET LOCAL lock_timeout = '750ms'")
++  await tx.raw('LOCK TABLE groups_posts IN SHARE MODE NOWAIT')
++  const post = await tx('posts').where({ id: scope.postId }).forShare().first()
++  const group = await tx('groups').where({ id: scope.groupId }).forShare().first()
++  const actor = await tx('users').where({ id: scope.actorId }).forShare().first()
++  const membership = await tx('group_memberships').where({
++    group_id: scope.groupId, user_id: scope.actorId
++  }).forShare().first()
++  const groupIds = await tx('groups_posts').where({ post_id: scope.postId }).pluck('group_id')
++  if (post?.active !== true || post.is_public !== false || post.type !== 'request' ||
++      group?.active !== true || group.visibility !== 0 || group.accessibility !== 0 ||
++      group.paywall !== false || actor?.active !== true || actor.email_validated !== true ||
++      membership?.active !== true || groupIds.length !== 1 || String(groupIds[0]) !== scope.groupId) throw denied()
++  validateScopedComment(scope, actorId, postId)
++  return post
++}
++
++module.exports = { authorizeScopedComment, validateScopedComment }
+diff --git a/apps/backend/test/integration/private-post-revocation.test.cjs b/apps/backend/test/integration/private-post-revocation.test.cjs
+new file mode 100644
+index 0000000..960a9cf
+--- /dev/null
++++ b/apps/backend/test/integration/private-post-revocation.test.cjs
+@@ -0,0 +1,28 @@
++// Synthetic physical regression: no upstream reset/seed runner is imported.
++const { test, before, after } = require('node:test'); const assert = require('node:assert/strict'); const fs = require('node:fs'); const path = require('node:path'); const { createRequire } = require('node:module')
++const lab = process.env.HYLO03_LAB_ROOT; assert.ok(lab, 'HYLO03_LAB_ROOT required'); const req = createRequire(path.join(lab, 'apps/backend/package.json')); const { Client } = req('pg'); const root = path.join(lab, '.hylo03'); const env = JSON.parse(fs.readFileSync(path.join(root, 'backend.private.json'))); const fixture = JSON.parse(fs.readFileSync(path.join(root, 'actors.private.json'))); const target = new URL(env.DATABASE_URL); assert.equal(target.hostname, '127.0.0.1'); assert.equal(target.port, '55432'); assert.equal(target.pathname, '/hylo03_test'); const db = new Client({ connectionString: env.DATABASE_URL }); const phase = process.env.HYLO03_PHASE; assert.match(phase, /^(red|green)$/); const trace = { phase, sourceSha256: require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(lab, 'apps/backend/api/models/Post.js'))).digest('hex'), http: [], denials: [] }; let A; let B; let C; const G = String(fixture.groupId); let H; let need; let multi; let thread; const run = phase + '-' + Date.now()
++class Session {constructor (letter) { this.actor = fixture.actors.find(a => a.letter === letter); this.cookie = '' } async gql (query, variables = {}) { const r = await fetch('http://127.0.0.1:3303/noo/graphql', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'http://127.0.0.1:3303', ...(this.cookie ? { cookie: this.cookie } : {}) }, body: JSON.stringify({ query, variables }), signal: AbortSignal.timeout(12000) }); const cookies = r.headers.getSetCookie(); if (cookies.length) this.cookie = cookies.map(c => c.split(';')[0]).join('; '); const j = await r.json(); trace.http.push({ actor: this.actor.letter, query, variables: query.includes('login(') ? { redacted: true } : variables, status: r.status, result: j }); return j } async login () { const j = await this.gql('mutation($email:String,$password:String){login(email:$email,password:$password){me{id} error}}', { email: this.actor.email, password: this.actor.password }); assert.equal(j.data?.login?.me?.id, String(this.actor.id)) }}
++const read = async (s, id) => s.gql('query($id:ID){post(id:$id){id title isPublic}}', { id }); const comment = async (s, id, text) => s.gql('mutation($data:CommentInput){createComment(data:$data){id text}}', { data: { postId: id, text } }); const message = async (s, id, text) => s.gql('mutation($data:MessageInput){createMessage(data:$data){id text}}', { data: { messageThreadId: id, text } })
++async function state (id) { return (await db.query('select (select count(*)::int from comments where post_id=$1) comments,(select count(*)::int from activities) activities,(select count(*)::int from user_connections) connections,(select jsonb_agg(to_jsonb(pu) order by user_id)::text from posts_users pu where post_id=$1) followers', [id])).rows[0] }
++async function deny (s, id, fn = comment) { const before = await state(id); const result = await fn(s, id, 'DENIED ' + run); const after = await state(id); trace.denials.push({ actor: s.actor.letter, id, before, after, result }); assert.ok(result.errors?.length, 'server must reject mutation'); assert.equal(result.data?.[fn === message ? 'createMessage' : 'createComment'], null); assert.deepEqual(after, before, 'denied mutation must not add comments, activities, connections or follower side effects') }
++async function allow (s, id, fn = comment) { const result = await fn(s, id, 'ALLOWED ' + run); assert.ok(result.data?.[fn === message ? 'createMessage' : 'createComment']?.id, JSON.stringify(result.errors)); return result }
++async function create (groups, isPublic = false) { const j = await A.gql('mutation($data:PostInput){createPost(data:$data){id title}}', { data: { type: 'request', title: 'HYLO03 ' + run, details: 'Synthetic authorization regression only', groupIds: groups, isPublic, skipLinkPreview: true } }); assert.ok(j.data?.createPost?.id, JSON.stringify(j.errors)); return j.data.createPost.id }
++async function direct (type, followers) { const id = (await db.query('insert into posts(name,type,user_id,active,is_public,created_at,updated_at) values($1,$2,$3,true,false,now(),now()) returning id', ['HYLO03 fixture ' + run, type, fixture.actors[0].id])).rows[0].id; for (const f of followers) await db.query('insert into posts_users(post_id,user_id,following,active) values($1,$2,true,$3)', [id, f.id, f.active]); return String(id) }
++before(async () => { await db.connect(); assert.equal((await db.query('select current_database() db')).rows[0].db, 'hylo03_test'); H = (await db.query("select id from groups where slug='hylo03-secondary'")).rows[0]?.id; if (!H)H = (await db.query("insert into groups(active,created_at,updated_at,name,slug,visibility,accessibility,created_by_id,settings,num_members,allow_in_public,home_route) values(true,now(),now(),'HYLO03 secondary','hylo03-secondary',2,1,$1,'{}',2,true,'/all') returning id", [fixture.actors[0].id])).rows[0].id; H = String(H); for (const gid of [G, H]) for (const a of fixture.actors.slice(0, 2)) { await db.query('update group_memberships set active=true where group_id=$1 and user_id=$2', [gid, a.id]); await db.query("insert into group_memberships(group_id,user_id,active,created_at,updated_at,settings) select $1,$2,true,now(),now(),'{}' where not exists(select 1 from group_memberships where group_id=$1 and user_id=$2)", [gid, a.id]) }A = new Session('a'); B = new Session('b'); C = new Session('c'); await A.login(); await B.login(); await C.login() })
++after(async () => { await db.end(); fs.writeFileSync(path.join(root, phase + '-evidence.json'), JSON.stringify(trace, null, 2) + '\n', { mode: 0o600 }) })
++test('private publication authorization', async t => {
++  await t.test('active member follows and comments legitimately', async () => { need = await create([G]); await allow(B, need); assert.ok((await read(B, need)).data.post) })
++  await t.test('RED reproducer: leaving last group denies read and comment despite following', async () => { const j = await B.gql('mutation($id:ID){leaveGroup(id:$id)}', { id: G }); assert.equal(j.data?.leaveGroup, G); assert.equal((await read(B, need)).data.post, null); const row = (await db.query('select following from posts_users where user_id=$1 and post_id=$2', [B.actor.id, need])).rows[0]; assert.equal(row.following, true); assert.equal((await db.query('select active from group_memberships where user_id=$1 and group_id=$2', [B.actor.id, G])).rows[0].active, false); await deny(B, need) })
++  await t.test('fresh session does not restore revoked access', async () => { const b = new Session('b'); await b.login(); assert.equal((await read(b, need)).data.post, null); await deny(b, need) })
++  await t.test('third party cannot read or write', async () => { assert.equal((await read(C, need)).data.post, null); await deny(C, need) })
++  await t.test('legitimate author remains authorized as active group member', async () => { assert.ok((await read(A, need)).data.post); await allow(A, need) })
++  await t.test('remaining active group grants access to multigroup publication', async () => { multi = await create([G, H]); assert.ok((await read(B, multi)).data.post); await allow(B, multi) })
++  await t.test('leaving final remaining group revokes multigroup access', async () => { assert.equal((await B.gql('mutation($id:ID){leaveGroup(id:$id)}', { id: H })).data.leaveGroup, H); assert.equal((await read(B, multi)).data.post, null); await deny(B, multi) })
++  await t.test('public publication permits authenticated nonmember', async () => { const id = await create([H], true); assert.ok((await read(C, id)).data.post); await allow(C, id) })
++  await t.test('following groupless private non-THREAD is not authorization', async () => { const id = await direct('request', [{ id: B.actor.id, active: true }]); assert.equal((await read(B, id)).data.post, null); await deny(B, id) })
++  await t.test('existing groupless private THREAD active participants remain authorized', async () => { thread = await direct('thread', [{ id: A.actor.id, active: true }, { id: B.actor.id, active: true }]); await allow(B, thread, message) })
++  await t.test('THREAD outsider remains denied', async () => { await deny(C, thread, message) })
++  await t.test('inactive THREAD follower is not authorized', async () => { await db.query('update posts_users set active=false where post_id=$1 and user_id=$2', [thread, B.actor.id]); await deny(B, thread, message) })
++  await t.test('group-associated THREAD follower does not bypass group revocation', async () => { const id = await direct('thread', [{ id: A.actor.id, active: true }, { id: B.actor.id, active: true }]); await db.query('insert into groups_posts(group_id,post_id) values($1,$2)', [G, id]); await deny(B, id, message) })
++  await t.test('blocked only recipient still prevents message send', async () => { await db.query('update posts_users set active=true where post_id=$1 and user_id=$2', [thread, B.actor.id]); await db.query('insert into blocked_users(user_id,blocked_user_id,created_at,updated_at) values($1,$2,now(),now())', [B.actor.id, A.actor.id]); try { await deny(B, thread, message) } finally { await db.query('delete from blocked_users where user_id=$1 and blocked_user_id=$2', [B.actor.id, A.actor.id]) } })
++})

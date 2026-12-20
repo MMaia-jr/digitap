@@ -3,7 +3,7 @@ import { useEffect,useRef,useState,useSyncExternalStore,type FormEvent } from 'r
 import { ActivityError,localStartToInstant,instantToLocalStart,type PrivateActivity } from '../lib/activities/domain';
 import type { IdeaView } from '../lib/ideas/service.server';
 import type { ActionTemplate } from '../lib/actions/catalog';
-const subscribeHydration=()=>()=>{};
+import {subscribeHydration} from '../lib/activities/tab-request';
 function suggestedDescription(idea:IdeaView){
  // A manual text revision without a new interpretation invalidates old AI suggestions.
  if(idea.revised_text!==null&&idea.revised_interpretation===null)return '';

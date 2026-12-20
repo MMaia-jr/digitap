@@ -1,0 +1,978 @@
+diff --git a/apps/backend/api/graphql/makeSchema.js b/apps/backend/api/graphql/makeSchema.js
+index fd640e1fab87200fe92efb2d0528dc21da3c6f90..17cf5c612bf3d7d7634c622f11305a5f714d89c1 100644
+--- a/apps/backend/api/graphql/makeSchema.js
++++ b/apps/backend/api/graphql/makeSchema.js
+@@ -825,7 +825,7 @@ export function makeMutations ({ fetchOne }) {
+ 
+     deleteComment: (root, { id }, context) => deleteComment(context.currentUserId, id),
+ 
+-    deleteDraft: (root, { id }, context) => deleteDraft(context.currentUserId, id),
++    deleteDraft: (root, { id, creationRequestId, expectedData }, context) => deleteDraft(context.currentUserId, id, { creationRequestId, expectedData }),
+ 
+     deleteFundingRound: (root, { id }, context) => deleteFundingRound(context.currentUserId, id),
+ 
+diff --git a/apps/backend/api/graphql/mutations/comment.test.js b/apps/backend/api/graphql/mutations/comment.test.js
+index ecdf136ea11c45f770448e310c037080224ebc67..b2af7cbc5cbe7048488bfe6b7fb4415938dfb8f6 100644
+--- a/apps/backend/api/graphql/mutations/comment.test.js
++++ b/apps/backend/api/graphql/mutations/comment.test.js
+@@ -14,7 +14,8 @@ describe('validateCommentCreateData', () => {
+       post2.save(),
+       user.save()
+     ).then(function () {
+-      return post.addFollowers([user.id])
++      return factories.group().save()
++        .then(group => user.joinGroup(group).then(() => post.groups().attach(group.id)))
+     })
+   })
+ 
+@@ -87,7 +88,7 @@ describe('createMessage', () => {
+   before(async () => {
+     u1 = await factories.user().save() // creator
+     u2 = await factories.user().save() // moderator
+-    post = await factories.post({ user_id: u1.id, active: true }).save()
++    post = await factories.post({ user_id: u1.id, active: true, type: Post.Type.THREAD }).save()
+     await post.addFollowers([u1.id, u2.id])
+   })
+ 
+diff --git a/apps/backend/api/graphql/mutations/draft.js b/apps/backend/api/graphql/mutations/draft.js
+index 8da41e487727b15c2c9064f16e61a51e6befd798..cf82aee3c04173c5069de841f6b268e4926cd66b 100644
+--- a/apps/backend/api/graphql/mutations/draft.js
++++ b/apps/backend/api/graphql/mutations/draft.js
+@@ -106,12 +106,24 @@ export async function saveDraft (userId, { type, data, postId, groupId, topicId,
+ }
+ 
+ /** Deletes a draft after verifying ownership. Returns success silently when already gone. */
+-export async function deleteDraft (userId, id) {
++export async function deleteDraft (userId, id, { creationRequestId, expectedData } = {}) {
+   const draft = await Draft.where({ id }).fetch({ require: false })
+   if (!draft) return { success: true }
+   if (String(draft.get('user_id')) !== String(userId)) {
+     throw new GraphQLError("You don't have permission to delete this draft")
+   }
++  if (creationRequestId !== undefined || expectedData !== undefined) {
++    let expected
++    try { expected = JSON.parse(expectedData) } catch { throw new GraphQLError('Invalid draft acknowledgement') }
++    if (typeof creationRequestId !== 'string' || !creationRequestId || !expected || typeof expected !== 'object' || Array.isArray(expected) || expected.creationRequestId !== creationRequestId) {
++      throw new GraphQLError('Invalid draft acknowledgement')
++    }
++    // Acknowledgement is conditional: an old tab must not erase a newer draft.
++    await bookshelf.knex('drafts').where({ id: draft.id, user_id: userId })
++      .whereRaw('data = ?::jsonb', [expectedData])
++      .whereRaw("data->>'creationRequestId' = ?", [creationRequestId]).delete()
++    return { success: true }
++  }
+   // require: false — the row may have been deleted since we fetched it (e.g. by a send)
+   await draft.destroy({ require: false })
+   return { success: true }
+diff --git a/apps/backend/api/graphql/mutations/post.js b/apps/backend/api/graphql/mutations/post.js
+index 7c28bf1cf091d3c5dd08dd5313de6e21f4efc1b6..7508eccbc1da76c2890a6c2eafba67988dabc33d 100644
+--- a/apps/backend/api/graphql/mutations/post.js
++++ b/apps/backend/api/graphql/mutations/post.js
+@@ -41,7 +41,7 @@ export function createPost (userId, data) {
+     .tap(convertedData => convertedData.groupAdminsCanEdit && assertCanAllowGroupAdminEdits(userId, convertedData.group_ids))
+     .then(async validatedData => {
+       const createdPost = await underlyingCreatePost(userId, validatedData)
+-      await deleteDraftAfterCreate(() => deletePostDraftForCreate(userId, {
++      if (!validatedData.creationRequestId) await deleteDraftAfterCreate(() => deletePostDraftForCreate(userId, {
+         groupId: validatedData.group_ids?.[0],
+         topicName: validatedData.type === 'chat' ? validatedData.topicNames?.[0] : null,
+         postType: validatedData.type || null
+diff --git a/apps/backend/api/graphql/schema.graphql b/apps/backend/api/graphql/schema.graphql
+index 33332e749e1e850e7b17284a41d47c10d1e03265..b836e23c288d3d564a82ba963b306ad1dc5b46ee 100644
+--- a/apps/backend/api/graphql/schema.graphql
++++ b/apps/backend/api/graphql/schema.graphql
+@@ -3694,7 +3694,7 @@ type Mutation {
+   # Delete a comment
+   deleteComment(id: ID): GenericResult
+   # Delete a draft by ID
+-  deleteDraft(id: ID!): GenericResult
++  deleteDraft(id: ID!, creationRequestId: ID, expectedData: String): GenericResult
+   # Delete a funding round
+   deleteFundingRound(id: ID): GenericResult
+   # Delete a group that you are a steward of
+@@ -4671,6 +4671,8 @@ input PointInput {
+ 
+ # A Post
+ input PostInput {
++  # Optional durable operation identity; omitted by legacy clients.
++  creationRequestId: ID
+   # NOT USED RIGHT NOW. Whether this post can accept financial contributions
+   acceptContributions: Boolean
+   # Was this post marked an announcement by a group moderator?
+diff --git a/apps/backend/api/models/Post.js b/apps/backend/api/models/Post.js
+index b3275b897a7145bff0dff98ccb00b96b1a087d39..54f748f65aafaf26eef96641d7331de22b9eab2a 100644
+--- a/apps/backend/api/models/Post.js
++++ b/apps/backend/api/models/Post.js
+@@ -991,7 +991,12 @@ module.exports = bookshelf.Model.extend(Object.assign({
+     const userGroupIds = await Group.pluckIdsForMember(userId)
+ 
+     if (intersection(postGroupIds, userGroupIds).length > 0) return true
+-    if (await post.isFollowed(userId)) return true
++    // Following a group post is a notification preference, not an access grant.
++    // Groupless direct-message threads instead authorize their active participants.
++    if (post.get('type') === Post.Type.THREAD && postGroupIds.length === 0) {
++      const participant = await PostUser.find(postId, userId)
++      return !!(participant && participant.get('active') && participant.get('following'))
++    }
+ 
+     return false
+   },
+diff --git a/apps/backend/api/models/post/createPost.js b/apps/backend/api/models/post/createPost.js
+index bf547df90ffbfaefc6c2f83ec5e5393ed58507e4..75c1f738e087da85ab1ea91a8f1039dae6518a39 100644
+--- a/apps/backend/api/models/post/createPost.js
++++ b/apps/backend/api/models/post/createPost.js
+@@ -2,7 +2,8 @@ import { GraphQLError } from 'graphql'
+ import { flatten, merge, pick, uniq } from 'lodash'
+ import setupPostAttrs from './setupPostAttrs'
+ import updateChildren from './updateChildren'
+-import { assertGroupsAcceptPostType } from './validatePostData'
++import validatePostData, { assertGroupsAcceptPostType } from './validatePostData'
++import { creationIdentity } from './postCreationIdentity'
+ import { groupRoom, pushToSockets } from '../../services/Websockets'
+ import { partitionImageUrls } from '../../../lib/uploader/rehostRemoteMedia'
+ import {
+@@ -12,39 +13,75 @@ import {
+ import { trackPostCreated } from '../../../lib/analytics/track'
+ 
+ export default async function createPost (userId, params) {
+-  await assertCanCreateSilentPost(userId, params)
+-  await assertGroupsAcceptPostType(params.group_ids, params.type)
+-  const { hosted: hostedImageUrls, remote: remoteImageUrls } = partitionImageUrls(params.imageUrls)
+-  return setupPostAttrs(userId, merge(Post.newPostAttrs(), params), true)
+-    .then(attrs => bookshelf.transaction(transacting =>
+-      Post.create(attrs, { transacting })
++  const identity = creationIdentity(params)
++  if (!identity) {
++    await assertCanCreateSilentPost(userId, params)
++    await assertGroupsAcceptPostType(params.group_ids, params.type)
++    return createPostOnce(userId, params).then(post => afterCommitCreation(post, userId, params))
++  }
++  return bookshelf.transaction(async transacting => {
++    // Native PG transaction-lock pattern (InvitationSend); scope to actor, never content.
++    await transacting.raw('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))', [`post-create:${userId}:${identity.key}`])
++    const groupIds = uniq((params.group_ids || []).map(String)).sort()
++    // Revocation or a destination policy update serializes with this operation.
++    await transacting('groups').whereIn('id', groupIds).orderBy('id').forShare()
++    await transacting('group_memberships').where({ user_id: userId, active: true }).whereIn('group_id', groupIds).orderBy('id').forShare()
++    await validatePostData(userId, params, { transacting })
++    await assertGroupsAcceptPostType(groupIds, params.type, { transacting })
++    await assertCanCreateSilentPost(userId, params)
++    const existing = await Post.where({ user_id: userId, creation_request_id: identity.key }).fetch({ transacting, require: false })
++    if (existing) {
++      if (existing.get('creation_payload_hash') !== identity.hash) throw new GraphQLError('Creation operation payload conflict')
++      const actualGroups = await transacting('groups_posts').where({ post_id: existing.id }).pluck('group_id')
++      const visibleGroups = await Group.selectIdsForMember(userId).transacting(transacting).pluck('groups.id')
++      if (!existing.get('active') || (!existing.get('is_public') && !actualGroups.some(id => visibleGroups.map(String).includes(String(id))))) {
++        throw new GraphQLError('Post not found')
++      }
++      existing._creationReplay = true
++      existing.setLocalId(params.localId)
++      return existing
++    }
++    return createPostOnce(userId, params, transacting, identity)
++  }).then(post => post._creationReplay ? post : afterCommitCreation(post, userId, params))
++}
++
++async function createPostOnce (userId, params, transaction, identity) {
++  const { hosted: hostedImageUrls } = partitionImageUrls(params.imageUrls)
++  return setupPostAttrs(userId, merge(Post.newPostAttrs(), params), true, { transacting: transaction })
++    .then(attrs => {
++      if (identity) Object.assign(attrs, { creation_request_id: identity.key, creation_payload_hash: identity.hash })
++      const insert = transacting => Post.create(attrs, { transacting })
+         .tap(post => afterCreatingPost(post, merge(
+           pick(params, 'localId', 'group_ids', 'imageUrl', 'videoUrl', 'docs', 'topicNames', 'memberIds', 'eventInviteeIds', 'fileUrls', 'fundingRoundId', 'announcement', 'location', 'location_id', 'proposalOptions', 'trackId', 'viewId', 'markAsReadTopicName', 'skip_link_preview', 'silent'),
+           { imageUrls: hostedImageUrls, children: params.requests, transacting }
+-        ))))
+-      .then(function (inserts) {
+-        inserts.setLocalId(params.localId)
+-        return inserts
+-      }).catch(function (error) {
+-        throw error
+-      }))
+-    .then(post => {
+-      if (remoteImageUrls.length > 0) {
+-        Queue.classMethod('Post', 'rehostAndAttachImages', {
+-          postId: post.id,
+-          userId,
+-          imageUrls: remoteImageUrls,
+-          startPosition: (hostedImageUrls || []).length
+-        }, 0)
+-      }
+-      if (post.get('type') === Post.Type.CHAT && !params.silent) {
+-        Queue.classMethod('Post', 'upsertChatActivityNotice', { postId: post.id }, 0)
+-      }
+-      trackPostCreated(post, params.group_ids)
+-      return post
++        )))
++      return (transaction ? insert(transaction) : bookshelf.transaction(insert))
++        .then(function (inserts) {
++          inserts.setLocalId(params.localId)
++          return inserts
++        }).catch(function (error) {
++          throw error
++        })
+     })
+ }
+ 
++function afterCommitCreation (post, userId, params) {
++  const { hosted: hostedImageUrls, remote: remoteImageUrls } = partitionImageUrls(params.imageUrls)
++  if (remoteImageUrls.length > 0) {
++    Queue.classMethod('Post', 'rehostAndAttachImages', {
++      postId: post.id,
++      userId,
++      imageUrls: remoteImageUrls,
++      startPosition: (hostedImageUrls || []).length
++    }, 0)
++  }
++  if (post.get('type') === Post.Type.CHAT && !params.silent) {
++    Queue.classMethod('Post', 'upsertChatActivityNotice', { postId: post.id }, 0)
++  }
++  trackPostCreated(post, params.group_ids)
++  return post
++}
++
+ /**
+  * Rejects silent creates from anyone who is not a steward of every destination group.
+  * A silent post also cannot be an announcement.
+diff --git a/apps/backend/api/models/post/setupPostAttrs.js b/apps/backend/api/models/post/setupPostAttrs.js
+index 75965047b0c47bfcf55b67c7eede1a49bdfa207f..491392a937bcc0b52a11a9e2ce883407f100820d 100644
+--- a/apps/backend/api/models/post/setupPostAttrs.js
++++ b/apps/backend/api/models/post/setupPostAttrs.js
+@@ -1,10 +1,10 @@
+ import { merge, pick } from 'lodash'
+ import { getOr } from 'lodash/fp'
+ 
+-export default async function setupPostAttrs (userId, params, create = false) {
++export default async function setupPostAttrs (userId, params, create = false, { transacting } = {}) {
+   if (params.isPublic) {
+     // Don't allow creating a public post unless at least one of the post's groups has allow_in_public set to true
+-    const groups = await Group.query(q => q.whereIn('id', params.group_ids)).fetchAll()
++    const groups = await Group.query(q => q.whereIn('id', params.group_ids)).fetchAll({ transacting })
+     const allowedToMakePublic = groups.find(g => g.get('allow_in_public'))
+     if (!allowedToMakePublic) params.isPublic = false
+   }
+diff --git a/apps/backend/api/models/post/validatePostData.js b/apps/backend/api/models/post/validatePostData.js
+index 78b869629c6dbb0889fe839e3b12f9fbf55322f7..04fbb56f7eb526fdd8aab0f4f886d5d6bea822c9 100644
+--- a/apps/backend/api/models/post/validatePostData.js
++++ b/apps/backend/api/models/post/validatePostData.js
+@@ -81,11 +81,11 @@ export const POST_TYPE_NOT_ACCEPTED = 'POST_TYPE_NOT_ACCEPTED'
+  * @param {string} postType - Post type being created
+  * @returns {Promise<void>}
+  */
+-export async function assertGroupsAcceptPostType (groupIds, postType) {
++export async function assertGroupsAcceptPostType (groupIds, postType, { transacting } = {}) {
+   if (!postType || !RESTRICTED_POST_TYPES.includes(postType)) return
+   if (isEmpty(groupIds)) return
+ 
+-  const groups = await Group.query(q => q.whereIn('id', groupIds)).fetchAll()
++  const groups = await Group.query(q => q.whereIn('id', groupIds)).fetchAll({ transacting })
+   // Keep the order the destinations were given in (the To field's order)
+   const position = id => groupIds.findIndex(gid => String(gid) === String(id))
+   const blockers = sortBy(groups.models, g => position(g.id))
+@@ -95,7 +95,7 @@ export async function assertGroupsAcceptPostType (groupIds, postType) {
+   const parentIds = uniq(blockers.filter(g => g.get('type') === 'space' && g.get('parent_id')).map(g => g.get('parent_id')))
+   const parentNames = {}
+   if (parentIds.length > 0) {
+-    const parents = await Group.query(q => q.whereIn('id', parentIds)).fetchAll()
++    const parents = await Group.query(q => q.whereIn('id', parentIds)).fetchAll({ transacting })
+     parents.models.forEach(parent => { parentNames[String(parent.id)] = parent.get('name') })
+   }
+ 
+@@ -106,7 +106,7 @@ export async function assertGroupsAcceptPostType (groupIds, postType) {
+   })
+ }
+ 
+-export default function validatePostData (userId, data, { skipMembershipCheck = false } = {}) {
++export default function validatePostData (userId, data, { skipMembershipCheck = false, transacting } = {}) {
+   const allowedTypes = [Post.Type.ACTION, Post.Type.CHAT, Post.Type.REQUEST, Post.Type.OFFER, Post.Type.DISCUSSION, Post.Type.PROJECT, Post.Type.EVENT, Post.Type.RESOURCE, Post.Type.PROPOSAL, Post.Type.SUBMISSION]
+   if (data.type && !includes(allowedTypes, data.type)) {
+     throw new GraphQLError('not a valid type')
+@@ -126,6 +126,11 @@ export default function validatePostData (userId, data, { skipMembershipCheck =
+ 
+   if (skipMembershipCheck) return Promise.resolve()
+ 
++  if (transacting) {
++    return Group.selectIdsForMember(userId).transacting(transacting).pluck('groups.id')
++      .then(ids => data.group_ids.every(id => ids.map(String).includes(String(id))) ? Promise.resolve() : Promise.reject(new GraphQLError('unable to post to all those groups')))
++  }
++
+   return Group.allHaveMember(data.group_ids, userId)
+     .then(ok => ok ? Promise.resolve() : Promise.reject(new GraphQLError('unable to post to all those groups')))
+ }
+diff --git a/apps/backend/test/unit/models/Post.test.js b/apps/backend/test/unit/models/Post.test.js
+index 9c2b8144b18ed689aabf0b93b4ebc393528aae14..94c0c44f66c2ded443ae057789198e88939db81d 100644
+--- a/apps/backend/test/unit/models/Post.test.js
++++ b/apps/backend/test/unit/models/Post.test.js
+@@ -149,10 +149,27 @@ describe('Post', function () {
+       expect(visible).to.be.false
+     })
+ 
+-    it('is true if the user is following the post', () => {
++    it('does not grant access to a private group post solely through following', () => {
+       return post.addFollowers([user.id])
+       .then(() => Post.isVisibleToUser(post.id, user.id))
+-      .then(visible => expect(visible).to.be.true)
++      .then(visible => expect(visible).to.be.false)
++    })
++
++    it('preserves active participants of a groupless direct-message thread', async () => {
++      await post.groups().detach()
++      await post.save({ type: Post.Type.THREAD }, { patch: true })
++      await post.addFollowers([user.id])
++      const visible = await Post.isVisibleToUser(post.id, user.id)
++      expect(visible).to.be.true
++    })
++
++    it('rejects an inactive participant of a groupless thread', async () => {
++      await post.groups().detach()
++      await post.save({ type: Post.Type.THREAD }, { patch: true })
++      await post.addFollowers([user.id])
++      await PostUser.where({ post_id: post.id, user_id: user.id }).save({ active: false }, { patch: true })
++      const visible = await Post.isVisibleToUser(post.id, user.id)
++      expect(visible).to.be.false
+     })
+   })
+ 
+diff --git a/apps/web/src/components/PostEditor/PostEditor.js b/apps/web/src/components/PostEditor/PostEditor.js
+index 223723919030b202cab2ec5bf1052b61f4d8dc23..6ae18e5f1050a444ce21d923e1773dad22f4173d 100644
+--- a/apps/web/src/components/PostEditor/PostEditor.js
++++ b/apps/web/src/components/PostEditor/PostEditor.js
+@@ -1,5 +1,6 @@
+ /* global DOMParser */
+ import { cn } from 'util/index'
++import { v4 as uuidv4 } from 'uuid'
+ import useTour from 'tours/useTour'
+ import { POST_EDITOR_TOUR_ID, postEditorTourSteps } from 'tours/postEditorTour'
+ import { debounce, get, isEqual, isEmpty, uniqBy, uniqueId } from 'lodash/fp'
+@@ -288,7 +289,7 @@ function PostEditorInner ({
+   const topicName = customTopicName || (routeParams.topicName && decodeURIComponent(routeParams.topicName))
+   const topic = useSelector(state => getTopicForCurrentRoute(state, topicName))
+ 
+-  const { loadedData: serverLoadedData, isLoaded: serverDraftLoaded, saveDraft: saveServerDraft, cancelPendingSave, clearDraft } = useDraft({
++  const { loadedData: serverLoadedData, isLoaded: serverDraftLoaded, saveDraft: saveServerDraft, flushSaveDraft, cancelPendingSave, clearDraft } = useDraft({
+     type: 'post',
+     postId: editing ? editingPostId : undefined,
+     groupId: currentGroup?.id,
+@@ -305,6 +306,8 @@ function PostEditorInner ({
+     return `new:${currentGroup?.id || 'none'}:${createPostType || 'none'}`
+   }, [editing, editingPostId, currentGroup?.id, createPostType])
+ 
++  const creationKeysRef = useRef({})
++
+   const loadDraftJSON = useCallback(() => {
+     if (!serverLoadedData) return null
+     try {
+@@ -425,6 +428,7 @@ function PostEditorInner ({
+       type: createPostType,
+       votingMethod: VOTING_METHOD_SINGLE,
+       ...(inputPost || {}),
++      creationRequestId: editing ? undefined : (creationKeysRef.current[draftContextKey] ||= uuidv4()),
+       // The chat room loads its posts without their groups. A chat only lives in its
+       // room's group, which the route gives us, so use that (as the inline chat edit does)
+       ...(editing && inputPost?.type === 'chat' && isEmpty(inputPost.groups) && currentGroup ? { groups: [currentGroup] } : {}),
+@@ -434,7 +438,7 @@ function PostEditorInner ({
+       startTime: typeof inputPost?.startTime === 'string' ? new Date(inputPost.startTime) : (inputPost?.startTime || prefilledEventTimes.startTime),
+       endTime: typeof inputPost?.endTime === 'string' ? new Date(inputPost.endTime) : (inputPost?.endTime || prefilledEventTimes.endTime)
+     }
+-  }, [inputPost?.id, inputPost?.location, inputPost?.locationId, inputPost?.linkPreview?.id, inputPost?.linkPreviewFeatured, createPostType, currentGroup, topic, context, editing, eventDateParam, inputPost?.startTime, inputPost?.endTime, currentTrack?.actionDescriptor, selectedLocation, t])
++  }, [inputPost?.id, inputPost?.location, inputPost?.locationId, inputPost?.linkPreview?.id, inputPost?.linkPreviewFeatured, createPostType, currentGroup, topic, context, editing, draftContextKey, eventDateParam, inputPost?.startTime, inputPost?.endTime, currentTrack?.actionDescriptor, selectedLocation, t])
+ 
+   const [currentPost, setCurrentPostState] = useState(initialPost)
+   const [editorInitialContent, setEditorInitialContent] = useState(initialPost.details || '')
+@@ -900,6 +904,10 @@ function PostEditorInner ({
+    */
+   const reset = useCallback(() => {
+     syncDetailsToCurrentPost.cancel()
++    isSubmittingRef.current = false
++    setIsSubmitting(false)
++    const nextCreationRequestId = editing ? undefined : uuidv4()
++    if (!editing) creationKeysRef.current[draftContextKey] = nextCreationRequestId
+     const details = initialPost.details || ''
+     detailsHtmlRef.current = details
+     editorRef.current?.setContent(details)
+@@ -907,6 +915,7 @@ function PostEditorInner ({
+     dispatch(clearLinkPreview())
+     setCurrentPost(() => ({
+       ...initialPost,
++      creationRequestId: nextCreationRequestId,
+       linkPreview: initialPost.linkPreview || null,
+       linkPreviewFeatured: !!initialPost.linkPreviewFeatured
+     }))
+@@ -1378,6 +1387,7 @@ function PostEditorInner ({
+       const postToSave = {
+         id,
+         acceptContributions,
++        creationRequestId: isEditing ? undefined : currentPost.creationRequestId,
+         budget,
+         commenters: [], // For optimistic display of the new post
+         createdAt: DateTimeHelpers.dateTimeNow(getLocaleFromLocalStorage()).toISO(), // For optimistic display of the new post
+@@ -1426,6 +1436,19 @@ function PostEditorInner ({
+       }
+ 
+       const saveFunc = isEditing ? updatePost : createPost
++      const creationDraft = !isEditing ? JSON.stringify(buildPostDraftPayload({ ...currentPost, details, creationRequestId: postToSave.creationRequestId })) : null
++      let confirmedDraftId
++      if (creationDraft) {
++        try {
++          confirmedDraftId = await flushSaveDraft(creationDraft, { force: true, throwOnError: true })
++          if (!confirmedDraftId) throw new Error('Draft persistence was not confirmed')
++        } catch (error) {
++          isSubmittingRef.current = false
++          setIsSubmitting(false)
++          setSaveError(postSaveErrorMessage(error, t, i18n?.language))
++          return
++        }
++      }
+       setAnnouncementSelected(false)
+       if (onSave) onSave(postToSave)
+       // Prevent any draft saves triggered by re-renders during or after the mutation.
+@@ -1443,7 +1466,7 @@ function PostEditorInner ({
+         savedPost = { error: true, payload: error }
+       }
+       if (!savedPost?.error) {
+-        await clearDraft()
++        await clearDraft({ deleteOnServer: true, creationRequestId: isEditing ? undefined : postToSave.creationRequestId, expectedData: creationDraft || undefined, confirmedDraftId })
+         setIsDirty(false)
+         if (afterSave) {
+           const returnedPost = isEditing
+@@ -1463,7 +1486,7 @@ function PostEditorInner ({
+       setIsSubmitting(false)
+       throw error
+     }
+-  }, [afterSave, announcementSelected, cancelPendingSave, clearDraft, currentFundingRound?.id, currentPost, currentTrack?.id, currentUser, dispatch, editing, editingPost?.type, editingPost?.creator?.id, fileAttachments, imageAttachments, isEditing, isOtherEditor, onSave, selectedLocation, setIsDirty, showGroupAdminsCanEdit, syncDetailsToCurrentPost, t, i18n?.language, viewId])
++  }, [afterSave, announcementSelected, cancelPendingSave, clearDraft, flushSaveDraft, currentFundingRound?.id, currentPost, currentTrack?.id, currentUser, dispatch, editing, editingPost?.type, editingPost?.creator?.id, fileAttachments, imageAttachments, isEditing, isOtherEditor, onSave, selectedLocation, setIsDirty, showGroupAdminsCanEdit, syncDetailsToCurrentPost, t, i18n?.language, viewId])
+ 
+   /** Adds an image or file dropped or pasted onto the description as an attachment */
+   const handleDroppedAttachment = useCallback((attachment) => {
+diff --git a/apps/web/src/components/PostEditor/PostEditor.test.js b/apps/web/src/components/PostEditor/PostEditor.test.js
+index 5a258a2fa6afa36e4c984f408a89c5b3c47aa8a4..8c3c09911a63c1bfcecb40dd9b7cbc34ee00c54c 100644
+--- a/apps/web/src/components/PostEditor/PostEditor.test.js
++++ b/apps/web/src/components/PostEditor/PostEditor.test.js
+@@ -63,6 +63,8 @@ function testProviders ({ withLinkPreview, postType = 'discussion', title = 'Tes
+ describe('PostEditor', () => {
+   beforeEach(() => {
+     mockGraphqlServer.use(
++      graphql.mutation('DeleteDraft', () => HttpResponse.json({ data: { deleteDraft: { success: true } } })),
++      graphql.mutation('SaveDraft', ({ variables }) => HttpResponse.json({ data: { saveDraft: { ...variables, id: 'draft-operation', updatedAt: '2026-12-14T00:00:00Z' } } })),
+       graphql.query('FetchPost', () => {
+         return HttpResponse.json({
+           data: {
+@@ -125,6 +127,41 @@ describe('PostEditor', () => {
+   })
+ 
+   describe('for a new post', () => {
++    it('starts a distinct operation after explicit reset in the same mounted editor', async () => {
++      createPost.mockClear()
++      const ref = React.createRef()
++      render(<PostEditor ref={ref} {...baseProps} post={{ type: 'discussion', title: 'Same content', groups: [{ id: '1', name: 'Test Group' }] }} />, { wrapper: testProviders() })
++      await userEvent.click(await screen.findByTestId('post-editor-submit'))
++      await waitFor(() => expect(createPost).toHaveBeenCalledTimes(1))
++      const first = createPost.mock.calls[0][0].creationRequestId
++      await act(async () => ref.current.resetToInitial())
++      await userEvent.click(screen.getByTestId('post-editor-submit'))
++      await waitFor(() => expect(createPost).toHaveBeenCalledTimes(2))
++      expect(createPost.mock.calls[1][0].creationRequestId).not.toBe(first)
++    })
++
++    it('does not create until operation identity is persisted in the native draft', async () => {
++      createPost.mockClear()
++      mockGraphqlServer.use(graphql.mutation('SaveDraft', () => HttpResponse.json({ data: { saveDraft: null }, errors: [{ message: 'Synthetic draft persistence failure' }] })))
++      renderComponent({ post: { type: 'discussion', title: 'Hello', groups: [{ id: '1', name: 'Test Group' }] } })
++      await userEvent.click(await screen.findByTestId('post-editor-submit'))
++      await screen.findByTestId('post-editor-save-error')
++      expect(createPost).not.toHaveBeenCalled()
++    })
++
++    it('retains the same operation key across a failed submission and retry', async () => {
++      createPost.mockClear()
++      createPost.mockImplementationOnce(() => ({ type: 'CREATE_POST', error: true, payload: new Error('synthetic lost response') }))
++      renderComponent({ post: { type: 'discussion', title: 'Hello', groups: [{ id: '1', name: 'Test Group' }] } })
++      await userEvent.click(await screen.findByTestId('post-editor-submit'))
++      await screen.findByTestId('post-editor-save-error')
++      const key = createPost.mock.calls[0][0].creationRequestId
++      expect(key).toMatch(/^[0-9a-f-]{36}$/)
++      await userEvent.click(screen.getByTestId('post-editor-submit'))
++      await waitFor(() => expect(createPost).toHaveBeenCalledTimes(2))
++      expect(createPost.mock.calls[1][0].creationRequestId).toBe(key)
++    })
++
+     it('posts while another createPost is still pending', async () => {
+       createPost.mockClear()
+       render(
+@@ -594,7 +631,7 @@ describe('PostEditor', () => {
+     // The chat room loads posts without their groups; the route's group stands in so the edit can be saved
+     it('uses the route group when the stored chat post has no groups', async () => {
+       jest.spyOn(require('react-router-dom'), 'useParams').mockReturnValue({ groupSlug: 'test-group', postId: '1' })
+-      renderComponent({ editing: true }, { postType: 'chat', title: '', groups: [], details: '<p>hello chat</p>' })
++      renderComponent({ editing: true, autoFocus: false }, { postType: 'chat', title: '', groups: [], details: '<p>hello chat</p>' })
+ 
+       const submit = await screen.findByTestId('post-editor-submit')
+       await waitFor(() => expect(screen.getByText('Editing Chat')).toBeInTheDocument())
+diff --git a/apps/web/src/components/PostEditor/postDraftUtils.js b/apps/web/src/components/PostEditor/postDraftUtils.js
+index 21751f65481df94b2566a343621d739c70d9cf41..431c26c37e8aab2183e22c5f7fdf76e273c7663b 100644
+--- a/apps/web/src/components/PostEditor/postDraftUtils.js
++++ b/apps/web/src/components/PostEditor/postDraftUtils.js
+@@ -16,6 +16,7 @@ const normalizeDate = value => {
+ 
+ export const buildPostDraftPayload = (post = {}) => ({
+   title: post.title || '',
++  creationRequestId: post.creationRequestId || undefined,
+   details: post.details || '',
+   type: post.type || '',
+   topics: serializeTopics(post.topics),
+diff --git a/apps/web/src/components/PostEditor/postDraftUtils.test.js b/apps/web/src/components/PostEditor/postDraftUtils.test.js
+index 420733ba14fb745d2c60cd3bb9755e9c47b7083c..c362390868d0fd68ef86a495999e9fdefc96ab87 100644
+--- a/apps/web/src/components/PostEditor/postDraftUtils.test.js
++++ b/apps/web/src/components/PostEditor/postDraftUtils.test.js
+@@ -51,3 +51,13 @@ describe('mergeDraftIntoPost', () => {
+     expect(result.linkPreviewFeatured).toBe(false)
+   })
+ })
++
++describe('creation operation identity', () => {
++  it('keeps the stable operation key when serializing and recovering a draft', () => {
++    const { buildPostDraftPayload } = require('./postDraftUtils')
++    const creationRequestId = 'd89b9f01-32f5-4557-a4c0-578afefb603a'
++    const draft = buildPostDraftPayload({ title: 'same content', creationRequestId })
++    expect(draft.creationRequestId).toBe(creationRequestId)
++    expect(mergeDraftIntoPost({}, draft).creationRequestId).toBe(creationRequestId)
++  })
++})
+diff --git a/apps/web/src/graphql/mutations/createPostMutation.js b/apps/web/src/graphql/mutations/createPostMutation.js
+index 256aeb7b7d09ffc1c8381c8c8f54f5293242c3bf..2b2c210cdbed9f6bef32a7101c8a2d03208ea2b6 100644
+--- a/apps/web/src/graphql/mutations/createPostMutation.js
++++ b/apps/web/src/graphql/mutations/createPostMutation.js
+@@ -2,6 +2,7 @@ import postFieldsFragment from '@graphql/fragments/postFieldsFragment'
+ 
+ export default
+ `mutation CreatePost (
++  $creationRequestId: ID,
+   $acceptContributions: Boolean,
+   $announcement: Boolean,
+   $budget: String,
+@@ -40,6 +41,7 @@ export default
+   $viewId: ID
+ ) {
+   createPost(data: {
++    creationRequestId: $creationRequestId,
+     acceptContributions: $acceptContributions,
+     announcement: $announcement,
+     budget: $budget,
+diff --git a/apps/web/src/hooks/useDraft.js b/apps/web/src/hooks/useDraft.js
+index dd49c49aa0861fb0bebbe073b7cc2f12fe3b61a1..e0b1df60664b6aee3207899723aaff90479157db 100644
+--- a/apps/web/src/hooks/useDraft.js
++++ b/apps/web/src/hooks/useDraft.js
+@@ -259,6 +259,7 @@ export default function useDraft ({
+         navigateTo: ctx.navigateTo
+       }))
+       const saved = result?.payload?.data?.saveDraft
++      if (!saved?.id && options.throwOnError) throw new Error('Draft persistence was not confirmed')
+       if (saved?.id) {
+         activeDraftIdRef.current = saved.id
+       }
+@@ -266,10 +267,12 @@ export default function useDraft ({
+         lastSavedDedupeKeyRef.current = dedupeKey
+         window.dispatchEvent(new Event('hylo:drafts-changed'))
+       }
++      return saved?.id
+     } catch (err) {
+       if (process.env.NODE_ENV === 'development') {
+         console.warn('[useDraft] flush save failed:', err)
+       }
++      if (options.throwOnError) throw err
+     } finally {
+       isSavingRef.current = false
+     }
+@@ -296,7 +299,7 @@ export default function useDraft ({
+    * draft?.id so that this callback is stable and does not cause dependent effects to
+    * re-run when the draft is removed from the Redux store.
+    */
+-  const clearDraft = useCallback(async ({ deleteOnServer = true } = {}) => {
++  const clearDraft = useCallback(async ({ deleteOnServer = true, creationRequestId, expectedData, confirmedDraftId } = {}) => {
+     if (saveTimerRef.current) {
+       clearTimeout(saveTimerRef.current)
+       saveTimerRef.current = null
+@@ -304,7 +307,7 @@ export default function useDraft ({
+     pendingSaveRef.current = null
+ 
+     // Use the ref — it is always current and does not make this callback unstable.
+-    const idToDelete = deleteOnServer ? activeDraftIdRef.current : null
++    const idToDelete = deleteOnServer ? (confirmedDraftId ?? activeDraftIdRef.current) : null
+ 
+     dispatch(removeDraftByContext(contextRef.current))
+ 
+@@ -316,7 +319,7 @@ export default function useDraft ({
+     }
+ 
+     try {
+-      await dispatch(deleteDraft(idToDelete))
++      await dispatch(deleteDraft(idToDelete, { creationRequestId, expectedData }))
+       activeDraftIdRef.current = null
+       lastSavedDedupeKeyRef.current = null
+       window.dispatchEvent(new Event('hylo:drafts-changed'))
+diff --git a/apps/web/src/routes/AuthLayoutRouter/AuthLayoutRouter.js b/apps/web/src/routes/AuthLayoutRouter/AuthLayoutRouter.js
+index 83b6894d3ba23aa8c20aaf8541fbdf32bc98ceb4..ef22b31962116b0c09a3c709e37dfbda7cfb7f84 100644
+--- a/apps/web/src/routes/AuthLayoutRouter/AuthLayoutRouter.js
++++ b/apps/web/src/routes/AuthLayoutRouter/AuthLayoutRouter.js
+@@ -316,14 +316,24 @@ export default function AuthLayoutRouter (props) {
+     }
+   }, [])
+ 
+-  // Clear mobile nav inline styles when resizing to desktop
++  // Keep the drawer's current state when crossing the mobile breakpoint.
+   useEffect(() => {
+     const handleResize = () => {
++      const navEl = navContainerRef.current
++      const backdropEl = backdropRef.current
+       if (!isDrawerNavLayout(window.innerWidth)) {
+-        const navEl = navContainerRef.current
+-        const backdropEl = backdropRef.current
+         if (navEl) { navEl.style.transform = ''; navEl.style.transition = '' }
+         if (backdropEl) { backdropEl.style.opacity = '0'; backdropEl.style.pointerEvents = 'none' }
++      } else {
++        if (navEl) {
++          navEl.style.transition = ''
++          navEl.style.transform = isNavOpenRef.current ? 'translateX(0%)' : 'translateX(-100%)'
++        }
++        if (backdropEl) {
++          backdropEl.style.transition = ''
++          backdropEl.style.opacity = isNavOpenRef.current ? '1' : '0'
++          backdropEl.style.pointerEvents = isNavOpenRef.current ? 'auto' : 'none'
++        }
+       }
+     }
+     window.addEventListener('resize', handleResize)
+diff --git a/apps/web/src/store/actions/createPost.js b/apps/web/src/store/actions/createPost.js
+index c08ee1e7b86f32eee30c5f59387e1bc70cca0c35..c3af84a0801e5a9e97e250a4528f09f53a4d10cf 100644
+--- a/apps/web/src/store/actions/createPost.js
++++ b/apps/web/src/store/actions/createPost.js
+@@ -9,6 +9,7 @@ export default function createPost (postParams) {
+   const {
+     acceptContributions,
+     budget,
++    creationRequestId,
+     completionAction,
+     completionActionSettings,
+     details,
+@@ -56,6 +57,7 @@ export default function createPost (postParams) {
+         acceptContributions,
+         announcement: sendAnnouncement,
+         budget,
++        creationRequestId,
+         completionAction,
+         completionActionSettings,
+         details,
+@@ -71,9 +73,10 @@ export default function createPost (postParams) {
+         isPublic,
+         isStrictProposal,
+         markAsReadTopicName,
+-        linkPreviewId,
+-        linkPreviewFeatured,
+-        skipLinkPreview,
++        linkPreviewId: creationRequestId && linkPreviewId === null ? undefined : linkPreviewId,
++        // Draft hydration defaults these create-only options to false.
++        linkPreviewFeatured: creationRequestId && linkPreviewFeatured === false ? undefined : linkPreviewFeatured,
++        skipLinkPreview: creationRequestId && skipLinkPreview === false ? undefined : skipLinkPreview,
+         localId: localId || uniqueId('post_'), // to match the optimistically created post and replace it with the real one
+         location,
+         locationId,
+diff --git a/apps/web/src/store/actions/draftActions.js b/apps/web/src/store/actions/draftActions.js
+index 9a95399c6a52d90d71b088038875fefbb1f01e33..f246fa8982c35912676a4180ebd82052c4155cb3 100644
+--- a/apps/web/src/store/actions/draftActions.js
++++ b/apps/web/src/store/actions/draftActions.js
+@@ -90,16 +90,16 @@ export function saveDraft ({ type, data, postId, groupId, topicId, messageThread
+   }
+ }
+ 
+-export function deleteDraft (id) {
++export function deleteDraft (id, { creationRequestId, expectedData } = {}) {
+   return {
+     type: DELETE_DRAFT,
+     graphql: {
+-      query: `mutation DeleteDraft($id: ID!) {
+-        deleteDraft(id: $id) {
++      query: `mutation DeleteDraft($id: ID!, $creationRequestId: ID, $expectedData: String) {
++        deleteDraft(id: $id, creationRequestId: $creationRequestId, expectedData: $expectedData) {
+           success
+         }
+       }`,
+-      variables: { id }
++      variables: { id, creationRequestId, expectedData }
+     },
+     meta: { id }
+   }
+diff --git a/apps/web/src/store/reducers/returnToPath.js b/apps/web/src/store/reducers/returnToPath.js
+index 3d66b90ede9e5bf5162bb1c4f7256893da6d4c79..70d9b9f63a9bbbb4f69ddbd7dac454af8bbe8792 100644
+--- a/apps/web/src/store/reducers/returnToPath.js
++++ b/apps/web/src/store/reducers/returnToPath.js
+@@ -1,4 +1,4 @@
+-import { isEmpty } from 'lodash/fp'
++import { safeReturnToPath } from 'util/returnToPath'
+ import { LOGOUT, SET_RETURN_TO_PATH } from 'store/constants'
+ 
+ // The initial state is set from localStorage such that on reload
+@@ -7,16 +7,20 @@ import { LOGOUT, SET_RETURN_TO_PATH } from 'store/constants'
+ // want to do any of this through redux as it's pretty much just doing
+ // localstate stuff. Keeping both for now to honor existing use of
+ // selectors and actions.
+-export const initialState = (typeof window !== 'undefined')
+-  ? JSON.parse(window.localStorage.getItem('returnToPath'))
+-  : {}
++function readStoredReturnToPath () {
++  try {
++    return typeof window === 'undefined' ? null : safeReturnToPath(JSON.parse(window.localStorage.getItem('returnToPath')))
++  } catch {
++    return null
++  }
++}
++
++export const initialState = readStoredReturnToPath()
+ 
+ export default function returnToPath (state = initialState, { type, payload }) {
+   switch (type) {
+     case SET_RETURN_TO_PATH: {
+-      const returnToPath = isEmpty(payload.returnToPath)
+-        ? null
+-        : payload.returnToPath
++      const returnToPath = safeReturnToPath(payload?.returnToPath)
+ 
+       setReturnToPathLocalState(returnToPath)
+ 
+@@ -37,6 +41,6 @@ export default function returnToPath (state = initialState, { type, payload }) {
+ export const setReturnToPathLocalState = returnToPath => {
+   // Needed for production build
+   if ((typeof window !== 'undefined')) {
+-    window.localStorage.setItem('returnToPath', JSON.stringify(returnToPath))
++    window.localStorage.setItem('returnToPath', JSON.stringify(safeReturnToPath(returnToPath)))
+   }
+ }
+diff --git a/apps/web/src/util/returnToPath.js b/apps/web/src/util/returnToPath.js
+index fdc40be95e62f749f18c7cb2764cf259173ec645..e94f0532f7088377a0de57f640d84141181601ca 100644
+--- a/apps/web/src/util/returnToPath.js
++++ b/apps/web/src/util/returnToPath.js
+@@ -1,8 +1,35 @@
++function hasUnsafeCharacters (value) {
++  return [...value].some(character => character === '\\' || character.charCodeAt(0) < 32 || character.charCodeAt(0) === 127)
++}
++
++/** A return destination is navigation only, never an authorization grant. */
++export function safeReturnToPath (value) {
++  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return null
++  if (hasUnsafeCharacters(value)) return null
++  try {
++    let pathname = value.split(/[?#]/)[0]
++    for (let i = 0; i < 4; i++) {
++      if (pathname.startsWith('//') || hasUnsafeCharacters(pathname)) return null
++      if (new URL('https://hylo.invalid' + pathname).pathname.startsWith('//')) return null
++      const decoded = decodeURIComponent(pathname)
++      if (decoded === pathname) break
++      pathname = decoded
++      if (i === 3) return null
++    }
++    const url = new URL(value, 'https://hylo.invalid')
++    if (url.origin !== 'https://hylo.invalid') return null
++    return url.pathname + url.search + url.hash
++  } catch {
++    return null
++  }
++}
++
+ /**
+  * True when a stored return path carries group invite credentials (join link or email invite).
+  * @param {string|null|undefined} returnToPath
+  */
+ export function isInviteReturnPath (returnToPath) {
++  returnToPath = safeReturnToPath(returnToPath)
+   if (!returnToPath) return false
+   try {
+     const url = new URL(returnToPath, 'https://hylo.com')
+@@ -18,6 +45,7 @@ export function isInviteReturnPath (returnToPath) {
+  * @param {string} returnToPath
+  */
+ export function isAtReturnToPath (location, returnToPath) {
++  returnToPath = safeReturnToPath(returnToPath)
+   if (!returnToPath) return false
+   try {
+     const dest = new URL(returnToPath, 'https://hylo.com')
+@@ -34,6 +62,7 @@ export function isAtReturnToPath (location, returnToPath) {
+  * @param {string|null|undefined} returnToPath - path + query to come back to
+  */
+ export function authPathWithReturnTo (authPath, returnToPath) {
++  returnToPath = safeReturnToPath(returnToPath)
+   if (!returnToPath || returnToPath === '/') return authPath
+   return `${authPath}?returnToUrl=${encodeURIComponent(returnToPath)}`
+ }
+diff --git a/apps/web/src/util/returnToPath.test.js b/apps/web/src/util/returnToPath.test.js
+index cc5dbd0c93fbddb1f015b60a8fec496de0ce8d7b..edd1bda8f15fd72d6c87b58188e1c29ec68b217c 100644
+--- a/apps/web/src/util/returnToPath.test.js
++++ b/apps/web/src/util/returnToPath.test.js
+@@ -41,3 +41,15 @@ describe('authPathWithReturnTo', () => {
+     expect(authPathWithReturnTo('/login', undefined)).toBe('/login')
+   })
+ })
++
++describe('safe local return destinations', () => {
++  it.each(['https://evil.invalid/a', '//evil.invalid/a', '/groups/..//example.invalid', '/groups/../%2fexample.invalid', '/\\evil.invalid', '/%2f%2fevil.invalid', '/%255c%255cevil.invalid', '/bad%ZZ', '/a\nLocation:evil', { pathname: '/groups/a' }, 42])('does not transport an unsafe destination %p', value => {
++    expect(authPathWithReturnTo('/login', value)).toBe('/login')
++    expect(isAtReturnToPath({ pathname: '/a', search: '' }, value)).toBe(false)
++  })
++  it('preserves a local request intent and an invite token', () => {
++    const path = '/groups/a/about?accessCode=synthetic&newPostType=request&create=post'
++    const link = authPathWithReturnTo('/login', path)
++    expect(new URL(link, 'https://hylo.com').searchParams.get('returnToUrl')).toBe(path)
++  })
++})
+diff --git a/packages/graphql/mutations/createPostMutation.js b/packages/graphql/mutations/createPostMutation.js
+index 975ff6936fdf0af2d590aecf8fd7b764d3a2d1dc..f89d3e50a895858dda380d713e6d59bd3a85d493 100644
+--- a/packages/graphql/mutations/createPostMutation.js
++++ b/packages/graphql/mutations/createPostMutation.js
+@@ -14,6 +14,7 @@ import postFieldsFragment from '../fragments/postFieldsFragment'
+ 
+ export default gql`
+   mutation CreatePostMutation (
++    $creationRequestId: ID,
+     $type: String,
+     $title: String,
+     $details: String,
+@@ -41,6 +42,7 @@ export default gql`
+     $markAsReadTopicName: String
+   ) {
+     createPost(data: {
++      creationRequestId: $creationRequestId,
+       type: $type,
+       title: $title,
+       details: $details,
+diff --git a/apps/backend/api/models/post/postCreationIdentity.js b/apps/backend/api/models/post/postCreationIdentity.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..2ccf4a815646229849232ffb5807ac18780f4d9b
+--- /dev/null
++++ b/apps/backend/api/models/post/postCreationIdentity.js
+@@ -0,0 +1,23 @@
++import { createHash } from 'node:crypto'
++import { GraphQLError } from 'graphql'
++
++function canonical (value) {
++  if (Array.isArray(value)) return value.map(canonical)
++  if (value && typeof value === 'object') {
++    return Object.fromEntries(Object.keys(value).sort().filter(key => value[key] !== undefined).map(key => [key, canonical(value[key])]))
++  }
++  return value
++}
++
++/** Bind the original command, excluding only transport correlation and its own operation key. */
++export function creationIdentity (params) {
++  if (params.creationRequestId === undefined) return null
++  if (typeof params.creationRequestId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(params.creationRequestId)) {
++    throw new GraphQLError('Invalid creation operation')
++  }
++  const { creationRequestId, localId, ...payload } = params
++  return {
++    key: creationRequestId.toLowerCase(),
++    hash: createHash('sha256').update(JSON.stringify(canonical(payload))).digest('hex')
++  }
++}
+diff --git a/apps/backend/api/models/post/postCreationIdentity.test.cjs b/apps/backend/api/models/post/postCreationIdentity.test.cjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f95cad377410a27769360563e8287af6bbb70ddb
+--- /dev/null
++++ b/apps/backend/api/models/post/postCreationIdentity.test.cjs
+@@ -0,0 +1,8 @@
++const {test}=require('node:test');const assert=require('node:assert/strict');const {creationIdentity}=require('./postCreationIdentity');
++const key='d89b9f01-32f5-4557-a4c0-578afefb603a';
++test('legacy without key remains unkeyed',()=>assert.equal(creationIdentity({name:'same'}),null));
++test('transport correlation is not part of durable payload',()=>assert.equal(creationIdentity({creationRequestId:key,name:'same',localId:'first'}).hash,creationIdentity({name:'same',localId:'second',creationRequestId:key}).hash));
++test('payload binds visibility, destination and body',()=>{const a={creationRequestId:key,name:'same',group_ids:['1'],isPublic:false};for(const extra of [{description:'changed'},{group_ids:['2']},{isPublic:true}])assert.notEqual(creationIdentity(a).hash,creationIdentity({...a,...extra}).hash)});
++test('distinct operations with identical content stay distinct',()=>{const a=creationIdentity({creationRequestId:key,name:'same'});const b=creationIdentity({creationRequestId:'f16c38cc-a2f5-48a4-b0cd-d56d43219c3c',name:'same'});assert.notEqual(a.key,b.key);assert.equal(a.hash,b.hash)});
++test('object property ordering is canonical; array ordering remains significant',()=>{assert.equal(creationIdentity({creationRequestId:key,a:1,b:{x:2,y:3}}).hash,creationIdentity({b:{y:3,x:2},a:1,creationRequestId:key}).hash);assert.notEqual(creationIdentity({creationRequestId:key,a:[1,2]}).hash,creationIdentity({creationRequestId:key,a:[2,1]}).hash)});
++test('malformed or empty explicit operation ids are refused',()=>{for(const value of ['',null,'local_1','not-a-uuid'])assert.throws(()=>creationIdentity({creationRequestId:value}),/Invalid creation operation/)});
+diff --git a/apps/backend/migrations/20261214010000_post_creation_identity.js b/apps/backend/migrations/20261214010000_post_creation_identity.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..1e0db07591efd5f7c19c02565503c6d1618fda65
+--- /dev/null
++++ b/apps/backend/migrations/20261214010000_post_creation_identity.js
+@@ -0,0 +1,19 @@
++exports.up = async knex => {
++  await knex.schema.alterTable('posts', table => {
++    table.uuid('creation_request_id').nullable()
++    table.text('creation_payload_hash').nullable()
++    table.unique(['user_id', 'creation_request_id'], 'posts_user_creation_request_unique')
++  })
++  await knex.raw("ALTER TABLE posts ADD CONSTRAINT posts_creation_identity_pair CHECK ((creation_request_id IS NULL AND creation_payload_hash IS NULL) OR (creation_request_id IS NOT NULL AND creation_payload_hash IS NOT NULL AND creation_payload_hash ~ '^[0-9a-f]{64}$'))")
++}
++
++exports.down = async knex => {
++  const row = await knex('posts').whereNotNull('creation_request_id').first('id')
++  if (row) throw new Error('Preserve creation receipts: do not drop operation identity after keyed writes')
++  await knex.raw('ALTER TABLE posts DROP CONSTRAINT posts_creation_identity_pair')
++  await knex.schema.alterTable('posts', table => {
++    table.dropUnique(['user_id', 'creation_request_id'], 'posts_user_creation_request_unique')
++    table.dropColumn('creation_request_id')
++    table.dropColumn('creation_payload_hash')
++  })
++}
+diff --git a/apps/web/src/store/actions/createPostIdempotency.test.js b/apps/web/src/store/actions/createPostIdempotency.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..73be221ce50d2685ec983f53bdab2f58b001b810
+--- /dev/null
++++ b/apps/web/src/store/actions/createPostIdempotency.test.js
+@@ -0,0 +1,29 @@
++/* eslint-env jest */
++import createPost from './createPost'
++
++test('forwards durable creation identity through the native GraphQL mutation', () => {
++  const key = 'd89b9f01-32f5-4557-a4c0-578afefb603a'
++  const action = createPost({ type: 'request', groups: [{ id: '1' }], creationRequestId: key })
++  expect(action.graphql.variables.creationRequestId).toBe(key)
++  expect(action.graphql.query).toContain('creationRequestId: $creationRequestId')
++})
++
++test('acknowledges only the draft operation and snapshot the client actually confirmed', () => {
++  const { deleteDraft } = require('./draftActions')
++  const creationRequestId = 'd89b9f01-32f5-4557-a4c0-578afefb603a'
++  const expectedData = JSON.stringify({ title: 'same', creationRequestId })
++  const action = deleteDraft('1', { creationRequestId, expectedData })
++  expect(action.graphql.variables).toEqual({ id: '1', creationRequestId, expectedData })
++})
++
++test('a restored keyed request represents disabled preview flags like an untouched request', () => {
++  const post = { type: 'request', groups: [{ id: '1' }], creationRequestId: 'd89b9f01-32f5-4557-a4c0-578afefb603a' }
++  const untouched = createPost(post).graphql.variables
++  const restored = createPost({ ...post, linkPreview: null, linkPreviewFeatured: false, skipLinkPreview: false }).graphql.variables
++  expect(restored.linkPreviewId).toBe(untouched.linkPreviewId)
++  expect(restored.linkPreviewFeatured).toBe(untouched.linkPreviewFeatured)
++  expect(restored.skipLinkPreview).toBe(untouched.skipLinkPreview)
++  const enabled = createPost({ ...post, linkPreviewFeatured: true, skipLinkPreview: true }).graphql.variables
++  expect(enabled.linkPreviewFeatured).toBe(true)
++  expect(enabled.skipLinkPreview).toBe(true)
++})
+diff --git a/apps/web/src/store/reducers/returnToPath.safety.test.js b/apps/web/src/store/reducers/returnToPath.safety.test.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..8709faadea0535a60ba070142139832c4ca18241
+--- /dev/null
++++ b/apps/web/src/store/reducers/returnToPath.safety.test.js
+@@ -0,0 +1,25 @@
++/* eslint-env jest */
++import { SET_RETURN_TO_PATH } from 'store/constants'
++
++afterEach(() => { localStorage.clear(); jest.resetModules() })
++
++test('rejects a previously stored external destination on hydration', () => {
++  localStorage.setItem('returnToPath', JSON.stringify('https://evil.invalid/a'))
++  jest.isolateModules(() => {
++    expect(require('./returnToPath').initialState).toBe(null)
++  })
++})
++
++test('invalid JSON storage does not crash login', () => {
++  localStorage.setItem('returnToPath', '{broken')
++  expect(() => jest.isolateModules(() => { expect(require('./returnToPath').initialState).toBe(null) })).not.toThrow()
++})
++
++test('action and persistent setter reject an unsafe path; an invite survives', () => {
++  const { default: reducer, setReturnToPathLocalState } = require('./returnToPath')
++  expect(reducer(null, { type: SET_RETURN_TO_PATH, payload: { returnToPath: '//evil.invalid' } })).toBe(null)
++  setReturnToPathLocalState('/\\evil.invalid')
++  expect(JSON.parse(localStorage.getItem('returnToPath'))).toBe(null)
++  const path = '/groups/local/about?token=synthetic&create=post&newPostType=request'
++  expect(reducer(null, { type: SET_RETURN_TO_PATH, payload: { returnToPath: path } })).toBe(path)
++})

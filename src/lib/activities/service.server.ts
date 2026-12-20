@@ -22,12 +22,15 @@ import { currentDecisions } from '../ideas/decisions.server';
 const columns='criado_por_sujeito_id,projeto_aprovacao,projeto_versao_aprovada,projeto_parecer,projeto_id,id,titulo,descricao,inicio_previsto,orientacao_acesso,referencia_oficial,estado_editorial,versao_submetida,numero_versao_publicada,estado_programacao';
 const privateStates="('rascunho','enviada','em_revisao','aprovada','devolvida','rejeitada','publicada','retirada')";
 export type IdeaOriginSnapshot={ideaId:string;version:number;title:string;text:string};
-type Row=Omit<PrivateActivity,'inicio_previsto'> & {inicio_previsto:Date|string};
+type Row=Omit<PrivateActivity,'inicio_previsto'|'criada_em'> & {inicio_previsto:Date|string;criada_em?:Date|string};
 type Actor=AccessAccount & {id:string;sujeito_id?:string;sujeito_tipo?:string};
 type ExecutionPlanRow={id:string;atividade_id:string;sujeito_id:string;criado_por_conta_id:string;versao:number;total_previsto_centavos:string|number};
 type ExecutionPlanItemRow={categoria:string|null;descricao:string|null;quantidade:string|number|null;unidade:string|null;valor_previsto_centavos:string|number|null};
 type ExecutionPlanView={id:string;activity_id:string;subject_id:string;version:number;estado:'privado';total_previsto_centavos:number;recursos:ExecutionPlanResource[]};
-const dto=(row:Row):PrivateActivity=>({...row,inicio_previsto:row.inicio_previsto instanceof Date?row.inicio_previsto.toISOString():row.inicio_previsto});
+const dto=({criada_em,...row}:Row):PrivateActivity=>({
+ ...row,inicio_previsto:row.inicio_previsto instanceof Date?row.inicio_previsto.toISOString():row.inicio_previsto,
+ ...(criada_em?{criada_em:criada_em instanceof Date?criada_em.toISOString():criada_em}:{}),
+});
 const unavailable=()=>new ActivityError(503,'Serviço indisponível. Tente novamente.');
 function assertPrivateRecordActivity(actor:Actor,activity:PrivateActivity,clock:Date,date?:string){
  if(!actor.sujeito_id)return;
@@ -481,9 +484,10 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
     return result.rows[0]??null;
    }, id);
   },
-  async list(){return run('listar_rascunhos',async(sql,actor)=>{
-    if(actor.sujeito_id)return (await sql.query<Row>(`select ${columns},(select estado_editorial from public.registros_realizacao r where r.atividade_id=atividades.id) as registro_estado,(select justificativa_restrita::jsonb->>'motivo' from public.eventos_editoriais e where e.objeto_tipo='atividade' and e.objeto_id=atividades.id and e.acao in ('atividade_revisao_rejeitada','atividade_revisao_devolvida') order by e.ocorrida_em desc,e.id desc limit 1) as motivo_editorial from public.atividades where sujeito_id=$1 and organizacao_id is null and criada_por_conta_id=$2 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.sujeito_id,actor.id])).rows.map(dto);
-    return (await sql.query<Row>(`select ${columns} from public.atividades where organizacao_id=$1 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.organizacao_id])).rows.map(dto);
+  async list({includeCreatedAt=false}:{includeCreatedAt?:boolean}={}){return run('listar_rascunhos',async(sql,actor)=>{
+    const listColumns=includeCreatedAt?columns+',criada_em':columns;
+    if(actor.sujeito_id)return (await sql.query<Row>(`select ${listColumns},(select estado_editorial from public.registros_realizacao r where r.atividade_id=atividades.id) as registro_estado,(select justificativa_restrita::jsonb->>'motivo' from public.eventos_editoriais e where e.objeto_tipo='atividade' and e.objeto_id=atividades.id and e.acao in ('atividade_revisao_rejeitada','atividade_revisao_devolvida') order by e.ocorrida_em desc,e.id desc limit 1) as motivo_editorial from public.atividades where sujeito_id=$1 and organizacao_id is null and criada_por_conta_id=$2 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.sujeito_id,actor.id])).rows.map(dto);
+    return (await sql.query<Row>(`select ${listColumns} from public.atividades where organizacao_id=$1 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.organizacao_id])).rows.map(dto);
   });},
   async reviewQueue(){return run('editorial',async sql=>(await sql.query<Row&{nome_publicador:string}>(`select ${columns},(select nome_publico from public.sujeitos_publicadores where id=atividades.sujeito_id) as nome_publicador from public.atividades where estado_editorial in ('enviada','em_revisao','aprovada') and (projeto_aprovacao is null or (projeto_aprovacao='aprovada' and projeto_versao_aprovada=versao_submetida)) order by criada_em limit 100`)).rows.map(row=>({...dto(row),nome_publicador:row.nome_publicador})));},
   async get(id:string){return run('leitura',async(sql,actor)=>{

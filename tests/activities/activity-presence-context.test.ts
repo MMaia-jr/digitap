@@ -43,3 +43,21 @@ it.each(['revoked','foreign'])('COOP-02 requisição manipulada com projeto %s �
  await expect(s.service.create({...draft,projeto_id:requested})).rejects.toMatchObject({status:422,fields:{projeto_id:expect.any(String)}});
  expect(s.q.mock.calls.some(([sql])=>sql.includes('insert into public.atividades'))).toBe(false);
 });
+
+it('projects the creation date only for the private lists that request it',async()=>{
+ const {service,q}=setup(pf);
+ const created=new Date('2026-12-19T15:00:00Z');
+ const base=q.getMockImplementation()!;
+ q.mockImplementation(async(sql,args)=>{
+  if(sql.includes('from public.atividades')&&sql.includes('order by criada_em')){
+   const row={id,...draft,estado_editorial:'rascunho',versao_submetida:1};
+   return {rows:[sql.includes(',criada_em,')?{...row,criada_em:created}:row]};
+  }
+  return base(sql,args);
+ });
+ await expect(service.list({includeCreatedAt:true})).resolves.toMatchObject([{id,criada_em:created.toISOString()}]);
+ const selected=q.mock.calls.find(([sql])=>sql.includes(',criada_em,'));
+ expect(selected?.[1]).toEqual([pf,account]);
+ const [defaultItem]=await service.list();
+ expect(defaultItem).not.toHaveProperty('criada_em');
+});
