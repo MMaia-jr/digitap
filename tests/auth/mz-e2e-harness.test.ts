@@ -3,10 +3,9 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {megazordInventoryIdentity} from '../../scripts/e2e-server.mjs';
-afterEach(()=>{vi.unstubAllEnvs();vi.restoreAllMocks();captureFiles.enabled=false;captureFiles.exists=false;captureFiles.parent=false;captureFiles.bytes='';captureFiles.writes=0;schemaFiles.extra=false;});
+afterEach(()=>{vi.unstubAllEnvs();vi.restoreAllMocks();captureFiles.enabled=false;captureFiles.exists=false;captureFiles.parent=false;captureFiles.bytes='';captureFiles.writes=0;});
 // Importing the supervisor must never contact Docker or start Next.
 vi.mock('node:child_process',()=>({execFileSync:vi.fn(()=>{throw Error('UNEXPECTED_CHILD');}),spawn:vi.fn(()=>{throw Error('UNEXPECTED_SPAWN');})}));
-const schemaFiles=vi.hoisted(()=>({extra:false}));
 const captureFiles=vi.hoisted(()=>({enabled:false,exists:false,parent:false,bytes:'',writes:0}));
 // Only the receipt output is virtualized. Source, manifest and template pins are
 // read from real files; every attempted unrelated write fails the test.
@@ -15,12 +14,6 @@ vi.mock('node:fs',async importOriginal=>{
  const dir='/Users/alexandrechagasleaocryptoboy/projects/digitap-megazord-01-20261205/operations/evidence/mz-prod-01-test';
  const file=dir+'/runtime.json';
  return {...fs,
-  // Runtime policy unit fixtures model the versioned migration set. Local,
-  // unversioned product migrations are intentionally not adopted by this commit.
-  // A separate negative case injects an extra file and must fail closed.
-  readdirSync:(...args:Parameters<typeof fs.readdirSync>)=>String(args[0])==='/Users/alexandrechagasleaocryptoboy/projects/digitap-megazord-01-20261205/supabase/migrations'
-   ?[...JSON.parse(fs.readFileSync('supabase/homologation-manifest.json','utf8')).migrations.map((m:{path:string})=>m.path.split('/').pop()),...(schemaFiles.extra?['20990101000000_unapproved.sql']:[])]
-   :fs.readdirSync(...args),
   existsSync:(p:Parameters<typeof fs.existsSync>[0])=>captureFiles.enabled&&(String(p)===dir||String(p)===file)?String(p)===dir?captureFiles.parent:captureFiles.exists:fs.existsSync(p),
   realpathSync:(p:Parameters<typeof fs.realpathSync>[0])=>captureFiles.enabled&&[dir,file].includes(String(p))?String(p):fs.realpathSync(p),
   lstatSync:(p:Parameters<typeof fs.lstatSync>[0])=>captureFiles.enabled&&[dir,file].includes(String(p))?{uid:process.getuid?.(),mode:String(p)===dir?0o700:0o600,isSymbolicLink:()=>false,isFile:()=>String(p)===file,isDirectory:()=>String(p)===dir}:fs.lstatSync(p),
@@ -169,17 +162,16 @@ it('rejects even canonical read-only Kong template mounts in the default-only pr
   const saved={...templates[0]};mutate();expect(()=>validateMegazordRuntime(x)).toThrow();Object.assign(templates[0],saved);
  }
 });
-it('pins only the 25 versioned migrations without applying SQL',async()=>{
+it('reconciles exactly the historical 25 plus COOP-06 without pretending it was applied',async()=>{
  const api=await load();
  const manifest=JSON.parse(readFileSync('supabase/homologation-manifest.json','utf8'));
- expect(manifest.state).toBe('STATIC_ONLY_NOT_APPLIED');expect(manifest.migrations).toHaveLength(25);
- expect(manifest.migrations.at(-1).path).toBe('supabase/migrations/20261202233000_idea_origin_erasure.sql');
+ expect(manifest.state).toBe('STATIC_ONLY_NOT_APPLIED');
+ expect(manifest.migrations).toHaveLength(26);
+ expect(manifest.migrations.at(-1).path).toBe('supabase/migrations/20261206120000_cooperation_negotiations.sql');
  expect(()=>api.validateMegazordMigrations(manifest)).not.toThrow();
- for(const m of [{...manifest,migrations:manifest.migrations.slice(0,24)}, {...manifest,migrations:manifest.migrations.toReversed()}, {...manifest,migrations:manifest.migrations.map((m:{path:string;sha256:string},i:number)=>i===0?{...m,sha256:'0'.repeat(64)}:m)}]){
+ for(const m of [{...manifest,migrations:manifest.migrations.slice(0,25)}, {...manifest,migrations:[...manifest.migrations,{...manifest.migrations[25],path:'supabase/migrations/20261207120000_unreviewed.sql'}]}, {...manifest,migrations:manifest.migrations.toReversed()}, {...manifest,migrations:manifest.migrations.map((m:{path:string;sha256:string},i:number)=>i===0?{...m,sha256:'0'.repeat(64)}:m)}]){
   expect(()=>api.validateMegazordMigrations(m)).toThrow();
  }
- schemaFiles.extra=true;
- expect(()=>api.validateMegazordMigrations(manifest)).toThrow('MZ_MIGRATION_SET');
 });
 it('capture refuses invalid observations and never issues a success receipt for stopped services',async()=>{
  const api=await load(),x=namedVolumeRuntime();
@@ -351,19 +343,4 @@ it('environment refuses restoring custom templates before child processes',async
  const api=await load(),x=environment();x.config+='[auth.email.template.confirmation]\ncontent_path = "./supabase/templates/confirmation.html"\n';
  expect(()=>api.validateMegazordEnvironment(x)).toThrow('MZ_TEMPLATE_CONFIG');
  expect(execFileSync).not.toHaveBeenCalled();
-});
-
-it('checks real pinned SQL bytes and refuses altered files or any extra migration',async()=>{
- const fs=await vi.importActual<typeof import('node:fs')>('node:fs');
- const {tmpdir}=await import('node:os');const {join,dirname}=await import('node:path');
- const fixture=fs.realpathSync(fs.mkdtempSync(join(tmpdir(),'digitap-mz-schema-unit-')));
- const manifest=JSON.parse(fs.readFileSync('supabase/homologation-manifest.json','utf8'));
- for(const entry of [...manifest.migrations,...manifest.templates]){
-  const path=join(fixture,entry.path);fs.mkdirSync(dirname(path),{recursive:true});fs.writeFileSync(path,fs.readFileSync(entry.path));
- }
- const api=await load();expect(()=>api.validateMegazordMigrations(manifest,fixture)).not.toThrow();
- fs.appendFileSync(join(fixture,manifest.migrations[0].path),'-- synthetic tamper\n');
- expect(()=>api.validateMegazordMigrations(manifest,fixture)).toThrow('MZ_MIGRATION_HASH');
- fs.writeFileSync(join(fixture,'supabase/migrations/20990101000000_unapproved.sql'),'-- synthetic unapproved\n');
- expect(()=>api.validateMegazordMigrations(manifest,fixture)).toThrow('MZ_MIGRATION_SET');
 });

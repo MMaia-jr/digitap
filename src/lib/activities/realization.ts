@@ -1,4 +1,4 @@
-import {ActivityError,objectInput,validateVersion,validateWithdrawal} from './domain';
+import {ActivityError,objectInput,validateVersion,validateWithdrawal,validateEvidence} from './domain';
 export function validateRealization(input:unknown){
  const body=objectInput(input,['pedido_id','versao_esperada','relato','participantes','url','autoriza_publicacao']);
  const pedido_id=validateWithdrawal({pedido_id:body.pedido_id,versao_esperada:body.versao_esperada,motivo:'Relato da realização.'}).pedido_id;
@@ -6,7 +6,20 @@ export function validateRealization(input:unknown){
  if(typeof body.participantes!=='number'||!Number.isSafeInteger(body.participantes)||body.participantes<0||body.participantes>1000000)throw new ActivityError(422,'Informe um número inteiro de participantes entre 0 e 1000000.');
  if(body.autoriza_publicacao!==true)throw new ActivityError(422,'Autorize a divulgação do relato e das referências após revisão editorial.');
  if(body.url!==undefined&&typeof body.url!=='string')throw new ActivityError(422,'Informe um link público válido.');
- return {pedido_id,versao_esperada:validateVersion(body.versao_esperada),relato:body.relato.trim(),participantes:body.participantes,url:(body.url as string|undefined)?.trim()||null,autoriza_publicacao:true};
+ // Reusa a política de referências públicas já aplicada aos registros de evidências.
+ let url:string|null=null;
+ if(typeof body.url==='string'&&body.url.trim()){
+  try{
+   url=validateEvidence({
+    pedido_id,tipo_fonte:'Referência de realização',url_publica:body.url.trim(),
+    afirmacao_sustentada:'Link opcional declarado no relato de realização.',consultada_em:new Date().toISOString(),
+   }).url_publica;
+  }catch(error){
+   if(error instanceof ActivityError)throw new ActivityError(422,'Informe um link público válido, sem dados pessoais ou credenciais.');
+   throw error;
+  }
+ }
+ return {pedido_id,versao_esperada:validateVersion(body.versao_esperada),relato:body.relato.trim(),participantes:body.participantes,url,autoriza_publicacao:true};
 }
 /** Bound to the original record hash and approval, without changing snapshot v1. */
 export function realizationDetails(origin:string){

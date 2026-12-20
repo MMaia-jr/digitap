@@ -586,8 +586,8 @@ if (!live) test('G4 decisões: confirmação versionada e fotografia privada no 
   await page.getByLabel('Orientação de acesso', { exact: true }).fill('Acesso a combinar.');
   await page.getByRole('button', { name: 'Criar rascunho privado a partir desta ideia' }).click();
   await expect(page).toHaveURL(origin + '/dashboard/pessoa-fisica');
-  await page.getByRole('link', { name: 'Acompanhar compromissos e evidências' }).click();
-  await page.getByRole('link', { name: `Acompanhar ${activityTitle}`, exact: true }).click();
+  await page.getByRole('link', { name: 'Acompanhar a atividade mais recentemente criada' }).click();
+  await expect(page.getByRole('heading',{name:activityTitle,exact:true})).toBeVisible();
   const snapshot = page.getByRole('region', { name: 'Decisões na origem da atividade' });
   await expect(snapshot.getByText('Registro privado da versão 6 da ideia.')).toBeVisible();
   await expect(snapshot.getByText('DEFINIDO · Presencial confirmado.')).toBeVisible();

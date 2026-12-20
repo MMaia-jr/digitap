@@ -1,0 +1,383 @@
+[
+  {
+    "id": "territorio-ibge",
+    "spaces": [
+      "marcos",
+      "mae",
+      "praca"
+    ],
+    "title": "Itaperuna: conhecer o território",
+    "summary": "Uma base comum para fazer perguntas melhores sobre o município.",
+    "body": [
+      "A malha do IBGE identifica Itaperuna pelo código 3302205. O recorte municipal de 2023 informa área de 1.106,694 km² e integra a Região Geográfica Imediata de Itaperuna.",
+      "O contorno ajuda a situar perguntas e referências. Ele não representa ruas, imóveis ou áreas inundáveis. A ampliação do desenho não aumenta a precisão da fonte.",
+      "Esta camada usa coordenadas originais SIRGAS 2000 e exibição em Mercator pelo MapLibre, sem transformação geodésica da fonte; não serve para navegação de segurança."
+    ],
+    "kind": "Cartografia",
+    "qualification": "Dado oficial; edição 2023",
+    "origin": "public_source",
+    "placeId": "ibge:municipio:3302205",
+    "source": {
+      "title": "IBGE · Malha Municipal Digital 2023",
+      "author": "Instituto Brasileiro de Geografia e Estatística",
+      "url": "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102152.pdf",
+      "localUrl": "/mapa-fontes/cartografia-proveniencia.json",
+      "license": "Compatível com CC BY 4.0, conforme nota oficial MMD 2023, p. 8",
+      "version": "MMD 2023; recorte CD_MUN 3302205; consultado em 07/12/2026"
+    },
+    "limits": "Escala de trabalho 1:250.000. Sem cadastro de imóveis, alerta de cheia ou levantamento de campo.",
+    "tags": [
+      "território",
+      "geografia",
+      "Itaperuna"
+    ]
+  },
+  {
+    "id": "distritos-ibge",
+    "spaces": [
+      "marcos",
+      "praca"
+    ],
+    "title": "Sete distritos, um contexto municipal",
+    "summary": "A divisão distrital documentada pelo IBGE.",
+    "body": [
+      "A consulta oficial de localidades lista: Itaperuna, Boaventura, Comendador Venâncio, Itajara, Nossa Senhora da Penha, Retiro do Muriaé, Raposo.",
+      "A lista permite selecionar o nome e o identificador de cada distrito. A malha distrital não foi incorporada nesta experiência; não são apresentados contornos ou posições distritais inventados."
+    ],
+    "kind": "Território",
+    "qualification": "Cadastro oficial consultado em 07/12/2026",
+    "origin": "public_source",
+    "placeId": "ibge:municipio:3302205",
+    "source": {
+      "title": "IBGE · API de Localidades, distritos de Itaperuna",
+      "author": "Instituto Brasileiro de Geografia e Estatística",
+      "url": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios/3302205/distritos",
+      "localUrl": null,
+      "license": "Compatível com CC BY 4.0, conforme nota oficial MMD 2023, p. 8",
+      "version": "Consulta 07/12/2026; identificadores oficiais"
+    },
+    "limits": "Nomes/identificadores administrativos. Sem geometria distrital ou localização de moradores.",
+    "tags": [
+      "distritos",
+      "comunidade",
+      "Itaperuna"
+    ]
+  },
+  {
+    "id": "carta-suscetibilidade",
+    "spaces": [
+      "mae",
+      "praca"
+    ],
+    "title": "Carta de suscetibilidade de Itaperuna",
+    "summary": "Uma referência histórica para investigar movimentos de massa e inundação.",
+    "body": [
+      "O catálogo do Serviço Geológico do Brasil registra uma carta de suscetibilidade de Itaperuna, publicada pela CPRM em 2015, em escala de apresentação 1:100.000.",
+      "A referência é de Gilberto Lima e Sueli Akemi Tomita, segundo os metadados do catálogo. O material pode apoiar uma investigação territorial com leitura técnica dos seus limites.",
+      "Uma carta de suscetibilidade não é um alerta de inundação atual. Esta coleção aponta para o item oficial; não incorpora nem redistribui o mapa ou seus arquivos vetoriais."
+    ],
+    "kind": "Referência externa",
+    "qualification": "Metadados oficiais; cartografia histórica de 2015",
+    "origin": "public_source",
+    "placeId": "ibge:municipio:3302205",
+    "source": {
+      "title": "CPRM/SGB · Carta de suscetibilidade de Itaperuna",
+      "author": "Gilberto Lima; Sueli Akemi Tomita · CPRM",
+      "url": "https://rigeo.sgb.gov.br/handle/doc/15070",
+      "localUrl": null,
+      "license": "Somente citação e metadados; licença dos arquivos não confirmada; arquivos não redistribuídos",
+      "version": "Catálogo CPRM, 2015; consultado em 07/12/2026"
+    },
+    "limits": "Não indica risco de imóvel, previsão ou alerta atual. Material externo não incorporado.",
+    "tags": [
+      "inundação",
+      "enchentes",
+      "investigação"
+    ]
+  },
+  {
+    "id": "educacao-desastres",
+    "spaces": [
+      "mae",
+      "praca",
+      "marcos"
+    ],
+    "title": "Aprender a perceber riscos",
+    "summary": "Educação, fontes e perguntas para cuidar do território.",
+    "body": [
+      "O serviço público do Cemaden/MCTI apresenta ações socioeducativas de percepção de riscos e educação em desastres naturais.",
+      "A referência ajuda a organizar perguntas sobre ciência cidadã, observação e participação. Não comprova adesão de uma escola, parceria ou ação realizada em Itaperuna.",
+      "Aqui há uma síntese própria e um link para a página oficial; não são copiados materiais didáticos cuja licença específica não foi verificada."
+    ],
+    "kind": "Referência externa",
+    "qualification": "Síntese atribuída; sem ação local comprovada",
+    "origin": "public_source",
+    "placeId": null,
+    "source": {
+      "title": "Cemaden/MCTI · Percepção de riscos e educação em desastres naturais",
+      "author": "Cemaden/MCTI; síntese editorial DigItap",
+      "url": "https://www.gov.br/pt-br/servicos/percepcao-de-riscos-e-educacao-em-desastres-naturais",
+      "localUrl": null,
+      "license": "Síntese própria e link; materiais externos não redistribuídos",
+      "version": "Página consultada em 07/12/2026"
+    },
+    "limits": "Não é alerta, parceria ou comprovação de realização local.",
+    "tags": [
+      "educação",
+      "desastres",
+      "inundação"
+    ]
+  },
+  {
+    "id": "praca-marco-zero",
+    "spaces": [
+      "praca"
+    ],
+    "title": "Uma praça como experiência",
+    "summary": "Convivência, conhecimento e ação comunitária como ponto de partida.",
+    "body": [
+      "O Marco Zero apresenta A Praça como iniciativa independente que busca articular convivência, conhecimento e ação em Itaperuna e região.",
+      "A ideia de praça orienta encontros entre pessoas e iniciativas. Um espaço digital pode apoiar essa continuidade, sem substituir a convivência ou presumir uma representação institucional."
+    ],
+    "kind": "Direção documentada",
+    "qualification": "Documento histórico; intenção e princípios",
+    "origin": "project_document",
+    "placeId": null,
+    "source": {
+      "title": "A Praça · Marco Zero, 03/11/2026",
+      "author": "DigItap · documentação original do projeto",
+      "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/Marco_Zero_2026-11-03.md",
+      "localUrl": "/mapa-fontes/marco-zero.md",
+      "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+      "version": "787832d218410f1578898b11d4adc76ee95838fa"
+    },
+    "limits": "Não comprova constituição institucional, parceiros ou impacto. Síntese própria do documento.",
+    "tags": [
+      "cultura",
+      "comunidade",
+      "educação"
+    ]
+  },
+  {
+    "id": "autonomia-espacos",
+    "spaces": [
+      "marcos",
+      "digitap"
+    ],
+    "title": "Um espaço não é um lugar",
+    "summary": "Identidade, escolhas e contexto antes da cartografia.",
+    "body": [
+      "O modelo documentado diferencia conta autenticada, sujeito, titularidade técnica e representação. Esses conceitos não se tornam equivalentes por estarem na mesma interface.",
+      "Um projeto organiza ações de um sujeito. Um lugar oferece contexto geográfico. Conhecimento, ideias e projetos podem existir sem coordenadas.",
+      "Os quatro espaços organizam coleções de leitura. Não carrega biografia, currículo, competências ou realizações pessoais não comprovadas."
+    ],
+    "kind": "Modelo de domínio",
+    "qualification": "Contrato documentado; não é perfil verificado",
+    "origin": "project_document",
+    "placeId": null,
+    "source": {
+      "title": "DigItap · Modelo de domínio",
+      "author": "DigItap · documentação original do projeto",
+      "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+      "localUrl": "/mapa-fontes/dominio.md",
+      "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+      "version": "787832d218410f1578898b11d4adc76ee95838fa"
+    },
+    "limits": "Não comprova identidade civil, representação ou competências pessoais.",
+    "tags": [
+      "autonomia",
+      "identidade",
+      "conhecimento"
+    ]
+  },
+  {
+    "id": "fontes-e-evidencias",
+    "spaces": [
+      "marcos",
+      "mae",
+      "digitap"
+    ],
+    "title": "Uma fonte não encerra uma investigação",
+    "summary": "Preservar autoria, contexto e limites para poder questionar melhor.",
+    "body": [
+      "O domínio do DigItap distingue declaração, evidência, proveniência e verificação. Um registro atribuído ou um hash permite rastrear um conteúdo; isso não comprova que o relato é verdadeiro.",
+      "Ao voltar a uma leitura, consulte a fonte e a versão. Mantenha separadas as observações, interpretações e decisões humanas.",
+      "Essa distinção é especialmente relevante ao estudar enchentes, reconstruir uma experiência ou apresentar uma realização."
+    ],
+    "kind": "Conhecimento",
+    "qualification": "Síntese de princípios documentados",
+    "origin": "project_document",
+    "placeId": null,
+    "source": {
+      "title": "DigItap · Evidências e proveniência",
+      "author": "DigItap · documentação original do projeto",
+      "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+      "localUrl": "/mapa-fontes/dominio.md",
+      "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+      "version": "787832d218410f1578898b11d4adc76ee95838fa"
+    },
+    "limits": "Não é verificação independente de relatos, fontes externas ou eventos.",
+    "tags": [
+      "fontes",
+      "evidências",
+      "memória"
+    ]
+  },
+  {
+    "id": "memoria-contextual",
+    "spaces": [
+      "marcos",
+      "mae",
+      "digitap"
+    ],
+    "title": "Memória que preserva contexto",
+    "summary": "Conhecimentos e correções precisam continuar recuperáveis.",
+    "body": [
+      "A Memória Viva existente registra conhecimentos com fontes, natureza, qualificação, limites e versões. Contextos de projeto não transformam autoria em mandato.",
+      "A importação existente é autenticada e privada. Esta experiência reaproveita seu validador para organizar leituras locais; não grava memórias no banco nem simula uma sessão privada.",
+      "Leituras guardadas aqui são marcadores no navegador. A fonte continua sendo o documento indicado."
+    ],
+    "kind": "Capacidade documentada",
+    "qualification": "Código/documentação; uso de banco não homologado aqui",
+    "origin": "project_document",
+    "placeId": null,
+    "source": {
+      "title": "DigItap · Memória e proveniência",
+      "author": "DigItap · documentação original do projeto",
+      "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+      "localUrl": "/mapa-fontes/dominio.md",
+      "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+      "version": "787832d218410f1578898b11d4adc76ee95838fa"
+    },
+    "limits": "Marcadores locais não são sincronização de contas nem registros do banco.",
+    "tags": [
+      "memória",
+      "continuidade",
+      "conhecimento"
+    ]
+  },
+  {
+    "id": "projetos-e-atividades",
+    "spaces": [
+      "praca",
+      "digitap"
+    ],
+    "title": "Projetos conectam ações",
+    "summary": "Planejamento, atividade e realização são etapas diferentes.",
+    "body": [
+      "O projeto é um agrupamento pertencente a um sujeito. Atividades têm autoria, versões e decisões editoriais; a colaboração não transfere automaticamente a titularidade do espaço.",
+      "Publicar uma atividade não comprova que ela aconteceu. Um relato e suas evidências precisam conservar a diferença entre declaração e resultado verificado."
+    ],
+    "kind": "Modelo de domínio",
+    "qualification": "Funcionamento documentado, com limites de homologação",
+    "origin": "project_document",
+    "placeId": null,
+    "source": {
+      "title": "DigItap · Projetos e atividades",
+      "author": "DigItap · documentação original do projeto",
+      "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+      "localUrl": "/mapa-fontes/dominio.md",
+      "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+      "version": "787832d218410f1578898b11d4adc76ee95838fa"
+    },
+    "limits": "Não cria projetos, atividades ou compromissos nesta coleção.",
+    "tags": [
+      "projetos",
+      "atividades",
+      "cooperação"
+    ]
+  },
+  {
+    "id": "norte-digitap",
+    "spaces": [
+      "digitap"
+    ],
+    "title": "Tecnologia para continuar o que importa",
+    "summary": "Conhecimento, cooperação e memória produtiva como direção.",
+    "body": [
+      "O Norte do Produto propõe infraestrutura para pessoas e iniciativas registrarem atividades, preservarem referências e construírem históricos contextualizados.",
+      "A utilidade precisa aparecer na continuidade: compreender o que já existe, encontrar uma próxima ação possível e recuperar o contexto de uma contribuição.",
+      "Esta leitura recupera uma direção documentada. Não transforma ambições econômicas ou mecanismos experimentais em funcionalidades comprovadas."
+    ],
+    "kind": "Direção de produto",
+    "qualification": "Documento de referência; visão não é homologação",
+    "origin": "project_document",
+    "placeId": null,
+    "source": {
+      "title": "DigItap · Norte do Produto",
+      "author": "DigItap · documentação original do projeto",
+      "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/00-norte-do-produto.md",
+      "localUrl": "/mapa-fontes/norte.md",
+      "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+      "version": "787832d218410f1578898b11d4adc76ee95838fa"
+    },
+    "limits": "Intenções e hipóteses não equivalem a produto integralmente homologado.",
+    "tags": [
+      "produto",
+      "pesquisa",
+      "tecnologia"
+    ]
+  },
+  {
+    "id": "autonomia-comunidades",
+    "spaces": [
+      "praca",
+      "digitap"
+    ],
+    "title": "Comunidades com autonomia",
+    "summary": "Uma origem comum não apaga papéis e escolhas próprias.",
+    "body": [
+      "O horizonte estratégico distingue A Praça, iniciativa comunitária de origem, e DigItap, empreendimento que pretende servir outras comunidades.",
+      "Modelos institucionais e expansão são hipóteses condicionadas à aprendizagem, à governança e à viabilidade. Não demonstram empresa constituída, clientes, receita ou mandato."
+    ],
+    "kind": "Hipótese estratégica",
+    "qualification": "Direção documentada e condicional",
+    "origin": "project_document",
+    "placeId": null,
+    "source": {
+      "title": "DigItap · Horizonte Estratégico",
+      "author": "DigItap · documentação original do projeto",
+      "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/02-horizonte-estrategico.md",
+      "localUrl": "/mapa-fontes/horizonte.md",
+      "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+      "version": "787832d218410f1578898b11d4adc76ee95838fa"
+    },
+    "limits": "Sem instituição, parceria, receita ou expansão comprovadas por esta leitura.",
+    "tags": [
+      "comunidade",
+      "governança",
+      "autonomia"
+    ]
+  },
+  {
+    "id": "reutilizar-construir",
+    "spaces": [
+      "digitap",
+      "marcos"
+    ],
+    "title": "Reutilizar antes de construir",
+    "summary": "Encontrar patrimônio útil e compor o próximo passo.",
+    "body": [
+      "O patrimônio do DigItap contém serviços de identidade, atividades, projetos, portfólio e memória. A documentação ajuda a reconhecer o que já funciona e os limites ainda pendentes.",
+      "A composição desta experiência usa React, o visual existente e um recorte cartográfico oficial. Não introduz outro cadastro de sujeitos ou um novo motor de publicação."
+    ],
+    "kind": "Conhecimento técnico",
+    "qualification": "Síntese própria da documentação do produto",
+    "origin": "project_document",
+    "placeId": null,
+    "source": {
+      "title": "DigItap · Modelo de domínio e capacidades",
+      "author": "DigItap · documentação original do projeto",
+      "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+      "localUrl": "/mapa-fontes/dominio.md",
+      "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+      "version": "787832d218410f1578898b11d4adc76ee95838fa"
+    },
+    "limits": "Descrição documental não substitui ensaio de Auth, banco ou uso humano.",
+    "tags": [
+      "tecnologia",
+      "reutilização",
+      "pesquisa"
+    ]
+  }
+]

@@ -13,7 +13,7 @@ export function RealizationForm({id,version}:{id:string;version:number}){
   const signature=JSON.stringify(body);if(retry.current?.signature!==signature)retry.current={signature,key:crypto.randomUUID()};
   try{
    const response=await fetch('/api/atividades/'+id+'/realizacao',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,pedido_id:retry.current.key})});
-   const result=await response.json();if(response.ok){router.push('/dashboard/pessoa-fisica?registro=enviado');router.refresh();}else setMessage(result.message??'Não foi possível registrar.');
+   const result=await response.json();if(response.ok){router.push('/dashboard/atividade/'+id+'#realizacao-atividade');router.refresh();}else setMessage(result.message??'Não foi possível registrar.');
   }catch{setMessage('Não foi possível conectar. Você pode tentar novamente.');}
   finally{inFlight.current=false;setPending(false);}
  }

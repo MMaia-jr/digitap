@@ -1,0 +1,145 @@
+{
+  "agent": {
+    "id": "mapa01-curation",
+    "name": "DigItap · curadoria local"
+  },
+  "operationId": "mapa01-20261207-mae",
+  "purpose": "ativacao_documental_privada",
+  "records": [
+    {
+      "sourceKey": "mapa01.territorio-ibge",
+      "classification": "documentada",
+      "content": {
+        "title": "Itaperuna: conhecer o território",
+        "text": "A malha do IBGE identifica Itaperuna pelo código 3302205. O recorte municipal de 2023 informa área de 1.106,694 km² e integra a Região Geográfica Imediata de Itaperuna.\n\nO contorno ajuda a situar perguntas e referências. Ele não representa ruas, imóveis ou áreas inundáveis. A ampliação do desenho não aumenta a precisão da fonte.\n\nEsta camada usa coordenadas originais SIRGAS 2000 e exibição em Mercator pelo MapLibre, sem transformação geodésica da fonte; não serve para navegação de segurança.",
+        "kind": "conhecimento",
+        "qualification": "Dado oficial; edição 2023",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "IBGE · Malha Municipal Digital 2023",
+            "author": "Instituto Brasileiro de Geografia e Estatística",
+            "nature": "Fonte pública atribuída; limites indicados",
+            "date": null,
+            "url": "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102152.pdf",
+            "license": "Compatível com CC BY 4.0, conforme nota oficial MMD 2023, p. 8",
+            "pages": null
+          }
+        ],
+        "limits": "Escala de trabalho 1:250.000. Sem cadastro de imóveis, alerta de cheia ou levantamento de campo. Versão da fonte: MMD 2023; recorte CD_MUN 3302205; consultado em 07/12/2026",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.carta-suscetibilidade",
+      "classification": "documentada",
+      "content": {
+        "title": "Carta de suscetibilidade de Itaperuna",
+        "text": "O catálogo do Serviço Geológico do Brasil registra uma carta de suscetibilidade de Itaperuna, publicada pela CPRM em 2015, em escala de apresentação 1:100.000.\n\nA referência é de Gilberto Lima e Sueli Akemi Tomita, segundo os metadados do catálogo. O material pode apoiar uma investigação territorial com leitura técnica dos seus limites.\n\nUma carta de suscetibilidade não é um alerta de inundação atual. Esta coleção aponta para o item oficial; não incorpora nem redistribui o mapa ou seus arquivos vetoriais.",
+        "kind": "conhecimento",
+        "qualification": "Metadados oficiais; cartografia histórica de 2015",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "CPRM/SGB · Carta de suscetibilidade de Itaperuna",
+            "author": "Gilberto Lima; Sueli Akemi Tomita · CPRM",
+            "nature": "Fonte pública atribuída; limites indicados",
+            "date": null,
+            "url": "https://rigeo.sgb.gov.br/handle/doc/15070",
+            "license": "Somente citação e metadados; licença dos arquivos não confirmada; arquivos não redistribuídos",
+            "pages": null
+          }
+        ],
+        "limits": "Não indica risco de imóvel, previsão ou alerta atual. Material externo não incorporado. Versão da fonte: Catálogo CPRM, 2015; consultado em 07/12/2026",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.educacao-desastres",
+      "classification": "documentada",
+      "content": {
+        "title": "Aprender a perceber riscos",
+        "text": "O serviço público do Cemaden/MCTI apresenta ações socioeducativas de percepção de riscos e educação em desastres naturais.\n\nA referência ajuda a organizar perguntas sobre ciência cidadã, observação e participação. Não comprova adesão de uma escola, parceria ou ação realizada em Itaperuna.\n\nAqui há uma síntese própria e um link para a página oficial; não são copiados materiais didáticos cuja licença específica não foi verificada.",
+        "kind": "conhecimento",
+        "qualification": "Síntese atribuída; sem ação local comprovada",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "Cemaden/MCTI · Percepção de riscos e educação em desastres naturais",
+            "author": "Cemaden/MCTI; síntese editorial DigItap",
+            "nature": "Fonte pública atribuída; limites indicados",
+            "date": null,
+            "url": "https://www.gov.br/pt-br/servicos/percepcao-de-riscos-e-educacao-em-desastres-naturais",
+            "license": "Síntese própria e link; materiais externos não redistribuídos",
+            "pages": null
+          }
+        ],
+        "limits": "Não é alerta, parceria ou comprovação de realização local. Versão da fonte: Página consultada em 07/12/2026",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.fontes-e-evidencias",
+      "classification": "inferida",
+      "content": {
+        "title": "Uma fonte não encerra uma investigação",
+        "text": "O domínio do DigItap distingue declaração, evidência, proveniência e verificação. Um registro atribuído ou um hash permite rastrear um conteúdo; isso não comprova que o relato é verdadeiro.\n\nAo voltar a uma leitura, consulte a fonte e a versão. Mantenha separadas as observações, interpretações e decisões humanas.\n\nEssa distinção é especialmente relevante ao estudar enchentes, reconstruir uma experiência ou apresentar uma realização.",
+        "kind": "conhecimento",
+        "qualification": "Síntese de princípios documentados",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "DigItap · Evidências e proveniência",
+            "author": "DigItap · documentação original do projeto",
+            "nature": "Síntese documental do projeto",
+            "date": null,
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+            "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+            "pages": null
+          }
+        ],
+        "limits": "Não é verificação independente de relatos, fontes externas ou eventos. Versão da fonte: 787832d218410f1578898b11d4adc76ee95838fa",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.memoria-contextual",
+      "classification": "inferida",
+      "content": {
+        "title": "Memória que preserva contexto",
+        "text": "A Memória Viva existente registra conhecimentos com fontes, natureza, qualificação, limites e versões. Contextos de projeto não transformam autoria em mandato.\n\nA importação existente é autenticada e privada. Esta experiência reaproveita seu validador para organizar leituras locais; não grava memórias no banco nem simula uma sessão privada.\n\nLeituras guardadas aqui são marcadores no navegador. A fonte continua sendo o documento indicado.",
+        "kind": "conhecimento",
+        "qualification": "Código/documentação; uso de banco não homologado aqui",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "DigItap · Memória e proveniência",
+            "author": "DigItap · documentação original do projeto",
+            "nature": "Síntese documental do projeto",
+            "date": null,
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+            "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+            "pages": null
+          }
+        ],
+        "limits": "Marcadores locais não são sincronização de contas nem registros do banco. Versão da fonte: 787832d218410f1578898b11d4adc76ee95838fa",
+        "public": false,
+        "projectIds": []
+      }
+    }
+  ]
+}

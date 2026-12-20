@@ -1,0 +1,199 @@
+{
+  "agent": {
+    "id": "mapa01-curation",
+    "name": "DigItap · curadoria local"
+  },
+  "operationId": "mapa01-20261207-digitap",
+  "purpose": "ativacao_documental_privada",
+  "records": [
+    {
+      "sourceKey": "mapa01.autonomia-espacos",
+      "classification": "inferida",
+      "content": {
+        "title": "Um espaço não é um lugar",
+        "text": "O modelo documentado diferencia conta autenticada, sujeito, titularidade técnica e representação. Esses conceitos não se tornam equivalentes por estarem na mesma interface.\n\nUm projeto organiza ações de um sujeito. Um lugar oferece contexto geográfico. Conhecimento, ideias e projetos podem existir sem coordenadas.\n\nOs quatro espaços organizam coleções de leitura. Não carrega biografia, currículo, competências ou realizações pessoais não comprovadas.",
+        "kind": "conhecimento",
+        "qualification": "Contrato documentado; não é perfil verificado",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "DigItap · Modelo de domínio",
+            "author": "DigItap · documentação original do projeto",
+            "nature": "Síntese documental do projeto",
+            "date": null,
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+            "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+            "pages": null
+          }
+        ],
+        "limits": "Não comprova identidade civil, representação ou competências pessoais. Versão da fonte: 787832d218410f1578898b11d4adc76ee95838fa",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.fontes-e-evidencias",
+      "classification": "inferida",
+      "content": {
+        "title": "Uma fonte não encerra uma investigação",
+        "text": "O domínio do DigItap distingue declaração, evidência, proveniência e verificação. Um registro atribuído ou um hash permite rastrear um conteúdo; isso não comprova que o relato é verdadeiro.\n\nAo voltar a uma leitura, consulte a fonte e a versão. Mantenha separadas as observações, interpretações e decisões humanas.\n\nEssa distinção é especialmente relevante ao estudar enchentes, reconstruir uma experiência ou apresentar uma realização.",
+        "kind": "conhecimento",
+        "qualification": "Síntese de princípios documentados",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "DigItap · Evidências e proveniência",
+            "author": "DigItap · documentação original do projeto",
+            "nature": "Síntese documental do projeto",
+            "date": null,
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+            "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+            "pages": null
+          }
+        ],
+        "limits": "Não é verificação independente de relatos, fontes externas ou eventos. Versão da fonte: 787832d218410f1578898b11d4adc76ee95838fa",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.memoria-contextual",
+      "classification": "inferida",
+      "content": {
+        "title": "Memória que preserva contexto",
+        "text": "A Memória Viva existente registra conhecimentos com fontes, natureza, qualificação, limites e versões. Contextos de projeto não transformam autoria em mandato.\n\nA importação existente é autenticada e privada. Esta experiência reaproveita seu validador para organizar leituras locais; não grava memórias no banco nem simula uma sessão privada.\n\nLeituras guardadas aqui são marcadores no navegador. A fonte continua sendo o documento indicado.",
+        "kind": "conhecimento",
+        "qualification": "Código/documentação; uso de banco não homologado aqui",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "DigItap · Memória e proveniência",
+            "author": "DigItap · documentação original do projeto",
+            "nature": "Síntese documental do projeto",
+            "date": null,
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+            "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+            "pages": null
+          }
+        ],
+        "limits": "Marcadores locais não são sincronização de contas nem registros do banco. Versão da fonte: 787832d218410f1578898b11d4adc76ee95838fa",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.projetos-e-atividades",
+      "classification": "inferida",
+      "content": {
+        "title": "Projetos conectam ações",
+        "text": "O projeto é um agrupamento pertencente a um sujeito. Atividades têm autoria, versões e decisões editoriais; a colaboração não transfere automaticamente a titularidade do espaço.\n\nPublicar uma atividade não comprova que ela aconteceu. Um relato e suas evidências precisam conservar a diferença entre declaração e resultado verificado.",
+        "kind": "conhecimento",
+        "qualification": "Funcionamento documentado, com limites de homologação",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "DigItap · Projetos e atividades",
+            "author": "DigItap · documentação original do projeto",
+            "nature": "Síntese documental do projeto",
+            "date": null,
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+            "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+            "pages": null
+          }
+        ],
+        "limits": "Não cria projetos, atividades ou compromissos nesta coleção. Versão da fonte: 787832d218410f1578898b11d4adc76ee95838fa",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.norte-digitap",
+      "classification": "inferida",
+      "content": {
+        "title": "Tecnologia para continuar o que importa",
+        "text": "O Norte do Produto propõe infraestrutura para pessoas e iniciativas registrarem atividades, preservarem referências e construírem históricos contextualizados.\n\nA utilidade precisa aparecer na continuidade: compreender o que já existe, encontrar uma próxima ação possível e recuperar o contexto de uma contribuição.\n\nEsta leitura recupera uma direção documentada. Não transforma ambições econômicas ou mecanismos experimentais em funcionalidades comprovadas.",
+        "kind": "conhecimento",
+        "qualification": "Documento de referência; visão não é homologação",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "DigItap · Norte do Produto",
+            "author": "DigItap · documentação original do projeto",
+            "nature": "Síntese documental do projeto",
+            "date": null,
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/00-norte-do-produto.md",
+            "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+            "pages": null
+          }
+        ],
+        "limits": "Intenções e hipóteses não equivalem a produto integralmente homologado. Versão da fonte: 787832d218410f1578898b11d4adc76ee95838fa",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.autonomia-comunidades",
+      "classification": "inferida",
+      "content": {
+        "title": "Comunidades com autonomia",
+        "text": "O horizonte estratégico distingue A Praça, iniciativa comunitária de origem, e DigItap, empreendimento que pretende servir outras comunidades.\n\nModelos institucionais e expansão são hipóteses condicionadas à aprendizagem, à governança e à viabilidade. Não demonstram empresa constituída, clientes, receita ou mandato.",
+        "kind": "conhecimento",
+        "qualification": "Direção documentada e condicional",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "DigItap · Horizonte Estratégico",
+            "author": "DigItap · documentação original do projeto",
+            "nature": "Síntese documental do projeto",
+            "date": null,
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/02-horizonte-estrategico.md",
+            "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+            "pages": null
+          }
+        ],
+        "limits": "Sem instituição, parceria, receita ou expansão comprovadas por esta leitura. Versão da fonte: 787832d218410f1578898b11d4adc76ee95838fa",
+        "public": false,
+        "projectIds": []
+      }
+    },
+    {
+      "sourceKey": "mapa01.reutilizar-construir",
+      "classification": "inferida",
+      "content": {
+        "title": "Reutilizar antes de construir",
+        "text": "O patrimônio do DigItap contém serviços de identidade, atividades, projetos, portfólio e memória. A documentação ajuda a reconhecer o que já funciona e os limites ainda pendentes.\n\nA composição desta experiência usa React, o visual existente e um recorte cartográfico oficial. Não introduz outro cadastro de sujeitos ou um novo motor de publicação.",
+        "kind": "conhecimento",
+        "qualification": "Síntese própria da documentação do produto",
+        "start": null,
+        "end": null,
+        "precision": "Referência documental; sem data de realização declarada",
+        "sources": [
+          {
+            "title": "DigItap · Modelo de domínio e capacidades",
+            "author": "DigItap · documentação original do projeto",
+            "nature": "Síntese documental do projeto",
+            "date": null,
+            "url": "https://github.com/MMaia-jr/digitap/blob/787832d218410f1578898b11d4adc76ee95838fa/docs/digitap/01-modelo-de-dominio.md",
+            "license": "CC BY-SA 4.0 no escopo original autorizado; exclusões no aviso documental",
+            "pages": null
+          }
+        ],
+        "limits": "Descrição documental não substitui ensaio de Auth, banco ou uso humano. Versão da fonte: 787832d218410f1578898b11d4adc76ee95838fa",
+        "public": false,
+        "projectIds": []
+      }
+    }
+  ]
+}

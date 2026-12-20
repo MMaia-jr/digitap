@@ -1,6 +1,7 @@
 import { test, expect, devices } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
 import { Client } from 'pg';
 import { createClient } from '@supabase/supabase-js';
 
@@ -185,8 +186,8 @@ test('QA-01 mobile: declaração, ideia assistida e continuidade privada', async
     await page.getByRole('button', { name: 'Criar rascunho privado a partir desta ideia' }).click();
     await expect(page.getByRole('heading', { name: 'Atividade privada QA', exact: true })).toBeVisible();
     await expect(tabs.getByRole('link')).toHaveCount(8);
-    await tabs.getByRole('link', { name: 'Acompanhar compromissos e evidências' }).click();
-    await page.getByRole('link', { name: 'Acompanhar Atividade privada QA', exact: true }).click();
+    await tabs.getByRole('link', { name: 'Acompanhar a atividade mais recentemente criada' }).click();
+    await expect(page).toHaveURL(/\/dashboard\/atividade\/[^/]+#acompanhamento$/);
     await expect(page.getByRole('region', { name: 'Decisões na origem da atividade' })).toContainText('Presencial, decidido pela titular.');
     const activity = await db.query('select estado_editorial,versao_publicada from public.atividades where sujeito_id=$1', [own.subject]);
     expect(activity.rows).toEqual([{ estado_editorial: 'rascunho', versao_publicada: null }]);
@@ -200,7 +201,7 @@ test('QA-01 mobile: declaração, ideia assistida e continuidade privada', async
     observations.push({ checkpoint: 'cap-archive-reload', state: 'arquivada', private: true });
     const shortcuts = [];
     for (const [label, href] of renderedTaps.filter(([label]) =>
-      !['Apresentar minhas capacidades', 'Organizar uma ideia', 'Acompanhar compromissos e evidências'].includes(label))) {
+      !['Apresentar minhas capacidades', 'Organizar uma ideia', 'Acompanhar a atividade mais recentemente criada'].includes(label))) {
       await page.goto('/dashboard/pessoa-fisica');
       await tabs.getByRole('link', { name: label, exact: true }).click();
       await page.waitForURL(url => url.href !== origin + '/dashboard/pessoa-fisica');
@@ -235,5 +236,259 @@ test('QA-01 mobile: declaração, ideia assistida e continuidade privada', async
       await db.end();
       await testInfo.attach('observacoes-sanitizadas', { body: JSON.stringify({ observations, network, pageErrors, consoleDiagnostics }, null, 2), contentType: 'application/json' });
     }
+  }
+});
+
+// One selected physical scenario, using the existing UI/API contracts. Discovery
+// never opens Docker, a browser or a database. No paid/simulated inference here.
+test('MZ-PROD-01: memória revisada → atividade e resultado privados → nova sessão A/B, desktop/mobile', async ({ browser }, testInfo) => {
+  test.setTimeout(360_000);
+  const observations = [];
+  const contexts = new Set();
+  const fixtureIds = [];
+  let db;
+  let phase = 'runtime-ownership';
+  let state = 'BLOCKED';
+  try {
+    const { assertMegazordReady } = await import('../../scripts/e2e-server.mjs');
+    const { status, receipt } = await assertMegazordReady();
+    const migrations = readdirSync('supabase/migrations').filter(name => name.endsWith('.sql')).sort().map(name => {
+      const path = 'supabase/migrations/' + name;
+      return { path, sha256: createHash('sha256').update(readFileSync(path)).digest('hex') };
+    });
+    expect(migrations).toHaveLength(25);
+    expect(receipt.migrations).toEqual(migrations);
+    db = new Client({ connectionString: status.DB_URL });
+    await db.connect();
+    phase = 'empty-database-and-migrations';
+    expect((await db.query('select count(*)::int as n from auth.users')).rows[0].n).toBe(0);
+    const ledger = await db.query('select version from supabase_migrations.schema_migrations order by version');
+    expect(ledger.rows.map(row => row.version)).toEqual(migrations.map(item => item.path.split('/').at(-1).split('_')[0]));
+    observations.push({ checkpoint: phase, status: 'PASS', migrations: migrations.length });
+    const admin = createClient(status.API_URL, status.SECRET_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    phase = 'configured-private-storage';
+    const bucket = await admin.storage.getBucket('digitap-portfolio-media');
+    if (bucket.error || bucket.data?.public !== false) throw new Error('MZ_PRIVATE_STORAGE_NOT_PROVEN');
+    observations.push({ checkpoint: phase, status: 'PASS', public: false, uploads: 0 });
+    const privateSession = async label => {
+      const email = 'mz-prod-01-' + randomUUID() + '@example.invalid';
+      const password = randomUUID() + 'aA1!';
+      const created = await admin.auth.admin.createUser({ email, password, email_confirm: true });
+      if (created.error || !created.data.user?.id) throw new Error('MZ_SYNTHETIC_AUTH_CREATE_FAILED');
+      const actor = { id: created.data.user.id, email, password, subject: null };
+      fixtureIds.push(actor.id);
+      const profile = await admin.rpc('criar_pf_com_sujeito', { p_auth_user_id: actor.id, p_nome_publico: 'MZ-PROD-01 sintética ' + label });
+      if (profile.error || typeof profile.data !== 'string') throw new Error('MZ_SYNTHETIC_PROFILE_CREATE_FAILED');
+      actor.subject = profile.data;
+      return actor;
+    };
+    const signIn = async (page, actor) => {
+      await page.goto(origin + '/login');
+      await page.getByLabel('E-mail', { exact: true }).fill(actor.email);
+      await page.getByLabel('Senha', { exact: true }).fill(actor.password);
+      await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+      await expect(page).toHaveURL(origin + '/');
+    };
+    const newContext = async (viewport, external) => {
+      const context = await browser.newContext({ baseURL: origin, ...viewport });
+      contexts.add(context);
+      await context.route('**/*', route => {
+        if (new URL(route.request().url()).origin === origin) return route.continue();
+        external.push('blocked-external-request');
+        return route.abort();
+      });
+      return context;
+    };
+    state = 'FAIL';
+    for (const [screenName, viewport] of [['desktop', { viewport: { width: 1440, height: 1000 } }], ['mobile', devices['iPhone 13']]]) {
+      const external = [];
+      const pageErrors = [];
+      phase = screenName + ':real-auth-A-B';
+      const own = await privateSession(screenName + ' A');
+      const other = await privateSession(screenName + ' B');
+      expect(own.id).not.toBe(other.id);
+      expect(own.subject).not.toBe(other.subject);
+      let contextA = await newContext(viewport, external);
+      let page = await contextA.newPage();
+      page.on('pageerror', () => pageErrors.push('pageerror'));
+      const contextB = await newContext(viewport, external);
+      const pageB = await contextB.newPage();
+      await signIn(page, own);
+      await signIn(pageB, other);
+      observations.push({ checkpoint: phase, status: 'PASS' });
+
+      phase = screenName + ':authorized-memory-human-review';
+      const suffix = randomUUID();
+      const memoryTitle = 'Conhecimento sintético ' + suffix;
+      const excerpt = 'A oficina anterior recomenda conferir os materiais antes do próximo encontro.';
+      const memoryResponse = await page.request.post(origin + '/api/memorias', { headers: { origin }, data: {
+        subjectId: own.subject, expectedVersion: 0, requestId: randomUUID(), content: {
+          title: memoryTitle, text: excerpt, kind: 'conhecimento', qualification: 'Relato sintético para homologação',
+          start: null, end: null, precision: 'Data do registro',
+          sources: [{ title: 'Fonte sintética local', author: 'Conta sintética A', nature: 'Autorrelato sintético', date: null, url: null, license: null, pages: null }],
+          limits: 'Não representa pessoa, encontro ou resultado real.', public: false, projectIds: [],
+        },
+      } });
+      expect(memoryResponse.status()).toBe(200);
+      const memory = (await memoryResponse.json()).record;
+      expect(memory.public).toBe(false);
+      expect(memory.version).toBe(1);
+      const ideaTitle = 'Escolha humana ' + suffix;
+      await page.goto(origin + '/meu-espaco/ideia');
+      await page.getByLabel('Título do rascunho', { exact: true }).fill(ideaTitle);
+      const proposal = page.getByLabel('Sua proposta', { exact: true });
+      await proposal.fill('Preparar uma oficina privada a partir de conhecimento próprio.');
+      await page.getByRole('button', { name: 'Consultar memórias documentais', exact: true }).click();
+      await page.getByLabel('Presença das memórias', { exact: true }).selectOption(own.subject);
+      await page.getByRole('button', { name: 'Ler ' + memoryTitle, exact: true }).click();
+      await expect(page.getByRole('region', { name: 'Memória documental recuperada' })).toContainText(excerpt);
+      await page.getByLabel('Trecho pertinente à necessidade', { exact: true }).fill(excerpt);
+      await page.getByRole('button', { name: 'Acrescentar trecho e fontes à proposta', exact: true }).click();
+      expect(await proposal.inputValue()).toContain(excerpt);
+      const saveIdea = page.waitForResponse(r => r.url() === origin + '/api/ideias' && r.request().method() === 'POST');
+      await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
+      const createdIdeaResponse = await saveIdea;
+      expect(createdIdeaResponse.status()).toBe(200);
+      const ideaId = (await createdIdeaResponse.json()).ideia.id;
+      await expect(page.getByRole('status').filter({ hasText: 'Rascunho privado salvo' })).toBeVisible();
+      const reviewed = (await proposal.inputValue()) + '\nEscolha humana revisada: realizar uma oficina gratuita e conferir os materiais.';
+      await proposal.fill(reviewed);
+      await page.getByRole('button', { name: 'Salvar alterações', exact: true }).click();
+      await expect(page.getByRole('status').filter({ hasText: 'Rascunho privado salvo' })).toBeVisible();
+      await page.getByRole('button', { name: 'Consultar decisões', exact: true }).click();
+      const decisionEditor = page.getByRole('region', { name: 'Decisões da ideia' });
+      await decisionEditor.getByLabel('Chave da decisão').fill('formato');
+      await decisionEditor.getByLabel('Estado da decisão').selectOption('DEFINIDO');
+      await decisionEditor.getByLabel('Descrição da decisão').fill('Oficina gratuita, decisão humana explícita.');
+      await decisionEditor.getByRole('button', { name: 'Confirmar decisão', exact: true }).click();
+      await expect(decisionEditor.getByRole('status')).toContainText('Decisão privada confirmada.');
+      observations.push({ checkpoint: phase, status: 'PASS', memoryVersion: 1, intelligence: 'manual-human-review', inference: 'NOT_RUN' });
+
+      phase = screenName + ':private-activity-plan-result';
+      const activityTitle = 'Realização privada ' + suffix;
+      await page.getByRole('link', { name: 'Usar esta ideia para criar uma atividade', exact: true }).click();
+      await page.getByLabel('Título', { exact: true }).fill(activityTitle);
+      await page.getByLabel('Descrição', { exact: true }).fill('Atividade sintética privada criada por escolha humana; sem encontro real.');
+      await page.getByLabel('A atividade está acontecendo agora', { exact: true }).check();
+      await page.getByLabel('Orientação de acesso', { exact: true }).fill('Sem participação real; somente homologação sintética.');
+      const conversion = page.waitForResponse(r => r.url() === origin + '/api/ideias/' + ideaId + '/atividade' && r.request().method() === 'POST');
+      await page.getByRole('button', { name: 'Criar rascunho privado a partir desta ideia', exact: true }).click();
+      const converted = await conversion;
+      expect(converted.status()).toBe(200);
+      const activityId = (await converted.json()).atividade.id;
+      const replay = await page.request.post(origin + '/api/ideias/' + ideaId + '/atividade', { headers: { origin }, data: converted.request().postDataJSON() });
+      expect(replay.status()).toBe(200);
+      expect((await replay.json()).atividade).toMatchObject({ id: activityId, repetida: true });
+      await expect(page).toHaveURL(origin + '/dashboard/pessoa-fisica');
+      await page.getByRole('link', { name: 'Acompanhar a atividade mais recentemente criada', exact: true }).click();
+      await expect(page).toHaveURL(origin + '/dashboard/atividade/' + activityId + '#acompanhamento');
+      await expect(page.getByRole('region', { name: 'Ideia na origem da atividade' })).toContainText(excerpt);
+      await expect(page.getByRole('region', { name: 'Decisões na origem da atividade' })).toContainText('Oficina gratuita, decisão humana explícita.');
+      const plan = page.getByRole('region', { name: 'Planejamento privado de recursos e custos previstos' });
+      await plan.getByLabel('Descrição do recurso', { exact: true }).fill('Materiais sintéticos próprios');
+      await plan.getByLabel('Valor previsto (R$)', { exact: true }).fill('12,50');
+      await plan.getByRole('button', { name: 'Salvar planejamento', exact: true }).click();
+      await expect(plan.getByRole('status')).toContainText('Planejamento privado salvo.');
+      const resultText = 'Resultado sintético privado registrado pela pessoa A, sem comprovar realização real.';
+      const recordForm = page.getByRole('form', { name: 'Registro de realização', exact: true });
+      const localDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+      await recordForm.getByLabel('Data efetiva', { exact: true }).fill(localDay);
+      await recordForm.getByLabel('Descrição factual', { exact: true }).fill(resultText);
+      await recordForm.getByLabel('Origem da informação', { exact: true }).fill('Declaração sintética da pessoa A.');
+      const savedRecord = page.waitForResponse(r => r.url() === origin + '/api/atividades/' + activityId + '/registro' && r.request().method() === 'POST');
+      await recordForm.getByRole('button', { name: 'Salvar declaração privada', exact: true }).click();
+      const resultResponse = await savedRecord;
+      expect(resultResponse.status()).toBe(200);
+      const resultId = (await resultResponse.json()).registro.id;
+      await expect(page.getByRole('region', { name: 'Registro privado', exact: true })).toContainText(resultText);
+      observations.push({ checkpoint: phase, status: 'PASS' });
+
+      phase = screenName + ':logout-new-session-recovery';
+      expect((await page.request.post(origin + '/api/auth/sair', { headers: { origin }, data: {} })).status()).toBe(200);
+      expect((await page.request.get(origin + '/api/ideias?id=' + ideaId, { maxRedirects: 0 })).status()).toBe(401);
+      await contextA.close(); contexts.delete(contextA);
+      contextA = await newContext(viewport, external);
+      page = await contextA.newPage();
+      page.on('pageerror', () => pageErrors.push('pageerror'));
+      await signIn(page, own);
+      await page.goto(origin + '/dashboard/pessoa-fisica');
+      await expect(page.getByText('Declaração privada registrada', { exact: true })).toBeVisible();
+      await page.getByRole('link', { name: 'Acompanhar a atividade mais recentemente criada', exact: true }).click();
+      await expect(page).toHaveURL(origin + '/dashboard/atividade/' + activityId + '#acompanhamento');
+      await expect(page.getByRole('region', { name: 'Ideia na origem da atividade' })).toContainText(reviewed);
+      await expect(page.getByRole('region', { name: 'Decisões na origem da atividade' })).toContainText('Oficina gratuita, decisão humana explícita.');
+      await expect(page.getByLabel('Descrição do recurso', { exact: true })).toHaveValue('Materiais sintéticos próprios');
+      await expect(page.getByLabel('Valor previsto (R$)', { exact: true })).toHaveValue('12,50');
+      await expect(page.getByRole('region', { name: 'Registro privado', exact: true })).toContainText(resultText);
+      const recoveredRecord = await page.request.get(origin + '/api/atividades/' + activityId + '/registro');
+      expect(recoveredRecord.status()).toBe(200);
+      expect((await recoveredRecord.json()).registro).toMatchObject({ id: resultId, descricao_factual: resultText, estado_editorial: 'rascunho' });
+      const recoveredMemory = await page.request.get(origin + '/api/memorias?historico=1&id=' + memory.id);
+      expect(recoveredMemory.status()).toBe(200);
+      expect((await recoveredMemory.json()).records[0]).toMatchObject({ id: memory.id, version: 1, text: excerpt, public: false });
+      const persisted = await db.query('select estado_editorial,versao_publicada from public.atividades where id=$1 and sujeito_id=$2', [activityId, own.subject]);
+      expect(persisted.rows).toEqual([{ estado_editorial: 'rascunho', versao_publicada: null }]);
+      expect((await page.request.get(origin + '/api/public/atividades/' + activityId + '/registro')).status()).toBe(404);
+      observations.push({ checkpoint: phase, status: 'PASS', sameActivity: true, sameResult: true, persistedOriginPlanResult: true });
+
+      phase = screenName + ':account-B-denied';
+      const privateEndpoints = ['/api/memorias?historico=1&id=' + memory.id, '/api/ideias?id=' + ideaId, '/api/ideias?decisions=1&id=' + ideaId,
+        '/api/atividades/' + activityId, '/api/atividades/' + activityId + '/planejamento', '/api/atividades/' + activityId + '/registro'];
+      for (const endpoint of privateEndpoints) {
+        const denied = await pageB.request.get(origin + endpoint, { maxRedirects: 0 });
+        expect(denied.status()).toBe(404);
+        const body = await denied.text();
+        expect(body).not.toContain(excerpt);expect(body).not.toContain(resultText);expect(body).not.toContain(reviewed);
+      }
+      const deniedWrite = await pageB.request.post(origin + '/api/atividades/' + activityId + '/registro', { headers: { origin }, data: {
+        pedido_id: randomUUID(), versao_esperada: 1, data_realizacao: localDay, descricao_factual: 'Tentativa sintética de B que deve ser negada.', origem_informacao: 'Conta sintética B.',
+      } });
+      expect(deniedWrite.status()).toBe(404);
+      await pageB.goto(origin + '/dashboard/pessoa-fisica');
+      await expect(pageB.getByText(activityTitle, { exact: true })).toHaveCount(0);
+      await pageB.goto(origin + '/dashboard/atividade/' + activityId + '#acompanhamento');
+      for (const privateText of [activityTitle, excerpt, resultText]) await expect(pageB.getByText(privateText, { exact: false })).toHaveCount(0);
+      observations.push({ checkpoint: phase, status: 'PASS', deniedReads: privateEndpoints.length, deniedWrite: true, uiDenied: true });
+
+      phase = screenName + ':desktop-mobile-navigation';
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      const sections = page.getByRole('navigation', { name: 'Seções do acompanhamento' });
+      for (const href of await sections.getByRole('link').evaluateAll(links => links.map(link => link.getAttribute('href')))) {
+        expect(href).toMatch(/^#/);await expect(page.locator(href)).toHaveCount(1);
+      }
+      await sections.getByRole('link', { name: 'Realização', exact: true }).focus();
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(origin + '/dashboard/atividade/' + activityId + '#realizacao-atividade');
+      await expect(page.getByRole('region', { name: 'Registro privado', exact: true })).toBeVisible();
+      await testInfo.attach('mz-prod-01-' + screenName, { body: await page.screenshot({ fullPage: true }), contentType: 'image/png' });
+      observations.push({ checkpoint: phase, status: 'PASS', horizontalOverflow: false, keyboardActivation: true, viewport: screenName });
+
+      phase = screenName + ':idea-erasure-with-activity-preserved';
+      const removed = await page.request.post(origin + '/api/ideias', { headers: { origin }, data: { action: 'delete', id: ideaId, confirmDelete: true } });
+      expect(removed.status()).toBe(200);
+      await page.reload();
+      await expect(page.getByRole('region', { name: 'Ideia na origem da atividade' })).toHaveCount(0);
+      await expect(page.getByRole('region', { name: 'Decisões na origem da atividade' })).toHaveCount(0);
+      await expect(page.getByRole('region', { name: 'Registro privado', exact: true })).toContainText(resultText);
+      await expect(page.getByLabel('Descrição do recurso', { exact: true })).toHaveValue('Materiais sintéticos próprios');
+      const erased = await db.query("select justificativa_restrita::jsonb ? 'origin_snapshot' as has_snapshot from public.eventos_editoriais where objeto_tipo='atividade' and objeto_id=$1 and acao='atividade_criada_de_ideia'", [activityId]);
+      expect(erased.rows).toEqual([{ has_snapshot: false }]);
+      expect((await page.request.get(origin + '/api/ideias?id=' + ideaId)).status()).toBe(404);
+      expect((await page.request.get(origin + '/api/memorias?historico=1&id=' + memory.id)).status()).toBe(200);
+      expect(external).toEqual([]);expect(pageErrors).toEqual([]);
+      observations.push({ checkpoint: phase, status: 'PASS', originErased: true, activityPlanResultRetained: true, automaticPublication: false });
+      await contextA.close(); contexts.delete(contextA);
+      await contextB.close(); contexts.delete(contextB);
+    }
+    state = 'PASS';
+  } catch {
+    observations.push({ checkpoint: phase, status: state === 'BLOCKED' ? 'BLOCKED' : 'FAIL', category: 'assertion-or-runtime' });
+    if (state === 'FAIL' && observations.length > 1) state = 'PARTIAL';
+    throw new Error('MZ-PROD-01 interrompido na etapa ' + phase + '; consulte o recibo sanitizado.');
+  } finally {
+    for (const context of contexts) await context.close().catch(() => {});
+    await db?.end().catch(() => {});
+    await testInfo.attach('mz-prod-01-observacoes-sanitizadas', { body: JSON.stringify({ state, phase, observations, syntheticUsersCreated: fixtureIds.length,
+      cleanup: 'NOT_RUN: fixtures e recursos próprios preservados para inspeção; nenhuma limpeza automática.', intelligence: 'recuperação documental e revisão humana manual', simulatedInference: 'NOT_RUN', realInference: 'NOT_RUN', humanUtility: 'NOT_RUN' }, null, 2), contentType: 'application/json' });
   }
 });

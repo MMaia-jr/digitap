@@ -30,12 +30,14 @@ const destinations = {
 type Tap = { label: string; href: string; detail: string };
 type Tile = Tap & { icon: WorkspaceIconName };
 
-export function ParticipationTaps({ variant, canInterpret = false, hasActivities = false }: {
+export function ParticipationTaps({ variant, canInterpret = false, hasActivities = false, latestCreatedActivityId }: {
   variant: Variant;
   canInterpret?: boolean;
   hasActivities?: boolean;
+  latestCreatedActivityId?: string;
 }) {
   const { profile, activity, organization } = destinations[variant];
+  const directTrackingId = variant === 'person' ? latestCreatedActivityId : undefined;
   const tiles: Tile[] = [
     { ...profile, icon: 'profile' },
     { label: 'Apresentar minhas capacidades', href: '/meu-espaco/capacidades', detail: 'Registre em privado como pode contribuir.', icon: 'capacity' },
@@ -80,11 +82,11 @@ export function ParticipationTaps({ variant, canInterpret = false, hasActivities
           <DigItapWorkspaceIcon className={styles.chevron} name="next" />
         </Link>
         {variant !== 'unlinked' && hasActivities && (
-          <Link className={`${styles.wide} ${styles.resume}`} href="#minhas-atividades" aria-labelledby="tap-tracking-label" aria-describedby="tap-tracking-detail">
+          <Link className={`${styles.wide} ${styles.resume}`} href={directTrackingId ? `/dashboard/atividade/${directTrackingId}#acompanhamento` : '#minhas-atividades'} aria-labelledby="tap-tracking-label" aria-describedby="tap-tracking-detail">
             <span className={styles.iconbox}><DigItapWorkspaceIcon name="tracking" /></span>
             <span>
-              <strong id="tap-tracking-label">Acompanhar compromissos e evidências</strong>
-              <small id="tap-tracking-detail">Continue de onde parou nas suas atividades.</small>
+              <strong id="tap-tracking-label">{directTrackingId ? 'Acompanhar a atividade mais recentemente criada' : 'Acompanhar compromissos e evidências'}</strong>
+              <small id="tap-tracking-detail">{directTrackingId ? 'Abra seu planejamento, decisões e registros.' : 'Continue de onde parou nas suas atividades.'}</small>
             </span>
             <DigItapWorkspaceIcon className={styles.chevron} name="next" />
           </Link>

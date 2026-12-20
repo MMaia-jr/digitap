@@ -59,3 +59,7 @@ enabled = false
 public = false
 file_size_limit = "3MiB"
 allowed_mime_types = ["image/webp", "video/mp4"]
+
+[functions.digitap-g3-read]
+# The Edge handler serves discovery and enforces its own OAuth. This does not enable local Edge Runtime.
+verify_jwt = false

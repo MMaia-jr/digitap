@@ -2,7 +2,16 @@
   "version": 1,
   "projectId": "mz-homolog-20261205-01",
   "state": "STATIC_ONLY_NOT_APPLIED",
-  "baselineHead": "27713f0f2899755e30c7518cf460e8ef97b34fab",
+  "previousManifest": {
+    "path": "operations/megazord-01/mz-prod-01/infrastructure-manifest.json",
+    "sha256": "a9851be7af4cc4f557f84eb321e47d0d1ae214f432849a4951e09f366b4cb729"
+  },
+  "compatibility": {
+    "historicalPrefix": 25,
+    "addition": "20261206120000_cooperation_negotiations.sql",
+    "policy": "Preserve all historical hashes and ordering. COOP-06 aborts ambiguous histories atomically; no SQL applied by this manifest or supervisor.",
+    "physicalHomologation": "NOT_RUN"
+  },
   "migrations": [
     {
       "path": "supabase/migrations/20261103221114_security_foundation.sql",
@@ -103,6 +112,10 @@
     {
       "path": "supabase/migrations/20261202233000_idea_origin_erasure.sql",
       "sha256": "741e1090a98800b537bde666b8881022b8fa799cdb44d4e17035a8a75d1680c0"
+    },
+    {
+      "path": "supabase/migrations/20261206120000_cooperation_negotiations.sql",
+      "sha256": "485f4803dee93325643f73fff9982ad2ad92b8b6aeb4a30a5ee4c53d45dba821"
     }
   ],
   "templates": [

@@ -1,9 +1,219 @@
 <!-- cons01:current:start -->
+
+**Gate AUT-01 encerrado tecnicamente.** A Beta 02 comprovou a recusa da senha acima de 72 bytes sem consumo, definição inicial pelo mesmo convite oficial e login em sessão nova da mesma identidade sintética, na candidata `4ac384b`. A janela foi revertida e o recibo aguarda revisão focal do GPT Work. Promoção segue bloqueada por decisão do proprietário. [Recibo final](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7874570766).
+
+
+## Beta fechada · evidência da homologação de login único
+
+Dois logins nativos e a jornada sintética passaram no host exclusivo da candidata `cd38951`. Preservar o [recibo de fechamento](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7871606355) no seu próprio SHA. Promoção **NO-GO**. A sucessora `aeab8a5` comprovou callback canônico, recuperação da mesma identidade, arquivos autenticados e TLS/COMMIT. Definitiva definição inicial da senha pelo convite ficou pendente após rejeição do provedor. Receber revisão focal sobre a diferença entre 12–128 anunciados e limite efetivo de 72, preservando a candidata e a reversão demonstrada. [Round3](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7873439318). No piloto, anexos estritamente sintéticos e sem material sensível. O procedimento está nos [gates existentes](../operations/beta-online-06/authorization.md#preparo-da-promoção-da-candidata-cd38951). [Parecer Work](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7871654657) · [Parecer focal Muse](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7871681167) · [Evidências e revisão solicitada](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7871747972)
+
+## Dogfooding · DigItap – Serviços Tech
+
+**Direção aprovada.** Usar a Beta fechada como ambiente de desenvolvimento e memória do DigItap. O primeiro projeto interno será **DigItap – Serviços Tech**. A finalidade do piloto permanece experimental e não comercial. A carga inicial usa somente informações autorizadas, sintéticas ou sanitizadas. O backlog abaixo complementa o trabalho de homologação em curso.
+
+| Função | Reúso e limite |
+| --- | --- |
+| Projeto e presença | O cadastro nativo de projeto já registra título, descrição e ano sob uma presença autorizada. Recuperar a presença titular e procurar o mesmo projeto antes de criar. Comprovar a audiência do projeto e do portfólio antes de usar o cadastro para qualquer descrição interna. |
+| Ideias e decisões | Usar Minhas ideias para hipóteses e o histórico de decisões para registrar estado, fundamento e autoria. O rascunho fica com o autor, conforme o contrato vigente. Para decisões tratadas em conjunto, registrar o resultado em uma atividade ou memória com audiência verificada. |
+| Trabalho e evidências | Converter uma ideia em rascunho pelo fluxo nativo. Usar atividade, planejamento, versão e próxima ação. Manter anexos sintéticos privados, com acesso por vínculo. Preservar a referência à evidência original e o digest quando disponível. |
+| Memória institucional | Registrar síntese, data, autoria, proveniência, decisão, pendência e próxima retomada nos registros de memória existentes. Consultar primeiro por sentido e fonte. Para importações nativas, conservar chave estável por origem e utilizar o mecanismo idempotente existente sob revisão humana. |
+| Continuidade operativa | O SitRep permanece referência para decidir o que fazer a seguir. A Beta recupera o contexto de uma realização por meio dos objetos nativos e referências ao checkpoint. PR #25 e SitRep continuam disponíveis para coordenação até o aceite da jornada nativa. |
+
+**Cadastro preparado.** Título **DigItap – Serviços Tech**, ano **2026**, descrição sanitizada **Piloto interno para desenvolver o DigItap, registrar decisões e recuperar evidências e próximos passos entre sessões.** Confirmar titular autorizado e inexistência de um registro equivalente. Depois de comprovar a audiência e liberar o host, cadastrar pela interface da presença titular, recuperar o identificador em uma sessão nova e conferir a negativa para uma segunda identidade sem concessão. O cadastro interno continua pendente.
+
+**Carga inicial sanitizada v1 · 18/12/2026.** Preparada por Codex, com fontes e estados abaixo. Na Beta, a autoria persistida deve vir da sessão titular que registrar cada item. A redação proposta e as contribuições de revisão preservam a proveniência, sem substituir a autoria da operação.
+
+| Registro nativo | Conteúdo a registrar | Proveniência e estado | Próxima ação |
+| --- | --- | --- | --- |
+| Ideia privada | **Trabalhar no DigItap com uma única conta.** Duas pessoas convidadas devem conseguir abrir a Beta, recuperar suas próprias atividades e voltar em outra sessão. Uma pessoa sem vínculo deve receber negativa. | Proposta de Codex a partir do requisito aprovado por Marcos. Estado proposto, preparado para revisão do titular. [Teste no deployment protegido](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7837337075) | Conferir o texto e registrar o rascunho na presença autorizada. |
+| Decisão versionada | **Usar somente login DigItap no host da Beta.** Manter convite, recovery, isolamento A/B, revogação individual e cache privado como critérios de abertura. | Decisão humana de direção já registrada neste Plano Mestre. A abertura ainda é condicional. [Condições técnicas](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7837504355) | Confirmar a decisão no histórico da ideia e preservar a distinção entre requisito aprovado e gate pendente. |
+| Atividade privada | **Homologar entrada e retomada de dois participantes.** A entra por convite, cria e recupera um rascunho. B confirma o próprio acesso e a negativa cruzada. Revogar A enquanto B mantém a sessão. Verificar credenciais de anexos e cache separadamente. | Preparada por Codex. O recorte com Vercel protegida já foi comprovado, e o recorte de login exclusivo DigItap permanece pendente. [Parecer de segurança](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7847469694) | Converter pelo fluxo existente, manter rascunho privado e atribuir o próximo passo a quem realmente o assumir. |
+| Evidência privada | **Expiração e revogação de anexos em local.** Leitura recusada após 300 s. Upload local emitido com 60 s, recusado ao expirar. Credencial emitida antes do bloqueio ainda enviou bytes, porém a associação foi negada. Os bytes de B permaneceram íntegros. | Realização local de Codex, com revisão de GPT Work. Anexo inicial deve ser somente uma cópia sanitizada desse resumo ou um arquivo sintético. [Recibo](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7847214055) | Vincular ao registro privado da atividade e verificar leitura, expiração e negativa em segunda sessão. |
+| Memória privada | **Estado de entrada da Beta na primeira realização.** A base já separa participantes no deployment protegido. O projeto interno deve iniciar no host de login nativo após o aceite. Até lá, preservar o SitRep como continuidade e manter G3 fechado. | Síntese de Codex para revisão do titular. Fonte estável `digitap-servicos-tech:beta-login-native:abertura-v1`; operação prevista `dogfooding-abertura-v1`. [Checkpoint independente](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7847469694) | Revisar o conteúdo com a presença titular, confirmar ausência de duplicata, registrar privadamente e recuperar a mesma versão em outra sessão. |
+
+O projeto pode aparecer no catálogo quando houver publicação vinculada. O cadastro usa apenas título, descrição e ano sanitizados. Manter o conteúdo interno nos objetos privados nativos. Não publicar rascunho para forçar a associação. A primeira jornada termina quando a mesma presença recupera a ideia, a decisão, a atividade, a evidência e a memória, e uma segunda identidade recebe negativa nos objetos privados.
+
+**Integração com inteligências.** Começar com operação humana no DigItap. Após liberação específica, usar G3 somente leitura para uma memória sintética versionada, com concessão individual. Retomar primeiro o vínculo Work existente e qualificar recuperação em nova conversa, renovação e revogação no recorte que ainda estiver pendente. Aplicar o mesmo contrato separadamente para Codex e Muse com suas próprias identidades. A cooperação com escrita segue apenas após gate próprio de autoria, idempotência, recibo, revogação e autorização, com duas rodadas, seis contribuições e retomada em novas sessões. A referência de progresso é a [fila G3](STATUS_REPORT.md).
+
+**Hylo · avaliação incremental.** Qualificar o Hylo como camada de conversa preservando o núcleo do DigItap. Priorizar um fio privado e importação documental mínima, com autoria e revogação comprovadas. O chat web depende de licença própria e fica fora da primeira prova a R$ 0. Beta, cadastro do projeto e leitura G3 conservam gates independentes. [Arquitetura, alternativas e prova](../docs/investigacoes/OSS-02-primeira-operacao.md#hylo-como-camada-de-interação-do-dogfooding--18122026)
+
+**Backlog ordenado pela primeira jornada.**
+
+1. Confirmar audiência de projeto e recuperação pela interface, com segunda sessão e negativa cruzada. Reutilizar o cadastro nativo.
+2. Comprovar a continuidade entre ideia, decisão, atividade, evidência e memória. Usar referências existentes antes de implementar associação nova. Adicionar capacidade somente onde a ausência impedir a retomada.
+3. Medir um ciclo humano completo com estado recuperável, próxima ação, autor, fonte e evidência. Registrar intervenção, repasse manual e custo observáveis.
+4. Qualificar leitura G3 independente e retomada por cliente. Reaproveitar OAuth, concessões, memória e auditoria. Escrita cooperativa e notificações ficam na fila posterior.
+
+## Beta fechada · autenticação única e acesso simultâneo
+
+**Decisão do proponente.** Nenhum participante precisa de conta, credencial, código ou convite na Vercel, Cloudflare ou outro serviço de infraestrutura. Um convite individual e a autenticação nativa DigItap (Supabase Auth) bastam. Até cinco pessoas no piloto de sete dias, simultaneamente quando qualificado, com permissões comuns, dados sintéticos e não sensíveis, cadastro público fechado e R$ 0. A concessão individual da Vercel e o rodízio ficam superados para participantes. O painel Vercel confirmou a retirada da concessão individual anterior e a preservação de Only people with access. A identidade DigItap estava pendente de aceite e foi preservada. Manter o deployment atual como referência técnica protegida, sem novas concessões Vercel para o piloto.
+
+**Alvo a qualificar.** Usar um hostname dedicado da Beta atendido pelo projeto Vercel Hobby, com a sessão DigItap como única barreira de identidade. Na Vercel, esse hostname deve ser tratado como domínio do projeto Beta e precisa chegar à tela de login sem Vercel Authentication. A promoção do alias existente, associação de outro domínio, configuração de DNS e novo deploy ficam condicionados a homologação e autorização específica. Antes do login, permitir apenas entrada, convite, confirmação, recuperação e recursos estáticos indispensáveis. Revisar publicações, busca, perfis, APIs públicas e arquivos gerados da candidata para decidir o que fica fora do perímetro restrito. As rotas de negócio devem verificar usuário, conta ativa e vínculo ao objeto no servidor e falhar fechadas; o proxy de renovação atual não é gate universal. [Proteção Vercel](https://vercel.com/docs/deployment-protection)
+
+**Controles e evidências.** No manifesto protegido `bbe17e57378befba3757b0fd52c0bcc10e035148281f5f6863bad13e8dd9a38a`, o preflight chegou a login e recuperação com a automação de QA já existente. Atividade, detalhe, plano, memória e anexo recusaram sessão ausente ou inválida (401 em 10/10 chamadas). O 302 sem bypass confirma que a URL gerada ainda exige Vercel. Catálogo Beta confirmou RLS nas quatro relações de produto verificadas e em Storage, sem SELECT direto de anon/authenticated nas quatro relações de produto, e dois buckets privados. O papel SQL da aplicação tem BYPASSRLS. As consultas feitas com ele precisam de verificação de identidade, conta ativa e escopo no próprio servidor; o RLS protege o caminho de dados de cliente. O acesso assinado ao anexo tem validade residual de até 300 s. Revogar novas emissões e verificar o prazo das URLs existentes antes de alegar revogação integral. [RLS Supabase](https://supabase.com/docs/guides/database/postgres/row-level-security)
+
+**Cloudflare complementar.** Avaliar proxy em hostname Beta com TLS estrito, regras gratuitas quando disponíveis e sem autenticação de visitante. Limitar abuso por caminho e manter sem cache os endpoints Auth, callbacks e conteúdo de sessão/privado. Evitar Cloudflare Access com OTP para participantes. A aplicação e a Data API continuam obrigadas a negar não autorizados, inclusive se a rota direta à origem ignorar o Cloudflare. O contorno da proteção complementar não pode conceder identidade ou acesso. [Rate limiting Cloudflare](https://developers.cloudflare.com/waf/rate-limiting-rules/)
+
+**Gate de release.** Em alvo Beta próprio e ainda fora do alias, dois participantes consentidos, sem conta e cookies de infraestrutura, devem aceitar convites SMTP, entrar simultaneamente e recuperar seus rascunhos em sessões novas. Confirmar identidade e origem exatas, impedir A de ler B e vice-versa pela aplicação, Data API e Storage, recusar anônimo, cadastro aberto e sessão inválida. Revogar A com acesso ainda válido e checar nova requisição, preservando a sessão e os dados de B. Conferir negativas de cache e de acesso direto, preservação de produção e G3 fechado. A qualificação nativa parcial preserva os aceites de SMTP, PATCH, backup e restauração local. O host final e a prova simultânea continuam pendentes. [Recibo do primeiro turno](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7836613561)
+
+## Beta fechada · gates atuais para admissão
+
+Recuperação funcional local, QA do recorte hospedado e entrega de convite e recuperação estão aprovados no recorte documentado. Manter a candidata privada `aec9b484` e o Vercel Hobby enquanto a finalidade for pessoal, experimental e não comercial. Para admitir o grupo restrito, registrar o tamanho e a duração, os dados permitidos, o limite de recuperação aceito e o alvo autorizado. Qualquer promoção de alias exige autorização específica e contraprova focal de callback, autenticação, recuperação e isolamento. RTO/RPO do ambiente hospedado permanecem não medidos. G3 fica fechado e segue fila independente. [Recibo de SMTP e Auth na PR #25](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7835688351)
+
+## Beta fechada · gate atual de liberação
+
+Edição homologada no deployment protegido. O QA independente passou no recorte de convite sem SMTP, login, leitura e retomada no manifesto efetivo. Antes de admitir participantes, decidir o contrato de confirmação da realização e o canal de convite e recuperação. Depois, comprovar recuperação funcional de Auth/Storage em runtime descartável ou obter aceite formal do recorte testado. Confirmar finalidade compatível com Vercel Hobby. Fixar o teste permanente e os três fontes aprovados na referência de release. Só após esses gates, obter autorização específica para o alias. A decisão e o fallback estão na [receita de liberação e contingência](../operations/beta-online-06/authorization.md#liberação-da-nova-beta-fechada--edição-homologada). G3 tem fila própria.
+
+## G3 Work · critério obrigatório de experiência
+
+Após o consentimento inicial, uma concessão válida deve renovar automaticamente a sessão após a expiração do access token. A homologação exige leitura da mesma versão e digest em duas conversas Work distintas, incluindo recuperação após expiração sem novo consentimento, com identidade, audiência e escopo preservados. A renovação respeita o prazo absoluto da concessão e cessa após revogação. Para o aceite de revogação no emissor atual, exigir 401 sem conteúdo da mesma emissão ainda válida, após COMMIT e com a rota aberta. [Decisão e evidências](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7833468021)
+
+## Beta Online 06 · 17/12/2026
+
+Manter página pública/lista de espera independente da Beta fechada por convite. DigItap #32–35 e TxAI #23–24 são drafts documentais reconciliados; logo D aprovada, Diário da Semente, comunicação fiel da lista de espera e trabalho coletivo desejável seguem a frente pública. Na Beta a próxima pendência é barreira remota e contingência, antes de migrations ou promoção. [Recibo compartilhado](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7816156749).
+
+Gate A executado no schema vigente e SQL/TLS focal aprovado online. Gate B permanece bloqueado por retorno Auth, Storage cruzado e isolamento dos escritores incompatíveis. Deploy protegido não promoveu alias. [Recibo](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7814805981).
+
+Gate A tem autorização condicional. Revisar overlay de SQL/TLS e executar qualificação protegida no schema vigente quando admitida. Gate B continua dependente dos resultados online e da autorização explícita para promover. [Revisão solicitada](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7813340415).
+
+Separar Gate A protegido sem alias do Gate B de promoção após as provas online. Preservar o corte recuperável e impedir alteração de schema enquanto um escritor legado mantiver acesso. [Pacote](../operations/beta-online-06/authorization.md) · [Revisão](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7813087627).
+
+Gate Beta Online 06. Prioridade para Auth do alias, observação SQL/TLS no cliente reservado e replay/revogação conforme contrato real, antes de autorização de promoção. Preservar resultados E3, testes e ensaio SQL. A fase protegida e a promoção seguem atos distintos de autorização. [Revisão na PR #25](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7812637643).
+
+## Beta Online 05 · 17/12/2026
+
+Encerrada a prova sintética de Auth e Storage com revogação do objeto. Manter separados o gate de restauração das políticas efetivas e o gate de identidade SQL/TLS do deployment. [Recibo sanitizado](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7812168205).
+
+Gate de contingência atualizado: replay individual com posição original verificado em clone, incluindo realinhamento de sequência. Próximo incremento: evidência direta do socket SQL do deployment e teste funcional restaurado de login, negativa e leitura privada. [Evidência e revisão](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7811796099).
+
+Priorizar a atestação pelo runtime existente e a recuperação funcional de Auth/Storage antes da promoção. A persistência de evento pós-corte foi demonstrada localmente; recomposição do delta e compatibilidade com escritor anterior continuam gates distintos. [Resultado e revisão solicitada](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7811370937).
+
+Próxima operação hospedada depende dos canais de verificação institucionais ou sessões de ensaio legítimas de A/B/X. Manter janela e consentimento delimitados. A validação do fechamento integra o gate do piloto; G3 permanece independente. [Reconciliação com Work e Muse](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7810093270).
+
+Priorizar login e retomada legítimos na versão hospedada da Beta própria. Avaliar o fork somente em host persistente isolado com worker, Redis, banco, mensageria e recuperação. O grupo Hylo continua teste de componente sujeito à admissão de identidade. [Procedimento, custos e limites](../docs/investigacoes/OSS-02-primeira-operacao.md).
+
+## Beta Online 04 · 17/12/2026
+
+Priorizar o fio humano único hospedado, em português e sem projeto artificial. Sem incremento de produto, espelhamento ou dependência de IA antes da prova. A Beta integrada conserva seus próprios gates de promoção. [Evidências e janela proposta](../docs/investigacoes/OSS-02-primeira-operacao.md).
+
+## OSS-02 · 17/12/2026
+
+Precedência OSS-02: testar a hipótese de coordenação humana nativa em um único grupo controlado, sujeita à autorização da operação hospedada e controles de privacidade. Preservar Beta integrada para autoria, memória e compromissos, com seus gates SQL/TLS, Auth, Storage e rollback. G3 mantém aceite independente. [Critérios de comparação e primeiro uso](../docs/investigacoes/OSS-02-primeira-operacao.md).
+
+## Beta Online 03 · gates para o próximo incremento
+
+Priorizar a atestação privada SQL/TLS por deployment e a restauração funcional de Auth/Storage. Reversão após novas escritas exige conservar os vínculos por negociação, validar aplicação de contingência e reconciliar revogações/efeitos. Em paralelo, submeter as primeiras dobras ao julgamento de Marcos e Muse. [Comparação visual](../operations/beta-online-03/comparacao.html) · [Status](STATUS_REPORT.md).
+
+## Beta Online 02 · precedência para promoção
+
+Build e ensaio de migrations no schema público concluídos no ambiente 01. Próximo gate no ambiente 02: provar o destino pela conexão SQL do runtime, fechar configuração Auth, demonstrar restauração funcional e reversão conjunta de dados e aplicação. Definir hospedagem comercial e orçamento antes da janela de publicação. Dependências, escopo das provas e reversão em [Status](STATUS_REPORT.md) e [Handoff](HANDOFF.md).
+
+## Beta Online 01 · gate de preparação
+
+Árvore ec2f6aa4 arquivada e pré-voo local implementado com três testes. Admissão atual BLOCKED por provas incompletas de destino SQL/segredos, callbacks, schema e recuperação. Próximo incremento é completar a referência e a observação em custódia, resolver a adequação do plano, ensaiar restauração e autorizar somente então configuração/migrations Beta e publicação preview. A primeira homologação é login permitido/recusado, atividade e memória recuperadas em dois dispositivos por serviços hospedados. G3 vem depois. [Evidências](STATUS_REPORT.md) · [Publicação e reversão](HANDOFF.md)
+
+## Precedência permanente · 17/12/2026
+
+01 LOCAL → 02 BETA FECHADO ONLINE → 03 PRODUÇÃO. Prioridade executiva é admitir e homologar a candidata no par Beta online já existente, com banco, Auth, Storage e acesso isolados. Expansão de laboratórios e novos túneis fica suspensa. Resultados locais anteriores são preservados com seu ambiente de origem. Etapas online exigem implementação autorizada e aceites funcionais, incluindo independência do Mac. [Arquitetura e inventário](STATUS_REPORT.md) · [Primeira entrega e gates](HANDOFF.md)
+
+## Realização Produtiva 01 — ciclo de 30 dias
+
+Direção aprovada por Marcos e consolidada com GPT Work. A primeira atividade é demonstrar o que seria perdido se restasse apenas o GitHub, recuperar uma peça local em cópia isolada e deixar o caminho reproduzível para uma nova sessão. O índice operacional permanece no Handoff. Status registra resultados e Operations guarda as provas. [Plano aprovado na PR #25](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7785403135)
+
+| Janela | Incremento | Critério de conclusão |
+|---|---|---|
+| Dias 1–3 | Patrimônio e continuidade | Comparar referências locais e oficiais e preservar o delta. Ensaio cifrado sintético concluído. Fixar destino e custódia da chave e verificar recuperação numa segunda máquina antes de aceitar proteção contra perda do Mac. As duas rodadas independentes seguem na atividade produtiva. |
+| Dias 1–7 | Beta integrada | E3 física, check remoto e 1.838 testes locais preservados. V2 em `be49ebc` e árvore combinada `ec2f6aa4`. Reversão Git ensaiada. Confirmar o estado da automação Supabase antes de retirar o draft e integrar. [Estado e evidências](STATUS_REPORT.md) |
+| Dias 3–10 | ALE produtivo assistido | Investigar uma divergência patrimonial com dados sanitizados, avaliar a resposta e creditar separadamente autoria, execução, publicação, revisão e decisão. |
+| Dias 5–15 | Cooperação por W1/G3 | Identificar no painel ou provisionar com autorização o recurso G3 dedicado, integrar OAuth às concessões nativas e preparar a parada. Durante a janela autorizada, verificar prontidão, catálogo, consentimento e isolamento antes de persistir e recuperar C1. Provas locais de envio e consumo preservadas. [Atividade e gates](HANDOFF.md) |
+| Dias 8–21 | Uso humano real | Acompanhar uma realização por recuperação, decisão, ação e continuidade, com autoridade para uso e comprovação do resultado. |
+| Dias 21–30 | Beta assistida | Usar a candidata com participantes autorizados quando E3, segurança e homologação permitirem um piloto. |
+
+O inventário sustenta tanto a missão ALE quanto a revisão cruzada. O piloto depende da prova física e dos aceites próprios. Acompanhar semanalmente projetos, evidências recuperadas, tempo, reúso, intervenções e custo observável. Para G3, medir aprovações e repasses em ambas as rodadas e observar separadamente revogação em ambas as ordens e recuperação após resposta incerta. O plano mantém as fronteiras de autorização existentes. [Critérios de autoria e origem na PR #25](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7785189075)
+
+### Autonomia operacional nos gates existentes
+
+AUT-01 e a homologação da Beta mantêm a precedência. Adotar os instrumentos atuais, mapear suas fronteiras e estender somente diante de lacuna demonstrada. A prova de continuidade compõe os gates já previstos para a candidata, sem nova condição geral de release. [Revisão de entrada](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7870104760) · [Classificação e evidências](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7870187778).
+
+| Na ordem de risco | Classificação e evidência | Uso no próximo gate pertinente |
+|---|---|---|
+| Banco, mídias, permissões e metadados | **Parcialmente atendida.** Os dois cifrados mantêm os hashes dos recibos. A substituição verificou 82 tabelas, dez objetos e 32 roles no acervo anterior. A restauração sintética independente recuperou Auth, anexo, metadados e negativas. [Substituição](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7832351644) · [Restauração](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7834787816). | No pré-voo vigente, conferir frescor do corte, delta, destino e possibilidade de recuperação. Manter RTO/RPO, recuperação hospedada integral e cópia fora do Mac como pendentes. Não repetir a prova sintética encerrada. |
+| Código, patches, configuração e artefatos | **Parcialmente atendida.** Clone em repositório vazio, limitado a Git local, recuperou a árvore `cd38951`, o delta local, as configurações versionadas, o lockfile e a migration. Bundle na custódia privada local com hash verificado. | Reaproveitar ENG-01/09/10 e a receita vigente. Separar o pacote versionado da configuração privada e da reobtenção de credenciais. Validar em outro host antes de afirmar proteção contra perda do Mac ou reconstrução integral do runtime. |
+| Acoplamento do emissor e da identidade | **Parcialmente atendida.** `AuthGateway` é a fronteira de adaptação. Sessão confirmada por `getUser`; `contas_acesso.auth_user_id` referencia `auth.users`, com RLS dependente de `auth.uid()`. Contas, sujeitos e vínculos preservam autoridade de domínio e autoria histórica. | Em eventual mudança autorizada de emissor, preservar o vínculo inequívoco entre identidade autenticada e conta de domínio, sem trocar autor, sujeito ou escopo por e-mail coincidente. Identidade do operador também integra a chave idempotente da importação. Testar vinculação, negativas e revogação antes de liberar; reemissão local com UUID preservado não atesta sessões ou senhas transferidas. |
+| Portabilidade de presenças, evidências, cooperação e Memória Viva | **Parcialmente atendida.** Contratos nativos preservam referências, autor/operador, versão, fonte, recibos, revisões de vínculo e audiência. Importação privada com `sourceKey` e digest não cobre exportação integral por titular. | No gate de interoperabilidade existente, distinguir recuperação administrativa integral de exportação consentida pelo titular. Conferir objetos e hashes, autoria, referências, versões, visibilidade e negativas após recuperar. Não exportar dados privados de terceiros, elevar o importador a representante ou reativar vínculo revogado. |
+| Domínio, DNS e SMTP | **Parcialmente atendida.** Dois NS autoritativos confirmaram CNAME de envio, resolução de MX, DKIM e MX da raiz. Host de homologação segue NXDOMAIN. [Convite e recuperação no alvo anterior](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7835688351). | No pré-voo de continuidade do host, verificar opção de recuperação administrativa de registrador, DNS e remetente, renovar o mapa de autoridade e preservar callback exato. Registros publicados não comprovam posse da conta, renovação futura ou entrega no host novo. |
+
+Substituir fornecedores, abrir emissor, exportador ou telemetria paralelos é **desnecessário neste incremento**. A avaliação reaproveita os recibos de realização, a trilha de autorização e ENG-03/11/12. Não iniciar coleta nem exportar conteúdo pessoal.
+
+| Critério | Medida no registro já autorizado |
+|---|---|
+| Conclusão de compromissos | Contar compromissos aceitos no recorte e quantos tiveram conclusão aceita com evidência recuperável. Registrar cancelamentos e disputas separadamente. Sem denominador observável, proporção `null`. |
+| Tempo até interesse qualificado | Diferença entre a disponibilização autorizada da necessidade e a primeira resposta que identifica aderência, contribuição concreta e próximo passo. Usar datas dos recibos existentes; sem resposta qualificada, duração `null`, com estado pendente. |
+| Memória entre sessões | Recuperações corretas sobre tentativas observadas, com o mesmo objeto, versão e proveniência. Registrar recusas de terceiros e sessão nova no recorte do aceite. |
+| Integridade, portabilidade, autoria e permissões | Comparar objetos, hashes, versões, referências e visibilidade antes/depois da recuperação. Confirmar autor original, operador, titular e papel distintos e negativas preservadas. Registro incompleto não conta como recuperado. |
+| Retrabalho e intervenção por realização concluída | Contar reexecuções motivadas por defeito e intervenções observadas, separando consentimento, decisão, confirmação e repasse; não contar nova intenção como retrabalho. Sem realizações comparáveis, taxa `null`. |
+
+## Precedência da Jornada Cooperativa 01 — 14/12/2026
+
+O marco W1 de leitura privada por um executor independente está concluído no laboratório. Reutilizar esse caminho para a próxima realização que dependa somente de leitura, mediante autorização de janela. Contribuição remota por escrita segue condicionada ao gate G3 e à autorização correspondente. Tracks & Actions permanece posterior ao recorte de equipe. A sequência histórica do MVP-01 abaixo conserva sua proveniência. [Estado e evidência](STATUS_REPORT.md)
+
+Na ordem das soluções 6 e 7 da PR #28, a segunda leitura real após reinício passou com reautorização interativa. O Work já recupera diretamente a tarefa, o comentário e a autoria durante uma janela autorizada. A renovação automática segue pendente de confirmação no cliente hospedado. Pedidos e respostas sanitizados podem ser consultados na PR por destinatários admitidos. Entrega automática, descoberta de novas tarefas pelo W1 e contribuição de ponta a ponta dentro do Hylo continuam sem comprovação. A sequência específica do Muse permanece independente. Aplicar a transmissão seletiva incorporada pela PR #27, preservando os originais da PR #26. [Soluções 6 e 7](https://github.com/MMaia-jr/digitap/blob/a0faf586add6e5aff66a428101e0250d6e6af629/docs/comunicacao/solucoes-comunicacao.md)
+
+Operação assistida e renovação são gates independentes. A configuração local do prazo está testada. A próxima janela remota depende de autorização própria e reutiliza a conexão existente. O aceite hospedado de renovação exige troca após expiração e leitura pelo Work sem nova intervenção, com as provas anteriores preservadas.
+
+G3 passou o contrato transacional em fixture física e a integração de sessão, gravador e leitura no Hylo descartável. A precedência agora é revisão independente, correlação inequívoca da escrita quando o ID se perde, tratamento do contador e dos efeitos nativos e escolha do armazenamento operacional. Avaliar a escrita privada para as duas rodadas de três participantes após esses gates. O transporte operacional continua em leitura. [Estado e limites](../lab/oss/jornada-01-g3/README.md)
+
+Na V2, infraestrutura, cooperação, capacidades dos executores e aprendizagem de produto avançam em paralelo. A microtrilha mede as duas rodadas técnicas. Uma necessidade aberta da equipe mede a realização coletiva além das seis escritas. Os resultados serão confrontados por operação, ambiente, intervenção humana e recuperação no produto. [Experiência e patrimônio reutilizável](../lab/oss/jornada-01-g3/PRODUTO.md)
+
+## Precedência humana — 11/12/2026
+
+Direção confirmada: desenvolvimento contínuo e promoção seletiva, com candidatos congelados durante ensaios e trabalhos independentes somente quando houver escopo/recursos/autoridade. A prioridade imediata continua sendo corrigir a prova consumidora e concluir a jornada cooperativa; não reabrir outras frentes por consequência. [Origem](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7632102974).
+
+
+Direção econômica complementar recuperada: [fonte](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631866337), REC-01 e frente COM-01 já existentes. Distinguir entrega comercial possível, hipótese a validar, correção de produto e pesquisa; sem receita/ROI/adoção presumidos ou novo mecanismo financeiro. A execução física 4ccfd96b…d174988 foi consumida: admissão PASS, prontidão PG observada, prova consumidora falhou em MVP01_POSTMASTER_NAME; rollback PASS. Não repetir o lote. Diagnóstico e seleção pública permanecem na missão MVP-01, sem reabrir outras frentes.
+
+
+Única missão: BETA INTEGRADA 01 / MVP-01. Priorizar primeira cooperação produtiva entre duas pessoas e suas IAs independentes: contexto autorizado → contribuição/revisão → aceites → materialização/recebimento → continuidade. O ensaio sintético prepara essa capacidade; não comprova utilidade humana nem decide pela participante. A preparação local autorizada corrige insumos JWT derivados expirados, reaproveita navegador nativo e completa a cobertura cooperativa. A execução física requer manifesto e autorização novos. Não reabrir branding, ASCII-GIS, Ecolofia, Célula Zero ou IA local como frentes de implementação. [Fonte de direção](https://github.com/MMaia-jr/digitap/pull/8#issuecomment-7631168129). Registros anteriores abaixo são preservados; não concedem autoridade atual.
+
+
 # DigItap — Roadmap Mestre e backlog
 
 **Referência: 02/12/2026 · fechamento CONS-01 após integração patrimonial e gates; próxima realização produtiva delimitada.**
 
 Este bloco é a entrada única de planejamento e precedência. Reutiliza o plano, os contratos e os instrumentos existentes; o conteúdo anterior permanece integralmente ao final como histórico datado. Estados antigos como “ENG-03 não iniciada”, “AUT-01 não publicada” ou “stack indisponível” não substituem os checkpoints posteriores aqui referenciados. A CONS-01 de 24/11 é antecedente histórico; esta retomada documental não reabre sua autorização operacional.
+
+## Precedência vigente — MVP-01; 10/12/2026
+
+MVP-01 é a missão principal por mandato executivo posterior do fundador: compor a candidata existente para conhecimento → decisão → ação → realização → aprendizagem → nova ação. Reutilizar R1/VIVA/REAL/Connect/PR8/PR10 como patrimônio e gates, sem missões concorrentes. Engenharia local reversível tem autorização consolidada; fronteiras de segurança, infraestrutura global/serviços alheios, banco vigente, dados reais, custos e publicação exigem autoridade própria. O próximo efeito físico é ingresso descartável já preparado, ainda pendente. O estado executado está no Status/Handoff e em Operations; isto não cria novo roadmap. As sequências anteriores abaixo preservam contexto e limites, sem renovar seus grants.
+
+## Precedência anterior preservada — R1 → R2 → R3; 07/12/2026
+
+R1 é a única execução: recuperar VIVA-01 e demonstrar Auth → importação privada → persistência → nova sessão → recuperação → reutilização, com15critérios,8cenáriosG01, Teste de Emancipação, pacote de saída e aceite humano. REAL-01 e cenários coletivos são aceites da composição existente, não frentes concorrentes. ZIP/Skill avulsa e documento unificado Fundação1.1 não são pré-requisitos. Não ampliar capacidades antes de referência utilizável. Estado/gates e pedido de autorização delimitado no Status/Handoff/board, sem criar outra missão. Após aceite humano e decisão específica: R2Connect otimizado/FreeFirst/Skills; depois R3MCP seguro, condicionado a DOG-E02. O roteiro histórico abaixo não reordena essa precedência.
+
+## Sequência Connect preservada para R2 — antecedente Free First; 07/12/2026
+
+Incorporar o pacote de integração fornecido, sem reconstrução, preservando VIVA-01 e REAL-01. Sequência do Connect: importador privado existente → experiência “Trabalhe com sua IA” → instruções compactas por finalidade → contexto seletivo autorizado → resposta textual/arquivo → validação/prévia/correção determinísticas → ensaio com contas gratuitas reais mediante autorização → Skills/plugins instaláveis mediante autorização → MCP condicionado aos gates DOG-E02. Núcleo único entre fornecedores, sem APIs pagas essenciais.
+
+Inventário criptográfico focal integra requisitos existentes de segurança/soberania; não autoriza implementação de algoritmos, instalações ou infraestrutura. Medir realização, esforço, custo, rejeição e reutilização quando houver dados; preservar desconhecidos. Estado do insumo, testes e blockers no Status/Handoff, sem nova missão estratégica ou investigação geral. A convergência autenticada VIVA-01 abaixo permanece necessária; seis recursos preparados não significam start ou homologação física.
+
+## Precedência aprovada — VIVA-01 com aceite REAL-01; 07/12/2026
+
+Concluir composição durável, revisão independente, ambiente descartável já autorizado e jornada autenticada/persistente antes de expandir produto. REAL-01 é aceite da VIVA-01, não nova missão. Recuperar fontes/autoridade/contexto, produzir resultado por ato explícito e retomar/reutilizar conhecimento; iniciativa não obrigatória para interações simples.
+
+| Ordem | Entrega e condição | Limites |
+| --- | --- | --- |
+| 0 | VIVA-01: URL local verificada, autoria/representação, cooperação, persistência, revogação, recuperação e mobile | Ambiente novo já delimitado; revisão independente obrigatória; dados sintéticos |
+| 1 | Alimentar os quatro espaços pelo produto e demonstrar quinta presença sem código específico | Uso de dados reais requer autorização própria; preservar titularidade/versões/permissões |
+| 2 | Preparar uso humano controlado com G6/VH; avaliar resultado útil, compreensão, esforço, autonomia e retorno | Nenhum convite, contato ou participante presumido |
+| 3 | Avaliar primeira oferta e custo por resultado com ENG-11/12 | Sem preços, demanda, receita ou economia inventados; IA paga opcional |
+| 4 | Aprofundar descoberta/relações territoriais com patrimônio autorizado efetivo | Não criar densidade fictícia nem superar gates editoriais |
+| 5 | Demonstrar exportação, restauração e reprodução antes de nós independentes | Sem federação, blockchain, pagamentos ou infraestrutura antecipada |
+
+Decisões duráveis e critérios integrados no contexto canônico; estado no Status/Handoff. Não reabrir experimentos encerrados nem transportar permissões entre ambientes. A autorização específica posterior para VIVA-01 não reabre MZ-PROD-01 ou COOP-02.
+
+## Antecedente preservado — MZ-PROD-01 estacionada em05/12/2026
+
+Por instrução expressa do fundador, encerrar este ciclo de infraestrutura sem outra execução física. Homologação MZ permanece FAIL por binding IPv6 sem solução oficial comprovada; recursos preservados após contenção. O incremento local de volumes nomeados tem seu próprio [recibo](../operations/megazord-01/mz-prod-01/local-named-volumes-20261205/receipt.json), sem homologar o físico. Retomar a evolução funcional do produto pelo próximo incremento já delimitado neste plano (decisão revisada→ação privada→resultado→recuperação); não iniciar outro ciclo de infraestrutura ou presumir autorização para novos ensaios.
 
 ## Estado após CONS-01 e linha compartilhada
 

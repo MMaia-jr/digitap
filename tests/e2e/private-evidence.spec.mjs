@@ -341,9 +341,13 @@ async function startFollowUp(actor, dashboard, title, historicDay) {
   await expect(page).toHaveURL(dashboard === '/dashboard' ? new RegExp(`/dashboard/atividade/${atividade.id}$`) : origin + dashboard);
 
   await page.goto(dashboard);
-  await page.getByRole('link', {name: 'Acompanhar compromissos e evidências'}).click();
-  await expect(page).toHaveURL(/#minhas-atividades$/);
-  await page.getByRole('link', {name: `Acompanhar ${title}`, exact: true}).click();
+  if(dashboard==='/dashboard/pessoa-fisica'){
+    await page.getByRole('link',{name:'Acompanhar a atividade mais recentemente criada'}).click();
+  }else{
+    await page.getByRole('link', {name: 'Acompanhar compromissos e evidências'}).click();
+    await expect(page).toHaveURL(/#minhas-atividades$/);
+    await page.getByRole('link', {name: `Acompanhar ${title}`, exact: true}).click();
+  }
   await expect(page).toHaveURL(new RegExp(`/dashboard/atividade/${atividade.id}#acompanhamento$`));
   const followUp = page.getByRole('region', {name: 'Acompanhamento da atividade'});
   await followUp.getByLabel('Descrição do recurso').fill('Papel e tintas sintéticos');

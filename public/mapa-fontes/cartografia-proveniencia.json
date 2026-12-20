@@ -1,0 +1,39 @@
+{
+  "sourceUrl": "https://geoftp.ibge.gov.br/organizacao_do_territorio/malhas_territoriais/malhas_municipais/municipio_2023/UFs/RJ/RJ_Municipios_2023.zip",
+  "sourceBytes": 5622539,
+  "sourceSha256": "3105d2458ac74ecaf9ff170cff7cdaafae85b8f206401dd35f3863cab067e780",
+  "sourceEdition": "MMD 2023",
+  "retrievedOn": "2026-12-07",
+  "filter": {
+    "CD_MUN": "3302205"
+  },
+  "sourceRecordIndex": 32,
+  "properties": {
+    "CD_MUN": "3302205",
+    "NM_MUN": "Itaperuna",
+    "CD_RGI": "330011",
+    "NM_RGI": "Itaperuna",
+    "CD_RGINT": "3304",
+    "NM_RGINT": "Campos dos Goytacazes",
+    "CD_UF": "33",
+    "NM_UF": "Rio de Janeiro",
+    "CD_REGIAO": "3",
+    "NM_REGIAO": "Sudeste",
+    "CD_CONCURB": "",
+    "NM_CONCURB": "",
+    "AREA_KM2": "1106.694"
+  },
+  "originalCRS": "GEOGCS[\"GCS_SIRGAS_2000\",DATUM[\"D_SIRGAS_2000\",SPHEROID[\"GRS_1980\",6378137.0,298.257222101]],PRIMEM[\"Greenwich\",0.0],UNIT[\"Degree\",0.0174532925199433]]",
+  "conversion": "DBF exact CD_MUN selection; ESRI Polygon coordinates preserved without simplification or reprojection; longitude,latitude order; outer-ring sign groups shells and holes",
+  "geometry": "Polygon",
+  "rings": 1,
+  "vertices": 5651,
+  "derivedBytes": 231585,
+  "derivedSha256": "c0720e2f667c97b9cb97acabc17918f8dc2c87edf25d6d689cd752431d14ba87",
+  "licenceStatement": "IBGE MMD 2023 technical/legal note, printed page 8, says MMD and derivatives under licence compatible with CC BY 4.0",
+  "licenceSourceUrl": "https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv102152.pdf#page=10",
+  "licenceVerifiedVia": "Official IBGE indexed PDF text read via web search; not inferred from public download availability",
+  "attribution": "Fonte: IBGE, Malha Municipal Digital 2023 (SIRGAS 2000). Recorte de Itaperuna, código 3302205; conversão para GeoJSON sem simplificação. Licença compatível com CC BY 4.0.",
+  "precision": "Source working scale 1:250000. Display is indicative; no street/parcel/flood or navigation safety precision.",
+  "editorialAuthority": "Basemap licence does not authorize territorial DigItap publication. Publication remains BLOCKED_STRUCTURAL_APPROVAL."
+}

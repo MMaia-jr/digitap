@@ -23,6 +23,17 @@ Checkpoint operacional de interrupção/transferência é obrigatório mesmo com
 
 Para fechamento exclusivamente documental, reutilizar `scripts/verify-engineering-artifacts.mjs` e validações de formatos/referências/hashes pertinentes. Não repetir auditorias, testes de produto ou experimentos já encerrados. No preparo de versionamento seletivo, produzir seleção explícita, versão/hashes e limites da revisão; alterações anteriores em arquivos selecionados também precisam de inspeção. Preparação não autoriza staging/commit/push/deploy. Preservar íntegros os históricos e qualquer trabalho fora do recorte; atualizar somente entradas vigentes e novas decisões, sem empilhar o mesmo relato nos quatro instrumentos.
 
+## Curadoria de aprendizado sem duplicação
+
+Ao fechar uma missão, selecione aprendizado somente quando houver ganho material reutilizável, sem criar catálogo ou banco paralelo nem varrer conversas e arquivos privados indiscriminadamente:
+
+1. **Localizar:** consulte a fonte original em Git/SitRep/Operations, conversas explicitamente fornecidas e, quando legitimamente acessível, a Memória Viva autenticada. Registre caminho, autoria, versão/SHA, data e limites. Acesso indisponível é `NÃO_VERIFICADO`, não prova de inexistência.
+2. **Comparar:** confronte conteúdo e finalidade com fontes vigentes e candidatas pendentes, inclusive entre títulos ou `sourceKey` diferentes. Se equivalente em fonte durável e recuperável, apenas referencie. Se existir apenas como conversa temporária, poderá justificar uma única candidata; se contradizer ou substituir, identifique a diferença e preserve a proveniência anterior.
+3. **Selecionar:** proponha somente fatos, hipóteses qualificadas, decisões humanas ou realizações verificadas capazes de orientar trabalho posterior, com autoria, fontes, limites e finalidade de reutilização. Não copie transcrições integrais, logs ou paráfrases redundantes.
+4. **Autorizar:** diante de novidade, prepare apenas candidata privada no contrato de importação existente e com chave estável; nunca invente presença, IDs ou consentimento. Titular revisa/autoriza a importação nativa, que precisa de recibo, reconsulta e verificação de acesso. Uma fixture sintética não comprova acesso real. O MCP público atual é sintético no checkpoint de 09/12/2026; reavalie seu estado antes de qualquer afirmação posterior.
+
+Sem conhecimento novo, registre no checkpoint "nenhuma nova memória necessária", com as fontes consultadas e eventuais lacunas. Uma futura automação pode sugerir candidatas no fechamento, mas nunca importar sem a decisão humana pertinente.
+
 ## Recuperar e escolher o necessário
 
 1. Confira HEAD, branch, `git status --short` e arquivos staged. Compare com a base

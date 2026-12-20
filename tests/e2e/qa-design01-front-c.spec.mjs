@@ -258,9 +258,8 @@ test('DESIGN-01 QA independente: One Tap e acompanhamento', async ({ browser }, 
     await expect(pf.getByText(title,{exact:true})).toHaveCount(0);
     await expect(pf.getByText(decisions[0][2],{exact:false})).toHaveCount(0);
     await beta.goto('/dashboard/pessoa-fisica');
-    await expect(navigation(beta).getByRole('link',{name:'Acompanhar compromissos e evidências'})).toHaveAttribute('href','#minhas-atividades');
-    await navigation(beta).getByRole('link',{name:'Acompanhar compromissos e evidências'}).click();
-    await beta.getByRole('link',{name:'Acompanhar '+title,exact:true}).click();
+    await expect(navigation(beta).getByRole('link',{name:'Acompanhar a atividade mais recentemente criada'})).toHaveAttribute('href','/dashboard/atividade/'+activityId+'#acompanhamento');
+    await navigation(beta).getByRole('link',{name:'Acompanhar a atividade mais recentemente criada'}).click();
     await expect(beta).toHaveURL(new RegExp('/dashboard/atividade/' + activityId + '#acompanhamento$'));
     observations.push({checkpoint:'continuity-roundtrip',manualDecisionStates:4,activeExcludedSeparated:true,
       privatePlanDeclarationAndAttachment:true,otherPersonDenied:true,resumePastActivity:true});

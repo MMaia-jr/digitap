@@ -36,6 +36,20 @@ A sessão seguinte deve recuperar: identidade, capacidades, decisões, missão, 
 
 No preparo de versionamento, selecionar caminhos explícitos e revisar seu diff integral, inclusive alterações anteriores neles; manter código e dados fora do pacote documental. Reconferir hashes/índice e ambos os gates de diff antes de commit autorizado. Push requer ainda revisão de conteúdo/metadados/ancestralidade e autorização própria. Não executar helpers de SitRep com auto-commit como consequência desta orientação.
 
+## Ciclo de vida dos ambientes experimentais
+
+Registre no Plano o objetivo, a pessoa responsável, a versão de referência e os critérios de aceite do ambiente. Mantenha no Handoff a ordem de retomada e o caminho para o runbook existente. Use Operations para manifestos e recibos. O Status registra a última verificação observada de cada etapa, com estado, versão e bloqueios. Aplique os controles proporcionalmente ao risco, às dependências e aos efeitos persistentes do ambiente.
+
+| Etapa | Evidência mínima |
+| --- | --- |
+| Criar | Procedimento e autoridade para criar, origem da configuração e inventário das dependências, imagens, versões, rede, portas e armazenamento. Declare como verificar que os nomes, recursos e destinos pertencem ao ambiente. |
+| Admitir e operar | Identifique a configuração, os dados e os volumes persistentes separadamente dos IDs, PIDs e horários de início da execução. Vincule o recibo à configuração e à execução observadas. Registre credenciais temporais pelo tipo, escopo, vencimento e mecanismo de renovação. Valores, chaves e configuração protegida ficam na custódia privada. |
+| Parar e retomar | Documente a ordem de parada, encerramento limpo e dependências para voltar após reboot. Antes de retomar, confirme identidade persistente, credenciais válidas para a janela e ausência de consumidores incompatíveis. Observe a nova identidade de processo e confirme sua estabilidade até a leitura final. |
+| Preservar e recuperar | Documente o que é protegido, a política de retenção, o destino privado e a restauração em recurso separado. Verifique a exclusividade incluindo contêineres parados. Confira conteúdo e metadados antes de iniciar consumidores. Registre separadamente integridade de cópia, disponibilidade do serviço e aceite do percurso. |
+| Desativar ou reverter | Declare condições de interrupção, sequência de rollback, responsáveis pelos dados e destino dos recursos. Confirme ausência de processos próprios ativos ou acessos remanescentes. Registre a autoridade necessária para remover, renomear ou descartar patrimônio em separado. |
+
+O aceite inclui os controles aplicáveis de ENG-01–12. Use 01/04 para continuidade e procedimento, 02/05 para fronteiras e credenciais, 03/12 para medidas e custos, 06/07 para falhas e seleção do executor, 08/09 para revisão e verificação, 10 para promoção autorizada e 11 para utilidade e consumo real do serviço. Registre os controles pertinentes e as limitações no fechamento. Em uma retomada, use evidência nova para efeitos da janela atual. Mantenha intacto o recibo histórico ao emitir a nova admissão.
+
 ## Implementação observada na ENG-01
 
 CLI instalada0.3.1; MANIFEST/baseline local0.2.0 preservados, sem reinit/upgrade ou cópia

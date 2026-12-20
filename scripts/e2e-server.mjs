@@ -26,16 +26,20 @@ const pinnedFile=(root,path)=>{
 // Static lock only. This does not connect to PostgreSQL or apply SQL.
 export function validateMegazordMigrations(manifest,root=mzRoot){
  requireMZ(manifest?.version===1&&manifest.projectId===mzProject&&manifest.state==='STATIC_ONLY_NOT_APPLIED','MIGRATION_MANIFEST');
- requireMZ(manifest.baselineHead==='27713f0f2899755e30c7518cf460e8ef97b34fab'&&fingerprint(manifest.migrations)==='2e4b9e16ac6d1de7764486877930818ec1e9802ae9c18964497d7be404c06108','HISTORICAL_MIGRATION');
+ const previous='operations/megazord-01/mz-prod-01/infrastructure-manifest.json';
+ requireMZ(manifest.previousManifest?.path===previous&&sha256(pinnedFile(root,previous))===manifest.previousManifest.sha256,'HISTORICAL_MANIFEST');
+ const historical=JSON.parse(pinnedFile(root,previous)).migrations.entries;
  const actual=readdirSync(resolve(root,'supabase/migrations')).filter(x=>x.endsWith('.sql')).sort();
- requireMZ(actual.length===25&&manifest.migrations?.length===25,'MIGRATION_SET');
+ requireMZ(actual.length===26&&manifest.migrations?.length===26&&historical.length===25,'MIGRATION_SET');
  let last='';
  for(const [index,entry] of manifest.migrations.entries()){
   const name=actual[index];
   requireMZ(/^\d{14}_[a-z0-9_]+\.sql$/.test(name)&&name.slice(0,14)>last&&entry.path==='supabase/migrations/'+name,'MIGRATION_ORDER');
   requireMZ(/^[a-f0-9]{64}$/.test(entry.sha256)&&sha256(pinnedFile(root,entry.path))===entry.sha256,'MIGRATION_HASH');
+  if(index<25)requireMZ(entry.path===historical[index].path&&entry.sha256===historical[index].sha256,'HISTORICAL_MIGRATION');
   last=name.slice(0,14);
  }
+ requireMZ(actual[25]==='20261206120000_cooperation_negotiations.sql','MIGRATION_ADDITION');
  requireMZ(manifest.templates?.length===2,'TEMPLATE_MANIFEST');
  for(const [i,name] of ['confirmation','recovery'].entries()){
   const entry=manifest.templates[i];
@@ -241,6 +245,51 @@ export function captureMegazordRuntime(){
  const fd=openSync(path,constants.O_WRONLY|constants.O_CREAT|constants.O_EXCL|constants.O_NOFOLLOW,0o600);
  try{writeFileSync(fd,JSON.stringify(receipt,null,2)+'\n');}finally{closeSync(fd);}
  return {state:'RUNTIME_OBSERVED_NOT_HOMOLOGATED',path,source:receipt.source};
+}
+
+// Preparation only: the caller supplies a separately verified scoped adapter.
+// There is no Docker transport or start operation here, and no CLI entrypoint.
+// Follow the upstream pre-start order, but recover every failure category and
+// never inherit its archive-error `rm -v` cleanup for preserved volumes.
+export async function prepareMegazordReplacements({originals,specs,io}){
+ const ids=originals?.map(o=>o.id);
+ requireMZ(Array.isArray(originals)&&originals.length===6&&new Set(ids).size===6&&
+  originals.every(o=>mzServices.includes(o.role)&&/^[a-f0-9]{64}$/.test(o.id)&&o.state==='exited')&&
+  new Set(originals.map(o=>o.role)).size===6&&Array.isArray(specs)&&specs.length===6&&
+  new Set(specs.map(s=>s.role)).size===6&&specs.every(s=>originals.some(o=>o.role===s.role&&o.id===s.originalId)&&Array.isArray(s.secretFiles)&&Array.isArray(s.preStartArchives)),'PREPARATION_SCOPE');
+ const methods=['verifyRollbackReadiness','verifyOriginals','reconcileCreated','createStopped','verifyStopped','copySecretFiles','copyPreStartArchive','beforeStart','verifyPrepared','removeCreatedPreservingVolumes'];
+ requireMZ(io&&methods.every(name=>typeof io[name]==='function'),'PREPARATION_SCOPE');
+ let ready=false;try{ready=await io.verifyRollbackReadiness({originals,specs});}catch{ /* Redact transport errors. */ }
+ requireMZ(ready===true,'ROLLBACK_NOT_READY');
+ const created=[];
+ const ownedId=id=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)&&!ids.includes(id);
+ try{
+  requireMZ(await io.verifyOriginals(originals)===true,'PREPARATION_ORIGINALS');
+  for(const spec of specs){
+   const result=await io.createStopped(spec);
+   requireMZ(ownedId(result?.id)&&!created.includes(result.id),'PREPARATION_ID');
+   created.push(result.id);
+   requireMZ(await io.verifyStopped(result.id)===true,'PREPARATION_STOPPED');
+   requireMZ(await io.copySecretFiles(result.id,spec.secretFiles)===true,'PREPARATION_SECRETS');
+   for(const archive of spec.preStartArchives)requireMZ(await io.copyPreStartArchive(result.id,archive)===true,'PREPARATION_ARCHIVE');
+   requireMZ(await io.beforeStart(result.id,spec)===true,'PREPARATION_BEFORE_START');
+   requireMZ(await io.verifyPrepared(result.id,spec)===true,'PREPARATION_ARTIFACTS');
+  }
+  requireMZ(await io.verifyOriginals(originals)===true,'PREPARATION_ORIGINALS');
+  return {state:'PREPARED_STOPPED_NOT_HOMOLOGATED',ids:created};
+ }catch{
+  let recovered=true;
+  try{
+   const found=await io.reconcileCreated();
+   requireMZ(Array.isArray(found)&&found.every(ownedId),'PREPARATION_ID');
+   for(const id of found)if(!created.includes(id))created.push(id);
+  }catch{recovered=false;}
+  for(const id of [...created].reverse()){
+   try{requireMZ(await io.verifyStopped(id)===true,'PREPARATION_STOPPED');requireMZ(await io.removeCreatedPreservingVolumes(id)===true,'PREPARATION_REMOVE');}catch{recovered=false;}
+  }
+  try{requireMZ(await io.verifyOriginals(originals)===true,'PREPARATION_ORIGINALS');}catch{recovered=false;}
+  throw Error(recovered?'MZ_PREPARATION_FAILED':'MZ_ROLLBACK_FAILED');
+ }
 }
 
 export async function runE2EServer(){

@@ -11,7 +11,7 @@ export function browserClient() {
   }
   const validUrl = production
     ? /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url)
-    : url === (process.env.NEXT_PUBLIC_DIGITAP_LOCAL_PROFILE==='megazord'?'http://127.0.0.1:59951':(process.env.NEXT_PUBLIC_DIGITAP_LOCAL_PROFILE==='com01'?'http://127.0.0.1:56251':'http://127.0.0.1:57651'));
+    : url === (process.env.NEXT_PUBLIC_DIGITAP_LOCAL_PROFILE==='viva01'?'http://127.0.0.1:60451':(process.env.NEXT_PUBLIC_DIGITAP_LOCAL_PROFILE==='megazord'?'http://127.0.0.1:59951':(process.env.NEXT_PUBLIC_DIGITAP_LOCAL_PROFILE==='com01'?'http://127.0.0.1:56251':'http://127.0.0.1:57651')));
   if (!validUrl) {
     throw new Error('URL do Supabase inválida para o ambiente.');
   }

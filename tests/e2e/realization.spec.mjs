@@ -65,7 +65,15 @@ test('EVID-01: publicar atividade → registrar relato PF → revisão editorial
   await page.getByLabel('O que aconteceu?',{exact:true}).fill(relato);await page.getByLabel('Quantas pessoas participaram?',{exact:true}).fill('12');await page.getByLabel('Link da foto ou vídeo (opcional)',{exact:true}).fill(photo);await page.getByLabel('Autorizo divulgar este relato',{exact:false}).check();
   await capture(page,dir+'/formulario.png');
   const saved=page.waitForResponse(r=>r.url()===origin+endpoint&&r.request().method()==='POST');const sent=page.waitForRequest(r=>r.url()===origin+endpoint&&r.method()==='POST');await page.getByRole('button',{name:'Salvar e enviar para revisão',exact:true}).click();const submitted=(await sent).postDataJSON();expect((await saved).status()).toBe(200);
-  await expect(page).toHaveURL(origin+'/dashboard/pessoa-fisica?registro=enviado');await expect(page.getByText('✓ Evidência registrada',{exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Registrar que aconteceu',exact:true})).toHaveCount(0);
+  await expect(page).toHaveURL(origin+'/dashboard/atividade/'+id+'#realizacao-atividade');
+  await expect(page.locator('#realizacao-atividade').getByText(relato,{exact:true})).toBeVisible();
+  await page.reload();await expect(page.locator('#realizacao-atividade').getByText(relato,{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Voltar à área restrita',exact:true}).click();
+  await expect(page).toHaveURL(origin+'/dashboard/pessoa-fisica');
+  await expect(page.getByText('✓ Evidência registrada',{exact:true})).toBeVisible();await expect(page.getByRole('link',{name:'Registrar que aconteceu',exact:true})).toHaveCount(0);
+  await page.getByRole('link',{name:'Consultar registro de '+title,exact:true}).click();
+  await expect(page).toHaveURL(origin+'/dashboard/atividade/'+id+'#realizacao-atividade');
+  await expect(page.locator('#realizacao-atividade').getByText(relato,{exact:true})).toBeVisible();
   expect((await page.request.post(endpoint,{headers:{origin},data:submitted})).status()).toBe(200);
   expect((await db.query('select count(*)::int as n from public.registros_realizacao where atividade_id=$1',[id])).rows[0].n).toBe(1);
   expect((await visitor.request.get('/api/public/atividades/'+id+'/registro')).status()).toBe(404);

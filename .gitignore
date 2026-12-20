@@ -61,3 +61,17 @@ operations/evidence/rel-01/*.json
 operations/evidence/saneamento-git/*.log
 operations/evidence/saneamento-git/*.raw.json
 .vercel
+
+# MEGAZORD: disposable runtime credentials and ownership ledger stay local.
+operations/megazord-01/run-*/
+operations/megazord-01/terminal-plan-*.json
+
+# Local-only (não vai para o remoto)
+lab/
+.hylo*/
+operations/
+.c6/
+.pg17-12/
+.vitest/
+plugins/
+.agents/plugins/

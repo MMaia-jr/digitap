@@ -1,0 +1,7 @@
+import {expect,it,vi} from 'vitest';
+vi.mock('server-only',()=>({}));const deps=vi.hoisted(()=>({owner:vi.fn().mockResolvedValue(null)}));
+vi.mock('../../src/lib/queries/profiles.server',()=>({profileUser:vi.fn(),ownedProfile:deps.owner}));
+import {createMemoryImporter} from '../../src/lib/memory/import.server';
+import {spaces,makeImportBatch} from '../../src/lib/territory/exploration';
+it('prepares bounded private batches with original provenance, never an invented subject',()=>{for(const space of spaces){const batch=makeImportBatch(space.id);expect(batch).not.toHaveProperty('subjectId');expect(batch.records.length).toBeGreaterThan(0);expect(batch.records.length).toBeLessThanOrEqual(10);expect(new Set(batch.records.map(r=>r.sourceKey)).size).toBe(batch.records.length);for(const r of batch.records){expect(r.content.public).toBe(false);expect(r.content.sources[0].author).toBeTruthy();expect(r.content.limits).toContain('Versão da fonte:');}}});
+it('fits the existing parser but remains denied without actual subject ownership',async()=>{const query=vi.fn();const importer=createMemoryImporter({actor:async()=>({id:'a1000000-0000-4000-8000-000000000010',email_confirmed_at:'synthetic'}),transaction:async run=>run({query} as never)});for(const space of spaces){await expect(importer.import({...makeImportBatch(space.id),subjectId:'a1000000-0000-4000-8000-000000000020'})).rejects.toMatchObject({status:404});}expect(query).not.toHaveBeenCalled();});

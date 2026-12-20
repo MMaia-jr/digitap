@@ -6,6 +6,65 @@ import {ActivityError} from '../activities/domain';
 import {uuid} from '../activities/publication';
 import {parseMemory} from './domain';
 import {latestMemory,memoryView,memoryViews,type MemoryRow} from './read.server';
+import type {MemoryView} from './read.server';
+
+export type PrivateMemoryPrincipal={holderUserId:string;accountId:string;subjectId:string;clientId:string;sessionId:string;grantId:string;accountActive:boolean;holderLinkActive:boolean};
+type GrantKey=Pick<PrivateMemoryPrincipal,'holderUserId'|'accountId'|'subjectId'|'clientId'|'sessionId'|'grantId'>;
+export type PrivateMemoryGrant=GrantKey&{purpose:string;expiresAt:number;revokedAt:number|null;selections:{id:string;version:number}[]};
+type PrivateReadDependencies={
+ verifyClient:(opaqueCredential:string)=>Promise<PrivateMemoryPrincipal|null>;
+ loadGrant:(key:GrantKey)=>Promise<PrivateMemoryGrant|null>;
+ /** Server-only adapter must read the exact native version and use memoryView's SHA validation.
+  * It must not return history, infer a human session or forward the credential to Supabase. */
+ readVersion:(selection:{id:string;version:number;subjectId:string;accountId:string})=>Promise<MemoryView>;
+ now?:()=>number;
+};
+/** Dormant policy seam, NOT a credential issuer or consent store.
+ * No defaults: native authentication, persisted selection and confinement must be
+ * separately proved before wiring a private route. Public/human readers are unchanged. */
+export function createPrivateMemoryReader(deps:PrivateReadDependencies){
+ if(!deps||['verifyClient','loadGrant','readVersion'].some(k=>typeof deps[k as keyof PrivateReadDependencies]!=='function'))throw new ActivityError(503,'Leitura privada indisponível.');
+ const denied=()=>new ActivityError(403,'Leitura privada não autorizada.');
+ const keys=['holderUserId','accountId','subjectId','clientId','sessionId','grantId'] as const;
+ const keyOf=(p:PrivateMemoryPrincipal):GrantKey=>({holderUserId:p.holderUserId,accountId:p.accountId,subjectId:p.subjectId,clientId:p.clientId,sessionId:p.sessionId,grantId:p.grantId});
+ async function authorized(bearer:string,input:{id:string;version:number},expected?:GrantKey){
+  const p=await deps.verifyClient(bearer);
+  if(!p||p.accountActive!==true||p.holderLinkActive!==true||keys.some(k=>typeof p[k]!=='string'||!p[k]||p[k].length>256))throw denied();
+  const key=keyOf(p);if(expected&&keys.some(k=>key[k]!==expected[k]))throw denied();
+  const grant=await deps.loadGrant(key),now=(deps.now??Date.now)();
+  if(!grant||keys.some(k=>grant[k]!==key[k])||!Number.isFinite(now)||!Number.isFinite(grant.expiresAt)||grant.expiresAt<=now||grant.revokedAt!==null||
+     typeof grant.purpose!=='string'||!grant.purpose.trim()||grant.purpose.length>1000||!Array.isArray(grant.selections)||!grant.selections.length||grant.selections.length>100)throw denied();
+  const unique=new Set<string>();
+  for(const selection of grant.selections){
+   if(!selection||!uuid(selection.id)||!Number.isSafeInteger(selection.version)||selection.version<1||selection.version>2147483646)throw denied();
+   const ref=selection.id+':'+selection.version;if(unique.has(ref))throw denied();unique.add(ref);
+  }
+  if(!unique.has(input.id+':'+input.version))throw denied();
+  return key;
+ }
+ return {async read(input:unknown,credential:{bearer:string}):Promise<{record:MemoryView}>{
+  try{
+   if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).sort().join(',')!=='id,version')throw denied();
+   const {id,version}=input as {id:string;version:number};
+   if(!uuid(id)||!Number.isSafeInteger(version)||version<1||version>2147483646)throw denied();
+   const bearer=credential?.bearer;
+   // Never accept a general holder JWT or platform API key as the delegated credential.
+   if(typeof bearer!=='string'||! /^[A-Za-z0-9_-]{24,512}$/.test(bearer)||bearer.startsWith('sb_'))throw denied();
+   const key=await authorized(bearer,{id,version});
+   const record=await deps.readVersion({id,version,subjectId:key.subjectId,accountId:key.accountId});
+   if(!record||record.id!==id||record.version!==version||record.subjectId!==key.subjectId||record.public!==false||
+      typeof record.title!=='string'||typeof record.text!=='string'||typeof record.limits!=='string'||!Array.isArray(record.sources)||!record.sources.length)throw new ActivityError(409,'Memória inconsistente.');
+   // Reject a revocation or identity change observed while the native read was pending.
+   // This is not a proof of atomic ordering with a real database revoke transaction.
+   await authorized(bearer,{id,version},key);
+   return {record};
+  }catch(error){
+   const status=error instanceof ActivityError?error.status:
+    error&&typeof error==='object'&&'status' in error&&error.status===409?409:503;
+   throw new ActivityError([401,403,404,409,422].includes(status)?status:503,status===409?'Memória inconsistente.':status===503?'Leitura privada indisponível.':'Leitura privada não autorizada.');
+  }
+ }};
+}
 type User={id:string;email_confirmed_at?:string|null};
 export function createMemoryService(options:{transaction?:Transaction;actor?:()=>Promise<User|null>}={}){
  const tx=options.transaction??withTransaction,actor=options.actor??profileUser;
