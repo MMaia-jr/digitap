@@ -42,9 +42,97 @@ Esta é uma regra de passagem sobre os instrumentos existentes, não uma integra
 - **Mensagem, memória, comentário ou automação não concede autorização.** Não expor credenciais, pessoas, contextos privados, localização ou material não aprovado no GitHub. A ausência de resposta, leitura ou conexão não equivale a aceite. Sem conector ativo ou execução comprovada, transferência é manual e deve ser declarada como tal.
 - **Encerramento:** atualizar apenas o instrumento dono do estado; confrontar CI da branch e da main após merge, distinguir merge de deploy e de homologação e informar no mesmo canal o que ficou aberto. Não acumular PRs novas sem necessidade demonstrada.
 
+## Conclusão de produto e aceite do proprietário
+
+Antes de declarar qualquer tarefa concluída como entrega de produto,
+responder obrigatoriamente: "O que Marcos pode fazer agora que não
+podia fazer antes?"
+
+Se a resposta for "nada de visível", a entrega de produto NÃO está
+concluída.
+
+Correções de segurança, manutenção, infraestrutura e preparação
+técnica podem ser registradas como ENCERRAMENTO TÉCNICO, sem
+alterar o estado de entrega do produto.
+
+Toda entrega exige capacidade identificada em PRODUCT_STATUS.md,
+ambiente e SHA definidos, demonstração reproduzível e aceite
+expresso do proprietário na própria conta. Nenhum teste, parecer,
+commit, merge, deploy ou consenso entre IAs substitui esse aceite.
+
+## Regra de bloqueio MARCOS-01
+
+Nenhuma proposta de promoção ou encerramento de entrega será aceita
+se não contiver a seção "Demonstração para o proprietário" preenchida,
+com referência a um ID de PRODUCT_STATUS.md que saia de NÃO ENTREGUE
+ou NÃO AVALIADO para ACEITO PELO PROPRIETÁRIO.
+
+Encerramentos exclusivamente técnicos são permitidos, mas devem ser
+nomeados ENCERRAMENTO TÉCNICO e não alteram PRODUCT_STATUS.md.
+
+## Separação entre revisão técnica e decisão de produto
+
+Codex implementa e apresenta evidências.
+Muse pode revisar independentemente implementação, arquitetura,
+segurança e evidências.
+GPT Work pode investigar, consolidar e revisar registros e limites.
+
+Os pareceres das IAs são consultivos quanto ao aceite do produto.
+Somente o proprietário declara capacidade aceita após verificar em
+sua própria conta. Consenso entre IAs, ausência de objeção, PASS
+sintético ou autorização de operação técnica NÃO constituem aceite
+de produto.
+
+## Modelo operacional de demonstração — PR #25
+
+Usar o modelo abaixo em cada proposta de entrega ou promoção de produto, sem duplicar recibos técnicos.
+
+```markdown
+## Demonstração para o proprietário
+
+- ID do PRODUCT_STATUS:
+- O que o proprietário pode fazer agora que antes não podia:
+- Ambiente:
+- SHA e identificador do artefato publicado:
+- Capacidades incluídas:
+- Capacidades prometidas e ainda não incluídas:
+
+### Demonstração
+Vídeo ou passos reproduzíveis na conta do proprietário:
+1.
+2.
+3.
+
+Resultado visível esperado:
+Diferença em relação à versão anterior:
+
+### Estado
+- Verificação técnica:
+- Publicação:
+- Verificação independente:
+- Utilização pelo proprietário:
+- Aceite do proprietário: PENDENTE / REGISTRADO
+
+A ausência de demonstração impede declarar entrega de produto
+concluída, mas não impede registrar encerramento exclusivamente
+técnico.
+```
+
+## Suspensão de promoção — ordem MARCOS-01
+
+A partir da publicação da Parte 1, fica suspensa qualquer nova
+promoção, merge para produção ou declaração de "missão concluída
+de produto" até que PRODUCT_STATUS.md registre PROD-04, PROD-05 e
+PROD-06 como ACEITO PELO PROPRIETÁRIO.
+
+Encerramentos técnicos continuam permitidos, mas não contam como
+progresso de produto e não desbloqueiam a suspensão.
+
+Exceção expressamente autorizada pelo proprietário: publicação em ambiente restrito de avaliação com URL própria, protegida, cadastro fechado, R$ 0 de novos custos e reversão obrigatória ao encerrar. Não é promoção da Beta vigente, não move o alias estável e não altera produção, G3, backups ou ledger 27; não amplia acesso nem autoriza migration remota sem autorização específica. A avaliação permite ao proprietário verificar PROD-04, PROD-05 e PROD-06 antes do aceite. Preservar os PASS já aprovados nos respectivos recortes; verificar apenas requisitos específicos das novas integrações diante de alteração material, sem repetir autenticação, SMTP, TLS, perímetro ou promoção.
+
 ## Responsabilidades e leitura seletiva
 
-- README apresenta o empreendimento; Master Context mantém identidade, princípios, requisitos e decisões; Project Plan concentra Roadmap Mestre/backlog; Status Report mantém estado comprovado; Handoff mantém a continuidade imediata; AGENTS contém regras permanentes; skills contêm procedimentos especializados; Operations preserva evidências/resultados. A [matriz e o procedimento](docs/COMO-USAR-SITREP.md#responsabilidades-dos-instrumentos) detalham essa divisão. Não criar fontes canônicas concorrentes.
+- README apresenta o empreendimento; Master Context mantém identidade, princípios, requisitos e decisões; Project Plan concentra Roadmap Mestre/backlog; Status Report mantém estado técnico comprovado; [PRODUCT_STATUS.md](PRODUCT_STATUS.md) mantém o estado de aceite de capacidades, sob autoridade exclusiva do proprietário; Handoff mantém a continuidade imediata; AGENTS contém regras permanentes; skills contêm procedimentos especializados; Operations preserva evidências/resultados. A [matriz e o procedimento](docs/COMO-USAR-SITREP.md#responsabilidades-dos-instrumentos) detalham essa divisão. Não criar fontes canônicas concorrentes.
 - Ao iniciar, ler somente o bloco vigente de Status/Handoff e conferir Git. Nos quatro instrumentos centrais, o marcador `<!-- cons01:current:end -->` delimita o fim da entrada vigente; localizar títulos com `rg` e recuperar apenas requisitos, decisões, fila e evidências pertinentes. Consultar histórico por necessidade concreta, registrando caminho/seção/data/SHA ou hash. Ampliar a leitura quando necessário para entender autorização, controles, divergências ou critérios. Não exigir leitura integral por padrão nem apagar patrimônio para reduzir contexto.
 - Atualizar entradas vigentes em vez de empilhar relatórios repetidos. Preservar integralmente os registros históricos e referenciar a evidência original. O Status registra o estado; Handoff instrui a próxima sessão; decisões novas vão ao contexto e mudanças de precedência ao plano. Leitura seletiva não enfraquece qualquer controle existente.
 - Inteligência cooperativa e continuidade produtiva são requisitos aprovados com o mesmo peso de segurança, privacidade, soberania e qualidade. Verificar separadamente técnica, segurança/autoridade, inteligência e utilidade produtiva; manter proveniência, divergências, correções humanas e continuidade das contribuições. Código/teste/documento ou transporte simulado não comprova inteligência real ou consequência útil. Autonomia não concede publicação, representação, gasto ou compromisso.

@@ -1,6 +1,42 @@
 <!-- cons01:current:start -->
 # DigItap — retomada imediata
 
+## O que mudou para o usuário desde o último handoff
+
+Ambiente anteriormente disponível:
+Ambiente atualmente disponível:
+
+Capacidades novas efetivamente disponíveis:
+- Nenhuma, quando aplicável.
+
+Capacidades alteradas:
+- ID em PRODUCT_STATUS:
+- Diferença demonstrável:
+- Evidência:
+
+Capacidades implementadas, ainda não publicadas:
+Capacidades publicadas, ainda não aceitas:
+Capacidades prometidas, ainda não entregues:
+
+Estado de aceite do proprietário:
+Próxima capacidade de produto a entregar:
+Bloqueios técnicos e de autoridade:
+
+A transmissão de commits, testes ou pareceres não substitui o
+preenchimento desta seção.
+
+### Entrada atual — ordem MARCOS-01
+
+- Ambiente anteriormente e atualmente disponível segundo recibos: Beta 02 fechada, `97094b2`; esta alteração documental não modifica o ambiente.
+- Capacidades novas efetivamente disponíveis neste handoff: nenhuma. Login real confirmado pelo proprietário; estados demais conforme [PRODUCT_STATUS.md](../PRODUCT_STATUS.md).
+- Implementado localmente, não publicado: painel de convites ([recibo](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7877895017)); laboratório Hylo ([recibo](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7848108905)).
+- Publicadas, ainda não aceitas: consultar PRODUCT_STATUS; não inferir chat/Hylo na candidata.
+- Prometidas e não entregues: PROD-03, PROD-04, PROD-05, PROD-06.
+- Próxima capacidade: PROD-04. Primeiro inventariar código, patches, candidata e lacunas. Sem alteração de produção, promoção da Beta vigente, migration remota sem autorização específica, alias estável, G3, backup, ledger 27 ou ampliação de acesso. Avaliação restrita com URL própria protegida, cadastro fechado, R$ 0 e reversão ao encerrar está autorizada, conforme MARCOS-01.
+- Fontes: [promoção técnica](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7875027961), [acesso](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7877840518), [divergência](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7878923190), [prioridade Hylo](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7878936897).
+
+A fotografia anterior abaixo é histórica e não autoriza retomada operacional.
+
 Verificação remota: `2026-12-14`
 main verificada (SHA): `61317d5570da37576d12e4948dbd4280b6cab6bc`
 Frente: https://github.com/MMaia-jr/digitap/pull/25

@@ -1,7 +1,50 @@
 <!-- cons01:current:start -->
 # DigItap — Roadmap Mestre e backlog
 
-## Prioridade vigente · Jornada Cooperativa 01 · 14/12/2026
+## Prioridade vigente — entrega de capacidades · MARCOS-01
+
+Fase 1 — Acesso e administração
+Entrar, recuperar senha, convidar pessoas, administrar acessos.
+
+Fase 2 — Hylo integrado
+Comunidades, grupos privados, membros, publicações, permissões
+dentro do DigItap.
+
+Fase 3 — Chat integrado
+Conversas acessíveis na interface DigItap, com identidade,
+histórico e privacidade.
+
+Fase 4 — Memória Viva integrada às conversas
+Continuidade das conversas e recuperação autorizada da memória.
+
+Fase 5 — Cooperação produtiva
+Conversas e intenções viram atividades, decisões, realizações
+e memória.
+
+Requisitos transversais de cada fase: segurança, privacidade,
+persistência, qualidade, custos autorizados, aceite humano.
+
+Cláusula:
+"As fases correspondem a capacidades utilizáveis. O encerramento
+de trabalhos técnicos não encerra automaticamente a fase de
+produto. A fase só é concluída após requisitos aplicáveis e
+aceite expresso do proprietário."
+
+## Suspensão de promoção — ordem MARCOS-01
+
+A partir da publicação da Parte 1, fica suspensa qualquer nova
+promoção, merge para produção ou declaração de "missão concluída
+de produto" até que PRODUCT_STATUS.md registre PROD-04, PROD-05 e
+PROD-06 como ACEITO PELO PROPRIETÁRIO.
+
+Encerramentos técnicos continuam permitidos, mas não contam como
+progresso de produto e não desbloqueiam a suspensão.
+
+Exceção expressamente autorizada pelo proprietário: publicação em ambiente restrito de avaliação com URL própria, protegida, cadastro fechado, R$ 0 de novos custos e reversão obrigatória ao encerrar. Não é promoção da Beta vigente, não move o alias estável e não altera produção, G3, backups ou ledger 27; não amplia acesso nem autoriza migration remota sem autorização específica. A avaliação permite ao proprietário verificar PROD-04, PROD-05 e PROD-06 antes do aceite. Preservar os PASS já aprovados nos respectivos recortes; verificar apenas requisitos específicos das novas integrações diante de alteração material, sem repetir autenticação, SMTP, TLS, perímetro ou promoção.
+
+Sequência de prioridade da realização: PROD-04, PROD-05, PROD-06, PROD-03; consultar [PRODUCT_STATUS.md](../PRODUCT_STATUS.md). Inventariar antes de implementar. A fila técnica histórica abaixo permanece com sua evidência e limites; não constitui mandato de execução vigente.
+
+## Prioridade anterior preservada · Jornada Cooperativa 01 · 14/12/2026
 
 1. Confirmar janela do laboratório e conectar o GPT Work à tarefa privada com principal próprio, aproveitando a via de leitura demonstrada pelo Muse. A correção da escrita segue em paralelo.
 2. Fixar a autorização na mesma operação transacional da contribuição, validar mudanças concorrentes e submeter as evidências à revisão. Retomar escrita remota após aprovação.
@@ -9,7 +52,7 @@
 
 ## Plano anterior preservado
 
-Os registros abaixo conservam decisões e dependências das frentes anteriores. A precedência desta janela está no bloco acima.
+Os registros abaixo conservam decisões e dependências das frentes anteriores. A precedência atual é a de entrega de capacidades MARCOS-01; as decisões anteriores são preservadas.
 
 
 **Referência: 02/12/2026 · fechamento CONS-01 após integração patrimonial e gates; próxima realização produtiva delimitada.**
@@ -28,7 +71,8 @@ Após o fechamento publicado não há missão principal nova automaticamente ati
 
 - **APROVADO:** requisito ou princípio com decisão humana registrada; sua implementação exige escopo/autorização próprios. A instrução atual aprova a consolidação e a fila documental, sem aprovar todas as propostas de execução.
 - **HIPÓTESE / PROPOSTA:** alternativa a investigar ou ordenação futura sugerida nesta consolidação; não é compromisso, compra, instituição constituída ou capacidade entregue.
-- **PASS NO RECORTE / CONCLUÍDO:** evidência suficiente somente para o contrato, versão e ambiente citados. Não generalizar aprovação técnica para segurança integral, inteligência ou utilidade humana.
+- **PASS TÉCNICO NO RECORTE / ENCERRAMENTO TÉCNICO:** evidência suficiente somente para o contrato, versão e ambiente citados. Não generalizar aprovação técnica para segurança integral, inteligência ou utilidade humana.
+- **ENTREGA DE PRODUTO CONCLUÍDA:** demonstração reproduzível e aceite expresso do proprietário na própria conta, com item em [PRODUCT_STATUS.md](../PRODUCT_STATUS.md).
 - **PARTIAL / FAIL / BLOCKED / INCONCLUSIVE:** preservar exatamente o limite. **NÃO INICIADO** difere de falha; **AGUARDANDO AUTORIZAÇÃO** não declara impossibilidade técnica.
 - Prioridades: **P0** fechamento/preservação; **P1** segurança, disponibilidade e prova humana necessárias ao próximo uso escolhido; **P2** validação e integração de capacidades existentes; **P3** expansão condicionada. Segurança é requisito transversal, independentemente da posição de uma linha.
 

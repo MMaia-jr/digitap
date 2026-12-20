@@ -1,6 +1,11 @@
 <!-- cons01:current:start -->
 # DigItap — estado observado
 
+## Estado vigente — MARCOS-01
+
+Estado de capacidades: [PRODUCT_STATUS.md](../PRODUCT_STATUS.md), transcrito da ordem expressa do proprietário. Autenticação e promoção técnica da Beta 02 permanecem no escopo dos recibos [7875027961](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7875027961) e [7877840518](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7877840518). Não constituem aceite de Hylo, chat ou Memória Viva. Bloqueio de promoção e merge para produção até aceite expresso de PROD-04/05/06. Avaliação em URL própria protegida, cadastro fechado, R$ 0 e reversão obrigatória está autorizada sem promover a Beta vigente ou alterar o alias estável. Nenhuma nova capacidade publicada por esta correção documental. Inventário de integração é o próximo passo; árvore da candidata e patches locais não verificados diretamente. A fotografia anterior abaixo permanece histórica.
+
+
 Verificação remota: `2026-12-14`
 main verificada (SHA): `61317d5570da37576d12e4948dbd4280b6cab6bc`
 Frente: https://github.com/MMaia-jr/digitap/pull/25
