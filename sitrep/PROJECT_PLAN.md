@@ -1,4 +1,9 @@
 <!-- cons01:current:start -->
+
+**Prioridade única vigente · reconciliação do patrimônio.** A [correção de prioridade de 22/12](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-7949703672) precede os demais checkpoints desta fila. Usar o [estado consolidado](STATUS_REPORT.md#estado-consolidado--arrumar-a-casa--22122026) e conservar a #22, as duas lacunas de “Pedir ajuda” e a Issue #30 nos destinos existentes. Uso cotidiano ampliado, cartão de retomada, Roda de Escuta e admissão de agentes ficam estacionados ou condicionados aos gates já registrados. Nenhum novo backlog, teste ou ambiente.
+
+**Transferência da PR #25 encerrada.** Conservar juntas as threads 4908213686 e 4908213700 no próximo incremento autorizado: escolher projeto elegível, retomar após login e preparar necessidade privada antes da publicação. A regressão deve provar o percurso. Responsável técnico Codex, revisão Muse/GPT, aceite do titular. #22 segue em draft com a evidência E3. ALE permanece na Issue #30. Memória Viva, Biblioteca de Ações e Encontros seguem na realização autorizada pela moratória. [Reconciliação](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7947737485) · [Revisão Muse](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7947805553) · [Readback final](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7947900245)
+
 # DigItap — Roadmap Mestre e backlog
 
 ## Precedência experimental de 14/12/2026

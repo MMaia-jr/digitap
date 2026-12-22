@@ -1,4 +1,12 @@
 <!-- cons01:current:start -->
+
+**Prioridade única · arrumar a casa.** Retomar pela [decisão da Issue #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-7949703672) e pelo [estado consolidado](STATUS_REPORT.md#estado-consolidado--arrumar-a-casa--22122026). Usar o Project Plan como fila única, [PRODUCT_STATUS no HEAD histórico da PR #25](https://github.com/MMaia-jr/digitap/blob/d3f76d5cdbc396a72ab2730cafec904d25b7e4d8/PRODUCT_STATUS.md) como referência publicada dos aceites e a custódia existente como evidência. Encaminhar divergências concretas a GPT e Muse na #16. As instruções anteriores deste arquivo para executar atividade, retomar piloto, abrir janela ou aguardar resposta na #25 são históricas. A atividade privada em confirmação incerta não bloqueia esta retomada. Não reenviar. Nenhuma permissão, publicação, integração ou promoção está pendente de execução automática.
+
+<!-- cons01:current:end -->
+
+## Histórico preservado · checkpoint anterior
+
+<!-- cons01:historical:start -->
 # DigItap — retomada imediata
 
 Verificação remota: `2026-12-15`
@@ -15,7 +23,7 @@ Homologação: pendente
 ## Local relatado — NÃO VERIFICADO
 
 Sem acesso à worktree original. Reconferir a última prova e o isolamento antes de qualquer janela autorizada, sem executar migrations, abrir serviços ou mudar permissões por conta desta passagem. Merge e deploy dependem de autorização própria.
-<!-- cons01:current:end -->
+<!-- cons01:historical:end -->
 
 ## Histórico preservado — 14/12/2026
 
@@ -162,6 +170,6 @@ Retomar pelo [recibo sanitizado](../operations/cons-01/closure/public-evidence.j
 A próxima decisão é sobre versionamento complementar dos deltas efetivamente verificados. Resultados completos e REDs ficam em armazenamento local durável com acesso restrito; não copiá-los indiscriminadamente para o remoto.
 
 
-<!-- cons01:current:end -->
+<!-- cons01:historical:end -->
 
 > Copia patrimonial seletiva: o historico integral e os originais privados permanecem preservados na worktree dev/digitap. Referencias a esses originais podem exigir acesso local; o recibo publico agregado fica em operations/cons-01/public-evidence.json. Esta exportacao nao publica uma release nem declara conter todo o historico.

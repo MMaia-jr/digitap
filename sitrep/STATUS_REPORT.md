@@ -1,4 +1,23 @@
 <!-- cons01:current:start -->
+
+## Estado consolidado · arrumar a casa · 22/12/2026
+
+| Situação | Referência canônica ou destino |
+| --- | --- |
+| **ATIVO — reconciliação do projeto** | Direção no Master Context, estado neste Status, retomada no Handoff e fila única no Project Plan. Coordenação pela Issue #16. Este checkpoint de 22/12 sucede os registros de 15/12 preservados abaixo. |
+| **CONCLUÍDO — PR #25, E3 e provas delimitadas** | PR #25 CLOSED sem merge, branch histórica d3f76d5c preservada. E3 físico em #22 be49ebc0; #22 OPEN/draft. Recuperação Codex/Muse 4/4 e medição ENG-03/11/12 ficam nos respectivos recibos. Nenhum desses resultados altera o aceite do titular. |
+| **PRESERVADO — versões e ambientes** | Beta estável para continuidade; Preview MARCOS-01 77a48083 como referência já adotada quando for necessário consultar o produto. Evidências COOP-01 52d8d759 e 6112edb2 pertencem aos ensaios específicos encerrados, não à Preview adotada. Local/Megazord e Hylo têm uso de desenvolvimento e custódia; arquivos de produto não commitados permanecem nos worktrees originais. |
+| **ESTACIONADO** | Roda de Escuta e cartão “Continuar de onde parei”; expansão humana, novas automações e pesquisas sem tarefa autorizada. ALE permanece na Issue #30 sob seu gate; nenhuma partida autorizada por este checkpoint. |
+| **OBSOLETO COMO INSTRUÇÃO** | Tratar #25 como frente ativa, aguardar agentes na PR encerrada, ou retomar janelas e concessões dos pilotos. Os recibos históricos mantêm sua validade como evidência do recorte. |
+| **DEPENDE DE DECISÃO OU EVIDÊNCIA** | Disposição da #22, aceite em PRODUCT_STATUS, retomada das pendências “Pedir ajuda” no Project Plan e acesso privado do Work. Atividade “Retomada operacional do DigItap” foi enviada como rascunho autorizado pela interface, mas a confirmação e a recuperação pelo botão nativo foram inconclusivas. Tentativa pausada na mudança de prioridade; não reenviar, excluir ou presumir ausência. |
+
+[Direção atual](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-7949703672) · [Custódia e mapa de disposição](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7947737485) · [Recibo final](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7947900245)
+
+<!-- cons01:current:end -->
+
+## Histórico preservado · checkpoint anterior
+
+<!-- cons01:historical:start -->
 # DigItap — estado observado
 
 Verificação remota: `2026-12-15`
@@ -24,7 +43,7 @@ Homologação: pendente
 
 Sem acesso à worktree do Codex. O [adaptador HTTP](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7744764755) passou em ambiente descartável segundo o relato local. C1, seis contribuições recuperadas e contagens de intervenções humanas nos três clientes seguem sem comprovação.
 
-<!-- cons01:current:end -->
+<!-- cons01:historical:end -->
 
 ## Histórico preservado — 14/12/2026
 

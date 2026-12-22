@@ -1,4 +1,7 @@
 <!-- cons01:current:start -->
+
+**Direção vigente de 22/12.** A prioridade imediata é organizar o projeto. A adoção da Preview MARCOS-01 é uma referência de ambiente, com o uso ampliado estacionado. As autorizações de pilotos encerrados e o histórico da PR #25 permanecem como evidência, sem efeito operacional novo. A coordenação segue na Issue #16 e o [Status Report](../sitrep/STATUS_REPORT.md) contém a fotografia operacional de 22/12. [Decisão de prioridade](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-7949703672)
+
 # DigItap — contexto canônico vigente
 
 ## Base de produto aprovada em 13/12/2026
