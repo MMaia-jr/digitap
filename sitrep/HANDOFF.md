@@ -1,6 +1,19 @@
 <!-- cons01:current:start -->
 
-**Prioridade única · arrumar a casa.** Retomar pela [decisão da Issue #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-7949703672) e pelo [estado consolidado](STATUS_REPORT.md#estado-consolidado--arrumar-a-casa--22122026). Usar o Project Plan como fila única, [PRODUCT_STATUS no HEAD histórico da PR #25](https://github.com/MMaia-jr/digitap/blob/d3f76d5cdbc396a72ab2730cafec904d25b7e4d8/PRODUCT_STATUS.md) como referência publicada dos aceites e a custódia existente como evidência. Encaminhar divergências concretas a GPT e Muse na #16. As instruções anteriores deste arquivo para executar atividade, retomar piloto, abrir janela ou aguardar resposta na #25 são históricas. A atividade privada em confirmação incerta não bloqueia esta retomada. Não reenviar. Nenhuma permissão, publicação, integração ou promoção está pendente de execução automática.
+Verificação remota: `2026-12-22`
+main verificada (SHA): `82425608aaac1e7835716e9043a8e9e474d9af2c`
+Frente: https://github.com/MMaia-jr/digitap/issues/16
+Homologação: pendente
+
+## Remoto verificado
+
+Reconfirmar no GitHub a main e o escopo autorizado na [Issue #16](https://github.com/MMaia-jr/digitap/issues/16). Ler o [Status](STATUS_REPORT.md) e a [regra ENG-01](../AGENTS.md#eng-01--verificação-de-reúso). Conferir a [decisão de reúso](STATUS_REPORT.md#eng-01--verificação-de-reúso) antes de propor outro recurso. Retomar a leitura sem executar migrations.
+
+**Prioridade única · arrumar a casa.** Retomar pela [decisão da Issue #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-7949703672) e pelo [estado consolidado](STATUS_REPORT.md#estado-consolidado--arrumar-a-casa--22122026). Usar o Project Plan como fila única, [PRODUCT_STATUS no HEAD histórico da PR #25](https://github.com/MMaia-jr/digitap/blob/d3f76d5cdbc396a72ab2730cafec904d25b7e4d8/PRODUCT_STATUS.md) como referência publicada dos aceites e a custódia existente como evidência. Encaminhar divergências concretas a GPT e Muse na #16. As instruções anteriores deste arquivo para executar atividade, retomar piloto, abrir janela ou aguardar resposta na #25 são históricas. Nenhuma permissão, publicação, integração ou promoção está pendente de execução automática.
+
+## Local relatado — NÃO VERIFICADO
+
+Sem acesso à worktree original nesta conferência remota. Consultar a custódia pelos recibos existentes. A confirmação incerta da atividade privada não bloqueia a reconciliação. Não reenviar.
 
 <!-- cons01:current:end -->
 

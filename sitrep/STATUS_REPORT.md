@@ -1,17 +1,41 @@
 <!-- cons01:current:start -->
 
-## Estado consolidado · arrumar a casa · 22/12/2026
+Verificação remota: `2026-12-22`
+main verificada (SHA): `82425608aaac1e7835716e9043a8e9e474d9af2c`
+Frente: https://github.com/MMaia-jr/digitap/issues/16
+Homologação: pendente
+
+## Remoto verificado
+
+A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) coordena a reconciliação. O [CI do commit observado](https://github.com/MMaia-jr/digitap/actions/runs/51054340449) falhou na etapa ENG-01 e as etapas seguintes não rodaram. A compatibilidade do par documental está pendente de nova evidência.
+
+### Estado consolidado · arrumar a casa · 22/12/2026
 
 | Situação | Referência canônica ou destino |
 | --- | --- |
 | **ATIVO — reconciliação do projeto** | Direção no Master Context, estado neste Status, retomada no Handoff e fila única no Project Plan. Coordenação pela Issue #16. Este checkpoint de 22/12 sucede os registros de 15/12 preservados abaixo. |
 | **CONCLUÍDO — PR #25, E3 e provas delimitadas** | PR #25 CLOSED sem merge, branch histórica d3f76d5c preservada. E3 físico em #22 be49ebc0; #22 OPEN/draft. Recuperação Codex/Muse 4/4 e medição ENG-03/11/12 ficam nos respectivos recibos. Nenhum desses resultados altera o aceite do titular. |
-| **PRESERVADO — versões e ambientes** | Beta estável para continuidade; Preview MARCOS-01 77a48083 como referência já adotada quando for necessário consultar o produto. Evidências COOP-01 52d8d759 e 6112edb2 pertencem aos ensaios específicos encerrados, não à Preview adotada. Local/Megazord e Hylo têm uso de desenvolvimento e custódia; arquivos de produto não commitados permanecem nos worktrees originais. |
+| **PRESERVADO — versões e ambientes** | Beta estável para continuidade; Preview MARCOS-01 77a48083 como referência já adotada quando for necessário consultar o produto. Evidências COOP-01 52d8d759 e 6112edb2 pertencem aos ensaios específicos encerrados, não à Preview adotada. |
 | **ESTACIONADO** | Roda de Escuta e cartão “Continuar de onde parei”; expansão humana, novas automações e pesquisas sem tarefa autorizada. ALE permanece na Issue #30 sob seu gate; nenhuma partida autorizada por este checkpoint. |
 | **OBSOLETO COMO INSTRUÇÃO** | Tratar #25 como frente ativa, aguardar agentes na PR encerrada, ou retomar janelas e concessões dos pilotos. Os recibos históricos mantêm sua validade como evidência do recorte. |
-| **DEPENDE DE DECISÃO OU EVIDÊNCIA** | Disposição da #22, aceite em PRODUCT_STATUS, retomada das pendências “Pedir ajuda” no Project Plan e acesso privado do Work. Atividade “Retomada operacional do DigItap” foi enviada como rascunho autorizado pela interface, mas a confirmação e a recuperação pelo botão nativo foram inconclusivas. Tentativa pausada na mudança de prioridade; não reenviar, excluir ou presumir ausência. |
+| **DEPENDE DE DECISÃO OU EVIDÊNCIA** | Disposição da #22, aceite em PRODUCT_STATUS, retomada das pendências “Pedir ajuda” no Project Plan e acesso privado do Work. |
 
 [Direção atual](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-7949703672) · [Custódia e mapa de disposição](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7947737485) · [Recibo final](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7947900245)
+
+### ENG-01 — Verificação de reúso
+
+- **Recurso** Par canônico Status/Handoff, teste original de reconciliação ENG-01 e recibos da Issue #16.
+- **Fonte** [Diagnóstico técnico](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-7950430826) e [revisão independente](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-7950472711).
+- **Última prova** 2026-12-22, GitHub Actions registrou três falhas do ENG-01 na main observada.
+- **Limite** COMPROVADO — o teste exige a estrutura vigente do par e a decisão de reúso fora do histórico. A compatibilidade após a correção depende da validação delimitada.
+- **Ação** REUTILIZAR — recompor o par sob o contrato existente e conferir com o teste original.
+- **Preservação** Conservar o histórico, a hierarquia documental, a fila única e os estados de aceite do titular.
+
+## Local relatado — NÃO VERIFICADO
+
+Fotografia anterior registrada sem acesso à worktree original nesta conferência remota. Local/Megazord e Hylo têm uso de desenvolvimento e custódia. Segundo os recibos, os arquivos de produto não commitados permanecem nos worktrees originais.
+
+A atividade “Retomada operacional do DigItap” foi enviada como rascunho autorizado pela interface, mas a confirmação e a recuperação pelo botão nativo foram inconclusivas. A tentativa foi pausada na mudança de prioridade. Não reenviar, excluir ou presumir ausência.
 
 <!-- cons01:current:end -->
 
