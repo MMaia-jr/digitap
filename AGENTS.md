@@ -94,6 +94,12 @@ Esta é uma regra de passagem sobre os instrumentos existentes, não uma integra
 - A homologação ponta a ponta é gate de release. Defeito crítico conhecido impede promoção, salvo decisão explícita e registrada do fundador.
 - Trace cada ação nova ou alterada do frontend até a rota e o serviço, com leitura, escrita, persistência, recuperação, permissões e resultado para a pessoa. Declare se a ação funciona de ponta a ponta, funciona parcialmente, só foi comprovada com simulação, apenas navega ou carece de implementação. Um redirecionamento, botão renderizado ou HTTP 200 não comprova conclusão. Para ações com gravação, o gate exige observar o resultado e recuperá-lo após recarga com autorização real. Para IA, registre separadamente a evidência com Gateway simulado e com inferência real autorizada.
 
+## Ciclo de vida das Pull Requests
+
+Use a Issue para necessidades e investigações, a PR para uma alteração concreta, o SitRep para continuidade operacional e a Memória Viva para aprendizado curado. Aplique os [portões de abertura, revisão e encerramento](docs/COMO-REVISAR-ENTREGAS.md#ciclo-de-vida-das-pull-requests) no registro existente. Alterações materiais de escopo exigem decisão explícita da autoridade competente antes da execução.
+
+Antes de versionar, compartilhar, integrar ou disponibilizar um incremento, aplique os [portões ENG-10](docs/COMO-USAR-SITREP.md#portões-do-código-local-à-produção) e confirme os efeitos automáticos no alvo. Autorizações consolidadas valem para os efeitos, limites e ambientes que especificam.
+
 ## Evidências antes do push
 
 - Compartilhe somente a evidência necessária. Antes de versionar para o remoto, revise conteúdo, metadados e objetos da ancestralidade a enviar. Capturas e registros com dados pessoais, credenciais ou informações operacionais privadas ficam em armazenamento local. Inclua somente cópias sanitizadas ou resultados agregados no histórico compartilhável.

@@ -40,6 +40,47 @@ não prova independência; revisores não recebem permissões maiores por sua fu
    SitRep/handoff é obrigatório mesmo com FAIL/BLOCKED: registrar evidências,
    pendências e próxima ação, sem apresentá-lo como entrega aprovada.
 
+## Ciclo de vida das Pull Requests
+
+Use a descrição da PR e suas revisões como registro. Referencie a Issue de origem,
+o checkpoint do SitRep e, quando pertinente e permitido, a fonte curada. Uma
+alteração documental concreta também pode ser revisada como PR.
+
+**Abertura · ENG-01/04.** Antes de abrir, verifique a necessidade demonstrada e se
+há contribuição existente que já a atende. Na descrição, reúna em poucas linhas
+a origem, o GOAL específico, o escopo e suas exclusões, o patrimônio reutilizado,
+os critérios de aceite observáveis, quem executa e quem revisa, e a condição de
+encerramento. Apresente a alteração concreta e a base. Use draft quando o delta
+já existe e ainda depende de conclusão ou revisão.
+
+**Execução e revisão · ENG-08/09.** Identifique HEAD, evidências e limites da
+verificação. Use revisão proporcional ao risco e revalide somente deltas que
+afetem as provas. Achados do objetivo vigente permanecem na PR. Necessidades
+fora do recorte voltam à Issue pertinente. Para mudar objetivo, responsabilidades
+ou exclusões de forma material, obtenha decisão explícita da autoridade
+competente e registre o novo recorte antes de executar.
+
+**Encerramento · ENG-04/08/10.** Quando o recorte terminar, mudar ou ficar
+bloqueado, registre na PR uma disposição, a evidência que a sustenta e sua
+condição de saída ou retomada.
+
+| Disposição | Condição |
+| --- | --- |
+| Manter em execução | Há entrega delimitada, responsável e marco de saída. |
+| Encaminhar para revisão | O delta está identificável e o revisor tem evidências e critérios. |
+| Propor integração | A revisão sustenta o recorte e os gates aplicáveis foram conferidos. |
+| Consolidar em contribuição existente | O destino identifica o que absorve e preserva autoria, escopo e pendências próprias. |
+| Encerrar por preservação | O patrimônio está recuperável e o trabalho transferido tem destino identificável. |
+| Encerrar por rejeição fundamentada | A decisão cita o critério, a evidência e a autoridade responsável. |
+| Estacionar por impedimento comprovado | O bloqueio, sua evidência e a condição de retomada estão registrados. |
+
+Antes de encerrar ou transferir, preserve histórico, autoria, decisões, evidências
+e resultados negativos. Confira branch e SHA, além da referência de custódia do
+trabalho local não integrado, sem expor dados restritos. Registre no SitRep apenas o
+que altera a continuidade. Propor uma disposição não autoriza mudar o estado da PR,
+integrar, excluir branches, publicar ou implantar. Use as autorizações específicas
+e os gates vigentes.
+
 ## Achados e gravidade
 
 Usar formato existente no artefato da missão, sem ferramenta nova obrigatória.
