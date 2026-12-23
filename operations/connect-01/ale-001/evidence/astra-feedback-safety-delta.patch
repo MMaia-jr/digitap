@@ -1,0 +1,78 @@
+--- feedback-cycle.reviewed.mjs
++++ feedback-cycle.mjs
+@@ -13 +13 @@
+-const selectors={first:'FIRST_MODEL',progress:'CONTINUE_ON_PROGRESS',escalate:'ESCALATE_NO_PROGRESS_OR_REGRESSION'};
++const selectors={first:'FIRST_MODEL',progress:'CONTINUE_ON_PROGRESS',escalate:'ESCALATE_NO_PROGRESS_OR_REGRESSION', exhausted:'ESCALATE_MODEL_BUDGET', duplicate:'ESCALATE_DUPLICATE_REQUEST'};
+@@ -39 +39 @@
+-  if(alternate)return {model:alternate,rule:selectors.escalate,previous:current};
++  if(alternate)return {model:alternate,rule:current.progress==='PROGRESS'?selectors.exhausted:selectors.escalate,previous:current};
+@@ -71,0 +72,21 @@
++    const finish=(claim)=>{
++      const {raw,reason}=claim.delivery;
++      let verdict;
++      try{verdict=raw===null?null:diagnose(lesson,raw);}
++      catch{return {status:'VERIFIER_BLOCKED',next:'RECHECK_STORED_DELIVERY',requestHash:claim.reserved.requestHash};}
++      const baseline=[...historical,...records].findLast(item=>item.version===version&&item.class==='SEMANTIC'
++        &&(item.model===claim.reserved.model||item.executor==='ale'));
++      const progress=verdict&&baseline?compareFailures(baseline,{...verdict,version}):'NOT_COMPARABLE';
++      const record={...claim.reserved,...verdict,version,executor:'aider',
++        evidence:{ref:'journal:FEEDBACK_DELIVERY_RECORDED',sha256:raw===null?null:sha(raw)},progress,
++        ...(raw===null?{reason}:{}),raw};
++      const status=raw===null?'EXECUTOR_BLOCKED':verdict.class==='CANDIDATE'?'VERIFIED_CANDIDATE':'REJECTION_RECORDED';
++      const {delivery,...base}=claim;
++      const result={...base,records:[...records,record],status,reserved:null,active:false,humanApproved:false,
++        next:status==='VERIFIED_CANDIDATE'?'INDEPENDENT_REVIEW':status==='REJECTION_RECORDED'?'DETERMINE_NEXT_ALLOWED_ACTION':'INSPECT_EXECUTOR'};
++      const current=store.read();
++      need(current.cooperativeFeedback?.reserved?.requestHash===claim.reserved.requestHash,'STATE_CONFLICT');
++      store.commit({...current,cooperativeFeedback:result},'FEEDBACK_RESULT');
++      return result;
++    };
++    if(saved?.status==='DELIVERY_RECORDED')return finish(saved);
+@@ -73,8 +94,9 @@
+-    if(!next){
+-      const stop={...saved,status:'ESCALATE_REVIEWER',next:'REVIEW_TRAINING_RESULTS'};
+-      store.commit({...state,cooperativeFeedback:stop},'FEEDBACK_ESCALATED');
+-      return stop;
+-    }
+-    const latest=next.previous;
+-    const related=historical.filter(item=>item.model===next.model).at(-1);
+-    const properties=[...new Set([...(latest?.failed??[]),...(related?.failed??[])])]
++    const stop=(reason)=>{
++      const result={...saved,status:'ESCALATE_REVIEWER',next:reason};
++      store.commit({...state,cooperativeFeedback:result},'FEEDBACK_ESCALATED');
++      return result;
++    };
++    if(!next)return stop('REVIEW_TRAINING_RESULTS');
++    // Accumulate only known training properties. No raw answer, evidence IDs,
++    // withheld examples, oracle implementation or variant result enters the request.
++    const properties=[...new Set([...historical,...records].flatMap(item=>item.failed??[]))]
+@@ -82,2 +103,0 @@
+-    // Only canonical training descriptions are passed. No raw answer, evidence IDs,
+-    // withheld examples, oracle implementation, or variant result enters the request.
+@@ -86 +106 @@
+-    const requestHash=digest({model:next.model,prompt,version});
++    let requestHash=digest({model:next.model,prompt,version});
+@@ -88,3 +108,4 @@
+-      const stop={...saved,status:'ESCALATE_REVIEWER',next:'NO_NEW_FEEDBACK'};
+-      store.commit({...state,cooperativeFeedback:stop},'FEEDBACK_ESCALATED');
+-      return stop;
++      const alternate=models.find(model=>!records.some(item=>item.model===model));
++      if(!alternate)return stop('NO_NEW_FEEDBACK');
++      next.model=alternate;next.rule=selectors.duplicate;
++      requestHash=digest({model:alternate,prompt,version});
+@@ -107,9 +127,0 @@
+-    const verdict=raw===null?null:diagnose(lesson,raw);
+-    const baseline=[...historical,...records].findLast(item=>item.version===version&&item.class==='SEMANTIC');
+-    const confidence=verdict&&baseline?compareFailures(baseline,{...verdict,version}):'NOT_COMPARABLE';
+-    const record={...claim.reserved,...verdict,version,executor:'aider',
+-      evidence:{ref:'journal:FEEDBACK_RESULT',sha256:raw===null?null:sha(raw)},progress:confidence,
+-      ...(raw===null?{reason:answer.reason??'EXECUTOR_FAILED'}:{}),raw};
+-    const status=raw===null?'EXECUTOR_BLOCKED':verdict.class==='CANDIDATE'?'VERIFIED_CANDIDATE':'REJECTION_RECORDED';
+-    const result={...claim,records:[...records,record],status,reserved:null,active:false,humanApproved:false,
+-      next:status==='VERIFIED_CANDIDATE'?'INDEPENDENT_REVIEW':status==='REJECTION_RECORDED'?'DETERMINE_NEXT_ALLOWED_ACTION':'INSPECT_EXECUTOR'};
+@@ -118,2 +130,3 @@
+-    store.commit({...state,cooperativeFeedback:result},'FEEDBACK_RESULT');
+-    return result;
++    const delivered={...claim,status:'DELIVERY_RECORDED',delivery:{raw,reason:answer.reason??'EXECUTOR_FAILED'}};
++    store.commit({...state,cooperativeFeedback:delivered},'FEEDBACK_DELIVERY_RECORDED');
++    return finish(delivered);
