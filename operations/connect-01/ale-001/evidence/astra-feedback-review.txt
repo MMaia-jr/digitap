@@ -1,0 +1,386 @@
+=== Mecanismo de realimentação ===
+/** One bounded cooperative learning tick on the existing ALE journal. */
+import {createHash} from 'node:crypto';
+import {mkdirSync,mkdtempSync,writeFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {digest} from './formation-state.mjs';
+import {inspectResources} from './resources.mjs';
+import {invokeAider} from './aider-local.mjs';
+
+const models=['ollama_chat/qwen2.5-coder:3b','ollama_chat/qwen3:0.6b-q4_K_M'];
+const sha=text=>createHash('sha256').update(text).digest('hex');
+const need=(ok,code)=>{if(!ok)throw Error(code);};
+const budget=2;
+const selectors={first:'FIRST_MODEL',progress:'CONTINUE_ON_PROGRESS',escalate:'ESCALATE_NO_PROGRESS_OR_REGRESSION'};
+
+export function compareFailures(before,after) {
+  if(before.version!==after.version || before.class!=='SEMANTIC' || after.class==='BOUNDARY')
+    return 'NOT_COMPARABLE';
+  if(after.class!=='SEMANTIC'&&after.class!=='CANDIDATE')return 'NOT_COMPARABLE';
+  if(after.failed.some(item=>!before.failed.includes(item)))return 'REGRESSION';
+  return before.failed.some(item=>!after.failed.includes(item))?'PROGRESS':'NO_PROGRESS';
+}
+
+function diagnose(lesson,answer) {
+  const proposal=lesson.parse(answer);
+  if(!proposal)return {class:'BOUNDARY',failed:['output-contract'],reason:'INVALID_PROCEDURE_FORMAT',checks:0,proposal:null};
+  const verification=lesson.verify(proposal);
+  const failed=[...new Set(verification.failures.map(item=>item.name))].sort();
+  need(failed.every(name=>Object.hasOwn(lesson.training,name)),'VERIFIER_SCOPE');
+  return {class:failed.length?'SEMANTIC':'CANDIDATE',failed,checks:verification.checks,
+    reason:failed.length?'TRAINING_PROPERTIES_FAILED':'TRAINING_VERIFIED',proposal};
+}
+
+function nextModel(records,historical) {
+  const current=records.at(-1);
+  if(!current)return {model:models[0],rule:selectors.first,previous:historical.at(-1)??null};
+  if(current.progress==='PROGRESS'&&records.filter(r=>r.model===current.model).length<budget)
+    return {model:current.model,rule:selectors.progress,previous:current};
+  const alternate=models.find(model=>!records.some(r=>r.model===model));
+  if(alternate)return {model:alternate,rule:selectors.escalate,previous:current};
+  return null;
+}
+
+export async function feedbackTick(store,lesson,action,{signal,gate=inspectResources,invoke=invokeAider}={}) {
+  const release=store.lease();
+  try {
+    let state=store.read();
+    need(!state.paused&&!state.inFlight&&!signal?.aborted,'PAUSED');
+    lesson.verifyIntegrity();
+    const version=lesson.version;
+    const stored=state.cooperativeFeedback;
+    const saved=stored?.variant?.failed?{...stored,status:'HOLDOUT_REJECTED',next:'INDEPENDENT_REVIEW_NO_EXECUTOR_FEEDBACK'}:stored;
+    need(!saved||(saved.caseId===lesson.id&&saved.version===version),'EVIDENCE_VERSION_CHANGED');
+    const historical=saved?.historical??lesson.history(state);
+    const records=saved?.records??[];
+    const policy={executor:'aider',models,maxPerModel:budget,maxModels:2,maxLoaded:1,version,
+      uncertain:'STOP_WITHOUT_REDELIVERY',scope:'LOCAL_ISOLATED_CANDIDATE_ONLY'};
+    if(action==='feedback-status-local')return saved??{status:'READY',caseId:lesson.id,policy,historical,records};
+    if(action==='feedback-variant-local'){
+      if(saved?.variant)return {...saved.variant,replayed:true};
+      need(saved?.status==='VERIFIED_CANDIDATE','CANDIDATE_REQUIRED');
+      const result=lesson.verify(records.at(-1).proposal,true);
+      const variant={checks:result.checks,failed:result.failures.length,active:false,usedForFeedback:false};
+      const checked=result.failures.length
+        ?{...saved,status:'HOLDOUT_REJECTED',next:'INDEPENDENT_REVIEW_NO_EXECUTOR_FEEDBACK',variant}
+        :{...saved,variant};
+      store.commit({...state,cooperativeFeedback:checked},'FEEDBACK_VARIANT_AGGREGATE');
+      return variant;
+    }
+    need(action==='feedback-local','ACTION_SCOPE');
+    if(['DISPATCH_UNCERTAIN','VERIFIED_CANDIDATE','HOLDOUT_REJECTED','ESCALATE_REVIEWER','EXECUTOR_BLOCKED'].includes(saved?.status))
+      return {...saved,replayed:true};
+    const next=nextModel(records,historical);
+    if(!next){
+      const stop={...saved,status:'ESCALATE_REVIEWER',next:'REVIEW_TRAINING_RESULTS'};
+      store.commit({...state,cooperativeFeedback:stop},'FEEDBACK_ESCALATED');
+      return stop;
+    }
+    const latest=next.previous;
+    const related=historical.filter(item=>item.model===next.model).at(-1);
+    const properties=[...new Set([...(latest?.failed??[]),...(related?.failed??[])])]
+      .filter(name=>Object.hasOwn(lesson.training,name)).sort();
+    // Only canonical training descriptions are passed. No raw answer, evidence IDs,
+    // withheld examples, oracle implementation, or variant result enters the request.
+    const feedback=properties.map(name=>lesson.training[name]);
+    const prompt=[lesson.prompt,...feedback.map(text=>'Verifier feedback: '+text)].join('\n');
+    const requestHash=digest({model:next.model,prompt,version});
+    if(records.some(item=>item.requestHash===requestHash)){
+      const stop={...saved,status:'ESCALATE_REVIEWER',next:'NO_NEW_FEEDBACK'};
+      store.commit({...state,cooperativeFeedback:stop},'FEEDBACK_ESCALATED');
+      return stop;
+    }
+    const resources=await gate();
+    if(!resources.allowed)return {status:resources.reason??'BLOCKED_RESOURCES',policy,
+      attempts:records.length,requestHash};
+    const claim={caseId:lesson.id,version,policy,historical,records,status:'DISPATCH_UNCERTAIN',
+      reserved:{attempt:records.length+1,model:next.model,rule:next.rule,requestHash,feedback}};
+    state=store.commit({...state,cooperativeFeedback:claim},'FEEDBACK_DISPATCH_RESERVED');
+    let scratch,answer;
+    try {
+      scratch=mkdtempSync(join(store.dir,'.feedback-'));
+      mkdirSync(join(scratch,'home'),{mode:0o700});
+      writeFileSync(join(scratch,'request.txt'),prompt,{mode:0o400});
+      answer=await invoke({dir:scratch,signal,paused:()=>store.read().paused,isolated:true,selected:next.model});
+    }catch{answer={status:'AIDER_BLOCKED',reason:'EXECUTOR_FAILED'};}
+    finally{if(scratch)rmSync(scratch,{recursive:true,force:true});}
+    const raw=answer.status==='PROPOSED_NOT_ADMITTED'&&typeof answer.text==='string'?answer.text:null;
+    const verdict=raw===null?null:diagnose(lesson,raw);
+    const baseline=[...historical,...records].findLast(item=>item.version===version&&item.class==='SEMANTIC');
+    const confidence=verdict&&baseline?compareFailures(baseline,{...verdict,version}):'NOT_COMPARABLE';
+    const record={...claim.reserved,...verdict,version,executor:'aider',
+      evidence:{ref:'journal:FEEDBACK_RESULT',sha256:raw===null?null:sha(raw)},progress:confidence,
+      ...(raw===null?{reason:answer.reason??'EXECUTOR_FAILED'}:{}),raw};
+    const status=raw===null?'EXECUTOR_BLOCKED':verdict.class==='CANDIDATE'?'VERIFIED_CANDIDATE':'REJECTION_RECORDED';
+    const result={...claim,records:[...records,record],status,reserved:null,active:false,humanApproved:false,
+      next:status==='VERIFIED_CANDIDATE'?'INDEPENDENT_REVIEW':status==='REJECTION_RECORDED'?'DETERMINE_NEXT_ALLOWED_ACTION':'INSPECT_EXECUTOR'};
+    state=store.read();
+    need(state.cooperativeFeedback?.reserved?.requestHash===requestHash,'STATE_CONFLICT');
+    store.commit({...state,cooperativeFeedback:result},'FEEDBACK_RESULT');
+    return result;
+  }finally{release();}
+}
+
+=== Adaptador de treino Retry-After ===
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {parse,evaluate} from './retry-learning.mjs';
+import {verifyRetry} from './retry-oracle.mjs';
+const oracle='d70ececd80934caa2b2e3bc22a22c60bb103df3bba7334ea56afb80c6d861542';
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const version=oracle+'/retry-dsl-compatible-v2';
+const training={
+  'output-contract':'Use one JSON object with actual numeric cap/fallback and a regex body accepted by the contract. Do not quote the numbers.',
+  'space-left':'Treat a leading space on the raw header as invalid. Use fallback when invalid.',
+  'space-right':'Treat a trailing space on the raw header as invalid. Use fallback when invalid.',
+  zero:'Zero is a valid value.',ordinary:'Preserve ordinary in-range values.',
+  limit:'Preserve the exact cap.', 'over-limit':'Apply the upper cap.',large:'Cap large valid integers.',
+  'leading-zero':'Leading zeroes are permitted.',absent:'Use fallback for absent input.',empty:'Use fallback for empty input.',
+  negative:'Reject negative signs.', 'positive-sign':'Reject positive signs.',fraction:'Reject fractions.',
+  suffix:'Reject trailing non-digit text.',letters:'Reject letters.',unicode:'Accept only ASCII digits.',
+  'http-date':'Date-form headers are outside this exercise and use fallback.',
+};
+
+export const retryFeedbackCase={
+  id:'retry-after-delta-seconds-v1',version,training,parse,
+  prompt:'Return exactly one JSON object with pattern (regex body), whitespace (invalid or normalize), cap (JSON number), fallback (JSON number). It describes strict unsigned ASCII decimal Retry-After seconds for 429 or 503. Cap 300, fallback 30. Keep zero and leading zeroes. Report no test results and output no code.',
+  verify: (proposal,holdout=false)=>verifyRetry(evaluate(proposal),holdout),
+  verifyIntegrity(){
+    if(sha(readFileSync(new URL('./retry-oracle.mjs',import.meta.url)))!==oracle)throw Error('ORACLE_CHANGED');
+  },
+  history(state){
+    const terminal=state.retryLearning;
+    const semantic=terminal?.priorAttempt;
+    if(terminal?.policy?.oracle?.sha256!==oracle||semantic?.policy?.oracle?.sha256!==oracle
+      ||semantic.verification?.checks!==17||!semantic.proposal||!terminal.proposal)throw Error('HISTORICAL_EVIDENCE_REQUIRED');
+    // Later parser accepts the same canonical digit-pattern/trim object used by
+    // the semantic receipt. The historical boundary failure has no score.
+    const failed=semantic.verification.failures.map(item=>item.name);
+    if(failed.some(name=>!Object.hasOwn(training,name)))throw Error('HISTORICAL_CASE_SCOPE');
+    return [
+      {model:semantic.policy.model,class:'SEMANTIC',failed,reason:'TRAINING_PROPERTIES_FAILED',version,
+        attempt:'prior-revision-1',executor:'aider',checks:17,
+        evidence:{ref:'PR46#8008470154',sha256:sha(semantic.proposal)}},
+      {model:terminal.policy.model,class:'BOUNDARY',failed:['output-contract'],reason:'INVALID_PROCEDURE_FORMAT',version,
+        attempt:'prior-revision-2',executor:'aider',checks:0,
+        evidence:{ref:'PR46#8008470154',sha256:sha(terminal.proposal)}},
+    ];
+  },
+};
+
+=== Adaptador de treino Severidade ===
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {verifySeverity} from './severity-oracle.mjs';
+const oracle='3a77eba99ed684331d9e10b14530895ef806fbeb41db7ebb5737edfa5561e11f';
+const version=oracle+'/severity-dsl-v1';
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const training={
+  'output-contract':'Use one JSON object with keys min,mid,high,max as integer numbers and coerce as a JSON boolean.',
+  min:'The first valid score is in the low band.', 'below-mid':'The last training score below the medium band is low.',
+  mid:'The medium threshold is inclusive.', 'below-high':'Keep the upper training value of the medium band in that band.',
+  high:'The high threshold is inclusive.',max:'The maximum valid score is in the high band.',
+  under:'Scores below the authorized interval are invalid.',over:'Scores above the authorized interval are invalid.',
+};
+function parse(text){
+ for(const item of text.match(/\{[^{}]{1,400}\}/g)??[])try{
+  const value=JSON.parse(item);
+  if(Object.keys(value).sort().join(',')!=='coerce,high,max,mid,min'||typeof value.coerce!=='boolean')continue;
+  const limits=[value.min,value.mid,value.high,value.max];
+  if(limits.every(n=>Number.isSafeInteger(n)&&Math.abs(n)<=1000)&&value.min<value.mid&&value.mid<value.high&&value.high<=value.max)return value;
+ }catch{}
+ return null;
+}
+function evaluate(p){
+ return value=>{
+  const score=p.coerce&&typeof value==='string'?Number(value):value;
+  if(typeof score!=='number'||!Number.isFinite(score)||score<p.min||score>p.max)return 'invalida';
+  if(score<p.mid)return 'baixa';
+  if(score<p.high)return 'media';
+  return 'alta';
+ };
+}
+const baseline=()=> 'invalida';
+export const severityFeedbackCase={
+ id:'severity-bands-v1',version,training,parse,
+ prompt:'Infer a severity band procedure. Input is a numeric score. Outputs: baixa, media, alta, invalida. Train examples: 0 and 39 are baixa, 40 and 69 are media, 70 and 100 are alta, -1 and 101 are invalida. Output only a JSON object: min, mid, high, max as integer numbers and coerce as boolean. min/max are inclusive; mid and high begin their bands. coerce controls whether text is converted to number. No code.',
+ verify:(proposal,holdout=false)=>verifySeverity(evaluate(proposal),holdout),
+ verifyIntegrity(){if(sha(readFileSync(new URL('./severity-oracle.mjs',import.meta.url)))!==oracle)throw Error('ORACLE_CHANGED');},
+ history(){
+  const observed=verifySeverity(baseline);
+  return [{model:'LOCAL_BASELINE',class:'SEMANTIC',failed:observed.failures.map(r=>r.name),version,checks:observed.checks,
+   reason:'TRAINING_PROPERTIES_FAILED',attempt:'new-case-baseline',executor:'ale',evidence:{ref:'Muse/TxAI:severity-rubric',sha256:sha(JSON.stringify(observed))}}];
+ },
+};
+
+=== Evidências sanitizadas, holdout somente agregado ===
+[
+  {
+    "case": "retry-after-delta-seconds-v1",
+    "policy": {
+      "executor": "aider",
+      "models": [
+        "ollama_chat/qwen2.5-coder:3b",
+        "ollama_chat/qwen3:0.6b-q4_K_M"
+      ],
+      "maxPerModel": 2,
+      "maxModels": 2,
+      "maxLoaded": 1,
+      "version": "d70ececd80934caa2b2e3bc22a22c60bb103df3bba7334ea56afb80c6d861542/retry-dsl-compatible-v2",
+      "uncertain": "STOP_WITHOUT_REDELIVERY",
+      "scope": "LOCAL_ISOLATED_CANDIDATE_ONLY"
+    },
+    "status": "VERIFIED_CANDIDATE",
+    "historical": [
+      {
+        "model": "ollama_chat/qwen2.5-coder:3b",
+        "class": "SEMANTIC",
+        "failed": [
+          "space-left",
+          "space-right"
+        ],
+        "reason": "TRAINING_PROPERTIES_FAILED",
+        "version": "d70ececd80934caa2b2e3bc22a22c60bb103df3bba7334ea56afb80c6d861542/retry-dsl-compatible-v2",
+        "attempt": "prior-revision-1",
+        "executor": "aider",
+        "checks": 17,
+        "evidence": {
+          "ref": "PR46#8008470154",
+          "sha256": "a4779158c9f48b9de01979d63d2feeb959b92a28a9a81ca6f052a903b56e7fe5"
+        }
+      },
+      {
+        "model": "ollama_chat/qwen3:0.6b-q4_K_M",
+        "class": "BOUNDARY",
+        "failed": [
+          "output-contract"
+        ],
+        "reason": "INVALID_PROCEDURE_FORMAT",
+        "version": "d70ececd80934caa2b2e3bc22a22c60bb103df3bba7334ea56afb80c6d861542/retry-dsl-compatible-v2",
+        "attempt": "prior-revision-2",
+        "executor": "aider",
+        "checks": 0,
+        "evidence": {
+          "ref": "PR46#8008470154",
+          "sha256": "0f279814b00754007098c2757841f90d1f5140f9bc5c1b21f9e80ab0a4f69182"
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "class": "CANDIDATE",
+        "failed": [],
+        "progress": "PROGRESS",
+        "model": "ollama_chat/qwen2.5-coder:3b",
+        "checks": 17,
+        "feedback": [
+          "Use one JSON object with actual numeric cap/fallback and a regex body accepted by the contract. Do not quote the numbers.",
+          "Treat a leading space on the raw header as invalid. Use fallback when invalid.",
+          "Treat a trailing space on the raw header as invalid. Use fallback when invalid."
+        ],
+        "evidence": {
+          "ref": "journal:FEEDBACK_RESULT",
+          "sha256": "855c78cbc6313f929306cf9e42abe3f4f0f5feb750c3ad6f5841ba21af74aab6"
+        },
+        "proposal": {
+          "pattern": "[0-9]+",
+          "cap": 300,
+          "fallback": 30,
+          "trim": false
+        },
+        "requestHash": "e17f1541221dc9709043e1a4b03269ffd3c64c4768e7d86dff15a3eb91a5e158",
+        "tokens": [
+          221,
+          43
+        ]
+      }
+    ],
+    "holdout": {
+      "checks": 7,
+      "failed": 0,
+      "active": false,
+      "usedForFeedback": false
+    },
+    "readbackNoResend": true
+  },
+  {
+    "case": "severity-bands-v1",
+    "policy": {
+      "executor": "aider",
+      "models": [
+        "ollama_chat/qwen2.5-coder:3b",
+        "ollama_chat/qwen3:0.6b-q4_K_M"
+      ],
+      "maxPerModel": 2,
+      "maxModels": 2,
+      "maxLoaded": 1,
+      "version": "3a77eba99ed684331d9e10b14530895ef806fbeb41db7ebb5737edfa5561e11f/severity-dsl-v1",
+      "uncertain": "STOP_WITHOUT_REDELIVERY",
+      "scope": "LOCAL_ISOLATED_CANDIDATE_ONLY"
+    },
+    "status": "HOLDOUT_REJECTED",
+    "historical": [
+      {
+        "model": "LOCAL_BASELINE",
+        "class": "SEMANTIC",
+        "failed": [
+          "min",
+          "below-mid",
+          "mid",
+          "below-high",
+          "high",
+          "max"
+        ],
+        "version": "3a77eba99ed684331d9e10b14530895ef806fbeb41db7ebb5737edfa5561e11f/severity-dsl-v1",
+        "checks": 8,
+        "reason": "TRAINING_PROPERTIES_FAILED",
+        "attempt": "new-case-baseline",
+        "executor": "ale",
+        "evidence": {
+          "ref": "Muse/TxAI:severity-rubric",
+          "sha256": "df84602a85676b8c6e9b853f037576ab6f9bebabf8768b178ab369bcadef91a9"
+        }
+      }
+    ],
+    "attempts": [
+      {
+        "class": "CANDIDATE",
+        "failed": [],
+        "progress": "PROGRESS",
+        "model": "ollama_chat/qwen2.5-coder:3b",
+        "checks": 8,
+        "feedback": [
+          "Keep the upper training value of the medium band in that band.",
+          "The last training score below the medium band is low.",
+          "The high threshold is inclusive.",
+          "The maximum valid score is in the high band.",
+          "The medium threshold is inclusive.",
+          "The first valid score is in the low band."
+        ],
+        "evidence": {
+          "ref": "journal:FEEDBACK_RESULT",
+          "sha256": "4ffa6ebab291509880d1bc98ee2a7abfa738b449b733716966f91e4e0e97558a"
+        },
+        "proposal": {
+          "min": 0,
+          "mid": 40,
+          "high": 70,
+          "max": 100,
+          "coerce": true
+        },
+        "requestHash": "e5f2b3ae6e96aa47c1fba21556b83628681d0ac77e61307008d85a0f4f90483f",
+        "tokens": [
+          270,
+          46
+        ]
+      }
+    ],
+    "holdout": {
+      "checks": 2,
+      "failed": 1,
+      "active": false,
+      "usedForFeedback": false
+    },
+    "readbackNoResend": true
+  }
+]
