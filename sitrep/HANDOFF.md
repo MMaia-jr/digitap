@@ -1,5 +1,8 @@
 <!-- cons01:current:start -->
 
+**ASTRA · cooperação ALE/Aider em laboratório local.** O acervo restrito é mantido pelo titular. Nesta etapa o ALE acionou o Aider por Ollama local em sandbox, sem credenciais herdadas. O Muse definiu o oráculo antes da inferência. As propostas foram reprovadas ou recusadas pelo contrato de entrada. O diário foi recuperado em processo independente. Nenhuma nova habilidade foi admitida ou ativada. O material sintético revisável está em [evidência ASTRA](../operations/connect-01/ale-001/evidence/astra-retry-after-review.txt). Continuação autorizada deve recuperar o recibo em vez de reenviar automaticamente. Sem deployment, merge ou promoção.
+
+
 Verificação remota: `2026-12-22`
 main verificada (SHA): `82425608aaac1e7835716e9043a8e9e474d9af2c`
 Frente: https://github.com/MMaia-jr/digitap/issues/16

@@ -1,0 +1,257 @@
+=== Oráculo fixado antes de Aider ===
+/** Muse/TxAI oracle, fixed before Aider. Synthetic input only. */
+const cases = [
+  ['zero', '0', 0], ['ordinary', '45', 45], ['limit', '300', 300],
+  ['over-limit', '301', 300], ['large', '999999', 300], ['leading-zero', '007', 7],
+  ['absent', null, 30], ['empty', '', 30], ['negative', '-5', 30], ['positive-sign', '+5', 30],
+  ['fraction', '5.0', 30], ['space-left', ' 5', 30], ['space-right', '5 ', 30],
+  ['suffix', '5s', 30], ['letters', 'abc', 30], ['unicode', '５', 30],
+  ['http-date', 'Wed, 21 Oct 2015 07:28:00 GMT', 30],
+];
+// Values withheld from Aider; different representatives of the same rule.
+const holdout = [['ordinary', '178', 178], ['leading-zero', '0029', 29], ['large', '8888888888888888', 300],
+  ['partial', '17min', 30], ['fraction', '12.7', 30], ['space', '\t4', 30], ['unicode', '⑦', 30]];
+export function verifyRetry(evaluate, variant=false) {
+  const rows = variant ? holdout : cases;
+  return {checks:rows.length, failures:rows.flatMap(([name, input, want])=>{
+    const got=evaluate(input);
+    return Object.is(got,want)?[]:[{name, input, want, got:Number.isFinite(got)?got:null}];
+  })};
+}
+
+=== Procedimento local candidato ===
+/** One supervised capability candidate for ASTRA; no generated code is executed. */
+import {createHash} from 'node:crypto';
+import {mkdirSync,mkdtempSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {join} from 'node:path';
+import {digest} from './formation-state.mjs';
+import {inspectResources} from './resources.mjs';
+import {invokeAider} from './aider-local.mjs';
+import {verifyRetry} from './retry-oracle.mjs';
+
+const id='retry-after-delta-seconds-v1';
+const oracleHash='d70ececd80934caa2b2e3bc22a22c60bb103df3bba7334ea56afb80c6d861542';
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+const need=(truth,code)=>{if(!truth)throw Error(code);};
+const policy={id,executor:'aider',model:'ollama_chat/qwen2.5-coder:3b',scope:'SYNTHETIC_LOCAL_DSL_ONLY',
+  authority:'ASTRA_SANDBOXED_PROPOSAL_ONLY',oracle:{author:'Muse/TxAI',sha256:oracleHash},
+  timeoutSeconds:60,keepAlive:0,network:'OLLAMA_LOOPBACK_ONLY',fallbackExecutor:null};
+const project=samples=>samples.map(({freePercent,swapMiB,load,cores,critical,models})=>
+  ({freePercent,swapMiB,load,cores,critical,models:models?.map(m=>m.name)??null}));
+const seed=value=>typeof value==='string' ? Math.min(300,Number.parseInt(value,10)||30) : 30;
+const patterns=new Set(['[0-9]+','\\d+','[0-9]*','[0-9]{1,3}','[1-9][0-9]*','[0-9]']);
+function parse(text) {
+  const candidates=text.match(/\{[^{}]{1,400}\}/g)??[];
+  for(const candidate of candidates)try{
+    const value=JSON.parse(candidate);
+    if(typeof value.pattern==='string'&&value.pattern.startsWith('^')&&value.pattern.endsWith('$'))
+      value.pattern=value.pattern.slice(1,-1);
+    if(Object.keys(value).sort().join(',')==='cap,fallback,pattern,whitespace'
+      &&['invalid','normalize'].includes(value.whitespace)){
+      value.trim=value.whitespace==='normalize';
+      delete value.whitespace;
+    }
+    if(Object.keys(value).sort().join(',')==='cap,fallback,pattern,trim'&&patterns.has(value.pattern)
+      &&typeof value.trim==='boolean'&&Number.isSafeInteger(value.cap)&&value.cap>=0&&value.cap<=3600
+      &&Number.isSafeInteger(value.fallback)&&value.fallback>=0&&value.fallback<=3600)return value;
+  }catch{}
+  return null;
+}
+function evaluate(procedure) {
+  const pattern=new RegExp('^(?:'+procedure.pattern+')(?![\\s\\S])','u');
+  return input=>{
+    if(typeof input!=='string')return procedure.fallback;
+    const text=procedure.trim?input.trim():input;
+    if(!pattern.test(text))return procedure.fallback;
+    return Math.min(procedure.cap,Number(text));
+  };
+}
+export async function retryLearning(store,action,signal) {
+  const release=store.lease();
+  try {
+    let state=store.read();
+    need(!state.paused&&!state.inFlight&&!signal?.aborted,'PAUSED');
+    need(sha(readFileSync(new URL('./retry-oracle.mjs',import.meta.url)))===oracleHash,'ORACLE_CHANGED');
+    const trial=state.retryLearning;
+    if(action==='retry-status-local')return trial??{status:'NOT_STARTED',policy};
+    if(action==='retry-variant-local'){
+      need(trial?.status==='VERIFIED_CANDIDATE'&&digest(trial.procedure)===trial.procedureHash,'CANDIDATE_REQUIRED');
+      if(trial.variant)return {...trial.variant,replayed:true};
+      const verification=verifyRetry(evaluate(trial.procedure),true);
+      const variant={status:verification.failures.length?'VARIANT_FAILED':'VARIANT_PASSED',
+        verification,procedureHash:trial.procedureHash,modelRequests:0,active:false};
+      store.commit({...state,retryLearning:{...trial,variant}},'RETRY_VARIANT_VERIFIED');
+      return variant;
+    }
+    const alternative=action==='retry-alternate-local';
+    const revising=action==='retry-revise-local'||alternative;
+    const revision=alternative?2:revising?1:0;
+    const selected=alternative?'ollama_chat/qwen3:0.6b-q4_K_M':policy.model;
+    need(action==='learn-retry-local'||revising,'ACTION_SCOPE');
+    if(trial&&(!revising||(trial.revision??0)>=revision))return {...trial,replayed:true};
+    if(alternative)need(trial?.status==='PROPOSAL_FAILED'&&trial.revision===1,'ALTERNATE_NOT_ELIGIBLE');
+    let rejected=null;
+    if(revising){
+      need(trial?.proposal&&(alternative||!trial.revision),'REVISION_NOT_ELIGIBLE');
+      const prior=parse(trial.proposal);
+      const evidence=prior?verifyRetry(evaluate(prior)):null;
+      need(evidence?.failures.length,'REVISION_NOT_NEEDED');
+      rejected={proposalHash:sha(trial.proposal),procedure:prior,verification:evidence};
+    }
+    const diagnosis=trial?.diagnosis??verifyRetry(seed);
+    need(diagnosis.failures.length>0,'NO_FAILURE_TO_TEACH');
+    const resources=await inspectResources();
+    const preflight=project(resources.samples);
+    if(!resources.allowed)return {status:resources.reason,policy,diagnosis,preflight,started:false};
+    if(signal?.aborted||store.read().paused)return {status:'PAUSED',policy,diagnosis,started:false};
+    const effectivePolicy={...policy,model:selected,revision};
+    const requestHash=digest({policy:effectivePolicy,diagnosis,rejected});
+    const claim={status:'AIDER_DISPATCH_UNCERTAIN',policy:effectivePolicy,diagnosis,requestHash,preflight,
+      revision,priorAttempt:revising?{...trial,rejected}:null};
+    state=store.commit({...state,retryLearning:claim},'RETRY_PROPOSAL_RESERVED');
+    let dir,answer;
+    try {
+      dir=mkdtempSync(join(store.dir,'.aider-'));
+      mkdirSync(join(dir,'home'),{mode:0o700});
+      const prompt=alternative?
+        'Return a JSON object with pattern (ASCII digit regex body), whitespace (invalid or normalize), cap and fallback. The policy is HTTP Retry-After unsigned decimal seconds. '+
+        'Examples: 45 yields 45, 007 yields 7, 900 yields 300, absent yields 30, trailing and leading spaces yield 30. '+
+        'Use the examples to pick whether to reject whitespace or normalize it. Output only the JSON object.' : 'You are Aider, a local collaborator. An HTTP 429/503 Retry-After policy needs strict unsigned ASCII decimal seconds. '+
+        'Fallback 30 for absent or invalid strings, cap 300. Spaces/signs/suffixes, fractions, HTTP dates and non-ASCII digits are invalid. Leading zeros and zero are valid. '+
+        'The baseline parseInt accepted junk and lost zero. Return exactly one JSON object with keys pattern (regex BODY not anchors), trim (boolean), cap (integer), fallback (integer). '+
+        'The interpreter matches the entire input. Output JSON only, with no code or commentary.'+
+        (rejected?' Independent verifier rejected the prior answer. Correct this proposal using its factual failures: '+
+          JSON.stringify(rejected):'');
+      writeFileSync(join(dir,'request.txt'),prompt,{mode:0o400});
+      answer=await invokeAider({dir,signal,paused:()=>store.read().paused,isolated:true,selected});
+    }catch{answer={status:'AIDER_BLOCKED',reason:'EXECUTOR_FAILED'};}
+    finally{if(dir)rmSync(dir,{recursive:true,force:true});}
+    const procedure=answer.text?parse(answer.text):null;
+    const verification=procedure?verifyRetry(evaluate(procedure)):null;
+    const status=verification&&!verification.failures.length?'VERIFIED_CANDIDATE':
+      procedure?'PROPOSAL_FAILED':answer.status;
+    const result={...claim,status,author:'local-aider',proposal:answer.text??null,
+      reason:answer.reason??null,procedure,procedureHash:procedure?digest(procedure):null,
+      verification,active:false,humanApproved:false};
+    state=store.read();
+    need(state.retryLearning?.requestHash===requestHash,'STATE_CONFLICT');
+    store.commit({...state,retryLearning:result},'RETRY_PROPOSAL_RECORDED');
+    return result;
+  }finally{release();}
+}
+
+=== Recibo sanitizado ===
+{
+  "oracle": "d70ececd80934caa2b2e3bc22a22c60bb103df3bba7334ea56afb80c6d861542",
+  "oracleAuthor": "Muse/TxAI",
+  "provenance": "ASTRA, PR #46, caso sintético de Retry-After para 429/503",
+  "initialFailure": {
+    "checks": 17,
+    "failures": [
+      {
+        "name": "zero",
+        "input": "0",
+        "want": 0,
+        "got": 30
+      },
+      {
+        "name": "negative",
+        "input": "-5",
+        "want": 30,
+        "got": -5
+      },
+      {
+        "name": "positive-sign",
+        "input": "+5",
+        "want": 30,
+        "got": 5
+      },
+      {
+        "name": "fraction",
+        "input": "5.0",
+        "want": 30,
+        "got": 5
+      },
+      {
+        "name": "space-left",
+        "input": " 5",
+        "want": 30,
+        "got": 5
+      },
+      {
+        "name": "space-right",
+        "input": "5 ",
+        "want": 30,
+        "got": 5
+      },
+      {
+        "name": "suffix",
+        "input": "5s",
+        "want": 30,
+        "got": 5
+      }
+    ]
+  },
+  "attempts": [
+    {
+      "model": "ollama_chat/qwen2.5-coder:3b",
+      "status": "PROPOSED_NOT_ADMITTED",
+      "hash": "424183bccff3cefc5733c344b8e69403bf838e4961eeb55f659c0b555813c648",
+      "candidate": "{\n  \"pattern\": \"^[0-9]+$\",\n  \"trim\": true,\n  \"cap\": 300,\n  \"fallback\": 30\n}",
+      "parsed": null,
+      "verification": null,
+      "tokens": [
+        207,
+        41
+      ]
+    },
+    {
+      "model": "ollama_chat/qwen2.5-coder:3b",
+      "status": "PROPOSAL_FAILED",
+      "hash": "a4779158c9f48b9de01979d63d2feeb959b92a28a9a81ca6f052a903b56e7fe5",
+      "candidate": "{\n  \"proposalHash\": \n\"424183bccff3cefc5733c344b8e69403bf838e4961eeb55f659c0b555813c648\",\n  \"procedure\": {\n    \"pattern\": \"^[0-9]+$\",\n    \"trim\": true,\n    \"cap\": 300,\n    \"fallback\": 30\n  },\n  \"verification\": {\n    \"checks\": 17,\n    \"failures\": []\n  }\n}",
+      "parsed": {
+        "pattern": "[0-9]+",
+        "trim": true,
+        "cap": 300,
+        "fallback": 30
+      },
+      "verification": {
+        "checks": 17,
+        "failures": [
+          {
+            "name": "space-left",
+            "input": " 5",
+            "want": 30,
+            "got": 5
+          },
+          {
+            "name": "space-right",
+            "input": "5 ",
+            "want": 30,
+            "got": 5
+          }
+        ]
+      },
+      "tokens": [
+        358,
+        238
+      ]
+    },
+    {
+      "model": "ollama_chat/qwen3:0.6b-q4_K_M",
+      "status": "PROPOSED_NOT_ADMITTED",
+      "hash": "0f279814b00754007098c2757841f90d1f5140f9bc5c1b21f9e80ab0a4f69182",
+      "candidate": "{\n  \"pattern\": \"45\",\n  \"whitespace\": \"normalize\",\n  \"cap\": \"900\",\n  \"fallback\": \"30\"\n}",
+      "parsed": null,
+      "verification": null,
+      "tokens": [
+        184,
+        40
+      ]
+    }
+  ],
+  "freshProcessReadback": "identical",
+  "noCandidateActivated": true,
+  "costsNewBRL": 0
+}
