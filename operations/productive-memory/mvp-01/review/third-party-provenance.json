@@ -1,0 +1,18 @@
+[
+  {
+    "repository": "supabase/cli",
+    "license": "MIT",
+    "source": "https://github.com/supabase/cli/blob/develop/LICENSE",
+    "gitBlob": "f1802dffa876e2c43f6eeb74540b8afe10e39e68",
+    "sha256": "81f7d60afa4316010b1c0df8eb8f0c80b27586a86b72f1bde85e129bfd10d52a",
+    "scope": "Observed repository license; preserve vendor notices and exact source provenance, no new rights claimed"
+  },
+  {
+    "repository": "supabase/postgres",
+    "license": "PostgreSQL",
+    "source": "https://github.com/supabase/postgres/blob/develop/LICENSE",
+    "gitBlob": "ab15a1ed6a7cc34c8c22305d74c818248ca40ea4",
+    "sha256": "fd313c784c2e3c964fe043fdb7bcffa8f84627d53d2cf3a61c61586ff6c3f4c1",
+    "scope": "Observed repository license; preserve vendor notices and exact source provenance, no new rights claimed"
+  }
+]

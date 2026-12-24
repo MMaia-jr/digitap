@@ -29,7 +29,7 @@ export function localConfig(){
   if(process.env.NODE_ENV==='production'){
     const parsed=new URL(url);
     if(parsed.protocol!=='https:'||! /^[a-z0-9-]+\.supabase\.co$/.test(parsed.hostname)||parsed.username||parsed.password||parsed.port||parsed.search||parsed.hash||parsed.pathname!=='/'||! [parsed.origin,`${parsed.origin}/`].includes(url))throw new Error('URL de produção inválida.');
-  }else if(url!==(process.env.DIGITAP_LOCAL_PROFILE==='com01'?'http://127.0.0.1:56251':'http://127.0.0.1:57651'))throw new Error('URL local inválida.');
+  }else if(url!==(process.env.DIGITAP_LOCAL_PROFILE==='mvp01'?'http://127.0.0.1:59651':process.env.DIGITAP_LOCAL_PROFILE==='convergencia01'?'http://127.0.0.1:58651':process.env.DIGITAP_LOCAL_PROFILE==='com01'?'http://127.0.0.1:56251':'http://127.0.0.1:57651'))throw new Error('URL local inválida.');
   if(!key||key.trim().length<20)throw new Error('Chave pública do Supabase inválida.');
   return {url,key};
 }

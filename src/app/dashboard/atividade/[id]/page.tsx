@@ -3,6 +3,8 @@ import {SubmitActivityForm} from '../../../../components/SubmitActivityForm';
 import {managedProfile} from '../../../../lib/queries/projects.server';
 import { notFound,redirect } from 'next/navigation';
 import Link from 'next/link';
+import { ActivityIdeaOrigin } from '../../../../components/ActivityIdeaOrigin';
+import type { IdeaOriginSnapshot } from '../../../../lib/activities/service.server';
 import { activities } from '../../../../lib/activities/service.server';
 import { ActivityError } from '../../../../lib/activities/domain';
 import { ActivityForm } from '../../../../components/ActivityForm';
@@ -57,8 +59,11 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
  if(canEditDetails&&activity.criado_por_sujeito_id){
   try{const plan=await activities.getExecutionPlan(activity.id);if(plan)executionPlan={version:plan.version,total_previsto_centavos:plan.total_previsto_centavos,recursos:plan.recursos};}catch(error){if(!(error instanceof ActivityError&&error.status===404))planUnavailable=true;}
  }
+ let origin:IdeaOriginSnapshot|null=null;let originUnavailable=false;
  let decisions:DecisionSnapshot|null=null;let decisionsUnavailable=false;
  if(activity.pode_ler_privado&&activity.criado_por_sujeito_id){
+  try{origin=await activities.getIdeaOriginSnapshot(activity.id);}
+  catch(error){if(!(error instanceof ActivityError&&error.status===404))originUnavailable=true;}
   try{decisions=await activities.getIdeaDecisionSnapshot(activity.id);}
   catch(error){if(!(error instanceof ActivityError&&error.status===404))decisionsUnavailable=true;}
  }
@@ -82,10 +87,12 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
   {activity.tem_publicacao&&activity.estado_editorial!=='retirada'&&activity.estado_editorial!=='publicada'&&<p>A versão {activity.numero_versao_publicada} continua pública enquanto esta versão está pendente.</p>}
   <section className={styles.tracking} id="acompanhamento" aria-labelledby="titulo-acompanhamento">
     <ActivityTrackingHeading canPlan={canPlan} hasDecisions={Boolean(decisions)} canRecord={canRecord} hasEvidence={Boolean(record)} />
+    {originUnavailable&&<p role="alert">Origem privada indisponível.</p>}
+    {origin&&<ActivityIdeaOrigin origin={origin}/>}
     {decisionsUnavailable&&<p role="alert">Decisões privadas da origem indisponíveis.</p>}
     {decisions&&<ActivityDecisions snapshot={decisions} canPlan={canPlan}/>}
     {planUnavailable&&<p role="alert">Planejamento privado indisponível. Tente novamente.</p>}
-    {canPlan&&<div className={styles.surface} id="planejamento-atividade"><ExecutionPlanWorkspace activityId={activity.id} initialPlan={executionPlan} memoryDraft={memoryDraft} memorySources={memory.map(({title,href})=>({title,href}))}/></div>}
+    {canPlan&&<div className={styles.surface} id="planejamento-atividade"><ExecutionPlanWorkspace activityId={activity.id} initialPlan={executionPlan} canContinueToRealization={canRecord} memoryDraft={memoryDraft} memorySources={memory.map(({title,href})=>({title,href}))}/></div>}
   {record?<section className={styles.surface} id="realizacao-atividade" aria-label="Registro privado"><h2>Registro privado</h2><p>Data efetiva: {String(record.data_realizacao)}</p><p>Apuração — {String(record.estado_apuracao)}. Registro não é evidência nem reputação.</p><p>{String(record.descricao_factual)}</p><p>Origem: {String(record.origem_informacao)}</p><h3>Referências privadas</h3><p>Uma referência sustenta somente a afirmação indicada. Não valida automaticamente o relato completo.</p><ul>{record.evidencias.map((e:{id:string;tipo_fonte:string;afirmacao_sustentada:string})=><li key={e.id}>{e.tipo_fonte}: {e.afirmacao_sustentada}</li>)}</ul><div id="evidencias-atividade"><PrivateEvidenceAttachments key={record.id} registroId={record.id} canUpload={activity.pode_editar}/></div>{!activity.acesso_editorial&&record.estado_editorial==='rascunho'&&<EvidenceForm id={activity.id}/>}{record.contestacoes.length>0&&<section aria-label="Divergências restritas"><h3>Divergências registradas — sem conclusão consensual</h3>{record.contestacoes.map((c:{divergencia:string;registrada_em:Date},i:number)=><p key={i}>{c.divergencia} — {new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).format(new Date(c.registrada_em))}</p>)}</section>}<ContestRecordForm id={activity.id} digest={record.conteudo_sha256}/><RecordWorkflowForm apuracao={record.estado_apuracao} id={activity.id} state={record.estado_editorial} digest={record.conteudo_sha256} editorial={activity.acesso_editorial} evidence={record.evidencias}/></section>:recordUnavailable?<p>Registro indisponível. Tente novamente.</p>:!activity.acesso_editorial&&<div className={styles.surface} id="realizacao-atividade"><RecordForm id={activity.id} version={activity.versao_submetida}/></div>}
   </section>
   {coordinatedProject&&<p><Link href={`/dashboard/projetos/${coordinatedProject.id}/necessidades`}>Gerenciar necessidades do projeto</Link></p>}

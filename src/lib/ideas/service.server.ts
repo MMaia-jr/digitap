@@ -190,6 +190,25 @@ export function createIdeasService(transaction: Transaction = withTransaction) {
       return transaction(async db => {
         const result = await db.query('delete from public.ideias_privadas where owner_id=$1 and id=$2 returning id', [owner, id]);
         if (!result.rows[0]) throw new IdeasError(404, 'Rascunho não encontrado.');
+        // Keep audit/idempotency metadata, but do not retain the newly copied
+        // idea text after its owner explicitly deletes the source idea.
+        const events = await db.query<{id:string;justificativa_restrita:string}>(`select e.id,e.justificativa_restrita
+          from public.eventos_editoriais e join public.contas_acesso c on c.id=e.executada_por_conta_id
+          where c.auth_user_id=$1 and e.objeto_tipo='atividade' and e.acao='atividade_criada_de_ideia'
+          for update of e`, [owner]);
+        for (const event of events.rows) {
+          // Legacy audit text need not be valid JSON. Never cast it in SQL.
+          let metadata: unknown;
+          try { metadata = JSON.parse(event.justificativa_restrita); } catch { continue; }
+          if (!isRecord(metadata) || metadata.tipo !== 'conversao-ideia.v1'
+            || typeof metadata.idea_id !== 'string' || metadata.idea_id.toLowerCase() !== id.toLowerCase()
+            || !Object.hasOwn(metadata, 'origin_snapshot')) continue;
+          delete metadata.origin_snapshot;
+          await db.query(`update public.eventos_editoriais set justificativa_restrita=$2
+            where id=$1 and objeto_tipo='atividade' and acao='atividade_criada_de_ideia'
+              and executada_por_conta_id in (select id from public.contas_acesso where auth_user_id=$3)`,
+          [event.id, JSON.stringify(metadata), owner]);
+        }
         return true as const;
       });
     },

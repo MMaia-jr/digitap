@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "kind": "SANITIZED_HISTORICAL_EXCERPTS_NOT_CURRENT_HOMOLOGATION",
+  "sources": [
+    {
+      "id": "plan",
+      "originalSha256": "64956dacd9e1bac796bd95976d12dee48ab816b7fc20a3390c54cfa7455438c9",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "locator": "Precedência vigente — MVP-01; 10/12/2026",
+      "sourceVerifiedLocally": true,
+      "excerpt": "## Precedência vigente — MVP-01; 10/12/2026\n\nMVP-01 é a missão principal por mandato executivo posterior do fundador: compor a candidata existente para conhecimento → decisão → ação → realização → aprendizagem → nova ação. Reutilizar R1/VIVA/REAL/Connect/PR8/PR10 como patrimônio e gates, sem missões concorrentes. Engenharia local reversível tem autorização consolidada; fronteiras de segurança, infraestrutura global/serviços alheios, banco vigente, dados reais, custos e publicação exigem autoridade própria. O próximo efeito físico é ingresso descartável já preparado, ainda pendente. O estado executado está no Status/Handoff e em Operations; isto não cria novo roadmap. As sequências anteriores abaixo preservam contexto e limites, sem renovar seus grants.\n",
+      "excerptSha256": "d37e2868d84d23cee0b7f2a26095bb36bc81610b4eac624e8d7bf1e385784875",
+      "limits": "Trecho histórico sanitizado; não substitui o arquivo original nem comprova estado atual ou homologação."
+    },
+    {
+      "id": "human",
+      "originalSha256": "a12114e283e35c03559d157f0d8c235f9d4e30428d461a7d2f275a8af58e1917",
+      "version": "sessão de 11/12/2026; trecho selecionado",
+      "locator": "Trechos e escopo da autorização local A",
+      "sourceVerifiedLocally": true,
+      "excerpt": "# Decisão humana — recorte UX do MVP-01\n\nOrigem: instrução do fundador nesta sessão, “IMPLEMENTAÇÃO DAS DESCOBERTAS DE UX E APRESENTAÇÃO DO PRODUTO”.\nData de referência declarada: 11/12/2026. Autoria nominal não confirmada; papel: fundador.\nTrechos selecionados, sem transcrição integral:\n\n> A prioridade de implementação é A, seguida de B. Não abrir frentes paralelas.\n\n> Não criar editor, formulário, API ou mecanismo de sincronização.\n\n> DOG-E02 permanece bloqueado.\n\nEscopo da autorização subsequente (“autorizo”): somente incremento A delimitado na resposta, com rota editorial, projeção documental, testes, revisão e evidências locais. A home fica para fase posterior.\nEste registro não confirma a última decisão global de todas as frentes nem constitui aceite humano do produto.\n",
+      "excerptSha256": "a12114e283e35c03559d157f0d8c235f9d4e30428d461a7d2f275a8af58e1917",
+      "limits": "Trecho histórico sanitizado; não substitui o arquivo original nem comprova estado atual ou homologação."
+    },
+    {
+      "id": "remote",
+      "originalSha256": "97f1369ba543ad29e2897a7f1706e3248c5e185a0204375369937c80eeb7497b",
+      "version": "consulta 11/12/2026; main f051df0",
+      "locator": "pullRequests: state/draft/mergedAt; observedOn",
+      "sourceVerifiedLocally": true,
+      "excerpt": "{\n  \"observedOn\": \"2026-12-11\",\n  \"main\": \"f051df046fe3a643d0697a164770f51ae37c6235\",\n  \"pullRequests\": [\n    {\n      \"number\": 8,\n      \"head\": \"e92da0bbb0d9e015ec19f409d58507786f73f5d4\",\n      \"state\": \"OPEN\",\n      \"draft\": true,\n      \"mergedAt\": null,\n      \"url\": \"https://github.com/MMaia-jr/digitap/pull/8\"\n    },\n    {\n      \"number\": 10,\n      \"head\": \"31b16930d3b20b6b564b36819012165506012aa4\",\n      \"state\": \"OPEN\",\n      \"draft\": true,\n      \"mergedAt\": null,\n      \"url\": \"https://github.com/MMaia-jr/digitap/pull/10\"\n    },\n    {\n      \"number\": 11,\n      \"head\": \"25febd69fd2c6c9ff3f956afc7c196755fca2905\",\n      \"state\": \"OPEN\",\n      \"draft\": true,\n      \"mergedAt\": null,\n      \"url\": \"https://github.com/MMaia-jr/digitap/pull/11\"\n    },\n    {\n      \"number\": 18,\n      \"head\": \"df48c520e80bb019bd283d88bb349f0d1f3511fe\",\n      \"state\": \"OPEN\",\n      \"draft\": true,\n      \"mergedAt\": null,\n      \"url\": \"https://github.com/MMaia-jr/digitap/pull/18\"\n    },\n    {\n      \"number\": 19,\n      \"head\": \"65bb44327aafb79052bbb4f15f7255b1bd13918e\",\n      \"state\": \"OPEN\",\n      \"draft\": true,\n      \"mergedAt\": null,\n      \"url\": \"https://github.com/MMaia-jr/digitap/pull/19\"\n    },\n    {\n      \"number\": 20,\n      \"head\": \"a1ad0bee3e74959e26ca4b364d0262c6d6709354\",\n      \"state\": \"OPEN\",\n      \"draft\": true,\n      \"mergedAt\": null,\n      \"url\": \"https://github.com/MMaia-jr/digitap/pull/20\"\n    }\n  ]\n}",
+      "excerptSha256": "2ea16c0739d99c1fe8bc76032acd3e80ded614ace87b9fa0042b7ea590bde4e7",
+      "limits": "Trecho histórico sanitizado; não substitui o arquivo original nem comprova estado atual ou homologação."
+    },
+    {
+      "id": "branding",
+      "originalSha256": "3cc61ac76e449e4129aeb15ff3f61a0127405bd41c53c72d0781974c29741c3e",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "locator": "status, tests.regressions, levels, preservation",
+      "sourceVerifiedLocally": true,
+      "excerpt": "{\n  \"status\": \"LOCAL_PASS_HTTP26_PASS_HUMAN_VISUAL_PENDING\",\n  \"tests\": {\n    \"initialRed\": {\n      \"exit\": 1,\n      \"failed\": 7,\n      \"passed\": 10,\n      \"log\": \"red.log\"\n    },\n    \"firstGreen\": {\n      \"exit\": 1,\n      \"passed\": 16,\n      \"failed\": 1,\n      \"log\": \"green.log\",\n      \"note\": \"Screen CSS-token test initially read print override after moving scope global; resolver separated screen and print.\"\n    },\n    \"printRed\": {\n      \"exit\": 1,\n      \"failed\": 1,\n      \"passed\": 4,\n      \"log\": \"print-red.log\"\n    },\n    \"printAndScreenGreen\": {\n      \"exit\": 0,\n      \"passed\": 17,\n      \"log\": \"green-final.log\"\n    },\n    \"controlBorderRed\": {\n      \"exit\": 1,\n      \"failed\": 1,\n      \"passed\": 5,\n      \"log\": \"control-red.log\"\n    },\n    \"controlBorderGreen\": {\n      \"exit\": 0,\n      \"passed\": 18,\n      \"log\": \"control-green.log\"\n    },\n    \"componentPaletteRed\": {\n      \"exit\": 1,\n      \"failed\": 1,\n      \"passed\": 6,\n      \"log\": \"controls-palette-red.log\"\n    },\n    \"componentPaletteGreen\": {\n      \"exit\": 0,\n      \"passed\": 19,\n      \"log\": \"controls-palette-green.log\"\n    },\n    \"regressions\": {\n      \"exit\": 0,\n      \"files\": 83,\n      \"passed\": 448,\n      \"maxWorkers\": 2,\n      \"log\": \"regressions.log\"\n    },\n    \"finalFocal\": {\n      \"exit\": 0,\n      \"passed\": 7,\n      \"log\": \"final-focal.log\",\n      \"note\": \"Final harness lint fixes: mock header markup and JSX array keys; assertions unchanged.\"\n    },\n    \"typecheck\": {\n      \"exit\": 0,\n      \"log\": \"typecheck.log\"\n    },\n    \"lint\": {\n      \"initialExit\": 1,\n      \"initialLog\": \"lint.log\",\n      \"finalExit\": 0,\n      \"finalLog\": \"lint-final.log\"\n    },\n    \"build\": {\n      \"exit\": 0,\n      \"log\": \"build.log\",\n      \"buildId\": \"RVFpC17WWZ-hEKTsvekFC\"\n    },\n    \"browser\": {\n      \"status\": \"NOT_REPEATED_KNOWN_SANDBOX_START_FAILURE\",\n      \"humanAcceptance\": \"PENDING\",\n      \"newScreenshots\": 0\n    }\n  },\n  \"levels\": {\n    \"unitComponents\": \"PASS\",\n    \"sourceContrast\": \"PASS\",\n    \"compiledBuild\": \"PASS\",\n    \"httpHtmlAndCss\": \"PASS\",\n    \"interactiveBrowser\": \"NOT_HOMOLOGATED\",\n    \"privateAuthPersistence\": \"NOT_TESTED\",\n    \"humanVisual\": \"PENDING\",\n    \"productAcceptance\": \"PENDING\"\n  }\n}",
+      "excerptSha256": "da9a41f1845955509bd64db544df421c7dd8d91d5c5dbaabb87b922f5e7aa1db",
+      "limits": "Trecho histórico sanitizado; não substitui o arquivo original nem comprova estado atual ou homologação."
+    },
+    {
+      "id": "cycle",
+      "originalSha256": "52e2a2a78116a653125068b680124f95c468808991e503feb4da5479e3654acf",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "locator": "tests.cycle, nativeProofResult, status",
+      "sourceVerifiedLocally": true,
+      "excerpt": "{\n  \"status\": \"PARTIAL_NATIVE_KEY_MODE_PASS_CONSUMER_PROOF_BLOCKED\",\n  \"tests\": {\n    \"bootstrap\": {\n      \"red\": {\n        \"passed\": 1,\n        \"failed\": 8\n      },\n      \"final\": {\n        \"passed\": 11,\n        \"failed\": 0\n      },\n      \"evidence\": \"operations/megazord-01/beta-integrada-01-20261209/work/operations/productive-memory/mvp-01/bootstrap/green-argv-final.log\",\n      \"level\": \"Shell execution with substitute psql; child argv observed, no real PG/Auth/audit proof\",\n      \"initialHarnessIssues\": \"Overescaped fixture assertion and missing argv capture corrected; intermediate logs retained\"\n    },\n    \"cycle\": {\n      \"red\": {\n        \"passed\": 43,\n        \"failed\": 3\n      },\n      \"green\": {\n        \"passed\": 46,\n        \"failed\": 0\n      },\n      \"writeLeakReviewRed\": {\n        \"passed\": 46,\n        \"failed\": 1\n      },\n      \"final\": {\n        \"passed\": 47,\n        \"failed\": 0\n      },\n      \"receipt\": \"operations/megazord-01/beta-integrada-01-20261209/work/operations/productive-memory/mvp-01/cycle/receipt.json\",\n      \"level\": \"Static contract tests plus native browser scenario prepared; physical NOT_EXECUTED\"\n    },\n    \"guidance\": {\n      \"red\": {\n        \"passed\": 6,\n        \"failed\": 1\n      },\n      \"green\": {\n        \"passed\": 7,\n        \"failed\": 0\n      },\n      \"source\": \"PR17 approved existing learning contract reused in local curator test\"\n    },\n    \"prior303AndBuild\": \"NOT_REPEATED; corresponding product source unchanged\",\n    \"finalConsumers\": {\n      \"passed\": 48,\n      \"failed\": 0,\n      \"path\": \"operations/megazord-01/beta-integrada-01-20261209/work/operations/productive-memory/mvp-01/consumers-final.json\",\n      \"level\": \"Local contracts only; no runtime launch\"\n    }\n  },\n  \"nativeProofResult\": {\n    \"receipt\": \"operations/megazord-01/beta-integrada-01-20261209/work/operations/productive-memory/mvp-01/physical/remaining/resume/key-fix/native-proof/receipt.json\",\n    \"physicalKey\": \"0600_SAME_CONTENT_AND_INODE\",\n    \"consumerProof\": \"BLOCKED\",\n    \"consumedManifest\": \"bb1c0067e08c6e613fa22ecb15544440656bec32b5bd2e789ba8b4438c27112c\",\n    \"physicalRetry\": false\n  }\n}",
+      "excerptSha256": "a50765329a544f875f826d49250dbe2629342f7cfa68620b2da449efeab84f66",
+      "limits": "Trecho histórico sanitizado; não substitui o arquivo original nem comprova estado atual ou homologação."
+    },
+    {
+      "id": "native",
+      "originalSha256": "f6b44da3e32da72d29ab6970207ef7519bd322ea31dece091c4a278d1cc5f733",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "locator": "status, asOf, tests",
+      "sourceVerifiedLocally": true,
+      "excerpt": "{\n  \"status\": \"PARTIAL_NATIVE_KEY_MODE_PASS_CONSUMER_PROOF_BLOCKED\",\n  \"asOf\": \"2026-12-10T22:43:51.690Z\",\n  \"tests\": {\n    \"red\": {\n      \"file\": \"red.log\",\n      \"pass\": 1,\n      \"fail\": 1\n    },\n    \"green\": {\n      \"file\": \"regressions.log\",\n      \"pass\": 29,\n      \"fail\": 0,\n      \"exit\": 0\n    },\n    \"focalLatest\": {\n      \"file\": \"green.log\",\n      \"pass\": 2,\n      \"exit\": 0\n    },\n    \"lint\": {\n      \"file\": \"lint.log\",\n      \"exit\": 0\n    },\n    \"independent\": \"review.json\",\n    \"privateScan\": \"private-scan.json\"\n  }\n}",
+      "excerptSha256": "d5ddd60bc3bfee7665e093fd42c65dc227c18ddd34507dbd524e875ab1f323e6",
+      "limits": "Trecho histórico sanitizado; não substitui o arquivo original nem comprova estado atual ou homologação."
+    },
+    {
+      "id": "prep",
+      "originalSha256": "0a3be42237364e05c5dcddd7d27b6c07da578536c9ad70f7bc4bc9929161901a",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "locator": "status, tests; preparação não executa operação",
+      "sourceVerifiedLocally": true,
+      "excerpt": "{\n  \"status\": \"LOCAL_PREPARATION_PASS_FRESH_PHYSICAL_GRANT_REQUIRED\",\n  \"tests\": {\n    \"red\": [\n      {\n        \"file\": \"continuation-red.log\",\n        \"scope\": \"missing continuation state/readiness/instance guards and proof validation\"\n      },\n      {\n        \"file\": \"continuation-entry-red.log\",\n        \"scope\": \"reader reinstall guard and fresh entry absent\"\n      },\n      {\n        \"file\": \"inode-red.log\",\n        \"scope\": \"same bytes/different inode accepted before correction\"\n      },\n      {\n        \"file\": \"sensitive-red.log\",\n        \"scope\": \"sensitive error body persisted before correction\"\n      }\n    ],\n    \"green\": {\n      \"file\": \"preparation-regressions.log\",\n      \"pass\": 41,\n      \"fail\": 0,\n      \"exit\": 0\n    },\n    \"lint\": {\n      \"file\": \"preparation-lint.log\",\n      \"exit\": 0,\n      \"rule\": \"no-undef:error\"\n    },\n    \"review\": \"preparation-review.json\",\n    \"unchangedGatesReused\": [\n      \"product build/typecheck and303 prior tests\",\n      \"closed ingress HTTP trial\",\n      \"native key chmod/inode proof\",\n      \"65 successful principal bootstrap calls\"\n    ]\n  },\n  \"notExecuted\": [\n    \"Docker start/exec/cp/chmod/network/volume operations\",\n    \"migrations/Auth/Storage\",\n    \"frontend/browser/QA/human journey\"\n  ]\n}",
+      "excerptSha256": "bd6cf28a1a73a44d22867ec22f89902f06fe161a73002897a39ccf4878caed70",
+      "limits": "Trecho histórico sanitizado; não substitui o arquivo original nem comprova estado atual ou homologação."
+    }
+  ]
+}

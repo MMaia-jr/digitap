@@ -1,3 +1,4 @@
+import {TerritoryAscii} from '../components/TerritoryAscii';
 import styles from '../components/HomeMultimedia.module.css';
 import {PortfolioFeature,PortfolioWorks,MemoryEditorial,portfolioHighlights,activityReferenceVisual} from '../components/HomeMultimedia';
 import {PresenceIdentity} from '../components/PresenceIdentity';
@@ -35,25 +36,52 @@ export default async function Home(){
  const remaining=result.activities.filter(activity=>!featuredIds.has(activity.id));
  const demonstrationGroup=result.activities.length>0&&result.activities.every(activity=>demonstrationMarker(activity.descricao));
  const publish=viewer.kind==='ready'?viewer.dashboard:'/login';
- return <div className={'home-feed '+styles.page}>
-  <section className={styles.hero} data-vis-hero>
-   <div>
-    <p className={styles.eyebrow}>Beta experimental</p>
-    <h1>Registre o que você sabe fazer. <em>Encontre o que precisa.</em></h1>
-    <p className={styles.lead}>Conheça pessoas, aprenda, organize suas ideias, encontre oportunidades e descubra o que podemos realizar juntos.</p>
-    <div className={styles.buttons}><a className={styles.button} href="#explorar">Explorar</a><Link className={styles.button+' '+styles.secondary} href={viewer.kind==='ready'?'/meu-espaco':'/login'}>{viewer.kind==='ready'?'Meu espaço':'Entrar'}</Link></div>
+ return <div className={'home-feed '+styles.page} data-home-terminal>
+  <section className={styles.hero} data-vis-hero data-brand-territory aria-labelledby="home-title">
+   <div className={styles.intro}>
+    <p className={styles.eyebrow}>DigItap / Beta experimental</p>
+    <p className={styles.signature}>Do território para o mundo</p>
+    <h1 id="home-title">Conhecimento em ação. <em>Memória para continuar.</em></h1>
+    <p className={styles.lead}>Um espaço para organizar conhecimentos, aproximar capacidades e dar continuidade ao que você quer realizar.</p>
+   </div>
+    <div className={styles.buttons+' '+styles.intentions} data-home-intents role="group" aria-label="Ações principais">
+     <div className={styles.intention}><a className={styles.button} href="#explorar" aria-describedby="intencao-explorar" aria-label="Explorar">Explorar</a><p id="intencao-explorar">Conheça possibilidades públicas, sem entrar.</p></div>
+     <div className={styles.intention}><Link className={styles.button+' '+styles.secondary} href="/meu-espaco" aria-describedby="intencao-continuar" aria-label="Continuar meu trabalho">Continuar meu trabalho</Link><p id="intencao-continuar">{viewer.kind==='ready'?'Acesse seu espaço para retomar o trabalho disponível ao seu perfil.':'Seu espaço exige login. Após entrar, escolha este caminho novamente para retomar seu trabalho.'}</p></div>
+     <div className={styles.intention}><a className={styles.button+' '+styles.secondary} href="#contribuir" aria-describedby="intencao-contribuir" aria-label="Contribuir">Contribuir</a><p id="intencao-contribuir">Escolha como participar e veja as condições de acesso.</p></div>
+    </div>
+   <TerritoryAscii variant="hero"/>
+   <div className={styles.guidance} data-home-guidance>
+    {viewer.kind==='unavailable'&&<p className={styles.small} role="status">Não foi possível verificar sua sessão. A retomada e as contribuições privadas não estão confirmadas; a exploração pública continua disponível.</p>}
     {controlledAccess()&&<p className={styles.small}>Explore livremente. Nesta fase experimental, o cadastro é por convite.</p>}
     <p className={styles.small}>Feito de gente. Feito aqui.</p>
+    <details className={styles.onboarding} data-home-onboarding>
+     <summary>Como começar</summary>
+     <ol><li>Explore conhecimentos e possibilidades públicas.</li><li>Entre para organizar seu trabalho e escolher uma próxima ação.</li><li>Registre o que realizou e retome o aprendizado depois.</li></ol>
+     <p>Você decide o que preservar e compartilhar. Esta introdução é opcional e não cria registros.</p>
+    </details>
    </div>
-   <PortfolioFeature highlight={video}/>
+  </section>
+  <section id="contribuir" tabIndex={-1} className={styles.contribution} aria-labelledby="contribuir-titulo">
+   <h2 id="contribuir-titulo">Como você quer contribuir?</h2>
+   <p>Você escolhe o que oferecer ou realizar. Consultar estes caminhos não cria registros, publica conteúdo nem envia informações para IA.</p>
+   <details><summary>Escolher uma contribuição</summary>
+    {viewer.kind==='visitor'&&<p>Para registrar contribuições privadas, entre na sua conta. O login comum retorna à página inicial; depois, escolha Contribuir novamente. <Link href="/login">Entrar para contribuir</Link></p>}
+    {viewer.kind==='unavailable'&&<p>As opções privadas dependem de uma sessão verificada. <Link href="/meu-espaco">Verificar meu acesso</Link></p>}
+    <ul className={styles.contributionChoices}>
+     <li><h3>{viewer.kind==='ready'?<Link href="/meu-espaco/capacidades">Apresentar capacidades</Link>:'Apresentar capacidades'}</h3><p>Declare o que sabe ou pode oferecer. O registro começa privado; a apresentação pública exige escolha própria.</p></li>
+     <li><h3>{viewer.kind==='ready'?<Link href="/meu-espaco/ideia">Organizar uma ideia</Link>:'Organizar uma ideia'}</h3><p>Prepare ou retome um rascunho privado. Você pode seguir manualmente, sem conversar com IA.</p></li>
+     <li><h3><Link href="/encontros">Conhecer necessidades públicas</Link></h3><p>Consulte pedidos publicados sem entrar. Manifestar interesse exige identificação e confirmação no fluxo existente.</p></li>
+     <li><h3>{viewer.kind==='ready'?<Link href={viewer.dashboard==='/dashboard/pessoa-fisica'?'/dashboard/pessoa-fisica/nova':viewer.dashboard==='/dashboard'?'/dashboard/nova-atividade':'/meu-espaco'}>Preparar uma atividade</Link>:'Preparar uma atividade'}</h3><p>Organize uma ação no espaço correspondente ao seu perfil e autorizações. Pode ser necessário completar o cadastro. Abrir o caminho não cria nem publica uma atividade.</p></li>
+    </ul>
+   </details>
   </section>
   <HomeExploreAnchor className={styles.exploration}>
-   <PortfolioWorks works={works} portraits={portraits}/>
    <section aria-labelledby="explorar-titulo"><h2 id="explorar-titulo">Conheça as possibilidades</h2><ul className={styles.routes}>
     <li><Link href="/encontros">Encontros ↗</Link></li><li><Link href="/atividades">Atividades ↗</Link></li><li><Link href="/biblioteca-acoes">Biblioteca ↗</Link></li>
    </ul><p className={styles.small}>Você não precisa criar uma conta para explorar os conteúdos públicos do DigItap.</p>
     <p className={styles.small}><a href="#atividades-publicas">Ver atividades publicadas</a> · <Link href={publish}>Quero publicar uma atividade</Link></p>
    </section>
+   <div className={styles.discoveryMedia} data-home-media><PortfolioFeature highlight={video}/><PortfolioWorks works={works} portraits={portraits}/></div>
   </HomeExploreAnchor>
   <section className={styles.section} id="atividades" aria-labelledby="atividades-publicas"><div className={styles.sectionhead}><div><p className={styles.eyebrow}>Experiências e referências</p><ActivityDiscoveryHeading/><p>Peças visuais vinculadas às atividades e seus registros originais. Uma ilustração não comprova realização.</p></div><Link href="/atividades">Todas as atividades ↗</Link></div>
    {result.unavailable?<div className={styles.noMedia} role="status"><h3>Uma pausa por aqui.</h3><p>Não foi possível carregar as atividades. Tente novamente em instantes.</p></div>:result.activities.length===0?<div className={styles.noMedia}><h3>O DigItap está esperando a primeira atividade</h3><p>Uma roda de conversa, uma oficina ou uma ação: cada realização pode começar de um jeito.</p><Link href={publish}>Quero criar uma atividade<span aria-hidden="true"> ↗</span></Link></div>:<>
