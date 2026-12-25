@@ -332,3 +332,43 @@ it.skipIf(!dsn||!groupFixture)('cria e alterna grupos da mesma comunidade com p�
   vi.unstubAllEnvs();
  }
 });
+
+it.skipIf(!dsn||!groupFixture)('retoma na Memória Viva a revisão de agente com provedor do cliente revogado',async()=>{
+ vi.stubEnv('NODE_ENV','development');
+ vi.stubEnv('DIGITAP_AGENT_COOP_PILOT','enabled');
+ vi.stubEnv('DIGITAP_CODEX_GROUP_PILOT','enabled');
+ vi.stubEnv('DIGITAP_PRIVATE_COMMUNITY','enabled');
+ vi.stubEnv('DIGITAP_BETA_PROJECT_DISCUSSION','enabled');
+ vi.stubEnv('DIGITAP_BETA_PERIMETER','closed');
+ vi.stubEnv('DIGITAP_ACCESS_MODE','invite-only');
+ try {
+  const a=await person('Titular da memória cooperativa'),x=await person('Presença externa ao grupo');
+  const projectId=await project(a.subject);
+  const {rows:[community]}=await observer.query("insert into public.comunidades_privadas(titular_id,nome) values ($1,'Comunidade de prova MCP') returning id",[a.subject]);
+  const {rows:[group]}=await observer.query("insert into public.grupos_privados(comunidade_id,titular_id,projeto_id,nome) values ($1,$2,$3,'Grupo de prova MCP') returning id",[community.id,a.subject,projectId]);
+  const asGroup=(client:Client,id:string)=>createProjectDiscussion({actor:authenticated(id),transaction:tx(client),groupId:group.id});
+  const asA=asGroup(primary,a.id);
+  const request=await asA.send(projectId,{operationId:randomUUID(),kind:'comentario',text:'Rever a estratégia do grupo de prova.'});
+  const {rows:[agent]}=await observer.query(`
+    insert into public.vinculos_clientes_coop(agente,emissor,sujeito_externo)
+    values ('GPT','fixture-memory',$1) returning id`,[randomUUID()]);
+  const {rows:[mandate]}=await observer.query(`
+    insert into public.mandatos_codex_grupo(grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
+    values ($1,$2,replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),clock_timestamp()+interval '1 hour','GPT','responder',$3)
+    returning id`,[group.id,request.entry.id,agent.id]);
+  const {rows:[contribution]}=await observer.query(`
+    insert into public.comentarios_grupo_privado(grupo_id,autor_nome,mandato_codex_id,pedido_id,tipo,texto,evidencia_commit)
+    values ($1,'GPT',$2,$2,'comentario','Revisão privada com autoria verificável.',$3) returning id`,[group.id,mandate.id,'c'.repeat(40)]);
+  const thread=await asA.read(projectId);
+  const memory=await asA.saveMemory(projectId,{entryId:contribution.id},thread.viewerScope,'https://beta-homolog.digitap.com.br');
+  await observer.query('update public.vinculos_clientes_coop set revogado_em=clock_timestamp() where id=$1',[agent.id]);
+  const fresh=await connect();
+  const library=createMemoryService({transaction:tx(fresh),actor:authenticated(a.id)});
+  const saved=(await library.own(a.subject)).find(record=>record.id===memory.id);
+  expect(saved?.public).toBe(false);
+  expect(saved?.sources[0]).toMatchObject({author:'GPT',url:expect.stringContaining(contribution.id)});
+  expect((await asGroup(fresh,a.id).read(projectId,undefined,contribution.id)).entries)
+    .toMatchObject([{autor:'GPT',solicitacao_codex:request.entry.id}]);
+  await expect(asGroup(second,x.id).read(projectId,undefined,contribution.id)).rejects.toMatchObject({status:404});
+ }finally{vi.unstubAllEnvs();}
+});

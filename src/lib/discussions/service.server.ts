@@ -7,7 +7,8 @@ import {profileUser} from '../queries/profiles.server';
 import {createMemoryImporter} from '../memory/import.server';
 import {privateCommunityEnabled} from '../communities/config.server';
 import {canActInGroup} from '../communities/hylo-group-policy';
-import {codexPilotEnabled} from './codex-config';
+import {codexPilotEnabled,cooperationMcpEnabled} from './codex-config';
+import {admitCooperation,cooperationWindow,mayRequestCooperation} from './coop-admission.server';
 
 type Actor = {id:string;email_confirmed_at?:string|null};
 type Access = {conta_id:string;sujeito_id:string;titulo:string;nome_publico:string;pode_editar:boolean;titular_projeto:boolean};
@@ -35,13 +36,15 @@ function parseEntry(value:unknown){
  if(!value||typeof value!=='object'||Array.isArray(value))throw new ActivityError(422,'Revise o texto e tente novamente.');
  const input=value as Record<string,unknown>;
  const text=typeof input.text==='string'?input.text.trim().normalize('NFC'):'';
- if(Object.keys(input).some(key=>!['operationId','kind','text','activityId'].includes(key))||
+ if(Object.keys(input).some(key=>!['operationId','kind','text','activityId','requestAgents'].includes(key))||
     !uuid(input.operationId)||(input.kind!=='comentario'&&input.kind!=='decisao')||
     !text||text.length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)||
-    (input.activityId!==undefined&&(!uuid(input.activityId)||input.kind!=='decisao'))){
+    (input.activityId!==undefined&&(!uuid(input.activityId)||input.kind!=='decisao'))||
+    (input.requestAgents!==undefined&&(input.requestAgents!==true||input.kind!=='comentario'))){
   throw new ActivityError(422,'Revise o texto e tente novamente.');
  }
- return {key:String(input.operationId),kind:input.kind,text,activityId:input.activityId?String(input.activityId):null};
+ return {key:String(input.operationId),kind:input.kind,text,activityId:input.activityId?String(input.activityId):null,
+  requestAgents:input.requestAgents===true};
 }
 
 // Hylo HYLO-03/04 scopedCommentPolicy: authorize actor, target and audience
@@ -93,7 +96,7 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
  const table=grouped?'public.comentarios_grupo_privado':'public.comentarios_projeto';
  const audience=grouped?'grupo_id':'projeto_id';
  const audienceId=(project:string)=>groupId??project;
- const codexEnabled=()=>grouped&&codexPilotEnabled();
+ const codexEnabled=()=>grouped&&(codexPilotEnabled()||cooperationMcpEnabled());
  const viewerScope=(viewer:Access)=>[viewer.conta_id,viewer.sujeito_id,...(grouped?[groupId]:[])].join(':');
  function checkScope(viewer:Access,expected?:string){
   if(expected!==undefined&&viewerScope(viewer)!==expected)throw missing();
@@ -118,7 +121,7 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
   async read(project:string,before?:string,reference?:string){
    if(reference!==undefined&&(before!==undefined||!uuid(reference)))throw missing();
    if(before!==undefined&&(!/^[1-9][0-9]{0,18}$/.test(before)||(before.length===19&&before>'9223372036854775807')))throw missing();
-   return run(project,async(sql,viewer)=>{
+   return run(project,async(sql,viewer,user)=>{
     const {rows}=await sql.query<DiscussionReadEntry>(
      `select id,ordem::text as ordem,tipo,texto,autor_nome as autor,criado_em::text as criado_em,
         coalesce(autor_conta_id=$4 and autor_sujeito_id=$5,false) as minha_autoria,
@@ -129,7 +132,9 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
       order by ordem desc limit 51`,[audienceId(project),before??null,reference??null,viewer.conta_id,viewer.sujeito_id]);
     if(reference&&!rows.length)throw missing();
     const entries=rows.slice(0,50);
-    return {title:viewer.titulo,subjectId:viewer.sujeito_id,viewerScope:viewerScope(viewer),canWrite:viewer.pode_editar,canSaveMemory:viewer.titular_projeto&&viewer.pode_editar,entries:entries.reverse(),older:rows.length>50?entries[0].ordem:null};
+    return {title:viewer.titulo,subjectId:viewer.sujeito_id,viewerScope:viewerScope(viewer),canWrite:viewer.pode_editar,canSaveMemory:viewer.titular_projeto&&viewer.pode_editar,
+     canRequestAgents:viewer.titular_projeto&&viewer.pode_editar&&mayRequestCooperation(cooperationWindow(),user.id,project,groupId),
+     entries:entries.reverse(),older:rows.length>50?entries[0].ordem:null};
    });
   },
   async saveMemory(project:string,value:unknown,expectedScope:string,origin:string){
@@ -201,8 +206,12 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
   },
   async send(project:string,value:unknown,expectedScope?:string){
    const command=parseEntry(value);
-   return run(project,async(sql,viewer)=>{
+   return run(project,async(sql,viewer,user)=>{
     checkScope(viewer,expectedScope);
+    const window=command.requestAgents?cooperationWindow():undefined;
+    if(command.requestAgents&&(!viewer.titular_projeto||!mayRequestCooperation(window,user.id,project,groupId))){
+     throw new ActivityError(422,'A cooperação está indisponível nesta conversa.');
+    }
     if(command.activityId){
      const linked=await sql.query(`select id from public.atividades
         where id=$1 and projeto_id=$2 and criada_por_conta_id=$3 and criado_por_sujeito_id=$4
@@ -216,7 +225,10 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
      values($1,$2,$3,$4,$5,$6,$7,$8)
      on conflict(${audience},autor_conta_id,pedido_id) do nothing returning ${entryColumns}`,
      [audienceId(project),viewer.conta_id,viewer.sujeito_id,viewer.nome_publico,command.key,command.kind,command.text,command.activityId]);
-    if(created)return {entry:created,repeated:false};
+    if(created){
+     if(window)await admitCooperation(sql,window,created.id,command.key);
+     return {entry:created,repeated:false,...(window?{agentsRequested:true}:{})};
+    }
     const {rows:[prior]}=await sql.query<DiscussionEntry&{command_matches:boolean}>(`
      select ${entryColumns}, (tipo=$4 and texto=$5 and atividade_id is not distinct from $6::uuid
       and autor_sujeito_id=$7) as command_matches
@@ -225,7 +237,13 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
     if(!prior?.command_matches)throw new ActivityError(409,'Este pedido já foi usado com outro conteúdo.');
     const {command_matches:_,...entry}=prior;
     void _;
-    return {entry,repeated:true};
+    if(window){
+     const {rowCount}=await sql.query(`select 1 from public.mandatos_codex_grupo
+      where grupo_id=$1 and solicitacao_id=$2 and id=any($3::uuid[])`,
+     [groupId,entry.id,window.slots.map(slot=>slot.codexMandateId)]);
+     if(!rowCount)throw new ActivityError(409,'Esta mensagem já foi enviada sem solicitar as IAs.');
+    }
+    return {entry,repeated:true,...(window?{agentsRequested:true}:{})};
    },true);
   },
  };

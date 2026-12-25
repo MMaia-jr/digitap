@@ -97,7 +97,7 @@ export default async function ProjectConversation({params,searchParams}:{
       <p>{thread.canWrite?'Compartilhe uma ideia ou registre o próximo passo.':'As contribuições do grupo aparecerão aqui.'}</p>
      </div>}
     </div>
-    {!antes&&!registro&&<ProjectDiscussionComposer key={thread.viewerScope+id} projectId={id} groupId={groupId} groupName={groupId?thread.title:undefined} viewerScope={thread.viewerScope} canWrite={thread.canWrite} activities={linked}/>}
+    {!antes&&!registro&&<ProjectDiscussionComposer key={thread.viewerScope+id} projectId={id} groupId={groupId} groupName={groupId?thread.title:undefined} viewerScope={thread.viewerScope} canWrite={thread.canWrite} canRequestAgents={thread.canRequestAgents} activities={linked}/>}
    </div>
    <aside className="dt-thread-context" aria-label="Contexto da conversa">
     <div className="dt-context-block">

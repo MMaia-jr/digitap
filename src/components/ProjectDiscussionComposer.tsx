@@ -8,10 +8,10 @@ import {ActivityError} from '../lib/activities/domain';
 import {parseTabRequest,storedRequest,subscribeHydration,subscribeTabRequest,writeTabRequest} from '../lib/activities/tab-request';
 import {discussionQuery} from '../lib/discussions/location';
 
-type Command={operationId:string;kind:'comentario'|'decisao';text:string;activityId?:string};
+type Command={operationId:string;kind:'comentario'|'decisao';text:string;activityId?:string;requestAgents?:true};
 type Activity={id:string;title:string};
 
-export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerScope,canWrite,activities}:{projectId:string;groupId?:string;groupName?:string;viewerScope:string;canWrite:boolean;activities:Activity[]}){
+export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerScope,canWrite,canRequestAgents,activities}:{projectId:string;groupId?:string;groupName?:string;viewerScope:string;canWrite:boolean;canRequestAgents?:boolean;activities:Activity[]}){
  const router=useRouter();
  const requestKey='digitap:discussion:'+JSON.stringify([viewerScope,projectId]);
  const receiptKey=requestKey+':confirmed';
@@ -24,6 +24,7 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
  const [text,setText]=useState('');
  const [kind,setKind]=useState<Command['kind']>('comentario');
  const [activityId,setActivityId]=useState('');
+ const [requestAgents,setRequestAgents]=useState(false);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [confirmed,setConfirmed]=useState<string|null>(null);
@@ -46,8 +47,12 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
     response=await fetch(endpoint+discussionQuery(groupId,{pedido_id:operationId}),{method:'GET',credentials:'same-origin',cache:'no-store',headers});
    }else{
     // Same opaque request across reloads. Re-send content only after a deliberate submit.
-    writeTabRequest(requestKey,JSON.stringify({id:operationId}));
-    const command:Command={operationId,kind,text,...(kind==='decisao'&&activityId?{activityId}:{})};
+    const requested=prior
+     ?'requestAgents' in prior&&prior.requestAgents===true
+     :kind==='comentario'&&Boolean(canRequestAgents)&&requestAgents;
+    writeTabRequest(requestKey,JSON.stringify({id:operationId,...(requested?{requestAgents:true}:{})}));
+    const command:Command={operationId,kind,text,...(kind==='decisao'&&activityId?{activityId}:{}),
+     ...(requested?{requestAgents:true}:{})};
     response=await fetch(endpoint+discussionQuery(groupId),{method:'POST',credentials:'same-origin',
      headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(command)});
    }
@@ -72,6 +77,7 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
    if(mode==='send'){
     setText('');
     setActivityId('');
+    setRequestAgents(false);
    }
    // A storage failure after the server returned a receipt must not turn an
    // acknowledged send into an error or trigger another write.
@@ -113,6 +119,11 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
      </select>
     </>}
    </div>}
+   {kind==='comentario'&&canRequestAgents&&<label>
+    <input type="checkbox" checked={previous?'requestAgents' in previous&&previous.requestAgents===true:requestAgents}
+     disabled={Boolean(previous)} onChange={event=>setRequestAgents(event.target.checked)}/>
+    {' Pedir uma contribuição ao Codex e ao Muse'}
+   </label>}
    <div className="dt-composer-toolbar">
     <button className="dt-composer-mode" type="button" onClick={()=>setKind(kind==='decisao'?'comentario':'decisao')}>
      <CommunityIcon name={kind==='decisao'?'chat':'edit'}/>{kind==='decisao'?'Voltar à mensagem':'Escrever uma decisão'}

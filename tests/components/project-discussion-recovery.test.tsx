@@ -86,3 +86,24 @@ it('não apresenta o recibo anterior como confirmação do envio atual incerto',
  expect(screen.queryByRole('link',{name:'Abrir o registro confirmado'})).toBeNull();
  expect(screen.getByRole('button',{name:recoveryButton})).toBeTruthy();
 });
+
+it('preserva a solicitação às IAs ao recuperar um envio incerto sem guardar a mensagem',async()=>{
+ const send=vi.fn().mockRejectedValueOnce(Error('Resposta perdida'))
+  .mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Solicitação registrada para Codex e Muse.'}));
+ vi.stubGlobal('fetch',send);
+ const initial=render(<ProjectDiscussionComposer {...props} canRequestAgents/>);
+ fireEvent.click(screen.getByRole('checkbox',{name:/Pedir uma contribuição/}));
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Uma solicitação cooperativa'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ await screen.findByText(/Não foi possível confirmar/);
+ const first=JSON.parse(send.mock.calls[0][1].body);
+ expect(first.requestAgents).toBe(true);
+ expect(JSON.stringify(sessionStorage)).not.toContain('Uma solicitação cooperativa');
+ initial.unmount();
+ render(<ProjectDiscussionComposer {...props} canRequestAgents/>);
+ expect(screen.getByRole<HTMLInputElement>('checkbox',{name:/Pedir uma contribuição/}).checked).toBe(true);
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:first.text}});
+ fireEvent.click(screen.getByRole('button',{name:'Repetir o mesmo envio'}));
+ await screen.findByText('Solicitação registrada para Codex e Muse.');
+ expect(JSON.parse(send.mock.calls[1][1].body)).toEqual(first);
+});

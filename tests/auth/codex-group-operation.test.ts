@@ -68,6 +68,21 @@ it('nega mandato vencido antes de ler conteúdo ou recuperar recibo', async () =
   expect(query).toHaveBeenCalledTimes(1);
 });
 
+it('vincula a reemissão Muse à mesma solicitação da concessão revogada', async () => {
+  const query = vi.fn()
+    .mockResolvedValueOnce({ rows: [{
+      ...mandate, agent_name: 'Muse/TxAI', issuer: 'issuer', subject: 'subject', memory_only: false,
+    }] })
+    .mockResolvedValueOnce({ rows: [request] })
+    .mockResolvedValueOnce({ rows: [] });
+  const transaction = <T>(work: (db: Sql) => Promise<T>): Promise<T> => work({ query } as unknown as Sql);
+  const operation = createCodexGroupOperation(transaction, {
+    cooperation: true, requireClientBinding: true, allowMuseRegrant: true,
+  });
+  await operation('Bearer ' + token, { action: 'read' });
+  expect(query.mock.calls[0][0]).toContain('prior.solicitacao_id=m.solicitacao_id');
+});
+
 it('não aceita uma solicitação de outro mandato', async () => {
   const { operation, query } = fixture([mandate]);
   const outOfScope = { ...publish, request: { id: '22222222-2222-4222-8222-222222222222', version: 1 } };

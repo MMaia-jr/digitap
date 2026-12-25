@@ -34,7 +34,7 @@ for each row execute function public.proteger_vinculo_cliente_coop();
 
 alter table public.mandatos_codex_grupo
  add column agente text not null default 'Codex' check (agente in ('Codex','GPT','Muse/TxAI')),
- add column finalidade text not null default 'responder' check (finalidade in ('responder','revisar')),
+ add column finalidade text not null default 'responder' check (finalidade in ('responder','revisar','solicitar')),
  add column vinculo_cliente uuid,
  add constraint mandato_coop_vinculo_individual check (
    vinculo_cliente is not null or (agente='Codex' and finalidade='responder')

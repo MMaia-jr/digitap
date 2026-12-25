@@ -39,7 +39,8 @@ export async function POST(request:Request,{params}:Props){
    const groupId=groupFromQuery(new URL(request.url).searchParams);
    const discussion=groupId?createProjectDiscussion({groupId}):projectDiscussion;
    const result=await discussion.send(id,input,request.headers.get('x-digitap-discussion-scope')??'');
-   return {message:result.repeated?'Registro recuperado.':'Registro salvo.',...result};
+   return {message:result.agentsRequested?'Solicitação registrada para Codex e Muse.':
+    result.repeated?'Registro recuperado.':'Registro salvo.',...result};
   }catch(error){
    if(error instanceof ActivityError)throw new FlowError(error.status,error.message);
    throw error;

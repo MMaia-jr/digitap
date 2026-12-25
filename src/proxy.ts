@@ -7,7 +7,7 @@ import { createAccessDependencies } from './lib/auth/supabase-access.server';
 import {workspaceLoginReturn} from './lib/auth/workspace-login-return';
 import { personStateForUser } from './lib/auth/person-access.server';
 import { dynamicBetaAdmissions, dynamicBetaParticipant } from './lib/beta-admissions/admission.server';
-import { codexPilotEnabled, codexPilotPath } from './lib/discussions/codex-config';
+import { codexPilotEnabled, codexPilotPath, cooperationMcpEnabled } from './lib/discussions/codex-config';
 const participantId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const unavailable=()=>NextResponse.json({message:'Serviço indisponível.'},{status:503,headers:noStore});
 const forbidden=()=>NextResponse.json({message:'Acesso indisponível.'},{status:403,headers:noStore});
@@ -40,7 +40,7 @@ export async function proxy(request:NextRequest){
    if(process.env.DIGITAP_ACCESS_MODE!=='invite-only'||
       (!dynamicAdmissions&&(participants.length<1||participants.length>5||new Set(participants).size!==participants.length||
       participants.some(id=>!participantId.test(id)))))return unavailable();
-   if(path===codexPilotPath&&request.method==='POST'&&codexPilotEnabled()){
+   if(path===codexPilotPath&&((request.method==='POST'&&(codexPilotEnabled()||cooperationMcpEnabled()))||(request.method==='GET'&&cooperationMcpEnabled()))){
      // This exact route authenticates an independent, scoped agent credential.
      return NextResponse.next({request,headers:noStore});
    }
