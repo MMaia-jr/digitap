@@ -14,6 +14,7 @@ A leitura protegida do ambiente Production confirmou que `NEXT_PUBLIC_SUPABASE_U
 Uma inclusão de callback de autenticação foi feita por engano no projeto Supabase ativo que não é backend dessa implantação; foi revertida imediatamente, comparando o estado atual com a cópia local protegida, e a allowlist anterior foi confirmada byte a byte. Nenhuma outra configuração Supabase permanece alterada.
 
 **Limite e retomada:** não migrar credenciais nem apontar a Beta para outro banco por inferência. A menor decisão pendente é o fundador definir se autoriza recuperar o backend Supabase original inativo (somente após confirmar retomada sem custo e backup próprio/restaurável) ou trocar o backend da Beta para o projeto ativo após reconciliação explícita de dados, credenciais e RLS. Só então configurar o gate fechado de identidade para a implantação e repetir o smoke. Rollback da aplicação sem novo build: `vercel rollback digitap-beta-fechado-20261116-pzfvtvfj4-digitap.vercel.app --scope digitap`. O DNS/attachment permanecem reversíveis, mas não executar outro rollback/configuração sem a escolha do backend; nenhum dado foi escrito.
+Recibo técnico sanitizado na PR #46: https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8074532665.
 
 
 ## Atualização focal — 25/12/2026, 15:42 BRT
