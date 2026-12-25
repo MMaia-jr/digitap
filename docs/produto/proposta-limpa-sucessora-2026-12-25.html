@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Digitap — Você está construindo alguma coisa?</title>
+<meta name="description" content="Beta fechado em Itaperuna. O Digitap está sendo construído para conectar necessidade e capacidade, com dono, regra e saída. Primeiro a gente usa. Depois mostra.">
+<meta property="og:title" content="Você está construindo alguma coisa?">
+<meta property="og:description" content="Beta fechado. Primeiro a gente usa. Depois mostra.">
+<style>
+:root{--bg:#fafaf7;--ink:#101613;--mut:#5c6b61;--acc:#0b7a43;--line:#dde5de;--dark:#0b1a13;--mint:#37e08b}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:680px;margin:auto;padding:0 20px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding-top:12px;font-size:15px}
+header nav{display:flex;gap:20px}header nav a{color:var(--mut);text-decoration:none;padding:10px 0}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;letter-spacing:.08em;color:var(--mut);margin:40px 0 24px}
+h1{font-size:clamp(40px,11vw,64px);line-height:1.05;letter-spacing:-.02em;margin:0 0 20px}
+.sub{font-size:19px;line-height:1.5;color:var(--mut);margin:0 0 32px;max-width:32ch}
+.btn{display:block;text-align:center;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;border:0;border-radius:16px;padding:16px 20px;min-height:56px;font:inherit;width:100%}
+.micro{font-size:14px;color:var(--mut);text-align:center;margin:12px 0 0}
+section{padding:56px 0 0}
+h2{font-size:28px;line-height:1.15;margin:0 0 16px}
+.lead{color:var(--mut);margin:0 0 24px;max-width:42ch}
+.frame{background:var(--dark);color:#eafff2;border-radius:20px;aspect-ratio:16/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:28px;position:relative}
+.frame .tag{position:absolute;top:16px;left:16px;color:var(--mint);font-size:12px;letter-spacing:.14em}
+.river{color:var(--mint);letter-spacing:.35em}
+.frame p{margin:0;color:#a9cbb6;max-width:36ch}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.row b{font-size:12px;letter-spacing:.1em;color:var(--mut);padding-top:4px}
+.row p{margin:0}
+@media(max-width:520px){.row{grid-template-columns:1fr;gap:4px}}
+.open{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:24px 0}
+.open h2{font-size:12px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.open p{color:var(--mut);margin:0 0 8px}
+.open a{display:flex;justify-content:space-between;min-height:44px;align-items:center;text-decoration:none;font-weight:600;border-top:1px solid var(--line)}
+.open a:first-of-type{border-top:0}
+details{border-bottom:1px solid var(--line);padding:16px 0}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details p{color:var(--mut);margin:10px 0 0}
+.lista{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px}
+.lista p{color:var(--mut);margin:0 0 16px}
+.btn[aria-disabled="true"]{background:#d8e2da;color:#5c6b61;pointer-events:none}
+footer{margin-top:72px;border-top:1px solid var(--line);padding:40px 0 56px;color:var(--mut);font-size:14px}
+footer .brand{color:var(--ink);font-size:17px;margin:0 0 6px}
+footer p{margin:0 0 10px;max-width:52ch}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin:24px 0}
+footer nav a{min-height:44px;display:inline-flex;align-items:center;font-weight:600;text-decoration:none;color:var(--ink)}
+footer .fine{border-top:1px solid var(--line);padding-top:20px}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<strong>Digitap</strong>
+<nav aria-label="Documentação e código">
+<a href="https://github.com/MMaia-jr/Digitap-TxAI">Documentação</a>
+<a href="https://github.com/MMaia-jr/digitap">GitHub</a>
+</nav>
+</header>
+
+<span class="pill mono">BETA FECHADO · ITAPERUNA · EM CONSTRUÇÃO</span>
+<h1>Você está construindo alguma coisa?</h1>
+<p class="sub">O Digitap está sendo construído para conectar uma necessidade real a quem tem capacidade de ajudar — com dono, regra combinada e saída sem retaliação.</p>
+<a class="btn" href="#lista">Quero fazer isso</a>
+<p class="micro">Fila da Demo guiada, entrada aos poucos. Não garante acesso. Nesta prévia, nada é enviado nem guardado.</p>
+
+<section aria-label="Demo">
+<h2>Primeiro a gente usa. Depois mostra.</h2>
+<div class="frame" role="img" aria-label="Lugar reservado para o vídeo da equipe usando o Digitap para construir o Digitap. O vídeo ainda não foi feito.">
+<span class="tag mono">DEMO</span>
+<span class="river mono" aria-hidden="true">~ ~ ~ ~ ~</span>
+<p>Lugar reservado do vídeo: a gente usando o Digitap para construir o Digitap. Só entra quando for verdade.</p>
+</div>
+</section>
+
+<section aria-label="Como funciona">
+<div class="rows">
+<div class="row"><b class="mono">COMO FUNCIONA</b><p>Você conta o que quer fazer e onde travou. Quando houver capacidade de responder, chamamos para uma Demo guiada com o seu problema real.</p></div>
+<div class="row"><b class="mono">JÁ FUNCIONA</b><p>Só o que a Demo mostrar funcionando, em uso pela própria equipe. Nada além do vídeo é prometido.</p></div>
+<div class="row"><b class="mono">AINDA NÃO</b><p>Produto aberto para usar sozinho, conta para todo mundo, garantia de vaga, data ou solução.</p></div>
+</div>
+</section>
+
+<section class="open" aria-label="Construído em aberto">
+<h2>Construído em aberto</h2>
+<p>Código e documentação visíveis. Ver não é licença para treinar IA nem usar o que é dos outros. O que ainda não está aberto, a gente diz que não está.</p>
+<a href="https://github.com/MMaia-jr/Digitap-TxAI"><span>Documentação</span><span aria-hidden="true">↗</span></a>
+<a href="https://github.com/MMaia-jr/digitap"><span>Repositório</span><span aria-hidden="true">↗</span></a>
+<a href="https://github.com/MMaia-jr/digitap/issues"><span>Contribua</span><span aria-hidden="true">↗</span></a>
+</section>
+
+<section aria-label="Perguntas frequentes">
+<h2>Perguntas diretas</h2>
+<details><summary>Quando eu entro?</summary><p>Chamamos aos poucos, conforme a capacidade real de acompanhar cada Demo. Não prometemos data.</p></details>
+<details><summary>Entrar na fila garante acesso?</summary><p>Não. A fila é de escuta para uma Demo guiada. Não é conta, não é acesso ao Beta e não garante solução.</p></details>
+<details><summary>Preciso pagar?</summary><p>Para entrar na fila e participar da Demo guiada, não pedimos pagamento nem cartão. Se um dia houver cobrança, preço e regra aparecem antes.</p></details>
+<details><summary>E se meu problema não couber?</summary><p>A gente responde dizendo que não coube agora, sem te prender numa fila infinita. Se a lista estiver cheia, fechamos a coleta e dizemos isso — sem lista escondida.</p></details>
+</section>
+
+<section id="lista" aria-label="Fila da Demo guiada">
+<div class="lista">
+<h2>Quero fazer isso</h2>
+<p><strong>A fila ainda não abriu para coleta.</strong> Nesta prévia, nada é enviado nem guardado. Só abrimos quando houver quem responda, onde o dado fica guardado e como pedir para apagar.</p>
+<span class="btn" aria-disabled="true">Fila ainda não aberta</span>
+<p class="micro">Enquanto isso: veja a Demo acima ou leia a documentação.</p>
+</div>
+</section>
+
+<footer>
+<p class="brand"><strong>Digitap</strong> <span class="mono">· ITAPERUNA/RJ</span></p>
+<p>Conectar necessidade e capacidade, com dono, regra e saída. Com o TxAI (“Tchai”), inteligência artificial da equipe. Digitap se pronuncia di-gi-TÁP.</p>
+<nav aria-label="Documentação, repositório e contribuição">
+<a href="https://github.com/MMaia-jr/Digitap-TxAI">Documentação ↗</a>
+<a href="https://github.com/MMaia-jr/digitap">Repositório ↗</a>
+<a href="https://github.com/MMaia-jr/digitap/issues">Contribua ↗</a>
+</nav>
+<div class="fine">
+<p>Quem responde pelo Digitap é o founder, Marcos Maia. Antes de qualquer coleta, esta página nomeia o canal oficial de resposta e de apagamento.</p>
+<p>Dá para sair e pedir para apagar a qualquer hora, sem retaliação — o que é seu continua seu. Nunca pedimos Pix, senha ou código para manter lugar.</p>
+<p class="mono">BETA FECHADO · ESTADO EM 25/12/2026 · FILA AINDA NÃO ABERTA PARA COLETA</p>
+<p class="river mono" aria-hidden="true">~ ~ ~</p>
+</div>
+</footer>
+</main>
+</body>
+</html>
