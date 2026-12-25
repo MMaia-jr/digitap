@@ -1,0 +1,57 @@
+{
+  "package": "coop-http-v3b-focal-review",
+  "base_commit": "03edd0229624c3b72067eef8eac13c94f2d4a0e7",
+  "base_manifest_sha256": "3ca49c98e2df1d650f19ad5b98bcd8ed38c250642a3ad584b31592377f2fa742",
+  "files": [
+    {
+      "path": "source/src/lib/discussions/coop-admission.server.ts",
+      "bytes": 10417,
+      "sha256": "83d8b1bb5b55a853b1b4ee99562cefe6c9bddf8d248319ad0d7ea592cecebeb0"
+    },
+    {
+      "path": "source/src/lib/discussions/service.server.ts",
+      "bytes": 15185,
+      "sha256": "89e9e00271763848b67db9ccc4b15bf8eeef4ed9f95683c8339c8eea6bca080e"
+    },
+    {
+      "path": "source/src/lib/discussions/codex.server.ts",
+      "bytes": 15769,
+      "sha256": "d6c282c5dfe237e8f16ed5a7f7a0f7334e0cf7e8109a14a1ed467229632c2106"
+    },
+    {
+      "path": "source/tests/auth/coop-muse-first.test.ts",
+      "bytes": 9197,
+      "sha256": "82d87d632cca369c32f13ff491595c2915583ff23352a1676ccb4a86f29db778"
+    },
+    {
+      "path": "source/tests/integration/coop01-memory-access.database.test.ts",
+      "bytes": 14837,
+      "sha256": "38a4ab531c5bf12f6e6f8e7d2f4e3b3048380b06282fa147a76167d854366e31"
+    },
+    {
+      "path": "source/operations/private-community/schema-review.sql",
+      "bytes": 4634,
+      "sha256": "5e106fc84525fee167a6a22921a723ba043cea0d3688c8349cd85c3f506941b6"
+    },
+    {
+      "path": "source/operations/private-community/schema-codex-review.sql",
+      "bytes": 2810,
+      "sha256": "1210d4184be5546eeda8a5dfa99dc34554dc287165650b2853b88e93c9ef02aa"
+    },
+    {
+      "path": "source/operations/private-community/schema-coop-review.sql",
+      "bytes": 3954,
+      "sha256": "70990a0304ed5f1f781ff8ca9afd9d711ed6fc86cea1777173a107d55e0d9fcf"
+    },
+    {
+      "path": "source/operations/private-community/schema-muse-regrant-review.sql",
+      "bytes": 3845,
+      "sha256": "c4034c5c19209628ce8fb55f3c1d3cfdb286804e6d916684de652961e00b4817"
+    },
+    {
+      "path": "source/operations/private-community/schema-coop-memory-review.sql",
+      "bytes": 1446,
+      "sha256": "d661c7a7991a3912801eb3a134dcf8005d455f072c8ce5fe9c45f3f3dd067f16"
+    }
+  ]
+}
