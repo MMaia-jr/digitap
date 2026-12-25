@@ -1,6 +1,21 @@
 <!-- cons01:current:start -->
 # Candidata local de Beta operacional — 25/12/2026
 
+## Execução autorizada beta-homolog — 25/12/2026, 16:05 BRT
+
+A candidata `b233f70765b9547d370a42e487a195cbf1d9ebf2` foi implantada uma vez no projeto Vercel de Beta `digitap-beta-fechado-20261116`, deployment `dpl_89wgTB6TQKiSwHoHJ5JEsnCqZzJw`, estado `READY`. O root project `digitap`, a Preview MARCOS-01, código, dados, RLS e mandatos não foram alterados. `APP_ORIGIN` foi passado como override somente desse deployment; nenhuma variável de projeto foi editada. Plano Hobby e máquina `basic`; nenhum add-on/upgrade ou cobrança iniciada.
+
+O domínio foi anexado ao projeto e confirmado pelo Vercel. A integração Cloudflare Domain Connect criou somente o CNAME `beta-homolog` para o alvo Vercel e um TXT de verificação `_vercel`, ambos DNS-only; raiz e `www` não foram alterados. `vercel domains verify` retornou configuração correta.
+
+**Smoke test não passou.** A URL customizada responde HTTP 503 JSON da aplicação, sem página de autenticação da Vercel. A URL direta `.vercel.app` continua protegida pela autenticação Vercel. Assim, o host custom não exige Vercel Auth, mas a autenticação própria DigItap não pôde ser demonstrada: `/`, `/login`, `/auth/confirm` e `/dashboard` retornaram 503. Log runtime sanitizado registrou `public_activities_query_failed XX000`. Uma consulta somente leitura feita por Management API administrativa em outro projeto ativo (o do backup) retornou resultado; ela não reproduz o usuário/runtime deste deployment e não explica o `XX000`.
+
+A leitura protegida do ambiente Production confirmou que `NEXT_PUBLIC_SUPABASE_URL` da implantação referencia um projeto Supabase de nome `digitap-beta-fechado-20261116`, estado `INACTIVE`. O backup/restauração renovado anteriormente é de outro projeto ativo e **não** cobre esse backend. A variável `SUPABASE_DB_URL` permanece Secret no Vercel; não foi revelada. O pull temporário omitiu o valor Secret e o arquivo foi apagado sem registrar credenciais. A enumeração de variáveis Production também não encontrou `DIGITAP_BETA_PERIMETER=closed`, `DIGITAP_ACCESS_MODE=invite-only` nem allowlist/seleção de participantes. O código do candidate falha fechado sem esse gate; não foi acrescentado nem presumido.
+
+Uma inclusão de callback de autenticação foi feita por engano no projeto Supabase ativo que não é backend dessa implantação; foi revertida imediatamente, comparando o estado atual com a cópia local protegida, e a allowlist anterior foi confirmada byte a byte. Nenhuma outra configuração Supabase permanece alterada.
+
+**Limite e retomada:** não migrar credenciais nem apontar a Beta para outro banco por inferência. A menor decisão pendente é o fundador definir se autoriza recuperar o backend Supabase original inativo (somente após confirmar retomada sem custo e backup próprio/restaurável) ou trocar o backend da Beta para o projeto ativo após reconciliação explícita de dados, credenciais e RLS. Só então configurar o gate fechado de identidade para a implantação e repetir o smoke. Rollback da aplicação sem novo build: `vercel rollback digitap-beta-fechado-20261116-pzfvtvfj4-digitap.vercel.app --scope digitap`. O DNS/attachment permanecem reversíveis, mas não executar outro rollback/configuração sem a escolha do backend; nenhum dado foi escrito.
+
+
 ## Atualização focal — 25/12/2026, 15:42 BRT
 
 Esta atualização substitui as observações anteriores deste bloco sobre acesso Cloudflare, uso Vercel e renovação do backup. Nenhuma mudança hospedada foi feita.
