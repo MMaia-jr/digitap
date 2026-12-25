@@ -1,4 +1,5 @@
 import 'server-only';
+import { requireBetaParticipant } from '../beta-admissions/admission.server';
 import {createHash,randomUUID} from 'node:crypto';
 import {recordDraftTiming,draftTimingDeclaration,draftValidationClock,recordPersonConsent,versionAuthorization,initialPersonCuration,activePersonPublisher} from './editorial-pf.server';
 import { ActivityError,draftFields,validateDraft,validateVersion,validateReview,validateWithdrawal,validateScheduling,validateRecord,activityLocalDay,validateEvidence,validateExecutionPlan,assertExecutionPlanVersion,objectInput,type PrivateActivity,type ReviewAction,type ExecutionPlanResource } from './domain';
@@ -89,6 +90,7 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
   try{
    const user=await verifyUser();if(!user?.id)throw new ActivityError(401,'Autenticação necessária.');if(!user.email_confirmed_at)throw new ActivityError(403,'Confirme seu e-mail.');
    return await transaction(async sql=>{
+    await requireBetaParticipant(sql,user.id);
     let selectedSubject=deps.subjectId;if(selectedSubject)identifier(selectedSubject);
     const actor=(await sql.query<Actor>(`select id,auth_user_id,organizacao_id,papel,situacao from public.contas_acesso where auth_user_id=$1 ${mode==='converter_ideia'||mode==='criar_rascunho'?'for update':'for share'}`,[user.id])).rows[0];
     if(actor?.papel==='publicador'&&actor.situacao==='ativa'&&actor.organizacao_id===null&&['listar_rascunhos','criar_rascunho','converter_ideia','enviar_rascunho','leitura','organizacao','plano_privado_leitura','plano_privado_escrita'].includes(mode)){

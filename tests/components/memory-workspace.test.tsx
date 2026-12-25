@@ -29,3 +29,30 @@ it('consulta privada mostra agente declarado, fontes e autoria da versão sem ab
  expect(screen.getByRole('heading',{name:'Fontes e proveniência desta versão'})).toBeTruthy();
  expect(f).toHaveBeenCalledOnce();expect(screen.queryByRole('link',{name:'Consultar versão pública'})).toBeNull();
 });
+
+it('encontra memórias guardadas e abre a fonte sem passar pelo formulário',()=>{
+ const project='10000000-0000-4000-8000-000000000001';
+ const group='10000000-0000-4000-8000-000000000002';
+ const entry='10000000-0000-4000-8000-000000000003';
+ const path=`/dashboard/projetos/${project}/conversa?grupo=${group}&registro=${entry}#registro-${entry}`;
+ const record={id:'memory',version:1,subjectId:'owner',publisherName:'Presença sintética',createdAt:'2026-12-21T00:00:00Z',title:'Decisão sobre cooperação',text:'Conversa sobre a comunidade de desenvolvimento.',kind:'memoria' as const,qualification:'Mensagem guardada',start:null,end:null,precision:'Data desconhecida',sources:[{title:'Conversa',author:'Pessoa sintética',nature:'Conversa privada do grupo',date:null,url:'https://digitap-beta-fechado-20261116-teste-digitap.vercel.app'+path,license:null,pages:null}],limits:'Somente privado.',public:false,projectIds:[],projects:[]};
+ render(<MemoryWorkspace subjectId="owner" entries={[record]} projects={[]} standalone/>);
+ expect(screen.getByRole('link',{name:'Abrir fonte'}).getAttribute('href')).toBe(path);
+ fireEvent.change(screen.getByRole('searchbox',{name:'Buscar memória'}),{target:{value:'indisponível'}});
+ expect(screen.queryByRole('heading',{name:record.title})).toBeNull();
+ fireEvent.change(screen.getByRole('searchbox',{name:'Buscar memória'}),{target:{value:'cooperação'}});
+ expect(screen.getByRole('heading',{name:record.title})).toBeTruthy();
+});
+
+it('prepara a memória de uma realização sem salvar nem oferecer divulgação',()=>{
+ const url='/dashboard/atividade/10000000-0000-4000-8000-000000000001#realizacao-atividade';
+ const submit=vi.fn();
+ vi.stubGlobal('fetch',submit);
+ render(<MemoryWorkspace subjectId="owner" entries={[]} projects={[]} standalone initialSource={{
+  title:'Melhoria executada',author:'Titular',nature:'Registro privado de realização',date:'2026-12-21',url,license:null,pages:null,
+ }}/>);
+ expect(screen.getByRole('link',{name:'Voltar ao registro de realização'}).getAttribute('href')).toBe(url);
+ expect((screen.getByLabelText('Título') as HTMLInputElement).value).toBe('Melhoria executada');
+ expect((screen.getByLabelText('Compartilhar publicamente esta versão') as HTMLInputElement).disabled).toBe(true);
+ expect(submit).not.toHaveBeenCalled();
+});

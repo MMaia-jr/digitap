@@ -104,3 +104,14 @@ it('pede correção em bytes antes de enviar o convite e preserva o link para no
   expect(fetcher).toHaveBeenCalledOnce();
   expect(JSON.parse(fetcher.mock.calls[0][1].body)).toEqual({ password, token_hash: tokenHash });
 });
+
+it('volta à conversa indicada depois de entrar, sem enviar o destino junto com as credenciais',async()=>{
+ const navigate=vi.fn();
+ const request=vi.fn().mockResolvedValue({ok:true,json:async()=>({message:'Acesso confirmado.',next:'/'})});
+ vi.stubGlobal('fetch',request);
+ const conversation='/dashboard/projetos/10000000-0000-4000-8000-000000000001/conversa?grupo=10000000-0000-4000-8000-000000000002';
+ render(<AuthForm mode="signin" returnWorkspace={conversation} onNavigate={navigate}/>);
+ fireEvent.submit(screen.getByRole('button',{name:'Entrar'}).closest('form')!);
+ await waitFor(()=>expect(navigate).toHaveBeenCalledWith(conversation));
+ expect(Object.keys(JSON.parse(request.mock.calls[0][1].body)).sort()).toEqual(['email','password']);
+});

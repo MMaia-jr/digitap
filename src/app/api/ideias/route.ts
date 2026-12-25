@@ -37,6 +37,17 @@ export async function GET(request: Request): Promise<Response> {
     const params = new URL(request.url).searchParams;
     const id = params.get('id');
     try {
+      if (params.get('contexto') === 'connect') {
+        const versions = params.getAll('versao');
+        const version = Number(versions[0]);
+        if (!id || params.getAll('id').length !== 1 || versions.length !== 1 ||
+          !/^[1-9][0-9]*$/.test(versions[0]) || !Number.isSafeInteger(version)) {
+          throw new FlowError(400, 'Informe a questão e a versão selecionadas.');
+        }
+        const contexto = await service.connectContext(owner, id, version);
+        if (!contexto) throw new FlowError(404, 'A questão selecionada não está disponível nesta versão.');
+        return json({ contexto });
+      }
       if (params.get('conhecimento') === '1') {
         if (!id) throw new FlowError(400, 'Informe a anotação.');
         return json({ ideia: ideaView(await service.recover(owner, id)) });

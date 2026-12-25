@@ -29,7 +29,10 @@ it('compõe questão, Connect, importação, consulta documental, revisão e dec
    expect(input.expectedVersion).toBe(idea.version);confirmations.push(input);
    idea={...idea,version:idea.version+1,decisions:input.decisions.map((d:object)=>({...d,versao_ideia:idea!.version+1,confirmada_em:'2026-12-09T11:00:00Z'}))};return Response.json({ideia:idea});
   }
-  if(url.startsWith('/api/ideias?conhecimento=1'))return Response.json({ideia:idea});
+  if(url.startsWith('/api/ideias?contexto=connect')){
+    if(!idea)return new Response(null,{status:404});
+    return Response.json({contexto:{id:idea.id,title:idea.title,version:idea.version,text:idea.revised_text??idea.original_text}});
+  }
   if(url.startsWith('/api/ideias?decisions=1'))return Response.json({decisions:idea?.decisions??[],history:idea?.decisions??[],hasMore:false});
   if(url==='/api/memorias/importar'){
    const parsed=parsePrivateMemoryImport(input);expect(parsed.subjectId).toBe(roundSubject);

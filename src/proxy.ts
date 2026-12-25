@@ -1,10 +1,13 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse,type NextRequest } from 'next/server';
-import { appOrigin, betaHosts, localConfig } from './lib/supabase/config.server';
+import { appOrigin, betaHosts, betaPreviewOriginMode, localConfig } from './lib/supabase/config.server';
 import { authCookieOptions } from './lib/supabase/server';
 import { adminClient } from './lib/supabase/admin.server';
 import { createAccessDependencies } from './lib/auth/supabase-access.server';
+import {workspaceLoginReturn} from './lib/auth/workspace-login-return';
 import { personStateForUser } from './lib/auth/person-access.server';
+import { dynamicBetaAdmissions, dynamicBetaParticipant } from './lib/beta-admissions/admission.server';
+import { codexPilotEnabled, codexPilotPath } from './lib/discussions/codex-config';
 const participantId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const unavailable=()=>NextResponse.json({message:'Serviço indisponível.'},{status:503,headers:noStore});
 const forbidden=()=>NextResponse.json({message:'Acesso indisponível.'},{status:403,headers:noStore});
@@ -20,19 +23,27 @@ export async function proxy(request:NextRequest){
  const requestHost=request.headers.get('host');
  const forwardedHost=request.headers.get('x-forwarded-host');
  const closedBeta=process.env.DIGITAP_BETA_PERIMETER==='closed';
- const betaDeployment=closedBeta||betaHosts.some(betaHost=>host===betaHost||requestHost===betaHost);
+ const betaDeployment=closedBeta||process.env.APP_ORIGIN===betaPreviewOriginMode||
+   betaHosts.some(betaHost=>host===betaHost||requestHost===betaHost);
+ const dynamicAdmissions=dynamicBetaAdmissions();
+ const admissionMode=process.env.DIGITAP_BETA_ADMISSIONS;
  const participants=(process.env.DIGITAP_BETA_PARTICIPANT_IDS??'').split(',').filter(Boolean);
+ if(admissionMode!==undefined&&(!dynamicAdmissions||participants.length>0))return unavailable();
  if(betaDeployment){
    let origin:string;
    try{origin=appOrigin();}catch{return unavailable();}
-   const betaHost=betaHosts.find(name=>origin===`https://${name}`);
-   if(!betaHost)return unavailable();
+   if(!closedBeta)return unavailable();
+   const betaHost=new URL(origin).host;
    if(requestHost!==betaHost||(forwardedHost!==null&&forwardedHost!==betaHost)){
      return NextResponse.json({message:'Destino não autorizado.'},{status:421,headers:noStore});
    }
-   if(!closedBeta||process.env.DIGITAP_ACCESS_MODE!=='invite-only'||
-      participants.length<1||participants.length>5||new Set(participants).size!==participants.length||
-      participants.some(id=>!participantId.test(id)))return unavailable();
+   if(process.env.DIGITAP_ACCESS_MODE!=='invite-only'||
+      (!dynamicAdmissions&&(participants.length<1||participants.length>5||new Set(participants).size!==participants.length||
+      participants.some(id=>!participantId.test(id)))))return unavailable();
+   if(path===codexPilotPath&&request.method==='POST'&&codexPilotEnabled()){
+     // This exact route authenticates an independent, scoped agent credential.
+     return NextResponse.next({request,headers:noStore});
+   }
    if(path==='/_next/image'||path.startsWith('/_next/image/')){
      return new NextResponse(null,{status:404,headers:noStore});
    }
@@ -62,11 +73,15 @@ export async function proxy(request:NextRequest){
        if(path.startsWith('/api/')||!['GET','HEAD'].includes(request.method)){
          return NextResponse.json({message:'Autenticação necessária.'},{status:401,headers:noStore});
        }
-       const redirect=NextResponse.redirect(new URL('/login',appOrigin()));
+       const login=new URL('/login',appOrigin());
+       const workspace=workspaceLoginReturn(path+request.nextUrl.search);
+       if(workspace)login.searchParams.set('continuar',workspace);
+       const redirect=NextResponse.redirect(login);
        redirect.headers.set('Cache-Control',noStore['Cache-Control']);
        return redirect;
      }
-     if(!participants.includes(user.id))return forbidden();
+     const admitted=dynamicAdmissions?await dynamicBetaParticipant(user.id):participants.includes(user.id);
+     if(!admitted)return forbidden();
      if(path==='/api/auth/sair'&&request.method==='POST')return response;
      const account=await createAccessDependencies(client,adminClient()).findAccount(user.id);
      if(account&&(account.auth_user_id!==user.id||account.papel!=='publicador'||

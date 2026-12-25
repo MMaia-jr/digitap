@@ -87,6 +87,14 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
   {activity.tem_publicacao&&activity.estado_editorial!=='retirada'&&activity.estado_editorial!=='publicada'&&<p>A versão {activity.numero_versao_publicada} continua pública enquanto esta versão está pendente.</p>}
   <section className={styles.tracking} id="acompanhamento" aria-labelledby="titulo-acompanhamento">
     <ActivityTrackingHeading canPlan={canPlan} hasDecisions={Boolean(decisions)} canRecord={canRecord} hasEvidence={Boolean(record)} />
+    {presentation&&canEditDetails&&<p>Registro em nome de {presentation.subject.nome_publico}.</p>}
+    {canPlan&&<details className="workspace-panel">
+     <summary>Buscar referências para executar a atividade</summary>
+     <p><Link href="/biblioteca-acoes">Consultar roteiros da Biblioteca</Link></p>
+     <p><Link href="/meu-espaco/memoria">Consultar minhas memórias</Link></p>
+     <p><Link href="/meu-espaco/compras">Organizar compras e cotações</Link></p>
+     {personWorkspace&&<p><Link href={`/dashboard/pessoa-fisica/atividade/${activity.id}/ajuda`}>Registrar um pedido de ajuda</Link></p>}
+    </details>}
     {originUnavailable&&<p role="alert">Origem privada indisponível.</p>}
     {origin&&<ActivityIdeaOrigin origin={origin}/>}
     {decisionsUnavailable&&<p role="alert">Decisões privadas da origem indisponíveis.</p>}
@@ -94,6 +102,7 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
     {planUnavailable&&<p role="alert">Planejamento privado indisponível. Tente novamente.</p>}
     {canPlan&&<div className={styles.surface} id="planejamento-atividade"><ExecutionPlanWorkspace activityId={activity.id} initialPlan={executionPlan} canContinueToRealization={canRecord} memoryDraft={memoryDraft} memorySources={memory.map(({title,href})=>({title,href}))}/></div>}
   {record?<section className={styles.surface} id="realizacao-atividade" aria-label="Registro privado"><h2>Registro privado</h2><p>Data efetiva: {String(record.data_realizacao)}</p><p>Apuração — {String(record.estado_apuracao)}. Registro não é evidência nem reputação.</p><p>{String(record.descricao_factual)}</p><p>Origem: {String(record.origem_informacao)}</p><h3>Referências privadas</h3><p>Uma referência sustenta somente a afirmação indicada. Não valida automaticamente o relato completo.</p><ul>{record.evidencias.map((e:{id:string;tipo_fonte:string;afirmacao_sustentada:string})=><li key={e.id}>{e.tipo_fonte}: {e.afirmacao_sustentada}</li>)}</ul><div id="evidencias-atividade"><PrivateEvidenceAttachments key={record.id} registroId={record.id} canUpload={activity.pode_editar}/></div>{!activity.acesso_editorial&&record.estado_editorial==='rascunho'&&<EvidenceForm id={activity.id}/>}{record.contestacoes.length>0&&<section aria-label="Divergências restritas"><h3>Divergências registradas — sem conclusão consensual</h3>{record.contestacoes.map((c:{divergencia:string;registrada_em:Date},i:number)=><p key={i}>{c.divergencia} — {new Intl.DateTimeFormat('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'}).format(new Date(c.registrada_em))}</p>)}</section>}<ContestRecordForm id={activity.id} digest={record.conteudo_sha256}/><RecordWorkflowForm apuracao={record.estado_apuracao} id={activity.id} state={record.estado_editorial} digest={record.conteudo_sha256} editorial={activity.acesso_editorial} evidence={record.evidencias}/></section>:recordUnavailable?<p>Registro indisponível. Tente novamente.</p>:!activity.acesso_editorial&&<div className={styles.surface} id="realizacao-atividade"><RecordForm id={activity.id} version={activity.versao_submetida}/></div>}
+    {record&&personal&&canEditDetails&&presentation&&<p><Link href={'/meu-espaco/memoria/'+presentation.subject.id+'?realizacao='+activity.id}>Guardar aprendizado na Memória Viva</Link></p>}
   </section>
   {coordinatedProject&&<p><Link href={`/dashboard/projetos/${coordinatedProject.id}/necessidades`}>Gerenciar necessidades do projeto</Link></p>}
   {activity.acesso_editorial&&<RevokeAuthorizationForm id={activity.id}/>}
@@ -101,6 +110,6 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
   {activity.pode_retirar&&<WithdrawForm id={activity.id} version={activity.versao_submetida}/>}
   {activity.pode_revisar&&<ReviewForm activity={activity}/>}
   {activity.pode_publicar&&<PublishForm id={activity.id} version={activity.versao_submetida}/>}
-  {activity.estado_editorial==='publicada'&&<p><Link href={'/atividade/'+activity.id}>Ver snapshot publicado</Link></p>}
+  {activity.estado_editorial==='publicada'&&<p><Link href={'/atividade/'+activity.id+'#registros-autorais-titulo'}>Abrir atividade publicada e consultar relatos</Link></p>}
  </section>;
 }

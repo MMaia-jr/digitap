@@ -1,19 +1,25 @@
 'use client';
 import {useRef,useState,useSyncExternalStore,type FormEvent} from 'react';
 import Link from 'next/link';
+import {CommunityIcon} from './CommunityIcons';
+import {GroupSymbol} from './GroupSymbol';
 import {useRouter} from 'next/navigation';
 import {ActivityError} from '../lib/activities/domain';
 import {parseTabRequest,storedRequest,subscribeHydration,subscribeTabRequest,writeTabRequest} from '../lib/activities/tab-request';
+import {discussionQuery} from '../lib/discussions/location';
 
 type Command={operationId:string;kind:'comentario'|'decisao';text:string;activityId?:string};
 type Activity={id:string;title:string};
 
-export function ProjectDiscussionComposer({projectId,viewerScope,canWrite,activities}:{projectId:string;viewerScope:string;canWrite:boolean;activities:Activity[]}){
+export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerScope,canWrite,activities}:{projectId:string;groupId?:string;groupName?:string;viewerScope:string;canWrite:boolean;activities:Activity[]}){
  const router=useRouter();
  const requestKey='digitap:discussion:'+JSON.stringify([viewerScope,projectId]);
+ const receiptKey=requestKey+':confirmed';
  const ready=useSyncExternalStore(subscribeHydration,()=>true,()=>false);
  const stored=useSyncExternalStore(subscribeTabRequest,()=>storedRequest(requestKey),()=>null);
  const previous=parseTabRequest(stored);
+ const savedReceipt=useSyncExternalStore(subscribeTabRequest,()=>storedRequest(receiptKey),()=>null);
+ const confirmedInTab=parseTabRequest(savedReceipt)?.id;
  const sending=useRef(false);
  const [text,setText]=useState('');
  const [kind,setKind]=useState<Command['kind']>('comentario');
@@ -21,6 +27,7 @@ export function ProjectDiscussionComposer({projectId,viewerScope,canWrite,activi
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [confirmed,setConfirmed]=useState<string|null>(null);
+ const latestConfirmed=confirmed??confirmedInTab;
  const endpoint='/api/projetos/'+projectId+'/conversa';
 
  async function resolve(mode:'send'|'recover'){
@@ -36,17 +43,23 @@ export function ProjectDiscussionComposer({projectId,viewerScope,canWrite,activi
    const headers={'x-digitap-discussion-scope':viewerScope};
    let response:Response;
    if(mode==='recover'){
-    const query=new URLSearchParams({pedido_id:operationId});
-    response=await fetch(endpoint+'?'+query,{method:'GET',credentials:'same-origin',cache:'no-store',headers});
+    response=await fetch(endpoint+discussionQuery(groupId,{pedido_id:operationId}),{method:'GET',credentials:'same-origin',cache:'no-store',headers});
    }else{
     // Same opaque request across reloads. Re-send content only after a deliberate submit.
     writeTabRequest(requestKey,JSON.stringify({id:operationId}));
     const command:Command={operationId,kind,text,...(kind==='decisao'&&activityId?{activityId}:{})};
-    response=await fetch(endpoint,{method:'POST',credentials:'same-origin',
+    response=await fetch(endpoint+discussionQuery(groupId),{method:'POST',credentials:'same-origin',
      headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(command)});
    }
    const result=await response.json();
    if(!response.ok){
+    // A first, explicitly rejected request never reached the writer. A prior
+    // request with an uncertain result keeps its original recovery key.
+    if(mode==='send'&&!prior&&[400,413,415,422].includes(response.status)){
+     setMessage(result.message??'Revise a mensagem antes de enviar.');
+     if(parseTabRequest(storedRequest(requestKey))?.id===operationId)writeTabRequest(requestKey,null);
+     return;
+    }
     setMessage(mode==='recover'&&response.status===404
      ?'O envio ainda não pôde ser confirmado. Confira novamente ou informe os mesmos dados para repetir o mesmo pedido.'
      :result.message??'Não foi possível registrar.');
@@ -54,11 +67,18 @@ export function ProjectDiscussionComposer({projectId,viewerScope,canWrite,activi
    }
    const entryId=mode==='recover'&&result.recovered===true?result.id:result.entry?.id;
    if(typeof entryId!=='string'||! /^[a-f0-9-]{36}$/i.test(entryId))throw new Error('Resposta incompleta.');
-   if(parseTabRequest(storedRequest(requestKey,true))?.id===operationId)writeTabRequest(requestKey,null);
-   setText('');
-   setActivityId('');
-   setMessage(mode==='recover'?'Registro recuperado.':result.message);
    setConfirmed(entryId);
+   setMessage(mode==='recover'?'Registro recuperado.':result.message);
+   if(mode==='send'){
+    setText('');
+    setActivityId('');
+   }
+   // A storage failure after the server returned a receipt must not turn an
+   // acknowledged send into an error or trigger another write.
+   try{
+    writeTabRequest(receiptKey,JSON.stringify({id:entryId}));
+    if(parseTabRequest(storedRequest(requestKey))?.id===operationId)writeTabRequest(requestKey,null);
+   }catch{/* The server receipt remains visible in this render. */}
    router.refresh();
   }catch(error){
    setMessage(error instanceof ActivityError?error.message:'Não foi possível confirmar o envio. Verifique o pedido anterior nesta aba antes de repetir.');
@@ -73,30 +93,35 @@ export function ProjectDiscussionComposer({projectId,viewerScope,canWrite,activi
   if(ready&&canWrite&&text.trim())void resolve('send');
  }
 
- return <form onSubmit={submit} aria-busy={busy}>
-  {previous&&<div>
-   <p>O envio anterior pode já ter sido gravado. Verificar não envia de novo. Você pode verificar enquanto esta mesma aba estiver aberta.{canWrite?' Para repeti-lo, informe os mesmos dados.':''}</p>
+ return <form className="dt-composer" onSubmit={submit} aria-busy={busy}>
+  {previous&&<div className="dt-composer-recovery">
+   <p>O envio anterior pode já ter sido gravado. Verificar não envia de novo. Você pode verificar enquanto esta mesma aba estiver aberta.{canWrite?' Para repetir, informe os mesmos dados.':''}</p>
    <button type="button" disabled={!ready||busy} onClick={()=>void resolve('recover')}>Verificar se já foi gravado</button>
   </div>}
-  {canWrite?<><p>As pessoas com acesso ao projeto verão seu nome junto ao registro.</p>
-  <fieldset disabled={!ready||busy}>
-   <label htmlFor="tipo-conversa">Tipo de registro</label>
-   <select id="tipo-conversa" value={kind} onChange={event=>setKind(event.target.value as Command['kind'])}>
-    <option value="comentario">Comentário</option><option value="decisao">Registro de decisão por participante</option>
-   </select>
-   <label htmlFor="texto-conversa">{kind==='decisao'?'Decisão e próximo passo':'Comentário'}</label>
-   <textarea id="texto-conversa" value={text} onChange={event=>setText(event.target.value)} required maxLength={4000} rows={4}/>
-   {kind==='decisao'&&<p>Este registro tem sua autoria. A aprovação institucional segue o fluxo de governança.</p>}
-   {kind==='decisao'&&activities.length>0&&<>
-    <label htmlFor="atividade-conversa">Vincular atividade deste projeto</label>
-    <select id="atividade-conversa" value={activityId} onChange={event=>setActivityId(event.target.value)}>
-     <option value="">Escolher depois</option>
-     {activities.map(activity=><option key={activity.id} value={activity.id}>{activity.title}</option>)}
-    </select>
-   </>}
-  </fieldset>
-  <button type="submit" disabled={!ready||busy||!text.trim()}>{previous?'Repetir o mesmo envio':'Registrar no fio'}</button></>:<p>Sua permissão neste projeto é de leitura.</p>}
-  {message&&<p aria-live="polite">{message}</p>}
-  {confirmed&&<Link href={`/dashboard/projetos/${projectId}/conversa?registro=${confirmed}#registro-${confirmed}`}>Abrir o registro confirmado</Link>}
+  {canWrite?<fieldset className="dt-composer-fieldset" disabled={!ready||busy}>
+   {groupId&&groupName&&<p className="dt-composer-destination" id="conversa-destino"><GroupSymbol groupId={groupId}/> Para <strong>{groupName}</strong></p>}
+   <label className="dt-visually-hidden" htmlFor="texto-conversa">{kind==='decisao'?'Decisão e próximo passo':'Comentário'}</label>
+   <textarea id="texto-conversa" value={text} onChange={event=>setText(event.target.value)} required maxLength={4000} rows={2}
+    aria-describedby={groupId&&groupName?"conversa-destino conversa-audiencia":"conversa-audiencia"} placeholder={kind==='decisao'?'Qual foi a decisão?':'Escreva uma mensagem…'}/>
+   {kind==='decisao'&&<div className="dt-composer-decision">
+    <p>Este registro tem sua autoria. A aprovação institucional segue o fluxo de governança.</p>
+    {activities.length>0&&<>
+     <label htmlFor="atividade-conversa">Vincular atividade deste projeto</label>
+     <select id="atividade-conversa" value={activityId} onChange={event=>setActivityId(event.target.value)}>
+      <option value="">Escolher depois</option>
+      {activities.map(activity=><option key={activity.id} value={activity.id}>{activity.title}</option>)}
+     </select>
+    </>}
+   </div>}
+   <div className="dt-composer-toolbar">
+    <button className="dt-composer-mode" type="button" onClick={()=>setKind(kind==='decisao'?'comentario':'decisao')}>
+     <CommunityIcon name={kind==='decisao'?'chat':'edit'}/>{kind==='decisao'?'Voltar à mensagem':'Escrever uma decisão'}
+    </button>
+    <button type="submit" disabled={!ready||busy||!text.trim()}><CommunityIcon name="send"/>{previous?'Repetir o mesmo envio':kind==='decisao'?'Registrar decisão':'Enviar mensagem'}</button>
+   </div>
+   <p className="dt-composer-audience" id="conversa-audiencia">Seu nome acompanha a mensagem neste {groupId?'grupo':'projeto'}.</p>
+  </fieldset>:<p>Sua permissão nesta conversa é de leitura.</p>}
+  {message&&<p className="dt-composer-feedback" role={confirmed?'status':'alert'}><strong>{confirmed?'Enviado. ':'Confira o envio. '}</strong>{message}</p>}
+  {latestConfirmed&&!previous&&<p className="dt-composer-feedback"><Link href={`/dashboard/projetos/${projectId}/conversa${discussionQuery(groupId,{registro:latestConfirmed})}#registro-${latestConfirmed}`}>Abrir o registro confirmado</Link></p>}
  </form>;
 }

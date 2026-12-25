@@ -28,6 +28,7 @@ export function ideaView(idea: Idea): IdeaView {
   delete view.owner_id;
   return view as IdeaView;
 }
+export type ConnectIdeaContext = { id: string; version: number; title: string; text: string };
 export type CreateIdea = {
   title: string;
   originalText: string;
@@ -142,6 +143,16 @@ export function createIdeasService(transaction: Transaction = withTransaction) {
     async get(owner: string, id: string): Promise<Idea> {
       checkOwner(owner); checkIdeaId(id);
       return asOwner(owner, 'ler_privado', db => owned(db, owner, id));
+    },
+    async connectContext(owner: string, id: string, version: number): Promise<ConnectIdeaContext | null> {
+      checkOwner(owner); checkIdeaId(id);
+      if (!Number.isSafeInteger(version) || version < 1) throw new IdeasError(422, 'Versão inválida.');
+      return asOwner(owner, 'ler_privado', async db => {
+        const { rows } = await db.query<ConnectIdeaContext>(
+          'select id, version, title, coalesce(revised_text, original_text) as text from public.ideias_privadas where owner_id=$1 and id=$2 and version::bigint=$3',
+          [owner, id, version]);
+        return rows[0] ?? null;
+      });
     },
     async recover(owner: string, id: string): Promise<Idea> {
       checkOwner(owner); checkIdeaId(id);

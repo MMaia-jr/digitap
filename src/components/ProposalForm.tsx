@@ -23,14 +23,16 @@ const subjectLabels: Record<SubjectType, string> = {
   pessoa_fisica: 'Pessoa física', coletivo_informal: 'Coletivo informal',
   organizacao: 'Organização', nao_informado: 'Não informado',
 };
-export function ProposalForm({ initialIdea, onSave, canInterpret = true, referenceIdeas = [] }: {
+export function ProposalForm({ initialIdea, initialReference, onSave, canInterpret = true, referenceIdeas = [] }: {
   initialIdea?: IdeaView;
+  initialReference?: string;
   onSave?: (draft: ProposalDraft) => Promise<void>;
   canInterpret?: boolean;
   referenceIdeas?: IdeaView[];
 }) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
-  const [text, setText] = useState(initialIdea?.revised_text ?? initialIdea?.original_text ?? '');
+  const [text, setText] = useState(initialIdea?.revised_text ?? initialIdea?.original_text ??
+    (initialReference ? 'Mensagem de origem: '+initialReference+'\n\n' : ''));
   const textRef = useRef(text);
   const [title, setTitle] = useState(initialIdea?.title ?? '');
   const [operation, setOperation] = useState<PreparedInterpretation | null>(null);

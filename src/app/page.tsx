@@ -37,7 +37,7 @@ export default async function Home(){
  const demonstrationGroup=result.activities.length>0&&result.activities.every(activity=>demonstrationMarker(activity.descricao));
  const publish=viewer.kind==='ready'?viewer.dashboard:'/login';
  return <div className={'home-feed '+styles.page} data-home-terminal>
-  <section className={styles.hero} data-vis-hero data-brand-territory aria-labelledby="home-title">
+  <section id="territorio-digital" className={styles.hero} data-vis-hero data-brand-territory aria-labelledby="home-title">
    <div className={styles.intro}>
     <p className={styles.eyebrow}>DigItap / Beta experimental</p>
     <p className={styles.signature}>Do território para o mundo</p>

@@ -2,6 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {Client} from 'pg';
 import {afterAll,afterEach,beforeAll,expect,it,vi} from 'vitest';
 vi.mock('server-only',()=>({}));
+import {createCommunityProjectGroup} from '../../src/lib/communities/private-community.server';
 import {createProjectDiscussion} from '../../src/lib/discussions/service.server';
 import {createActivityService} from '../../src/lib/activities/service.server';
 import {createMemoryImporter} from '../../src/lib/memory/import.server';
@@ -9,6 +10,7 @@ import {createMemoryService} from '../../src/lib/memory/service.server';
 import type {Transaction} from '../../src/lib/database.server';
 
 const dsn=process.env.DIGITAP_IDEAS_PILOT_TEST_SQL;
+const groupFixture=process.env.DIGITAP_GROUP_DISCUSSION_FIXTURE==='1';
 const clients:Client[]=[];
 const pids=new Map<Client,number>();
 let primary:Client;
@@ -134,6 +136,78 @@ async function assertBlocked(waiting:Client,blocker:Client){
 const revoke=(client:Client,subject:string,projectId:string)=>client.query(
  "update public.vinculos_colaboracao set status='recusado' where sujeito_id=$1 and projeto_id=$2",[subject,projectId]);
 
+it.skipIf(!dsn||!groupFixture)('isola a audiência de grupo no rollback, preserva a síntese privada e serializa a revogação',async()=>{
+ // Apply schema-review.sql in fixture setup as the disposable schema owner.
+ const {rows:[schema]}=await observer.query("select to_regclass('public.memorias_grupo_privado') is not null as ready");
+ expect(schema.ready).toBe(true);
+ vi.stubEnv('DIGITAP_PRIVATE_COMMUNITY','enabled');
+ vi.stubEnv('DIGITAP_BETA_PERIMETER','closed');
+ vi.stubEnv('DIGITAP_ACCESS_MODE','invite-only');
+ try{
+  const a=await person('Titular do grupo'),b=await person('Pessoa do grupo'),x=await person('Pessoa fora do grupo');
+  const projectId=await project(a.subject);
+  await grant(b.subject,projectId);
+  await grant(x.subject,projectId);
+  const {rows:[community]}=await observer.query("insert into public.comunidades_privadas(titular_id,nome) values ($1,'Comunidade sintética') returning id",[a.subject]);
+  const {rows:[group]}=await observer.query("insert into public.grupos_privados(comunidade_id,titular_id,projeto_id,nome) values($1,$2,$3,'Grupo sintético') returning id",[community.id,a.subject,projectId]);
+  const membership=(client:Client,active:boolean)=>client.query(
+   'update public.vinculos_colaboracao set grupo_privado_id=$3 where projeto_id=$1 and sujeito_id=$2',
+   [projectId,b.subject,active?group.id:null]);
+  await membership(observer,true);
+  const asGroup=(client:Client,id:string)=>createProjectDiscussion({actor:authenticated(id),transaction:tx(client),groupId:group.id});
+  const asA=asGroup(primary,a.id),asB=asGroup(second,b.id),asX=asGroup(observer,x.id);
+  const source=await asA.send(projectId,{operationId:randomUUID(),kind:'decisao',text:'Decisão privada da comunidade.'});
+  const thread=await asA.read(projectId);
+  const memory=await asA.saveMemory(projectId,{entryId:source.entry.id,title:'Decisão da comunidade',summary:'Síntese privada revisada pela pessoa titular.'},
+   thread.viewerScope,'https://beta-homolog.digitap.com.br');
+  expect((await asB.read(projectId)).entries).toMatchObject([{id:source.entry.id}]);
+  await expect(asX.read(projectId)).rejects.toMatchObject({status:404});
+  expect((await discussion(observer,x.id).read(projectId)).entries).toEqual([]);
+  const {rows:[acl]}=await observer.query(`select
+   has_table_privilege('authenticated','public.comentarios_grupo_privado','SELECT') as public_reader,
+   has_table_privilege('anon','public.comentarios_grupo_privado','SELECT') as anonymous_reader`);
+  expect(acl).toEqual({public_reader:false,anonymous_reader:false});
+  await expect(observer.query(`insert into public.registros_memoria(
+   id,versao,sujeito_id,conta_id,pedido_id,titulo,texto,natureza,qualificacao,inicio,fim,precisao,fontes,limites,publica,conteudo_sha256)
+   select id,2,sujeito_id,conta_id,$2,titulo,texto,natureza,qualificacao,inicio,fim,precisao,fontes,limites,true,conteudo_sha256
+   from public.registros_memoria where id=$1 and versao=1`,[memory.id,randomUUID()])).rejects.toMatchObject({code:'23514'});
+  const command={operationId:randomUUID(),kind:'comentario',text:'Contribuição com recibo perdido'};
+  const writeFirst=await asB.send(projectId,command);
+  const newSession=await connect();
+  await expect(asGroup(newSession,b.id).recover(projectId,command.operationId)).resolves.toEqual({id:writeFirst.entry.id,recovered:true});
+  await expect(asGroup(newSession,b.id).send(projectId,command)).resolves.toMatchObject({repeated:true,entry:{id:writeFirst.entry.id}});
+  await primary.query('begin');
+  await membership(primary,false);
+  const denied=asB.send(projectId,{...command,operationId:randomUUID()}).then(()=>null,error=>error);
+  try{await assertBlocked(second,primary);}finally{await primary.query('commit');}
+  expect(await denied).toMatchObject({status:404});
+  await expect(asB.recover(projectId,command.operationId)).rejects.toMatchObject({status:404});
+  expect((await discussion(observer,b.id).read(projectId)).entries).toEqual([]);
+  const {rows:[count]}=await observer.query('select count(*)::int as amount from public.comentarios_grupo_privado where grupo_id=$1 and pedido_id=$2',[group.id,command.operationId]);
+  expect(count.amount).toBe(1);
+
+  await membership(observer,true);
+  let signalEntered!:()=>void, continueCommit!:()=>void;
+  const entered=new Promise<void>(resolve=>{signalEntered=resolve;});
+  const release=new Promise<void>(resolve=>{continueCommit=resolve;});
+  const paused=createProjectDiscussion({actor:authenticated(b.id),groupId:group.id,
+   transaction:tx(second,async()=>{signalEntered();await release;})});
+  const next={...command,operationId:randomUUID()};
+  const pending=paused.send(projectId,next).then(result=>({result}),error=>({error}));
+  await Promise.race([entered,pending]);
+  await primary.query('begin');
+  await primary.query("set local statement_timeout='4s'");
+  const removal=membership(primary,false).then(()=>null,error=>error);
+  try{await assertBlocked(primary,second);}finally{continueCommit();}
+  expect(await pending).toHaveProperty('result.entry');
+  expect(await removal).toBeNull();
+  await primary.query('commit');
+  await expect(asB.recover(projectId,next.operationId)).rejects.toMatchObject({status:404});
+ }finally{
+  vi.unstubAllEnvs();
+ }
+});
+
 it.skipIf(!dsn)('ordena revogação e escrita nos dois sentidos e bloqueia a recuperação após commit da revogação',async()=>{
  const a=await person('Titular concorrente'),b=await person('Participante concorrente'),x=await person('Terceira identidade');
  const projectId=await project(a.subject);
@@ -195,4 +269,66 @@ it.skipIf(!dsn)('exige autoridade de edição e estado vigente da presença sem 
  await expect(asB.read(projectId)).rejects.toMatchObject({status:404});
  await expect(asB.recover(projectId,input.operationId)).rejects.toMatchObject({status:404});
  expect((await discussion(observer,a.id).read(projectId)).entries).toMatchObject([{id:receipt.entry.id,autor:'Presença histórica'}]);
+});
+
+it.skipIf(!dsn)('associa uma síntese à Memória Viva com autoria e sem duplicar nem copiar o fio',async()=>{
+ const owner=await person('Titular da síntese'),member=await person('Colaborador da síntese');
+ const projectId=await project(owner.subject);
+ await grant(member.subject,projectId);
+ const asOwner=discussion(primary,owner.id),asMember=discussion(second,member.id);
+ const source=await asOwner.send(projectId,{operationId:randomUUID(),kind:'decisao',text:'Mensagem original da conversa.'});
+ const thirdParty=await asMember.send(projectId,{operationId:randomUUID(),kind:'comentario',text:'Mensagem privada de terceiro.'});
+ const thread=await asOwner.read(projectId);
+ const origin='https://beta-homolog.digitap.com.br';
+ const command={entryId:source.entry.id,title:'Decisão documentada',summary:'Síntese escolhida pelo titular para esta memória.'};
+ const saved=await asOwner.saveMemory(projectId,command,thread.viewerScope,origin);
+ const replay=await asOwner.saveMemory(projectId,command,thread.viewerScope,origin);
+ expect(replay).toEqual({id:saved.id,repeated:true});
+ await expect(asOwner.saveMemory(projectId,{...command,entryId:thirdParty.entry.id},thread.viewerScope,origin)).rejects.toMatchObject({status:404});
+ await expect(asMember.saveMemory(projectId,command,(await asMember.read(projectId)).viewerScope,origin)).rejects.toMatchObject({status:404});
+ const memory=createMemoryService({actor:authenticated(owner.id),transaction:tx(await connect())});
+ await expect(memory.history(saved.id)).resolves.toMatchObject([{id:saved.id,version:1,public:false,projectIds:[projectId],text:command.summary,sources:[
+  {author:'Titular da síntese',url:`${origin}/dashboard/projetos/${projectId}/conversa?registro=${source.entry.id}#registro-${source.entry.id}`},
+  expect.any(Object),
+ ]}]);
+});
+
+
+it.skipIf(!dsn||!groupFixture)('cria e alterna grupos da mesma comunidade com públicos e históricos independentes',async()=>{
+ vi.stubEnv('DIGITAP_PRIVATE_COMMUNITY','enabled');
+ vi.stubEnv('DIGITAP_BETA_PERIMETER','closed');
+ vi.stubEnv('DIGITAP_ACCESS_MODE','invite-only');
+ vi.stubEnv('DIGITAP_BETA_PROJECT_DISCUSSION','enabled');
+ try{
+  const owner=await person('Titular multigrupo'),member=await person('Colaborador de um grupo');
+  const {rows:[community]}=await observer.query(
+   "insert into public.comunidades_privadas(titular_id,nome) values($1,'Comunidade multigrupo') returning id",[owner.subject]);
+  const request=randomUUID();
+  const create=(client:Client,id:string)=>createCommunityProjectGroup({actor:authenticated(id),transaction:tx(client)});
+  await expect(create(primary,member.id)(community.id,'Grupo indevido',randomUUID())).rejects.toMatchObject({status:404});
+  const [first,retry]=await Promise.all([
+   create(primary,owner.id)(community.id,'Desenvolvimento',request),
+   create(second,owner.id)(community.id,'Desenvolvimento',request),
+  ]);
+  expect(first).toEqual(retry);
+  await expect(create(primary,owner.id)(community.id,'Desenvolvimento',randomUUID())).rejects.toMatchObject({status:409});
+  const research=await create(primary,owner.id)(community.id,'Pesquisa',randomUUID());
+  const {rows}=await observer.query(
+   'select id,projeto_id from public.grupos_privados where comunidade_id=$1 order by nome',[community.id]);
+  expect(rows).toEqual([{id:first.id,projeto_id:first.projectId},{id:research.id,projeto_id:research.projectId}]);
+  await grant(member.subject,first.projectId);
+  await observer.query('update public.vinculos_colaboracao set grupo_privado_id=$1 where projeto_id=$2 and sujeito_id=$3',
+   [first.id,first.projectId,member.subject]);
+  const thread=(client:Client,id:string,groupId:string)=>createProjectDiscussion({actor:authenticated(id),transaction:tx(client),groupId});
+  const sent=await thread(second,member.id,first.id).send(first.projectId,{
+   operationId:randomUUID(),kind:'comentario',text:'Contribuição privada de Desenvolvimento.',
+  });
+  const fresh=await connect();
+  expect((await thread(fresh,member.id,first.id).read(first.projectId)).entries).toMatchObject([{id:sent.entry.id}]);
+  expect((await thread(fresh,owner.id,research.id).read(research.projectId)).entries).toEqual([]);
+  await expect(thread(fresh,member.id,research.id).read(first.projectId)).rejects.toMatchObject({status:404});
+  await expect(thread(fresh,member.id,research.id).read(research.projectId)).rejects.toMatchObject({status:404});
+ }finally{
+  vi.unstubAllEnvs();
+ }
 });

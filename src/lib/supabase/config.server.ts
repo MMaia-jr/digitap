@@ -1,8 +1,19 @@
 import 'server-only';
 
 export const betaHosts = ['beta-homolog.digitap.com.br', 'digitap-beta-fechado-20261116.vercel.app'] as const;
+export const betaPreviewOriginMode = 'vercel-beta-preview';
+const betaPreviewHost = /^digitap-beta-fechado-20261116-[a-z0-9]+-digitap\.vercel\.app$/;
 export function appOrigin(){
   const origin=process.env.APP_ORIGIN??(process.env.NODE_ENV==='production'?undefined:'http://127.0.0.1:3215');
+  if(origin===betaPreviewOriginMode){
+    const host=process.env.VERCEL_URL;
+    if(process.env.NODE_ENV!=='production'||process.env.VERCEL!=='1'||process.env.VERCEL_ENV!=='preview'||
+       process.env.VERCEL_PROJECT_ID!=='prj_4VYoWBzr1DrF52gD67qTxzL1Lcma'||
+       process.env.DIGITAP_BETA_PERIMETER!=='closed'||!host||host.split('.')[0].length>63||!betaPreviewHost.test(host)){
+      throw new Error('Origem do Preview da Beta inválida.');
+    }
+    return `https://${host}`;
+  }
   if(process.env.NODE_ENV==='production'){
     if(!origin)throw new Error('APP_ORIGIN ausente.');
     const parsed=new URL(origin);

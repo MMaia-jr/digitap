@@ -2,7 +2,7 @@ import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import { NextRequest } from 'next/server';
 import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 
-const auth = vi.hoisted(() => ({getUser:vi.fn(),account:vi.fn(),presence:vi.fn()}));
+const auth = vi.hoisted(() => ({getUser:vi.fn(),account:vi.fn(),presence:vi.fn(),admission:vi.fn()}));
 vi.mock('@supabase/ssr', () => ({createServerClient: () => ({auth})}));
 vi.mock('server-only',()=>({}));
 vi.mock(import('../../src/lib/supabase/config.server'), async importOriginal => ({
@@ -119,6 +119,41 @@ it('uses the HTTP authority when the Next.js listener supplies a local URL', asy
 });
 
 const stableOrigin='https://digitap-beta-fechado-20261116.vercel.app';
+const previewOrigin='https://digitap-beta-fechado-20261116-fixture-digitap.vercel.app';
+function configurePreview() {
+  vi.stubEnv('APP_ORIGIN','vercel-beta-preview');
+  vi.stubEnv('VERCEL','1');
+  vi.stubEnv('VERCEL_ENV','preview');
+  vi.stubEnv('VERCEL_PROJECT_ID','prj_4VYoWBzr1DrF52gD67qTxzL1Lcma');
+  vi.stubEnv('VERCEL_URL',new URL(previewOrigin).host);
+}
+it('admits only the exact Beta Preview origin and still requires an admitted presence',async()=>{
+  configurePreview();
+  const login=await proxy(req('/login','GET',{},previewOrigin));
+  expect(login.headers.get('x-middleware-next')).toBe('1');
+  expect((await proxy(req('/meu-espaco','GET',{},previewOrigin))).headers.get('location')).toBe(previewOrigin+'/login');
+  expect((await proxy(req('/login','GET',{},stableOrigin))).status).toBe(421);
+  expect((await proxy(req('/login','GET',{'x-forwarded-host':new URL(stableOrigin).host},previewOrigin))).status).toBe(421);
+  confirm('30000000-0000-4000-8000-000000000072');
+  expect((await proxy(req('/api/atividades','GET',{},previewOrigin))).status).toBe(403);
+  confirm();
+  expect((await proxy(req('/api/atividades','GET',{},previewOrigin))).headers.get('x-middleware-next')).toBe('1');
+});
+it.each([
+  ['VERCEL_ENV','production'],
+  ['VERCEL','0'],
+  ['VERCEL_PROJECT_ID','prj_other'],
+  ['VERCEL_URL','unrelated-digitap.vercel.app'],
+  ['VERCEL_URL','digitap-beta-fechado-20261116-fixture-digitap.vercel.app.invalid'],
+  ['VERCEL_URL','digitap-beta-fechado-20261116-fixture-digitap.vercel.app\n'],
+  ['DIGITAP_BETA_PERIMETER',''],
+  ['DIGITAP_BETA_PARTICIPANT_IDS',''],
+])('fails closed for invalid Beta Preview configuration %s',async(key,value)=>{
+  configurePreview();
+  vi.stubEnv(key,value);
+  expect((await proxy(req('/login','GET',{},previewOrigin))).status).toBe(503);
+  expect(auth.getUser).not.toHaveBeenCalled();
+});
 it('accepts the configured stable Beta host and redirects private pages to its login',async()=>{
   vi.stubEnv('APP_ORIGIN',stableOrigin);
   expect((await proxy(req('/login','GET',{},stableOrigin))).headers.get('x-middleware-next')).toBe('1');
@@ -145,4 +180,56 @@ it('denies a non-Beta origin before calling Auth in a closed deployment',async()
   vi.stubEnv('APP_ORIGIN',wrong);
   expect((await proxy(req('/login','GET',{},wrong))).status).toBe(503);
   expect(auth.getUser).not.toHaveBeenCalled();
+});
+
+it('keeps the selected workspace group through login without opening the conversation anonymously',async()=>{
+ const project='10000000-0000-4000-8000-000000000001';
+ const group='10000000-0000-4000-8000-000000000002';
+ const path='/dashboard/projetos/'+project+'/conversa?grupo='+group;
+ const page=await proxy(req(path));
+ expect(page.status).toBe(307);
+ const login=new URL(page.headers.get('location')!);
+ expect(login.origin).toBe(origin);
+ expect(login.pathname).toBe('/login');
+ expect(login.searchParams.get('continuar')).toBe(path);
+ const post=await proxy(req('/api/projetos/'+project+'/conversa?grupo='+group,'POST'));
+ expect(post.status).toBe(401);
+ expect(post.headers.get('location')).toBeNull();
+});
+
+vi.mock('../../src/lib/beta-admissions/admission.server',()=>({
+  dynamicBetaAdmissions:()=>process.env.DIGITAP_BETA_ADMISSIONS==='database'&&process.env.DIGITAP_BETA_PERIMETER==='closed',
+  dynamicBetaParticipant:auth.admission,
+}));
+it('nega configuração mista e impede que um UUID revogado seja readmitido pela lista estática',async()=>{
+  vi.stubEnv('DIGITAP_BETA_ADMISSIONS','database');
+  confirm();
+  auth.admission.mockResolvedValue(false);
+  expect((await proxy(req('/api/atividades'))).status).toBe(503);
+  expect(auth.admission).not.toHaveBeenCalled();
+  vi.stubEnv('DIGITAP_BETA_PARTICIPANT_IDS','');
+  expect((await proxy(req('/api/atividades'))).status).toBe(403);
+  expect(auth.admission).toHaveBeenCalledExactlyOnceWith(actor);
+});
+it('passa para a autorização do conteúdo só com admissão dinâmica vigente',async()=>{
+  vi.stubEnv('DIGITAP_BETA_ADMISSIONS','database');
+  vi.stubEnv('DIGITAP_BETA_PARTICIPANT_IDS','');
+  confirm();
+  auth.admission.mockResolvedValue(true);
+  expect((await proxy(req('/api/atividades'))).headers.get('x-middleware-next')).toBe('1');
+});
+
+it('routes only the enabled Codex POST to independent agent authentication on the exact Preview', async () => {
+  const path = '/api/beta/codex';
+  expect((await proxy(req(path, 'POST'))).status).toBe(401);
+  configurePreview();
+  vi.stubEnv('DIGITAP_CODEX_GROUP_PILOT', 'enabled');
+  vi.stubEnv('DIGITAP_PRIVATE_COMMUNITY', 'enabled');
+  vi.stubEnv('DIGITAP_BETA_PROJECT_DISCUSSION', 'enabled');
+  expect((await proxy(req(path, 'POST', {}, previewOrigin))).headers.get('x-middleware-next')).toBe('1');
+  expect((await proxy(req(path, 'GET', {}, previewOrigin))).status).toBe(401);
+  expect((await proxy(req(path + '/other', 'POST', {}, previewOrigin))).status).toBe(401);
+  expect((await proxy(req(path, 'POST', { 'x-forwarded-host': 'outside.example' }, previewOrigin))).status).toBe(421);
+  vi.stubEnv('DIGITAP_CODEX_GROUP_PILOT', 'disabled');
+  expect((await proxy(req(path, 'POST', {}, previewOrigin))).status).toBe(401);
 });

@@ -20,6 +20,10 @@ export interface AuthGateway {
   logout(): Promise<ProviderResult>;
   currentUser(): Promise<VerifiedUser | null>;
   account(userId: string): Promise<AccessAccount | null>;
+  admitLogin?(user: VerifiedUser): Promise<void>;
+  validateBetaInvite?(user: VerifiedUser): Promise<void>;
+  recordBetaInvite?(user: VerifiedUser): Promise<void>;
+  validateBetaReset?(user: VerifiedUser): Promise<void>;
   registerOrganization(userId: string, name: string, channel?: string): Promise<{ organizacao_id: string }>;
   registerPerson?(userId: string, name: string): Promise<{ sujeito_id: string }>;
 }
@@ -142,8 +146,9 @@ export async function executeAuth(action: AuthAction, input: unknown, gateway: A
         if (result.error || !result.session || !hasConfirmedIdentity(result.user)) {
           throw new FlowError(401,loginMessage);
         }
+        await gateway.admitLogin?.(result.user);
         const account=await gateway.account(result.user.id); activeLoginAccount(account,result.user);
-        return {message:'Acesso confirmado.',next:'/'};
+        return {message:'Acesso confirmado.',next:!account&&gateway.admitLogin?'/cadastro/pessoa-fisica/completar':'/'};
       });
     }
     if (action === 'recover') {
@@ -166,8 +171,11 @@ export async function executeAuth(action: AuthAction, input: unknown, gateway: A
       try {
         const verified=await gateway.verify(hash,action==='invite'?'invite':'recovery'); provider(verified);
         if (verified.error || !verified.session || !hasConfirmedIdentity(verified.user)) throw new FlowError(422,'Link inválido ou expirado. Solicite um novo link.');
+        if(action==='invite')await gateway.validateBetaInvite?.(verified.user);
+        else await gateway.validateBetaReset?.(verified.user);
         const changed=await gateway.changePassword(pass); provider(changed);
         if (changed.error) throw new FlowError(422,'Não foi possível alterar a senha. Solicite um novo link.');
+        if(action==='invite')await gateway.recordBetaInvite?.(verified.user);
       } finally { const ended=await gateway.logout(); provider(ended); if(ended.error) throw unavailable(); }
       return action==='invite'
         ? {message:'Convite aceito. Entre para continuar.',next:'/login'}

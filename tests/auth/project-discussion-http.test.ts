@@ -1,6 +1,7 @@
 import {afterEach,beforeEach,expect,it,vi} from 'vitest';
 import type {Sql} from '../../src/lib/database.server';
 import {GET,POST} from '../../src/app/api/projetos/[id]/conversa/route';
+import {POST as saveMemory} from '../../src/app/api/projetos/[id]/conversa/memoria/route';
 vi.mock('server-only',()=>({}));
 const {query,user}=vi.hoisted(()=>({
  query:vi.fn<(...args:unknown[])=>Promise<{rows:unknown[]}>>(),
@@ -46,4 +47,32 @@ it('resolve o recibo por GET com escopo verificável, sem texto nem cache',async
  expect(response.headers.get('cache-control')).toContain('no-store');
  expect(await response.json()).toEqual({recovered:true,id});
  expect(query.mock.calls[1][1]).toEqual([project,account,presence,operation]);
+});
+
+it('recusa leitura, escrita, recibo e associação HTTP de colaborador que perdeu somente o grupo',async()=>{
+ vi.stubEnv('DIGITAP_PRIVATE_COMMUNITY','enabled');
+ const grouped=url+'?grupo='+id;
+ const headers={...scope,'x-digitap-discussion-scope':account+':'+presence+':'+id,origin,'content-type':'application/json'};
+ const request=(endpoint:string,input:unknown)=>new Request(endpoint,{method:'POST',headers,body:JSON.stringify(input)});
+ for(const act of [
+  ()=>GET(new Request(grouped),params),
+  ()=>GET(new Request(grouped+'&pedido_id='+operation,{headers}),params),
+  ()=>POST(request(grouped,{operationId:operation,kind:'comentario',text:'Mensagem sem grupo'}),params),
+  ()=>saveMemory(request(url+'/memoria?grupo='+id,{entryId:operation,title:'Memória restrita',summary:'Síntese privada do grupo.'}),params),
+ ]){
+  query.mockResolvedValueOnce({rows:[{conta_id:account,sujeito_id:presence,titular_projeto:false}]})
+   .mockResolvedValueOnce({rows:[{id,membro:false}]});
+  const response=await act();
+  expect(response.status).toBe(404);
+  expect(response.headers.get('cache-control')).toContain('no-store');
+ }
+ expect(query.mock.calls).toHaveLength(8);
+ expect(query.mock.calls.every(([sql])=>!String(sql).includes('comentarios_grupo_privado'))).toBe(true);
+});
+
+it('rejeita grupo duplicado ou malformado antes de consultar a audiência',async()=>{
+ for(const queryString of ['?grupo=','?grupo='+id+'&grupo='+id]){
+  expect((await GET(new Request(url+queryString),params)).status).toBe(404);
+ }
+ expect(query).not.toHaveBeenCalled();
 });

@@ -3,6 +3,7 @@ import { adminClient } from '../../../lib/supabase/admin.server';
 import { appOrigin, mutationOrigins } from '../../../lib/supabase/config.server';
 import { createGateway } from '../../../lib/auth/gateway.server';
 import { oauthDestination } from '../../../lib/auth/oauth.server';
+import {workspaceLoginReturn} from '../../../lib/auth/workspace-login-return';
 import { privateHeaders } from '../../../lib/auth/http.server';
 import {authorRecordReturn,cooperationReturn,ideaReturn,discoveryReturn,commerceReturn} from '../../../lib/auth/author-record-return';
 
@@ -20,7 +21,7 @@ export async function GET(request: Request) {
     if (error) throw error;
     const gateway = createGateway(client, adminClient, clear);
     const destination=await oauthDestination(gateway);
-    return redirect(destination==='/'?(commerceReturn(url.searchParams.get('comercio'),url.searchParams.get('pedido'),url.searchParams.get('presenca'))??cooperationReturn(url.searchParams.get('cooperacao'))??authorRecordReturn(url.searchParams.get('atividade'))??ideaReturn(url.searchParams.get('ideia'),url.searchParams.get('versao'))??discoveryReturn(url.searchParams.get('modelo'),url.searchParams.get('necessidade'))??destination):destination);
+    return redirect(destination==='/'?(workspaceLoginReturn(url.searchParams.get('continuar'))??commerceReturn(url.searchParams.get('comercio'),url.searchParams.get('pedido'),url.searchParams.get('presenca'))??cooperationReturn(url.searchParams.get('cooperacao'))??authorRecordReturn(url.searchParams.get('atividade'))??ideaReturn(url.searchParams.get('ideia'),url.searchParams.get('versao'))??discoveryReturn(url.searchParams.get('modelo'),url.searchParams.get('necessidade'))??destination):destination);
   } catch {
     clear();
     return redirect('/login?status=oauth-falhou');

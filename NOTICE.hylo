@@ -1,0 +1,12 @@
+Hylo
+Copyright 2020 Holo Ltd
+
+This product includes software developed by Terran Collective (https://terran.io).
+
+The adapted selector was taken from apps/web/src/store/selectors/hasResponsibilityForGroup.js
+in Hylozoic/hylo at a733ba16f37220348eaf2f9d9b372ba2be4bfd84 under Apache-2.0.
+The DigItap adaptation replaces Redux/ORM state with the current, scoped membership.
+The community directory also adapts the GroupsList/GroupCell pattern from
+apps/web/src/components/GroupsList/GroupsList.js at the same commit. It maps
+the existing DigItap audience and project links to native Next routes.
+See LICENSE.hylo for the upstream Apache License 2.0.

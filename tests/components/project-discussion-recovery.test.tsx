@@ -13,7 +13,7 @@ it('recupera após resposta perdida e recarga sem persistir texto ou emitir outr
  vi.stubGlobal('fetch',request);
  const initial=render(<ProjectDiscussionComposer {...props}/>);
  fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Texto privado da fixture'}});
- fireEvent.click(screen.getByRole('button',{name:'Registrar no fio'}));
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
  await waitFor(()=>expect(request).toHaveBeenCalledTimes(1));
  const operation=JSON.parse(request.mock.calls[0][1].body).operationId;
  expect(Object.values(sessionStorage)).toContain(JSON.stringify({id:operation}));
@@ -30,11 +30,59 @@ it('recupera após resposta perdida e recarga sem persistir texto ou emitir outr
  fireEvent.click(await screen.findByRole('button',{name:recoveryButton}));
  await screen.findByText('Registro recuperado.');
  expect(request.mock.calls[1]).toEqual([expect.stringContaining('pedido_id='+operation),expect.objectContaining({method:'GET',cache:'no-store'})]);
- expect(sessionStorage.length).toBe(0);
+ expect(Object.values(sessionStorage)).toEqual([JSON.stringify({id:entryId})]);
  expect(screen.getByRole('link',{name:'Abrir o registro confirmado'}).getAttribute('href')).toContain('registro='+entryId);
  request.mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Registro salvo.'}));
  fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Nova intenção'}});
- fireEvent.click(screen.getByRole('button',{name:'Registrar no fio'}));
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
  await screen.findByText('Registro salvo.');
  expect(JSON.parse(request.mock.calls[2][1].body).operationId).not.toBe(operation);
+});
+
+it('mantém um recibo navegável após recarga sem guardar o texto ou enviar de novo',async()=>{
+ const request=vi.fn().mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Registro salvo.'}));
+ vi.stubGlobal('fetch',request);
+ const initial=render(<ProjectDiscussionComposer {...props}/>);
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Texto somente no histórico'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ await screen.findByText('Registro salvo.');
+ initial.unmount();
+ const other=render(<ProjectDiscussionComposer {...props} viewerScope="account-b:presence-b"/>);
+ expect(screen.queryByRole('link',{name:'Abrir o registro confirmado'})).toBeNull();
+ other.unmount();
+ render(<ProjectDiscussionComposer {...props}/>);
+ expect(screen.getByRole('link',{name:'Abrir o registro confirmado'}).getAttribute('href')).toContain('registro='+entryId);
+ expect(JSON.stringify(sessionStorage)).not.toContain('Texto somente no histórico');
+ expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('orienta corrigir uma mensagem recusada e permite uma nova tentativa',async()=>{
+ const request=vi.fn().mockResolvedValueOnce(Response.json({message:'Revise o texto.'},{status:422}))
+  .mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Registro salvo.'}));
+ vi.stubGlobal('fetch',request);
+ render(<ProjectDiscussionComposer {...props}/>);
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Primeira versão'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ await screen.findByText('Revise o texto.');
+ expect(screen.queryByRole('button',{name:recoveryButton})).toBeNull();
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Texto corrigido'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ await screen.findByText('Registro salvo.');
+ expect(JSON.parse(request.mock.calls[0][1].body).operationId).not.toBe(JSON.parse(request.mock.calls[1][1].body).operationId);
+});
+
+it('não apresenta o recibo anterior como confirmação do envio atual incerto',async()=>{
+ const request=vi.fn()
+  .mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Registro salvo.'}))
+  .mockRejectedValueOnce(new Error('Resposta perdida'));
+ vi.stubGlobal('fetch',request);
+ render(<ProjectDiscussionComposer {...props}/>);
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Mensagem confirmada'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ await screen.findByRole('link',{name:'Abrir o registro confirmado'});
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Mensagem sem resposta'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ await screen.findByText(/Não foi possível confirmar/);
+ expect(screen.queryByRole('link',{name:'Abrir o registro confirmado'})).toBeNull();
+ expect(screen.getByRole('button',{name:recoveryButton})).toBeTruthy();
 });

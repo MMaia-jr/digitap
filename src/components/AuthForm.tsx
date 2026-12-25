@@ -3,6 +3,7 @@ import { useEffect,useRef,useState,useSyncExternalStore,type FormEvent } from 'r
 import { browserClient } from '../lib/supabase/browser';
 import { newPasswordError, newPasswordHelp } from '../lib/auth/password-policy';
 import {authorRecordReturn,cooperationReturn,ideaReturn,discoveryReturn,commerceReturn} from '../lib/auth/author-record-return';
+import {workspaceLoginReturn} from '../lib/auth/workspace-login-return';
 const subscribeHydration=()=>()=>{};
 type Mode='complete_pf'|'signup'|'signup_pf'|'signin'|'recover'|'confirm'|'reset'|'invite'|'organization'|'signout';
 const config={
@@ -12,8 +13,8 @@ const config={
  signup_pf:{endpoint:'/api/auth/cadastro-pf',label:'Criar acesso como pessoa física'},
 };
 const destinations=new Set(['/','/cadastro/pessoa-fisica/completar','/dashboard','/dashboard/organizacao','/dashboard/pessoa-fisica','/admin/atividades','/login','/login?status=senha-atualizada']);
-export function AuthForm({mode,tokenHash,onNavigate,returnActivityId,returnCooperationId,returnIdeaId,returnIdeaVersion,returnTemplateId,returnNeedId,returnCommerce,returnPurchaseId,returnSubjectId}:{mode:Mode;tokenHash?:string;onNavigate?:(path:string)=>void;returnActivityId?:string;returnCooperationId?:string;returnIdeaId?:string;returnIdeaVersion?:string;returnTemplateId?:string;returnNeedId?:string;returnCommerce?:string;returnPurchaseId?:string;returnSubjectId?:string}){
- const resume=mode==='signin'?(commerceReturn(returnCommerce,returnPurchaseId,returnSubjectId)??cooperationReturn(returnCooperationId)??authorRecordReturn(returnActivityId)??ideaReturn(returnIdeaId,returnIdeaVersion)??discoveryReturn(returnTemplateId,returnNeedId)):null;
+export function AuthForm({mode,tokenHash,onNavigate,returnActivityId,returnCooperationId,returnIdeaId,returnIdeaVersion,returnTemplateId,returnNeedId,returnCommerce,returnPurchaseId,returnSubjectId,returnWorkspace}:{mode:Mode;tokenHash?:string;onNavigate?:(path:string)=>void;returnActivityId?:string;returnCooperationId?:string;returnIdeaId?:string;returnIdeaVersion?:string;returnTemplateId?:string;returnNeedId?:string;returnCommerce?:string;returnPurchaseId?:string;returnSubjectId?:string;returnWorkspace?:string}){
+ const resume=mode==='signin'?(workspaceLoginReturn(returnWorkspace)??commerceReturn(returnCommerce,returnPurchaseId,returnSubjectId)??cooperationReturn(returnCooperationId)??authorRecordReturn(returnActivityId)??ideaReturn(returnIdeaId,returnIdeaVersion)??discoveryReturn(returnTemplateId,returnNeedId)):null;
  const ready=useSyncExternalStore(subscribeHydration,()=>true,()=>false);
  const [pending,setPending]=useState(false);const [feedback,setFeedback]=useState<{message:string;error:boolean;fields?:Record<string,string>}|null>(null);const summary=useRef<HTMLDivElement>(null);
  const inFlight=useRef(false);
@@ -51,6 +52,7 @@ export function AuthForm({mode,tokenHash,onNavigate,returnActivityId,returnCoope
    if(inFlight.current)return;inFlight.current=true;setPending(true);setFeedback(null);
    try{
      const callback=new URL('/auth/callback',window.location.origin);
+     if(returnWorkspace&&workspaceLoginReturn(returnWorkspace))callback.searchParams.set('continuar',returnWorkspace);
      if(commerceReturn(returnCommerce,returnPurchaseId,returnSubjectId)){callback.searchParams.set('comercio',returnCommerce!);if(returnPurchaseId)callback.searchParams.set('pedido',returnPurchaseId);if(returnSubjectId)callback.searchParams.set('presenca',returnSubjectId);}
      if(returnCooperationId&&cooperationReturn(returnCooperationId))callback.searchParams.set('cooperacao',returnCooperationId);
      else if(resume&&returnActivityId)callback.searchParams.set('atividade',returnActivityId);

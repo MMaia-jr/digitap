@@ -1,4 +1,5 @@
 import 'server-only';
+import { requireBetaParticipant } from '../beta-admissions/admission.server';
 import { withTransaction, type Sql, type Transaction } from '../database.server';
 import type { createPrivateFileService } from './private-files.server';
 
@@ -10,6 +11,7 @@ type Scope = 'upload' | 'read';
 
 async function authorizedRecord(sql: Sql,
   actorId: string, registroId: string, scope: Scope, arquivoId?: string) {
+  await requireBetaParticipant(sql,actorId);
   const target = await sql.query<{tipo: string}>(`
     select s.tipo from public.registros_realizacao r
     join public.atividades a on a.id = r.atividade_id

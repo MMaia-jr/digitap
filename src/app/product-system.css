@@ -189,7 +189,7 @@ html { scroll-padding-top:var(--focus-clearance); }
 
 /* digitap-terminal:start */
 /* One interface grammar for every page; home keeps the detailed art, workspaces keep task density. */
-body[data-digitap-interface="terminal"] {
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) {
  color-scheme:dark;
  --paper:#050b14; --surface:#0a1522; --soft:#0d1c2c;
  --ink:#e3f5f6; --muted:#adc4d0; --accent:#00e5ff; --forest:#0a1825;
@@ -210,35 +210,35 @@ body[data-digitap-interface="terminal"] {
  background:radial-gradient(ellipse at 90% 0%,#151c34 0,transparent 46%),var(--paper);
  color:var(--ink); font-family:ui-monospace,Menlo,Consolas,monospace;
 }
-body[data-digitap-interface="terminal"] main { max-width:var(--page-width); padding-top:20px; }
-body[data-digitap-interface="terminal"] .app-header { background:#07121e; border-bottom:1px solid var(--line); box-shadow:none; }
-body[data-digitap-interface="terminal"] .app-header nav { font-family:ui-monospace,Menlo,Consolas,monospace; }
-body[data-digitap-interface="terminal"] .app-header nav>a { color:var(--ink); }
-body[data-digitap-interface="terminal"] .app-header .nav-login { border-color:var(--accent); }
-body[data-digitap-interface="terminal"] .app-header nav>.nav-create { background:var(--accent); color:#050b14; }
-body[data-digitap-interface="terminal"] .app-header nav>.nav-create:hover { background:#80f2ff; color:#050b14; }
-body[data-digitap-interface="terminal"] .skip { background:var(--accent); color:#050b14; }
-body[data-digitap-interface="terminal"] .activity-card h3 a { color:var(--ink); }
-body[data-digitap-interface="terminal"] .activity-card .card-date { color:var(--muted); }
-body[data-digitap-interface="terminal"] .activity-card .card-organizer { color:var(--muted); }
-body[data-digitap-interface="terminal"]>footer { background:var(--paper); color:var(--muted); border-top:1px solid var(--line); }
-body[data-digitap-interface="terminal"] :is(a,button,summary):focus-visible { outline:3px solid #ff79cd; outline-offset:4px; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) main { max-width:var(--page-width); padding-top:20px; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header { background:#07121e; border-bottom:1px solid var(--line); box-shadow:none; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav { font-family:ui-monospace,Menlo,Consolas,monospace; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>a { color:var(--ink); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .nav-login { border-color:var(--accent); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>.nav-create { background:var(--accent); color:#050b14; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>.nav-create:hover { background:#80f2ff; color:#050b14; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .skip { background:var(--accent); color:#050b14; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .activity-card h3 a { color:var(--ink); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .activity-card .card-date { color:var(--muted); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .activity-card .card-organizer { color:var(--muted); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace])))>footer { background:var(--paper); color:var(--muted); border-top:1px solid var(--line); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) :is(a,button,summary):focus-visible { outline:3px solid #ff79cd; outline-offset:4px; }
 @media(max-width:760px) {
- body[data-digitap-interface="terminal"] main { padding-top:16px; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) main { padding-top:16px; }
 }
 @media(prefers-reduced-motion:reduce) {
- body[data-digitap-interface="terminal"],body[data-digitap-interface="terminal"] * { scroll-behavior:auto!important; animation:none!important; transition:none!important; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))),body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) * { scroll-behavior:auto!important; animation:none!important; transition:none!important; }
 }
-body[data-digitap-interface="terminal"] .terminal-frame { display:flex; justify-content:space-between; gap:1rem; margin-bottom:18px; padding-bottom:8px; border-bottom:1px dashed var(--line); color:var(--accent); font-size:11px; letter-spacing:.08em; }
-body[data-digitap-interface="terminal"] :is(.product-intro,.workspace-heading) { padding-bottom:16px; border-bottom:1px solid var(--line); }
-body[data-digitap-interface="terminal"] .product-aside { border-left:2px solid var(--accent); }
-body[data-digitap-interface="terminal"] :is(.button-outline,.product-page button[type=button]:not(.button-primary),.workspace-page button[type=button]:not(.button-primary)) { color:var(--accent); }
-body[data-digitap-interface="terminal"] .app-header nav button { background:var(--soft); color:var(--ink); }
-body[data-digitap-interface="terminal"] .feedback.error { background:var(--danger-surface); }
-body[data-digitap-interface="terminal"] :is(input:not([type=checkbox]):not([type=radio]),textarea,select) { border-color:var(--control-line); }
-body[data-digitap-interface="terminal"] :is(input,textarea,select)::placeholder { color:var(--muted); opacity:1; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .terminal-frame { display:flex; justify-content:space-between; gap:1rem; margin-bottom:18px; padding-bottom:8px; border-bottom:1px dashed var(--line); color:var(--accent); font-size:11px; letter-spacing:.08em; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) :is(.product-intro,.workspace-heading) { padding-bottom:16px; border-bottom:1px solid var(--line); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .product-aside { border-left:2px solid var(--accent); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) :is(.button-outline,.product-page button[type=button]:not(.button-primary),.workspace-page button[type=button]:not(.button-primary)) { color:var(--accent); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav button { background:var(--soft); color:var(--ink); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .feedback.error { background:var(--danger-surface); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) :is(input:not([type=checkbox]):not([type=radio]),textarea,select) { border-color:var(--control-line); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) :is(input,textarea,select)::placeholder { color:var(--muted); opacity:1; }
 @media print {
- body[data-digitap-interface="terminal"] { color-scheme:light; --paper:#ffffff; --surface:#ffffff; --soft:#f0f3ee; --ink:#173b2b; --muted:#425d51; --accent:#205336; --forest:#173b2b; --on-accent:#ffffff; --line:#b6cbb6; --control-line:#6c8578;
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) { color-scheme:light; --paper:#ffffff; --surface:#ffffff; --soft:#f0f3ee; --ink:#173b2b; --muted:#425d51; --accent:#205336; --forest:#173b2b; --on-accent:#ffffff; --line:#b6cbb6; --control-line:#6c8578;
   --success:#176044; --success-surface:#e1f3e7; --warning:#74550f; --warning-surface:#fff0ca;
   --info:#2e5f94; --info-surface:#e4edf9; --subtle:#535353; --subtle-surface:#ededed;
   --error:#923d30; --danger-surface:#fbece9;
@@ -250,42 +250,42 @@ body[data-digitap-interface="terminal"] :is(input,textarea,select)::placeholder 
 
 /* territorial-shell:start */
 /* Same mark and palette across the existing header and the home; no domain changes. */
-body[data-digitap-interface="terminal"] .app-header { position:sticky; inset:auto; top:0; z-index:100; background:var(--paper); -webkit-backdrop-filter:none; backdrop-filter:none; border-top:2px solid var(--accent); }
-body[data-digitap-interface="terminal"] .app-header .app-header-inner { max-width:1440px; width:100%; padding:14px var(--page-gutter); display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:nowrap; }
-body[data-digitap-interface="terminal"] .app-header .app-header-inner .brand { margin:0; min-width:0; flex-shrink:0; }
-body[data-digitap-interface="terminal"] .app-header .digitap-logo { gap:10px; }
-body[data-digitap-interface="terminal"] .app-header .digitap-symbol { width:44px; height:44px; animation:none; filter:none; }
-body[data-digitap-interface="terminal"] .app-header .digitap-name { font-family:inherit; font-size:27px; font-weight:800; letter-spacing:-.045em; color:var(--ink); background:none; -webkit-text-fill-color:currentColor; filter:none; }
-body[data-digitap-interface="terminal"] .app-header .digitap-tagline { color:var(--muted); font-size:7px; letter-spacing:.05em; }
-body[data-digitap-interface="terminal"] .app-header nav[aria-label="Navegação principal"] { position:static; inset:auto; display:flex; width:auto; flex-basis:auto; flex-wrap:nowrap; justify-content:flex-end; gap:20px; padding:0; border:0; box-shadow:none; background:none; font-size:13px; }
-body[data-digitap-interface="terminal"] .app-header nav>a { min-height:44px; display:inline-flex; align-items:center; padding:8px 0; }
-body[data-digitap-interface="terminal"] .app-header nav>.nav-login { padding:8px 16px; border:1px solid var(--accent); border-radius:4px; color:var(--accent); position:static; }
-body[data-digitap-interface="terminal"] .app-header nav>.nav-create { padding:8px 16px; border-radius:4px; }
-body[data-digitap-interface="terminal"] .app-header .header-tools { position:relative; }
-body[data-digitap-interface="terminal"] .app-header .header-tools-panel { top:calc(100% + 8px); bottom:auto; right:0; max-height:65dvh; overflow:auto; min-width:210px; max-width:calc(100vw - 32px); background:var(--surface); }
-body[data-digitap-interface="terminal"]:has(.home-feed[data-home-terminal]) main { max-width:1440px; }
-body[data-digitap-interface="terminal"]:has(.home-feed[data-home-terminal]) .terminal-frame { display:none; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header { position:sticky; inset:auto; top:0; z-index:100; background:var(--paper); -webkit-backdrop-filter:none; backdrop-filter:none; border-top:2px solid var(--accent); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .app-header-inner { max-width:1440px; width:100%; padding:14px var(--page-gutter); display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:nowrap; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .app-header-inner .brand { margin:0; min-width:0; flex-shrink:0; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .digitap-logo { gap:10px; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .digitap-symbol { width:44px; height:44px; animation:none; filter:none; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .digitap-name { font-family:inherit; font-size:27px; font-weight:800; letter-spacing:-.045em; color:var(--ink); background:none; -webkit-text-fill-color:currentColor; filter:none; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .digitap-tagline { color:var(--muted); font-size:7px; letter-spacing:.05em; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav[aria-label="Navegação principal"] { position:static; inset:auto; display:flex; width:auto; flex-basis:auto; flex-wrap:nowrap; justify-content:flex-end; gap:20px; padding:0; border:0; box-shadow:none; background:none; font-size:13px; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>a { min-height:44px; display:inline-flex; align-items:center; padding:8px 0; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>.nav-login { padding:8px 16px; border:1px solid var(--accent); border-radius:4px; color:var(--accent); position:static; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>.nav-create { padding:8px 16px; border-radius:4px; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .header-tools { position:relative; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .header-tools-panel { top:calc(100% + 8px); bottom:auto; right:0; max-height:65dvh; overflow:auto; min-width:210px; max-width:calc(100vw - 32px); background:var(--surface); }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))):has(.home-feed[data-home-terminal]) main { max-width:1440px; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))):has(.home-feed[data-home-terminal]) .terminal-frame { display:none; }
 @media(max-width:767px) {
- body[data-digitap-interface="terminal"] { padding-bottom:0; }
- body[data-digitap-interface="terminal"] .app-header .app-header-inner { display:grid; grid-template-columns:minmax(0,1fr); padding:10px 16px 4px; gap:6px; min-height:0; }
- body[data-digitap-interface="terminal"] .app-header .digitap-symbol { width:30px; height:30px; }
- body[data-digitap-interface="terminal"] .app-header .digitap-name { font-size:23px; }
- body[data-digitap-interface="terminal"] .app-header .digitap-tagline { display:none; }
- body[data-digitap-interface="terminal"] .app-header nav[aria-label="Navegação principal"] { width:100%; justify-content:space-between; gap:6px; flex-wrap:wrap; font-size:11px; }
- body[data-digitap-interface="terminal"] .app-header nav>a,body[data-digitap-interface="terminal"] .app-header nav>details>summary { padding:8px 4px; min-height:44px; border-radius:4px; font-size:11px; }
- body[data-digitap-interface="terminal"] .app-header nav>.nav-login,body[data-digitap-interface="terminal"] .app-header nav>.nav-create { padding:8px; }
- body[data-digitap-interface="terminal"] .app-header .app-header-inner { position:relative; }
- body[data-digitap-interface="terminal"] .app-header .app-header-inner .brand { padding-right:60px; }
- body[data-digitap-interface="terminal"] .app-header .header-tools { position:absolute; top:4px; right:12px; }
- body[data-digitap-interface="terminal"] .app-header .header-tools-panel { min-width:210px; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) { padding-bottom:0; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .app-header-inner { display:grid; grid-template-columns:minmax(0,1fr); padding:10px 16px 4px; gap:6px; min-height:0; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .digitap-symbol { width:30px; height:30px; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .digitap-name { font-size:23px; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .digitap-tagline { display:none; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav[aria-label="Navegação principal"] { width:100%; justify-content:space-between; gap:6px; flex-wrap:wrap; font-size:11px; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>a,body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>details>summary { padding:8px 4px; min-height:44px; border-radius:4px; font-size:11px; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>.nav-login,body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header nav>.nav-create { padding:8px; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .app-header-inner { position:relative; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .app-header-inner .brand { padding-right:60px; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .header-tools { position:absolute; top:4px; right:12px; }
+ body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .header-tools-panel { min-width:210px; }
 }
-@media print { body[data-digitap-interface="terminal"] .app-header { position:static; } }
+@media print { body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header { position:static; } }
 /* territorial-shell:end */
 
 /* Approved horizontal mark: native crop, proportional raster, no synthetic vector. */
 .digitap-logo .digitap-approved-logo { display:block; width:256px; max-width:100%; height:auto; object-fit:contain; }
-body[data-digitap-interface="terminal"] .app-header .app-header-inner { padding-block:4px; }
-body[data-digitap-interface="terminal"] .app-header { background:#050b14; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header .app-header-inner { padding-block:4px; }
+body[data-digitap-interface="terminal"]:where(:not(:has([data-dt-workspace]))) .app-header { background:#050b14; }
 @media(max-width:1099px) {
  .digitap-logo .digitap-approved-logo { width:208px; }
 }
