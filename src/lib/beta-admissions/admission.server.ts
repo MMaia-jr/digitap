@@ -107,7 +107,7 @@ export async function admitBetaSignIn(actorId: string, generation: unknown) {
 export async function requireBetaOwner(sql: Sql, actorId: string) {
   if (actorId !== betaOwner()) throw new BetaAdmissionError(403, 'Acesso indisponível para esta conta.');
   const account = await sql.query(
-    "select id from public.contas_acesso where auth_user_id=$1 and papel='publicador' and situacao='ativa' and organizacao_id is null for share",
+    "select id from public.contas_acesso where auth_user_id=$1 and papel in ('publicador','editor') and situacao='ativa' and organizacao_id is null for share",
     [actorId],
   );
   if (account.rows.length !== 1) throw new BetaAdmissionError(403, 'Acesso indisponível para esta conta.');
