@@ -1,14 +1,17 @@
 import { beforeEach, expect, it, vi } from 'vitest';
+import { ActivityError } from '../../src/lib/activities/domain';
 vi.mock('server-only',()=>({}));
 const calls=vi.hoisted(()=>({
-  request:vi.fn(),status:vi.fn(),claim:vi.fn(),list:vi.fn(),decide:vi.fn(),
+  request:vi.fn(),status:vi.fn(),claim:vi.fn(),rememberedStatus:vi.fn(),renew:vi.fn(),list:vi.fn(),decide:vi.fn(),
 }));
 vi.mock('../../src/lib/discussions/coop-browser-admission.server',()=>({
   browserAdmissionScope:()=>({ownerId:'11111111-1111-4111-8111-111111111111',
     projectId:'22222222-2222-4222-8222-222222222222',groupId:'33333333-3333-4333-8333-333333333333',
     activityId:'44444444-4444-4444-8444-444444444444'}),
   requestBrowserAdmission:calls.request,browserAdmissionStatus:calls.status,
-  claimBrowserAdmission:calls.claim,listBrowserAdmissions:calls.list,decideBrowserAdmission:calls.decide,
+  claimBrowserAdmission:calls.claim,rememberedBrowserStatus:calls.rememberedStatus,
+  renewBrowserAdmission:calls.renew,
+  listBrowserAdmissions:calls.list,decideBrowserAdmission:calls.decide,
 }));
 vi.mock('../../src/lib/supabase/config.server',()=>({appOrigin:()=> 'https://beta.example.invalid'}));
 import * as ingress from '../../src/app/api/beta/coop-ingress/route';
@@ -28,7 +31,9 @@ async function entrySession(){
 beforeEach(()=>{vi.clearAllMocks();calls.request.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',status:'pending'});
   calls.status.mockResolvedValue({status:'unavailable'});
   calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString()});
-  calls.list.mockResolvedValue({requests:[],sources:[],relations:[]});calls.decide.mockResolvedValue({status:'approved'});});
+  calls.renew.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+900_000).toISOString(),remembered:true});
+  calls.rememberedStatus.mockResolvedValue(true);
+  calls.list.mockResolvedValue({requests:[],sources:[],relations:[],continuations:[]});calls.decide.mockResolvedValue({status:'approved'});});
 
 it('GET de ingresso não solicita nem concede autoridade',async()=>{
   const session=await entrySession();
@@ -124,4 +129,76 @@ it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:view.headers.get('set-cookie')!.split(';')[0]},
     body:new URLSearchParams({action:'deny',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf})}));
   expect(accepted.status).toBe(303);expect(calls.decide).toHaveBeenCalledTimes(1);
+});
+
+it('Codex exercita a renovação HTTP completa do mesmo cliente sem novo pedido ao titular',async()=>{
+  const original=await entrySession();
+  calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'approved'});
+  calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString(),remembered:true});
+  const claimed=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:original.cookie},
+    body:new URLSearchParams({action:'claim',csrf:original.csrf})}));
+  expect(claimed.status).toBe(200);
+  const remembered=claimed.headers.getSetCookie().find(value=>value.startsWith('__Host-digitap-coop-remember='))!.split(';')[0];
+  expect(remembered.split('=')[1]).toBe(original.cookie.split('=')[1]);
+  const next=await ingress.GET(request('/api/beta/coop-ingress',{headers:{cookie:remembered}}));
+  expect(await next.clone().text()).toContain('Continuar trabalho');
+  const pending=next.headers.get('set-cookie')!.split(';')[0];
+  const nextCsrf=(await next.text()).match(/name="csrf" value="([a-f0-9]{64})"/)![1];
+  expect(pending).not.toBe(original.cookie);
+  const renewed=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:`${remembered}; ${pending}`},
+    body:new URLSearchParams({action:'renew',csrf:nextCsrf})}));
+  expect(renewed.status).toBe(200);
+  expect(calls.renew).toHaveBeenCalledWith(expect.anything(),remembered.split('=')[1],pending.split('=')[1]);
+  expect(calls.request).not.toHaveBeenCalled();
+  expect(calls.decide).not.toHaveBeenCalled();
+});
+
+it('a renovação recusa outra sessão, CSRF errado e relação revogada',async()=>{
+  const original=await entrySession();
+  const remembered=`__Host-digitap-coop-remember=${'a'.repeat(64)}`;
+  const noClient=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:original.cookie},
+    body:new URLSearchParams({action:'renew',csrf:original.csrf})}));
+  expect(noClient.status).toBe(401);
+  const wrongCsrf=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:`${original.cookie}; ${remembered}`},
+    body:new URLSearchParams({action:'renew',csrf:'0'.repeat(64)})}));
+  expect(wrongCsrf.status).toBe(403);
+  calls.renew.mockRejectedValue(new ActivityError(404,'Admissão indisponível.'));
+  const revoked=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:`${original.cookie}; ${remembered}`},
+    body:new URLSearchParams({action:'renew',csrf:original.csrf})}));
+  expect(revoked.status).toBe(404);
+  expect(calls.renew).toHaveBeenCalledTimes(1);
+  calls.rememberedStatus.mockResolvedValue(false);
+  const ended=await ingress.GET(request('/api/beta/coop-ingress',{headers:{cookie:remembered}}));
+  expect(await ended.text()).toContain('A relação deste cliente terminou');
+  expect(ended.headers.getSetCookie()).toContainEqual(expect.stringContaining('__Host-digitap-coop-remember=;'));
+});
+
+it('titular aprova em um ato com fonte vinculada e escolha explícita do par',async()=>{
+  const answer='77777777-7777-4777-8777-777777777777';
+  calls.list.mockResolvedValue({requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',
+    created_at:new Date(),claim_deadline:new Date(Date.now()+60_000),continuation_id:null,remembered:false}],
+    sources:[],relations:[],continuations:[{id:answer,text:'Resposta Codex autorizável'}]});
+  const view=await owner.GET(request('/meu-espaco/beta/coop'));
+  const html=await view.text();
+  expect(html).toContain('registra automaticamente um Comentário de autorização');
+  expect(html).toContain('name="source" value="inline"');
+  expect(html).toContain('value="" selected>Escolha explicitamente o trabalho');
+  expect(html).toContain(`value="${answer}"`);
+  expect(html).toContain('name="remembered"');
+  const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
+  const headers={origin,'content-type':'application/x-www-form-urlencoded',cookie:view.headers.get('set-cookie')!.split(';')[0]};
+  const incomplete=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
+    body:new URLSearchParams({action:'approve',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf,source:'inline',continuation:'',minutes:'15',remembered:'yes'})}));
+  expect(incomplete.status).toBe(422);
+  expect(calls.decide).not.toHaveBeenCalled();
+  const accepted=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
+    body:new URLSearchParams({action:'approve',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf,source:'inline',continuation:answer,minutes:'15',remembered:'yes'})}));
+  expect(accepted.status).toBe(303);
+  expect(calls.decide).toHaveBeenCalledWith(expect.anything(),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'approve','inline',15,undefined,answer,true);
 });

@@ -57,7 +57,7 @@ it('vincula nova fonte humana e resposta histórica exata em mandato Muse de rev
   expect(insert?.[1]).toEqual([ids.group,ids.codex,'d'.repeat(64),5,expect.any(Date),
     'Muse/TxAI','revisar',ids.binding]);
   const update=fixture.queries.find(([sql])=>sql.includes('update digitap_beta.coop_browser_requests set status='));
-  expect(update?.[1]).toEqual([ids.request,ids.human,ids.binding,ids.mandate,ids.owner,5,false,ids.codex]);
+  expect(update?.[1]).toEqual([ids.request,ids.human,ids.binding,ids.mandate,ids.owner,5,false,ids.codex,false]);
 });
 
 it('recusa par histórico sem cadeia de autoria e não emite concessão',async()=>{

@@ -14,7 +14,7 @@ type Scope = { ownerId: string; projectId: string; groupId: string; activityId: 
 type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_id: string;
   activity_id: string; status: 'pending'|'approved'|'denied'|'revoked'; claim_deadline: Date;
   source_id: string|null; continuation_id: string|null; approved_minutes: number|null; mandate_id: string|null;
-  binding_id: string|null; reused_binding: boolean };
+  binding_id: string|null; reused_binding: boolean; remembered: boolean; remembered_last_used: Date|null };
 const unavailable = () => new ActivityError(404, 'Admissão indisponível.');
 const conflict = () => new ActivityError(409, 'O pedido já recebeu outra decisão.');
 
@@ -56,7 +56,8 @@ async function checkedOwner(sql: Sql, scope: Scope, actor: string) {
 async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=false): Promise<Pending|undefined> {
   if (!/^[a-f0-9]{64}$/.test(secret)) return;
   const { rows:[row] } = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
-    status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding
+    status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
+    remembered,remembered_last_used
     from digitap_beta.coop_browser_requests
     where session_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
     [digest(secret),scope.groupId,scope.activityId]);
@@ -110,17 +111,72 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
       [row.mandate_id,digest(secret),scope.groupId,row.agent]);
     if (!grant) throw unavailable();
     await sql.query(`update digitap_beta.coop_browser_requests
-      set claimed_at=coalesce(claimed_at,clock_timestamp()) where id=$1`,[row.id]);
-    return { agent:row.agent,expiresAt:grant.expires.toISOString() };
+      set claimed_at=coalesce(claimed_at,clock_timestamp()),
+          remembered_last_used=case when remembered then coalesce(remembered_last_used,clock_timestamp()) else null end
+      where id=$1`,[row.id]);
+    return { agent:row.agent,expiresAt:grant.expires.toISOString(),remembered:row.remembered };
+  });
+}
+
+export async function rememberedBrowserStatus(scope: Scope, secret: string) {
+  if (!/^[a-f0-9]{64}$/.test(secret)) return false;
+  return withTransaction(async sql => {
+    const row=await pendingBySecret(sql,scope,secret);
+    if (!row || row.status!=='approved' || row.agent!=='Muse/TxAI' || !row.remembered ||
+        !row.remembered_last_used || row.remembered_last_used.getTime()<=Date.now()-30*24*60*60*1000 ||
+        !row.binding_id || !row.mandate_id) return false;
+    const {rowCount}=await sql.query(`select 1 from public.vinculos_clientes_coop v
+      join public.mandatos_codex_grupo m on m.vinculo_cliente=v.id and m.agente=v.agente
+      where v.id=$1 and m.id=$2 and v.revogado_em is null and m.revogado_em is null
+        and v.emissor='digitap-owner-attested-relation-v1'`,[row.binding_id,row.mandate_id]);
+    return rowCount===1;
+  });
+}
+
+/** Reuse the owner's exact, revocable relation after proving possession of the
+ * same browser credential. Each renewal gets a new, short mandate. */
+export async function renewBrowserAdmission(scope: Scope, rememberedSecret: string, sessionSecret: string) {
+  if (!/^[a-f0-9]{64}$/.test(rememberedSecret) || !/^[a-f0-9]{64}$/.test(sessionSecret) ||
+      rememberedSecret === sessionSecret) throw unavailable();
+  return withTransaction(async sql => {
+    await sql.query('set transaction isolation level read committed');
+    const row = await pendingBySecret(sql,scope,rememberedSecret,true);
+    if (!row || row.status !== 'approved' || row.agent !== 'Muse/TxAI' || !row.remembered ||
+        !row.continuation_id || !row.binding_id || !row.mandate_id || !row.remembered_last_used ||
+        row.remembered_last_used.getTime() <= Date.now()-30*24*60*60*1000) throw unavailable();
+    const {rows:[current]} = await sql.query<{id:string;digest:string;expires:Date;
+      revoked:Date|null;relation_revoked:Date|null}>(`select m.id,m.credencial_sha256 as digest,
+      m.expira_em as expires,m.revogado_em as revoked,v.revogado_em as relation_revoked
+      from public.mandatos_codex_grupo m join public.vinculos_clientes_coop v
+        on v.id=m.vinculo_cliente and v.agente=m.agente
+      where m.id=$1 and m.grupo_id=$2 and m.agente='Muse/TxAI'
+        and m.finalidade='revisar' and m.solicitacao_id=$3 and v.id=$4
+        and v.emissor='digitap-owner-attested-relation-v1' for share of m,v`,
+      [row.mandate_id,scope.groupId,row.continuation_id,row.binding_id]);
+    if (!current || current.revoked || current.relation_revoked) throw unavailable();
+    if (current.digest === digest(sessionSecret)) {
+      if (current.expires.getTime() <= Date.now()) throw unavailable();
+      return {agent:row.agent,expiresAt:current.expires.toISOString(),remembered:true};
+    }
+    if (current.expires.getTime() > Date.now()) await sql.query(`update public.mandatos_codex_grupo
+      set revogado_em=clock_timestamp() where id=$1 and revogado_em is null`,[current.id]);
+    const {rows:[next]} = await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
+      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
+      values($1,$2,$3,clock_timestamp()+interval '15 minutes','Muse/TxAI','revisar',$4)
+      returning id,expira_em as expires`,
+      [scope.groupId,row.continuation_id,digest(sessionSecret),row.binding_id]);
+    await sql.query(`update digitap_beta.coop_browser_requests
+      set mandate_id=$2,remembered_last_used=clock_timestamp() where id=$1`,[row.id,next.id]);
+    return {agent:row.agent,expiresAt:next.expires.toISOString(),remembered:true};
   });
 }
 
 export async function listBrowserAdmissions(scope: Scope) {
   const actor = await owner();
   return withTransaction(async sql => {
-    await checkedOwner(sql,scope,actor);
+    const viewer=await checkedOwner(sql,scope,actor);
     const {rows:requests} = await sql.query<{id:string;agent:BrowserAgent;status:string;created_at:Date;
-      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null}>(`select id,agent,status,created_at,claim_deadline,source_id,continuation_id,mandate_id,binding_id
+      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean}>(`select id,agent,status,created_at,claim_deadline,source_id,continuation_id,mandate_id,binding_id,remembered
       from digitap_beta.coop_browser_requests where group_id=$1 and activity_id=$2
       order by created_at desc limit 20`,[scope.groupId,scope.activityId]);
     const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string}>(`
@@ -133,22 +189,37 @@ export async function listBrowserAdmissions(scope: Scope) {
       select c.id,c.autor_nome as author,left(c.texto,180) as text,c.criado_em as created_at
       from public.comentarios_grupo_privado c where c.grupo_id=$1 and c.atividade_id=$2
         and c.tipo='comentario' order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId]);
-    return {requests,sources,relations};
+    const {rows:continuations}=await sql.query<{id:string;text:string}>(`
+      select c.id,left(c.texto,180) as text from public.comentarios_grupo_privado c
+      join public.mandatos_codex_grupo cm on cm.id=c.mandato_codex_id and cm.grupo_id=c.grupo_id
+      join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id and muse.grupo_id=c.grupo_id
+      join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id and mm.grupo_id=c.grupo_id
+      join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
+      where c.grupo_id=$1 and c.atividade_id=$2 and c.autor_nome='Codex' and c.tipo='comentario'
+        and cm.agente='Codex' and cm.finalidade='responder'
+        and muse.autor_nome='Muse/TxAI' and muse.atividade_id=$2
+        and mm.agente='Muse/TxAI' and mm.finalidade='solicitar'
+        and human.autor_conta_id=$3 and human.autor_sujeito_id=$4
+        and human.atividade_id=$2 and human.tipo='comentario'
+      order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id]);
+    return {requests,sources,relations,continuations};
   });
 }
 
 export async function decideBrowserAdmission(scope: Scope, requestId: string,
   action: 'approve'|'deny'|'revoke'|'revokeRelation', sourceId?: string, minutes?: number,
-  relationId?: string, continuationId?: string) {
-  if (!uuid(requestId) || (action === 'approve' && (!sourceId || !uuid(sourceId) ||
+  relationId?: string, continuationId?: string, remembered=false) {
+  if (!uuid(requestId) || (action === 'approve' && (!sourceId || (sourceId !== 'inline' && !uuid(sourceId)) ||
     !Number.isInteger(minutes) || minutes! < 1 || minutes! > 60 ||
     (relationId!==undefined&&!uuid(relationId)) ||
-    (continuationId!==undefined&&(!uuid(continuationId)||continuationId===sourceId))))) throw unavailable();
+    (continuationId!==undefined&&(!uuid(continuationId)||continuationId===sourceId)) ||
+    (remembered&&!continuationId)))) throw unavailable();
   const actor = await owner();
   try { return await withTransaction(async sql => {
     const viewer = await checkedOwner(sql,scope,actor);
     const {rows:[row]} = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
-      status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding
+      status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
+      remembered,remembered_last_used
       from digitap_beta.coop_browser_requests where id=$1 and group_id=$2 and activity_id=$3 for update`,
       [requestId,scope.groupId,scope.activityId]);
     if (!row) throw unavailable();
@@ -177,12 +248,24 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       await sql.query(`update digitap_beta.coop_browser_requests set status='revoked' where id=$1`,[requestId]);
       return {status:'revoked' as const};
     }
-    if (row.status === 'approved' && row.source_id === sourceId &&
+    if (row.status === 'approved' && sourceId !== 'inline' && row.source_id === sourceId &&
       row.continuation_id === (continuationId ?? null) && row.approved_minutes === minutes &&
+      row.remembered === remembered &&
       (row.reused_binding ? relationId===row.binding_id : relationId===undefined)) {
       return {status:'approved' as const};
     }
     if (row.status !== 'pending' || row.claim_deadline.getTime() <= Date.now()) throw conflict();
+    if (sourceId === 'inline') {
+      if (row.agent !== 'Muse/TxAI') throw unavailable();
+      const text=continuationId
+        ? `Autorizo a relação revogável de Muse/TxAI somente nesta atividade para recuperar o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho, com mandatos curtos e autoria própria. Pedido ${requestId}.`
+        : `Autorizo Muse/TxAI a solicitar trabalho somente nesta atividade, com mandato curto, autoria própria e revogação. Pedido ${requestId}.`;
+      const {rows:[created]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
+        (grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
+        values($1,$2,$3,$4,$5,'comentario',$6,$7) returning id`,
+        [scope.groupId,viewer.conta_id,viewer.sujeito_id,viewer.nome_publico,randomUUID(),text,scope.activityId]);
+      sourceId=created.id;
+    }
     const {rows:[source]} = await sql.query<{author:string;subject_id:string|null;account_id:string|null;
       mandate_id:string|null;agent:string|null;expires:Date|null;revoked:Date|null;
       binding_id:string|null;binding_revoked:Date|null;origin_subject:string|null;origin_activity:string|null}>(`
@@ -222,7 +305,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       source.revoked || !source.binding_id || source.binding_revoked || source.origin_subject !== viewer.sujeito_id ||
       source.origin_activity !== scope.activityId || !source.expires ||
       source.expires.getTime() <= Date.now()+5_000) throw unavailable();
-    if (row.agent !== 'Muse/TxAI' && continuationId) throw unavailable();
+    if (row.agent !== 'Muse/TxAI' && (continuationId || remembered)) throw unavailable();
     let bindingId=relationId;
     if(bindingId){
       const {rows:[existing]}=await sql.query<{id:string}>(`select v.id from public.vinculos_clientes_coop v
@@ -246,8 +329,8 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
         row.agent,row.agent === 'Muse/TxAI' ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);
     await sql.query(`update digitap_beta.coop_browser_requests set status='approved',source_id=$2,
       continuation_id=$8,binding_id=$3,reused_binding=$7,mandate_id=$4,
-      decided_by=$5,decided_at=clock_timestamp(),approved_minutes=$6 where id=$1`,
-      [requestId,sourceId,bindingId,mandate.id,actor,minutes,Boolean(relationId),continuationId??null]);
+      decided_by=$5,decided_at=clock_timestamp(),approved_minutes=$6,remembered=$9 where id=$1`,
+      [requestId,sourceId,bindingId,mandate.id,actor,minutes,Boolean(relationId),continuationId??null,remembered]);
     return {status:'approved' as const};
   }); } catch (error) {
     if (error && typeof error === 'object' && 'code' in error && error.code === '23505') throw conflict();

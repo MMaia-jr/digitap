@@ -3,11 +3,13 @@ import { ActivityError } from '../../../../lib/activities/domain';
 import { appOrigin } from '../../../../lib/supabase/config.server';
 import { boundedBody } from '../../../../lib/discussions/coop-mcp.server';
 import { browserAdmissionScope, browserAdmissionStatus, claimBrowserAdmission,
-  requestBrowserAdmission, type BrowserAgent } from '../../../../lib/discussions/coop-browser-admission.server';
+  rememberedBrowserStatus, renewBrowserAdmission, requestBrowserAdmission,
+  type BrowserAgent } from '../../../../lib/discussions/coop-browser-admission.server';
 
 export const runtime = 'nodejs';
 const cookieName = '__Host-digitap-coop-pending';
 const coopCookie = '__Secure-digitap-coop';
+const rememberedCookie = '__Host-digitap-coop-remember';
 const headers = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
   'Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff',
   'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
@@ -28,6 +30,11 @@ function freshEntry(message='') {
   response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
   return response;
 }
+function freshRenewal() {
+  const secret=randomBytes(32).toString('hex');
+  const response=page(`<p>Este cliente tem uma relação autorizada. Confirme para receber um mandato curto na mesma atividade, sem novo pedido ao titular.</p><form method="post">${tokenField(secret)}<button name="action" value="renew">Continuar trabalho</button></form>`);
+  return renew(response,secret);
+}
 
 function canonical(request:Request,origin:string) {
   const target=new URL(request.url),expected=new URL(origin);
@@ -42,6 +49,17 @@ export async function GET(request:Request) {
   if(!scope)return page('<p>Entrada indisponível.</p>',404);
   const origin=appOrigin();
   if(!canonical(request,origin))return page('<p>Destino indisponível.</p>',404);
+  const remembered=values(request,rememberedCookie);
+  if(remembered.length>1)return page('<p>Sessão inválida.</p>',401);
+  if(remembered.length===1) {
+    if(!/^[a-f0-9]{64}$/.test(remembered[0]))return page('<p>Sessão inválida.</p>',401);
+    try {
+      if(await rememberedBrowserStatus(scope,remembered[0]))return freshRenewal();
+      const response=freshEntry('<p>A relação deste cliente terminou. É necessário novo ingresso.</p>');
+      response.headers.append('Set-Cookie',`${rememberedCookie}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`);
+      return response;
+    }catch{return page('<p>Não foi possível conferir a relação.</p>',503);}
+  }
   const cookies=values(request,cookieName);
   if(cookies.length>1)return page('<p>Sessão inválida.</p>',401);
   if(cookies.length===0)return freshEntry();
@@ -78,6 +96,18 @@ export async function POST(request:Request) {
     !timingSafeEqual(Buffer.from(supplied,'hex'),Buffer.from(expected,'hex')))
     return page('<p>Confirmação da sessão inválida.</p>',403);
   try{
+    if(action==='renew'){
+      if(form.has('agent'))return page('<p>Pedido inválido.</p>',422);
+      const remembered=values(request,rememberedCookie);
+      if(remembered.length!==1)return page('<p>Relação indisponível.</p>',401);
+      const grant=await renewBrowserAdmission(scope,remembered[0],cookies[0]);
+      const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
+      if(remaining<1)return page('<p>Concessão expirada.</p>',404);
+      const response=page(`<p>Mandato curto ativo para ${escape(grant.agent)} nesta atividade.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
+      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(900,remaining)}`);
+      response.headers.append('Set-Cookie',`${rememberedCookie}=${remembered[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
+      return response;
+    }
     if(action==='request'){
       const agent=form.get('agent');
       if(agent!=='Muse/TxAI'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
@@ -98,6 +128,7 @@ export async function POST(request:Request) {
       if(remaining<1)return page('<p>Concessão expirada.</p>',404);
       const response=page(`<p>Concessão individual ativa para ${escape(grant.agent)}. Abra a participação autorizada para ler a solicitação.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
       response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(3600,remaining)}`);
+      if(grant.remembered)response.headers.append('Set-Cookie',`${rememberedCookie}=${cookies[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
       return response;
     }
     return page('<p>Operação inválida.</p>',422);

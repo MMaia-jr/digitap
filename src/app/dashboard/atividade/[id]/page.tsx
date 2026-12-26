@@ -24,6 +24,7 @@ import { ActivityDecisions, ActivityTrackingHeading } from '../../../../componen
 import { DigItapWorkspaceIcon } from '../../../../components/DigItapWorkspaceIcon';
 import { getViewer } from '../../../../components/Viewer.server';
 import { projectDiscussion } from '../../../../lib/discussions/service.server';
+import { browserAdmissionScope } from '../../../../lib/discussions/coop-browser-admission.server';
 import styles from '../../../../components/ActivityContinuity.module.css';
 export const dynamic='force-dynamic';
 export default async function ActivityDetail({params,searchParams}:{params:Promise<{id:string}>;searchParams?:Promise<{memoria?:string|string[]}>}){
@@ -81,6 +82,9 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
  const personWorkspace=personal||(viewer?.kind==='ready'&&viewer.dashboard==='/dashboard/pessoa-fisica');
  const cooperationGroup=activity.pode_ler_privado&&activity.projeto_id
   ?await projectDiscussion.availableGroup(activity.projeto_id).catch(()=>null):null;
+ const admissionScope=browserAdmissionScope();
+ const canManageCooperation=Boolean(canPlan&&admissionScope&&admissionScope.activityId===activity.id&&
+  admissionScope.projectId===activity.projeto_id&&admissionScope.groupId===cooperationGroup?.id);
  const backHref=activity.acesso_editorial?'/admin/atividades'
   :personWorkspace?'/dashboard/pessoa-fisica':'/dashboard';
  return <section className="card"><Link className={styles.back} href={backHref}><DigItapWorkspaceIcon name="back"/> Voltar à área restrita</Link><div className={styles.activityTitle}><h1>{activity.titulo}</h1><p>{labels[activity.estado_editorial]}</p></div>{activity.projeto_aprovacao&&<p className="feedback">{activity.projeto_aprovacao==='pendente'?'Aguardando envio ou aprovação da coordenação do projeto.':activity.projeto_aprovacao==='aprovada'?'Atividade aprovada pela coordenação. A publicação depende da revisão editorial.':'Atividade rejeitada pela coordenação. Edite e envie uma nova versão.'} {activity.projeto_parecer}</p>}
@@ -99,6 +103,7 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
      {personWorkspace&&<p><Link href={`/dashboard/pessoa-fisica/atividade/${activity.id}/ajuda`}>Registrar um pedido de ajuda</Link></p>}
     </details>}
     {cooperationGroup&&activity.projeto_id&&<p><Link href={`/dashboard/projetos/${activity.projeto_id}/conversa?grupo=${cooperationGroup.id}&atividade=${activity.id}`}>Abrir a conversa privada desta atividade</Link></p>}
+    {canManageCooperation&&<p><Link href="/meu-espaco/beta/coop">Gerenciar participação de inteligências nesta atividade</Link></p>}
     {originUnavailable&&<p role="alert">Origem privada indisponível.</p>}
     {origin&&<ActivityIdeaOrigin origin={origin}/>}
     {decisionsUnavailable&&<p role="alert">Decisões privadas da origem indisponíveis.</p>}
