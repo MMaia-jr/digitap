@@ -212,18 +212,34 @@ describe('beta cooperation SQL identity', () => {
     production();
     const coop = 'postgresql://digitap_beta_coop:fixture-password@db.pilot.example:5432/postgres';
     vi.stubEnv('DIGITAP_COOP_DB_URL', coop);
+    mock.query.mockImplementation(async sql => sql.includes('from pg_catalog.pg_roles')
+      ? { rows: [{ session_user: 'digitap_beta_coop', current_user: 'digitap_beta_coop', rolsuper: false, rolbypassrls: false }] }
+      : { rows: [] });
     const db = await adapter();
     expect(await db.withCooperationTransaction(operation)).toBe('resultado');
     expect(mock.Pool).toHaveBeenCalledWith(expect.objectContaining({
       connectionString: coop, ssl: expect.objectContaining({ rejectUnauthorized: true }),
     }));
     expect(mock.query.mock.calls.map(([sql]) => sql)).toEqual([
-      'begin', "set local statement_timeout='5s'", "set local lock_timeout='3s'", 'commit',
+      'begin', "set local statement_timeout='5s'", "set local lock_timeout='3s'",
+      expect.stringContaining('from pg_catalog.pg_roles'), 'commit',
     ]);
     await db.withTransaction(operation);
     expect(mock.Pool).toHaveBeenCalledTimes(2);
     await db.closeDatabasePool();
     expect(mock.end).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects a role that the database reports as bypassing RLS', async () => {
+    production();
+    vi.stubEnv('DIGITAP_COOP_DB_URL', 'postgresql://digitap_beta_coop:fixture-password@db.pilot.example:5432/postgres');
+    mock.query.mockImplementation(async sql => sql.includes('from pg_catalog.pg_roles')
+      ? { rows: [{ session_user: 'digitap_beta_coop', current_user: 'digitap_beta_coop', rolsuper: false, rolbypassrls: true }] }
+      : { rows: [] });
+    const db = await adapter();
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    expect(operation).not.toHaveBeenCalled();
+    expect(mock.query).toHaveBeenLastCalledWith('rollback');
   });
 });
 

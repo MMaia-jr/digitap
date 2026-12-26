@@ -68,6 +68,12 @@ export const withCooperationTransaction:Transaction=async operation=>{
  const client=await agentDatabasePool().connect();let discard=false;
  try{
   await client.query('begin');await client.query("set local statement_timeout='5s'");await client.query("set local lock_timeout='3s'");
+  const {rows:[role]}=await client.query<{
+   session_user:string;current_user:string;rolsuper:boolean;rolbypassrls:boolean;
+  }>(`select session_user,current_user,r.rolsuper,r.rolbypassrls
+      from pg_catalog.pg_roles r where r.rolname=current_user`);
+  if(role?.session_user!=='digitap_beta_coop'||role.current_user!=='digitap_beta_coop'||
+     role.rolsuper||role.rolbypassrls)throw invalidConfig();
   const result=await operation(client);await client.query('commit');return result;
  }catch(error){try{await client.query('rollback');}catch{discard=true;}throw error;}
  finally{client.release(discard);}
