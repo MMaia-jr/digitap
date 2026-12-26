@@ -1,5 +1,13 @@
 <!-- cons01:current:start -->
 
+## Continuidade cooperativa qualificada — 26/12/2026
+
+Nova candidata `9cf256d18fdf97a5934d4ed8dd7f9f4dbd9010bb` deriva de `7008e2b997e465d20d983779baf1b21e4dc78c09`; diff SHA-256 `fb01e38f37464fdcc48bfb39809a08fc8518583cd26780fc219dfdd3c26d76a5`. Correções focais: a fonte humana atual precisa ser distinta da resposta Codex histórica; o `recover` valida `human.tipo='comentario'`; recuperação retorna somente o par autorizado, sem `latest_review`. A aprovação e recuperação mantêm o vínculo com a atividade e cadeia de mandatos.
+
+Qualificação física em PostgreSQL 17.12 isolado: `tests/integration/coop-browser-admission.database.test.ts` PASS, migration/FK, rollback sem uso, recusa de rollback com proveniência, recuperação e negativa pós-revogação. Vitest 5.1.0 foi reutilizado de instalação local existente por symlink temporário, removido ao final. `tsc --noEmit` e diff check PASS. Harness versionado em `operations/private-community/run-continuity-db.sh`, cria cluster descartável, socket Unix privado, TCP desativado e encerra por trap. Custódia histórica intacta. Recibo sanitizado e pedido de revisão focal: [PR #46 #8099364522](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099364522).
+
+Estado: candidata qualificada localmente e publicada para revisão; ainda não implantada. Próximo portão: pareceres focais Muse/Claude sobre `9cf256d`, depois autorização específica do fundador para migration/deploy/continuação na Beta. Preservar gate off até lá. Não reexecutar o ciclo inicial. Execução hospedada e continuidade em nova sessão permanecem pendentes.
+
 ## Continuidade cooperativa — checkpoint local de 26/12/2026
 
 A entrega 1 permanece comprovada pelo [recibo #8097647724](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8097647724); concessões revogadas e gate hospedado desligado. Para a entrega 2, a candidata local [7008e2b](https://github.com/MMaia-jr/digitap/commit/7008e2b997e465d20d983779baf1b21e4dc78c09), branch `candidate/coop-continuation-v1`, acrescenta um vínculo explícito entre nova admissão Muse e resposta Codex anterior, preservando uma fonte humana nova e validando a cadeia de autoria na mesma atividade. SQL aditivo e rollback condicional estão no mesmo commit. [Recibo de revisão focal #8098487019](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8098487019) contém RAWs e hashes; diff `ee8acc8..7008e2b` SHA-256 `c1172614c71507d1071b6c6075b4412966f1b5033a72c5e59a49e5b59c2471f7`.
