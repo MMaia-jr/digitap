@@ -1,0 +1,125 @@
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+index 892ba47..994d8ac 100644
+--- a/src/app/meu-espaco/beta/coop/route.ts
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -75 +75,3 @@ export async function POST(request:Request){
+-  if(action==='approve'&&form.get('continuation')==='')return page('<p>Escolha o trabalho autorizado.</p>',422);
++  if(action==='approve'&&form.get('source')==='inline'&&
++    (!form.has('continuation')||form.get('continuation')===''))
++    return page('<p>Escolha o trabalho autorizado.</p>',422);
+@@ -79 +81 @@ export async function POST(request:Request){
+-      form.get('continuation')==='new'?undefined:form.get('continuation')||undefined,form.get('remembered')==='yes');
++      form.get('continuation')||undefined,form.get('remembered')==='yes');
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+index 680ee2c..ce85d6f 100644
+--- a/src/lib/discussions/coop-browser-admission.server.ts
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -18 +18 @@ type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_
+-  remembered_digest:string|null; remembered_last_used: Date|null };
++  remembered_digest:string|null; remembered_last_used: Date|null; claimed_at:Date|null };
+@@ -61 +61 @@ async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=fals
+-    remembered,remembered_digest,remembered_last_used
++    remembered,remembered_digest,remembered_last_used,claimed_at
+@@ -72 +72 @@ async function rememberedBySecret(sql:Sql,scope:Scope,secret:string,lock=false):
+-    remembered,remembered_digest,remembered_last_used
++    remembered,remembered_digest,remembered_last_used,claimed_at
+@@ -130,0 +131,3 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
++    // A repeated claim may recover the same short mandate, but can never
++    // rotate or issue another remembered credential after the first commit.
++    if(row.claimed_at)return {agent:row.agent,expiresAt:grant.expires.toISOString(),rememberedSecret:undefined};
+@@ -133 +136 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
+-      set claimed_at=coalesce(claimed_at,clock_timestamp()),
++      set claimed_at=clock_timestamp(),
+@@ -136 +139 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
+-      where id=$1`,[row.id,rememberedSecret?digest(rememberedSecret):null]);
++      where id=$1 and claimed_at is null`,[row.id,rememberedSecret?digest(rememberedSecret):null]);
+@@ -246,2 +249,5 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-    (continuationId!==undefined&&(!uuid(continuationId)||continuationId===sourceId)) ||
+-    (remembered&&(!continuationId||minutes!>15))))) throw unavailable();
++    (sourceId==='inline'&&continuationId===undefined) ||
++    (continuationId!==undefined&&continuationId!=='new'&&(!uuid(continuationId)||continuationId===sourceId)) ||
++    (continuationId==='new'&&sourceId!=='inline') ||
++    (remembered&&(!continuationId||continuationId==='new'||minutes!>15))))) throw unavailable();
++  if(sourceId==='inline'&&continuationId==='new')continuationId=undefined;
+@@ -252 +258 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-    if(action==='revokeRelation'){
++    if(action==='revokeRelation'||action==='revoke'){
+@@ -260,0 +267,11 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
++    }else if(action==='approve'&&relationId){
++      const {rowCount}=await sql.query(`select 1 from public.vinculos_clientes_coop v
++        join digitap_beta.coop_browser_requests prior on prior.binding_id=v.id
++        join digitap_beta.coop_browser_requests target on target.id=$1
++        where v.id=$2 and v.agente=target.agent and v.emissor='digitap-owner-attested-relation-v1'
++          and v.revogado_em is null and prior.group_id=$3 and prior.activity_id=$4
++          and prior.agent=target.agent and prior.status in ('approved','revoked')
++          and target.group_id=$3 and target.activity_id=$4 for share of v`,
++        [requestId,relationId,scope.groupId,scope.activityId]);
++      if(!rowCount)throw unavailable();
++      lockedBinding=relationId;
+@@ -264 +281 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-      remembered,remembered_digest,remembered_last_used
++      remembered,remembered_digest,remembered_last_used,claimed_at
+@@ -285,0 +303 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
++      if(row.binding_id!==lockedBinding)throw unavailable();
+@@ -350,0 +369 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
++    if(relationId&&lockedBinding!==relationId)throw unavailable();
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+index 71139b8..79c14ac 100644
+--- a/tests/auth/coop-browser-admission.test.ts
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -143,0 +144,6 @@ it('Codex exercita a renovação HTTP completa do mesmo cliente sem novo pedido
++  calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString(),rememberedSecret:undefined});
++  const repeated=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:original.cookie},
++    body:new URLSearchParams({action:'claim',csrf:original.csrf})}));
++  expect(repeated.status).toBe(200);
++  expect(repeated.headers.getSetCookie().some(value=>value.startsWith('__Host-digitap-coop-remember='))).toBe(false);
+@@ -197,0 +204,3 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
++  const omitted=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
++    body:new URLSearchParams({action:'approve',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf,source:'inline',minutes:'5'})}));
++  expect(omitted.status).toBe(422);
+diff --git a/tests/integration/coop-browser-admission.database.test.ts b/tests/integration/coop-browser-admission.database.test.ts
+index 3eb70ca..6fb457c 100644
+--- a/tests/integration/coop-browser-admission.database.test.ts
++++ b/tests/integration/coop-browser-admission.database.test.ts
+@@ -155,0 +156,2 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
++    await expect(decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding))
++      .rejects.toMatchObject({status:404});
+@@ -170,0 +173,5 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
++    const firstDigest=(await db.query(`select remembered_digest from digitap_beta.coop_browser_requests
++      where id=$1`,[resumed.id])).rows[0].remembered_digest;
++    expect((await claimBrowserAdmission(scope,nextMuseSecret)).rememberedSecret).toBeUndefined();
++    expect((await db.query(`select remembered_digest from digitap_beta.coop_browser_requests
++      where id=$1`,[resumed.id])).rows[0].remembered_digest).toBe(firstDigest);
+@@ -205,0 +213,15 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
++    const sameRelationSecret=randomBytes(32).toString('hex');
++    const sameRelation=await requestBrowserAdmission(scope,'Muse/TxAI',sameRelationSecret);
++    expect(await decideBrowserAdmission(scope,sameRelation.id,'approve','inline',5,oldBinding,'new'))
++      .toEqual({status:'approved'});
++    expect(((await operate('Bearer '+sameRelationSecret,{action:'recover'})) as {entries:unknown[]}).entries)
++      .toEqual([]);
++    const parallelSecret=randomBytes(32).toString('hex');
++    const parallel=await Promise.allSettled([
++      renewBrowserAdmission(scope,rememberedSecret,parallelSecret),
++      decideBrowserAdmission(scope,sameRelation.id,'revoke'),
++    ]);
++    expect(parallel).toMatchObject([{status:'fulfilled'},{status:'fulfilled',value:{status:'revoked'}}]);
++    await expect(operate('Bearer '+sameRelationSecret,{action:'recover'})).rejects.toMatchObject({status:404});
++    expect(((await operate('Bearer '+parallelSecret,{action:'recover'})) as {entries:{author:string}[]})
++      .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
+@@ -211 +233,8 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect(await decideBrowserAdmission(scope,individual.id,'revoke')).toEqual({status:'revoked'});
++    const individualRaceSecret=randomBytes(32).toString('hex');
++    const individualRace=await Promise.allSettled([
++      renewBrowserAdmission(scope,individualRemembered,individualRaceSecret),
++      decideBrowserAdmission(scope,individual.id,'revoke'),
++    ]);
++    expect(individualRace[1]).toMatchObject({status:'fulfilled',value:{status:'revoked'}});
++    if(individualRace[0].status==='rejected')expect(individualRace[0].reason).toMatchObject({status:404});
++    await expect(operate('Bearer '+individualRaceSecret,{action:'recover'})).rejects.toMatchObject({status:404});
+@@ -221 +250 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect(longList.relations.some(relation=>relation.id===oldBinding&&relation.request_id===resumed.id)).toBe(true);
++    expect(longList.relations.some(relation=>relation.id===oldBinding&&relation.request_id===sameRelation.id)).toBe(true);
+@@ -242 +271 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(8);
++    expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(9);

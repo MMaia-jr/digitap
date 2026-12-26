@@ -1,0 +1,40 @@
+{
+  "base": "4d8eae92857edb9f5a1025316db8cb92938e4cc8",
+  "candidate": "51a1371ba64c1d8aec76c8a5b9b48f7ab8c5b560",
+  "status": "local-qualified-awaiting-independent-review",
+  "scope": "GPT focal F1-F3 only; no SQL change or hosted effect",
+  "diff": {
+    "path": "review-artifacts/coop-standing-muse-v3/focal-review.diff",
+    "sha256": "457cc4414445fd9d1e27d681480d3943c569a71de42de4198cb0e5f923715b7f"
+  },
+  "files": [
+    {
+      "path": "src/lib/discussions/coop-browser-admission.server.ts",
+      "sha256": "355b058972405c20ae223ec6f3b02756877cc336c5804a9a7dac096fbce8d7f2"
+    },
+    {
+      "path": "src/app/meu-espaco/beta/coop/route.ts",
+      "sha256": "a18989f6b2ddad58c86bd607bd8f650d518cbad90fef8d2050a48d78a94a09c2"
+    },
+    {
+      "path": "tests/auth/coop-browser-admission.test.ts",
+      "sha256": "18a93a1d861e8af19cd5804755afca514fc9849ceadda4efc86ebae895468e1e"
+    },
+    {
+      "path": "tests/integration/coop-browser-admission.database.test.ts",
+      "sha256": "5425e9d15ef3d1dbeaef0cad3ce87b8f9a9cd4ace143e4955afb262fdf3a50c8"
+    }
+  ],
+  "checks": {
+    "postgresql": "17.12 isolated socket: affected integration PASS, concurrent renewal/revocation and one-time claim; socket closed",
+    "affected_unit": "14 PASS in 2 files",
+    "typecheck": "PASS",
+    "eslint_affected": "PASS",
+    "webpack_build": "PASS"
+  },
+  "limits": [
+    "Muse and Claude focal review still pending",
+    "No v3 hosted deployment or mandate",
+    "Client cookie persistence not verified"
+  ]
+}
