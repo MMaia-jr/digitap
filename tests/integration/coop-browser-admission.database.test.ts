@@ -38,7 +38,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if;
       if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role; end if;
       end $$;
-      create schema auth; create schema digitap_beta;
+      create schema auth;
       create table auth.users(id uuid primary key);
       create table public.sujeitos_publicadores(id uuid primary key);
       create table public.projetos(id uuid primary key,sujeito_id uuid not null);

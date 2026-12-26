@@ -1,5 +1,9 @@
 -- REVIEW ONLY. Apply to the isolated Beta after catalog check, backup, review and authorization.
+-- The current closed Beta has no digitap_beta schema. Fail if that changes, so
+-- the exact rollback below never drops a pre-existing namespace.
 begin;
+create schema digitap_beta authorization postgres;
+revoke all on schema digitap_beta from public, anon, authenticated, service_role;
 create table digitap_beta.coop_browser_requests (
  id uuid primary key default gen_random_uuid(),
  session_digest text not null unique check (session_digest ~ '^[0-9a-f]{64}$'),

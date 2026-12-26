@@ -6,4 +6,6 @@ do $$ begin
  end if;
 end $$;
 drop table digitap_beta.coop_browser_requests;
+-- No CASCADE: a later object blocks rollback rather than being deleted.
+drop schema digitap_beta;
 commit;
