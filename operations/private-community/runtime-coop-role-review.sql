@@ -79,16 +79,18 @@ create policy coop_memory_binding_read on public.memorias_grupo_privado for sele
  using (exists(select 1 from public.coop_current_scope() s where s.group_id=grupo_id));
 create policy coop_memory_record_read on public.registros_memoria for select to digitap_beta_coop
  using (not publica and exists(select 1 from public.memorias_grupo_privado m
-  join public.coop_current_scope() s on s.group_id=m.grupo_id where m.memoria_id=id));
+  join public.coop_current_scope() s on s.group_id=m.grupo_id
+  where m.memoria_id=public.registros_memoria.id));
 create policy coop_memory_context_read on public.contextos_memoria for select to digitap_beta_coop
  using (exists(select 1 from public.memorias_grupo_privado m
   join public.coop_current_scope() s on s.group_id=m.grupo_id
   join public.grupos_privados g on g.id=s.group_id
-  where m.memoria_id=registro_id and g.projeto_id=projeto_id));
+  where m.memoria_id=public.contextos_memoria.registro_id
+    and g.projeto_id=public.contextos_memoria.projeto_id));
 create policy coop_memory_project_read on public.projetos for select to digitap_beta_coop
  using (exists(select 1 from public.grupos_privados g
-  join public.coop_current_scope() s on s.group_id=g.id where g.projeto_id=id));
+  join public.coop_current_scope() s on s.group_id=g.id where g.projeto_id=public.projetos.id));
 create policy coop_memory_subject_read on public.sujeitos_publicadores for select to digitap_beta_coop
  using (exists(select 1 from public.grupos_privados g
-  join public.coop_current_scope() s on s.group_id=g.id where g.titular_id=id));
+  join public.coop_current_scope() s on s.group_id=g.id where g.titular_id=public.sujeitos_publicadores.id));
 commit;
