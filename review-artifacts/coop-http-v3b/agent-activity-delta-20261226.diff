@@ -1,0 +1,522 @@
+diff --git a/operations/private-community/activity-binding-focal.sql b/operations/private-community/activity-binding-focal.sql
+new file mode 100644
+index 0000000..d32b612
+--- /dev/null
++++ b/operations/private-community/activity-binding-focal.sql
+@@ -0,0 +1,41 @@
++-- Synthetic, disposable PostgreSQL fixture. Run inside a transaction; no hosted data.
++begin;
++insert into auth.users(id) values ('00000000-0000-4000-8000-000000000001');
++insert into public.contas_acesso(id, auth_user_id, papel, situacao)
++values ('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001','editor','ativa');
++insert into public.sujeitos_publicadores(id,tipo,nome_publico,estado,origem,criado_por_conta_id)
++values ('00000000-0000-4000-8000-000000000003','pessoa_fisica','Pessoa sintética','ativo','cadastro','00000000-0000-4000-8000-000000000002');
++insert into public.projetos(id,sujeito_id,titulo,ano)
++values ('00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000003','Projeto sintético',2026),
++       ('00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000003','Outro projeto sintético',2026);
++insert into public.comunidades_privadas(id,titular_id,nome)
++values ('00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000003','Comunidade sintética');
++insert into public.grupos_privados(id,comunidade_id,titular_id,projeto_id,nome)
++values ('00000000-0000-4000-8000-000000000007','00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000004','Grupo sintético');
++-- The seed does not exercise existing activity lifecycle triggers.
++alter table public.atividades disable trigger user;
++insert into public.atividades(id,criada_por_conta_id,titulo,descricao,inicio_previsto,orientacao_acesso,sujeito_id,politica_publicacao,projeto_id,criado_por_sujeito_id)
++values ('00000000-0000-4000-8000-000000000008','00000000-0000-4000-8000-000000000002','Atividade sintética','Descrição sintética suficiente',now(),'Acesso privado','00000000-0000-4000-8000-000000000003','i4','00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000003'),
++       ('00000000-0000-4000-8000-000000000009','00000000-0000-4000-8000-000000000002','Atividade de outro projeto','Descrição sintética suficiente',now(),'Acesso privado','00000000-0000-4000-8000-000000000003','i4','00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000003');
++alter table public.atividades enable trigger user;
++insert into public.comentarios_grupo_privado(id,grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
++values ('00000000-0000-4000-8000-00000000000a','00000000-0000-4000-8000-000000000007','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003','Pessoa sintética','00000000-0000-4000-8000-00000000000b','comentario','Solicitação sintética','00000000-0000-4000-8000-000000000008');
++insert into public.mandatos_codex_grupo(id,grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade)
++values ('00000000-0000-4000-8000-00000000000c','00000000-0000-4000-8000-000000000007','00000000-0000-4000-8000-00000000000a',repeat('0',64),now()+interval '1 hour','Codex','responder');
++insert into public.comentarios_grupo_privado(grupo_id,autor_nome,pedido_id,tipo,texto,atividade_id,mandato_codex_id,evidencia_commit)
++values ('00000000-0000-4000-8000-000000000007','Codex','00000000-0000-4000-8000-00000000000d','comentario','Resposta sintética','00000000-0000-4000-8000-000000000008','00000000-0000-4000-8000-00000000000c',repeat('a',40));
++do $$
++begin
++ begin
++  insert into public.comentarios_grupo_privado(grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
++  values ('00000000-0000-4000-8000-000000000007','00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003','Pessoa sintética','00000000-0000-4000-8000-00000000000e','comentario','Outra atividade','00000000-0000-4000-8000-000000000009');
++  raise exception 'FAIL: cross-project link accepted';
++ exception when check_violation then null; end;
++ begin
++  insert into public.comentarios_grupo_privado(grupo_id,autor_nome,pedido_id,tipo,texto,atividade_id,mandato_codex_id,evidencia_commit)
++  values ('00000000-0000-4000-8000-000000000007','Codex','00000000-0000-4000-8000-00000000000f','comentario','Resposta desviada',null,'00000000-0000-4000-8000-00000000000c',repeat('b',40));
++  raise exception 'FAIL: changed source activity accepted';
++ exception when check_violation then null; end;
++end;
++$$;
++rollback;
+diff --git a/operations/private-community/schema-codex-review.sql b/operations/private-community/schema-codex-review.sql
+index 541e855..da03973 100644
+--- a/operations/private-community/schema-codex-review.sql
++++ b/operations/private-community/schema-codex-review.sql
+@@ -51,7 +51,7 @@ alter table public.comentarios_grupo_privado
+    or
+    (autor_conta_id is null and autor_sujeito_id is null and mandato_codex_id is not null
+     and evidencia_commit is not null and evidencia_commit ~ '^[0-9a-f]{40}$'
+-    and autor_nome='Codex' and tipo='comentario' and atividade_id is null)
++    and autor_nome='Codex' and tipo='comentario')
+  );
+ 
+ commit;
+diff --git a/operations/private-community/schema-coop-review.sql b/operations/private-community/schema-coop-review.sql
+index 60faa19..60ff6e4 100644
+--- a/operations/private-community/schema-coop-review.sql
++++ b/operations/private-community/schema-coop-review.sql
+@@ -71,7 +71,43 @@ alter table public.comentarios_grupo_privado
+    or
+    (autor_conta_id is null and autor_sujeito_id is null and mandato_codex_id is not null
+     and evidencia_commit is not null and evidencia_commit ~ '^[0-9a-f]{40}$'
+-    and tipo='comentario' and atividade_id is null)
++    and tipo='comentario')
+  );
+ 
++-- A linked group message must remain in the same project. Agent entries inherit
++-- the exact activity of their mandate's source, including a null source link.
++create function public.validar_atividade_do_grupo() returns trigger
++language plpgsql security definer set search_path=pg_catalog as $$
++begin
++ if new.mandato_codex_id is not null and not exists (
++  select 1 from public.mandatos_codex_grupo m
++  join public.comentarios_grupo_privado fonte
++   on fonte.id=m.solicitacao_id and fonte.grupo_id=m.grupo_id
++  where m.id=new.mandato_codex_id and m.grupo_id=new.grupo_id
++   and fonte.atividade_id is not distinct from new.atividade_id
++ ) then
++  raise exception 'A contribuição deve preservar a atividade da solicitação.'
++   using errcode='23514';
++ end if;
++ if new.atividade_id is not null and not exists (
++  select 1 from public.grupos_privados g
++  join public.atividades a on a.id=new.atividade_id and a.projeto_id=g.projeto_id
++  where g.id=new.grupo_id and (
++   new.mandato_codex_id is not null or
++   (a.criada_por_conta_id=new.autor_conta_id
++    and a.criado_por_sujeito_id=new.autor_sujeito_id)
++  )
++ ) then
++  raise exception 'A atividade não pertence a este grupo e titular.'
++   using errcode='23514';
++ end if;
++ return new;
++end;
++$$;
++revoke all on function public.validar_atividade_do_grupo() from public, anon, authenticated, service_role;
++create trigger validar_atividade_do_grupo
++ before insert or update of atividade_id,grupo_id,mandato_codex_id,autor_conta_id,autor_sujeito_id
++ on public.comentarios_grupo_privado
++ for each row execute function public.validar_atividade_do_grupo();
++
+ commit;
+diff --git a/operations/private-community/schema-review.sql b/operations/private-community/schema-review.sql
+index f70693e..80b3d66 100644
+--- a/operations/private-community/schema-review.sql
++++ b/operations/private-community/schema-review.sql
+@@ -54,8 +54,7 @@ create table public.comentarios_grupo_privado (
+  atividade_id uuid references public.atividades(id),
+  criado_em timestamptz not null default clock_timestamp(),
+  unique (grupo_id,autor_conta_id,pedido_id),
+- unique (grupo_id,id),
+- check (atividade_id is null or tipo='decisao')
++ unique (grupo_id,id)
+ );
+ create index comentarios_grupo_privado_fio on public.comentarios_grupo_privado(grupo_id,ordem desc);
+ alter table public.comentarios_grupo_privado enable row level security;
+diff --git a/src/app/dashboard/atividade/[id]/page.tsx b/src/app/dashboard/atividade/[id]/page.tsx
+index bef373b..ffb39e4 100644
+--- a/src/app/dashboard/atividade/[id]/page.tsx
++++ b/src/app/dashboard/atividade/[id]/page.tsx
+@@ -98,7 +98,7 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
+      <p><Link href="/meu-espaco/compras">Organizar compras e cotações</Link></p>
+      {personWorkspace&&<p><Link href={`/dashboard/pessoa-fisica/atividade/${activity.id}/ajuda`}>Registrar um pedido de ajuda</Link></p>}
+     </details>}
+-    {cooperationGroup&&activity.projeto_id&&<p><Link href={`/dashboard/projetos/${activity.projeto_id}/conversa?grupo=${cooperationGroup.id}`}>Abrir a conversa privada do projeto</Link></p>}
++    {cooperationGroup&&activity.projeto_id&&<p><Link href={`/dashboard/projetos/${activity.projeto_id}/conversa?grupo=${cooperationGroup.id}&atividade=${activity.id}`}>Abrir a conversa privada desta atividade</Link></p>}
+     {originUnavailable&&<p role="alert">Origem privada indisponível.</p>}
+     {origin&&<ActivityIdeaOrigin origin={origin}/>}
+     {decisionsUnavailable&&<p role="alert">Decisões privadas da origem indisponíveis.</p>}
+diff --git a/src/app/dashboard/projetos/[id]/conversa/page.tsx b/src/app/dashboard/projetos/[id]/conversa/page.tsx
+index 06a6764..bd699cf 100644
+--- a/src/app/dashboard/projetos/[id]/conversa/page.tsx
++++ b/src/app/dashboard/projetos/[id]/conversa/page.tsx
+@@ -10,16 +10,20 @@ import {describeActivityList} from '../../../../../lib/activities/list-presentat
+ import {createActivityService} from '../../../../../lib/activities/service.server';
+ import {createProjectDiscussion,discussionEnabled,projectDiscussion} from '../../../../../lib/discussions/service.server';
+ import {discussionQuery,groupFromQuery} from '../../../../../lib/discussions/location';
++import {uuid} from '../../../../../lib/activities/publication';
+ 
+ export const dynamic='force-dynamic';
+ const clock=new Intl.DateTimeFormat('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
+ 
+ export default async function ProjectConversation({params,searchParams}:{
+- params:Promise<{id:string}>;searchParams:Promise<{antes?:string;registro?:string;grupo?:string|string[]}>;
++ params:Promise<{id:string}>;searchParams:Promise<{antes?:string;registro?:string;grupo?:string|string[];atividade?:string|string[]}>;
+ }){
+  if(!discussionEnabled())notFound();
+  const {id}=await params;
+- const {antes,registro,grupo}=await searchParams;
++ const {antes,registro,grupo,atividade}=await searchParams;
++ if(atividade!==undefined&&(typeof atividade!=='string'||!uuid(atividade)))notFound();
++ const activityId=atividade?.toLowerCase();
++ const context:Record<string,string>=activityId?{atividade:activityId}:{};
+  let thread, availableGroup;
+  let groupId:string|undefined;
+  try{
+@@ -27,7 +31,7 @@ export default async function ProjectConversation({params,searchParams}:{
+   if(grupo!==undefined)for(const value of (typeof grupo==='string'?[grupo]:grupo))query.append('grupo',value);
+   groupId=groupFromQuery(query);
+   const discussion=groupId?createProjectDiscussion({groupId}):projectDiscussion;
+-  thread=await discussion.read(id,antes,registro);
++  thread=await discussion.read(id,antes,registro,activityId);
+   availableGroup=groupId?null:await projectDiscussion.availableGroup(id);
+  }
+  catch(error){
+@@ -69,8 +73,8 @@ export default async function ProjectConversation({params,searchParams}:{
+       <span className="dt-private-label"><CommunityIcon name="lock"/> {groupId?'Grupo privado':'Projeto privado'}</span>
+      </div>
+      {availableGroup&&<p><Link href={path+discussionQuery(availableGroup.id)}>Abrir grupo {availableGroup.nome}</Link></p>}
+-     {thread.older&&<p><Link href={path+discussionQuery(groupId,{antes:thread.older})}>Carregar registros anteriores</Link></p>}
+-     {(antes||registro)&&<p><Link href={path+discussionQuery(groupId)}>Voltar à conversa recente</Link></p>}
++     {thread.older&&<p><Link href={path+discussionQuery(groupId,{...context,antes:thread.older})}>Carregar registros anteriores</Link></p>}
++     {(antes||registro)&&<p><Link href={path+discussionQuery(groupId,context)}>Voltar à conversa recente</Link></p>}
+      {thread.entries.length?<ol className="dt-messages">{thread.entries.map(entry=>{
+       const date=entry.criado_em?new Date(entry.criado_em):null;
+       const decision=entry.tipo==='decisao';
+@@ -84,10 +88,10 @@ export default async function ProjectConversation({params,searchParams}:{
+         {decision&&<p className="hint">Registro de participante. A aprovação institucional segue o fluxo de governança.</p>}
+         <p className="dt-message-text">{entry.texto}</p>
+         <div className="dt-message-actions">
+-         {entry.solicitacao_codex&&<Link href={path+discussionQuery(groupId,{registro:entry.solicitacao_codex})+'#registro-'+entry.solicitacao_codex}>Solicitação atendida</Link>}
++         {entry.solicitacao_codex&&<Link href={path+discussionQuery(groupId,{...context,registro:entry.solicitacao_codex})+'#registro-'+entry.solicitacao_codex}>Solicitação atendida</Link>}
+          {entry.commit_codex&&<a href={'https://github.com/MMaia-jr/digitap/commit/'+entry.commit_codex}>Commit informado pelo Codex</a>}
+          {entry.atividade_id&&<Link href={'/dashboard/atividade/'+entry.atividade_id}>Atividade vinculada</Link>}
+-         <Link className="dt-message-reference" href={path+discussionQuery(groupId,{registro:entry.id})+'#registro-'+entry.id}>Link da mensagem</Link>
++         <Link className="dt-message-reference" href={path+discussionQuery(groupId,{...context,registro:entry.id})+'#registro-'+entry.id}>Link da mensagem</Link>
+          {thread.canWrite&&entry.minha_autoria&&<Link prefetch={false} href={'/meu-espaco/ideia'+discussionQuery(groupId,{projeto:id,mensagem:entry.id})+'#editor-ideia'}>Preparar proposta</Link>}
+          {thread.canSaveMemory&&(entry.minha_autoria||entry.commit_codex)&&<DiscussionMemoryForm key={thread.viewerScope+entry.id} projectId={id} groupId={groupId} entryId={entry.id} subjectId={thread.subjectId} viewerScope={thread.viewerScope}/>}
+         </div>
+@@ -97,7 +101,7 @@ export default async function ProjectConversation({params,searchParams}:{
+       <p>{thread.canWrite?'Compartilhe uma ideia ou registre o próximo passo.':'As contribuições do grupo aparecerão aqui.'}</p>
+      </div>}
+     </div>
+-    {!antes&&!registro&&<ProjectDiscussionComposer key={thread.viewerScope+id} projectId={id} groupId={groupId} groupName={groupId?thread.title:undefined} viewerScope={thread.viewerScope} canWrite={thread.canWrite} canRequestAgents={thread.canRequestAgents} activities={linked}/>}
++    {!antes&&!registro&&<ProjectDiscussionComposer key={thread.viewerScope+id} projectId={id} groupId={groupId} groupName={groupId?thread.title:undefined} viewerScope={thread.viewerScope} canWrite={thread.canWrite} canRequestAgents={thread.canRequestAgents} activities={linked} initialActivityId={activityId}/>}
+    </div>
+    <aside className="dt-thread-context" aria-label="Contexto da conversa">
+     <div className="dt-context-block">
+diff --git a/src/components/ProjectDiscussionComposer.tsx b/src/components/ProjectDiscussionComposer.tsx
+index 0801c46..b41c131 100644
+--- a/src/components/ProjectDiscussionComposer.tsx
++++ b/src/components/ProjectDiscussionComposer.tsx
+@@ -11,19 +11,22 @@ import {discussionQuery} from '../lib/discussions/location';
+ type Command={operationId:string;kind:'comentario'|'decisao';text:string;activityId?:string;requestAgents?:true};
+ type Activity={id:string;title:string};
+ 
+-export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerScope,canWrite,canRequestAgents,activities}:{projectId:string;groupId?:string;groupName?:string;viewerScope:string;canWrite:boolean;canRequestAgents?:boolean;activities:Activity[]}){
++export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerScope,canWrite,canRequestAgents,activities,initialActivityId}:{projectId:string;groupId?:string;groupName?:string;viewerScope:string;canWrite:boolean;canRequestAgents?:boolean;activities:Activity[];initialActivityId?:string}){
+  const router=useRouter();
+  const requestKey='digitap:discussion:'+JSON.stringify([viewerScope,projectId]);
+  const receiptKey=requestKey+':confirmed';
+  const ready=useSyncExternalStore(subscribeHydration,()=>true,()=>false);
+  const stored=useSyncExternalStore(subscribeTabRequest,()=>storedRequest(requestKey),()=>null);
+  const previous=parseTabRequest(stored);
++ const previousAgents=Boolean(previous&&'requestAgents' in previous&&previous.requestAgents===true);
+  const savedReceipt=useSyncExternalStore(subscribeTabRequest,()=>storedRequest(receiptKey),()=>null);
+  const confirmedInTab=parseTabRequest(savedReceipt)?.id;
+  const sending=useRef(false);
+  const [text,setText]=useState('');
+  const [kind,setKind]=useState<Command['kind']>('comentario');
+- const [activityId,setActivityId]=useState('');
++ const [activityId,setActivityId]=useState(initialActivityId??'');
++ const selectedActivity=previous&&'activityId' in previous&&typeof previous.activityId==='string'
++  ?previous.activityId:activityId;
+  const [requestAgents,setRequestAgents]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+@@ -50,8 +53,11 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
+     const requested=prior
+      ?'requestAgents' in prior&&prior.requestAgents===true
+      :kind==='comentario'&&Boolean(canRequestAgents)&&requestAgents;
+-    writeTabRequest(requestKey,JSON.stringify({id:operationId,...(requested?{requestAgents:true}:{})}));
+-    const command:Command={operationId,kind,text,...(kind==='decisao'&&activityId?{activityId}:{}),
++    const linkedActivity=prior&&'activityId' in prior&&typeof prior.activityId==='string'
++     ?prior.activityId:activityId;
++    writeTabRequest(requestKey,JSON.stringify({id:operationId,...(requested?{requestAgents:true}:{}),
++     ...(linkedActivity?{activityId:linkedActivity}:{})}));
++    const command:Command={operationId,kind,text,...(linkedActivity?{activityId:linkedActivity}:{}),
+      ...(requested?{requestAgents:true}:{})};
+     response=await fetch(endpoint+discussionQuery(groupId),{method:'POST',credentials:'same-origin',
+      headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(command)});
+@@ -76,7 +82,7 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
+    setMessage(mode==='recover'?'Registro recuperado.':result.message);
+    if(mode==='send'){
+     setText('');
+-    setActivityId('');
++    setActivityId(initialActivityId??'');
+     setRequestAgents(false);
+    }
+    // A storage failure after the server returned a receipt must not turn an
+@@ -109,18 +115,16 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
+    <label className="dt-visually-hidden" htmlFor="texto-conversa">{kind==='decisao'?'Decisão e próximo passo':'Comentário'}</label>
+    <textarea id="texto-conversa" value={text} onChange={event=>setText(event.target.value)} required maxLength={4000} rows={2}
+     aria-describedby={groupId&&groupName?"conversa-destino conversa-audiencia":"conversa-audiencia"} placeholder={kind==='decisao'?'Qual foi a decisão?':'Escreva uma mensagem…'}/>
+-   {kind==='decisao'&&<div className="dt-composer-decision">
++   {activities.length>0&&<div className="dt-composer-decision">
+     <p>Este registro tem sua autoria. A aprovação institucional segue o fluxo de governança.</p>
+-    {activities.length>0&&<>
+      <label htmlFor="atividade-conversa">Vincular atividade deste projeto</label>
+-     <select id="atividade-conversa" value={activityId} onChange={event=>setActivityId(event.target.value)}>
++     <select id="atividade-conversa" value={selectedActivity} disabled={Boolean(previous)} onChange={event=>setActivityId(event.target.value)}>
+       <option value="">Escolher depois</option>
+       {activities.map(activity=><option key={activity.id} value={activity.id}>{activity.title}</option>)}
+      </select>
+-    </>}
+    </div>}
+    {kind==='comentario'&&canRequestAgents&&<label>
+-    <input type="checkbox" checked={previous?'requestAgents' in previous&&previous.requestAgents===true:requestAgents}
++    <input type="checkbox" checked={previous?previousAgents:requestAgents}
+      disabled={Boolean(previous)} onChange={event=>setRequestAgents(event.target.checked)}/>
+     {' Pedir uma contribuição ao Codex e ao Muse'}
+    </label>}
+diff --git a/src/lib/discussions/codex.server.ts b/src/lib/discussions/codex.server.ts
+index eb60bd5..6562cd0 100644
+--- a/src/lib/discussions/codex.server.ts
++++ b/src/lib/discussions/codex.server.ts
+@@ -10,10 +10,11 @@ import { recoverCooperativeMemory, type CooperativeMemoryScope } from './coop-me
+ 
+ type Mandate = {
+   id: string; group_id: string; project_id: string; request_id: string; request_operation_id?: string;
++ activity_id: string | null;
+   read: boolean; expires: Date; agent_name?: 'Codex' | 'GPT' | 'Muse/TxAI';
+   issuer?: string; subject?: string; memory_only?: boolean;
+ };
+-type SelectedRequest = { id: string; text: string; version: 1 };
++type SelectedRequest = { id: string; text: string; version: 1; activityId: string | null };
+ type Contribution = { id: string; text: string; commit: string };
+ const denied = () => new ActivityError(404, 'Solicitação indisponível.');
+ const invalid = () => new ActivityError(422, 'Operação inválida.');
+@@ -88,6 +89,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+       const { rows: [mandate] } = await db.query<Mandate>(`
+         select m.id, m.grupo_id as group_id, g.projeto_id as project_id,
+           m.solicitacao_id as request_id, s.pedido_id as request_operation_id,
++          s.atividade_id as activity_id,
+           m.lido_em is not null as read, m.expira_em as expires${authorColumn}
+         from public.mandatos_codex_grupo m
+         join public.grupos_privados g on g.id=m.grupo_id
+@@ -113,7 +115,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+       }
+       if (!operation) return { agent, mandateId: mandate.id, requestId: mandate.request_id,
+         requestOperationId: mandate.request_operation_id, issuer: mandate.issuer, subject: mandate.subject,
+-        expiresAt: mandate.expires.toISOString() };
++        activityId: mandate.activity_id, expiresAt: mandate.expires.toISOString() };
+       if (operation.action === 'recover') {
+         if (!requireClientBinding) throw denied();
+         if (firstSlot && window?.museFirst) {
+@@ -132,6 +134,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+                 and muse.finalidade='solicitar' and source.pedido_id=$5 and source.autor_sujeito_id=$6
+             )
+             select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
++                   c.atividade_id as "activityId",
+                    m.solicitacao_id as source,m.id as "mandateId"
+             from public.comentarios_grupo_privado c
+             join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+@@ -171,6 +174,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+              and cc.autor_nome='Codex' and (h.id=$5::uuid or h.pedido_id=$6::uuid)
+           )
+           select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
++                 c.atividade_id as "activityId",
+                  m.solicitacao_id as source,m.id as "mandateId"
+           from public.comentarios_grupo_privado c
+           join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+@@ -184,11 +188,12 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+       if (operation.action === 'read') {
+         // Human messages have immutable content in the group service.
+         const { rows: [request] } = await db.query<SelectedRequest>(`
+-          select id,texto as text,1 as version from public.comentarios_grupo_privado
++          select id,texto as text,1 as version,atividade_id as "activityId" from public.comentarios_grupo_privado
+           where grupo_id=$1 and id=$2`, [mandate.group_id, mandate.request_id]);
+         if (!request) throw denied();
+         await db.query('update public.mandatos_codex_grupo set lido_em=coalesce(lido_em,clock_timestamp()) where id=$1', [mandate.id]);
+-        return { request, mandateId: mandate.id, projectId: mandate.project_id, groupId: mandate.group_id, ...(cooperation ? { agent } : {}) };
++        return { request, mandateId: mandate.id, projectId: mandate.project_id, groupId: mandate.group_id,
++          activityId: mandate.activity_id, ...(cooperation ? { agent } : {}) };
+       }
+       if (!mandate.read || operation.requestId !== mandate.request_id) {
+         throw new ActivityError(409, 'Leia a solicitação autorizada antes de contribuir.');
+@@ -213,13 +218,15 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+         : configuredReview;
+       const firstContributionId = firstSlot && window?.museFirst
+         ? (agent === 'Muse/TxAI' ? firstSlot.museContributionId : firstSlot.codexContributionId) : undefined;
+-      const parameters = [mandate.group_id, mandate.id, operation.text, operation.commit];
+-      if (cooperation) parameters.push(agent);
+-      if (review || firstContributionId) parameters.push(review?.codexContributionId ?? firstContributionId!);
++      const parameters:(string|null)[] = [mandate.group_id, mandate.id, operation.text, operation.commit];
++      const agentValue=cooperation?`$${parameters.push(agent)}`:"'Codex'";
++      const entryIdValue=review || firstContributionId
++        ?`$${parameters.push(review?.codexContributionId ?? firstContributionId!)}`:null;
++      const activityValue=`$${parameters.push(mandate.activity_id)}`;
+       const { rows: [entry] } = await db.query<{ id: string }>(`
+         insert into public.comentarios_grupo_privado
+-          (grupo_id, mandato_codex_id, autor_nome, pedido_id, tipo, texto, evidencia_commit${review || firstContributionId ? ', id' : ''})
+-        select $1,$2,${cooperation ? '$5' : "'Codex'"},$2,'comentario',$3,$4${review || firstContributionId ? ',$6' : ''}
++          (grupo_id, mandato_codex_id, autor_nome, pedido_id, tipo, texto, evidencia_commit, atividade_id${entryIdValue ? ', id' : ''})
++        select $1,$2,${agentValue},$2,'comentario',$3,$4,${activityValue}${entryIdValue ? ','+entryIdValue : ''}
+         where exists (select 1 from public.mandatos_codex_grupo current
+           where current.id=$2 and current.grupo_id=$1 and current.revogado_em is null
+             and current.expira_em>clock_timestamp())
+diff --git a/src/lib/discussions/service.server.ts b/src/lib/discussions/service.server.ts
+index 25480a1..fd25951 100644
+--- a/src/lib/discussions/service.server.ts
++++ b/src/lib/discussions/service.server.ts
+@@ -39,7 +39,7 @@ function parseEntry(value:unknown){
+  if(Object.keys(input).some(key=>!['operationId','kind','text','activityId','requestAgents'].includes(key))||
+     !uuid(input.operationId)||(input.kind!=='comentario'&&input.kind!=='decisao')||
+     !text||text.length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)||
+-    (input.activityId!==undefined&&(!uuid(input.activityId)||input.kind!=='decisao'))||
++    (input.activityId!==undefined&&!uuid(input.activityId))||
+     (input.requestAgents!==undefined&&(input.requestAgents!==true||input.kind!=='comentario'))){
+   throw new ActivityError(422,'Revise o texto e tente novamente.');
+  }
+@@ -118,18 +118,21 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
+    if(grouped||!privateCommunityEnabled())return null;
+    return run(project,(sql,viewer)=>permittedGroup(sql,viewer,project));
+   },
+-  async read(project:string,before?:string,reference?:string){
++  async read(project:string,before?:string,reference?:string,activityId?:string){
+    if(reference!==undefined&&(before!==undefined||!uuid(reference)))throw missing();
+    if(before!==undefined&&(!/^[1-9][0-9]{0,18}$/.test(before)||(before.length===19&&before>'9223372036854775807')))throw missing();
++   if(activityId!==undefined&&!uuid(activityId))throw missing();
+    return run(project,async(sql,viewer,user)=>{
+     const {rows}=await sql.query<DiscussionReadEntry>(
+      `select id,ordem::text as ordem,tipo,texto,autor_nome as autor,criado_em::text as criado_em,
+         coalesce(autor_conta_id=$4 and autor_sujeito_id=$5,false) as minha_autoria,
+-        case when autor_conta_id=$4 and autor_sujeito_id=$5 then atividade_id end as atividade_id
++        case when $6::boolean or (autor_conta_id=$4 and autor_sujeito_id=$5) then atividade_id end as atividade_id
+         ${codexEnabled()?', evidencia_commit as commit_codex, (select solicitacao_id from public.mandatos_codex_grupo where id=mandato_codex_id) as solicitacao_codex':''}
+       from ${table}
+       where ${audience}=$1 and ($2::bigint is null or ordem < $2) and ($3::uuid is null or id=$3)
+-      order by ordem desc limit 51`,[audienceId(project),before??null,reference??null,viewer.conta_id,viewer.sujeito_id]);
++        and ($7::uuid is null or atividade_id=$7)
++      order by ordem desc limit 51`,[audienceId(project),before??null,reference??null,viewer.conta_id,viewer.sujeito_id,
++       viewer.titular_projeto,activityId??null]);
+     if(reference&&!rows.length)throw missing();
+     const entries=rows.slice(0,50);
+     return {title:viewer.titulo,subjectId:viewer.sujeito_id,viewerScope:viewerScope(viewer),canWrite:viewer.pode_editar,canSaveMemory:viewer.titular_projeto&&viewer.pode_editar,
+diff --git a/tests/auth/codex-group-operation.test.ts b/tests/auth/codex-group-operation.test.ts
+index 70fa006..845f51a 100644
+--- a/tests/auth/codex-group-operation.test.ts
++++ b/tests/auth/codex-group-operation.test.ts
+@@ -7,7 +7,7 @@ vi.mock('../../src/lib/database.server', () => ({ withTransaction: vi.fn() }));
+ 
+ const id = '11111111-1111-4111-8111-111111111111';
+ const token = 'a'.repeat(64);
+-const request = { id, text: 'Melhorar o fluxo.', version: 1 };
++const request = { id, text: 'Melhorar o fluxo.', version: 1, activityId: null };
+ 
+ function fixture(...rows: object[][]) {
+   const query = vi.fn();
+@@ -15,7 +15,8 @@ function fixture(...rows: object[][]) {
+   const operation = createCodexGroupOperation(run => run({ query } as Sql));
+   return { operation, query };
+ }
+-const mandate = { id, group_id: id, project_id: id, request_id: id, read: true, expires: new Date(Date.now() + 60_000) };
++const mandate = { id, group_id: id, project_id: id, request_id: id, activity_id: null,
++  read: true, expires: new Date(Date.now() + 60_000) };
+ 
+ it('nega credencial ausente e operação reservada antes do banco', async () => {
+   const { operation, query } = fixture();
+@@ -33,7 +34,9 @@ it('nega identidade inválida ou revogada sem consultar o conteúdo', async () =
+ 
+ it('devolve apenas a mensagem selecionada e registra a leitura no mandato', async () => {
+   const { operation, query } = fixture([mandate], [request], []);
+-  expect(await operation('Bearer ' + token, { action: 'read' })).toEqual({ request, mandateId: id, projectId: id, groupId: id });
++  expect(await operation('Bearer ' + token, { action: 'read' })).toEqual({
++    request, mandateId: id, projectId: id, groupId: id, activityId: null,
++  });
+   expect(query.mock.calls[1][1]).toEqual([id, id]);
+   expect(query.mock.calls[2][0]).toContain('lido_em');
+ });
+@@ -59,7 +62,15 @@ it('grava a contribuição na conversa nativa com mandato e evidência', async (
+   const { operation, query } = fixture([mandate], [], [{ id }]);
+   expect(await operation('Bearer ' + token, publish)).toEqual({ entryId: id, repeated: false });
+   expect(query.mock.calls[2][0]).toContain('insert into public.comentarios_grupo_privado');
+-  expect(query.mock.calls[2][1]).toEqual([id, id, publish.text, publish.commit]);
++  expect(query.mock.calls[2][1]).toEqual([id, id, publish.text, publish.commit, null]);
++});
++
++it('preserva a atividade da solicitação na contribuição do agente', async () => {
++  const activityId='22222222-2222-4222-8222-222222222222';
++  const { operation, query } = fixture([{...mandate,activity_id:activityId}], [], [{id}]);
++  expect(await operation('Bearer ' + token, publish)).toEqual({entryId:id,repeated:false});
++  expect(query.mock.calls[2][0]).toContain('atividade_id');
++  expect(query.mock.calls[2][1]).toEqual([id,id,publish.text,publish.commit,activityId]);
+ });
+ 
+ it('nega mandato vencido antes de ler conteúdo ou recuperar recibo', async () => {
+diff --git a/tests/auth/project-discussion.test.ts b/tests/auth/project-discussion.test.ts
+index f04e347..a063a45 100644
+--- a/tests/auth/project-discussion.test.ts
++++ b/tests/auth/project-discussion.test.ts
+@@ -8,7 +8,7 @@ const actor='10000000-0000-4000-8000-000000000002';
+ const operation='10000000-0000-4000-8000-000000000003';
+ const author={conta_id:'10000000-0000-4000-8000-000000000004',sujeito_id:'10000000-0000-4000-8000-000000000005',titulo:'Projeto piloto'};
+ const item={id:'10000000-0000-4000-8000-000000000006',ordem:'1',tipo:'comentario',texto:'Próximo passo',autor:'Pessoa A',criado_em:'2026-12-19T00:00:00Z',atividade_id:null};
+-const query=vi.fn<(...args:unknown[])=>Promise<{rows:unknown[]}>>();
++const query=vi.fn<(...args:unknown[])=>Promise<{rows:unknown[];rowCount?:number}>>();
+ let current: {id:string;email_confirmed_at:string}|null;
+ const service=()=>createProjectDiscussion({transaction:async fn=>fn({query} as unknown as Sql),actor:async()=>current});
+ beforeEach(()=>{
+@@ -44,6 +44,23 @@ it('não aceita autoria ou presença vindas do formulário',async()=>{
+  await expect(service().send(project,{...command,actor})).rejects.toMatchObject({status:422});
+  expect(query).not.toHaveBeenCalled();
+ });
++it('vincula uma mensagem à atividade do mesmo projeto e filtra sua recuperação',async()=>{
++ const activity='10000000-0000-4000-8000-000000000008';
++ query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[{id:activity}],rowCount:1})
++  .mockResolvedValueOnce({rows:[{...item,atividade_id:activity}]});
++ await expect(service().send(project,{...command,activityId:activity})).resolves.toMatchObject({
++  entry:{atividade_id:activity},repeated:false,
++ });
++ expect(String(query.mock.calls[1][0])).toContain('projeto_id=$2');
++ expect(query.mock.calls[2][1]).toEqual(expect.arrayContaining([activity]));
++ query.mockClear();
++ query.mockResolvedValueOnce({rows:[{...author,titular_projeto:true,pode_editar:true}]})
++  .mockResolvedValueOnce({rows:[{...item,atividade_id:activity}]});
++ const read=await service().read(project,undefined,undefined,activity);
++ expect(read.entries).toMatchObject([{atividade_id:activity}]);
++ expect(query.mock.calls[1][1]).toHaveLength(7);
++ expect((query.mock.calls[1][1] as unknown[])[6]).toBe(activity);
++});
+ it('recusa o escopo da aba anterior antes de qualquer escrita ou consulta de recibo',async()=>{
+  query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[author]});
+  await expect(service().send(project,command,'outra-conta:outra-presenca')).rejects.toMatchObject({status:404});
+diff --git a/tests/components/project-discussion-recovery.test.tsx b/tests/components/project-discussion-recovery.test.tsx
+index 73c705a..fef4cc4 100644
+--- a/tests/components/project-discussion-recovery.test.tsx
++++ b/tests/components/project-discussion-recovery.test.tsx
+@@ -107,3 +107,26 @@ it('preserva a solicitação às IAs ao recuperar um envio incerto sem guardar a
+  await screen.findByText('Solicitação registrada para Codex e Muse.');
+  expect(JSON.parse(send.mock.calls[1][1].body)).toEqual(first);
+ });
++
++it('mantém o vínculo da atividade numa solicitação cooperativa repetida',async()=>{
++ const activity='10000000-0000-4000-8000-000000000008';
++ const send=vi.fn().mockRejectedValueOnce(Error('Resposta perdida'))
++  .mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Registro salvo.'}));
++ vi.stubGlobal('fetch',send);
++ const linked={...props,activities:[{id:activity,title:'Atividade de desenvolvimento'}],
++  initialActivityId:activity,canRequestAgents:true};
++ const initial=render(<ProjectDiscussionComposer {...linked}/>);
++ fireEvent.click(screen.getByRole('checkbox',{name:/Pedir uma contribuição/}));
++ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Solicitação vinculada'}});
++ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
++ await screen.findByText(/Não foi possível confirmar/);
++ const first=JSON.parse(send.mock.calls[0][1].body);
++ expect(first.activityId).toBe(activity);
++ expect(first.requestAgents).toBe(true);
++ initial.unmount();
++ render(<ProjectDiscussionComposer {...linked}/>);
++ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:first.text}});
++ fireEvent.click(screen.getByRole('button',{name:'Repetir o mesmo envio'}));
++ await screen.findByText('Registro salvo.');
++ expect(JSON.parse(send.mock.calls[1][1].body)).toEqual(first);
++});
