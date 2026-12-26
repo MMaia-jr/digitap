@@ -1,5 +1,7 @@
 <!-- cons01:current:start -->
 
+**Continuidade — 26/12/2026:** entrega 1 PASS no recorte do recibo [#8097647724](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8097647724). Entrega 2 ainda NÃO VERIFICADA em cliente real. Candidata local [7008e2b](https://github.com/MMaia-jr/digitap/commit/7008e2b997e465d20d983779baf1b21e4dc78c09) preservada e publicada para revisão focal em [#8098487019](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8098487019): contrato de continuação com autorização explícita para o par histórico, sem reativar mandato. Sete testes novos, typecheck, lint focal, diff check e build Webpack PASS; PostgreSQL físico novo, revisão externa e uso hospedado pendentes. Beta segue gate-off, sem novos efeitos hospedados. A decisão de reúso e o próximo ato estão no [HANDOFF](HANDOFF.md). Autonomia/acionamento independente, curadoria Memória Viva e ganho econômico permanecem não demonstrados.
+
 Verificação remota: `2026-12-22`
 main verificada (SHA): `82425608aaac1e7835716e9043a8e9e474d9af2c`
 Frente: https://github.com/MMaia-jr/digitap/issues/16
