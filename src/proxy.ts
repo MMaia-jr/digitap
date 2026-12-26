@@ -6,7 +6,7 @@ import { adminClient } from './lib/supabase/admin.server';
 import { createAccessDependencies } from './lib/auth/supabase-access.server';
 import {workspaceLoginReturn} from './lib/auth/workspace-login-return';
 import { personStateForUser } from './lib/auth/person-access.server';
-import { dynamicBetaAdmissions, dynamicBetaParticipant } from './lib/beta-admissions/admission.server';
+import { dynamicBetaAdmissions, dynamicBetaParticipant, isBetaOwner } from './lib/beta-admissions/admission.server';
 import { codexPilotEnabled, codexPilotPath, cooperationMcpEnabled } from './lib/discussions/codex-config';
 const participantId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const unavailable=()=>NextResponse.json({message:'Serviço indisponível.'},{status:503,headers:noStore});
@@ -84,7 +84,8 @@ export async function proxy(request:NextRequest){
      if(!admitted)return forbidden();
      if(path==='/api/auth/sair'&&request.method==='POST')return response;
      const account=await createAccessDependencies(client,adminClient()).findAccount(user.id);
-     if(account&&(account.auth_user_id!==user.id||account.papel!=='publicador'||
+     const personalAccount=account?.papel==='publicador'||(account?.papel==='editor'&&isBetaOwner(user.id));
+     if(account&&(account.auth_user_id!==user.id||!personalAccount||
          account.situacao!=='ativa'||account.organizacao_id!==null))return forbidden();
      const onboarding=(path==='/cadastro/pessoa-fisica/completar'&&['GET','HEAD'].includes(request.method))
        ||(path==='/api/auth/completar-pf'&&request.method==='POST');

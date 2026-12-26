@@ -200,6 +200,7 @@ it('keeps the selected workspace group through login without opening the convers
 vi.mock('../../src/lib/beta-admissions/admission.server',()=>({
   dynamicBetaAdmissions:()=>process.env.DIGITAP_BETA_ADMISSIONS==='database'&&process.env.DIGITAP_BETA_PERIMETER==='closed',
   dynamicBetaParticipant:auth.admission,
+  isBetaOwner:(id:string)=>process.env.DIGITAP_BETA_ADMISSIONS==='database'&&id===process.env.DIGITAP_BETA_OWNER_ID,
 }));
 it('nega configuração mista e impede que um UUID revogado seja readmitido pela lista estática',async()=>{
   vi.stubEnv('DIGITAP_BETA_ADMISSIONS','database');
@@ -217,6 +218,21 @@ it('passa para a autorização do conteúdo só com admissão dinâmica vigente'
   confirm();
   auth.admission.mockResolvedValue(true);
   expect((await proxy(req('/api/atividades'))).headers.get('x-middleware-next')).toBe('1');
+});
+
+it('admite editor pessoal somente quando é o titular configurado da Beta',async()=>{
+  vi.stubEnv('DIGITAP_BETA_ADMISSIONS','database');
+  vi.stubEnv('DIGITAP_BETA_PARTICIPANT_IDS','');
+  vi.stubEnv('DIGITAP_BETA_OWNER_ID',actor);
+  confirm();
+  auth.admission.mockResolvedValue(true);
+  auth.account.mockResolvedValue({...allowed,papel:'editor'});
+  expect((await proxy(req('/'))).headers.get('x-middleware-next')).toBe('1');
+  vi.stubEnv('DIGITAP_BETA_OWNER_ID','30000000-0000-4000-8000-000000000072');
+  expect((await proxy(req('/'))).status).toBe(403);
+  vi.stubEnv('DIGITAP_BETA_OWNER_ID',actor);
+  auth.presence.mockResolvedValue({kind:'forbidden'});
+  expect((await proxy(req('/'))).status).toBe(403);
 });
 
 it('routes only the enabled Codex POST to independent agent authentication on the exact Preview', async () => {
