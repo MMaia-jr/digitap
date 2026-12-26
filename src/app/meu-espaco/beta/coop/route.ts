@@ -43,7 +43,8 @@ export async function GET(request:Request){
       if(item.status==='approved'||(item.status==='revoked'&&item.binding_id&&relations.some(relation=>relation.id===item.binding_id)))return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.status==='approved'?'<button name="action" value="revoke">Encerrar só este mandato</button>':''}<button name="action" value="revokeRelation">Revogar a relação e todos os seus mandatos</button></form></section>`;
       return `<section>${info}</section>`;
     }).join('');
-    const response=page(`<p>Nome declarado não comprova fornecedor. Confira o identificador do pedido no cliente real que o iniciou e confira sua fonte antes de conceder acesso. O identificador é apenas correlação, nunca credencial. A aprovação vale apenas para a atividade indicada; o participante deve reivindicar na mesma sessão.</p><p><a href="/dashboard/atividade/${escape(scope.activityId)}#acompanhamento">Abrir atividade e registrar a fonte humana</a></p>${rows||'<p>Sem pedidos.</p>'}`);
+    const thread=`/dashboard/projetos/${scope.projectId}/conversa?grupo=${scope.groupId}&atividade=${scope.activityId}`;
+    const response=page(`<p>Nome declarado não comprova fornecedor. Confira o identificador do pedido no cliente real que o iniciou e confira sua fonte antes de conceder acesso. O identificador é apenas correlação, nunca credencial. A aprovação vale apenas para a atividade indicada; o participante deve reivindicar na mesma sessão.</p><p><a href="${escape(thread)}">Registrar a fonte humana no fio privado desta atividade</a></p>${rows||'<p>Sem pedidos.</p>'}`);
     response.headers.append('Set-Cookie',`${csrfCookie}=${csrf}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
     return response;
   }catch(error){return page('<p>Não foi possível conferir os pedidos. Nenhuma decisão foi tomada.</p>',

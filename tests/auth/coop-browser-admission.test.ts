@@ -77,6 +77,7 @@ it('claim aprovado ainda exige que a sessão corresponda ao pedido persistido',a
 it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   expect(view.status).toBe(200);
+  expect(await view.clone().text()).toContain('/dashboard/projetos/22222222-2222-4222-8222-222222222222/conversa?grupo=33333333-3333-4333-8333-333333333333&amp;atividade=44444444-4444-4444-8444-444444444444');
   const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
   const denied=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',
     headers:{origin,'content-type':'application/x-www-form-urlencoded'},
