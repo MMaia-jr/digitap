@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
 const cookieName = '__Host-digitap-coop-pending';
 const coopCookie = '__Secure-digitap-coop';
 const headers = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
-  'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff',
   'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 const escape = (value:string) => value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
 const page = (body:string,status=200) => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ingresso cooperativo — DigItap</title><main><h1>Ingresso cooperativo</h1>${body}</main></html>`,{status,headers});
@@ -17,6 +17,10 @@ const values = (request:Request,name:string) => (request.headers.get('cookie')??
   .filter(x=>x.startsWith(name+'=')).map(x=>x.slice(name.length+1));
 const csrf = (secret:string) => createHash('sha256').update('coop-browser-form:').update(secret).digest('hex');
 const tokenField = (secret:string) => `<input type="hidden" name="csrf" value="${csrf(secret)}">`;
+const renew = (response:Response,secret:string) => {
+  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
+  return response;
+};
 const entry = (secret:string) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
 function freshEntry(message='') {
   const secret=randomBytes(32).toString('hex');
@@ -78,11 +82,11 @@ export async function POST(request:Request) {
       const agent=form.get('agent');
       if(agent!=='Muse/TxAI'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
       const previous=await browserAdmissionStatus(scope,cookies[0]);
-      if(previous.status==='pending'&&previous.agent===agent)return page(`<p>Pedido ${escape(previous.id)} continua pendente. Confira a decisão nesta sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202);
+      if(previous.status==='pending'&&previous.agent===agent)return renew(page(`<p>Pedido ${escape(previous.id)} continua pendente. Confira a decisão nesta sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202),cookies[0]);
       if(previous.status==='approved')return page(`<p>Há uma concessão aprovada nesta sessão. Reivindique-a antes de iniciar outro pedido.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="claim">Reivindicar concessão</button></form>`,409);
       if(previous.status!=='unavailable')return page('<p>Recarregue a entrada antes de solicitar outro ingresso.</p>',409);
       const result=await requestBrowserAdmission(scope,agent as BrowserAgent,cookies[0]);
-      return page(`<p>Pedido ${escape(result.id)} pendente. Este número serve para correlação; não é credencial nem prova de identidade. Aguarde a decisão do titular nesta mesma sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202);
+      return renew(page(`<p>Pedido ${escape(result.id)} pendente. Este número serve para correlação; não é credencial nem prova de identidade. Aguarde a decisão do titular nesta mesma sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202),cookies[0]);
     }
     if(action==='status'||action==='claim'){
       if(form.has('agent'))return page('<p>Sessão indisponível.</p>',401);

@@ -46,7 +46,7 @@ it('POST de ingresso exige cookie e token de formulário, sem bearer no corpo',a
     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
     body:new URLSearchParams({action:'request',agent:'Muse/TxAI',csrf:session.csrf})}));
   expect(response.status).toBe(202);
-  expect(response.headers.get('set-cookie')).toBeNull();
+  expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
   expect(await response.text()).not.toContain(session.cookie.split('=')[1]);
   expect(calls.request).toHaveBeenCalledTimes(1);
   expect(calls.claim).not.toHaveBeenCalled();
@@ -59,7 +59,7 @@ it('POST repetido da mesma sessão não reserva outro pedido',async()=>{
     headers:{origin,'content-type':'application/x-www-form-urlencoded',
       cookie:session.cookie},
     body:new URLSearchParams({action:'request',agent:'Muse/TxAI',csrf:session.csrf})}));
-  expect(response.status).toBe(202);expect(response.headers.get('set-cookie')).toBeNull();
+  expect(response.status).toBe(202);expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
   expect(calls.request).not.toHaveBeenCalled();
 });
 
@@ -113,6 +113,7 @@ it('claim aprovado ainda exige que a sessão corresponda ao pedido persistido',a
 it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   expect(view.status).toBe(200);
+  expect(view.headers.get('referrer-policy')).toBe('same-origin');
   expect(await view.clone().text()).toContain('/dashboard/projetos/22222222-2222-4222-8222-222222222222/conversa?grupo=33333333-3333-4333-8333-333333333333&amp;atividade=44444444-4444-4444-8444-444444444444');
   const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
   const denied=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',

@@ -66,6 +66,9 @@ async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=fals
 export async function requestBrowserAdmission(scope: Scope, agent: BrowserAgent, secret: string) {
   if (!['Muse/TxAI','Codex'].includes(agent) || !/^[a-f0-9]{64}$/.test(secret)) throw unavailable();
   return withTransaction(async sql => {
+    // Serialize retries from the same browser session before checking its row.
+    await sql.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
+      ['coop-browser-secret:'+digest(secret)]);
     const previous = await pendingBySecret(sql,scope,secret);
     if (previous && previous.status === 'pending' && previous.claim_deadline.getTime() > Date.now()) {
       return { id: previous.id, status: 'pending' as const };

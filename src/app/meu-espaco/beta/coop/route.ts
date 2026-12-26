@@ -9,7 +9,7 @@ export const runtime='nodejs';
 const path='/meu-espaco/beta/coop';
 const csrfCookie='__Host-digitap-coop-owner-csrf';
 const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
-  'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
+  'Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff',
   'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
 const page=(body:string,status=200)=>new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admissão cooperativa — DigItap</title><main><h1>Admissão cooperativa</h1>${body}</main></html>`,{status,headers});
