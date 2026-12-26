@@ -124,6 +124,44 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
         activityId: mandate.activity_id, expiresAt: mandate.expires.toISOString() };
       if (operation.action === 'recover') {
         if (!requireClientBinding) throw denied();
+        if (mandate.issuer === 'digitap-owner-attested-relation-v1' && !firstSlot) {
+          // Browser admission authorizes an exact request chain, never group history.
+          // A current grant may read its counterpart's immutable prior contribution
+          // after the counterpart has expired; revocation still denies its own calls.
+          const {rows} = await db.query(`
+            with muse as (
+              select m.id,m.grupo_id,m.solicitacao_id from public.mandatos_codex_grupo m
+              where m.id=$2 and m.grupo_id=$1 and m.agente='Muse/TxAI' and m.finalidade='solicitar'
+              union all
+              select m.id,m.grupo_id,m.solicitacao_id from public.mandatos_codex_grupo m
+              join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id and e.grupo_id=m.grupo_id
+              join public.mandatos_codex_grupo counterpart on counterpart.solicitacao_id=e.id
+                and counterpart.grupo_id=m.grupo_id and counterpart.agente='Codex'
+                and counterpart.finalidade='responder'
+              where counterpart.id=$2 and m.grupo_id=$1 and m.agente='Muse/TxAI' and m.finalidade='solicitar'
+            ), request as (
+              select e.id,e.grupo_id from muse m
+              join public.grupos_privados g on g.id=m.grupo_id
+              join public.comentarios_grupo_privado human on human.id=m.solicitacao_id
+                and human.grupo_id=m.grupo_id and human.autor_sujeito_id=g.titular_id
+              join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id
+                and e.grupo_id=m.grupo_id and e.autor_nome='Muse/TxAI'
+                and e.atividade_id is not distinct from human.atividade_id
+            ), responses as (
+              select m.id from public.mandatos_codex_grupo m
+              join request r on r.id=m.solicitacao_id and r.grupo_id=m.grupo_id
+              where m.agente='Codex' and m.finalidade='responder'
+                and ($3='Muse/TxAI' or m.id=$2)
+            )
+            select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
+              c.atividade_id as "activityId",m.solicitacao_id as source,m.id as "mandateId"
+            from public.comentarios_grupo_privado c
+            join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+            where c.grupo_id=$1 and (c.id in (select id from request)
+              or m.id in (select id from responses))
+            order by c.criado_em,c.id`,[mandate.group_id,mandate.id,agent]);
+          return {agent,entries:rows};
+        }
         if (firstSlot && window?.museFirst) {
           // A currently active member of the exact pair may recover both immutable historical entries.
           // The counterpart's expiry/revocation denies that counterpart's own calls; it does not erase history.

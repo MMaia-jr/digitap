@@ -90,7 +90,7 @@ export function createCooperationWeb(operate: Operate, origin: string) {
       const response = page(`<p>Identidade conferida: ${escape(grant.agent)}</p><pre>${escape(JSON.stringify(result, null, 2))}</pre><form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Contribuição <textarea name="text" maxlength="3800" required>${escape(form.get('text') ?? '')}</textarea></label><label>Referência da versão utilizada <input name="commit" pattern="[a-f0-9]{40}" required value="${escape(form.get('commit') ?? '')}"></label><button name="action" value="contribute">Registrar contribuição</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button><button name="action" value="recover" formnovalidate>Conferir contribuições autorizadas</button></form><p>Se a resposta for incerta, confira as contribuições antes de repetir o mesmo envio. A sessão exige cookies; se este cliente não os mantiver, interrompa e preserve o recibo.</p>`);
       const remaining = grant.expiresAt ? Math.floor((Date.parse(grant.expiresAt) - Date.now()) / 1000) : 0;
       if (remaining > 0 && Number.isFinite(remaining) && origin.startsWith('https://')) {
-        response.headers.append('Set-Cookie', `${cookieName}=${credential}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(600, remaining)}`);
+        response.headers.append('Set-Cookie', `${cookieName}=${credential}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(3600, remaining)}`);
       }
       return response;
     } catch (error) {

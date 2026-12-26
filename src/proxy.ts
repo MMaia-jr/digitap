@@ -44,6 +44,11 @@ export async function proxy(request:NextRequest){
      // This exact route authenticates an independent, scoped agent credential.
      return NextResponse.next({request,headers:noStore});
    }
+   if(path==='/api/beta/coop-ingress' && cooperationMcpEnabled() &&
+      (request.method==='GET'||request.method==='POST')){
+     // The route records a powerless request; its own host, origin and cookie guards apply.
+     return NextResponse.next({request,headers:noStore});
+   }
    if(path==='/_next/image'||path.startsWith('/_next/image/')){
      return new NextResponse(null,{status:404,headers:noStore});
    }

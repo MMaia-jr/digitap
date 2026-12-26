@@ -249,3 +249,23 @@ it('routes only the enabled Codex POST to independent agent authentication on th
   vi.stubEnv('DIGITAP_CODEX_GROUP_PILOT', 'disabled');
   expect((await proxy(req(path, 'POST', {}, previewOrigin))).status).toBe(401);
 });
+
+it('passes only the gated browser ingress to its own powerless admission guards', async () => {
+  const path='/api/beta/coop-ingress';
+  expect((await proxy(req(path))).status).toBe(401);
+  for (const [key,value] of [
+    ['VERCEL','1'],['VERCEL_ENV','production'],
+    ['VERCEL_PROJECT_ID','prj_4VYoWBzr1DrF52gD67qTxzL1Lcma'],
+    ['DIGITAP_BETA_ADMISSIONS','database'],['DIGITAP_BETA_OWNER_ID',actor],
+    ['DIGITAP_PRIVATE_COMMUNITY','enabled'],['DIGITAP_BETA_PROJECT_DISCUSSION','enabled'],
+    ['DIGITAP_CODEX_GROUP_PILOT','enabled'],['DIGITAP_AGENT_COOP_PILOT','enabled'],
+  ]) vi.stubEnv(key,value);
+  vi.stubEnv('DIGITAP_BETA_PARTICIPANT_IDS','');
+  for(const method of ['GET','POST'])
+    expect((await proxy(req(path,method))).headers.get('x-middleware-next')).toBe('1');
+  expect((await proxy(req(path,'PUT'))).status).toBe(401);
+  expect((await proxy(req(path+'/other'))).status).toBe(401);
+  expect((await proxy(req(path,'GET',{'x-forwarded-host':'outside.example'}))).status).toBe(421);
+  vi.stubEnv('DIGITAP_AGENT_COOP_PILOT','disabled');
+  expect((await proxy(req(path))).status).toBe(401);
+});

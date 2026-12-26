@@ -49,7 +49,7 @@ function parseEntry(value:unknown){
 
 // Hylo HYLO-03/04 scopedCommentPolicy: authorize actor, target and audience
 // within the writer transaction. This adaptation uses the existing DigItap membership.
-async function access(sql:Sql,actor:string,project:string,write:boolean,lockMemoryOwner=false){
+export async function access(sql:Sql,actor:string,project:string,write:boolean,lockMemoryOwner=false){
  await requireBetaParticipant(sql,actor);
  const {rows:[row]}=await sql.query<Access>(`
   select c.id as conta_id,p.sujeito_id,pr.titulo,s.nome_publico,'editar'=any(v.escopos) as pode_editar,pr.sujeito_id=s.id as titular_projeto
@@ -72,7 +72,7 @@ async function access(sql:Sql,actor:string,project:string,write:boolean,lockMemo
  return row;
 }
 
-async function permittedGroup(sql:Sql,viewer:Access,project:string,groupId?:string){
+export async function permittedGroup(sql:Sql,viewer:Access,project:string,groupId?:string){
  const {rows:[group]}=await sql.query<{id:string;nome:string;membro:boolean}>(`
   select g.id,g.nome,membro.id is not null as membro from public.grupos_privados g
   left join lateral (
