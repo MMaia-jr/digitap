@@ -13,7 +13,7 @@ export type BrowserAgent = 'Muse/TxAI' | 'Codex';
 type Scope = { ownerId: string; projectId: string; groupId: string; activityId: string };
 type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_id: string;
   activity_id: string; status: 'pending'|'approved'|'denied'|'revoked'; claim_deadline: Date;
-  source_id: string|null; approved_minutes: number|null; mandate_id: string|null;
+  source_id: string|null; continuation_id: string|null; approved_minutes: number|null; mandate_id: string|null;
   binding_id: string|null; reused_binding: boolean };
 const unavailable = () => new ActivityError(404, 'Admissão indisponível.');
 const conflict = () => new ActivityError(409, 'O pedido já recebeu outra decisão.');
@@ -56,7 +56,7 @@ async function checkedOwner(sql: Sql, scope: Scope, actor: string) {
 async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=false): Promise<Pending|undefined> {
   if (!/^[a-f0-9]{64}$/.test(secret)) return;
   const { rows:[row] } = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
-    status,claim_deadline,source_id,approved_minutes,mandate_id,binding_id,reused_binding
+    status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding
     from digitap_beta.coop_browser_requests
     where session_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
     [digest(secret),scope.groupId,scope.activityId]);
@@ -120,7 +120,7 @@ export async function listBrowserAdmissions(scope: Scope) {
   return withTransaction(async sql => {
     await checkedOwner(sql,scope,actor);
     const {rows:requests} = await sql.query<{id:string;agent:BrowserAgent;status:string;created_at:Date;
-      claim_deadline:Date;source_id:string|null;mandate_id:string|null;binding_id:string|null}>(`select id,agent,status,created_at,claim_deadline,source_id,mandate_id,binding_id
+      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null}>(`select id,agent,status,created_at,claim_deadline,source_id,continuation_id,mandate_id,binding_id
       from digitap_beta.coop_browser_requests where group_id=$1 and activity_id=$2
       order by created_at desc limit 20`,[scope.groupId,scope.activityId]);
     const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string}>(`
@@ -139,15 +139,16 @@ export async function listBrowserAdmissions(scope: Scope) {
 
 export async function decideBrowserAdmission(scope: Scope, requestId: string,
   action: 'approve'|'deny'|'revoke'|'revokeRelation', sourceId?: string, minutes?: number,
-  relationId?: string) {
+  relationId?: string, continuationId?: string) {
   if (!uuid(requestId) || (action === 'approve' && (!sourceId || !uuid(sourceId) ||
     !Number.isInteger(minutes) || minutes! < 1 || minutes! > 60 ||
-    (relationId!==undefined&&!uuid(relationId))))) throw unavailable();
+    (relationId!==undefined&&!uuid(relationId)) ||
+    (continuationId!==undefined&&!uuid(continuationId))))) throw unavailable();
   const actor = await owner();
   try { return await withTransaction(async sql => {
     const viewer = await checkedOwner(sql,scope,actor);
     const {rows:[row]} = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
-      status,claim_deadline,source_id,approved_minutes,mandate_id,binding_id,reused_binding
+      status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding
       from digitap_beta.coop_browser_requests where id=$1 and group_id=$2 and activity_id=$3 for update`,
       [requestId,scope.groupId,scope.activityId]);
     if (!row) throw unavailable();
@@ -176,7 +177,8 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       await sql.query(`update digitap_beta.coop_browser_requests set status='revoked' where id=$1`,[requestId]);
       return {status:'revoked' as const};
     }
-    if (row.status === 'approved' && row.source_id === sourceId && row.approved_minutes === minutes &&
+    if (row.status === 'approved' && row.source_id === sourceId &&
+      row.continuation_id === (continuationId ?? null) && row.approved_minutes === minutes &&
       (row.reused_binding ? relationId===row.binding_id : relationId===undefined)) {
       return {status:'approved' as const};
     }
@@ -198,10 +200,29 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     if (!source) throw unavailable();
     if (row.agent === 'Muse/TxAI') {
       if (source.account_id !== viewer.conta_id || source.subject_id !== viewer.sujeito_id || source.mandate_id) throw unavailable();
+      if (continuationId) {
+        // The owner selects an exact historical pair. Neither the declared agent
+        // name nor text in the fresh human source grants access to group history.
+        const {rows:[prior]} = await sql.query<{id:string}>(`
+          select c.id from public.comentarios_grupo_privado c
+          join public.mandatos_codex_grupo cm on cm.id=c.mandato_codex_id and cm.grupo_id=c.grupo_id
+          join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id and muse.grupo_id=c.grupo_id
+          join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id and mm.grupo_id=c.grupo_id
+          join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
+          where c.id=$1 and c.grupo_id=$2 and c.atividade_id=$3 and c.autor_nome='Codex'
+            and cm.agente='Codex' and cm.finalidade='responder'
+            and muse.autor_nome='Muse/TxAI' and muse.atividade_id=$3
+            and mm.agente='Muse/TxAI' and mm.finalidade='solicitar'
+            and human.autor_conta_id=$4 and human.autor_sujeito_id=$5
+            and human.atividade_id=$3 and human.tipo='comentario'`,
+          [continuationId,scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id]);
+        if (!prior) throw unavailable();
+      }
     } else if (source.author !== 'Muse/TxAI' || !source.mandate_id || source.agent !== 'Muse/TxAI' ||
       source.revoked || !source.binding_id || source.binding_revoked || source.origin_subject !== viewer.sujeito_id ||
       source.origin_activity !== scope.activityId || !source.expires ||
       source.expires.getTime() <= Date.now()+5_000) throw unavailable();
+    if (row.agent !== 'Muse/TxAI' && continuationId) throw unavailable();
     let bindingId=relationId;
     if(bindingId){
       const {rows:[existing]}=await sql.query<{id:string}>(`select v.id from public.vinculos_clientes_coop v
@@ -220,12 +241,13 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     const {rows:[mandate]} = await sql.query<{id:string}>(`insert into public.mandatos_codex_grupo
       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
       values($1,$2,$3,least(clock_timestamp()+($4::int*interval '1 minute'),$5::timestamptz),$6,$7,$8)
-      returning id`,[scope.groupId,sourceId,row.session_digest,minutes,
+      returning id`,[scope.groupId,continuationId??sourceId,row.session_digest,minutes,
         row.agent === 'Codex' ? source.expires : new Date(Date.now()+3_600_000),
-        row.agent,row.agent === 'Muse/TxAI' ? 'solicitar':'responder',bindingId]);
+        row.agent,row.agent === 'Muse/TxAI' ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);
     await sql.query(`update digitap_beta.coop_browser_requests set status='approved',source_id=$2,
-      binding_id=$3,reused_binding=$7,mandate_id=$4,decided_by=$5,decided_at=clock_timestamp(),approved_minutes=$6 where id=$1`,
-      [requestId,sourceId,bindingId,mandate.id,actor,minutes,Boolean(relationId)]);
+      continuation_id=$8,binding_id=$3,reused_binding=$7,mandate_id=$4,
+      decided_by=$5,decided_at=clock_timestamp(),approved_minutes=$6 where id=$1`,
+      [requestId,sourceId,bindingId,mandate.id,actor,minutes,Boolean(relationId),continuationId??null]);
     return {status:'approved' as const};
   }); } catch (error) {
     if (error && typeof error === 'object' && 'code' in error && error.code === '23505') throw conflict();

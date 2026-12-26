@@ -1,0 +1,49 @@
+import { expect, it, vi } from 'vitest';
+vi.mock('server-only',()=>({}));
+const calls=vi.hoisted(()=>({decide:vi.fn()}));
+vi.mock('../../src/lib/discussions/coop-browser-admission.server',()=>({
+  browserAdmissionScope:()=>({ownerId:'11111111-1111-4111-8111-111111111111',
+    projectId:'22222222-2222-4222-8222-222222222222',
+    groupId:'33333333-3333-4333-8333-333333333333',
+    activityId:'44444444-4444-4444-8444-444444444444'}),
+  listBrowserAdmissions:async()=>({
+    requests:[{id:'55555555-5555-4555-8555-555555555555',agent:'Muse/TxAI',
+      status:'pending',created_at:new Date(),claim_deadline:new Date(Date.now()+60_000),
+      continuation_id:null}],
+    sources:[{id:'66666666-6666-4666-8666-666666666666',author:'Marcos',
+      text:'Autorizo esta continuação'},
+      {id:'77777777-7777-4777-8777-777777777777',author:'Codex',
+        text:'Resposta anterior preservada'}],
+    relations:[],
+  }),
+  decideBrowserAdmission:calls.decide,
+}));
+vi.mock('../../src/lib/supabase/config.server',()=>({appOrigin:()=> 'https://beta.example.invalid'}));
+import { GET,POST } from '../../src/app/meu-espaco/beta/coop/route';
+
+const origin='https://beta.example.invalid';
+const request=(init:RequestInit={})=>new Request(origin+'/meu-espaco/beta/coop',{
+  ...init,headers:{host:'beta.example.invalid',...init.headers},
+});
+
+it('titular seleciona fonte humana e resposta anterior separadamente',async()=>{
+  calls.decide.mockResolvedValue({status:'approved'});
+  const view=await GET(request());
+  const html=await view.text();
+  expect(html).toContain('Continuar trabalho anterior nesta atividade');
+  expect(html).toContain('Resposta Codex: Resposta anterior preservada');
+  const cookie=view.headers.get('set-cookie')!.split(';')[0];
+  const csrf=cookie.split('=')[1];
+  const response=await POST(request({method:'POST',headers:{
+    origin,'content-type':'application/x-www-form-urlencoded',cookie,
+  },body:new URLSearchParams({
+    action:'approve',csrf,id:'55555555-5555-4555-8555-555555555555',
+    source:'66666666-6666-4666-8666-666666666666',
+    continuation:'77777777-7777-4777-8777-777777777777',minutes:'5',relation:'',
+  })}));
+  expect(response.status).toBe(303);
+  expect(calls.decide).toHaveBeenCalledWith(expect.anything(),
+    '55555555-5555-4555-8555-555555555555','approve',
+    '66666666-6666-4666-8666-666666666666',5,undefined,
+    '77777777-7777-4777-8777-777777777777');
+});

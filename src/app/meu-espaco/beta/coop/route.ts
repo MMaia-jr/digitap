@@ -34,12 +34,14 @@ export async function GET(request:Request){
       ? source.author!=='Muse/TxAI'&&source.author!=='Codex'
       : source.author==='Muse/TxAI')
       .map(source=>`<option value="${escape(source.id)}">${escape(source.author)}: ${escape(source.text)} (${escape(source.id)})</option>`).join('');
+    const continuationOptions=sources.filter(source=>source.author==='Codex')
+      .map(source=>`<option value="${escape(source.id)}">Resposta Codex: ${escape(source.text)} (${escape(source.id)})</option>`).join('');
     const rows=requests.map(item=>{
       const actions=item.agent==='Muse/TxAI'?'ler a fonte, solicitar e recuperar o par':'ler a solicitação Muse, responder e recuperar o par';
-      const info=`<p>Participante declarado: ${escape(item.agent)}. Pedido ${escape(item.id)}. Estado ${escape(item.status)}. Ações: ${actions}. Sem publicação ou acesso à Memória Viva. Criado ${escape(item.created_at.toISOString())}; reivindicação até ${escape(item.claim_deadline.toISOString())}.</p>`;
+      const info=`<p>Participante declarado: ${escape(item.agent)}. Pedido ${escape(item.id)}. Estado ${escape(item.status)}. Ações: ${actions}. ${item.continuation_id?'Continuação autorizada da resposta '+escape(item.continuation_id)+'. ':''}Sem publicação ou acesso à Memória Viva. Criado ${escape(item.created_at.toISOString())}; reivindicação até ${escape(item.claim_deadline.toISOString())}.</p>`;
       const relationOptions=relations.filter(relation=>relation.agent===item.agent)
         .map(relation=>`<option value="${escape(relation.id)}">Relação ${escape(relation.subject)}</option>`).join('');
-      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now())return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><label>Fonte autorizada na atividade <select name="source" required>${sourceOptions(item.agent)}</select></label><label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração máxima <select name="minutes"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="60">60 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
+      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now())return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><label>${item.agent==='Muse/TxAI'?'Fonte humana desta decisão':'Solicitação Muse autorizada'} <select name="source" required>${sourceOptions(item.agent)}</select></label>${item.agent==='Muse/TxAI'?'<label>Continuar trabalho anterior nesta atividade (opcional) <select name="continuation"><option value="">Nova solicitação</option>'+continuationOptions+'</select></label><p>Ao escolher uma resposta anterior, autoriza recuperar o par Muse–Codex exato e sua última continuação; não concede acesso ao histórico inteiro.</p>':''}<label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração máxima <select name="minutes"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="60">60 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
       if(item.status==='approved'||(item.status==='revoked'&&item.binding_id&&relations.some(relation=>relation.id===item.binding_id)))return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.status==='approved'?'<button name="action" value="revoke">Encerrar só este mandato</button>':''}<button name="action" value="revokeRelation">Revogar a relação e todos os seus mandatos</button></form></section>`;
       return `<section>${info}</section>`;
     }).join('');
@@ -64,12 +66,13 @@ export async function POST(request:Request){
   if(raw===null)return page('<p>Pedido excessivo.</p>',413);
   const form=new URLSearchParams(raw),cookies=cookie(request);
   if(cookies.length!==1||!equal(cookies[0],form.get('csrf')??'')||
-    [...form.keys()].some(key=>form.getAll(key).length!==1||!['csrf','id','source','minutes','relation','action'].includes(key)))return page('<p>Confirmação inválida.</p>',403);
+    [...form.keys()].some(key=>form.getAll(key).length!==1||!['csrf','id','source','continuation','minutes','relation','action'].includes(key)))return page('<p>Confirmação inválida.</p>',403);
   const action=form.get('action');
   if(action!=='approve'&&action!=='deny'&&action!=='revoke'&&action!=='revokeRelation')return page('<p>Decisão inválida.</p>',422);
   try{
     await decideBrowserAdmission(scope,form.get('id')??'',action,form.get('source')??undefined,
-      form.has('minutes')?Number(form.get('minutes')):undefined,form.get('relation')||undefined);
+      form.has('minutes')?Number(form.get('minutes')):undefined,form.get('relation')||undefined,
+      form.get('continuation')||undefined);
     return new Response(null,{status:303,headers:{Location:path,'Cache-Control':'private, no-store'}});
   }catch(error){
     const status=error instanceof ActivityError&&[403,404,409,422].includes(error.status)?error.status:

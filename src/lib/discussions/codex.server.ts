@@ -12,7 +12,7 @@ type Mandate = {
   id: string; group_id: string; project_id: string; request_id: string; request_operation_id?: string;
  activity_id: string | null;
   read: boolean; expires: Date; agent_name?: 'Codex' | 'GPT' | 'Muse/TxAI';
-  issuer?: string; subject?: string; memory_only?: boolean;
+  issuer?: string; subject?: string; memory_only?: boolean; purpose?: string;
 };
 type SelectedRequest = { id: string; text: string; version: 1; activityId: string | null };
 type Contribution = { id: string; text: string; commit: string };
@@ -73,7 +73,8 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       where v.id=m.vinculo_cliente and v.agente=m.agente and (v.revogado_em is null ${regrantPolicy}) for share
     )
   )` : '';
-  const authorColumn = cooperation ? `, m.agente as agent_name, coalesce((to_jsonb(m)->>'somente_memoria')::boolean,false) as memory_only,
+  const authorColumn = cooperation ? `, m.agente as agent_name, m.finalidade as purpose,
+    coalesce((to_jsonb(m)->>'somente_memoria')::boolean,false) as memory_only,
     (select s.issuer from public.coop_current_scope() s) as issuer,
     (select s.subject from public.coop_current_scope() s) as subject` : '';
   return async (authorization: string | null, input: unknown, mode: 'operation' | 'authorize' = 'operation') => {
@@ -125,6 +126,47 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       if (operation.action === 'recover') {
         if (!requireClientBinding) throw denied();
         if (mandate.issuer === 'digitap-owner-attested-relation-v1' && !firstSlot) {
+          if (agent === 'Muse/TxAI' && mandate.purpose === 'revisar') {
+            // The owner approved a fresh human source and selected one exact Codex
+            // response. Recover its Muse request and the latest review of that pair.
+            const {rows} = await db.query(`
+              with pair as (
+                select muse.id as muse_id,codex.id as codex_id,codex.atividade_id
+                from public.mandatos_codex_grupo current
+                join public.comentarios_grupo_privado codex on codex.id=current.solicitacao_id
+                  and codex.grupo_id=current.grupo_id and codex.autor_nome='Codex'
+                join public.mandatos_codex_grupo cm on cm.id=codex.mandato_codex_id
+                  and cm.grupo_id=current.grupo_id and cm.agente='Codex' and cm.finalidade='responder'
+                join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id
+                  and muse.grupo_id=current.grupo_id and muse.autor_nome='Muse/TxAI'
+                  and muse.atividade_id=codex.atividade_id
+                join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id
+                  and mm.grupo_id=current.grupo_id and mm.agente='Muse/TxAI' and mm.finalidade='solicitar'
+                join public.grupos_privados g on g.id=current.grupo_id
+                join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id
+                  and human.grupo_id=current.grupo_id and human.autor_sujeito_id=g.titular_id
+                  and human.atividade_id=codex.atividade_id
+                where current.id=$2 and current.grupo_id=$1 and current.agente='Muse/TxAI'
+                  and current.finalidade='revisar' and codex.atividade_id is not null
+              ), latest_review as (
+                select review.id from pair p
+                join public.mandatos_codex_grupo rm on rm.grupo_id=$1
+                  and rm.solicitacao_id=p.codex_id and rm.agente='Muse/TxAI' and rm.finalidade='revisar'
+                join public.comentarios_grupo_privado review on review.mandato_codex_id=rm.id
+                  and review.grupo_id=$1 and review.atividade_id=p.atividade_id
+                  and review.autor_nome='Muse/TxAI'
+                order by review.criado_em desc,review.id desc limit 1
+              )
+              select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
+                c.atividade_id as "activityId",m.solicitacao_id as source,m.id as "mandateId"
+              from public.comentarios_grupo_privado c
+              join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+              where c.grupo_id=$1 and c.id in (
+                (select muse_id from pair),(select codex_id from pair),(select id from latest_review))
+              order by c.criado_em,c.id`,[mandate.group_id,mandate.id]);
+            if (rows.length < 2) throw denied();
+            return {agent,entries:rows};
+          }
           // Browser admission authorizes an exact request chain, never group history.
           // A current grant may read its counterpart's immutable prior contribution
           // after the counterpart has expired; revocation still denies its own calls.
