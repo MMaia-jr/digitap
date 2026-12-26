@@ -1,12 +1,12 @@
 <!-- cons01:current:start -->
-# ASTRA — segunda entrega, estado observado em 26/12/2026 19:24 BRT
+# ASTRA — segunda entrega, estado observado em 26/12/2026 19:48 BRT
 
-- Primeira cooperação Muse → Codex → Muse: CONQUISTADA no perímetro anterior; histórico e autoria preservados.
-- Backup atualizado/restaurado, migration e deployment `41b462b` na Beta: PASS conforme recibos anteriores. Gate cooperativo atual: desligado. Produção pública e MARCOS-01: sem alteração nesta rodada.
-- Relação lembrada Muse no mesmo cliente: IMPLEMENTADA E QUALIFICADA LOCALMENTE em `9a465b058c4699d300e065d568bac35bb1fb996f`; não implantada. Fonte humana criada no mesmo ato da aprovação, par histórico escolhido explicitamente, mandato renovado por POST com cookie protegido, expiração por inatividade e revogação. Não há concessão permanente de escrita.
-- Testes afetados: 13/13 PASS; integração PostgreSQL 17.12 isolada PASS; typecheck, eslint focal, build Webpack e diff check PASS. O PostgreSQL foi encerrado. Fluxo real no cliente Muse: NÃO VERIFICADO. Homologação independente: PENDENTE.
-- Pacote técnico compartilhado na [PR #46 #8104849719](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8104849719), com RAWs e hashes verificados. Revisão independente e autorização hospedada: PENDENTES para estes bytes novos. Sem SQL/deploy/admissão hospedados desta candidata.
-- Próxima ação: revisão focal dos bytes compartilhados, autorização específica e preflight hospedado com Codex antes do Muse. Engenharia e utilidade produtiva reais permanecem separadas.
+- Primeira cooperação Muse → Codex → Muse: CONQUISTADA no perímetro anterior; história preservada. Beta: gate desligado. Produção e MARCOS-01 intocados nesta rodada.
+- Candidata local `4d8eae92857edb9f5a1025316db8cb92938e4cc8`: correções materiais dos pareceres sobre relação lembrada concluídas. Pacote de revisão v2 com manifesto, diff e SHA por arquivo; não implantado.
+- Qualificação: PostgreSQL 17.12 isolado PASS, servidor parado; 14/14 testes afetados, typecheck, lint afetado, build Webpack e hashes PASS. Lint geral falha em teste anterior fora do delta; limite registrado no HANDOFF.
+- Segurança/autoridade: credencial lembrada distinta de Bearer, 15 minutos por mandato, 30 dias de inatividade da relação, revogação/negativa/concorrência testadas localmente. Revisão externa e autorização hospedada PENDENTES. Cliente real Muse NÃO VERIFICADO nesta candidata.
+- Inteligência/utilidade produtiva: nenhuma nova contribuição hospedada nesta rodada. A continuidade operacional real permanece PENDENTE; não inferir autonomia do ALE nem recuperação pelo cliente a partir do teste local.
+- Próximo portão: revisão focal dos bytes v2 e decisão hospedada específica. R$0 adicional observado; inferência/tempo humano não mensurados (`null`).
 
 <!-- cons01:current:end -->
 

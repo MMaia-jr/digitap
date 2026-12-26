@@ -1,0 +1,54 @@
+{
+  "base": "9a465b058c4699d300e065d568bac35bb1fb996f",
+  "candidate": "4d8eae92857edb9f5a1025316db8cb92938e4cc8",
+  "status": "local-qualified-awaiting-independent-review",
+  "scope": "focal corrections to remembered Muse relation; no hosted operation",
+  "diff": {
+    "path": "review-artifacts/coop-standing-muse-v2/standing-muse-v1-to-v2.diff",
+    "sha256": "2324635749fa2b8f57d8ca42d5f07231b27dd316ea8683e8bdc7b0f20b88428b"
+  },
+  "files": [
+    {
+      "path": "operations/private-community/schema-coop-browser-remembered-review.sql",
+      "sha256": "ece458b85132ead1e55ab42ab805686735e418c2e3d0b1a49c9c48eca6f16ce1"
+    },
+    {
+      "path": "operations/private-community/schema-coop-browser-remembered-rollback.sql",
+      "sha256": "6977b0c0a2ef7982e98dab53fd180e271a40a5f1cc7cd63eeb31e7f3e435d8e7"
+    },
+    {
+      "path": "src/app/api/beta/coop-ingress/route.ts",
+      "sha256": "a70c14e865473d2e310c2a48314ce7d98fd1e2b8d3c147c1f86e4063fc1c1c1b"
+    },
+    {
+      "path": "src/app/meu-espaco/beta/coop/route.ts",
+      "sha256": "3b80ecf71de2e1349da8d812cdc9b44e14c1ed7b29d5c4ceda3c89e036dfd267"
+    },
+    {
+      "path": "src/lib/discussions/coop-browser-admission.server.ts",
+      "sha256": "789ae7fe9af8c993acf86c29ca393e9dd83d558a71b84885e638cbc774f06271"
+    },
+    {
+      "path": "tests/auth/coop-browser-admission.test.ts",
+      "sha256": "80e48efe9b855ac2e9176d973abcdacb5acc9cd6361680adbd1a926d9063e2a6"
+    },
+    {
+      "path": "tests/integration/coop-browser-admission.database.test.ts",
+      "sha256": "d62ef2c41bfd7af0397e77a8e3ae60ccb04a1dbd4b1810b733509dc029db36c6"
+    }
+  ],
+  "checks": {
+    "affected_unit": "14 PASS (2 files)",
+    "postgresql": "17.12 isolated socket: integration PASS; migration, FK, constraints, exact historical pair, renew after normal expiry, revocation, concurrent renew/revoke, >20 requests, ACL/RLS, guarded rollback; server stopped",
+    "typecheck": "PASS",
+    "eslint_affected": "PASS",
+    "webpack_build": "PASS",
+    "full_lint": "FAIL in unrelated pre-existing tests/integration/coop-http-v2.database.test.ts:169 no-explicit-any"
+  },
+  "limits": [
+    "No v2 hosted migration, deployment, admission or remembered relation",
+    "No real Muse client verification of cookie persistence or UX",
+    "Review and hosted authorization pending",
+    "Production and MARCOS-01 untouched"
+  ]
+}
