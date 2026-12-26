@@ -15,7 +15,7 @@ type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_
   activity_id: string; status: 'pending'|'approved'|'denied'|'revoked'; claim_deadline: Date;
   source_id: string|null; continuation_id: string|null; approved_minutes: number|null; mandate_id: string|null;
   binding_id: string|null; reused_binding: boolean; remembered: boolean;
-  remembered_digest:string|null; remembered_last_used: Date|null };
+  remembered_digest:string|null; remembered_last_used: Date|null; claimed_at:Date|null };
 const unavailable = () => new ActivityError(404, 'Admissão indisponível.');
 const conflict = () => new ActivityError(409, 'O pedido já recebeu outra decisão.');
 
@@ -58,7 +58,7 @@ async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=fals
   if (!/^[a-f0-9]{64}$/.test(secret)) return;
   const { rows:[row] } = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
     status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
-    remembered,remembered_digest,remembered_last_used
+    remembered,remembered_digest,remembered_last_used,claimed_at
     from digitap_beta.coop_browser_requests
     where session_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
     [digest(secret),scope.groupId,scope.activityId]);
@@ -69,7 +69,7 @@ async function rememberedBySecret(sql:Sql,scope:Scope,secret:string,lock=false):
   if(!/^[a-f0-9]{64}$/.test(secret))return;
   const {rows:[row]}=await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
     status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
-    remembered,remembered_digest,remembered_last_used
+    remembered,remembered_digest,remembered_last_used,claimed_at
     from digitap_beta.coop_browser_requests
     where remembered_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
     [digest(secret),scope.groupId,scope.activityId]);
@@ -128,12 +128,15 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
         and m.expira_em>clock_timestamp() for share of m`,
       [row.mandate_id,digest(secret),scope.groupId,row.agent]);
     if (!grant) throw unavailable();
+    // A repeated claim may recover the same short mandate, but can never
+    // rotate or issue another remembered credential after the first commit.
+    if(row.claimed_at)return {agent:row.agent,expiresAt:grant.expires.toISOString(),rememberedSecret:undefined};
     const rememberedSecret=row.remembered?randomBytes(32).toString('hex'):undefined;
     await sql.query(`update digitap_beta.coop_browser_requests
-      set claimed_at=coalesce(claimed_at,clock_timestamp()),
+      set claimed_at=clock_timestamp(),
           remembered_digest=case when remembered then $2 else null end,
           remembered_last_used=case when remembered then clock_timestamp() else null end
-      where id=$1`,[row.id,rememberedSecret?digest(rememberedSecret):null]);
+      where id=$1 and claimed_at is null`,[row.id,rememberedSecret?digest(rememberedSecret):null]);
     return { agent:row.agent,expiresAt:grant.expires.toISOString(),rememberedSecret };
   });
 }
@@ -243,13 +246,16 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
   if (!uuid(requestId) || (action === 'approve' && (!sourceId || (sourceId !== 'inline' && !uuid(sourceId)) ||
     !Number.isInteger(minutes) || minutes! < 1 || minutes! > 60 ||
     (relationId!==undefined&&!uuid(relationId)) ||
-    (continuationId!==undefined&&(!uuid(continuationId)||continuationId===sourceId)) ||
-    (remembered&&(!continuationId||minutes!>15))))) throw unavailable();
+    (sourceId==='inline'&&continuationId===undefined) ||
+    (continuationId!==undefined&&continuationId!=='new'&&(!uuid(continuationId)||continuationId===sourceId)) ||
+    (continuationId==='new'&&sourceId!=='inline') ||
+    (remembered&&(!continuationId||continuationId==='new'||minutes!>15))))) throw unavailable();
+  if(sourceId==='inline'&&continuationId==='new')continuationId=undefined;
   const actor = await owner();
   try { return await withTransaction(async sql => {
     const viewer = await checkedOwner(sql,scope,actor);
     let lockedBinding:string|undefined;
-    if(action==='revokeRelation'){
+    if(action==='revokeRelation'||action==='revoke'){
       const {rows:[candidate]}=await sql.query<{binding_id:string|null}>(`select binding_id
         from digitap_beta.coop_browser_requests where id=$1 and group_id=$2 and activity_id=$3`,
         [requestId,scope.groupId,scope.activityId]);
@@ -258,10 +264,21 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
         where id=$1 for update`,[candidate.binding_id]);
       if(rowCount!==1)throw unavailable();
       lockedBinding=candidate.binding_id;
+    }else if(action==='approve'&&relationId){
+      const {rowCount}=await sql.query(`select 1 from public.vinculos_clientes_coop v
+        join digitap_beta.coop_browser_requests prior on prior.binding_id=v.id
+        join digitap_beta.coop_browser_requests target on target.id=$1
+        where v.id=$2 and v.agente=target.agent and v.emissor='digitap-owner-attested-relation-v1'
+          and v.revogado_em is null and prior.group_id=$3 and prior.activity_id=$4
+          and prior.agent=target.agent and prior.status in ('approved','revoked')
+          and target.group_id=$3 and target.activity_id=$4 for share of v`,
+        [requestId,relationId,scope.groupId,scope.activityId]);
+      if(!rowCount)throw unavailable();
+      lockedBinding=relationId;
     }
     const {rows:[row]} = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
       status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
-      remembered,remembered_digest,remembered_last_used
+      remembered,remembered_digest,remembered_last_used,claimed_at
       from digitap_beta.coop_browser_requests where id=$1 and group_id=$2 and activity_id=$3 for update`,
       [requestId,scope.groupId,scope.activityId]);
     if (!row) throw unavailable();
@@ -283,6 +300,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       return {status:'revoked' as const};
     }
     if (action === 'revoke') {
+      if(row.binding_id!==lockedBinding)throw unavailable();
       if (row.status === 'revoked') return {status:'revoked' as const};
       if (row.status !== 'approved' || !row.mandate_id) throw conflict();
       await sql.query(`update public.mandatos_codex_grupo set revogado_em=clock_timestamp()
@@ -348,6 +366,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       source.origin_activity !== scope.activityId || !source.expires ||
       source.expires.getTime() <= Date.now()+5_000) throw unavailable();
     if (row.agent !== 'Muse/TxAI' && (continuationId || remembered)) throw unavailable();
+    if(relationId&&lockedBinding!==relationId)throw unavailable();
     let bindingId=relationId;
     if(bindingId){
       const {rows:[existing]}=await sql.query<{id:string}>(`select v.id from public.vinculos_clientes_coop v

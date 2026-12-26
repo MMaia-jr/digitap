@@ -141,6 +141,12 @@ it('Codex exercita a renovação HTTP completa do mesmo cliente sem novo pedido 
   expect(claimed.status).toBe(200);
   const remembered=claimed.headers.getSetCookie().find(value=>value.startsWith('__Host-digitap-coop-remember='))!.split(';')[0];
   expect(remembered.split('=')[1]).not.toBe(original.cookie.split('=')[1]);
+  calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString(),rememberedSecret:undefined});
+  const repeated=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:original.cookie},
+    body:new URLSearchParams({action:'claim',csrf:original.csrf})}));
+  expect(repeated.status).toBe(200);
+  expect(repeated.headers.getSetCookie().some(value=>value.startsWith('__Host-digitap-coop-remember='))).toBe(false);
   const next=await ingress.GET(request('/api/beta/coop-ingress',{headers:{cookie:remembered}}));
   expect(await next.clone().text()).toContain('Continuar trabalho');
   const pending=next.headers.get('set-cookie')!.split(';')[0];
@@ -195,6 +201,9 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
   const incomplete=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
     body:new URLSearchParams({action:'approve',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf,source:'inline',continuation:'',minutes:'15',remembered:'yes'})}));
   expect(incomplete.status).toBe(422);
+  const omitted=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
+    body:new URLSearchParams({action:'approve',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf,source:'inline',minutes:'5'})}));
+  expect(omitted.status).toBe(422);
   expect(calls.decide).not.toHaveBeenCalled();
   const accepted=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
     body:new URLSearchParams({action:'approve',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf,source:'inline',continuation:answer,minutes:'15',remembered:'yes'})}));

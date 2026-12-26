@@ -72,11 +72,13 @@ export async function POST(request:Request){
   const action=form.get('action');
   if(action!=='approve'&&action!=='deny'&&action!=='revoke'&&action!=='revokeRelation')return page('<p>Decisão inválida.</p>',422);
   if(form.has('remembered')&&form.get('remembered')!=='yes')return page('<p>Decisão inválida.</p>',422);
-  if(action==='approve'&&form.get('continuation')==='')return page('<p>Escolha o trabalho autorizado.</p>',422);
+  if(action==='approve'&&form.get('source')==='inline'&&
+    (!form.has('continuation')||form.get('continuation')===''))
+    return page('<p>Escolha o trabalho autorizado.</p>',422);
   try{
     await decideBrowserAdmission(scope,form.get('id')??'',action,form.get('source')??undefined,
       form.has('minutes')?Number(form.get('minutes')):undefined,form.get('relation')||undefined,
-      form.get('continuation')==='new'?undefined:form.get('continuation')||undefined,form.get('remembered')==='yes');
+      form.get('continuation')||undefined,form.get('remembered')==='yes');
     return new Response(null,{status:303,headers:{Location:path,'Cache-Control':'private, no-store'}});
   }catch(error){
     const status=error instanceof ActivityError&&[403,404,409,422].includes(error.status)?error.status:

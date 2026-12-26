@@ -153,6 +153,8 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     const oldHumanId=(await db.query(`select solicitacao_id from public.mandatos_codex_grupo where id=$1`,[museMandate.id])).rows[0].solicitacao_id;
     await expect(decideBrowserAdmission(scope,resumed.id,'approve',oldHumanId,5,oldBinding,codexWrite.entryId))
       .rejects.toMatchObject({status:404});
+    await expect(decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding))
+      .rejects.toMatchObject({status:404});
     expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
     const freshSource=(await db.query(`select c.id,c.tipo,c.atividade_id as activity,c.texto as text from public.comentarios_grupo_privado c
       join digitap_beta.coop_browser_requests r on r.source_id=c.id where r.id=$1`,[resumed.id])).rows[0];
@@ -168,6 +170,11 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     const rememberedSecret=(await claimBrowserAdmission(scope,nextMuseSecret)).rememberedSecret!;
     expect(rememberedSecret).toMatch(/^[a-f0-9]{64}$/);
     expect(rememberedSecret).not.toBe(nextMuseSecret);
+    const firstDigest=(await db.query(`select remembered_digest from digitap_beta.coop_browser_requests
+      where id=$1`,[resumed.id])).rows[0].remembered_digest;
+    expect((await claimBrowserAdmission(scope,nextMuseSecret)).rememberedSecret).toBeUndefined();
+    expect((await db.query(`select remembered_digest from digitap_beta.coop_browser_requests
+      where id=$1`,[resumed.id])).rows[0].remembered_digest).toBe(firstDigest);
     await expect(operate('Bearer '+rememberedSecret,{action:'recover'})).rejects.toMatchObject({status:404});
     expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(true);
     await db.query(`update digitap_beta.coop_browser_requests
@@ -203,12 +210,34 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       text:'Retomada Muse',commit:'c'.repeat(40)});
     expect(((await operate('Bearer '+nextSessionSecret,{action:'recover'})) as {entries:{author:string}[]})
       .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
+    const sameRelationSecret=randomBytes(32).toString('hex');
+    const sameRelation=await requestBrowserAdmission(scope,'Muse/TxAI',sameRelationSecret);
+    expect(await decideBrowserAdmission(scope,sameRelation.id,'approve','inline',5,oldBinding,'new'))
+      .toEqual({status:'approved'});
+    expect(((await operate('Bearer '+sameRelationSecret,{action:'recover'})) as {entries:unknown[]}).entries)
+      .toEqual([]);
+    const parallelSecret=randomBytes(32).toString('hex');
+    const parallel=await Promise.allSettled([
+      renewBrowserAdmission(scope,rememberedSecret,parallelSecret),
+      decideBrowserAdmission(scope,sameRelation.id,'revoke'),
+    ]);
+    expect(parallel).toMatchObject([{status:'fulfilled'},{status:'fulfilled',value:{status:'revoked'}}]);
+    await expect(operate('Bearer '+sameRelationSecret,{action:'recover'})).rejects.toMatchObject({status:404});
+    expect(((await operate('Bearer '+parallelSecret,{action:'recover'})) as {entries:{author:string}[]})
+      .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
     const individualSecret=randomBytes(32).toString('hex');
     const individual=await requestBrowserAdmission(scope,'Muse/TxAI',individualSecret);
     expect(await decideBrowserAdmission(scope,individual.id,'approve','inline',5,undefined,codexWrite.entryId,true))
       .toEqual({status:'approved'});
     const individualRemembered=(await claimBrowserAdmission(scope,individualSecret)).rememberedSecret!;
-    expect(await decideBrowserAdmission(scope,individual.id,'revoke')).toEqual({status:'revoked'});
+    const individualRaceSecret=randomBytes(32).toString('hex');
+    const individualRace=await Promise.allSettled([
+      renewBrowserAdmission(scope,individualRemembered,individualRaceSecret),
+      decideBrowserAdmission(scope,individual.id,'revoke'),
+    ]);
+    expect(individualRace[1]).toMatchObject({status:'fulfilled',value:{status:'revoked'}});
+    if(individualRace[0].status==='rejected')expect(individualRace[0].reason).toMatchObject({status:404});
+    await expect(operate('Bearer '+individualRaceSecret,{action:'recover'})).rejects.toMatchObject({status:404});
     await expect(renewBrowserAdmission(scope,individualRemembered,randomBytes(32).toString('hex')))
       .rejects.toMatchObject({status:404});
     expect(await decideBrowserAdmission(scope,individual.id,'revokeRelation')).toEqual({status:'revoked'});
@@ -218,7 +247,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     }
     const longList=await listBrowserAdmissions(scope);
     expect(longList.requests.some(request=>request.id===resumed.id)).toBe(false);
-    expect(longList.relations.some(relation=>relation.id===oldBinding&&relation.request_id===resumed.id)).toBe(true);
+    expect(longList.relations.some(relation=>relation.id===oldBinding&&relation.request_id===sameRelation.id)).toBe(true);
     const concurrentSecret=randomBytes(32).toString('hex');
     const concurrent=await Promise.allSettled([
       renewBrowserAdmission(scope,rememberedSecret,concurrentSecret),
@@ -239,7 +268,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await expect(decideBrowserAdmission(scope,blockedReuse.id,'approve',afterRevocation,5,oldBinding))
       .rejects.toMatchObject({status:404});
     expect((await browserAdmissionStatus(scope,museSecret)).status).toBe('revoked');
-    expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(8);
+    expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(9);
     expect((await db.query("select has_table_privilege('digitap_beta_coop','digitap_beta.coop_browser_requests','SELECT') as readable")).rows[0].readable).toBe(false);
     await expect(db.query(fixture('schema-coop-browser-remembered-rollback.sql'))).rejects.toMatchObject({code:'23514'});
     await db.query('rollback');
