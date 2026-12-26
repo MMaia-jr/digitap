@@ -198,6 +198,32 @@ describe('AF-P0-02-G — regressão transacional sem PostgreSQL', () => {
 });
 
 describe('beta cooperation SQL identity', () => {
+  it('accepts only the dedicated role qualified by the configured Supabase project on the pooler', async () => {
+    const reference='abcdefghijklmnopqrst';
+    const host='aws-1-sa-east-1.pooler.supabase.com';
+    const endpoint=`postgresql://${host}:6543/postgres`;
+    const url=`postgresql://digitap_beta_coop.${reference}:fixture-password@${host}:6543/postgres`;
+    production(undefined,endpoint);
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL',`https://${reference}.supabase.co`);
+    vi.stubEnv('DIGITAP_COOP_DB_URL',url);
+    mock.query.mockImplementation(async sql => sql.includes('from pg_catalog.pg_roles')
+      ? { rows: [{ session_user: 'digitap_beta_coop', current_user: 'digitap_beta_coop', rolsuper: false, rolbypassrls: false }] }
+      : { rows: [] });
+    let db=await adapter();
+    expect(await db.withCooperationTransaction(operation)).toBe('resultado');
+    expect(mock.Pool).toHaveBeenCalledWith(expect.objectContaining({connectionString:url}));
+    await db.closeDatabasePool();
+    vi.resetModules();mock.Pool.mockClear();operation.mockClear();
+    vi.stubEnv('DIGITAP_COOP_DB_URL',url.replace(reference,'wrongreferencewrongx'));
+    db=await adapter();
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    expect(mock.Pool).not.toHaveBeenCalled();
+    vi.resetModules();
+    vi.stubEnv('DIGITAP_COOP_DB_URL',url.replace(`.${reference}`,''));
+    db=await adapter();
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    expect(mock.Pool).not.toHaveBeenCalled();
+  });
   it('fails closed when the agent connection is missing or uses the human SQL role', async () => {
     production();
     const db = await adapter();

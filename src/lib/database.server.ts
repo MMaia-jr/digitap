@@ -15,7 +15,16 @@ function databaseConfig(cooperation=false):PoolConfig{
   if(!raw||raw!==raw.trim()||/[\s?#]/.test(raw))return invalidConfig();
   const url=new URL(raw);
   if(!['postgres:','postgresql:'].includes(url.protocol)||!url.username||!url.password||!url.hostname||!url.port||url.pathname==='/'||!url.pathname||url.search||url.hash)return invalidConfig();
-  if(cooperation && decodeURIComponent(url.username)!=='digitap_beta_coop')return invalidConfig();
+  if(cooperation){
+   const login=decodeURIComponent(url.username);
+   if(process.env.NODE_ENV==='production'&&url.hostname.toLowerCase().endsWith('.pooler.supabase.com')){
+    const publicUrl=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL??'');
+    const reference=/^([a-z0-9]{20})\.supabase\.co$/.exec(publicUrl.hostname)?.[1];
+    if(publicUrl.protocol!=='https:'||publicUrl.username||publicUrl.password||publicUrl.port||
+       publicUrl.pathname!=='/'||publicUrl.search||publicUrl.hash||!reference||
+       login!==`digitap_beta_coop.${reference}`)return invalidConfig();
+   }else if(login!=='digitap_beta_coop')return invalidConfig();
+  }
   // pg decodes these values after parsing. Validate encoding before constructing Pool.
   for(const value of [url.username,url.password,url.pathname])decodeURIComponent(value);
   const options:PoolConfig={connectionString:raw,max:4,idleTimeoutMillis:5000,connectionTimeoutMillis:3000};
