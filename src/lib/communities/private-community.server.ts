@@ -17,7 +17,7 @@ export async function privateCommunityDirectory() {
    join public.pessoas_fisicas pf on pf.conta_id=a.id
    join public.sujeitos_publicadores s on s.id=pf.sujeito_id and s.criado_por_conta_id=a.id
    join public.vinculos_publicadores v on v.sujeito_id=s.id and v.conta_id=a.id
-   where a.auth_user_id=$1 and a.papel='publicador' and a.situacao='ativa'
+   where a.auth_user_id=$1 and a.papel in ('publicador','editor') and a.situacao='ativa'
    and a.organizacao_id is null and s.tipo='pessoa_fisica' and s.estado in ('pendente','ativo')
    and v.atual and v.situacao='ativo' and v.papel_vinculo='titular' and 'ler_privado'=any(v.escopos)
    for share of a,pf,s,v`,[user.id]);

@@ -62,7 +62,7 @@ async function access(sql:Sql,actor:string,project:string,write:boolean,lockMemo
    select id from public.vinculos_colaboracao
    where projeto_id=pr.id and sujeito_id=s.id and status='ativo' for share
   ) membro on pr.sujeito_id<>s.id
-  where c.auth_user_id=$1 and c.papel='publicador' and c.situacao='ativa' and c.organizacao_id is null
+  where c.auth_user_id=$1 and c.papel in ('publicador','editor') and c.situacao='ativa' and c.organizacao_id is null
   and s.tipo='pessoa_fisica' and s.estado in ('pendente','ativo') and titular.estado in ('pendente','ativo')
   and v.atual and v.situacao='ativo' and v.papel_vinculo='titular' and 'ler_privado'=any(v.escopos)
   and (not $3::boolean or 'editar'=any(v.escopos))
