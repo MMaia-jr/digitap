@@ -1,0 +1,35 @@
+{
+  "source_commit": "d53e7b4",
+  "base_commit": "ce334a6",
+  "scope": "local candidate only; no hosted DDL, deployment, grants or gate",
+  "files": {
+    "operations/private-community/schema-coop-browser-admission-review.sql": "e061a5d95348547873d861341ac912b880fd6fdc1cb8bdb938142350871686d2",
+    "operations/private-community/schema-coop-browser-admission-rollback.sql": "78f8847dd315afe4b10156b85b5c3d7165201a1f134a982019c75bc4235c1b25",
+    "src/app/api/beta/coop-ingress/route.ts": "e560590b56a1b4e1741610e3489df9748606dcb902bcfd01f115ee1a12a564fb",
+    "src/app/meu-espaco/beta/coop/route.ts": "d49dbf157e4b239217b076c395f836b7efae453e260b140f65f066f80959eb71",
+    "src/lib/discussions/coop-browser-admission.server.ts": "fa0ec303b09bef682458f1e48784e57a3577ad9e494b62d4275e39652862c312",
+    "src/lib/discussions/codex.server.ts": "e9f6e0da4642ac2e2fc40ead82e8a356dbc7b854ab4f951c24f124bd5427243e",
+    "src/lib/discussions/coop-web.server.ts": "c3fdc3874197d8e417cb211c71340182c86c553d08106dba37f24d7443f8d0ba",
+    "src/lib/discussions/service.server.ts": "e26bc67b5785fb53a827644def62ef3f36e6321649a09720e383710cff6aed99",
+    "src/proxy.ts": "9684fb4e182f47fa7a2b706a6a2f5c7a402c9b5e31ce90029137e5e450f10d60",
+    "tests/auth/coop-browser-admission.test.ts": "1fb61877384acbdb56178172104ee90d193dc548c6d761288dfdda2fd6190368",
+    "tests/auth/native-beta-perimeter.test.ts": "a19e89a8ed1622a6862c86bed4403833a94c4e8086e83fa806d8252122c5a896",
+    "tests/integration/coop-browser-admission.database.test.ts": "240d04b444837eeb2c3fe424fe817e24831b99742ad1caba9f4afeb1724ee807",
+    "admission-delta.diff": "21f09207e35cbfe174fd871b9dd4d58331c86af999eb77ced6a4e97bb6cfd96b"
+  },
+  "verification": {
+    "postgresql17_isolated": "1 focal integration PASS",
+    "http": "17 PASS",
+    "proxy": "1 PASS; 42 skipped",
+    "typecheck": "PASS",
+    "eslint_focal": "PASS",
+    "build": "PASS",
+    "diff_check": "PASS"
+  },
+  "limitations": [
+    "Muse client first-party cookie and Origin behavior not verified",
+    "provider identity is owner-attested session, not provider-issued identity",
+    "hosted schema/catalog and runtime compatibility require focal qualification",
+    "independent review and founder authorization pending"
+  ]
+}

@@ -1,0 +1,51 @@
+diff --git a/src/lib/discussions/coop-web.server.ts b/src/lib/discussions/coop-web.server.ts
+index 41401a2..a5ed5c7 100644
+--- a/src/lib/discussions/coop-web.server.ts
++++ b/src/lib/discussions/coop-web.server.ts
+@@ -57,7 +57,9 @@ export function createCooperationWeb(operate: Operate, origin: string) {
+         ? `<p>Há uma concessão neste navegador. O DigItap verificará sua validade no próximo passo.</p><form method="post"><input type="hidden" name="csrf" value="${csrf(saved, origin)}"><button name="action" value="read">Retomar solicitação</button><button name="action" value="recover">Recuperar contribuições</button></form>` : entry);
+     }
+     if (request.method !== 'POST') return page('<p>Método indisponível.</p>', 405);
+-    if (request.headers.get('origin') !== origin || request.headers.get('sec-fetch-site') === 'cross-site') return page('<p>Origem não autorizada.</p>', 403);
++    if (!(request.headers.get('cookie') ?? '').includes(cookieName + '=') &&
++      (request.headers.get('origin') !== origin || request.headers.get('sec-fetch-site') === 'cross-site'))
++      return page('<p>Origem não autorizada.</p>', 403);
+     if (request.headers.get('content-type')?.split(';')[0] !== 'application/x-www-form-urlencoded') return page('<p>Formato indisponível.</p>', 415);
+     let raw: string | null;
+     try { raw = await boundedBody(request.body, AbortSignal.any([request.signal, AbortSignal.timeout(8000)]), 32768); }
+@@ -69,6 +71,12 @@ export function createCooperationWeb(operate: Operate, origin: string) {
+       .filter(item => item.startsWith(cookieName + '='));
+     if (cookieValues.length > 1) return page('<p>Sessão inválida.</p>', 401);
+     const session = cookieValues[0]?.slice(cookieName.length + 1);
++    const sessionBased = Boolean(session && !form.get('credential'));
++    // The admitted browser already proved control of a Strict cookie and the
++    // form token. Some clients rewrite/omit Origin on its subsequent POST.
++    // A newly supplied bearer still requires the exact canonical Origin.
++    if (!sessionBased && (request.headers.get('origin') !== origin ||
++      request.headers.get('sec-fetch-site') === 'cross-site')) return page('<p>Origem não autorizada.</p>', 403);
+     const credential = form.get('credential') || session || '';
+     if (session && !form.get('credential') && !equal(form.get('csrf') ?? '', csrf(session, origin))) {
+       return page('<p>Confirmação da sessão indisponível.</p>', 403);
+diff --git a/tests/auth/coop-web.test.ts b/tests/auth/coop-web.test.ts
+index 1381006..9d39396 100644
+--- a/tests/auth/coop-web.test.ts
++++ b/tests/auth/coop-web.test.ts
+@@ -42,6 +42,18 @@ it('mantém concessão individual em cookie HttpOnly limitado à vigência e exi
+  const blocked=await web(request(origin,{method:'POST',headers:{origin,cookie:cookie.split(';')[0]},body:new URLSearchParams({action:'recover'})}));
+  expect(blocked.status).toBe(403);expect(run).toHaveBeenCalledTimes(4);
+ });
++it('aceita Origin reescrita somente com sessão Strict e token do formulário',async()=>{
++ const grant={agent:'Muse/TxAI',issuer:'issuer',subject:'subject',requestId:'source',expiresAt:new Date(Date.now()+300_000).toISOString()};
++ const run=vi.fn().mockResolvedValueOnce(grant).mockResolvedValueOnce({request:{text:'fonte'}}).mockResolvedValueOnce(grant).mockResolvedValueOnce({entries:[]});
++ const web=createCooperationWeb(run,origin);
++ const first=await web(request(origin,{method:'POST',headers:{origin},body:new URLSearchParams({credential:token,action:'read'})}));
++ const cookie=first.headers.get('set-cookie')!.split(';')[0];
++ const nonce=(await first.text()).match(/name="csrf" value="([a-f0-9]+)"/)![1];
++ const resumed=await web(request(origin,{method:'POST',headers:{origin:'https://rewritten.invalid','sec-fetch-site':'cross-site',cookie},body:new URLSearchParams({action:'recover',csrf:nonce})}));
++ expect(resumed.status).toBe(200);expect(run).toHaveBeenLastCalledWith('Bearer '+token,{action:'recover'});
++ const denied=await web(request(origin,{method:'POST',headers:{origin:'https://rewritten.invalid',cookie},body:new URLSearchParams({action:'recover',csrf:'0'.repeat(64)})}));
++ expect(denied.status).toBe(403);expect(run).toHaveBeenCalledTimes(4);
++});
+ it('nega cookie revogado por revalidação no serviço, sem executar contribuição',async()=>{
+  const run=vi.fn().mockRejectedValue(new Error('revoked'));
+  const response=await createCooperationWeb(run,origin)(request(origin,{method:'POST',headers:{origin},body:new URLSearchParams({credential:token,action:'read'})}));

@@ -1,0 +1,168 @@
+diff --git a/src/app/api/beta/codex/route.ts b/src/app/api/beta/codex/route.ts
+index 818c83f..70e87ae 100644
+--- a/src/app/api/beta/codex/route.ts
++++ b/src/app/api/beta/codex/route.ts
+@@ -5,6 +5,7 @@ import { handleMutation, privateHeaders } from '../../../../lib/auth/http.server
+ import { appOrigin } from '../../../../lib/supabase/config.server';
+ import { codexPilotEnabled, cooperationMcpEnabled } from '../../../../lib/discussions/codex-config';
+ import { createCodexGroupOperation } from '../../../../lib/discussions/codex.server';
++import { withCooperationTransaction } from '../../../../lib/database.server';
+ 
+ import { createCooperationMcp } from '../../../../lib/discussions/coop-mcp.server';
+ import { memoryGrant } from '../../../../lib/discussions/coop-memory.server';
+@@ -13,12 +14,12 @@ import { cooperationWindow, isAuthorizedMuseFirst } from '../../../../lib/discus
+ 
+ export const runtime = 'nodejs';
+ const cooperation = process.env.DIGITAP_AGENT_COOP_PILOT === 'enabled';
+-const operate = createCodexGroupOperation(undefined, { cooperation });
+-const privateOperate = createCodexGroupOperation(undefined, {
++const operate = createCodexGroupOperation(withCooperationTransaction, { cooperation });
++const privateOperate = createCodexGroupOperation(withCooperationTransaction, {
+   cooperation: true, requireClientBinding: true, reviews: authorizedLocalReviews,
+ });
+ 
+-const privateMuseRegrant = createCodexGroupOperation(undefined, {
++const privateMuseRegrant = createCodexGroupOperation(withCooperationTransaction, {
+   cooperation: true, requireClientBinding: true, allowMuseRegrant: true, reviews: authorizedLocalReviews,
+ });
+ 
+@@ -42,7 +43,7 @@ export async function POST(request: Request) {
+     const memory = memoryGrant(request.headers.get('x-digitap-coop-mandate'),pinnedAgent);
+     if (memory && ['x-digitap-coop-request','x-digitap-coop-issuer','x-digitap-coop-subject']
+       .every(header => Boolean(request.headers.get(header)))) {
+-      const readMemory = createCodexGroupOperation(undefined,{
++      const readMemory = createCodexGroupOperation(withCooperationTransaction,{
+         cooperation:true, requireClientBinding:true, memoryScope:memory,
+       });
+       return createCooperationMcp({origin:appOrigin(),memoryOnly:true,operate:readMemory,
+diff --git a/src/lib/communities/private-community.server.ts b/src/lib/communities/private-community.server.ts
+index 49f493d..8ba6189 100644
+--- a/src/lib/communities/private-community.server.ts
++++ b/src/lib/communities/private-community.server.ts
+@@ -17,7 +17,7 @@ export async function privateCommunityDirectory() {
+    join public.pessoas_fisicas pf on pf.conta_id=a.id
+    join public.sujeitos_publicadores s on s.id=pf.sujeito_id and s.criado_por_conta_id=a.id
+    join public.vinculos_publicadores v on v.sujeito_id=s.id and v.conta_id=a.id
+-   where a.auth_user_id=$1 and a.papel='publicador' and a.situacao='ativa'
++   where a.auth_user_id=$1 and a.papel in ('publicador','editor') and a.situacao='ativa'
+    and a.organizacao_id is null and s.tipo='pessoa_fisica' and s.estado in ('pendente','ativo')
+    and v.atual and v.situacao='ativo' and v.papel_vinculo='titular' and 'ler_privado'=any(v.escopos)
+    for share of a,pf,s,v`,[user.id]);
+diff --git a/src/lib/database.server.ts b/src/lib/database.server.ts
+index 6a42fb2..faa0e0c 100644
+--- a/src/lib/database.server.ts
++++ b/src/lib/database.server.ts
+@@ -6,19 +6,21 @@ import { userClient } from './supabase/server';
+ export type Sql=Pick<PoolClient,'query'>;
+ export type Transaction=<T>(operation:(client:Sql)=>Promise<T>)=>Promise<T>;
+ let pool:Pool|undefined;
++let cooperationPool:Pool|undefined;
+ function invalidConfig():never{throw new Error('Configuração PostgreSQL indisponível ou não autorizada.');}
+-function databaseConfig():PoolConfig{
++function databaseConfig(cooperation=false):PoolConfig{
+  // Never retain URL parser errors: their input property can contain credentials.
+  try{
+-  const raw=process.env.SUPABASE_DB_URL;
++  const raw=cooperation?process.env.DIGITAP_COOP_DB_URL:process.env.SUPABASE_DB_URL;
+   if(!raw||raw!==raw.trim()||/[\s?#]/.test(raw))return invalidConfig();
+   const url=new URL(raw);
+   if(!['postgres:','postgresql:'].includes(url.protocol)||!url.username||!url.password||!url.hostname||!url.port||url.pathname==='/'||!url.pathname||url.search||url.hash)return invalidConfig();
++  if(cooperation && decodeURIComponent(url.username)!=='digitap_beta_coop')return invalidConfig();
+   // pg decodes these values after parsing. Validate encoding before constructing Pool.
+   for(const value of [url.username,url.password,url.pathname])decodeURIComponent(value);
+   const options:PoolConfig={connectionString:raw,max:4,idleTimeoutMillis:5000,connectionTimeoutMillis:3000};
+   if(process.env.NODE_ENV!=='production'){
+-   if(url.hostname!=='127.0.0.1'||url.port!==(process.env.DIGITAP_LOCAL_PROFILE==='mvp01'?'59652':process.env.DIGITAP_LOCAL_PROFILE==='convergencia01'?'58652':process.env.DIGITAP_LOCAL_PROFILE==='com01'?'56252':'57652')||url.pathname!=='/postgres'||url.username!=='postgres')return invalidConfig();
++   if(url.hostname!=='127.0.0.1'||url.port!==(process.env.DIGITAP_LOCAL_PROFILE==='mvp01'?'59652':process.env.DIGITAP_LOCAL_PROFILE==='convergencia01'?'58652':process.env.DIGITAP_LOCAL_PROFILE==='com01'?'56252':'57652')||url.pathname!=='/postgres'||(!cooperation&&url.username!=='postgres'))return invalidConfig();
+   }else{
+    const allowed=process.env.SUPABASE_DB_ALLOWED_ENDPOINT;
+    if(!allowed||allowed!==allowed.trim()||/[\s?#]/.test(allowed))return invalidConfig();
+@@ -45,6 +47,14 @@ function databasePool(){
+  }
+  return pool;
+ }
++function agentDatabasePool(){
++ const options=databaseConfig(true);
++ if(!cooperationPool){
++  try{cooperationPool=new Pool(options);}catch{return invalidConfig();}
++  cooperationPool.on('error',()=>{/* Requests fail safely; never log connection credentials. */});
++ }
++ return cooperationPool;
++}
+ 
+ export const withTransaction:Transaction=async operation=>{
+  const client=await databasePool().connect();let discard=false;
+@@ -54,7 +64,18 @@ export const withTransaction:Transaction=async operation=>{
+  }catch(error){try{await client.query('rollback');}catch{discard=true;}throw error;}
+  finally{client.release(discard);}
+ };
+-export async function closeDatabasePool(){if(pool){const closing=pool;pool=undefined;await closing.end();}}
++export const withCooperationTransaction:Transaction=async operation=>{
++ const client=await agentDatabasePool().connect();let discard=false;
++ try{
++  await client.query('begin');await client.query("set local statement_timeout='5s'");await client.query("set local lock_timeout='3s'");
++  const result=await operation(client);await client.query('commit');return result;
++ }catch(error){try{await client.query('rollback');}catch{discard=true;}throw error;}
++ finally{client.release(discard);}
++};
++export async function closeDatabasePool(){
++ if(pool){const closing=pool;pool=undefined;await closing.end();}
++ if(cooperationPool){const closing=cooperationPool;cooperationPool=undefined;await closing.end();}
++}
+ 
+ // Used only by the protected deployment's one synthetic activity-detail probe.
+ export function protectedDetailTransaction(request: Request, id: string, confirmRaw:()=>void, confirmCommit:()=>void): Transaction | undefined {
+diff --git a/src/lib/discussions/service.server.ts b/src/lib/discussions/service.server.ts
+index 99679d4..25480a1 100644
+--- a/src/lib/discussions/service.server.ts
++++ b/src/lib/discussions/service.server.ts
+@@ -62,7 +62,7 @@ async function access(sql:Sql,actor:string,project:string,write:boolean,lockMemo
+    select id from public.vinculos_colaboracao
+    where projeto_id=pr.id and sujeito_id=s.id and status='ativo' for share
+   ) membro on pr.sujeito_id<>s.id
+-  where c.auth_user_id=$1 and c.papel='publicador' and c.situacao='ativa' and c.organizacao_id is null
++  where c.auth_user_id=$1 and c.papel in ('publicador','editor') and c.situacao='ativa' and c.organizacao_id is null
+   and s.tipo='pessoa_fisica' and s.estado in ('pendente','ativo') and titular.estado in ('pendente','ativo')
+   and v.atual and v.situacao='ativo' and v.papel_vinculo='titular' and 'ler_privado'=any(v.escopos)
+   and (not $3::boolean or 'editar'=any(v.escopos))
+diff --git a/tests/auth/database-config.test.ts b/tests/auth/database-config.test.ts
+index 2dc78d9..fac478a 100644
+--- a/tests/auth/database-config.test.ts
++++ b/tests/auth/database-config.test.ts
+@@ -197,6 +197,36 @@ describe('AF-P0-02-G — regressão transacional sem PostgreSQL', () => {
+   });
+ });
+ 
++describe('beta cooperation SQL identity', () => {
++  it('fails closed when the agent connection is missing or uses the human SQL role', async () => {
++    production();
++    const db = await adapter();
++    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
++    vi.stubEnv('DIGITAP_COOP_DB_URL', 'postgresql://postgres:fixture-password@db.pilot.example:5432/postgres');
++    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
++    expect(mock.Pool).not.toHaveBeenCalled();
++    expect(operation).not.toHaveBeenCalled();
++  });
++
++  it('uses a separate restricted SQL connection with the same endpoint and TLS guard', async () => {
++    production();
++    const coop = 'postgresql://digitap_beta_coop:fixture-password@db.pilot.example:5432/postgres';
++    vi.stubEnv('DIGITAP_COOP_DB_URL', coop);
++    const db = await adapter();
++    expect(await db.withCooperationTransaction(operation)).toBe('resultado');
++    expect(mock.Pool).toHaveBeenCalledWith(expect.objectContaining({
++      connectionString: coop, ssl: expect.objectContaining({ rejectUnauthorized: true }),
++    }));
++    expect(mock.query.mock.calls.map(([sql]) => sql)).toEqual([
++      'begin', "set local statement_timeout='5s'", "set local lock_timeout='3s'", 'commit',
++    ]);
++    await db.withTransaction(operation);
++    expect(mock.Pool).toHaveBeenCalledTimes(2);
++    await db.closeDatabasePool();
++    expect(mock.end).toHaveBeenCalledTimes(2);
++  });
++});
++
+ describe('CONVERGENCIA conexão isolada',()=>{
+  it('perfil explícito admite somente postgres loopback58652 e não usa banco vigente',async()=>{
+   vi.stubEnv('DIGITAP_LOCAL_PROFILE','convergencia01');

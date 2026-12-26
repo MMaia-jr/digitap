@@ -1,0 +1,1 @@
+Revisão focal das três condições do parecer externo sobre coop-browser-origin-v1. Diff exato contra b678360; SQL hospedado e gate inalterados. Verificar renovação do cookie, política do POST do titular e serialização dos retries pela sessão antes da leitura, com unicidade no schema já aplicado. O cliente Muse ainda precisa demonstrar persistência do cookie no domínio canônico.

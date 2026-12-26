@@ -1,0 +1,95 @@
+diff --git a/src/app/api/beta/coop-ingress/route.ts b/src/app/api/beta/coop-ingress/route.ts
+index be7ea9f..64f30d3 100644
+--- a/src/app/api/beta/coop-ingress/route.ts
++++ b/src/app/api/beta/coop-ingress/route.ts
+@@ -9,7 +9,7 @@ export const runtime = 'nodejs';
+ const cookieName = '__Host-digitap-coop-pending';
+ const coopCookie = '__Secure-digitap-coop';
+ const headers = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
+-  'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
++  'Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff',
+   'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+ const escape = (value:string) => value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
+ const page = (body:string,status=200) => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ingresso cooperativo — DigItap</title><main><h1>Ingresso cooperativo</h1>${body}</main></html>`,{status,headers});
+@@ -17,6 +17,10 @@ const values = (request:Request,name:string) => (request.headers.get('cookie')??
+   .filter(x=>x.startsWith(name+'=')).map(x=>x.slice(name.length+1));
+ const csrf = (secret:string) => createHash('sha256').update('coop-browser-form:').update(secret).digest('hex');
+ const tokenField = (secret:string) => `<input type="hidden" name="csrf" value="${csrf(secret)}">`;
++const renew = (response:Response,secret:string) => {
++  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
++  return response;
++};
+ const entry = (secret:string) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
+ function freshEntry(message='') {
+   const secret=randomBytes(32).toString('hex');
+@@ -78,11 +82,11 @@ export async function POST(request:Request) {
+       const agent=form.get('agent');
+       if(agent!=='Muse/TxAI'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
+       const previous=await browserAdmissionStatus(scope,cookies[0]);
+-      if(previous.status==='pending'&&previous.agent===agent)return page(`<p>Pedido ${escape(previous.id)} continua pendente. Confira a decisão nesta sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202);
++      if(previous.status==='pending'&&previous.agent===agent)return renew(page(`<p>Pedido ${escape(previous.id)} continua pendente. Confira a decisão nesta sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202),cookies[0]);
+       if(previous.status==='approved')return page(`<p>Há uma concessão aprovada nesta sessão. Reivindique-a antes de iniciar outro pedido.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="claim">Reivindicar concessão</button></form>`,409);
+       if(previous.status!=='unavailable')return page('<p>Recarregue a entrada antes de solicitar outro ingresso.</p>',409);
+       const result=await requestBrowserAdmission(scope,agent as BrowserAgent,cookies[0]);
+-      return page(`<p>Pedido ${escape(result.id)} pendente. Este número serve para correlação; não é credencial nem prova de identidade. Aguarde a decisão do titular nesta mesma sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202);
++      return renew(page(`<p>Pedido ${escape(result.id)} pendente. Este número serve para correlação; não é credencial nem prova de identidade. Aguarde a decisão do titular nesta mesma sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202),cookies[0]);
+     }
+     if(action==='status'||action==='claim'){
+       if(form.has('agent'))return page('<p>Sessão indisponível.</p>',401);
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+index 3182873..74f0415 100644
+--- a/src/app/meu-espaco/beta/coop/route.ts
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -9,7 +9,7 @@ export const runtime='nodejs';
+ const path='/meu-espaco/beta/coop';
+ const csrfCookie='__Host-digitap-coop-owner-csrf';
+ const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
+-  'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
++  'Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff',
+   'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+ const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
+ const page=(body:string,status=200)=>new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admissão cooperativa — DigItap</title><main><h1>Admissão cooperativa</h1>${body}</main></html>`,{status,headers});
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+index 2846278..04423b5 100644
+--- a/src/lib/discussions/coop-browser-admission.server.ts
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -66,6 +66,9 @@ async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=fals
+ export async function requestBrowserAdmission(scope: Scope, agent: BrowserAgent, secret: string) {
+   if (!['Muse/TxAI','Codex'].includes(agent) || !/^[a-f0-9]{64}$/.test(secret)) throw unavailable();
+   return withTransaction(async sql => {
++    // Serialize retries from the same browser session before checking its row.
++    await sql.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
++      ['coop-browser-secret:'+digest(secret)]);
+     const previous = await pendingBySecret(sql,scope,secret);
+     if (previous && previous.status === 'pending' && previous.claim_deadline.getTime() > Date.now()) {
+       return { id: previous.id, status: 'pending' as const };
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+index 434aec8..bdf0e05 100644
+--- a/tests/auth/coop-browser-admission.test.ts
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -46,7 +46,7 @@ it('POST de ingresso exige cookie e token de formulário, sem bearer no corpo',a
+     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
+     body:new URLSearchParams({action:'request',agent:'Muse/TxAI',csrf:session.csrf})}));
+   expect(response.status).toBe(202);
+-  expect(response.headers.get('set-cookie')).toBeNull();
++  expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
+   expect(await response.text()).not.toContain(session.cookie.split('=')[1]);
+   expect(calls.request).toHaveBeenCalledTimes(1);
+   expect(calls.claim).not.toHaveBeenCalled();
+@@ -59,7 +59,7 @@ it('POST repetido da mesma sessão não reserva outro pedido',async()=>{
+     headers:{origin,'content-type':'application/x-www-form-urlencoded',
+       cookie:session.cookie},
+     body:new URLSearchParams({action:'request',agent:'Muse/TxAI',csrf:session.csrf})}));
+-  expect(response.status).toBe(202);expect(response.headers.get('set-cookie')).toBeNull();
++  expect(response.status).toBe(202);expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
+   expect(calls.request).not.toHaveBeenCalled();
+ });
+ 
+@@ -113,6 +113,7 @@ it('claim aprovado ainda exige que a sessão corresponda ao pedido persistido',a
+ it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
+   const view=await owner.GET(request('/meu-espaco/beta/coop'));
+   expect(view.status).toBe(200);
++  expect(view.headers.get('referrer-policy')).toBe('same-origin');
+   expect(await view.clone().text()).toContain('/dashboard/projetos/22222222-2222-4222-8222-222222222222/conversa?grupo=33333333-3333-4333-8333-333333333333&amp;atividade=44444444-4444-4444-8444-444444444444');
+   const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
+   const denied=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',

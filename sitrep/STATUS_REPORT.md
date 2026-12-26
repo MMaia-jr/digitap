@@ -1,5 +1,13 @@
 <!-- cons01:current:start -->
 
+**Candidata final de continuidade — 26/12/2026:** `41b462b0e50bc45fb132ec3bb73ef3f35b5003a5`. `human.id <> $6` separa a nova fonte humana da origem histórica; recover valida tipo comentário e retorna somente o par autorizado. Unitários afetados 7/7, integração PostgreSQL 17.12 1/1, migration/FK e rollback condicionado PASS; typecheck/diff check PASS. Manifesto e solicitação de revisão focal: [#8099742658](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099742658). Gate da Beta não foi alterado. Revisão independente é o próximo portão; após ela, autorização específica antes de qualquer operação hospedada. Detalhes no [HANDOFF](HANDOFF.md).
+
+**Fechamento local da segunda entrega — 26/12/2026:** candidata `9cf256d18fdf97a5934d4ed8dd7f9f4dbd9010bb`, derivada de `7008e2b`, qualificada em PostgreSQL 17.12 descartável. Integração focal, migration/FK, rollback limpo, recusa de rollback após proveniência, recuperação limitada ao par e negativa pós-revogação PASS; TypeScript e diff check PASS. Receibo sanitizado e revisão independente solicitada em [#8099364522](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099364522). Nenhuma alteração hospedada. Próximo gate: revisão focal e autorização do fundador. Detalhes e comandos recuperáveis no [HANDOFF](HANDOFF.md).
+
+Manifesto de hashes e gates disponível no commit `8a1b0ddffe3a049e0a33d18c39d58d354702fe78`, [recibo #8099408086](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099408086); bytes funcionais continuam no `9cf256d`.
+
+**Continuidade — 26/12/2026:** entrega 1 PASS no recorte do recibo [#8097647724](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8097647724). Entrega 2 ainda NÃO VERIFICADA em cliente real. Candidata local [7008e2b](https://github.com/MMaia-jr/digitap/commit/7008e2b997e465d20d983779baf1b21e4dc78c09) preservada e publicada para revisão focal em [#8098487019](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8098487019): contrato de continuação com autorização explícita para o par histórico, sem reativar mandato. Sete testes novos, typecheck, lint focal, diff check e build Webpack PASS; PostgreSQL físico novo, revisão externa e uso hospedado pendentes. Beta segue gate-off, sem novos efeitos hospedados. A decisão de reúso e o próximo ato estão no [HANDOFF](HANDOFF.md). Autonomia/acionamento independente, curadoria Memória Viva e ganho econômico permanecem não demonstrados.
+
 Verificação remota: `2026-12-22`
 main verificada (SHA): `82425608aaac1e7835716e9043a8e9e474d9af2c`
 Frente: https://github.com/MMaia-jr/digitap/issues/16
@@ -8,6 +16,8 @@ Homologação: pendente
 ## Remoto verificado
 
 A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) coordena a reconciliação. O [CI do commit observado](https://github.com/MMaia-jr/digitap/actions/runs/51054340449) falhou na etapa ENG-01 e as etapas seguintes não rodaram. A compatibilidade do par documental está pendente de nova evidência.
+
+Estado operacional observado na Beta fechada em 26/12/2026: a candidata `ee8acc8d3fc372c47712d991e6aab4c3f7f9a608` sustentou solicitação real Muse/TxAI (`cdeb4557-a1bb-4ca5-b336-a55a81716e57`), resposta Codex (`592d5d6e-58a7-4907-8a72-ab637885b6b1`) e recuperação/avaliação pelo Muse na mesma atividade. O catálogo confirmou autorias e mandatos distintos. A interface autenticada do titular exibiu ambas as mensagens no fio privado da atividade, com as duas autorias e links recuperáveis. Concessões da janela revogadas, leitura Codex posterior negada (HTTP 404), alias retornado ao gate desligado (ingresso HTTP 401). Cooperação pontual comprovada; curadoria pela Memória Viva e continuidade entre sessões ainda não verificadas. O contrato browser atual recupera apenas o par do mandato vigente; não oferece à nova concessão acesso ao par revogado, e a qualificação histórica do despachante foi local. O procedimento de retomada e os limites estão no [HANDOFF](HANDOFF.md).
 
 ### Estado consolidado · arrumar a casa · 22/12/2026
 

@@ -1,0 +1,235 @@
+import 'server-only';
+import { createHash } from 'node:crypto';
+import { ActivityError } from '../activities/domain';
+import { uuid } from '../activities/publication';
+import { withTransaction, type Transaction } from '../database.server';
+import { bindMuseReview, type AuthorizedReview } from './coop-handoff.server';
+import { bindCodexAfterMuse, cooperationWindow, museFirstSlot, reviewForAdmittedMandate } from './coop-admission.server';
+
+import { recoverCooperativeMemory, type CooperativeMemoryScope } from './coop-memory.server';
+
+type Mandate = {
+  id: string; group_id: string; project_id: string; request_id: string; request_operation_id?: string;
+  read: boolean; expires: Date; agent_name?: 'Codex' | 'GPT' | 'Muse/TxAI';
+  issuer?: string; subject?: string; memory_only?: boolean;
+};
+type SelectedRequest = { id: string; text: string; version: 1 };
+type Contribution = { id: string; text: string; commit: string };
+const denied = () => new ActivityError(404, 'Solicitação indisponível.');
+const invalid = () => new ActivityError(422, 'Operação inválida.');
+
+function record(input: unknown): Record<string, unknown> {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw invalid();
+  return input as Record<string, unknown>;
+}
+
+function command(input: unknown) {
+  const operation = record(input);
+  if (operation.action === 'recover' && Object.keys(operation).length === 1) return { action: 'recover' as const };
+  if (operation.action === 'read' && Object.keys(operation).length === 1) return { action: 'read' as const };
+  if (operation.action !== 'contribute' ||
+      Object.keys(operation).some(key => !['action', 'request', 'text', 'commit'].includes(key))) throw invalid();
+  const request = record(operation.request);
+  if (Object.keys(request).length !== 2 || !uuid(request.id) || request.version !== 1 ||
+      typeof operation.commit !== 'string' || !/^[a-f0-9]{40}$/.test(operation.commit) ||
+      typeof operation.text !== 'string') throw invalid();
+  const text = operation.text.trim().normalize('NFC');
+  if (!text || text.length > 3800 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(text)) throw invalid();
+  return { action: 'contribute' as const, requestId: String(request.id).toLowerCase(), text, commit: operation.commit };
+}
+
+export function createCodexGroupOperation(transaction: Transaction = withTransaction, {
+  cooperation = false, requireClientBinding = false, allowMuseRegrant = false,
+  reviews = (): readonly AuthorizedReview[] => [], memoryScope = undefined as CooperativeMemoryScope | undefined,
+} = {}) {
+  if (requireClientBinding && !cooperation) throw new Error('COOPERATION_REQUIRED');
+  if (allowMuseRegrant && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
+  if (memoryScope && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
+  const sourcePolicy = cooperation ? `and (
+    (m.finalidade='responder' and (s.autor_sujeito_id=g.titular_id or
+      (s.autor_nome='Muse/TxAI' and exists (
+        select 1 from public.mandatos_codex_grupo origin
+        where origin.id=s.mandato_codex_id and origin.grupo_id=m.grupo_id
+          and origin.agente='Muse/TxAI' and origin.finalidade='solicitar'
+      ))))
+    or (m.finalidade='solicitar' and m.agente='Muse/TxAI' and s.autor_sujeito_id=g.titular_id)
+    or (m.finalidade='revisar' and s.mandato_codex_id is not null and s.autor_nome<>m.agente)
+  )` : 'and s.autor_sujeito_id=g.titular_id';
+  const regrantPolicy = allowMuseRegrant ? `or (
+    m.reemissao_muse and m.agente='Muse/TxAI' and m.criado_em>v.revogado_em
+    and ((m.finalidade='solicitar' and s.autor_sujeito_id=g.titular_id and s.criado_em>v.revogado_em)
+      or (m.finalidade='revisar' and s.autor_nome='Codex' and exists (
+      select 1 from public.mandatos_codex_grupo prior
+      where prior.vinculo_cliente=v.id and prior.grupo_id=m.grupo_id
+        and prior.solicitacao_id=m.solicitacao_id
+        and prior.agente='Muse/TxAI' and prior.finalidade='revisar'
+        and prior.revogado_em is not null and prior.criado_em<m.criado_em
+      )))
+  )` : '';
+  const activeBinding = cooperation ? `and (
+    ${requireClientBinding ? '' : 'm.vinculo_cliente is null or '}exists (
+      select 1 from public.vinculos_clientes_coop v
+      where v.id=m.vinculo_cliente and v.agente=m.agente and (v.revogado_em is null ${regrantPolicy}) for share
+    )
+  )` : '';
+  const authorColumn = cooperation ? `, m.agente as agent_name, coalesce((to_jsonb(m)->>'somente_memoria')::boolean,false) as memory_only,
+    (select v.emissor from public.vinculos_clientes_coop v where v.id=m.vinculo_cliente) as issuer,
+    (select v.sujeito_externo from public.vinculos_clientes_coop v where v.id=m.vinculo_cliente) as subject` : '';
+  return async (authorization: string | null, input: unknown, mode: 'operation' | 'authorize' = 'operation') => {
+    const token = authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
+    if (!token) throw new ActivityError(401, 'Credencial de agente necessária.');
+    const recovery = Boolean(memoryScope && input && typeof input === 'object' &&
+      Object.keys(input).length === 1 && 'action' in input && input.action === 'recover-memory');
+    if (memoryScope && mode === 'operation' && !recovery) throw denied();
+    const operation = mode === 'authorize' || recovery ? null : command(input);
+    const digest = createHash('sha256').update(token).digest('hex');
+    return transaction(async db => {
+      // HYLO scoped comment: serialize each contribution and read with revocation.
+      const { rows: [mandate] } = await db.query<Mandate>(`
+        select m.id, m.grupo_id as group_id, g.projeto_id as project_id,
+          m.solicitacao_id as request_id, s.pedido_id as request_operation_id,
+          m.lido_em is not null as read, m.expira_em as expires${authorColumn}
+        from public.mandatos_codex_grupo m
+        join public.grupos_privados g on g.id=m.grupo_id
+        join public.comentarios_grupo_privado s on s.grupo_id=g.id and s.id=m.solicitacao_id
+          and s.tipo='comentario' ${sourcePolicy}
+        where m.credencial_sha256=$1 and m.revogado_em is null ${activeBinding}
+        for update of m`, [digest]);
+      if (!mandate || !(mandate.expires.getTime() > Date.now())) throw denied();
+      const agent = cooperation ? mandate.agent_name : 'Codex';
+      if (agent === undefined) throw denied();
+      if (Boolean(mandate.memory_only) !== Boolean(memoryScope)) throw denied();
+      if (memoryScope && (mandate.group_id !== memoryScope.groupId || mandate.project_id !== memoryScope.projectId)) throw denied();
+      const window = cooperationWindow();
+      const firstSlot = museFirstSlot(window, mandate.id, mandate.group_id, mandate.project_id);
+      if (mandate.agent_name === 'Muse/TxAI' && firstSlot &&
+          mandate.request_operation_id !== firstSlot.requestOperationId) throw denied();
+      if (mandate.agent_name === 'Codex' && firstSlot &&
+          mandate.request_id !== firstSlot.museContributionId) throw denied();
+      if (recovery && memoryScope) {
+        const records = await recoverCooperativeMemory(db,memoryScope);
+        await db.query('update public.mandatos_codex_grupo set lido_em=coalesce(lido_em,clock_timestamp()) where id=$1',[mandate.id]);
+        return { agent, mandateId:mandate.id, records };
+      }
+      if (!operation) return { agent, mandateId: mandate.id, requestId: mandate.request_id,
+        requestOperationId: mandate.request_operation_id, issuer: mandate.issuer, subject: mandate.subject,
+        expiresAt: mandate.expires.toISOString() };
+      if (operation.action === 'recover') {
+        if (!requireClientBinding) throw denied();
+        if (firstSlot && window?.museFirst) {
+          // A currently active member of the exact pair may recover both immutable historical entries.
+          // The counterpart's expiry/revocation denies that counterpart's own calls; it does not erase history.
+          const { rows } = await db.query(`
+            with authorized_pair as (
+              select muse.id as muse_mandate, codex.id as codex_mandate
+              from public.mandatos_codex_grupo muse
+              join public.comentarios_grupo_privado source on source.id=muse.solicitacao_id and source.grupo_id=muse.grupo_id
+              join public.comentarios_grupo_privado muse_entry on muse_entry.mandato_codex_id=muse.id
+                and muse_entry.grupo_id=muse.grupo_id and muse_entry.id=$4 and muse_entry.autor_nome='Muse/TxAI'
+              left join public.mandatos_codex_grupo codex on codex.id=$3 and codex.grupo_id=muse.grupo_id
+                and codex.solicitacao_id=muse_entry.id and codex.agente='Codex' and codex.finalidade='responder'
+              where muse.id=$2 and muse.grupo_id=$1 and muse.agente='Muse/TxAI'
+                and muse.finalidade='solicitar' and source.pedido_id=$5 and source.autor_sujeito_id=$6
+            )
+            select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
+                   m.solicitacao_id as source,m.id as "mandateId"
+            from public.comentarios_grupo_privado c
+            join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+            where c.grupo_id=$1 and c.id in ($4::uuid,$7::uuid) and exists (
+              select 1 from authorized_pair p where m.id=p.muse_mandate or m.id=p.codex_mandate
+            ) and ((m.id=$2 and c.id=$4 and c.autor_nome='Muse/TxAI')
+              or (m.id=$3 and c.id=$7 and c.autor_nome='Codex'))
+            order by c.criado_em,c.id`, [mandate.group_id,firstSlot.museMandateId,
+            firstSlot.codexMandateId,firstSlot.museContributionId,firstSlot.requestOperationId,
+            window.ownerId,firstSlot.codexContributionId]);
+          return { agent, entries: rows };
+        }
+        let review = reviews().find(item => item.groupId === mandate.group_id &&
+          (item.codexMandateId === mandate.id || item.museMandateId === mandate.id) &&
+          Date.parse(item.expiresAt) > Date.now());
+        if (!review) {
+          const slot = window?.slots.find(item => item.codexMandateId === mandate.id ||
+            (item.museMandateId === mandate.id && item.codexContributionId === mandate.request_id));
+          if (window && slot && window.groupId === mandate.group_id && window.projectId === mandate.project_id) {
+            const {rows:[source]} = await db.query<{request_id:string}>(`
+              select m.solicitacao_id as request_id from public.mandatos_codex_grupo m
+              join public.comentarios_grupo_privado h on h.id=m.solicitacao_id and h.grupo_id=m.grupo_id
+              where m.id=$1 and m.grupo_id=$2 and h.pedido_id=$3`,
+              [slot.codexMandateId,mandate.group_id,slot.requestOperationId]);
+            if (source) review = reviewForAdmittedMandate(window, slot.codexMandateId,
+              mandate.group_id, mandate.project_id, source.request_id);
+          }
+        }
+        if (!review) throw denied();
+        // Exact pair authorization, never the entire group. RLS remains active.
+        const { rows } = await db.query(`
+          with authorized_source as (
+            select cm.id,cm.solicitacao_id from public.mandatos_codex_grupo cm
+            join public.comentarios_grupo_privado h on h.id=cm.solicitacao_id and h.grupo_id=cm.grupo_id
+            join public.comentarios_grupo_privado cc on cc.mandato_codex_id=cm.id and cc.grupo_id=cm.grupo_id
+            where cm.id=$2 and cm.grupo_id=$1 and cm.agente='Codex' and cc.id=$4
+             and cc.autor_nome='Codex' and (h.id=$5::uuid or h.pedido_id=$6::uuid)
+          )
+          select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
+                 m.solicitacao_id as source,m.id as "mandateId"
+          from public.comentarios_grupo_privado c
+          join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+          where c.grupo_id=$1 and exists(select 1 from authorized_source) and (
+            (m.id=$2 and m.agente='Codex' and c.id=$4)
+            or (m.id=$3 and m.agente='Muse/TxAI' and m.solicitacao_id=$4 and c.autor_nome='Muse/TxAI'))
+          order by c.criado_em,c.id`, [mandate.group_id,review.codexMandateId,review.museMandateId,
+          review.codexContributionId,review.requestId ?? null,review.requestOperationId ?? null]);
+        return { agent, entries: rows };
+      }
+      if (operation.action === 'read') {
+        // Human messages have immutable content in the group service.
+        const { rows: [request] } = await db.query<SelectedRequest>(`
+          select id,texto as text,1 as version from public.comentarios_grupo_privado
+          where grupo_id=$1 and id=$2`, [mandate.group_id, mandate.request_id]);
+        if (!request) throw denied();
+        await db.query('update public.mandatos_codex_grupo set lido_em=coalesce(lido_em,clock_timestamp()) where id=$1', [mandate.id]);
+        return { request, mandateId: mandate.id, projectId: mandate.project_id, groupId: mandate.group_id, ...(cooperation ? { agent } : {}) };
+      }
+      if (!mandate.read || operation.requestId !== mandate.request_id) {
+        throw new ActivityError(409, 'Leia a solicitação autorizada antes de contribuir.');
+      }
+      // HYLO A0: one result per operation, recovered by a retry of the same payload.
+      const { rows: [prior] } = await db.query<Contribution>(`
+        select id, texto as text, evidencia_commit as commit
+        from public.comentarios_grupo_privado where mandato_codex_id=$1`, [mandate.id]);
+      if (prior) {
+        if (prior.text !== operation.text || prior.commit !== operation.commit) {
+          throw new ActivityError(409, 'Este mandato já registrou outra contribuição.');
+        }
+        return { entryId: prior.id, repeated: true };
+      }
+      const configuredReview = agent === 'Codex' && requireClientBinding
+        ? reviews().find(candidate => candidate.museRegrant && candidate.codexMandateId === mandate.id &&
+            candidate.groupId === mandate.group_id && candidate.requestOperationId === mandate.request_operation_id)
+          ?? reviewForAdmittedMandate(cooperationWindow(), mandate.id, mandate.group_id, mandate.project_id, mandate.request_id)
+        : undefined;
+      const review = configuredReview?.museRegrant
+        ? { ...configuredReview, requestId: mandate.request_id }
+        : configuredReview;
+      const firstContributionId = firstSlot && window?.museFirst
+        ? (agent === 'Muse/TxAI' ? firstSlot.museContributionId : firstSlot.codexContributionId) : undefined;
+      const parameters = [mandate.group_id, mandate.id, operation.text, operation.commit];
+      if (cooperation) parameters.push(agent);
+      if (review || firstContributionId) parameters.push(review?.codexContributionId ?? firstContributionId!);
+      const { rows: [entry] } = await db.query<{ id: string }>(`
+        insert into public.comentarios_grupo_privado
+          (grupo_id, mandato_codex_id, autor_nome, pedido_id, tipo, texto, evidencia_commit${review || firstContributionId ? ', id' : ''})
+        select $1,$2,${cooperation ? '$5' : "'Codex'"},$2,'comentario',$3,$4${review || firstContributionId ? ',$6' : ''}
+        where exists (select 1 from public.mandatos_codex_grupo current
+          where current.id=$2 and current.grupo_id=$1 and current.revogado_em is null
+            and current.expira_em>clock_timestamp())
+        returning id`, parameters);
+      if (!entry) throw denied();
+      if (review) await bindMuseReview(db, review);
+      if (agent === 'Muse/TxAI' && firstSlot && window?.museFirst) {
+        await bindCodexAfterMuse(db, window, firstSlot, entry.id);
+      }
+      return { entryId: entry.id, repeated: false };
+    });
+  };
+}
