@@ -150,6 +150,9 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Continuidade autorizada')`,
       [nextHuman,group,activity,account,subject,randomUUID()]);
     const resumed=await requestBrowserAdmission(scope,'Muse/TxAI',nextMuseSecret);
+    const oldHumanId=(await db.query(`select solicitacao_id from public.mandatos_codex_grupo where id=$1`,[museMandate.id])).rows[0].solicitacao_id;
+    await expect(decideBrowserAdmission(scope,resumed.id,'approve',oldHumanId,5,oldBinding,codexWrite.entryId))
+      .rejects.toMatchObject({status:404});
     expect(await decideBrowserAdmission(scope,resumed.id,'approve',nextHuman,5,oldBinding,codexWrite.entryId)).toEqual({status:'approved'});
     await expect(decideBrowserAdmission(scope,resumed.id,'approve',nextHuman,5,oldBinding,museContribution))
       .rejects.toMatchObject({status:409});

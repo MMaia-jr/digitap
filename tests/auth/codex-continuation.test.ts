@@ -10,11 +10,10 @@ const mandate={id,group_id:id,project_id:id,request_id:id,activity_id:id,
   agent_name:'Muse/TxAI',purpose:'revisar',issuer:'digitap-owner-attested-relation-v1',
   subject:'owner-attested',memory_only:false,read:true,expires:new Date(Date.now()+60_000)};
 
-it('nova sessão autorizada recupera só o par selecionado e a última continuação',async()=>{
+it('nova sessão autorizada recupera somente o par selecionado',async()=>{
   const entries=[
     {id:'muse',author:'Muse/TxAI'},
     {id:'codex',author:'Codex'},
-    {id:'review',author:'Muse/TxAI'},
   ];
   const query=vi.fn().mockResolvedValueOnce({rows:[]})
     .mockResolvedValueOnce({rows:[mandate]})
@@ -27,7 +26,9 @@ it('nova sessão autorizada recupera só o par selecionado e a última continua�
   expect(sql).toContain('current.id=$2');
   expect(sql).toContain("current.finalidade='revisar'");
   expect(sql).toContain('human.autor_sujeito_id=g.titular_id');
-  expect(sql).toContain('order by review.criado_em desc,review.id desc limit 1');
+  expect(sql).toContain("human.tipo='comentario'");
+  expect(sql).not.toContain('latest_review');
+  expect(sql).not.toContain('review.criado_em');
 });
 
 it('sem par validado não devolve histórico do grupo',async()=>{

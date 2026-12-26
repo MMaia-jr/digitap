@@ -48,9 +48,11 @@ it('vincula nova fonte humana e resposta histórica exata em mandato Muse de rev
   expect(await decideBrowserAdmission(scope,ids.request,'approve',ids.human,5,undefined,ids.codex))
     .toEqual({status:'approved'});
   const chain=fixture.queries.find(([sql])=>sql.includes('select c.id from public.comentarios_grupo_privado c'));
-  expect(chain?.[1]).toEqual([ids.codex,ids.group,ids.activity,viewer.conta_id,viewer.sujeito_id]);
+  expect(chain?.[1]).toEqual([ids.codex,ids.group,ids.activity,viewer.conta_id,viewer.sujeito_id,ids.human]);
   expect(chain?.[0]).toContain("cm.finalidade='responder'");
   expect(chain?.[0]).toContain("mm.finalidade='solicitar'");
+  expect(chain?.[0]).toContain('human.id<>$6');
+  expect(chain?.[0]).toContain("human.tipo='comentario'");
   const insert=fixture.queries.find(([sql])=>sql.includes('insert into public.mandatos_codex_grupo'));
   expect(insert?.[1]).toEqual([ids.group,ids.codex,'d'.repeat(64),5,expect.any(Date),
     'Muse/TxAI','revisar',ids.binding]);

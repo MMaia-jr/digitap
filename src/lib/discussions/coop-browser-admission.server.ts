@@ -214,8 +214,8 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
             and muse.autor_nome='Muse/TxAI' and muse.atividade_id=$3
             and mm.agente='Muse/TxAI' and mm.finalidade='solicitar'
             and human.autor_conta_id=$4 and human.autor_sujeito_id=$5
-            and human.atividade_id=$3 and human.tipo='comentario'`,
-          [continuationId,scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id]);
+            and human.atividade_id=$3 and human.tipo='comentario' and human.id<>$6`,
+          [continuationId,scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id,sourceId]);
         if (!prior) throw unavailable();
       }
     } else if (source.author !== 'Muse/TxAI' || !source.mandate_id || source.agent !== 'Muse/TxAI' ||

@@ -128,7 +128,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
         if (mandate.issuer === 'digitap-owner-attested-relation-v1' && !firstSlot) {
           if (agent === 'Muse/TxAI' && mandate.purpose === 'revisar') {
             // The owner approved a fresh human source and selected one exact Codex
-            // response. Recover its Muse request and the latest review of that pair.
+            // response. Recover only the original Muse request and Codex response.
             const {rows} = await db.query(`
               with pair as (
                 select muse.id as muse_id,codex.id as codex_id,codex.atividade_id

@@ -1,8 +1,7 @@
 {
   "version": 1,
-  "base": "7008e2b997e465d20d983779baf1b21e4dc78c09",
-  "candidate": "9cf256d18fdf97a5934d4ed8dd7f9f4dbd9010bb",
-  "diffSha256": "fb01e38f37464fdcc48bfb39809a08fc8518583cd26780fc219dfdd3c26d76a5",
+  "base": "9cf256d18fdf97a5934d4ed8dd7f9f4dbd9010bb",
+  "diffSha256": "333852df7477fea9798e85073975d926d6ba7fbbb21e260624487ac482f72aa0",
   "qualification": {
     "postgresql": "17.12",
     "isolation": "disposable local cluster; Unix socket only; TCP disabled",
@@ -12,11 +11,38 @@
     "diffCheck": "PASS: git diff --check"
   },
   "files": [
-    {"path":"src/lib/discussions/codex.server.ts","sha256":"bc7bec44b5a8bc0bf88e3660a192f24e30464af42a17535596b590de947fa988"},
-    {"path":"src/lib/discussions/coop-browser-admission.server.ts","sha256":"4694e149374c7138e9c80f928d4374b800b3874cd8e58503e2e71b5cc2eef881"},
-    {"path":"tests/integration/coop-browser-admission.database.test.ts","sha256":"8327fcc5c24910e4aeb93d1bba5b4ce7f366fd1b395afbcc69caef97b0cd960e"},
-    {"path":"operations/private-community/run-continuity-db.sh","sha256":"041e8c6fd16bd11be892b04d28562a47d1c1430363ce533ce161b4e6016395af"},
-    {"path":"operations/private-community/schema-coop-browser-continuation-review.sql","sha256":"f3bcff2426ade0e37f72df49ee1684ffb41cb01bb11b3bcfb64bdc4d4fc29b63"},
-    {"path":"operations/private-community/schema-coop-browser-continuation-rollback.sql","sha256":"b6dd3d2ca688cc982c7d78b03efe331eb886b04caf879829f11c388dc0c77e63"}
-  ]
+    {
+      "path": "src/lib/discussions/codex.server.ts",
+      "sha256": "41b772bb29115391d5d8ca51d7fda36f73df490cc7f5f408ee0639ab4f4d7b4c"
+    },
+    {
+      "path": "src/lib/discussions/coop-browser-admission.server.ts",
+      "sha256": "05105bc0e90eb88c0e885b3d890f61ff25dbdf660d55e2856daf3138ad99af37"
+    },
+    {
+      "path": "tests/auth/codex-continuation.test.ts",
+      "sha256": "1a4c4b097e43f6a0ac6af5a26a66497d4abc63b24a78f3e493bf6a56878dff1d"
+    },
+    {
+      "path": "tests/auth/coop-browser-continuation.test.ts",
+      "sha256": "ee7099172a57063c2aaf5da942d95996222145668ad600b6c3043fd5cd316972"
+    },
+    {
+      "path": "tests/integration/coop-browser-admission.database.test.ts",
+      "sha256": "d399f05cd607a1a65aff45de932a58fb97578abafa72f1d9c68418d9aaacdf70"
+    },
+    {
+      "path": "operations/private-community/run-continuity-db.sh",
+      "sha256": "22ce8f5cf5bf52109486b03ab7dd9dc209372aa0084d7aac0f88c64dff247a1a"
+    },
+    {
+      "path": "operations/private-community/schema-coop-browser-continuation-review.sql",
+      "sha256": "f3bcff2426ade0e37f72df49ee1684ffb41cb01bb11b3bcfb64bdc4d4fc29b63"
+    },
+    {
+      "path": "operations/private-community/schema-coop-browser-continuation-rollback.sql",
+      "sha256": "b6dd3d2ca688cc982c7d78b03efe331eb886b04caf879829f11c388dc0c77e63"
+    }
+  ],
+  "diffScope": "Source, tests and harness only; excludes this manifest to avoid self-referential hashing."
 }
