@@ -2,7 +2,7 @@
 # ASTRA — segunda entrega, estado observado em 26/12/2026 20:02 BRT
 
 - Primeira cooperação Muse → Codex → Muse: preservada. Beta gate-off; produção e MARCOS-01 intocados.
-- Candidata `51a1371`: F1–F3 do parecer GPT sobre v2 corrigidos localmente. SQL v2 inalterado; diff/manifesto v3 fixam os quatro arquivos afetados. Não implantada.
+- Candidata `51a1371`: F1–F3 do parecer GPT sobre v2 corrigidos localmente. SQL v2 inalterado; diff/manifesto v3 fixam os quatro arquivos afetados; [recibo PR #46 #8105675854](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8105675854). Não implantada.
 - Qualificação local: PostgreSQL 17.12 isolado PASS e encerrado; 14/14 testes afetados, typecheck, lint focal, build e hashes PASS. Erro anterior de lint geral fora do delta não incorporado.
 - Segurança/autoridade: emissão única do segredo lembrado, locks vínculo→pedido→mandato e escolha explícita verificados; uso real Muse, revisão focal independente e autorização hospedada PENDENTES.
 - Inteligência/utilidade: ALE localizado, sem capacidade atual demonstrada para operar esta concessão; scripts determinísticos e Engineering Close reutilizados. Continuidade real em nova sessão ainda PENDENTE. Despesa adicional observada R$0; métricas de inferência/tempo humano `null`.
