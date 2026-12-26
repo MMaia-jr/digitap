@@ -1,5 +1,5 @@
 import 'server-only';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { ActivityError } from '../activities/domain';
 import { withTransaction, type Sql } from '../database.server';
 import { userClient } from '../supabase/server';
@@ -14,7 +14,8 @@ type Scope = { ownerId: string; projectId: string; groupId: string; activityId: 
 type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_id: string;
   activity_id: string; status: 'pending'|'approved'|'denied'|'revoked'; claim_deadline: Date;
   source_id: string|null; continuation_id: string|null; approved_minutes: number|null; mandate_id: string|null;
-  binding_id: string|null; reused_binding: boolean; remembered: boolean; remembered_last_used: Date|null };
+  binding_id: string|null; reused_binding: boolean; remembered: boolean;
+  remembered_digest:string|null; remembered_last_used: Date|null };
 const unavailable = () => new ActivityError(404, 'Admissão indisponível.');
 const conflict = () => new ActivityError(409, 'O pedido já recebeu outra decisão.');
 
@@ -46,20 +47,31 @@ async function checkedOwner(sql: Sql, scope: Scope, actor: string) {
   if (scope.ownerId !== actor) throw unavailable();
   const viewer = await access(sql, actor, scope.projectId, true);
   if (!viewer.titular_projeto || !(await permittedGroup(sql, viewer, scope.projectId, scope.groupId))) throw unavailable();
-  const { rowCount } = await sql.query(`select 1 from public.atividades a
+  const { rows:[activity] } = await sql.query<{title:string}>(`select a.titulo as title from public.atividades a
     where a.id=$1 and a.projeto_id=$2 and a.criada_por_conta_id=$3 and a.criado_por_sujeito_id=$4 for share`,
     [scope.activityId,scope.projectId,viewer.conta_id,viewer.sujeito_id]);
-  if (rowCount !== 1) throw unavailable();
-  return viewer;
+  if (!activity) throw unavailable();
+  return {...viewer,activityTitle:activity.title};
 }
 
 async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=false): Promise<Pending|undefined> {
   if (!/^[a-f0-9]{64}$/.test(secret)) return;
   const { rows:[row] } = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
     status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
-    remembered,remembered_last_used
+    remembered,remembered_digest,remembered_last_used
     from digitap_beta.coop_browser_requests
     where session_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
+    [digest(secret),scope.groupId,scope.activityId]);
+  return row;
+}
+
+async function rememberedBySecret(sql:Sql,scope:Scope,secret:string,lock=false):Promise<Pending|undefined>{
+  if(!/^[a-f0-9]{64}$/.test(secret))return;
+  const {rows:[row]}=await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
+    status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
+    remembered,remembered_digest,remembered_last_used
+    from digitap_beta.coop_browser_requests
+    where remembered_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
     [digest(secret),scope.groupId,scope.activityId]);
   return row;
 }
@@ -100,28 +112,36 @@ export async function browserAdmissionStatus(scope: Scope, secret: string) {
 
 export async function claimBrowserAdmission(scope: Scope, secret: string) {
   return withTransaction(async sql => {
+    const observed=await pendingBySecret(sql,scope,secret);
+    if(!observed?.binding_id)throw unavailable();
+    const {rows:[relation]}=await sql.query<{revoked:Date|null}>(`select revogado_em as revoked
+      from public.vinculos_clientes_coop where id=$1 for share`,[observed.binding_id]);
+    if(!relation||relation.revoked)throw unavailable();
     const row = await pendingBySecret(sql,scope,secret,true);
     if (!row || row.status !== 'approved' || row.claim_deadline.getTime() <= Date.now() || !row.mandate_id) throw unavailable();
+    if(row.binding_id!==observed.binding_id)throw unavailable();
     const {rows:[grant]} = await sql.query<{ expires:Date }>(`select m.expira_em as expires
       from public.mandatos_codex_grupo m join public.vinculos_clientes_coop v
       on v.id=m.vinculo_cliente and v.agente=m.agente
       where m.id=$1 and m.credencial_sha256=$2 and m.grupo_id=$3
         and m.agente=$4 and m.revogado_em is null and v.revogado_em is null
-        and m.expira_em>clock_timestamp() for share of m,v`,
+        and m.expira_em>clock_timestamp() for share of m`,
       [row.mandate_id,digest(secret),scope.groupId,row.agent]);
     if (!grant) throw unavailable();
+    const rememberedSecret=row.remembered?randomBytes(32).toString('hex'):undefined;
     await sql.query(`update digitap_beta.coop_browser_requests
       set claimed_at=coalesce(claimed_at,clock_timestamp()),
-          remembered_last_used=case when remembered then coalesce(remembered_last_used,clock_timestamp()) else null end
-      where id=$1`,[row.id]);
-    return { agent:row.agent,expiresAt:grant.expires.toISOString(),remembered:row.remembered };
+          remembered_digest=case when remembered then $2 else null end,
+          remembered_last_used=case when remembered then clock_timestamp() else null end
+      where id=$1`,[row.id,rememberedSecret?digest(rememberedSecret):null]);
+    return { agent:row.agent,expiresAt:grant.expires.toISOString(),rememberedSecret };
   });
 }
 
 export async function rememberedBrowserStatus(scope: Scope, secret: string) {
   if (!/^[a-f0-9]{64}$/.test(secret)) return false;
   return withTransaction(async sql => {
-    const row=await pendingBySecret(sql,scope,secret);
+    const row=await rememberedBySecret(sql,scope,secret);
     if (!row || row.status!=='approved' || row.agent!=='Muse/TxAI' || !row.remembered ||
         !row.remembered_last_used || row.remembered_last_used.getTime()<=Date.now()-30*24*60*60*1000 ||
         !row.binding_id || !row.mandate_id) return false;
@@ -140,10 +160,16 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
       rememberedSecret === sessionSecret) throw unavailable();
   return withTransaction(async sql => {
     await sql.query('set transaction isolation level read committed');
-    const row = await pendingBySecret(sql,scope,rememberedSecret,true);
+    const observed=await rememberedBySecret(sql,scope,rememberedSecret);
+    if(!observed?.binding_id)throw unavailable();
+    const {rows:[relation]}=await sql.query<{revoked:Date|null}>(`select revogado_em as revoked
+      from public.vinculos_clientes_coop where id=$1 for update`,[observed.binding_id]);
+    if(!relation||relation.revoked)throw unavailable();
+    const row = await rememberedBySecret(sql,scope,rememberedSecret,true);
     if (!row || row.status !== 'approved' || row.agent !== 'Muse/TxAI' || !row.remembered ||
         !row.continuation_id || !row.binding_id || !row.mandate_id || !row.remembered_last_used ||
         row.remembered_last_used.getTime() <= Date.now()-30*24*60*60*1000) throw unavailable();
+    if(row.binding_id!==observed.binding_id)throw unavailable();
     const {rows:[current]} = await sql.query<{id:string;digest:string;expires:Date;
       revoked:Date|null;relation_revoked:Date|null}>(`select m.id,m.credencial_sha256 as digest,
       m.expira_em as expires,m.revogado_em as revoked,v.revogado_em as relation_revoked
@@ -151,7 +177,7 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
         on v.id=m.vinculo_cliente and v.agente=m.agente
       where m.id=$1 and m.grupo_id=$2 and m.agente='Muse/TxAI'
         and m.finalidade='revisar' and m.solicitacao_id=$3 and v.id=$4
-        and v.emissor='digitap-owner-attested-relation-v1' for share of m,v`,
+        and v.emissor='digitap-owner-attested-relation-v1' for share of m`,
       [row.mandate_id,scope.groupId,row.continuation_id,row.binding_id]);
     if (!current || current.revoked || current.relation_revoked) throw unavailable();
     if (current.digest === digest(sessionSecret)) {
@@ -179,11 +205,16 @@ export async function listBrowserAdmissions(scope: Scope) {
       claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean}>(`select id,agent,status,created_at,claim_deadline,source_id,continuation_id,mandate_id,binding_id,remembered
       from digitap_beta.coop_browser_requests where group_id=$1 and activity_id=$2
       order by created_at desc limit 20`,[scope.groupId,scope.activityId]);
-    const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string}>(`
-      select distinct v.id,v.agente as agent,v.sujeito_externo as subject
-      from digitap_beta.coop_browser_requests r
-      join public.vinculos_clientes_coop v on v.id=r.binding_id and v.agente=r.agent
-      where r.group_id=$1 and r.activity_id=$2 and v.revogado_em is null
+    const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string;request_id:string}>(`
+      select v.id,v.agente as agent,v.sujeito_externo as subject,r.id as request_id
+      from public.vinculos_clientes_coop v
+      join lateral (
+        select id from digitap_beta.coop_browser_requests
+        where binding_id=v.id and group_id=$1 and activity_id=$2
+          and status in ('approved','revoked')
+        order by created_at desc limit 1
+      ) r on true
+      where v.revogado_em is null
       order by v.id`,[scope.groupId,scope.activityId]);
     const {rows:sources} = await sql.query<{id:string;author:string;text:string;created_at:Date}>(`
       select c.id,c.autor_nome as author,left(c.texto,180) as text,c.criado_em as created_at
@@ -202,7 +233,7 @@ export async function listBrowserAdmissions(scope: Scope) {
         and human.autor_conta_id=$3 and human.autor_sujeito_id=$4
         and human.atividade_id=$2 and human.tipo='comentario'
       order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id]);
-    return {requests,sources,relations,continuations};
+    return {requests,sources,relations,continuations,activityTitle:viewer.activityTitle};
   });
 }
 
@@ -213,13 +244,24 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     !Number.isInteger(minutes) || minutes! < 1 || minutes! > 60 ||
     (relationId!==undefined&&!uuid(relationId)) ||
     (continuationId!==undefined&&(!uuid(continuationId)||continuationId===sourceId)) ||
-    (remembered&&!continuationId)))) throw unavailable();
+    (remembered&&(!continuationId||minutes!>15))))) throw unavailable();
   const actor = await owner();
   try { return await withTransaction(async sql => {
     const viewer = await checkedOwner(sql,scope,actor);
+    let lockedBinding:string|undefined;
+    if(action==='revokeRelation'){
+      const {rows:[candidate]}=await sql.query<{binding_id:string|null}>(`select binding_id
+        from digitap_beta.coop_browser_requests where id=$1 and group_id=$2 and activity_id=$3`,
+        [requestId,scope.groupId,scope.activityId]);
+      if(!candidate?.binding_id)throw unavailable();
+      const {rowCount}=await sql.query(`select 1 from public.vinculos_clientes_coop
+        where id=$1 for update`,[candidate.binding_id]);
+      if(rowCount!==1)throw unavailable();
+      lockedBinding=candidate.binding_id;
+    }
     const {rows:[row]} = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
       status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
-      remembered,remembered_last_used
+      remembered,remembered_digest,remembered_last_used
       from digitap_beta.coop_browser_requests where id=$1 and group_id=$2 and activity_id=$3 for update`,
       [requestId,scope.groupId,scope.activityId]);
     if (!row) throw unavailable();
@@ -231,7 +273,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       return {status:'denied' as const};
     }
     if (action === 'revokeRelation') {
-      if (!row.binding_id || row.status==='pending' || row.status==='denied') throw conflict();
+      if (!row.binding_id || row.binding_id!==lockedBinding || row.status==='pending' || row.status==='denied') throw conflict();
       await sql.query(`update public.vinculos_clientes_coop set revogado_em=clock_timestamp()
         where id=$1 and revogado_em is null`,[row.binding_id]);
       await sql.query(`update public.mandatos_codex_grupo set revogado_em=clock_timestamp()
@@ -258,8 +300,8 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     if (sourceId === 'inline') {
       if (row.agent !== 'Muse/TxAI') throw unavailable();
       const text=continuationId
-        ? `Autorizo a relação revogável de Muse/TxAI somente nesta atividade para recuperar o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho, com mandatos curtos e autoria própria. Pedido ${requestId}.`
-        : `Autorizo Muse/TxAI a solicitar trabalho somente nesta atividade, com mandato curto, autoria própria e revogação. Pedido ${requestId}.`;
+        ? `Autorizo Muse/TxAI, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. Mandato inicial de até ${minutes} minutos. ${remembered?'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 15 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
+        : `Autorizo Muse/TxAI a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), com mandato de até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. Sem recuperação do histórico e sem relação lembrada.`;
       const {rows:[created]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
         (grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
         values($1,$2,$3,$4,$5,'comentario',$6,$7) returning id`,

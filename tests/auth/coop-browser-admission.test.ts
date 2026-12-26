@@ -33,7 +33,7 @@ beforeEach(()=>{vi.clearAllMocks();calls.request.mockResolvedValue({id:'aaaaaaaa
   calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString()});
   calls.renew.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+900_000).toISOString(),remembered:true});
   calls.rememberedStatus.mockResolvedValue(true);
-  calls.list.mockResolvedValue({requests:[],sources:[],relations:[],continuations:[]});calls.decide.mockResolvedValue({status:'approved'});});
+  calls.list.mockResolvedValue({activityTitle:'Cooperação para desenvolver o DigItap',requests:[],sources:[],relations:[],continuations:[]});calls.decide.mockResolvedValue({status:'approved'});});
 
 it('GET de ingresso não solicita nem concede autoridade',async()=>{
   const session=await entrySession();
@@ -134,13 +134,13 @@ it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
 it('Codex exercita a renovação HTTP completa do mesmo cliente sem novo pedido ao titular',async()=>{
   const original=await entrySession();
   calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'approved'});
-  calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString(),remembered:true});
+  calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString(),rememberedSecret:'b'.repeat(64)});
   const claimed=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:original.cookie},
     body:new URLSearchParams({action:'claim',csrf:original.csrf})}));
   expect(claimed.status).toBe(200);
   const remembered=claimed.headers.getSetCookie().find(value=>value.startsWith('__Host-digitap-coop-remember='))!.split(';')[0];
-  expect(remembered.split('=')[1]).toBe(original.cookie.split('=')[1]);
+  expect(remembered.split('=')[1]).not.toBe(original.cookie.split('=')[1]);
   const next=await ingress.GET(request('/api/beta/coop-ingress',{headers:{cookie:remembered}}));
   expect(await next.clone().text()).toContain('Continuar trabalho');
   const pending=next.headers.get('set-cookie')!.split(';')[0];
@@ -180,7 +180,7 @@ it('a renovação recusa outra sessão, CSRF errado e relação revogada',async(
 
 it('titular aprova em um ato com fonte vinculada e escolha explícita do par',async()=>{
   const answer='77777777-7777-4777-8777-777777777777';
-  calls.list.mockResolvedValue({requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',
+  calls.list.mockResolvedValue({activityTitle:'Cooperação para desenvolver o DigItap',requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',
     created_at:new Date(),claim_deadline:new Date(Date.now()+60_000),continuation_id:null,remembered:false}],
     sources:[],relations:[],continuations:[{id:answer,text:'Resposta Codex autorizável'}]});
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
@@ -201,4 +201,15 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
   expect(accepted.status).toBe(303);
   expect(calls.decide).toHaveBeenCalledWith(expect.anything(),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
     'approve','inline',15,undefined,answer,true);
+});
+
+it('relação ativa permanece revogável quando seu pedido não consta entre os recentes',async()=>{
+  const requestId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  calls.list.mockResolvedValue({activityTitle:'Cooperação para desenvolver o DigItap',requests:[],sources:[],continuations:[],
+    relations:[{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Muse/TxAI',subject:'cliente autorizado',request_id:requestId}]});
+  const response=await owner.GET(request('/meu-espaco/beta/coop'));
+  const html=await response.text();
+  expect(html).toContain('Relações ativas');
+  expect(html).toContain(`name="id" value="${requestId}"`);
+  expect(html).toContain('value="revokeRelation"');
 });

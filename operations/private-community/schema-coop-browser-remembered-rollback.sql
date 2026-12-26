@@ -9,5 +9,6 @@ end $$;
 alter table digitap_beta.coop_browser_requests
  drop constraint coop_browser_remembered_scope,
  drop column remembered_last_used,
+ drop column remembered_digest,
  drop column remembered;
 commit;
