@@ -51,7 +51,8 @@ create policy coop_mandate_issue_counterpart on public.mandatos_codex_grupo for 
  with check (exists(select 1 from public.coop_current_scope() s
   join public.comentarios_grupo_privado c on c.grupo_id=s.group_id
    and c.id=solicitacao_id and c.mandato_codex_id=s.mandate_id and c.autor_nome=s.agent
-  where s.group_id=grupo_id and expira_em<=s.expires_at
+  where not s.memory_only and not somente_memoria
+   and s.group_id=grupo_id and expira_em<=s.expires_at
    and s.group_id::text=nullif(current_setting('digitap.coop.window_group',true),'')
    and vinculo_cliente::text=case when agente='Codex'
      then nullif(current_setting('digitap.coop.codex_binding',true),'')
