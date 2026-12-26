@@ -2,7 +2,7 @@
 # ASTRA — segunda entrega, estado observado em 26/12/2026 19:48 BRT
 
 - Primeira cooperação Muse → Codex → Muse: CONQUISTADA no perímetro anterior; história preservada. Beta: gate desligado. Produção e MARCOS-01 intocados nesta rodada.
-- Candidata local `4d8eae92857edb9f5a1025316db8cb92938e4cc8`: correções materiais dos pareceres sobre relação lembrada concluídas. Pacote de revisão v2 com manifesto, diff e SHA por arquivo; não implantado.
+- Candidata local `4d8eae92857edb9f5a1025316db8cb92938e4cc8`: correções materiais dos pareceres sobre relação lembrada concluídas. Pacote de revisão v2 com manifesto, diff e SHA por arquivo publicado na PR #46, recibo #8105388151; não implantado.
 - Qualificação: PostgreSQL 17.12 isolado PASS, servidor parado; 14/14 testes afetados, typecheck, lint afetado, build Webpack e hashes PASS. Lint geral falha em teste anterior fora do delta; limite registrado no HANDOFF.
 - Segurança/autoridade: credencial lembrada distinta de Bearer, 15 minutos por mandato, 30 dias de inatividade da relação, revogação/negativa/concorrência testadas localmente. Revisão externa e autorização hospedada PENDENTES. Cliente real Muse NÃO VERIFICADO nesta candidata.
 - Inteligência/utilidade produtiva: nenhuma nova contribuição hospedada nesta rodada. A continuidade operacional real permanece PENDENTE; não inferir autonomia do ALE nem recuperação pelo cliente a partir do teste local.
