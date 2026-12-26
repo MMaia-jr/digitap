@@ -1,12 +1,12 @@
 <!-- cons01:current:start -->
-# ASTRA — segunda entrega, estado observado em 26/12/2026 19:48 BRT
+# ASTRA — segunda entrega, estado observado em 26/12/2026 20:02 BRT
 
-- Primeira cooperação Muse → Codex → Muse: CONQUISTADA no perímetro anterior; história preservada. Beta: gate desligado. Produção e MARCOS-01 intocados nesta rodada.
-- Candidata local `4d8eae92857edb9f5a1025316db8cb92938e4cc8`: correções materiais dos pareceres sobre relação lembrada concluídas. Pacote de revisão v2 com manifesto, diff e SHA por arquivo publicado na PR #46, recibo #8105388151; não implantado.
-- Qualificação: PostgreSQL 17.12 isolado PASS, servidor parado; 14/14 testes afetados, typecheck, lint afetado, build Webpack e hashes PASS. Lint geral falha em teste anterior fora do delta; limite registrado no HANDOFF.
-- Segurança/autoridade: credencial lembrada distinta de Bearer, 15 minutos por mandato, 30 dias de inatividade da relação, revogação/negativa/concorrência testadas localmente. Revisão externa e autorização hospedada PENDENTES. Cliente real Muse NÃO VERIFICADO nesta candidata.
-- Inteligência/utilidade produtiva: nenhuma nova contribuição hospedada nesta rodada. A continuidade operacional real permanece PENDENTE; não inferir autonomia do ALE nem recuperação pelo cliente a partir do teste local.
-- Próximo portão: revisão focal dos bytes v2 e decisão hospedada específica. R$0 adicional observado; inferência/tempo humano não mensurados (`null`).
+- Primeira cooperação Muse → Codex → Muse: preservada. Beta gate-off; produção e MARCOS-01 intocados.
+- Candidata `51a1371`: F1–F3 do parecer GPT sobre v2 corrigidos localmente. SQL v2 inalterado; diff/manifesto v3 fixam os quatro arquivos afetados. Não implantada.
+- Qualificação local: PostgreSQL 17.12 isolado PASS e encerrado; 14/14 testes afetados, typecheck, lint focal, build e hashes PASS. Erro anterior de lint geral fora do delta não incorporado.
+- Segurança/autoridade: emissão única do segredo lembrado, locks vínculo→pedido→mandato e escolha explícita verificados; uso real Muse, revisão focal independente e autorização hospedada PENDENTES.
+- Inteligência/utilidade: ALE localizado, sem capacidade atual demonstrada para operar esta concessão; scripts determinísticos e Engineering Close reutilizados. Continuidade real em nova sessão ainda PENDENTE. Despesa adicional observada R$0; métricas de inferência/tempo humano `null`.
+- Próximo portão: revisão focal dos bytes v3, depois decisão hospedada específica para Beta e validação com cliente HTTP Codex antes do Muse.
 
 <!-- cons01:current:end -->
 
