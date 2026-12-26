@@ -197,6 +197,36 @@ describe('AF-P0-02-G — regressão transacional sem PostgreSQL', () => {
   });
 });
 
+describe('beta cooperation SQL identity', () => {
+  it('fails closed when the agent connection is missing or uses the human SQL role', async () => {
+    production();
+    const db = await adapter();
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    vi.stubEnv('DIGITAP_COOP_DB_URL', 'postgresql://postgres:fixture-password@db.pilot.example:5432/postgres');
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    expect(mock.Pool).not.toHaveBeenCalled();
+    expect(operation).not.toHaveBeenCalled();
+  });
+
+  it('uses a separate restricted SQL connection with the same endpoint and TLS guard', async () => {
+    production();
+    const coop = 'postgresql://digitap_beta_coop:fixture-password@db.pilot.example:5432/postgres';
+    vi.stubEnv('DIGITAP_COOP_DB_URL', coop);
+    const db = await adapter();
+    expect(await db.withCooperationTransaction(operation)).toBe('resultado');
+    expect(mock.Pool).toHaveBeenCalledWith(expect.objectContaining({
+      connectionString: coop, ssl: expect.objectContaining({ rejectUnauthorized: true }),
+    }));
+    expect(mock.query.mock.calls.map(([sql]) => sql)).toEqual([
+      'begin', "set local statement_timeout='5s'", "set local lock_timeout='3s'", 'commit',
+    ]);
+    await db.withTransaction(operation);
+    expect(mock.Pool).toHaveBeenCalledTimes(2);
+    await db.closeDatabasePool();
+    expect(mock.end).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('CONVERGENCIA conexão isolada',()=>{
  it('perfil explícito admite somente postgres loopback58652 e não usa banco vigente',async()=>{
   vi.stubEnv('DIGITAP_LOCAL_PROFILE','convergencia01');

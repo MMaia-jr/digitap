@@ -5,6 +5,7 @@ import { handleMutation, privateHeaders } from '../../../../lib/auth/http.server
 import { appOrigin } from '../../../../lib/supabase/config.server';
 import { codexPilotEnabled, cooperationMcpEnabled } from '../../../../lib/discussions/codex-config';
 import { createCodexGroupOperation } from '../../../../lib/discussions/codex.server';
+import { withCooperationTransaction } from '../../../../lib/database.server';
 
 import { createCooperationMcp } from '../../../../lib/discussions/coop-mcp.server';
 import { memoryGrant } from '../../../../lib/discussions/coop-memory.server';
@@ -13,12 +14,12 @@ import { cooperationWindow, isAuthorizedMuseFirst } from '../../../../lib/discus
 
 export const runtime = 'nodejs';
 const cooperation = process.env.DIGITAP_AGENT_COOP_PILOT === 'enabled';
-const operate = createCodexGroupOperation(undefined, { cooperation });
-const privateOperate = createCodexGroupOperation(undefined, {
+const operate = createCodexGroupOperation(withCooperationTransaction, { cooperation });
+const privateOperate = createCodexGroupOperation(withCooperationTransaction, {
   cooperation: true, requireClientBinding: true, reviews: authorizedLocalReviews,
 });
 
-const privateMuseRegrant = createCodexGroupOperation(undefined, {
+const privateMuseRegrant = createCodexGroupOperation(withCooperationTransaction, {
   cooperation: true, requireClientBinding: true, allowMuseRegrant: true, reviews: authorizedLocalReviews,
 });
 
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
     const memory = memoryGrant(request.headers.get('x-digitap-coop-mandate'),pinnedAgent);
     if (memory && ['x-digitap-coop-request','x-digitap-coop-issuer','x-digitap-coop-subject']
       .every(header => Boolean(request.headers.get(header)))) {
-      const readMemory = createCodexGroupOperation(undefined,{
+      const readMemory = createCodexGroupOperation(withCooperationTransaction,{
         cooperation:true, requireClientBinding:true, memoryScope:memory,
       });
       return createCooperationMcp({origin:appOrigin(),memoryOnly:true,operate:readMemory,
