@@ -156,6 +156,14 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await expect(decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding))
       .rejects.toMatchObject({status:404});
     expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
+    const {rows:[beforeRetry]}=await db.query<{sources:number;mandates:number}>(`select
+      (select count(*)::int from public.comentarios_grupo_privado) as sources,
+      (select count(*)::int from public.mandatos_codex_grupo) as mandates`);
+    expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
+    const {rows:[afterRetry]}=await db.query<{sources:number;mandates:number}>(`select
+      (select count(*)::int from public.comentarios_grupo_privado) as sources,
+      (select count(*)::int from public.mandatos_codex_grupo) as mandates`);
+    expect(afterRetry).toEqual(beforeRetry);
     const freshSource=(await db.query(`select c.id,c.tipo,c.atividade_id as activity,c.texto as text from public.comentarios_grupo_privado c
       join digitap_beta.coop_browser_requests r on r.source_id=c.id where r.id=$1`,[resumed.id])).rows[0];
     expect(freshSource).toMatchObject({tipo:'comentario',activity});

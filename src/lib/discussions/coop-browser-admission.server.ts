@@ -308,7 +308,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       await sql.query(`update digitap_beta.coop_browser_requests set status='revoked' where id=$1`,[requestId]);
       return {status:'revoked' as const};
     }
-    if (row.status === 'approved' && sourceId !== 'inline' && row.source_id === sourceId &&
+    if (row.status === 'approved' && (sourceId === 'inline' ? Boolean(row.source_id) : row.source_id === sourceId) &&
       row.continuation_id === (continuationId ?? null) && row.approved_minutes === minutes &&
       row.remembered === remembered &&
       (row.reused_binding ? relationId===row.binding_id : relationId===undefined)) {
