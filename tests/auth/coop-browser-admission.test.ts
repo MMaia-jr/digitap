@@ -193,7 +193,9 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
   const html=await view.text();
   expect(html).toContain('registra automaticamente um Comentário de autorização');
   expect(html).toContain('name="source" value="inline"');
-  expect(html).toContain('value="" selected>Escolha explicitamente o trabalho');
+  expect(html).toContain('Não é preciso enviar outra mensagem');
+  expect(html).toContain('Aprovar este trabalho e lembrar o cliente');
+  expect(html).not.toContain('name="continuation" required');
   expect(html).toContain(`value="${answer}"`);
   expect(html).toContain('name="remembered"');
   const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
