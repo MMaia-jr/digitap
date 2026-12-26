@@ -22,7 +22,7 @@ const fixture=(name:string)=>readFileSync(new URL('../../operations/private-comm
 const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
 
 it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativa, revogação e reversão sem apagar autoria',async()=>{
-  if(!socket||!/^\/private\/(?:var\/folders\/[\w/]+\/T|tmp)\/digitap-codex\.[a-f0-9]{12}\/socket$/.test(socket))
+  if(!socket||!/^\/private\/(?:var\/folders\/[\w/]+\/T|tmp)\/digitap-codex\.[A-Za-z0-9]{8,12}\/socket$/.test(socket))
     throw new Error('Use somente o socket local descartável qualificado.');
   const db=new Client({host:socket,port:5432,user:'postgres',database:'digitap_codex_fixture'});
   await db.connect();state.client=db;
@@ -56,9 +56,9 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await db.query('drop role if exists digitap_beta_coop');
     await db.query(fixture('runtime-coop-role-review.sql'));
     await db.query(fixture('schema-coop-browser-admission-review.sql'));
-    await db.query(fixture('schema-coop-browser-admission-rollback.sql'));
-    expect((await db.query("select to_regclass('digitap_beta.coop_browser_requests') is null as removed")).rows[0].removed).toBe(true);
-    await db.query(fixture('schema-coop-browser-admission-review.sql'));
+    await db.query(fixture('schema-coop-browser-continuation-review.sql'));
+    await db.query(fixture('schema-coop-browser-continuation-rollback.sql'));
+    await db.query(fixture('schema-coop-browser-continuation-review.sql'));
     await db.query('insert into auth.users(id) values($1)',[owner]);
     await db.query('insert into public.sujeitos_publicadores(id) values($1)',[subject]);
     await db.query('insert into public.contas_acesso(id,auth_user_id) values($1,$2)',[account,owner]);
@@ -150,15 +150,20 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Continuidade autorizada')`,
       [nextHuman,group,activity,account,subject,randomUUID()]);
     const resumed=await requestBrowserAdmission(scope,'Muse/TxAI',nextMuseSecret);
-    expect(await decideBrowserAdmission(scope,resumed.id,'approve',nextHuman,5,oldBinding)).toEqual({status:'approved'});
+    expect(await decideBrowserAdmission(scope,resumed.id,'approve',nextHuman,5,oldBinding,codexWrite.entryId)).toEqual({status:'approved'});
+    await expect(decideBrowserAdmission(scope,resumed.id,'approve',nextHuman,5,oldBinding,museContribution))
+      .rejects.toMatchObject({status:409});
     const newIdentity=await operate('Bearer '+nextMuseSecret,null,'authorize') as {issuer:string;subject:string};
     expect(newIdentity.issuer).toBe(authorized.issuer);
     expect(newIdentity.subject).toBe(authorized.subject);
-    expect((await operate('Bearer '+nextMuseSecret,{action:'read'}) as {request:{id:string}}).request.id).toBe(nextHuman);
-    await operate('Bearer '+nextMuseSecret,{action:'contribute',request:{id:nextHuman,version:1},
+    expect((await operate('Bearer '+nextMuseSecret,{action:'read'}) as {request:{id:string}}).request.id).toBe(codexWrite.entryId);
+    const recoveredPair=(await operate('Bearer '+nextMuseSecret,{action:'recover'})) as {entries:{id:string;author:string}[]};
+    expect(recoveredPair.entries.map(entry=>entry.id)).toEqual([museContribution,codexWrite.entryId]);
+    expect(recoveredPair.entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
+    await operate('Bearer '+nextMuseSecret,{action:'contribute',request:{id:codexWrite.entryId,version:1},
       text:'Retomada Muse',commit:'c'.repeat(40)});
     expect(((await operate('Bearer '+nextMuseSecret,{action:'recover'})) as {entries:{author:string}[]})
-      .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI']);
+      .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
     expect(await decideBrowserAdmission(scope,pending.id,'revokeRelation')).toEqual({status:'revoked'});
     await expect(operate('Bearer '+nextMuseSecret,{action:'recover'})).rejects.toMatchObject({status:404});
     const afterRevocation=randomUUID();
@@ -172,6 +177,9 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect((await browserAdmissionStatus(scope,museSecret)).status).toBe('revoked');
     expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(7);
     expect((await db.query("select has_table_privilege('digitap_beta_coop','digitap_beta.coop_browser_requests','SELECT') as readable")).rows[0].readable).toBe(false);
+    await expect(db.query(fixture('schema-coop-browser-continuation-rollback.sql'))).rejects.toMatchObject({code:'23514'});
+    await db.query('rollback');
+    expect((await db.query("select exists(select 1 from information_schema.columns where table_schema='digitap_beta' and table_name='coop_browser_requests' and column_name='continuation_id') as kept")).rows[0].kept).toBe(true);
     await expect(db.query(fixture('schema-coop-browser-admission-rollback.sql'))).rejects.toMatchObject({code:'23514'});
     await db.query('rollback');
     expect((await db.query("select to_regclass('digitap_beta.coop_browser_requests') is not null as kept")).rows[0].kept).toBe(true);

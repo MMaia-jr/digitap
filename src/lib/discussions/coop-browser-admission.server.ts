@@ -143,7 +143,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
   if (!uuid(requestId) || (action === 'approve' && (!sourceId || !uuid(sourceId) ||
     !Number.isInteger(minutes) || minutes! < 1 || minutes! > 60 ||
     (relationId!==undefined&&!uuid(relationId)) ||
-    (continuationId!==undefined&&!uuid(continuationId))))) throw unavailable();
+    (continuationId!==undefined&&(!uuid(continuationId)||continuationId===sourceId))))) throw unavailable();
   const actor = await owner();
   try { return await withTransaction(async sql => {
     const viewer = await checkedOwner(sql,scope,actor);

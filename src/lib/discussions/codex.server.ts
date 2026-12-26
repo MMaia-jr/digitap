@@ -145,24 +145,16 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
                 join public.grupos_privados g on g.id=current.grupo_id
                 join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id
                   and human.grupo_id=current.grupo_id and human.autor_sujeito_id=g.titular_id
-                  and human.atividade_id=codex.atividade_id
+                  and human.atividade_id=codex.atividade_id and human.tipo='comentario'
                 where current.id=$2 and current.grupo_id=$1 and current.agente='Muse/TxAI'
                   and current.finalidade='revisar' and codex.atividade_id is not null
-              ), latest_review as (
-                select review.id from pair p
-                join public.mandatos_codex_grupo rm on rm.grupo_id=$1
-                  and rm.solicitacao_id=p.codex_id and rm.agente='Muse/TxAI' and rm.finalidade='revisar'
-                join public.comentarios_grupo_privado review on review.mandato_codex_id=rm.id
-                  and review.grupo_id=$1 and review.atividade_id=p.atividade_id
-                  and review.autor_nome='Muse/TxAI'
-                order by review.criado_em desc,review.id desc limit 1
               )
               select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
                 c.atividade_id as "activityId",m.solicitacao_id as source,m.id as "mandateId"
               from public.comentarios_grupo_privado c
               join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
               where c.grupo_id=$1 and c.id in (
-                (select muse_id from pair),(select codex_id from pair),(select id from latest_review))
+                (select muse_id from pair),(select codex_id from pair))
               order by c.criado_em,c.id`,[mandate.group_id,mandate.id]);
             if (rows.length < 2) throw denied();
             return {agent,entries:rows};
