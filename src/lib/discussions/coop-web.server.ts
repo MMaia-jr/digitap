@@ -57,7 +57,9 @@ export function createCooperationWeb(operate: Operate, origin: string) {
         ? `<p>Há uma concessão neste navegador. O DigItap verificará sua validade no próximo passo.</p><form method="post"><input type="hidden" name="csrf" value="${csrf(saved, origin)}"><button name="action" value="read">Retomar solicitação</button><button name="action" value="recover">Recuperar contribuições</button></form>` : entry);
     }
     if (request.method !== 'POST') return page('<p>Método indisponível.</p>', 405);
-    if (request.headers.get('origin') !== origin || request.headers.get('sec-fetch-site') === 'cross-site') return page('<p>Origem não autorizada.</p>', 403);
+    if (!(request.headers.get('cookie') ?? '').includes(cookieName + '=') &&
+      (request.headers.get('origin') !== origin || request.headers.get('sec-fetch-site') === 'cross-site'))
+      return page('<p>Origem não autorizada.</p>', 403);
     if (request.headers.get('content-type')?.split(';')[0] !== 'application/x-www-form-urlencoded') return page('<p>Formato indisponível.</p>', 415);
     let raw: string | null;
     try { raw = await boundedBody(request.body, AbortSignal.any([request.signal, AbortSignal.timeout(8000)]), 32768); }
@@ -69,6 +71,12 @@ export function createCooperationWeb(operate: Operate, origin: string) {
       .filter(item => item.startsWith(cookieName + '='));
     if (cookieValues.length > 1) return page('<p>Sessão inválida.</p>', 401);
     const session = cookieValues[0]?.slice(cookieName.length + 1);
+    const sessionBased = Boolean(session && !form.get('credential'));
+    // The admitted browser already proved control of a Strict cookie and the
+    // form token. Some clients rewrite/omit Origin on its subsequent POST.
+    // A newly supplied bearer still requires the exact canonical Origin.
+    if (!sessionBased && (request.headers.get('origin') !== origin ||
+      request.headers.get('sec-fetch-site') === 'cross-site')) return page('<p>Origem não autorizada.</p>', 403);
     const credential = form.get('credential') || session || '';
     if (session && !form.get('credential') && !equal(form.get('csrf') ?? '', csrf(session, origin))) {
       return page('<p>Confirmação da sessão indisponível.</p>', 403);

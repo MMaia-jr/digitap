@@ -42,6 +42,18 @@ it('mantém concessão individual em cookie HttpOnly limitado à vigência e exi
  const blocked=await web(request(origin,{method:'POST',headers:{origin,cookie:cookie.split(';')[0]},body:new URLSearchParams({action:'recover'})}));
  expect(blocked.status).toBe(403);expect(run).toHaveBeenCalledTimes(4);
 });
+it('aceita Origin reescrita somente com sessão Strict e token do formulário',async()=>{
+ const grant={agent:'Muse/TxAI',issuer:'issuer',subject:'subject',requestId:'source',expiresAt:new Date(Date.now()+300_000).toISOString()};
+ const run=vi.fn().mockResolvedValueOnce(grant).mockResolvedValueOnce({request:{text:'fonte'}}).mockResolvedValueOnce(grant).mockResolvedValueOnce({entries:[]});
+ const web=createCooperationWeb(run,origin);
+ const first=await web(request(origin,{method:'POST',headers:{origin},body:new URLSearchParams({credential:token,action:'read'})}));
+ const cookie=first.headers.get('set-cookie')!.split(';')[0];
+ const nonce=(await first.text()).match(/name="csrf" value="([a-f0-9]+)"/)![1];
+ const resumed=await web(request(origin,{method:'POST',headers:{origin:'https://rewritten.invalid','sec-fetch-site':'cross-site',cookie},body:new URLSearchParams({action:'recover',csrf:nonce})}));
+ expect(resumed.status).toBe(200);expect(run).toHaveBeenLastCalledWith('Bearer '+token,{action:'recover'});
+ const denied=await web(request(origin,{method:'POST',headers:{origin:'https://rewritten.invalid',cookie},body:new URLSearchParams({action:'recover',csrf:'0'.repeat(64)})}));
+ expect(denied.status).toBe(403);expect(run).toHaveBeenCalledTimes(4);
+});
 it('nega cookie revogado por revalidação no serviço, sem executar contribuição',async()=>{
  const run=vi.fn().mockRejectedValue(new Error('revoked'));
  const response=await createCooperationWeb(run,origin)(request(origin,{method:'POST',headers:{origin},body:new URLSearchParams({credential:token,action:'read'})}));
