@@ -2,6 +2,8 @@
 
 ## Continuidade cooperativa qualificada — 26/12/2026
 
+Manifesto de hashes publicado como adendo documental no commit `8a1b0ddffe3a049e0a33d18c39d58d354702fe78`: [RAW](https://raw.githubusercontent.com/MMaia-jr/digitap/8a1b0ddffe3a049e0a33d18c39d58d354702fe78/review-artifacts/coop-continuation-qualified/manifest.json), recibo [#8099408086](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099408086). O código qualificado segue no commit `9cf256d`; o adendo não altera bytes funcionais.
+
 Nova candidata `9cf256d18fdf97a5934d4ed8dd7f9f4dbd9010bb` deriva de `7008e2b997e465d20d983779baf1b21e4dc78c09`; diff SHA-256 `fb01e38f37464fdcc48bfb39809a08fc8518583cd26780fc219dfdd3c26d76a5`. Correções focais: a fonte humana atual precisa ser distinta da resposta Codex histórica; o `recover` valida `human.tipo='comentario'`; recuperação retorna somente o par autorizado, sem `latest_review`. A aprovação e recuperação mantêm o vínculo com a atividade e cadeia de mandatos.
 
 Qualificação física em PostgreSQL 17.12 isolado: `tests/integration/coop-browser-admission.database.test.ts` PASS, migration/FK, rollback sem uso, recusa de rollback com proveniência, recuperação e negativa pós-revogação. Vitest 5.1.0 foi reutilizado de instalação local existente por symlink temporário, removido ao final. `tsc --noEmit` e diff check PASS. Harness versionado em `operations/private-community/run-continuity-db.sh`, cria cluster descartável, socket Unix privado, TCP desativado e encerra por trap. Custódia histórica intacta. Recibo sanitizado e pedido de revisão focal: [PR #46 #8099364522](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099364522).
