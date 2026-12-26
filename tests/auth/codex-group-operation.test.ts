@@ -7,7 +7,7 @@ vi.mock('../../src/lib/database.server', () => ({ withTransaction: vi.fn() }));
 
 const id = '11111111-1111-4111-8111-111111111111';
 const token = 'a'.repeat(64);
-const request = { id, text: 'Melhorar o fluxo.', version: 1 };
+const request = { id, text: 'Melhorar o fluxo.', version: 1, activityId: null };
 
 function fixture(...rows: object[][]) {
   const query = vi.fn();
@@ -15,7 +15,8 @@ function fixture(...rows: object[][]) {
   const operation = createCodexGroupOperation(run => run({ query } as Sql));
   return { operation, query };
 }
-const mandate = { id, group_id: id, project_id: id, request_id: id, read: true, expires: new Date(Date.now() + 60_000) };
+const mandate = { id, group_id: id, project_id: id, request_id: id, activity_id: null,
+  read: true, expires: new Date(Date.now() + 60_000) };
 
 it('nega credencial ausente e operação reservada antes do banco', async () => {
   const { operation, query } = fixture();
@@ -33,7 +34,9 @@ it('nega identidade inválida ou revogada sem consultar o conteúdo', async () =
 
 it('devolve apenas a mensagem selecionada e registra a leitura no mandato', async () => {
   const { operation, query } = fixture([mandate], [request], []);
-  expect(await operation('Bearer ' + token, { action: 'read' })).toEqual({ request, mandateId: id, projectId: id, groupId: id });
+  expect(await operation('Bearer ' + token, { action: 'read' })).toEqual({
+    request, mandateId: id, projectId: id, groupId: id, activityId: null,
+  });
   expect(query.mock.calls[1][1]).toEqual([id, id]);
   expect(query.mock.calls[2][0]).toContain('lido_em');
 });
@@ -59,7 +62,15 @@ it('grava a contribuição na conversa nativa com mandato e evidência', async (
   const { operation, query } = fixture([mandate], [], [{ id }]);
   expect(await operation('Bearer ' + token, publish)).toEqual({ entryId: id, repeated: false });
   expect(query.mock.calls[2][0]).toContain('insert into public.comentarios_grupo_privado');
-  expect(query.mock.calls[2][1]).toEqual([id, id, publish.text, publish.commit]);
+  expect(query.mock.calls[2][1]).toEqual([id, id, publish.text, publish.commit, null]);
+});
+
+it('preserva a atividade da solicitação na contribuição do agente', async () => {
+  const activityId='22222222-2222-4222-8222-222222222222';
+  const { operation, query } = fixture([{...mandate,activity_id:activityId}], [], [{id}]);
+  expect(await operation('Bearer ' + token, publish)).toEqual({entryId:id,repeated:false});
+  expect(query.mock.calls[2][0]).toContain('atividade_id');
+  expect(query.mock.calls[2][1]).toEqual([id,id,publish.text,publish.commit,activityId]);
 });
 
 it('nega mandato vencido antes de ler conteúdo ou recuperar recibo', async () => {

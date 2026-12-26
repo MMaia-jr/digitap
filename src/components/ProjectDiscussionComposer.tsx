@@ -11,19 +11,22 @@ import {discussionQuery} from '../lib/discussions/location';
 type Command={operationId:string;kind:'comentario'|'decisao';text:string;activityId?:string;requestAgents?:true};
 type Activity={id:string;title:string};
 
-export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerScope,canWrite,canRequestAgents,activities}:{projectId:string;groupId?:string;groupName?:string;viewerScope:string;canWrite:boolean;canRequestAgents?:boolean;activities:Activity[]}){
+export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerScope,canWrite,canRequestAgents,activities,initialActivityId}:{projectId:string;groupId?:string;groupName?:string;viewerScope:string;canWrite:boolean;canRequestAgents?:boolean;activities:Activity[];initialActivityId?:string}){
  const router=useRouter();
  const requestKey='digitap:discussion:'+JSON.stringify([viewerScope,projectId]);
  const receiptKey=requestKey+':confirmed';
  const ready=useSyncExternalStore(subscribeHydration,()=>true,()=>false);
  const stored=useSyncExternalStore(subscribeTabRequest,()=>storedRequest(requestKey),()=>null);
  const previous=parseTabRequest(stored);
+ const previousAgents=Boolean(previous&&'requestAgents' in previous&&previous.requestAgents===true);
  const savedReceipt=useSyncExternalStore(subscribeTabRequest,()=>storedRequest(receiptKey),()=>null);
  const confirmedInTab=parseTabRequest(savedReceipt)?.id;
  const sending=useRef(false);
  const [text,setText]=useState('');
  const [kind,setKind]=useState<Command['kind']>('comentario');
- const [activityId,setActivityId]=useState('');
+ const [activityId,setActivityId]=useState(initialActivityId??'');
+ const selectedActivity=previous&&'activityId' in previous&&typeof previous.activityId==='string'
+  ?previous.activityId:activityId;
  const [requestAgents,setRequestAgents]=useState(false);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
@@ -50,8 +53,11 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
     const requested=prior
      ?'requestAgents' in prior&&prior.requestAgents===true
      :kind==='comentario'&&Boolean(canRequestAgents)&&requestAgents;
-    writeTabRequest(requestKey,JSON.stringify({id:operationId,...(requested?{requestAgents:true}:{})}));
-    const command:Command={operationId,kind,text,...(kind==='decisao'&&activityId?{activityId}:{}),
+    const linkedActivity=prior&&'activityId' in prior&&typeof prior.activityId==='string'
+     ?prior.activityId:activityId;
+    writeTabRequest(requestKey,JSON.stringify({id:operationId,...(requested?{requestAgents:true}:{}),
+     ...(linkedActivity?{activityId:linkedActivity}:{})}));
+    const command:Command={operationId,kind,text,...(linkedActivity?{activityId:linkedActivity}:{}),
      ...(requested?{requestAgents:true}:{})};
     response=await fetch(endpoint+discussionQuery(groupId),{method:'POST',credentials:'same-origin',
      headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(command)});
@@ -76,7 +82,7 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
    setMessage(mode==='recover'?'Registro recuperado.':result.message);
    if(mode==='send'){
     setText('');
-    setActivityId('');
+    setActivityId(initialActivityId??'');
     setRequestAgents(false);
    }
    // A storage failure after the server returned a receipt must not turn an
@@ -109,18 +115,16 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
    <label className="dt-visually-hidden" htmlFor="texto-conversa">{kind==='decisao'?'Decisão e próximo passo':'Comentário'}</label>
    <textarea id="texto-conversa" value={text} onChange={event=>setText(event.target.value)} required maxLength={4000} rows={2}
     aria-describedby={groupId&&groupName?"conversa-destino conversa-audiencia":"conversa-audiencia"} placeholder={kind==='decisao'?'Qual foi a decisão?':'Escreva uma mensagem…'}/>
-   {kind==='decisao'&&<div className="dt-composer-decision">
+   {activities.length>0&&<div className="dt-composer-decision">
     <p>Este registro tem sua autoria. A aprovação institucional segue o fluxo de governança.</p>
-    {activities.length>0&&<>
      <label htmlFor="atividade-conversa">Vincular atividade deste projeto</label>
-     <select id="atividade-conversa" value={activityId} onChange={event=>setActivityId(event.target.value)}>
+     <select id="atividade-conversa" value={selectedActivity} disabled={Boolean(previous)} onChange={event=>setActivityId(event.target.value)}>
       <option value="">Escolher depois</option>
       {activities.map(activity=><option key={activity.id} value={activity.id}>{activity.title}</option>)}
      </select>
-    </>}
    </div>}
    {kind==='comentario'&&canRequestAgents&&<label>
-    <input type="checkbox" checked={previous?'requestAgents' in previous&&previous.requestAgents===true:requestAgents}
+    <input type="checkbox" checked={previous?previousAgents:requestAgents}
      disabled={Boolean(previous)} onChange={event=>setRequestAgents(event.target.checked)}/>
     {' Pedir uma contribuição ao Codex e ao Muse'}
    </label>}

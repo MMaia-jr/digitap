@@ -10,10 +10,11 @@ import { recoverCooperativeMemory, type CooperativeMemoryScope } from './coop-me
 
 type Mandate = {
   id: string; group_id: string; project_id: string; request_id: string; request_operation_id?: string;
+ activity_id: string | null;
   read: boolean; expires: Date; agent_name?: 'Codex' | 'GPT' | 'Muse/TxAI';
   issuer?: string; subject?: string; memory_only?: boolean;
 };
-type SelectedRequest = { id: string; text: string; version: 1 };
+type SelectedRequest = { id: string; text: string; version: 1; activityId: string | null };
 type Contribution = { id: string; text: string; commit: string };
 const denied = () => new ActivityError(404, 'Solicitação indisponível.');
 const invalid = () => new ActivityError(422, 'Operação inválida.');
@@ -88,6 +89,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       const { rows: [mandate] } = await db.query<Mandate>(`
         select m.id, m.grupo_id as group_id, g.projeto_id as project_id,
           m.solicitacao_id as request_id, s.pedido_id as request_operation_id,
+          s.atividade_id as activity_id,
           m.lido_em is not null as read, m.expira_em as expires${authorColumn}
         from public.mandatos_codex_grupo m
         join public.grupos_privados g on g.id=m.grupo_id
@@ -113,7 +115,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       }
       if (!operation) return { agent, mandateId: mandate.id, requestId: mandate.request_id,
         requestOperationId: mandate.request_operation_id, issuer: mandate.issuer, subject: mandate.subject,
-        expiresAt: mandate.expires.toISOString() };
+        activityId: mandate.activity_id, expiresAt: mandate.expires.toISOString() };
       if (operation.action === 'recover') {
         if (!requireClientBinding) throw denied();
         if (firstSlot && window?.museFirst) {
@@ -132,6 +134,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
                 and muse.finalidade='solicitar' and source.pedido_id=$5 and source.autor_sujeito_id=$6
             )
             select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
+                   c.atividade_id as "activityId",
                    m.solicitacao_id as source,m.id as "mandateId"
             from public.comentarios_grupo_privado c
             join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
@@ -171,6 +174,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
              and cc.autor_nome='Codex' and (h.id=$5::uuid or h.pedido_id=$6::uuid)
           )
           select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
+                 c.atividade_id as "activityId",
                  m.solicitacao_id as source,m.id as "mandateId"
           from public.comentarios_grupo_privado c
           join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
@@ -184,11 +188,12 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       if (operation.action === 'read') {
         // Human messages have immutable content in the group service.
         const { rows: [request] } = await db.query<SelectedRequest>(`
-          select id,texto as text,1 as version from public.comentarios_grupo_privado
+          select id,texto as text,1 as version,atividade_id as "activityId" from public.comentarios_grupo_privado
           where grupo_id=$1 and id=$2`, [mandate.group_id, mandate.request_id]);
         if (!request) throw denied();
         await db.query('update public.mandatos_codex_grupo set lido_em=coalesce(lido_em,clock_timestamp()) where id=$1', [mandate.id]);
-        return { request, mandateId: mandate.id, projectId: mandate.project_id, groupId: mandate.group_id, ...(cooperation ? { agent } : {}) };
+        return { request, mandateId: mandate.id, projectId: mandate.project_id, groupId: mandate.group_id,
+          activityId: mandate.activity_id, ...(cooperation ? { agent } : {}) };
       }
       if (!mandate.read || operation.requestId !== mandate.request_id) {
         throw new ActivityError(409, 'Leia a solicitação autorizada antes de contribuir.');
@@ -213,13 +218,15 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
         : configuredReview;
       const firstContributionId = firstSlot && window?.museFirst
         ? (agent === 'Muse/TxAI' ? firstSlot.museContributionId : firstSlot.codexContributionId) : undefined;
-      const parameters = [mandate.group_id, mandate.id, operation.text, operation.commit];
-      if (cooperation) parameters.push(agent);
-      if (review || firstContributionId) parameters.push(review?.codexContributionId ?? firstContributionId!);
+      const parameters:(string|null)[] = [mandate.group_id, mandate.id, operation.text, operation.commit];
+      const agentValue=cooperation?`$${parameters.push(agent)}`:"'Codex'";
+      const entryIdValue=review || firstContributionId
+        ?`$${parameters.push(review?.codexContributionId ?? firstContributionId!)}`:null;
+      const activityValue=`$${parameters.push(mandate.activity_id)}`;
       const { rows: [entry] } = await db.query<{ id: string }>(`
         insert into public.comentarios_grupo_privado
-          (grupo_id, mandato_codex_id, autor_nome, pedido_id, tipo, texto, evidencia_commit${review || firstContributionId ? ', id' : ''})
-        select $1,$2,${cooperation ? '$5' : "'Codex'"},$2,'comentario',$3,$4${review || firstContributionId ? ',$6' : ''}
+          (grupo_id, mandato_codex_id, autor_nome, pedido_id, tipo, texto, evidencia_commit, atividade_id${entryIdValue ? ', id' : ''})
+        select $1,$2,${agentValue},$2,'comentario',$3,$4,${activityValue}${entryIdValue ? ','+entryIdValue : ''}
         where exists (select 1 from public.mandatos_codex_grupo current
           where current.id=$2 and current.grupo_id=$1 and current.revogado_em is null
             and current.expira_em>clock_timestamp())

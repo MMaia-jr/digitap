@@ -10,16 +10,20 @@ import {describeActivityList} from '../../../../../lib/activities/list-presentat
 import {createActivityService} from '../../../../../lib/activities/service.server';
 import {createProjectDiscussion,discussionEnabled,projectDiscussion} from '../../../../../lib/discussions/service.server';
 import {discussionQuery,groupFromQuery} from '../../../../../lib/discussions/location';
+import {uuid} from '../../../../../lib/activities/publication';
 
 export const dynamic='force-dynamic';
 const clock=new Intl.DateTimeFormat('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'America/Sao_Paulo'});
 
 export default async function ProjectConversation({params,searchParams}:{
- params:Promise<{id:string}>;searchParams:Promise<{antes?:string;registro?:string;grupo?:string|string[]}>;
+ params:Promise<{id:string}>;searchParams:Promise<{antes?:string;registro?:string;grupo?:string|string[];atividade?:string|string[]}>;
 }){
  if(!discussionEnabled())notFound();
  const {id}=await params;
- const {antes,registro,grupo}=await searchParams;
+ const {antes,registro,grupo,atividade}=await searchParams;
+ if(atividade!==undefined&&(typeof atividade!=='string'||!uuid(atividade)))notFound();
+ const activityId=atividade?.toLowerCase();
+ const context:Record<string,string>=activityId?{atividade:activityId}:{};
  let thread, availableGroup;
  let groupId:string|undefined;
  try{
@@ -27,7 +31,7 @@ export default async function ProjectConversation({params,searchParams}:{
   if(grupo!==undefined)for(const value of (typeof grupo==='string'?[grupo]:grupo))query.append('grupo',value);
   groupId=groupFromQuery(query);
   const discussion=groupId?createProjectDiscussion({groupId}):projectDiscussion;
-  thread=await discussion.read(id,antes,registro);
+  thread=await discussion.read(id,antes,registro,activityId);
   availableGroup=groupId?null:await projectDiscussion.availableGroup(id);
  }
  catch(error){
@@ -69,8 +73,8 @@ export default async function ProjectConversation({params,searchParams}:{
       <span className="dt-private-label"><CommunityIcon name="lock"/> {groupId?'Grupo privado':'Projeto privado'}</span>
      </div>
      {availableGroup&&<p><Link href={path+discussionQuery(availableGroup.id)}>Abrir grupo {availableGroup.nome}</Link></p>}
-     {thread.older&&<p><Link href={path+discussionQuery(groupId,{antes:thread.older})}>Carregar registros anteriores</Link></p>}
-     {(antes||registro)&&<p><Link href={path+discussionQuery(groupId)}>Voltar à conversa recente</Link></p>}
+     {thread.older&&<p><Link href={path+discussionQuery(groupId,{...context,antes:thread.older})}>Carregar registros anteriores</Link></p>}
+     {(antes||registro)&&<p><Link href={path+discussionQuery(groupId,context)}>Voltar à conversa recente</Link></p>}
      {thread.entries.length?<ol className="dt-messages">{thread.entries.map(entry=>{
       const date=entry.criado_em?new Date(entry.criado_em):null;
       const decision=entry.tipo==='decisao';
@@ -84,10 +88,10 @@ export default async function ProjectConversation({params,searchParams}:{
         {decision&&<p className="hint">Registro de participante. A aprovação institucional segue o fluxo de governança.</p>}
         <p className="dt-message-text">{entry.texto}</p>
         <div className="dt-message-actions">
-         {entry.solicitacao_codex&&<Link href={path+discussionQuery(groupId,{registro:entry.solicitacao_codex})+'#registro-'+entry.solicitacao_codex}>Solicitação atendida</Link>}
+         {entry.solicitacao_codex&&<Link href={path+discussionQuery(groupId,{...context,registro:entry.solicitacao_codex})+'#registro-'+entry.solicitacao_codex}>Solicitação atendida</Link>}
          {entry.commit_codex&&<a href={'https://github.com/MMaia-jr/digitap/commit/'+entry.commit_codex}>Commit informado pelo Codex</a>}
          {entry.atividade_id&&<Link href={'/dashboard/atividade/'+entry.atividade_id}>Atividade vinculada</Link>}
-         <Link className="dt-message-reference" href={path+discussionQuery(groupId,{registro:entry.id})+'#registro-'+entry.id}>Link da mensagem</Link>
+         <Link className="dt-message-reference" href={path+discussionQuery(groupId,{...context,registro:entry.id})+'#registro-'+entry.id}>Link da mensagem</Link>
          {thread.canWrite&&entry.minha_autoria&&<Link prefetch={false} href={'/meu-espaco/ideia'+discussionQuery(groupId,{projeto:id,mensagem:entry.id})+'#editor-ideia'}>Preparar proposta</Link>}
          {thread.canSaveMemory&&(entry.minha_autoria||entry.commit_codex)&&<DiscussionMemoryForm key={thread.viewerScope+entry.id} projectId={id} groupId={groupId} entryId={entry.id} subjectId={thread.subjectId} viewerScope={thread.viewerScope}/>}
         </div>
@@ -97,7 +101,7 @@ export default async function ProjectConversation({params,searchParams}:{
       <p>{thread.canWrite?'Compartilhe uma ideia ou registre o próximo passo.':'As contribuições do grupo aparecerão aqui.'}</p>
      </div>}
     </div>
-    {!antes&&!registro&&<ProjectDiscussionComposer key={thread.viewerScope+id} projectId={id} groupId={groupId} groupName={groupId?thread.title:undefined} viewerScope={thread.viewerScope} canWrite={thread.canWrite} canRequestAgents={thread.canRequestAgents} activities={linked}/>}
+    {!antes&&!registro&&<ProjectDiscussionComposer key={thread.viewerScope+id} projectId={id} groupId={groupId} groupName={groupId?thread.title:undefined} viewerScope={thread.viewerScope} canWrite={thread.canWrite} canRequestAgents={thread.canRequestAgents} activities={linked} initialActivityId={activityId}/>}
    </div>
    <aside className="dt-thread-context" aria-label="Contexto da conversa">
     <div className="dt-context-block">

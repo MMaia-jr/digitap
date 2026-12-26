@@ -39,7 +39,7 @@ function parseEntry(value:unknown){
  if(Object.keys(input).some(key=>!['operationId','kind','text','activityId','requestAgents'].includes(key))||
     !uuid(input.operationId)||(input.kind!=='comentario'&&input.kind!=='decisao')||
     !text||text.length>4000||/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(text)||
-    (input.activityId!==undefined&&(!uuid(input.activityId)||input.kind!=='decisao'))||
+    (input.activityId!==undefined&&!uuid(input.activityId))||
     (input.requestAgents!==undefined&&(input.requestAgents!==true||input.kind!=='comentario'))){
   throw new ActivityError(422,'Revise o texto e tente novamente.');
  }
@@ -118,18 +118,21 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
    if(grouped||!privateCommunityEnabled())return null;
    return run(project,(sql,viewer)=>permittedGroup(sql,viewer,project));
   },
-  async read(project:string,before?:string,reference?:string){
+  async read(project:string,before?:string,reference?:string,activityId?:string){
    if(reference!==undefined&&(before!==undefined||!uuid(reference)))throw missing();
    if(before!==undefined&&(!/^[1-9][0-9]{0,18}$/.test(before)||(before.length===19&&before>'9223372036854775807')))throw missing();
+   if(activityId!==undefined&&!uuid(activityId))throw missing();
    return run(project,async(sql,viewer,user)=>{
     const {rows}=await sql.query<DiscussionReadEntry>(
      `select id,ordem::text as ordem,tipo,texto,autor_nome as autor,criado_em::text as criado_em,
         coalesce(autor_conta_id=$4 and autor_sujeito_id=$5,false) as minha_autoria,
-        case when autor_conta_id=$4 and autor_sujeito_id=$5 then atividade_id end as atividade_id
+        case when $6::boolean or (autor_conta_id=$4 and autor_sujeito_id=$5) then atividade_id end as atividade_id
         ${codexEnabled()?', evidencia_commit as commit_codex, (select solicitacao_id from public.mandatos_codex_grupo where id=mandato_codex_id) as solicitacao_codex':''}
       from ${table}
       where ${audience}=$1 and ($2::bigint is null or ordem < $2) and ($3::uuid is null or id=$3)
-      order by ordem desc limit 51`,[audienceId(project),before??null,reference??null,viewer.conta_id,viewer.sujeito_id]);
+        and ($7::uuid is null or atividade_id=$7)
+      order by ordem desc limit 51`,[audienceId(project),before??null,reference??null,viewer.conta_id,viewer.sujeito_id,
+       viewer.titular_projeto,activityId??null]);
     if(reference&&!rows.length)throw missing();
     const entries=rows.slice(0,50);
     return {title:viewer.titulo,subjectId:viewer.sujeito_id,viewerScope:viewerScope(viewer),canWrite:viewer.pode_editar,canSaveMemory:viewer.titular_projeto&&viewer.pode_editar,

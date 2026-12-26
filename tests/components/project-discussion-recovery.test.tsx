@@ -107,3 +107,26 @@ it('preserva a solicitação às IAs ao recuperar um envio incerto sem guardar a
  await screen.findByText('Solicitação registrada para Codex e Muse.');
  expect(JSON.parse(send.mock.calls[1][1].body)).toEqual(first);
 });
+
+it('mantém o vínculo da atividade numa solicitação cooperativa repetida',async()=>{
+ const activity='10000000-0000-4000-8000-000000000008';
+ const send=vi.fn().mockRejectedValueOnce(Error('Resposta perdida'))
+  .mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Registro salvo.'}));
+ vi.stubGlobal('fetch',send);
+ const linked={...props,activities:[{id:activity,title:'Atividade de desenvolvimento'}],
+  initialActivityId:activity,canRequestAgents:true};
+ const initial=render(<ProjectDiscussionComposer {...linked}/>);
+ fireEvent.click(screen.getByRole('checkbox',{name:/Pedir uma contribuição/}));
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:'Solicitação vinculada'}});
+ fireEvent.click(screen.getByRole('button',{name:'Enviar mensagem'}));
+ await screen.findByText(/Não foi possível confirmar/);
+ const first=JSON.parse(send.mock.calls[0][1].body);
+ expect(first.activityId).toBe(activity);
+ expect(first.requestAgents).toBe(true);
+ initial.unmount();
+ render(<ProjectDiscussionComposer {...linked}/>);
+ fireEvent.change(screen.getByLabelText('Comentário'),{target:{value:first.text}});
+ fireEvent.click(screen.getByRole('button',{name:'Repetir o mesmo envio'}));
+ await screen.findByText('Registro salvo.');
+ expect(JSON.parse(send.mock.calls[1][1].body)).toEqual(first);
+});

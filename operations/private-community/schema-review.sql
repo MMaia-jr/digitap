@@ -54,8 +54,7 @@ create table public.comentarios_grupo_privado (
  atividade_id uuid references public.atividades(id),
  criado_em timestamptz not null default clock_timestamp(),
  unique (grupo_id,autor_conta_id,pedido_id),
- unique (grupo_id,id),
- check (atividade_id is null or tipo='decisao')
+ unique (grupo_id,id)
 );
 create index comentarios_grupo_privado_fio on public.comentarios_grupo_privado(grupo_id,ordem desc);
 alter table public.comentarios_grupo_privado enable row level security;

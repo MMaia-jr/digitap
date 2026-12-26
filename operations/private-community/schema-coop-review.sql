@@ -71,7 +71,43 @@ alter table public.comentarios_grupo_privado
    or
    (autor_conta_id is null and autor_sujeito_id is null and mandato_codex_id is not null
     and evidencia_commit is not null and evidencia_commit ~ '^[0-9a-f]{40}$'
-    and tipo='comentario' and atividade_id is null)
+    and tipo='comentario')
  );
+
+-- A linked group message must remain in the same project. Agent entries inherit
+-- the exact activity of their mandate's source, including a null source link.
+create function public.validar_atividade_do_grupo() returns trigger
+language plpgsql security definer set search_path=pg_catalog as $$
+begin
+ if new.mandato_codex_id is not null and not exists (
+  select 1 from public.mandatos_codex_grupo m
+  join public.comentarios_grupo_privado fonte
+   on fonte.id=m.solicitacao_id and fonte.grupo_id=m.grupo_id
+  where m.id=new.mandato_codex_id and m.grupo_id=new.grupo_id
+   and fonte.atividade_id is not distinct from new.atividade_id
+ ) then
+  raise exception 'A contribuição deve preservar a atividade da solicitação.'
+   using errcode='23514';
+ end if;
+ if new.atividade_id is not null and not exists (
+  select 1 from public.grupos_privados g
+  join public.atividades a on a.id=new.atividade_id and a.projeto_id=g.projeto_id
+  where g.id=new.grupo_id and (
+   new.mandato_codex_id is not null or
+   (a.criada_por_conta_id=new.autor_conta_id
+    and a.criado_por_sujeito_id=new.autor_sujeito_id)
+  )
+ ) then
+  raise exception 'A atividade não pertence a este grupo e titular.'
+   using errcode='23514';
+ end if;
+ return new;
+end;
+$$;
+revoke all on function public.validar_atividade_do_grupo() from public, anon, authenticated, service_role;
+create trigger validar_atividade_do_grupo
+ before insert or update of atividade_id,grupo_id,mandato_codex_id,autor_conta_id,autor_sujeito_id
+ on public.comentarios_grupo_privado
+ for each row execute function public.validar_atividade_do_grupo();
 
 commit;

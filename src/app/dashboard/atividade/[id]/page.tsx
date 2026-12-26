@@ -98,7 +98,7 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
      <p><Link href="/meu-espaco/compras">Organizar compras e cotações</Link></p>
      {personWorkspace&&<p><Link href={`/dashboard/pessoa-fisica/atividade/${activity.id}/ajuda`}>Registrar um pedido de ajuda</Link></p>}
     </details>}
-    {cooperationGroup&&activity.projeto_id&&<p><Link href={`/dashboard/projetos/${activity.projeto_id}/conversa?grupo=${cooperationGroup.id}`}>Abrir a conversa privada do projeto</Link></p>}
+    {cooperationGroup&&activity.projeto_id&&<p><Link href={`/dashboard/projetos/${activity.projeto_id}/conversa?grupo=${cooperationGroup.id}&atividade=${activity.id}`}>Abrir a conversa privada desta atividade</Link></p>}
     {originUnavailable&&<p role="alert">Origem privada indisponível.</p>}
     {origin&&<ActivityIdeaOrigin origin={origin}/>}
     {decisionsUnavailable&&<p role="alert">Decisões privadas da origem indisponíveis.</p>}

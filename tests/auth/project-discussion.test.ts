@@ -8,7 +8,7 @@ const actor='10000000-0000-4000-8000-000000000002';
 const operation='10000000-0000-4000-8000-000000000003';
 const author={conta_id:'10000000-0000-4000-8000-000000000004',sujeito_id:'10000000-0000-4000-8000-000000000005',titulo:'Projeto piloto'};
 const item={id:'10000000-0000-4000-8000-000000000006',ordem:'1',tipo:'comentario',texto:'Próximo passo',autor:'Pessoa A',criado_em:'2026-12-19T00:00:00Z',atividade_id:null};
-const query=vi.fn<(...args:unknown[])=>Promise<{rows:unknown[]}>>();
+const query=vi.fn<(...args:unknown[])=>Promise<{rows:unknown[];rowCount?:number}>>();
 let current: {id:string;email_confirmed_at:string}|null;
 const service=()=>createProjectDiscussion({transaction:async fn=>fn({query} as unknown as Sql),actor:async()=>current});
 beforeEach(()=>{
@@ -43,6 +43,23 @@ it('resposta incerta não autoriza reuso da chave com outro conteúdo',async()=>
 it('não aceita autoria ou presença vindas do formulário',async()=>{
  await expect(service().send(project,{...command,actor})).rejects.toMatchObject({status:422});
  expect(query).not.toHaveBeenCalled();
+});
+it('vincula uma mensagem à atividade do mesmo projeto e filtra sua recuperação',async()=>{
+ const activity='10000000-0000-4000-8000-000000000008';
+ query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[{id:activity}],rowCount:1})
+  .mockResolvedValueOnce({rows:[{...item,atividade_id:activity}]});
+ await expect(service().send(project,{...command,activityId:activity})).resolves.toMatchObject({
+  entry:{atividade_id:activity},repeated:false,
+ });
+ expect(String(query.mock.calls[1][0])).toContain('projeto_id=$2');
+ expect(query.mock.calls[2][1]).toEqual(expect.arrayContaining([activity]));
+ query.mockClear();
+ query.mockResolvedValueOnce({rows:[{...author,titular_projeto:true,pode_editar:true}]})
+  .mockResolvedValueOnce({rows:[{...item,atividade_id:activity}]});
+ const read=await service().read(project,undefined,undefined,activity);
+ expect(read.entries).toMatchObject([{atividade_id:activity}]);
+ expect(query.mock.calls[1][1]).toHaveLength(7);
+ expect((query.mock.calls[1][1] as unknown[])[6]).toBe(activity);
 });
 it('recusa o escopo da aba anterior antes de qualquer escrita ou consulta de recibo',async()=>{
  query.mockResolvedValueOnce({rows:[author]}).mockResolvedValueOnce({rows:[author]});

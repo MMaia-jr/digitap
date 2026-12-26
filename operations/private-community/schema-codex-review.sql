@@ -51,7 +51,7 @@ alter table public.comentarios_grupo_privado
    or
    (autor_conta_id is null and autor_sujeito_id is null and mandato_codex_id is not null
     and evidencia_commit is not null and evidencia_commit ~ '^[0-9a-f]{40}$'
-    and autor_nome='Codex' and tipo='comentario' and atividade_id is null)
+    and autor_nome='Codex' and tipo='comentario')
  );
 
 commit;
