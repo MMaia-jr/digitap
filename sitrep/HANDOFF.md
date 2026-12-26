@@ -1,5 +1,9 @@
 <!-- cons01:current:start -->
 
+## Checkpoint atual da Beta cooperativa — 26/12/2026 12h54 BRT
+
+Retomar pelo [recibo técnico PR #46 #8097130137](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8097130137). A candidata revisada `ee8acc8d3fc372c47712d991e6aab4c3f7f9a608` está implantada exclusivamente na Beta, com alias `beta-homolog.digitap.com.br` no deployment gate-off `dpl_G18ZPb5wdTP8Ymne8pFCaGMqzFZj`. As variáveis temporárias do gate foram removidas e o ingresso canônico retorna 401. Smoke focal de cookie malformado, token de outra sessão e Origin estrangeira: negativas 403. O cliente Muse não confirmou recebimento da solicitação, e não surgiu novo pedido no banco; não houve contribuição nem continuidade demonstrada. Próximo ato: confirmar a disponibilidade do cliente Muse pelo canal existente antes de abrir outra janela autorizada, então solicitar novo ingresso pela sessão própria. Não reutilizar pedido revogado nem atribuir autoria por inferência. A produção pública e MARCOS-01 permaneceram intocadas. As seções históricas abaixo não autorizam execução automática.
+
 Verificação remota: `2026-12-22`
 main verificada (SHA): `82425608aaac1e7835716e9043a8e9e474d9af2c`
 Frente: https://github.com/MMaia-jr/digitap/issues/16
