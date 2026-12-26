@@ -1,5 +1,11 @@
 <!-- cons01:current:start -->
 
+## Fechamento da ressalva de fonte humana — 26/12/2026
+
+Candidata final local `41b462b0e50bc45fb132ec3bb73ef3f35b5003a5`, derivada de `9cf256d`. Correção acordada `human.id <> $6` usa `sourceId` como sexto parâmetro; fixture comprova fonte humana nova distinta da origem humana histórica e `continuationId` é a resposta Codex real. `recover` verifica `human.tipo='comentario'` e retorna somente Muse+Codex, sem `latest_review`. Três arquivos/7 testes unitários focais PASS; integração PostgreSQL 17.12 descartável PASS, incluindo migration/FK, recuperação exata, negativa histórica, revogação e rollback antes/depois de proveniência; typecheck/diff check PASS. Harness reutiliza Vitest 5.1.0 existente, socket Unix privado, TCP desativado, symlink temporário com cleanup e shutdown por trap. Manifesto/hashes e recibo focal: [PR #46 #8099742658](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099742658); diff de código/testes/harness SHA `333852df7477fea9798e85073975d926d6ba7fbbb21e260624487ac482f72aa0`. Learning loop aplicado: decisão → condição SQL → contraprova unitária/integrada → recibo; isso prova aplicação neste caso, não aprendizagem geral do ALE.
+
+Próximo portão: revisão focal independente dos bytes `41b462b`; depois, decisão específica do titular para migration/deploy e ciclo real da nova sessão. Nenhuma alteração hospedada ocorreu. ALE permanece sem ativação automática; o harness reproduz a qualificação determinística, não demonstra acionamento autônomo do ALE/dispatcher.
+
 ## Continuidade cooperativa qualificada — 26/12/2026
 
 Manifesto de hashes publicado como adendo documental no commit `8a1b0ddffe3a049e0a33d18c39d58d354702fe78`: [RAW](https://raw.githubusercontent.com/MMaia-jr/digitap/8a1b0ddffe3a049e0a33d18c39d58d354702fe78/review-artifacts/coop-continuation-qualified/manifest.json), recibo [#8099408086](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099408086). O código qualificado segue no commit `9cf256d`; o adendo não altera bytes funcionais.

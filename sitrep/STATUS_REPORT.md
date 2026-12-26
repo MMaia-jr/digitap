@@ -1,5 +1,7 @@
 <!-- cons01:current:start -->
 
+**Candidata final de continuidade — 26/12/2026:** `41b462b0e50bc45fb132ec3bb73ef3f35b5003a5`. `human.id <> $6` separa a nova fonte humana da origem histórica; recover valida tipo comentário e retorna somente o par autorizado. Unitários afetados 7/7, integração PostgreSQL 17.12 1/1, migration/FK e rollback condicionado PASS; typecheck/diff check PASS. Manifesto e solicitação de revisão focal: [#8099742658](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099742658). Gate da Beta não foi alterado. Revisão independente é o próximo portão; após ela, autorização específica antes de qualquer operação hospedada. Detalhes no [HANDOFF](HANDOFF.md).
+
 **Fechamento local da segunda entrega — 26/12/2026:** candidata `9cf256d18fdf97a5934d4ed8dd7f9f4dbd9010bb`, derivada de `7008e2b`, qualificada em PostgreSQL 17.12 descartável. Integração focal, migration/FK, rollback limpo, recusa de rollback após proveniência, recuperação limitada ao par e negativa pós-revogação PASS; TypeScript e diff check PASS. Receibo sanitizado e revisão independente solicitada em [#8099364522](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099364522). Nenhuma alteração hospedada. Próximo gate: revisão focal e autorização do fundador. Detalhes e comandos recuperáveis no [HANDOFF](HANDOFF.md).
 
 Manifesto de hashes e gates disponível no commit `8a1b0ddffe3a049e0a33d18c39d58d354702fe78`, [recibo #8099408086](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099408086); bytes funcionais continuam no `9cf256d`.
