@@ -31,6 +31,19 @@ vi.mock('../../src/components/AuthForm', () => ({ AuthForm: () => null }));
 import PersonDashboard from '../../src/app/dashboard/pessoa-fisica/page';
 import OrganizationDashboard from '../../src/app/dashboard/page';
 
+it('entrada institucional encaminha titular pessoal ao seu espaço sem conceder acesso organizacional', async () => {
+  deps.institutionalState.mockResolvedValue({ kind: 'forbidden' });
+  deps.personState.mockResolvedValue({ kind: 'ready', person: { sujeito_id: 'person-id' } });
+  await expect(OrganizationDashboard({ searchParams: Promise.resolve({}) })).rejects.toThrow('redirect:/dashboard/pessoa-fisica');
+});
+
+it('entrada institucional mantém negativa quando não há vínculo pessoal válido', async () => {
+  deps.institutionalState.mockResolvedValue({ kind: 'forbidden' });
+  deps.personState.mockResolvedValue({ kind: 'forbidden' });
+  render(await OrganizationDashboard({ searchParams: Promise.resolve({}) }));
+  expect(screen.getByRole('heading', { name: 'Acesso indisponível' })).toBeTruthy();
+});
+
 beforeEach(() => {
   vi.clearAllMocks();
   deps.personState.mockResolvedValue({ kind: 'ready', person: { sujeito_id: 'person-id', nome_publico: 'Pessoa de teste', estado: 'ativo' } });

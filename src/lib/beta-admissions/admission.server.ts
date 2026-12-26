@@ -75,11 +75,12 @@ export async function betaRecoveryAllowed(address:string) {
   if (!dynamicBetaAdmissions()) return true;
   const owner=betaOwner();
   return withTransaction(async sql=>{
-    const result=await sql.query(
-      "select id from auth.users where lower(email)=$1 and id=$2 union all select id from digitap_beta.admissions where email=$1 and status='active' limit 1",
-      [address,owner],
-    );
-    return result.rows.length===1;
+    const ownerAccount=await sql.query('select id from auth.users where lower(email)=$1 and id=$2 limit 1',[address,owner]);
+    if(ownerAccount.rows.length===1)return true;
+    const admissionTable=await sql.query<{available:boolean}>("select to_regclass('digitap_beta.admissions') is not null as available");
+    if(!admissionTable.rows[0]?.available)return false;
+    const participant=await sql.query("select id from digitap_beta.admissions where email=$1 and status='active' limit 1",[address]);
+    return participant.rows.length===1;
   });
 }
 
