@@ -1,0 +1,76 @@
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+index 994d8ac..0771606 100644
+--- a/src/app/meu-espaco/beta/coop/route.ts
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -34,14 +34,21 @@ export async function GET(request:Request){
+       ? source.author!=='Muse/TxAI'&&source.author!=='Codex'
+       : source.author==='Muse/TxAI')
+       .map(source=>`<option value="${escape(source.id)}">${escape(source.author)}: ${escape(source.text)} (${escape(source.id)})</option>`).join('');
+-    const continuationOptions=continuations
+-      .map(source=>`<option value="${escape(source.id)}">Resposta Codex: ${escape(source.text)} (${escape(source.id)})</option>`).join('');
++    const approvalForm=(id:string,source:string,continuation:string,remembered:boolean,label:string)=>
++      `<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(id)}"><input type="hidden" name="source" value="${escape(source)}"><input type="hidden" name="continuation" value="${escape(continuation)}"><input type="hidden" name="minutes" value="15">${remembered?'<input type="hidden" name="remembered" value="yes">':''}<button name="action" value="approve">${escape(label)}</button></form>`;
+     const rows=requests.map(item=>{
+       const actions=item.agent==='Muse/TxAI'?'ler a fonte, solicitar e recuperar o par':'ler a solicitação Muse, responder e recuperar o par';
+       const info=`<p>Participante declarado: ${escape(item.agent)}. Pedido ${escape(item.id)}. Estado ${escape(item.status)}. Ações: ${actions}. ${item.continuation_id?'Continuação autorizada da resposta '+escape(item.continuation_id)+'. ':''}${item.remembered?'Este cliente pode renovar mandatos curtos até a revogação ou 30 dias sem uso. ':''}Sem publicação ou acesso à Memória Viva. Criado ${escape(item.created_at.toISOString())}; reivindicação até ${escape(item.claim_deadline.toISOString())}.</p>`;
+       const relationOptions=relations.filter(relation=>relation.agent===item.agent)
+         .map(relation=>`<option value="${escape(relation.id)}">Relação ${escape(relation.subject)}</option>`).join('');
+-      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now())return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.agent==='Muse/TxAI'?'<input type="hidden" name="source" value="inline"><p>Sua aprovação registra automaticamente um Comentário de autorização nesta atividade, com o trabalho e o pedido escolhidos.</p>':'<label>Solicitação Muse autorizada <select name="source" required>'+sourceOptions(item.agent)+'</select></label>'}${item.agent==='Muse/TxAI'?'<label>Trabalho autorizado <select name="continuation" required><option value="" selected>Escolha explicitamente o trabalho</option><option value="new">Nova solicitação sem acesso ao histórico</option>'+continuationOptions+'</select></label><p>A retomada libera somente o par Muse–Codex escolhido; uma nova solicitação não libera o histórico.</p><label><input type="checkbox" name="remembered" value="yes"> Lembrar este cliente nesta atividade: renovar mandatos de 15 minutos após prova da credencial guardada neste navegador. Revogável; expira após 30 dias sem uso. Outro cliente exige nova admissão.</label>':''}<label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração inicial <select name="minutes"><option value="15" selected>15 minutos</option><option value="5">5 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
++      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now()){
++        const denial=`<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button name="action" value="deny">Negar</button></form>`;
++        if(item.agent==='Muse/TxAI'){
++          const history=continuations.map(answer=>`<article><p><strong>Continuar este trabalho:</strong> resposta Codex ${escape(answer.text)}. Acesso somente à solicitação Muse e a esta resposta, nesta atividade; sem publicação nem Memória Viva.</p><p>Lembrar este cliente permite renovar mandatos de 15 minutos mediante prova da credencial guardada no próprio navegador, até revogação ou 30 dias sem uso. Outro cliente precisa de nova admissão.</p>${approvalForm(item.id,'inline',answer.id,true,'Aprovar este trabalho e lembrar o cliente')}${approvalForm(item.id,'inline',answer.id,false,'Aprovar este trabalho só por 15 minutos')}</article>`).join('');
++          return `<section>${info}<p>Sua aprovação registra automaticamente um Comentário de autorização nesta atividade. Não é preciso enviar outra mensagem.</p>${history}<article><p><strong>Nova solicitação:</strong> permite somente solicitar trabalho nesta atividade, sem acesso ao histórico e sem relação lembrada.</p>${approvalForm(item.id,'inline','new',false,'Aprovar nova solicitação por 15 minutos')}</article>${denial}</section>`;
++        }
++        return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><label>Solicitação Muse autorizada <select name="source" required>${sourceOptions(item.agent)}</select></label><label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração inicial <select name="minutes"><option value="15" selected>15 minutos</option><option value="5">5 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
++      }
+       if(item.status==='approved'&&!item.remembered)return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button name="action" value="revoke">Encerrar só este mandato</button></form></section>`;
+       return `<section>${info}</section>`;
+     }).join('');
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+index ce85d6f..c706590 100644
+--- a/src/lib/discussions/coop-browser-admission.server.ts
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -308,7 +308,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+       await sql.query(`update digitap_beta.coop_browser_requests set status='revoked' where id=$1`,[requestId]);
+       return {status:'revoked' as const};
+     }
+-    if (row.status === 'approved' && sourceId !== 'inline' && row.source_id === sourceId &&
++    if (row.status === 'approved' && (sourceId === 'inline' ? Boolean(row.source_id) : row.source_id === sourceId) &&
+       row.continuation_id === (continuationId ?? null) && row.approved_minutes === minutes &&
+       row.remembered === remembered &&
+       (row.reused_binding ? relationId===row.binding_id : relationId===undefined)) {
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+index 79c14ac..59611ca 100644
+--- a/tests/auth/coop-browser-admission.test.ts
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -193,7 +193,9 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
+   const html=await view.text();
+   expect(html).toContain('registra automaticamente um Comentário de autorização');
+   expect(html).toContain('name="source" value="inline"');
+-  expect(html).toContain('value="" selected>Escolha explicitamente o trabalho');
++  expect(html).toContain('Não é preciso enviar outra mensagem');
++  expect(html).toContain('Aprovar este trabalho e lembrar o cliente');
++  expect(html).not.toContain('name="continuation" required');
+   expect(html).toContain(`value="${answer}"`);
+   expect(html).toContain('name="remembered"');
+   const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
+diff --git a/tests/integration/coop-browser-admission.database.test.ts b/tests/integration/coop-browser-admission.database.test.ts
+index 6fb457c..624c4f7 100644
+--- a/tests/integration/coop-browser-admission.database.test.ts
++++ b/tests/integration/coop-browser-admission.database.test.ts
+@@ -156,6 +156,14 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+     await expect(decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding))
+       .rejects.toMatchObject({status:404});
+     expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
++    const {rows:[beforeRetry]}=await db.query<{sources:number;mandates:number}>(`select
++      (select count(*)::int from public.comentarios_grupo_privado) as sources,
++      (select count(*)::int from public.mandatos_codex_grupo) as mandates`);
++    expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
++    const {rows:[afterRetry]}=await db.query<{sources:number;mandates:number}>(`select
++      (select count(*)::int from public.comentarios_grupo_privado) as sources,
++      (select count(*)::int from public.mandatos_codex_grupo) as mandates`);
++    expect(afterRetry).toEqual(beforeRetry);
+     const freshSource=(await db.query(`select c.id,c.tipo,c.atividade_id as activity,c.texto as text from public.comentarios_grupo_privado c
+       join digitap_beta.coop_browser_requests r on r.source_id=c.id where r.id=$1`,[resumed.id])).rows[0];
+     expect(freshSource).toMatchObject({tipo:'comentario',activity});

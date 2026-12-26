@@ -1,0 +1,20 @@
+{
+  "base": "51a1371ba64c1d8aec76c8a5b9b48f7ab8c5b560",
+  "candidate": "8e30b871ef4538bdf81bb953ce5e38f3fbc29eb3",
+  "scope": "Owner one-click approval and idempotent retry only; not deployed",
+  "files": {
+    "src/app/meu-espaco/beta/coop/route.ts": "1f6a5fab880b847ccff15fcc42ea49f7405182feebf3cb1380ea5d37ad956391",
+    "src/lib/discussions/coop-browser-admission.server.ts": "c95ee45ad16d35071161d7826623c4ddc408553f17be9e34edf663813f57887e",
+    "tests/auth/coop-browser-admission.test.ts": "95977e82abcf8e6c4596f1389e627c72c118011382819fe79c68c9324f20820d",
+    "tests/integration/coop-browser-admission.database.test.ts": "a6b5e217b4526924b852941570d810edce3cb82dd8f4ac8ae308b61f10e56266",
+    "review-artifacts/coop-owner-oneclick-v1/oneclick.diff": "f59ba12fb62a16289207919b25a5ba9a36df243017c61d6e4ca3bfbf6a43b5ac"
+  },
+  "verification": {
+    "owner_http": "12/12 PASS",
+    "postgresql_17_12": "1/1 PASS, isolated cluster shut down",
+    "typecheck": "PASS",
+    "focal_lint": "PASS",
+    "webpack_build": "PASS",
+    "turbopack_build": "BLOCKED by existing symlinked node_modules outside worktree root"
+  }
+}

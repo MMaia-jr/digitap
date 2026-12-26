@@ -1,12 +1,10 @@
 <!-- cons01:current:start -->
-# ASTRA — segunda entrega, estado observado em 26/12/2026 20:02 BRT
+# ASTRA — estado observado em 26/12/2026 20h38 BRT
 
-- Primeira cooperação Muse → Codex → Muse: preservada. Beta gate-off; produção e MARCOS-01 intocados.
-- Candidata `51a1371`: F1–F3 do parecer GPT sobre v2 corrigidos localmente. SQL v2 inalterado; diff/manifesto v3 fixam os quatro arquivos afetados; [recibo PR #46 #8105675854](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8105675854). Não implantada.
-- Qualificação local: PostgreSQL 17.12 isolado PASS e encerrado; 14/14 testes afetados, typecheck, lint focal, build e hashes PASS. Erro anterior de lint geral fora do delta não incorporado.
-- Segurança/autoridade: emissão única do segredo lembrado, locks vínculo→pedido→mandato e escolha explícita verificados; uso real Muse, revisão focal independente e autorização hospedada PENDENTES.
-- Inteligência/utilidade: ALE localizado, sem capacidade atual demonstrada para operar esta concessão; scripts determinísticos e Engineering Close reutilizados. Continuidade real em nova sessão ainda PENDENTE. Despesa adicional observada R$0; métricas de inferência/tempo humano `null`.
-- Próximo portão: revisão focal dos bytes v3, depois decisão hospedada específica para Beta e validação com cliente HTTP Codex antes do Muse.
+- Beta fechada: `51a1371` implantada, SQL da relação lembrada aplicado; gate encerrado por alias ao deployment gate-off da mesma candidata e remoção das duas variáveis temporárias. Ingresso sem sessão 401. Produção pública e MARCOS-01 intocadas; custo adicional observado R$0.
+- Titular aprovou pedido Muse no DigItap; fonte humana foi criada automaticamente e recuperada no fio. A interface exibiu erro genérico antes do readback `approved`. Claim, nova recuperação e contribuição Muse ainda **NÃO VERIFICADOS**; segunda entrega pendente. Relação durável aprovada permanece registrada, sem revogação nesta janela. Verificar claim e autoridade antes de nova abertura.
+- Delta local `8e30b871ef4538bdf81bb953ce5e38f3fbc29eb3` (não implantado): decisão em um clique por trabalho escolhido e retry idêntico sem duplicação. 12/12 HTTP, 1/1 PostgreSQL 17.12 isolado, typecheck, lint focal e build Webpack PASS. Pacote/hash em `review-artifacts/coop-owner-oneclick-v1/manifest.json`. Revisão focal e autorização hospedada pendentes.
+- Engineering Close: harness PostgreSQL e Vitest locais reutilizados, cluster encerrado; ALE e despachante não acionados. Próxima ação: readback legítimo do claim, revisão do delta de UX e nova janela somente após autorização aplicável, sem repetir a decisão antiga.
 
 <!-- cons01:current:end -->
 
