@@ -1,4 +1,24 @@
 <!-- cons01:current:start -->
+# Retomada focal ASTRA — 26/12/2026 19:24 BRT
+
+Missão: segunda entrega, continuidade Muse entre sessões. A primeira cooperação Muse → Codex → Muse permanece preservada. A Beta está com gate cooperativo desligado; nenhuma nova concessão ou operação hospedada foi feita nesta rodada.
+
+Autorização do fundador nesta conversa: preparar relação durável e revogável para o mesmo cliente Muse, limitada à atividade, com mandatos curtos renovados por prova da credencial do navegador. Testar com Codex antes do cliente Muse e reduzir cliques/mensagens do titular. Essa autorização cobre desenvolvimento local e entrega para revisão, não migration/deployment/admissão hospedados desta candidata.
+
+Candidata local: `9a465b058c4699d300e065d568bac35bb1fb996f` na branch `candidate/coop-standing-muse`, base `41b462b`. O novo SQL acrescenta somente metadados da relação lembrada à tabela de pedidos existente. O fluxo registra a fonte humana no mesmo ato da aprovação, exige seleção explícita do trabalho, oferece acesso ao painel pela atividade e renova por POST com cookie HttpOnly/Secure/SameSite Strict do mesmo cliente. Mandato renovado: 15 minutos; relação: revogável e expira após 30 dias sem uso. Perda do cookie ou troca de cliente exige nova admissão.
+
+Qualificação local: 13/13 testes unitários afetados; integração PostgreSQL 17.12 descartável PASS com migration, fonte inline, recuperação do par exato, sessão renovada, expiração, revogação, negativas e rollback condicionado; typecheck, eslint focal, diff check e build Webpack PASS. Instância PostgreSQL encerrada (`FIXTURE_SOCKET_CLOSED`). O teste foi executado pelo Codex localmente; funcionamento no cliente real do Muse e homologação de UX permanecem NÃO VERIFICADOS. O build inicial com dependências locais incompatíveis falhou; o build final usou versões existentes compatíveis com o lockfile, sem download.
+
+Recuperação: `review-artifacts/coop-standing-muse-v1/manifest.json` e `standing-muse.diff` vinculam os hashes aos bytes do commit. O harness PostgreSQL já existente foi reutilizado, com socket isolado e trap de shutdown. Os comandos e localizadores pessoais das dependências permanecem na custódia privada operacional, não no repositório público. Sem métricas confiáveis de inferência/custo da sessão: `null`; despesa adicional observada R$0.
+
+Próximo portão: publicar o pacote na PR #46 e obter revisão focal independente. Depois preparar autorização hospedada específica para o SQL/deploy Beta; gate inicialmente desligado. Antes de chamar o Muse, o Codex deve exercitar o fluxo hospedado com sua própria sessão, incluindo cookie persistente, negativa sem cookie, escopo e revogação. A sessão Muse só vem após esse preflight e uma aprovação inicial pessoal do titular no DigItap. Não repetir backup, migration ou testes anteriores sem mudança material.
+
+ENG aplicadas: 01 (reúso do pedido/vínculo/mandato), 03/04 (recibos e falhas), 09/10 (bytes, gates e rollback). Homologação independente e uso real seguem BLOCKED até revisão/autorização. Nenhuma nova memória foi importada; aprendizado material registrado no delta de fluxo e regressões.
+
+<!-- cons01:current:end -->
+
+## Histórico preservado do checkpoint anterior
+
 # Candidata local de Beta operacional — 25/12/2026
 
 Recibos públicos corrigidos da janela: [pedido real do Muse](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8095931970) e [encerramento seguro](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8096139693). A primeira publicação dos comentários continha apenas caminhos locais; ambos foram editados para conter o texto sanitizado integral, sem criar recibos duplicados.
@@ -304,7 +324,7 @@ Homologação: pendente
 ## Local relatado — NÃO VERIFICADO
 
 Sem acesso à worktree original. Reconferir a última prova e o isolamento antes de qualquer janela autorizada, sem executar migrations, abrir serviços ou mudar permissões por conta desta passagem. Merge e deploy dependem de autorização própria.
-<!-- cons01:current:end -->
+
 
 ## Histórico preservado — 14/12/2026
 

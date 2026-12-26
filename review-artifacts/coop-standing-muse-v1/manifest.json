@@ -1,0 +1,61 @@
+{
+  "base": "41b462b0e50bc45fb132ec3bb73ef3f35b5003a5",
+  "candidate": "9a465b058c4699d300e065d568bac35bb1fb996f",
+  "status": "local-qualified-awaiting-independent-review",
+  "scope": "closed-Beta Muse remembered browser relation on existing activity; no hosted operation",
+  "diff": {
+    "path": "review-artifacts/coop-standing-muse-v1/standing-muse.diff",
+    "sha256": "199602015f7ec313036d11f7fa18bd48ec39a8e4837b7bfc63b1d3e42ea328c6"
+  },
+  "files": [
+    {
+      "path": "operations/private-community/schema-coop-browser-remembered-review.sql",
+      "sha256": "d91f1bc3fa6358084b3288dc5dd9e8b18ce4fa54f0b13beddb4cb40cede84189"
+    },
+    {
+      "path": "operations/private-community/schema-coop-browser-remembered-rollback.sql",
+      "sha256": "b7d19733f8f086172d913c0e521619915ad7fa417af6844c903ba1211f079408"
+    },
+    {
+      "path": "src/app/api/beta/coop-ingress/route.ts",
+      "sha256": "109249983a9646af10df06fb74304a950964bb35d6ff706940eda63ca4f1b84c"
+    },
+    {
+      "path": "src/app/dashboard/atividade/[id]/page.tsx",
+      "sha256": "6a91da3e29080e6e63b4354dfce9e34e968f0c83d5ac9532548bac99cbc07bcd"
+    },
+    {
+      "path": "src/app/meu-espaco/beta/coop/route.ts",
+      "sha256": "8c90d2587d5bef755794d37f1e9b9a2deff3d485c6d6b2cb5c3d3709a2e62c2f"
+    },
+    {
+      "path": "src/lib/discussions/coop-browser-admission.server.ts",
+      "sha256": "1ab0f8b13f1853416338c31e48db4440a6ba3b0b1068af270a5642283c8a60bd"
+    },
+    {
+      "path": "tests/auth/coop-browser-admission.test.ts",
+      "sha256": "d141ed8b03ba6d88eeb55d56fa10b81c1bcd802dc591ec464c6ce50c47a6f785"
+    },
+    {
+      "path": "tests/auth/coop-browser-continuation.test.ts",
+      "sha256": "2faf3dc79467356db0c3d9b1c5e2f7dc3c6f18b3a0a788a171fbb9222c1639e2"
+    },
+    {
+      "path": "tests/integration/coop-browser-admission.database.test.ts",
+      "sha256": "6f97870addf8ce312cd84b9e415b966f2d583527343f0ec5679155f065a06fc7"
+    }
+  ],
+  "checks": {
+    "unit": "13 PASS in 2 affected test files",
+    "postgresql": "17.12 disposable socket: integration PASS, migration, FK, constraints, ACL/RLS, exact pair, renewal, expiry, revocation and guarded rollback; socket closed",
+    "typecheck": "PASS",
+    "eslint_affected": "PASS",
+    "webpack_build": "PASS with compatible pre-existing local dependencies"
+  },
+  "limits": [
+    "No Muse client has used this candidate",
+    "No hosted migration, deployment, admission or standing relationship has been applied",
+    "Client must retain first-party cookies across sessions; this remains to be confirmed with Muse after approval",
+    "First human approval remains necessary for the activity and exact historical pair"
+  ]
+}

@@ -1,4 +1,17 @@
 <!-- cons01:current:start -->
+# ASTRA — segunda entrega, estado observado em 26/12/2026 19:24 BRT
+
+- Primeira cooperação Muse → Codex → Muse: CONQUISTADA no perímetro anterior; histórico e autoria preservados.
+- Backup atualizado/restaurado, migration e deployment `41b462b` na Beta: PASS conforme recibos anteriores. Gate cooperativo atual: desligado. Produção pública e MARCOS-01: sem alteração nesta rodada.
+- Relação lembrada Muse no mesmo cliente: IMPLEMENTADA E QUALIFICADA LOCALMENTE em `9a465b058c4699d300e065d568bac35bb1fb996f`; não implantada. Fonte humana criada no mesmo ato da aprovação, par histórico escolhido explicitamente, mandato renovado por POST com cookie protegido, expiração por inatividade e revogação. Não há concessão permanente de escrita.
+- Testes afetados: 13/13 PASS; integração PostgreSQL 17.12 isolada PASS; typecheck, eslint focal, build Webpack e diff check PASS. O PostgreSQL foi encerrado. Fluxo real no cliente Muse: NÃO VERIFICADO. Homologação independente: PENDENTE.
+- Revisão/autorização hospedada: PENDENTES para estes bytes novos. Sem SQL/deploy/admissão hospedados desta candidata.
+- Próxima ação: entrega sanitizada na PR #46, revisão focal, autorização específica e preflight hospedado com Codex antes do Muse. Engenharia e utilidade produtiva reais permanecem separadas.
+
+<!-- cons01:current:end -->
+
+## Histórico preservado do checkpoint anterior
+
 # DigItap — estado observado
 
 Verificação remota: `2026-12-15`
@@ -24,7 +37,7 @@ Homologação: pendente
 
 Sem acesso à worktree do Codex. O [adaptador HTTP](https://github.com/MMaia-jr/digitap/pull/25#issuecomment-7744764755) passou em ambiente descartável segundo o relato local. C1, seis contribuições recuperadas e contagens de intervenções humanas nos três clientes seguem sem comprovação.
 
-<!-- cons01:current:end -->
+
 
 ## Histórico preservado — 14/12/2026
 
