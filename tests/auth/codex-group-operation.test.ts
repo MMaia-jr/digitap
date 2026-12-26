@@ -81,6 +81,7 @@ it('nega mandato vencido antes de ler conteúdo ou recuperar recibo', async () =
 
 it('vincula a reemissão Muse à mesma solicitação da concessão revogada', async () => {
   const query = vi.fn()
+    .mockResolvedValueOnce({ rows: [] })
     .mockResolvedValueOnce({ rows: [{
       ...mandate, agent_name: 'Muse/TxAI', issuer: 'issuer', subject: 'subject', memory_only: false,
     }] })
@@ -91,7 +92,8 @@ it('vincula a reemissão Muse à mesma solicitação da concessão revogada', as
     cooperation: true, requireClientBinding: true, allowMuseRegrant: true,
   });
   await operation('Bearer ' + token, { action: 'read' });
-  expect(query.mock.calls[0][0]).toContain('prior.solicitacao_id=m.solicitacao_id');
+  expect(query.mock.calls[0][0]).toContain("set_config('digitap.coop.digest'");
+  expect(query.mock.calls[1][0]).toContain('prior.solicitacao_id=m.solicitacao_id');
 });
 
 it('não aceita uma solicitação de outro mandato', async () => {

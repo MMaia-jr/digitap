@@ -74,8 +74,8 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
     )
   )` : '';
   const authorColumn = cooperation ? `, m.agente as agent_name, coalesce((to_jsonb(m)->>'somente_memoria')::boolean,false) as memory_only,
-    (select v.emissor from public.vinculos_clientes_coop v where v.id=m.vinculo_cliente) as issuer,
-    (select v.sujeito_externo from public.vinculos_clientes_coop v where v.id=m.vinculo_cliente) as subject` : '';
+    (select s.issuer from public.coop_current_scope() s) as issuer,
+    (select s.subject from public.coop_current_scope() s) as subject` : '';
   return async (authorization: string | null, input: unknown, mode: 'operation' | 'authorize' = 'operation') => {
     const token = authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
     if (!token) throw new ActivityError(401, 'Credencial de agente necessária.');
@@ -84,7 +84,14 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
     if (memoryScope && mode === 'operation' && !recovery) throw denied();
     const operation = mode === 'authorize' || recovery ? null : command(input);
     const digest = createHash('sha256').update(token).digest('hex');
+    const window = cooperation ? cooperationWindow() : undefined;
     return transaction(async db => {
+      if (cooperation) await db.query(`select
+        set_config('digitap.coop.digest',$1,true),
+        set_config('digitap.coop.window_group',$2,true),
+        set_config('digitap.coop.muse_binding',$3,true),
+        set_config('digitap.coop.codex_binding',$4,true)`, [digest,window?.groupId??'',
+        window?.museBindingId??'',window?.codexBindingId??'']);
       // HYLO scoped comment: serialize each contribution and read with revocation.
       const { rows: [mandate] } = await db.query<Mandate>(`
         select m.id, m.grupo_id as group_id, g.projeto_id as project_id,
@@ -102,7 +109,6 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       if (agent === undefined) throw denied();
       if (Boolean(mandate.memory_only) !== Boolean(memoryScope)) throw denied();
       if (memoryScope && (mandate.group_id !== memoryScope.groupId || mandate.project_id !== memoryScope.projectId)) throw denied();
-      const window = cooperationWindow();
       const firstSlot = museFirstSlot(window, mandate.id, mandate.group_id, mandate.project_id);
       if (mandate.agent_name === 'Muse/TxAI' && firstSlot &&
           mandate.request_operation_id !== firstSlot.requestOperationId) throw denied();
