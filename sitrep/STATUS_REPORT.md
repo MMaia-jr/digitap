@@ -2,7 +2,7 @@
 # ASTRA — terceira entrega, estado em 27/12/2026
 
 - **Beta atual:** `765bf7a` gate-off. Muse contribuiu e confirmou com recibo único; revogação/negativa observadas no checkpoint anterior. O pedido Codex posterior não recebeu mandato por incompatibilidade `revisar`/`solicitar`. Primeira e segunda entregas preservadas.
-- **Correção composta:** código `c7c2c77`, árvore `6a8cec1`, manifesto `0b713a4` na branch publicada `candidate/coop-onetap-confirm-v1`; One Tap e confirmação nativa preservados. PostgreSQL 17.12 1/1, painel HTTP 13/13, typecheck, lint focal e build Webpack PASS; revisão independente focal PENDENTE. Sem deploy nesta rodada.
+- **Correção composta:** código `c7c2c77`, árvore `6a8cec1`, manifesto `84314e1` na branch publicada `candidate/coop-onetap-confirm-v1`; One Tap e confirmação nativa preservados. PostgreSQL 17.12 1/1, painel HTTP 13/13, typecheck, lint focal e build Webpack PASS; revisão independente focal PENDENTE. Sem deploy nesta rodada.
 - **Autoridade/segurança:** fonte humana nova, titular, atividade, vínculo e mandato continuam exigidos; recuperação restrita ao par selecionado; revogação nega. Nenhum efeito hospedado novo, produção/MARCOS-01 intocados. Próximo portão: parecer focal e autorização específica do titular para Beta/janela/rollback. R$0 adicional observado, cobrança final desconhecida.
 - **Inteligência e utilidade:** painel reescrito para decisão humana simples; ainda não verificado no celular do titular. Resposta Codex, retorno ao Muse e consenso na atividade NÃO DEMONSTRADOS na candidata nova. ALE/Despachante não acionados autonomamente; Memória Viva não curada.
 
