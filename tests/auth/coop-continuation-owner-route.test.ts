@@ -14,7 +14,8 @@ vi.mock('../../src/lib/discussions/coop-browser-admission.server',()=>({
       text:'Autorizo esta continuação'},
       {id:'77777777-7777-4777-8777-777777777777',author:'Codex',
         text:'Resposta anterior preservada'}],
-    relations:[],
+    relations:[],activityTitle:'Cooperação para desenvolver o DigItap',
+    continuations:[{id:'77777777-7777-4777-8777-777777777777',text:'Resposta anterior preservada',requester:'Muse/TxAI'}],
   }),
   decideBrowserAdmission:calls.decide,
 }));
@@ -30,8 +31,8 @@ it('titular seleciona fonte humana e resposta anterior separadamente',async()=>{
   calls.decide.mockResolvedValue({status:'approved'});
   const view=await GET(request());
   const html=await view.text();
-  expect(html).toContain('Continuar trabalho anterior nesta atividade');
-  expect(html).toContain('Resposta Codex: Resposta anterior preservada');
+  expect(html).toContain('Continuar este trabalho');
+  expect(html).toContain('Resposta anterior preservada');
   const cookie=view.headers.get('set-cookie')!.split(';')[0];
   const csrf=cookie.split('=')[1];
   const response=await POST(request({method:'POST',headers:{
@@ -45,5 +46,5 @@ it('titular seleciona fonte humana e resposta anterior separadamente',async()=>{
   expect(calls.decide).toHaveBeenCalledWith(expect.anything(),
     '55555555-5555-4555-8555-555555555555','approve',
     '66666666-6666-4666-8666-666666666666',5,undefined,
-    '77777777-7777-4777-8777-777777777777');
+    '77777777-7777-4777-8777-777777777777',false);
 });

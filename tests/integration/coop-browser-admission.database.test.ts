@@ -328,5 +328,61 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await expect(db.query(fixture('schema-coop-browser-admission-rollback.sql'))).rejects.toMatchObject({code:'23514'});
     await db.query('rollback');
     expect((await db.query("select to_regclass('digitap_beta.coop_browser_requests') is not null as kept")).rows[0].kept).toBe(true);
+    // GPT uses its own browser relation and a new human source. Codex responds
+    // only to that exact contribution; no Muse credential or mandate is reused.
+    await db.query(fixture('schema-coop-browser-gpt-review.sql'));
+    await db.query(fixture('schema-coop-browser-gpt-rollback.sql'));
+    await db.query(fixture('schema-coop-browser-gpt-review.sql'));
+    const gptSecret=randomBytes(32).toString('hex');
+    const gptPending=await requestBrowserAdmission(scope,'GPT',gptSecret);
+    await expect(claimBrowserAdmission(scope,gptSecret)).rejects.toMatchObject({status:404});
+    expect(await decideBrowserAdmission(scope,gptPending.id,'approve','inline',15,undefined,'new'))
+      .toEqual({status:'approved'});
+    expect((await claimBrowserAdmission(scope,gptSecret)).agent).toBe('GPT');
+    const gptRead=await operate('Bearer '+gptSecret,{action:'read'}) as {request:{id:string;activityId:string}};
+    expect(gptRead.request.activityId).toBe(activity);
+    const gptWrite=await operate('Bearer '+gptSecret,{action:'contribute',request:{id:gptRead.request.id,version:1},
+      text:'Proposta GPT própria',commit:'c'.repeat(40)}) as {entryId:string;repeated:boolean};
+    expect(gptWrite.repeated).toBe(false);
+    expect(await operate('Bearer '+gptSecret,{action:'confirm',request:{id:gptRead.request.id,version:1},
+      text:'Proposta GPT própria',commit:'c'.repeat(40)})).toEqual({status:'CONFIRMADA',entryId:gptWrite.entryId});
+    expect((await listBrowserAdmissions(scope)).sources.some(source=>
+      source.id===gptWrite.entryId&&source.author==='GPT')).toBe(true);
+    await expect(operate('Bearer '+gptSecret,{action:'contribute',request:{id:human,version:1},
+      text:'Fora do escopo',commit:'c'.repeat(40)})).rejects.toMatchObject({status:409});
+    const gptCodexSecret=randomBytes(32).toString('hex');
+    const gptCodex=await requestBrowserAdmission(scope,'Codex',gptCodexSecret);
+    expect(await decideBrowserAdmission(scope,gptCodex.id,'approve',gptWrite.entryId,5))
+      .toEqual({status:'approved'});
+    expect((await claimBrowserAdmission(scope,gptCodexSecret)).agent).toBe('Codex');
+    const gptCodexRead=await operate('Bearer '+gptCodexSecret,{action:'read'}) as {request:{id:string}};
+    expect(gptCodexRead.request.id).toBe(gptWrite.entryId);
+    const gptCodexWrite=await operate('Bearer '+gptCodexSecret,{action:'contribute',
+      request:{id:gptWrite.entryId,version:1},text:'Resposta Codex ao GPT',commit:'d'.repeat(40)}) as {entryId:string};
+    expect((await listBrowserAdmissions(scope)).continuations.some(answer=>
+      answer.id===gptCodexWrite.entryId&&answer.requester==='GPT')).toBe(true);
+    expect(((await operate('Bearer '+gptSecret,{action:'recover'})) as {entries:{author:string}[]})
+      .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
+    expect(((await operate('Bearer '+gptCodexSecret,{action:'recover'})) as {entries:{author:string}[]})
+      .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
+    const gptContinuationSecret=randomBytes(32).toString('hex');
+    const gptContinuation=await requestBrowserAdmission(scope,'GPT',gptContinuationSecret);
+    expect(await decideBrowserAdmission(scope,gptContinuation.id,'approve','inline',15,undefined,gptCodexWrite.entryId,true))
+      .toEqual({status:'approved'});
+    const gptRemembered=(await claimBrowserAdmission(scope,gptContinuationSecret)).rememberedSecret!;
+    expect(gptRemembered).toMatch(/^[a-f0-9]{64}$/);
+    await expect(operate('Bearer '+gptRemembered,{action:'read'})).rejects.toMatchObject({status:404});
+    expect(((await operate('Bearer '+gptContinuationSecret,{action:'recover'})) as {entries:{author:string}[]})
+      .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
+    const gptNextSecret=randomBytes(32).toString('hex');
+    expect((await renewBrowserAdmission(scope,gptRemembered,gptNextSecret)).agent).toBe('GPT');
+    expect(((await operate('Bearer '+gptNextSecret,{action:'recover'})) as {entries:{author:string}[]})
+      .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
+    expect(await decideBrowserAdmission(scope,gptContinuation.id,'revokeRelation')).toEqual({status:'revoked'});
+    await expect(operate('Bearer '+gptNextSecret,{action:'recover'})).rejects.toMatchObject({status:404});
+    await expect(renewBrowserAdmission(scope,gptRemembered,randomBytes(32).toString('hex')))
+      .rejects.toMatchObject({status:404});
+    await expect(db.query(fixture('schema-coop-browser-gpt-rollback.sql'))).rejects.toMatchObject({code:'23514'});
+    await db.query('rollback');
   }finally{if(agent)await agent.end();await db.end();}
 });

@@ -48,13 +48,13 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
   if (memoryScope && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
   const sourcePolicy = cooperation ? `and (
     (m.finalidade='responder' and (s.autor_sujeito_id=g.titular_id or
-      (s.autor_nome='Muse/TxAI' and exists (
+      (s.autor_nome in ('Muse/TxAI','GPT') and exists (
         select 1 from public.mandatos_codex_grupo origin
         where origin.id=s.mandato_codex_id and origin.grupo_id=m.grupo_id
-          and origin.agente='Muse/TxAI' and (origin.finalidade='solicitar' or
+          and origin.agente=s.autor_nome and (origin.finalidade='solicitar' or
             (origin.finalidade='revisar' and origin.vinculo_cliente is not null))
       ))))
-    or (m.finalidade='solicitar' and m.agente='Muse/TxAI' and s.autor_sujeito_id=g.titular_id)
+    or (m.finalidade='solicitar' and m.agente in ('Muse/TxAI','GPT') and s.autor_sujeito_id=g.titular_id)
     or (m.finalidade='revisar' and s.mandato_codex_id is not null and s.autor_nome<>m.agente)
   )` : 'and s.autor_sujeito_id=g.titular_id';
   const regrantPolicy = allowMuseRegrant ? `or (
@@ -128,7 +128,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       if (operation.action === 'recover') {
         if (!requireClientBinding) throw denied();
         if (mandate.issuer === 'digitap-owner-attested-relation-v1' && !firstSlot) {
-          if (agent === 'Muse/TxAI' && mandate.purpose === 'revisar') {
+          if ((agent === 'Muse/TxAI' || agent === 'GPT') && mandate.purpose === 'revisar') {
             // The owner approved a fresh human source and selected one exact Codex
             // response. Recover only that response and its Muse source.
             const {rows} = await db.query(`
@@ -140,15 +140,15 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
                 join public.mandatos_codex_grupo cm on cm.id=codex.mandato_codex_id
                   and cm.grupo_id=current.grupo_id and cm.agente='Codex' and cm.finalidade='responder'
                 join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id
-                  and muse.grupo_id=current.grupo_id and muse.autor_nome='Muse/TxAI'
+                  and muse.grupo_id=current.grupo_id and muse.autor_nome=$3
                   and muse.atividade_id=codex.atividade_id
                 join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id
-                  and mm.grupo_id=current.grupo_id and mm.agente='Muse/TxAI'
+                  and mm.grupo_id=current.grupo_id and mm.agente=$3
                   and mm.finalidade in ('solicitar','revisar')
                 join public.grupos_privados g on g.id=current.grupo_id
                 left join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id
                   and human.grupo_id=current.grupo_id
-                where current.id=$2 and current.grupo_id=$1 and current.agente='Muse/TxAI'
+                where current.id=$2 and current.grupo_id=$1 and current.agente=$3
                   and current.finalidade='revisar' and codex.atividade_id is not null
                   and ((mm.finalidade='solicitar' and human.autor_sujeito_id=g.titular_id
                     and human.atividade_id=codex.atividade_id and human.tipo='comentario')
@@ -160,7 +160,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
               join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
               where c.grupo_id=$1 and c.id in (
                 (select muse_id from pair),(select codex_id from pair))
-              order by c.criado_em,c.id`,[mandate.group_id,mandate.id]);
+              order by c.criado_em,c.id`,[mandate.group_id,mandate.id,agent]);
             if (rows.length < 2) throw denied();
             return {agent,entries:rows};
           }
@@ -168,29 +168,30 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
           // A current grant may read its counterpart's immutable prior contribution
           // after the counterpart has expired; revocation still denies its own calls.
           const {rows} = await db.query(`
-            with muse as (
-              select m.id,m.grupo_id,m.solicitacao_id from public.mandatos_codex_grupo m
-              where m.id=$2 and m.grupo_id=$1 and m.agente='Muse/TxAI' and m.finalidade='solicitar'
+            with requester as (
+              select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
+              where m.id=$2 and m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT') and m.finalidade='solicitar'
               union all
-              select m.id,m.grupo_id,m.solicitacao_id from public.mandatos_codex_grupo m
+              select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
               join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id and e.grupo_id=m.grupo_id
               join public.mandatos_codex_grupo counterpart on counterpart.solicitacao_id=e.id
                 and counterpart.grupo_id=m.grupo_id and counterpart.agente='Codex'
                 and counterpart.finalidade='responder'
-              where counterpart.id=$2 and m.grupo_id=$1 and m.agente='Muse/TxAI' and m.finalidade='solicitar'
+              where counterpart.id=$2 and m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT')
+                and m.finalidade='solicitar'
             ), request as (
-              select e.id,e.grupo_id from muse m
+              select e.id,e.grupo_id from requester m
               join public.grupos_privados g on g.id=m.grupo_id
               join public.comentarios_grupo_privado human on human.id=m.solicitacao_id
                 and human.grupo_id=m.grupo_id and human.autor_sujeito_id=g.titular_id
               join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id
-                and e.grupo_id=m.grupo_id and e.autor_nome='Muse/TxAI'
+                and e.grupo_id=m.grupo_id and e.autor_nome=m.agente
                 and e.atividade_id is not distinct from human.atividade_id
             ), responses as (
               select m.id from public.mandatos_codex_grupo m
               join request r on r.id=m.solicitacao_id and r.grupo_id=m.grupo_id
               where m.agente='Codex' and m.finalidade='responder'
-                and ($3='Muse/TxAI' or m.id=$2)
+                and ($3 in ('Muse/TxAI','GPT') or m.id=$2)
             )
             select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
               c.atividade_id as "activityId",m.solicitacao_id as source,m.id as "mandateId"

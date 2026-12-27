@@ -23,7 +23,7 @@ const renew = (response:Response,secret:string) => {
   response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
   return response;
 };
-const entry = (secret:string) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
+const entry = (secret:string) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>GPT</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
 function freshEntry(message='') {
   const secret=randomBytes(32).toString('hex');
   const response=page(`${message}${entry(secret)}`);
@@ -110,7 +110,7 @@ export async function POST(request:Request) {
     }
     if(action==='request'){
       const agent=form.get('agent');
-      if(agent!=='Muse/TxAI'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
+      if(agent!=='Muse/TxAI'&&agent!=='GPT'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
       const previous=await browserAdmissionStatus(scope,cookies[0]);
       if(previous.status==='pending'&&previous.agent===agent)return renew(page(`<p>Pedido ${escape(previous.id)} continua pendente. Confira a decisão nesta sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202),cookies[0]);
       if(previous.status==='approved')return page(`<p>Há uma concessão aprovada nesta sessão. Reivindique-a antes de iniciar outro pedido.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="claim">Reivindicar concessão</button></form>`,409);

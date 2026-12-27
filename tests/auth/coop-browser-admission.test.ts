@@ -38,11 +38,30 @@ beforeEach(()=>{vi.clearAllMocks();calls.request.mockResolvedValue({id:'aaaaaaaa
 it('GET de ingresso não solicita nem concede autoridade',async()=>{
   const session=await entrySession();
   expect(session.body).toContain('Solicitar ingresso');
+  expect(session.body).toContain('<option>GPT</option>');
   expect(session.cookie).toMatch(/^__Host-digitap-coop-pending=[a-f0-9]{64}$/);
   const response=await ingress.GET(request('/api/beta/coop-ingress'));
   expect(response.headers.get('set-cookie')).toContain('Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
   expect(session.body).not.toContain(session.cookie.split('=')[1]);
   expect(calls.request).not.toHaveBeenCalled();expect(calls.claim).not.toHaveBeenCalled();
+});
+
+it('GPT solicita pela própria sessão e o titular vê o escopo sem misturar fontes Muse',async()=>{
+  const session=await entrySession();
+  const pending=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
+    body:new URLSearchParams({action:'request',agent:'GPT',csrf:session.csrf})}));
+  expect(pending.status).toBe(202);
+  expect(calls.request).toHaveBeenCalledWith(expect.anything(),'GPT',session.cookie.split('=')[1]);
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    agent:'GPT',status:'pending',claim_deadline:new Date(Date.now()+60_000)}],sources:[],relations:[],
+    continuations:[{id:'77777777-7777-4777-8777-777777777777',text:'Par Muse antigo',requester:'Muse/TxAI'}]});
+  const view=await owner.GET(request('/meu-espaco/beta/coop'));
+  const html=await view.text();
+  expect(html).toContain('GPT quer participar');
+  expect(html).toContain('GPT poderá escrever uma solicitação');
+  expect(html).not.toContain('Par Muse antigo');
+  expect(html).not.toContain('Permitir voltar a este trabalho');
 });
 
 it('POST de ingresso exige cookie e token de formulário, sem bearer no corpo',async()=>{
@@ -188,7 +207,7 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
   const answer='77777777-7777-4777-8777-777777777777';
   calls.list.mockResolvedValue({activityTitle:'Cooperação para desenvolver o DigItap',requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',
     created_at:new Date(),claim_deadline:new Date(Date.now()+60_000),continuation_id:null,remembered:false}],
-    sources:[],relations:[],continuations:[{id:answer,text:'Resposta Codex autorizável'}]});
+    sources:[],relations:[],continuations:[{id:answer,text:'Resposta Codex autorizável',requester:'Muse/TxAI'}]});
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await view.text();
   expect(html).toContain('Sua aprovação fica registrada aqui automaticamente');
@@ -249,7 +268,7 @@ it('mostra texto completo antes do clique e reconcilia aprovação de retorno in
   const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',answer='77777777-7777-4777-8777-777777777777';
   const full='Resposta Codex '+ 'texto autorizado '.repeat(20);
   calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'Muse/TxAI',status:'pending',claim_deadline:new Date(Date.now()+60_000)}],
-    sources:[],relations:[],continuations:[{id:answer,text:full}]});
+    sources:[],relations:[],continuations:[{id:answer,text:full,requester:'Muse/TxAI'}]});
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await view.text();
   expect(html).toContain('Ler a mensagem completa antes de decidir');
