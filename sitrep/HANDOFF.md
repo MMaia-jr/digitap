@@ -4,7 +4,7 @@
 
 **Direção em convergência** — [Muse CEO](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8110558474) propõe que a pessoa encontre a conversa, entenda o pedido, decida e recupere o resultado sem transportar mensagens.
 **GOAL em curso** — manter a terceira entrega na [PR #46](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8111818963). Para retomar, consultar o [checkpoint técnico de 27/12](https://github.com/MMaia-jr/digitap/blob/33a6650/sitrep/HANDOFF.md), posterior aos registros de 26/12 abaixo. Beta 843ac9d com gate desligado, GPT 7fcf644 local, backup atualizado pendente.
-**[Proposta em deliberação](proposals/validacao-30-dias.md)** — três de dez participantes com duas retomadas espontâneas em dias distintos e troca de IA em pelo menos uma. Aguarda decisão de Marcos Maia. Nenhum recrutamento, coleta ou mudança de precedência autorizado por este registro.
+**[Protocolo aprovado conforme comunicação de 27/12](proposals/validacao-30-dias.md)** — descoberta de 28/12/2026 a 10/02/2027. Dez participantes (pelo menos cinco sem vínculo pessoal próximo), três retornos qualificados, R$0. Meta de entrada 08/01, prazo operacional 23/01 e limite absoluto 27/01; 14 dias civis completos após o primeiro uso, última janela termina em 10/02. Se n < 10, registrar n e retornos, concluir inconclusivo sobre a hipótese 3/10; sem ajuste retrospectivo. Primeiro ato: entrevista de escuta consentida, sem apresentar o produto. Nenhuma entrevista registrada até este checkpoint. Dados reais na Beta somente após controles comprovados; nenhuma cobrança, alteração da Beta ou promoção autorizada. GOAL técnico segue independente.
 
 
 ## Fechamento da ressalva de fonte humana — 26/12/2026

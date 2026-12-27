@@ -1,6 +1,6 @@
-# Validação de continuidade em 30 dias
+# Validação de continuidade em 45 dias
 
-**Proposta de 27/12/2026 · Em deliberação · Execução não autorizada.** Marcos Maia decide. Publicar este protocolo não inicia recrutamento, coleta, cobrança, alteração da Beta ou promoção. Orçamento adicional de R$ 0. [Estratégia #16](https://github.com/MMaia-jr/digitap/issues/16) · [Execução técnica #46](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8111818963).
+**Protocolo aprovado para início em 28/12/2026, conforme aprovação comunicada por Marcos em 27/12.** Aprovação de descoberta consentida e do desenho experimental. A mensagem de aprovação também transmite o endosso de Claude; a autoria técnica do parecer não foi verificada de forma independente. Uso de dados reais no produto depende dos controles abaixo. Sem autorização de cobrança, alteração da Beta ou promoção. Orçamento adicional de R$ 0. [Estratégia #16](https://github.com/MMaia-jr/digitap/issues/16) · [Execução técnica #46](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8111818963).
 
 ## 1. Hipótese, métrica e decisão
 
@@ -10,24 +10,24 @@ De dez pessoas que usam pelo menos duas IAs e reconstruíram trabalho interrompi
 
 Fixar os dez primeiros elegíveis que iniciam a sessão, inclusive abandonos. Não substituir desistentes. Contar os 14 dias civis seguintes à primeira sessão de cada participante, em horário de Brasília. Desconsiderar o dia de entrada e retornos posteriores para comparação. Sem dez observações possíveis por falha de acesso ou prazo, o resultado de mercado é inconclusivo. Documentar a falha operacional.
 
-| Marco proposto | Limiar e consequência |
+| Marco vigente | Limiar e consequência |
 |---|---|
 | D7 · 03/01 | Uma pessoa externa acessa espaço próprio, salva e recupera exemplo fictício isolado. Se falhar, suspender exposição. |
-| D14 · 10/01 | Dez qualificados e sete primeiros usos sem ajuda. Abaixo de dez, reprovar o método de recrutamento. Abaixo de sete entre dez, rever entrada. |
-| D21 · 17/01 | Dois participantes com ao menos um retorno espontâneo. Abaixo disso, suspender desenvolvimento adicional e investigar após a observação. Não encerrar janelas individuais antes do prazo. |
-| D30 · 26/01 | Zero encerra esta tese no segmento. Um ou dois ficam abaixo da hipótese, mas são sinal fraco a investigar sem expansão. Três ou quatro justificam propor nova amostra de vinte. Cinco ou mais justificam propor teste comercial. |
-| D30 · oferta hipotética | Menos de duas intenções de contratar por R$ 15/mês exige rever a oferta. Intenção não é pagamento. |
+| D14 · 10/01 | Meta inicial de dez qualificados e sete primeiros usos sem ajuda. Abaixo de dez, registrar atraso de recrutamento e continuar até o limite absoluto sem mudar elegibilidade. Abaixo de sete entre dez, rever entrada. |
+| D21 · 17/01 | Marco intermediário de dois retornos espontâneos. Abaixo disso, registrar alerta e investigar quando a exposição permitir. Não encerrar janelas individuais antes do prazo nem concluir rejeição por exposição insuficiente. |
+| D45 · 10/02, após fechamento da janela final | Zero encerra esta tese no segmento. Um ou dois ficam abaixo da hipótese, mas são sinal fraco a investigar sem expansão. Três ou quatro justificam propor nova amostra de vinte. Cinco ou mais justificam propor teste comercial. |
+| D45 · oferta hipotética após a janela individual | Menos de duas intenções de contratar por R$ 15/mês exige rever a oferta. Intenção não é pagamento. |
 | D60 · 25/02, se mantida a data inicial | Só com oferta comercial autorizada e disponível, menos de três pagantes independentes encerra essa assinatura. Sem oferta, receita não testada. |
 
-Datas ilustrativas de 28/12/2026 a 26/01/2027. Se o início mudar, recalcular antes do recrutamento. Sugestão após o parecer externo de 27/12: preservar a janela igual de 14 dias. Com última entrada em D12, D26 fecha a observação. Se houver atraso, o fundador pode optar antes do início por 45 dias, até 10/02, com última entrada em D27 e observação até D41. Não mover a meta depois de ver resultados.
+**Calendário vigente: 28/12/2026–10/02/2027 (45 dias).** Meta inicial de 10 entradas em 08/01; prazo operacional de última entrada em 23/01 para fechar observação em 06/02. **Limite absoluto: 27/01 (D31), com janela de 28/01 a 10/02 inclusive.** Admitir o décimo até esse limite, sem estender o prazo nem reduzir os 14 dias completos. Se houver menos de dez observações válidas ou menos de cinco participantes sem vínculo pessoal próximo com Marcos, encerrar com os números observados (n, retornos e lacunas), declarar inconclusivo para a hipótese 3 de 10 e não substituir o denominador por 3 de n. Abandono conta como não retorno quando a pessoa teve oportunidade de uso durante a janela; falha técnica que inviabiliza a observação é registrada separadamente. O fechamento no fim de 10/02 pode ser consolidado em 11/02, sem ampliar a janela. Não mover a meta depois de ver resultados.
 
-## 2. Calendário proposto e prova por dia
+## 2. Calendário e prova por dia
 
-Atribuições propostas, sem presumir disponibilidade ou execução. Codex trabalha no GOAL existente. A pessoa responsável por entrevistas não transporta mensagens entre inteligências. Recrutamento depende de autorização própria. Dados reais dependem de isolamento, consentimento por finalidade e destino, saída, apagamento e suporte demonstrados. Na falta deles, usar somente exemplo fictício e manter o resultado de mercado em aberto.
+Atribuições propostas, sem presumir disponibilidade ou execução. Codex trabalha no GOAL existente. A pessoa responsável por entrevistas não transporta mensagens entre inteligências. A descoberta e o recrutamento consentidos estão aprovados no recorte definido. Dados reais dependem de isolamento, consentimento por finalidade e destino, saída, apagamento e suporte demonstrados. Na falta deles, usar somente exemplo fictício e manter o resultado de mercado em aberto.
 
 | Dia | Data | Responsável e ato | Evidência mínima |
 |---|---|---|---|
-| 1 | 28/12 | GPT e fundador fixam protocolo e iniciam triagem se autorizada | Versão datada e primeiro contato consentido |
+| 1 | 28/12 | GPT e fundador iniciam triagem consentida | Versão datada e primeiro contato consentido |
 | 2 | 29/12 | Codex mapeia acesso, atividade, conversa e recuperação | Telas e bloqueios |
 | 3 | 30/12 | Entrevistador e GPT examinam duas perdas recentes | Dois episódios ou negativas |
 | 4 | 31/12 | Codex e GPT delimitam jornada mínima existente | Percurso reproduzível |
@@ -53,12 +53,12 @@ Atribuições propostas, sem presumir disponibilidade ou execução. Codex traba
 | 24 | 20/01 | GPT compara histórico, notas e documentos | Alternativas observadas |
 | 25 | 21/01 | Codex examina consumo disponível | Custo medido ou desconhecido |
 | 26 | 22/01 | GPT encerra última janela prevista | Dez períodos comparáveis ou lacunas |
-| 27 | 23/01 | Entrevistador ouve quem voltou | Motivos agregados |
-| 28 | 24/01 | Ouvir desistências e consultar interesse de todos pela oferta hipotética | Motivos e intenções separados |
-| 29 | 25/01 | Claude e Muse contestam interpretação | Divergências e limites |
-| 30 | 26/01 | GPT consolida e fundador decide | Número final, exclusões e decisão |
+| 27 | 23/01 | Prazo operacional de entrada; entrevistador ouve quem concluiu a janela | Motivos agregados e fichas |
+| 28 | 24/01 | Ouvir quem concluiu a janela e consultar interesse pela oferta hipotética | Motivos e intenções separados |
+| 29 | 25/01 | Claude e Muse revisam resultados parciais | Divergências e limites |
+| 30 | 26/01 | GPT consolida situação de recrutamento e janelas em curso | Número parcial, exclusões e lacunas |
 
-**Alternativa de 45 dias, somente se escolhida previamente.** D13–D27 são dias de triagem complementar até dez entradas, sem substituir abandonos. A cada dia o entrevistador registra admissões e o GPT atualiza os prazos. D28–D41 o GPT confere diariamente os mesmos observáveis de D13–D26, com defasagem de 15 dias. D42–D45 repetem a sequência final de entrevistas, contestação e decisão de D27–D30 uma única vez. O marco de receita continua condicionado à oferta.
+**Extensão vigente até 45 dias.** D13–D27 comportam triagem complementar até dez entradas, sem substituir abandonos. D28–D31 permitem apenas completar a amostra até o teto absoluto em 27/01. D32–D41 (28/01–06/02) e D42–D45 (07–10/02) acompanham as janelas ainda abertas, sem lembretes; entrevistas finais e revisões são feitas após a janela individual. No encerramento de 10/02, fechar observação e consolidar a decisão com Claude e Muse quando disponíveis. Se houver entrada em D31, a consolidação pode ocorrer em 11/02. O marco de receita continua condicionado à oferta.
 
 ## 3. Limites de construção
 
@@ -87,7 +87,7 @@ Reservar 15 a 20 minutos por sessão, incluindo registro. Dez sessões iniciais 
 
 - [Muse CEO](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8110558474) e [TxAI](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8110637381) priorizam chegar à atividade, entender, autorizar ou negar, recuperar recibo e revogar sem transportar mensagens. Direção convergente, sem declarar aprovação do protocolo.
 - [Contraproposta na #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8111709202): cinco relatos de dor em quinze entrevistas, quatro de cinco compreensões no celular em até três minutos, até três pilotos assistidos, dois concluindo sete dias com interesse em continuar, pagar ou indicar, uma transferência sem ponte e saída comprovada. Mede viabilidade assistida. Não somar esses casos ao teste autônomo nem abrir dois pilotos.
-- Parecer externo atribuído a Claude, transmitido pelo fundador em 27/12, sem verificação independente da autoria nesta sessão. Endossa a hipótese e pede janela justa, distinção entre sinal e aprovação e limite de esforço humano. Recomenda preservar a síntese no repositório. A decisão executiva continua pendente.
+- Parecer externo atribuído a Claude, transmitido pelo fundador em 27/12, sem verificação independente da autoria nesta sessão. Endossa a hipótese e pede janela justa, distinção entre sinal e aprovação e limite de esforço humano. Recomenda preservar a síntese no repositório. Na data desse parecer, a decisão executiva estava pendente.
 - [HANDOFF técnico fixado](https://github.com/MMaia-jr/digitap/blob/33a6650/sitrep/HANDOFF.md). Beta 843ac9d com gate desligado no último registro. Navegação e GPT em 7fcf644 locais. O GOAL não exige aprovação deste plano para continuar dentro dos limites já autorizados. O uso externo depende da prontidão do produto.
 
 
@@ -106,7 +106,7 @@ Parecer atribuído a Claude, transmitido pelo fundador, sem verificação indepe
 
 A métrica primária e os critérios de morte permanecem. Como evidência secundária, registrar por participante se conseguiu compreender a autoridade, recuperar ou levar o resultado e retirar acesso, sem declarar portabilidade ou exclusão integral inexistentes. Não somar indicadores secundários ao retorno qualificado. Benefício distribuído pode existir como conhecimento, capacidade, acesso e trabalho útil antes de haver excedente monetário. Não fixar percentuais de distribuição, metas energéticas, forma jurídica nem prometer receita sem evidência, viabilidade e decisão do fundador.
 
-Os modelos mencionados por Claude (propriedade orientada a propósito, cooperativas, commons e governança de dados) são referências para comparação futura, sem escolha jurídica ou nova frente. O GOAL técnico da #46 continua; não se condiciona ao desenho societário. A validação com pessoas e qualquer decisão comercial continuam a aguardar autoridade própria. Proposta, não decisão nem execução.
+Os modelos mencionados por Claude (propriedade orientada a propósito, cooperativas, commons e governança de dados) são referências para comparação futura, sem escolha jurídica ou nova frente. O GOAL técnico da #46 continua; não se condiciona ao desenho societário. Na data deste parecer, a validação com pessoas aguardava decisão. O protocolo de descoberta foi posteriormente aprovado conforme cabeçalho; decisão comercial e desenho institucional permanecem em aberto.
 
 ### Parecer complementar atribuído a Claude — sete questões e análise de riscos (27/12/2026)
 
@@ -126,8 +126,12 @@ Parecer recebido pelo fundador, sem autenticação independente; Claude declara 
 
 **Recorte operacional recomendado pelo GPT para decisão:** profissionais autônomos e prestadores de serviços que usam IA pelo menos semanalmente em tarefas como propostas, documentos, conteúdo ou entregas a clientes; usam pelo menos duas inteligências distintas; relatam um caso datável nos últimos 30 dias em que precisaram reconstruir trabalho interrompido, com consequência concreta (tempo, atraso, retrabalho ou entrega perdida). Registrar atividade/profissão, frequência, ferramentas e alternativa atual; faturamento ou faixa de receita somente voluntariamente, sem requisito de renda nem transmissão de informação financeira pessoal. Até 15 entrevistas iniciais, 10 elegíveis, pelo menos 5 sem vínculo pessoal próximo com o fundador, sem substituir desistentes. A irmã participa da escuta se consentir e só integra a amostra se elegível; a negativa também é evidência. Não apresentar DigItap antes da escuta.
 
-**Calendário candidato final:** D1 28/12/2026; última entrada D27 23/01/2027; janela de 14 dias civis completos após primeiro uso; fechamento da última janela D41 06/02; decisão D45 10/02. O prazo não autoriza dados reais antes dos controles exigidos nem muda a meta. Três ou quatro retornos justificam propor nova amostra de 20, cinco ou mais justificam propor validação comercial; nenhum dos dois comprova PMF. Zero em dez observações válidas rejeita a hipótese neste segmento. Menos de dez observações válidas é resultado inconclusivo.
+**Calendário candidato anterior ao ajuste final:** D1 28/12/2026; prazo operacional D27 23/01/2027; janela de 14 dias civis completos após primeiro uso; prazo absoluto de entrada agora D31 27/01, conforme seção 1; fechamento D45 10/02. O prazo não autoriza dados reais antes dos controles exigidos nem muda a meta. Três ou quatro retornos justificam propor nova amostra de 20, cinco ou mais justificam propor validação comercial; nenhum dos dois comprova PMF. Zero em dez observações válidas rejeita a hipótese neste segmento. Menos de dez observações válidas é resultado inconclusivo.
 
 **Sustento e trabalho:** propor, antes de haver distribuição monetária, apurar custos, obrigações, remuneração digna e trabalho de manutenção do fundador e dos demais colaboradores, além da reserva operacional; definir excedente depois disso. Reconhecer horas e contribuições desde já. Não presumir salário contratado, disponibilidade de caixa, percentual, pagamento ou obrigação financeira; R$0 continua sendo teto de novas despesas do experimento.
 
 **Responsabilidade Claude:** verificar os dez casos por fichas minimizadas e autorizadas, qualificação, datas, retorno espontâneo, intervenção e tempo humano, resultado novo, custos efetivamente observados e disposição declarada a pagar. Examinar reuso A→B se ocorrer depois de a porta humana funcionar, como observação secundária, sem atrasar o objetivo principal. Sem acesso a conversas privadas por padrão; preparar sínteses suficientes para revisão mesmo sem acesso direto ao repositório. Onde faltar medição, declarar desconhecido. GPT coordena a curadoria e a publicação sanitizada. Muse examina experiência humana; Codex mantém o GOAL #46. Não iniciar nova rodada de pareceres salvo objeção material.
+
+### Fechamento da deliberação comunicado em 27/12/2026
+
+Recebido texto de aprovação explícita (“Sim, aprovo”) e endosso final atribuído a Claude, transmitido por Marcos, com a ressalva de que Claude não leu os bytes de 9299ed4. Ficam registrados os 45 dias, dez participantes, três retornos, R$0, pelo menos cinco sem vínculo pessoal próximo e princípio permanente de considerar remuneração digna antes de excedente, sem obrigação imediata. A descoberta com consentimento inicia em 28/12. O primeiro contato sugerido é a irmã, se aceitar, sem apresentar o DigItap. A inclusão depende dos critérios. O ajuste de 27/01 é incorporado como limite absoluto de entrada e não altera a hipótese. Até a atualização deste documento, nenhum contato ou entrevista foi demonstrado. A próxima entrega de Claude depende de registros autorizados e minimizados; sem dados, não há avaliação. O GOAL técnico não é interrompido.
