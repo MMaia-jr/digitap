@@ -78,6 +78,27 @@ reconciliar patrimônio comum no Engineering Close já previsto. Sem novidade,
 declarar nenhuma nova memória necessária. Curadoria sanitizada, autoridade,
 privacidade, segregação de ambientes e portões existentes continuam obrigatórios.
 
+### Continuidade operacional e acionamento cooperativo
+
+No fechamento de um ciclo cooperativo, além do contexto, preservar no instrumento
+existente o localizador autorizado do cliente capaz, ambiente, operação/atividade,
+recibos, estado do mandato (sem credencial), próxima ação e impedimento. Verificar
+se a retomada exige a mesma sessão ou consegue renovação legítima; não confundir
+recuperação documental com recuperação de identidade. A custódia dos segredos
+permanece fora de Git, chat, Journal e Memória Viva. Um resultado parcial ou
+incerto exige a consulta/confirm já existente, nunca reenvio cego.
+
+Para o acionamento, antes de construir outro mecanismo, conferir ALE, Despachante,
+fila/eventos e Journal efetivamente existentes, com versão e última prova.
+Distinguir: regenerar contexto, recuperar uma relação autorizada, detectar tarefa,
+despachar ao cliente capaz, execução e retorno confirmado. Em cada transição
+registrar estado e correlação, verificar mandato/escopo/prazo, bloquear ambiguidade
+e impedir efeito duplicado; não automatizar aprovação do titular nem presumir
+capacidade de um cliente inacessível. Usar recibos anteriores para qualificar
+etapas já provadas; aferir apenas a lacuna material autorizada. Nível de acionamento
+autônomo e continuidade entre conversas permanecem NÃO DEMONSTRADOS até prova
+específica. Referência: [encerramento ASTRA](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8113512734).
+
 ## Identificar o ambiente do fechamento
 
 Conferir o par Status/Handoff do ambiente real da missão e a regra compartilhada

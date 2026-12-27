@@ -11,7 +11,7 @@ Homologação: pendente
 
 Reconfirmar GitHub, [Status](STATUS_REPORT.md), [ENG-01](../AGENTS.md#eng-01--verificação-de-reúso), [Plano Mestre](PROJECT_PLAN.md) e a [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) antes de retomar. Preservar produção, sem executar migrations ou publicar por este documento. A direção estratégica segue aprovada no [registro de decisão](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8112081441).
 
-**Beta de testes — par canônico próprio:** [HANDOFF técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/HANDOFF.md) e [STATUS_REPORT técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/STATUS_REPORT.md), na branch da candidata da [PR #46](https://github.com/MMaia-jr/digitap/pull/46). Fotografia consultada: [`ff333f4`](https://github.com/MMaia-jr/digitap/commit/ff333f43071cc0d279e475b78f93501c207c03d1). Ambiente experimental separado (`beta-homolog.digitap.com.br`); não inferir capacidade da produção por esse estado. O Codex mantém o par técnico; o leitor confirma o HEAD atual antes de retomar. A main mantém regras ENG/skills e direção comuns, não replica o diário experimental.
+**Beta de testes — par canônico próprio:** [HANDOFF técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/HANDOFF.md) e [STATUS_REPORT técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/STATUS_REPORT.md), na branch da candidata da [PR #46](https://github.com/MMaia-jr/digitap/pull/46). Fotografia consultada: [`30acafd`](https://github.com/MMaia-jr/digitap/commit/30acafd), [recibo técnico de encerramento](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8113512734). Ambiente experimental separado (`beta-homolog.digitap.com.br`); não inferir capacidade da produção por esse estado. O Codex mantém o par técnico; o leitor confirma o HEAD atual antes de retomar. A main mantém regras ENG/skills e direção comuns, não replica o diário experimental.
 
 ### Experimento em curso — direção compartilhada
 
@@ -35,7 +35,7 @@ A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) guarda debate e par
 
 ### Próxima ação técnica
 
-Retomar exclusivamente na PR #46 pelo par Beta, sem repetir testes aprovados ou investigar novamente as rotas fracassadas. Portão de backup atualizado/restaurado continua conforme lá registrado. A reconciliação de patrimônio local segue no Engineering Close existente e contribui à main seletivamente; não implica promoção.
+Terceira entrega ASTRA encerrada no recorte experimental [PR #46](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8113512734) e [Issue #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8113515287). Retomar na PR #46 exclusivamente pelas lacunas de continuidade entre conversas e acionamento autônomo, com reúso do ALE existente conforme [Issue #30](https://github.com/MMaia-jr/digitap/issues/30); não reabrir a janela concluída nem repetir provas. A main conserva método comum, sem promoção.
 
 ## Local relatado — NÃO VERIFICADO
 

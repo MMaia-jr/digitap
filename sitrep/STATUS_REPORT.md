@@ -11,12 +11,12 @@ Homologação: pendente
 
 A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) guarda a direção executiva; [HANDOFF](HANDOFF.md) instrui a retomada. O experimento de mercado de 45 dias aprovado em 27/12 segue no [protocolo](proposals/validacao-30-dias.md); entrevistas, retornos e receita ainda não foram demonstrados. Nenhuma decisão de promoção resulta da validação documental.
 
-**Beta de testes — par canônico próprio:** [HANDOFF técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/HANDOFF.md) e [STATUS_REPORT técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/STATUS_REPORT.md), na branch da candidata da [PR #46](https://github.com/MMaia-jr/digitap/pull/46). Fotografia consultada: [`ff333f4`](https://github.com/MMaia-jr/digitap/commit/ff333f43071cc0d279e475b78f93501c207c03d1). Ambiente experimental separado (`beta-homolog.digitap.com.br`); não inferir capacidade da produção por esse estado. O Codex mantém o par técnico; o leitor confirma o HEAD atual antes de retomar. A main mantém regras ENG/skills e direção comuns, não replica o diário experimental.
+**Beta de testes — par canônico próprio:** [HANDOFF técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/HANDOFF.md) e [STATUS_REPORT técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/STATUS_REPORT.md), na branch da candidata da [PR #46](https://github.com/MMaia-jr/digitap/pull/46). Fotografia consultada: [`30acafd`](https://github.com/MMaia-jr/digitap/commit/30acafd), [recibo técnico de encerramento](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8113512734). Ambiente experimental separado (`beta-homolog.digitap.com.br`); não inferir capacidade da produção por esse estado. O Codex mantém o par técnico; o leitor confirma o HEAD atual antes de retomar. A main mantém regras ENG/skills e direção comuns, não replica o diário experimental.
 
 ### ENG-01 — Verificação de reúso
 
 - **Recurso** Par Status/Handoff existente por referência Git; instrumentos ENG e skill comuns na main.
-- **Fonte** Main `ef03023`, par Beta `ff333f4` e [PR #46 #8112317799](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8112317799).
+- **Fonte** Main `1c5dcb8`, par Beta `30acafd`, [fechamento técnico #8113512734](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8113512734) e [recibo de produção anterior #8112317799](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8112317799).
 - **Última prova** 2026-12-27, leitura dos dois pares no GitHub e recibo de estado de produção; sem nova consulta hospedada.
 - **Limite** COMPATÍVEL — separar por ambiente e ref sem criar arquivo concorrente; a main não comprova o deployment nem os testes da Beta.
 - **Ação** REUTILIZAR — manter o par principal para produção/direção e o par técnico na branch para a Beta; compartilhar método na main.
