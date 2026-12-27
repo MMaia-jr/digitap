@@ -331,13 +331,23 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       binding_id:string|null;binding_revoked:Date|null;origin_subject:string|null;origin_activity:string|null}>(`
       select c.autor_nome as author,c.autor_sujeito_id as subject_id,c.autor_conta_id as account_id,
         c.mandato_codex_id as mandate_id,m.agente as agent,m.expira_em as expires,m.revogado_em as revoked,
-        v.id as binding_id,v.revogado_em as binding_revoked,original.autor_sujeito_id as origin_subject,
-        original.atividade_id as origin_activity
+        v.id as binding_id,v.revogado_em as binding_revoked,
+        case when m.finalidade='revisar' then fresh_human.autor_sujeito_id
+          else original.autor_sujeito_id end as origin_subject,
+        case when m.finalidade='revisar' then fresh_human.atividade_id
+          else original.atividade_id end as origin_activity
       from public.comentarios_grupo_privado c
       left join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
       left join public.vinculos_clientes_coop v on v.id=m.vinculo_cliente and v.agente=m.agente
       left join public.comentarios_grupo_privado original on original.id=m.solicitacao_id
         and original.grupo_id=m.grupo_id
+      left join digitap_beta.coop_browser_requests admission on admission.mandate_id=m.id
+        and admission.agent='Muse/TxAI' and admission.status='approved'
+        and admission.claimed_at is not null and admission.group_id=c.grupo_id
+        and admission.activity_id=c.atividade_id and admission.continuation_id=m.solicitacao_id
+      left join public.comentarios_grupo_privado fresh_human on fresh_human.id=admission.source_id
+        and fresh_human.grupo_id=c.grupo_id and fresh_human.atividade_id=c.atividade_id
+        and fresh_human.tipo='comentario' and fresh_human.mandato_codex_id is null
       where c.id=$1 and c.grupo_id=$2 and c.atividade_id=$3 and c.tipo='comentario' for share of c`,
       [sourceId,scope.groupId,scope.activityId]);
     if (!source) throw unavailable();

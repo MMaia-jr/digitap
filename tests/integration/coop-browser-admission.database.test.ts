@@ -214,10 +214,22 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     const recoveredPair=(await operate('Bearer '+nextSessionSecret,{action:'recover'})) as {entries:{id:string;author:string}[]};
     expect(recoveredPair.entries.map(entry=>entry.id)).toEqual([museContribution,codexWrite.entryId]);
     expect(recoveredPair.entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
-    await operate('Bearer '+nextSessionSecret,{action:'contribute',request:{id:codexWrite.entryId,version:1},
-      text:'Retomada Muse',commit:'c'.repeat(40)});
+    const reviewed=await operate('Bearer '+nextSessionSecret,{action:'contribute',
+      request:{id:codexWrite.entryId,version:1},text:'Retomada Muse',commit:'c'.repeat(40)}) as {entryId:string};
     expect(((await operate('Bearer '+nextSessionSecret,{action:'recover'})) as {entries:{author:string}[]})
       .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
+    // A fresh Codex mandate may answer the exact review selected by the owner.
+    // The review mandate points to the historical Codex answer; its distinct
+    // human source is kept on the admitted browser request.
+    const reviewCodexSecret=randomBytes(32).toString('hex');
+    const reviewCodex=await requestBrowserAdmission(scope,'Codex',reviewCodexSecret);
+    expect(await decideBrowserAdmission(scope,reviewCodex.id,'approve',reviewed.entryId,5))
+      .toEqual({status:'approved'});
+    expect((await claimBrowserAdmission(scope,reviewCodexSecret)).agent).toBe('Codex');
+    expect((await operate('Bearer '+reviewCodexSecret,{action:'read'}) as {request:{id:string}})
+      .request.id).toBe(reviewed.entryId);
+    expect(await decideBrowserAdmission(scope,reviewCodex.id,'revoke')).toEqual({status:'revoked'});
+    await expect(operate('Bearer '+reviewCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
     const sameRelationSecret=randomBytes(32).toString('hex');
     const sameRelation=await requestBrowserAdmission(scope,'Muse/TxAI',sameRelationSecret);
     expect(await decideBrowserAdmission(scope,sameRelation.id,'approve','inline',5,oldBinding,'new'))
