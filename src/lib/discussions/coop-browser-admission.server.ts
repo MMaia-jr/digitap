@@ -193,7 +193,7 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
       set revogado_em=clock_timestamp() where id=$1 and revogado_em is null`,[current.id]);
     const {rows:[next]} = await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
-      values($1,$2,$3,clock_timestamp()+interval '15 minutes',$5,'revisar',$4)
+      values($1,$2,$3,clock_timestamp()+interval '60 minutes',$5,'revisar',$4)
       returning id,expira_em as expires`,
       [scope.groupId,row.continuation_id,digest(sessionSecret),row.binding_id,row.agent]);
     await sql.query(`update digitap_beta.coop_browser_requests
@@ -258,7 +258,7 @@ export async function listBrowserAdmissions(scope: Scope) {
         and fresh_human.tipo='comentario' and fresh_human.mandato_codex_id is null
       where c.grupo_id=$1 and c.atividade_id=$2 and c.tipo='comentario'
         and c.autor_nome=m.agente and m.agente in ('Muse/TxAI','GPT')
-        and m.revogado_em is null and m.expira_em>clock_timestamp()+interval '5 seconds'
+        and m.revogado_em is null
         and v.revogado_em is null and (
           (m.finalidade='solicitar' and original.autor_conta_id=$3
             and original.autor_sujeito_id=$4 and original.atividade_id=$2
@@ -297,12 +297,12 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
   action: 'approve'|'deny'|'revoke'|'revokeRelation', sourceId?: string, minutes?: number,
   relationId?: string, continuationId?: string, remembered=false) {
   if (!uuid(requestId) || (action === 'approve' && (!sourceId || (sourceId !== 'inline' && !uuid(sourceId)) ||
-    !Number.isInteger(minutes) || minutes! < 1 || minutes! > 60 ||
+    !Number.isInteger(minutes) || minutes! < 1 || minutes! > 480 ||
     (relationId!==undefined&&!uuid(relationId)) ||
     (sourceId==='inline'&&continuationId===undefined) ||
     (continuationId!==undefined&&continuationId!=='new'&&(!uuid(continuationId)||continuationId===sourceId)) ||
     (continuationId==='new'&&sourceId!=='inline') ||
-    (remembered&&(!continuationId||continuationId==='new'||minutes!>15))))) throw unavailable();
+    (remembered&&(!continuationId||continuationId==='new'||minutes!>60))))) throw unavailable();
   if(sourceId==='inline'&&continuationId==='new')continuationId=undefined;
   const actor = await owner();
   try { return await withTransaction(async sql => {
@@ -368,11 +368,12 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       return {status:'approved' as const};
     }
     if (row.status !== 'pending' || row.claim_deadline.getTime() <= Date.now()) throw conflict();
+    if (minutes! > (row.agent === 'Codex' ? 480 : 60)) throw unavailable();
     if (sourceId === 'inline') {
       if (!requester(row.agent)) throw unavailable();
       const agent=row.agent;
       const text=continuationId
-        ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. Mandato inicial de até ${minutes} minutos. ${remembered?'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 15 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
+        ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. Mandato inicial de até ${minutes} minutos. ${remembered?'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 60 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
         : `Autorizo ${agent} a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), com mandato de até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. Sem recuperação do histórico e sem relação lembrada.`;
       const {rows:[created]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
         (grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
@@ -381,10 +382,10 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       sourceId=created.id;
     }
     const {rows:[source]} = await sql.query<{author:string;subject_id:string|null;account_id:string|null;
-      mandate_id:string|null;agent:string|null;expires:Date|null;revoked:Date|null;
+      mandate_id:string|null;agent:string|null;revoked:Date|null;
       binding_id:string|null;binding_revoked:Date|null;origin_subject:string|null;origin_activity:string|null;origin_type:string|null;origin_mandate:string|null}>(`
       select c.autor_nome as author,c.autor_sujeito_id as subject_id,c.autor_conta_id as account_id,
-        c.mandato_codex_id as mandate_id,m.agente as agent,m.expira_em as expires,m.revogado_em as revoked,
+        c.mandato_codex_id as mandate_id,m.agente as agent,m.revogado_em as revoked,
         v.id as binding_id,v.revogado_em as binding_revoked,
         case when m.finalidade='revisar' then fresh_human.autor_sujeito_id
           else original.autor_sujeito_id end as origin_subject,
@@ -444,8 +445,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       source.agent !== source.author ||
       source.revoked || !source.binding_id || source.binding_revoked || source.origin_subject !== viewer.sujeito_id ||
       source.origin_activity !== scope.activityId || source.origin_type !== 'comentario' ||
-      source.origin_mandate !== null || !source.expires ||
-      source.expires.getTime() <= Date.now()+5_000) throw unavailable();
+      source.origin_mandate !== null) throw unavailable();
     if (!requester(row.agent) && (continuationId || remembered)) throw unavailable();
     if(relationId&&lockedBinding!==relationId)throw unavailable();
     let bindingId=relationId;
@@ -467,7 +467,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
       values($1,$2,$3,least(clock_timestamp()+($4::int*interval '1 minute'),$5::timestamptz),$6,$7,$8)
       returning id`,[scope.groupId,continuationId??sourceId,row.session_digest,minutes,
-        row.agent === 'Codex' ? source.expires : new Date(Date.now()+3_600_000),
+        row.agent === 'Codex' ? new Date(Date.now()+28_800_000) : new Date(Date.now()+3_600_000),
         row.agent,requester(row.agent) ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);
     await sql.query(`update digitap_beta.coop_browser_requests set status='approved',source_id=$2,
       continuation_id=$8,binding_id=$3,reused_binding=$7,mandate_id=$4,

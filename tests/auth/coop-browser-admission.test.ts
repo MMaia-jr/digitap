@@ -134,6 +134,40 @@ it('claim aprovado ainda exige que a sessão corresponda ao pedido persistido',a
   expect(await response.text()).not.toContain(session.cookie.split('=')[1]);
 });
 
+it('resposta Codex tem um turno de trabalho, sem herdar o prazo da mensagem salva',async()=>{
+  const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const source='77777777-7777-4777-8777-777777777777';
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'Codex',status:'pending',
+    claim_deadline:new Date(Date.now()+60_000)}],sources:[{id:source,author:'GPT',text:'Proposta salva',
+    created_at:new Date(Date.now()-86_400_000)}],relations:[],continuations:[]});
+  const view=await owner.GET(request('/meu-espaco/beta/coop'));
+  const html=await view.text();
+  expect(html).toContain('Permitir responder hoje');
+  expect(html).toContain('mesmo se o acesso temporário de GPT terminar');
+  expect(html).toContain('name="minutes" value="480"');
+  const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
+  const response=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',
+      cookie:view.headers.get('set-cookie')!.split(';')[0]},
+    body:new URLSearchParams({action:'approve',id,source,minutes:'480',csrf})}));
+  expect(response.status).toBe(303);
+  expect(calls.decide).toHaveBeenCalledWith(expect.anything(),id,'approve',source,480,
+    undefined,undefined,false);
+});
+
+it('cookie Codex acompanha o mandato de resposta sem ampliar o do participante',async()=>{
+  const session=await entrySession();
+  calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Codex',status:'approved'});
+  calls.claim.mockResolvedValue({agent:'Codex',expiresAt:new Date(Date.now()+28_800_000).toISOString()});
+  const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
+    body:new URLSearchParams({action:'claim',csrf:session.csrf})}));
+  expect(response.status).toBe(200);
+  const age=Number(response.headers.get('set-cookie')!.match(/Max-Age=(\d+)/)![1]);
+  expect(age).toBeGreaterThan(7*3600);
+  expect(age).toBeLessThanOrEqual(28800);
+});
+
 it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   expect(view.status).toBe(200);

@@ -63,6 +63,9 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await db.query(fixture('schema-coop-browser-continuation-rollback.sql'));
     await db.query(fixture('schema-coop-browser-continuation-review.sql'));
     await db.query(fixture('schema-coop-browser-remembered-review.sql'));
+    await db.query(fixture('schema-coop-browser-workday-review.sql'));
+    await db.query(fixture('schema-coop-browser-workday-rollback.sql'));
+    await db.query(fixture('schema-coop-browser-workday-review.sql'));
     await db.query('insert into auth.users(id) values($1)',[owner]);
     await db.query('insert into public.sujeitos_publicadores(id) values($1)',[subject]);
     await db.query('insert into public.contas_acesso(id,auth_user_id) values($1,$2)',[account,owner]);
@@ -171,7 +174,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect(freshSource.text).toContain(codexWrite.entryId);
     expect(freshSource.text).toContain('Mandato inicial de até 5 minutos');
     expect(freshSource.text).toContain('30 dias sem uso');
-    expect(freshSource.text).toContain('novos mandatos de 15 minutos');
+    expect(freshSource.text).toContain('novos mandatos de 60 minutos');
     expect(freshSource.text).toContain('revogar a relação');
     await expect(decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,museContribution))
       .rejects.toMatchObject({status:409});
@@ -394,6 +397,53 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await expect(renewBrowserAdmission(scope,gptRemembered,randomBytes(32).toString('hex')))
       .rejects.toMatchObject({status:404});
     await expect(db.query(fixture('schema-coop-browser-gpt-rollback.sql'))).rejects.toMatchObject({code:'23514'});
+    await db.query('rollback');
+    // Saved work remains eligible after the requester's ordinary lease ends.
+    // Only the exact contribution can be read and answered under a fresh owner decision.
+    const workSecret=randomBytes(32).toString('hex');
+    const workRequest=await requestBrowserAdmission(scope,'GPT',workSecret);
+    await expect(decideBrowserAdmission(scope,workRequest.id,'approve','inline',480,undefined,'new'))
+      .rejects.toMatchObject({status:404});
+    expect(await decideBrowserAdmission(scope,workRequest.id,'approve','inline',60,undefined,'new'))
+      .toEqual({status:'approved'});
+    await claimBrowserAdmission(scope,workSecret);
+    // The fixture inserts a historical expired lease because provenance guards
+    // correctly forbid changing the expiry of an existing mandate.
+    const workOrigin=(await db.query<{source_id:string;binding_id:string}>(`select source_id,binding_id
+      from digitap_beta.coop_browser_requests where id=$1`,[workRequest.id])).rows[0];
+    const historicalMandate=(await db.query<{id:string}>(`insert into public.mandatos_codex_grupo
+      (grupo_id,solicitacao_id,credencial_sha256,criado_em,expira_em,agente,finalidade,vinculo_cliente)
+      values($1,$2,$3,clock_timestamp()-interval '2 hours',clock_timestamp()-interval '1 hour',
+        'GPT','solicitar',$4) returning id`,[group,workOrigin.source_id,
+      digest(randomBytes(32).toString('hex')),workOrigin.binding_id])).rows[0].id;
+    const historicalWrite=(await db.query<{id:string}>(`insert into public.comentarios_grupo_privado
+      (grupo_id,mandato_codex_id,autor_nome,pedido_id,tipo,texto,evidencia_commit,atividade_id)
+      values($1,$2,'GPT',$2,'comentario','Trabalho GPT preservado',$3,$4) returning id`,
+      [group,historicalMandate,'f'.repeat(40),activity])).rows[0].id;
+    expect((await listBrowserAdmissions(scope)).sources.some(source=>source.id===historicalWrite)).toBe(true);
+    const workCodexSecret=randomBytes(32).toString('hex');
+    const workCodex=await requestBrowserAdmission(scope,'Codex',workCodexSecret);
+    expect(await decideBrowserAdmission(scope,workCodex.id,'approve',historicalWrite,480))
+      .toEqual({status:'approved'});
+    await claimBrowserAdmission(scope,workCodexSecret);
+    const workCodexMandate=(await db.query<{expires:Date}>(`select m.expira_em as expires
+      from public.mandatos_codex_grupo m join digitap_beta.coop_browser_requests r on r.mandate_id=m.id
+      where r.id=$1`,[workCodex.id])).rows[0];
+    expect(workCodexMandate.expires.getTime()-Date.now()).toBeGreaterThan(7*3_600_000);
+    expect(((await operate('Bearer '+workCodexSecret,{action:'read'})) as {request:{id:string}})
+      .request.id).toBe(historicalWrite);
+    const workReply=await operate('Bearer '+workCodexSecret,{action:'contribute',
+      request:{id:historicalWrite,version:1},text:'Resposta após o turno anterior',
+      commit:'1'.repeat(40)}) as {entryId:string};
+    expect(workReply.entryId).toMatch(/^[0-9a-f-]{36}$/);
+    expect((await db.query(`select count(*)::int n from public.comentarios_grupo_privado
+      where id=$1`,[historicalWrite])).rows[0].n).toBe(1);
+    expect(await decideBrowserAdmission(scope,workRequest.id,'revokeRelation')).toEqual({status:'revoked'});
+    const afterWorkRevocation=await requestBrowserAdmission(scope,'Codex',randomBytes(32).toString('hex'));
+    await expect(decideBrowserAdmission(scope,afterWorkRevocation.id,'approve',historicalWrite,480))
+      .rejects.toMatchObject({status:404});
+    await expect(db.query(fixture('schema-coop-browser-workday-rollback.sql')))
+      .rejects.toMatchObject({code:'23514'});
     await db.query('rollback');
   }finally{if(agent)await agent.end();await db.end();}
 });
