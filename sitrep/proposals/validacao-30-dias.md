@@ -89,3 +89,21 @@ Reservar 15 a 20 minutos por sessão, incluindo registro. Dez sessões iniciais 
 - [Contraproposta na #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8111709202): cinco relatos de dor em quinze entrevistas, quatro de cinco compreensões no celular em até três minutos, até três pilotos assistidos, dois concluindo sete dias com interesse em continuar, pagar ou indicar, uma transferência sem ponte e saída comprovada. Mede viabilidade assistida. Não somar esses casos ao teste autônomo nem abrir dois pilotos.
 - Parecer externo atribuído a Claude, transmitido pelo fundador em 27/12, sem verificação independente da autoria nesta sessão. Endossa a hipótese e pede janela justa, distinção entre sinal e aprovação e limite de esforço humano. Recomenda preservar a síntese no repositório. A decisão executiva continua pendente.
 - [HANDOFF técnico fixado](https://github.com/MMaia-jr/digitap/blob/33a6650/sitrep/HANDOFF.md). Beta 843ac9d com gate desligado no último registro. Navegação e GPT em 7fcf644 locais. O GOAL não exige aprovação deste plano para continuar dentro dos limites já autorizados. O uso externo depende da prontidão do produto.
+
+
+## 6. Sustentabilidade integral e magnitude distributiva — adendo em deliberação (27/12/2026)
+
+Parecer atribuído a Claude, transmitido pelo fundador, sem verificação independente da autoria nesta sessão. O objetivo proposto é magnitude de alcance, valor e impacto com distribuição desde a origem, sem tomar o patrimônio pessoal do fundador como medida de sucesso.
+
+**Reconciliação GPT:** essa direção já possui fundamento no [Contexto Mestre](../../docs/00-master-context.md), na [Diretriz Fundamental da Vida de 28/11](../../docs/digitap/DIGITAP-DIRETRIZ-FUNDAMENTAL-VIDA-2026-11-28.md) e no [Plano Mestre](../PROJECT_PLAN.md). Há soberania, reciprocidade e prosperidade compartilhada como requisitos, governança fundacional/provisória e mecanismos parciais de cooperação. Não está demonstrada uma estrutura societária distributiva consolidada, política efetiva de excedente, receita recorrente ou pegada energética mensurada. Reconciliar antes de propor novo instrumento.
+
+| Eixo | Três compromissos candidatos, a verificar |
+|---|---|
+| Econômico | Registrar dinheiro e tempo humano por realização; testar disposição a pagar sem cobrança não autorizada; evitar monetização por venda de dados ou aprisionamento. |
+| Social | Testar compreensão no celular em português; dispensar conta técnica do participante; registrar acesso, abandono e esforço de suporte. |
+| Ambiental | Registrar operações de inferência/reuso quando observáveis; distinguir custo computacional de energia e emissões; declarar indisponível qualquer pegada que não possa ser medida confiavelmente. |
+| Governança e cultura | Demonstrar consentimento e revogação no recorte autorizado; verificar custódia e saída com aquilo que a pessoa construiu; estudar propriedade, decisão coletiva e destinação de eventual excedente antes de assumir compromissos econômicos. |
+
+A métrica primária e os critérios de morte permanecem. Como evidência secundária, registrar por participante se conseguiu compreender a autoridade, recuperar ou levar o resultado e retirar acesso, sem declarar portabilidade ou exclusão integral inexistentes. Não somar indicadores secundários ao retorno qualificado. Benefício distribuído pode existir como conhecimento, capacidade, acesso e trabalho útil antes de haver excedente monetário. Não fixar percentuais de distribuição, metas energéticas, forma jurídica nem prometer receita sem evidência, viabilidade e decisão do fundador.
+
+Os modelos mencionados por Claude (propriedade orientada a propósito, cooperativas, commons e governança de dados) são referências para comparação futura, sem escolha jurídica ou nova frente. O GOAL técnico da #46 continua; não se condiciona ao desenho societário. A validação com pessoas e qualquer decisão comercial continuam a aguardar autoridade própria. Proposta, não decisão nem execução.
