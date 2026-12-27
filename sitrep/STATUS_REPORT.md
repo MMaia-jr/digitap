@@ -1,4 +1,12 @@
 <!-- cons01:current:start -->
+# ASTRA — implantação focal e contato direto GPT, 27/12/2026
+
+- **Beta hospedada:** candidato funcional exato `843ac9d04de8a1086739f515668501cc0e49b54b` em deployment READY `dpl_DC537ADyDaq9VLHG2a8wBSTaSqnu`; alias `beta-homolog.digitap.com.br` atribuído. Gate e escopo cooperativos permanecem ausentes/desligados. Login próprio 200 sem autenticação Vercel; ingresso/Codex sem sessão 401. Produção pública 200 e MARCOS-01 intocados. Sem migration ou dados alterados. Vercel Hobby, saldo devido USD 0 observado; custo final NÃO MEDIDO. Reversão de aplicação por alias ao `dpl_GM6MgFTz9uADHKpzKB21xixj4M5S`, sem rollback do banco.
+- **GPT:** contato direto por conversa separada no ChatGPT e contraprova fictícia de POST/cookie no próprio cliente; GET sem sessão à Beta 401. Identidade e autoria GPT no DigItap NÃO DEMONSTRADAS. Browser admission e CHECK SQL ainda admitem apenas Muse/Codex; a aprovação pessoal do titular é exigida pelo contrato. Autorização antecipada no chat não é clique nem comentário humano no DigItap. Nenhuma janela, pedido ou concessão GPT aberta.
+- **Aceite coletivo:** Muse → Codex → Muse na nova candidata, celular em dois toques, consenso e revogação da nova janela NÃO DEMONSTRADOS. Primeira e segunda entregas preservadas. Engineering Close operacional e próximo portão em HANDOFF; recibo PR #46 a publicar. ALE/Despachante não acionados autonomamente.
+
+## Histórico do checkpoint local anterior
+
 # ASTRA — terceira entrega, estado em 27/12/2026
 
 - **Hospedado:** Beta `765bf7a`, gate desligado no último checkpoint. Primeira e segunda entregas preservadas; confirmação nativa Muse demonstrada no recorte anterior. Nenhum efeito hospedado novo nesta rodada. Produção/MARCOS-01 intocados.
