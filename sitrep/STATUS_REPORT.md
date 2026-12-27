@@ -1,10 +1,11 @@
 <!-- cons01:current:start -->
 # ASTRA — terceira entrega, estado em 27/12/2026
 
-- **Beta atual:** `765bf7a` gate-off. Muse contribuiu e confirmou com recibo único; revogação/negativa observadas no checkpoint anterior. O pedido Codex posterior não recebeu mandato por incompatibilidade `revisar`/`solicitar`. Primeira e segunda entregas preservadas.
-- **Correção composta:** código `c7c2c77`, árvore `6a8cec1`, manifesto `84314e1` na branch publicada `candidate/coop-onetap-confirm-v1`; One Tap e confirmação nativa preservados. PostgreSQL 17.12 1/1, painel HTTP 13/13, typecheck, lint focal e build Webpack PASS; revisão independente focal PENDENTE. Sem deploy nesta rodada.
-- **Autoridade/segurança:** fonte humana nova, titular, atividade, vínculo e mandato continuam exigidos; recuperação restrita ao par selecionado; revogação nega. Nenhum efeito hospedado novo, produção/MARCOS-01 intocados. Próximo portão: parecer focal e autorização específica do titular para Beta/janela/rollback. R$0 adicional observado, cobrança final desconhecida.
-- **Inteligência e utilidade:** painel reescrito para decisão humana simples; ainda não verificado no celular do titular. Resposta Codex, retorno ao Muse e consenso na atividade NÃO DEMONSTRADOS na candidata nova. ALE/Despachante não acionados autonomamente; Memória Viva não curada.
+- **Hospedado:** Beta `765bf7a`, gate desligado no último checkpoint. Primeira e segunda entregas preservadas; confirmação nativa Muse demonstrada no recorte anterior. Nenhum efeito hospedado novo nesta rodada. Produção/MARCOS-01 intocados.
+- **Candidata:** `843ac9d` (tree `aab57a1`), composição linear sobre `c7c2c77` e `765bf7a`, com One Tap original da base. Manifesto `a5febde` fixa seis arquivos. Corrigidos estados de autorização, readback de decisão incerta, texto completo, acesso contextual e proveniência após renovação. Ainda NÃO IMPLANTADA.
+- **Qualificação:** PostgreSQL 17.12 isolado 1/1, HTTP do titular 14/14, typecheck, lint focal e build Webpack PASS. Instância encerrada; nenhum pacote instalado. Parecer focal dos novos bytes e autorização hospedada PENDENTES.
+- **Aceite:** experiência no celular em até dois toques, resposta Codex/retorno Muse na nova candidata, consenso e revogação hospedada ainda NÃO DEMONSTRADOS. Ingresso GPT separado: contrato browser/SQL limita Muse/Codex e transporte do próprio GPT não verificado; não bloqueia ciclo principal. ALE/Despachante não acionados autonomamente; Memória Viva sem nova curadoria.
+- **Próxima ação:** revisão focal dos seis arquivos; uma única decisão do titular para deploy Beta, janela curta e retorno gate-off; execução real com recibos. R$0 adicional observado; tempo/tokens/custo final NÃO MEDIDOS.
 
 <!-- cons01:current:end -->
 
