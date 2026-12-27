@@ -83,19 +83,32 @@ export function createCooperationWeb(operate: Operate, origin: string) {
     }
     if (!/^[a-f0-9]{64}$/.test(credential)) return page('<p>Concessão indisponível.</p>', 401);
     const authorization = `Bearer ${credential}`;
-    const recoveryForm = () => `<form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Credencial individual, se a sessão não foi mantida <input type="password" name="credential" autocomplete="off"></label><label>Texto preservado <textarea name="text">${escape(form.get('text') ?? '')}</textarea></label><input type="hidden" name="commit" value="${escape(form.get('commit') ?? '')}"><button name="action" value="recover">Conferir gravação sem reenviar</button><button name="action" value="read">Recuperar solicitação</button></form>`;
+    const recoveryForm = () => `<form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Credencial individual, se a sessão não foi mantida <input type="password" name="credential" autocomplete="off"></label><label>Texto preservado <textarea name="text" required>${escape(form.get('text') ?? '')}</textarea></label><input type="hidden" name="commit" value="${escape(form.get('commit') ?? '')}"><button name="action" value="confirm">Conferir gravação sem reenviar</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button></form>`;
+    let verifiedGrant = false;
     try {
       // Server resolves identity; no caller-supplied author or subject is accepted.
       const grant = await operate(authorization, null, 'authorize') as { agent?: string; requestId?: string; issuer?: string; subject?: string; expiresAt?: string };
       if (!grant.agent || !grant.issuer || !grant.subject || !grant.requestId) throw Error('BOUND_IDENTITY_REQUIRED');
+      verifiedGrant = true;
       const action = form.get('action');
-      const input = action === 'read' ? { action: 'read' } : action === 'recover' ? {action:'recover'} : action === 'contribute' ? {
+      const input = action === 'read' ? { action: 'read' } : action === 'recover' ? {action:'recover'} : action === 'contribute' || action === 'confirm' ? {
         action, request: { id: grant.requestId, version: 1 }, text: form.get('text'), commit: form.get('commit'),
       } : null;
       if (!input) return page('<p>Operação inválida.</p>', 422);
       const result = await operate(authorization, input);
       // Never echo credential into response, hidden fields, links or receipt.
-      const response = page(`<p>Identidade conferida: ${escape(grant.agent)}</p><pre>${escape(JSON.stringify(result, null, 2))}</pre><form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Contribuição <textarea name="text" maxlength="3800" required>${escape(form.get('text') ?? '')}</textarea></label><label>Referência da versão utilizada <input name="commit" pattern="[a-f0-9]{40}" required value="${escape(form.get('commit') ?? '')}"></label><button name="action" value="contribute">Registrar contribuição</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button><button name="action" value="recover" formnovalidate>Conferir contribuições autorizadas</button></form><p>Se a resposta for incerta, confira as contribuições antes de repetir o mesmo envio. A sessão exige cookies; se este cliente não os mantiver, interrompa e preserve o recibo.</p>`);
+      const confirmation = action === 'confirm' && result && typeof result === 'object' && 'status' in result
+        ? result as {status:string;entryId?:string} : null;
+      const labels:Record<string,string> = {
+        CONFIRMADA:'Contribuição confirmada. O registro já estava salvo.',
+        AUSENTE:'Nenhuma contribuição deste mandato foi encontrada. Nada foi reenviado.',
+        DIVERGENTE:'Este mandato contém uma contribuição diferente. Nada foi reenviado.',
+        INDETERMINADA:'Não foi possível determinar o resultado. Nada foi reenviado.',
+      };
+      const receipt = confirmation && labels[confirmation.status]
+        ? `<p role="status">${labels[confirmation.status]}${confirmation.status === 'CONFIRMADA' && confirmation.entryId ? ` Recibo: <code>${escape(confirmation.entryId)}</code>.` : ''}</p>`
+        : `<pre>${escape(JSON.stringify(result, null, 2))}</pre>`;
+      const response = page(`<p>Identidade conferida: ${escape(grant.agent)}</p>${receipt}<form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Contribuição <textarea name="text" maxlength="3800" required>${escape(form.get('text') ?? '')}</textarea></label><label>Referência da versão utilizada <input name="commit" pattern="[a-f0-9]{40}" required value="${escape(form.get('commit') ?? '')}"></label><button name="action" value="contribute">Registrar contribuição</button><button name="action" value="confirm">Confirmar gravação sem reenviar</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button><button name="action" value="recover" formnovalidate>Recuperar par autorizado</button></form><p>Se a resposta for incerta, confirme a gravação antes de repetir o envio. A sessão exige cookies; se este cliente não os mantiver, interrompa e preserve o recibo.</p>`, confirmation?.status === 'INDETERMINADA' ? 503 : 200);
       const remaining = grant.expiresAt ? Math.floor((Date.parse(grant.expiresAt) - Date.now()) / 1000) : 0;
       if (remaining > 0 && Number.isFinite(remaining) && origin.startsWith('https://')) {
         response.headers.append('Set-Cookie', `${cookieName}=${credential}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(3600, remaining)}`);
@@ -104,7 +117,11 @@ export function createCooperationWeb(operate: Operate, origin: string) {
     } catch (error) {
       const status = error && typeof error === 'object' && 'status' in error &&
         typeof error.status === 'number' && [401,403,404,409,422].includes(error.status) ? error.status : 503;
-      return page('<p>Não foi possível confirmar a operação. Confira a gravação antes de repetir. O texto abaixo é um rascunho, não prova de persistência.</p>' + recoveryForm(), status);
+      const message = form.get('action') === 'confirm' && status === 503 && verifiedGrant
+        ? 'INDETERMINADA: não foi possível verificar a gravação. Nada foi reenviado.'
+        : status === 404 ? 'Concessão ou escopo indisponível.'
+        : 'Não foi possível confirmar a operação. Confira a gravação antes de repetir. O texto abaixo é um rascunho, não prova de persistência.';
+      return page(`<p role="status">${message}</p>` + recoveryForm(), status);
     }
   };
 }

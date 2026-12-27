@@ -42,6 +42,44 @@ it('devolve apenas a mensagem selecionada e registra a leitura no mandato', asyn
 });
 
 const publish = { action: 'contribute', request: { id, version: 1 }, text: 'Alteração verificada.', commit: 'c'.repeat(40) };
+const confirm = { ...publish, action: 'confirm' };
+
+it('confirma o efeito exato por leitura, sem inserir, marcar leitura ou emitir recibo novo', async () => {
+  const prior = { id, text: publish.text, commit: publish.commit };
+  const { operation, query } = fixture([mandate], [prior], [mandate], [prior]);
+  expect(await operation('Bearer ' + token, confirm)).toEqual({ status: 'CONFIRMADA', entryId: id });
+  expect(await operation('Bearer ' + token, confirm)).toEqual({ status: 'CONFIRMADA', entryId: id });
+  expect(query.mock.calls.map(([sql]) => sql)).toEqual([
+    expect.stringContaining('for update of m'), expect.stringContaining('where mandato_codex_id=$1'),
+    expect.stringContaining('for update of m'), expect.stringContaining('where mandato_codex_id=$1'),
+  ]);
+});
+
+it('classifica ausência e divergência apenas dentro do mandato autorizado', async () => {
+  const { operation, query } = fixture([mandate], [], [mandate], [{ id, text: 'Outro texto', commit: publish.commit }]);
+  expect(await operation('Bearer ' + token, confirm)).toEqual({ status: 'AUSENTE' });
+  expect(await operation('Bearer ' + token, confirm)).toEqual({ status: 'DIVERGENTE' });
+  expect(query.mock.calls.some(([sql]) => /^\s*(insert|update|delete)\b/i.test(sql))).toBe(false);
+});
+
+it('nega escopo alheio, revogação e expiração antes da consulta de confirmação', async () => {
+  const outside = fixture([mandate]);
+  await expect(outside.operation('Bearer ' + token, { ...confirm, request: {id:'22222222-2222-4222-8222-222222222222',version:1} })).rejects.toMatchObject({status:404});
+  expect(outside.query).toHaveBeenCalledTimes(1);
+  const revoked = fixture([]);
+  await expect(revoked.operation('Bearer ' + token, confirm)).rejects.toMatchObject({status:404});
+  expect(revoked.query).toHaveBeenCalledTimes(1);
+  const expired = fixture([{...mandate,expires:new Date(0)}]);
+  await expect(expired.operation('Bearer ' + token, confirm)).rejects.toMatchObject({status:404});
+  expect(expired.query).toHaveBeenCalledTimes(1);
+});
+
+it('classifica falha de leitura autorizada como indeterminada sem reenvio', async () => {
+  const query = vi.fn().mockResolvedValueOnce({rows:[mandate]}).mockRejectedValueOnce(new Error('read failed'));
+  const operation = createCodexGroupOperation(run => run({query} as Sql));
+  expect(await operation('Bearer ' + token, confirm)).toEqual({status:'INDETERMINADA'});
+  expect(query).toHaveBeenCalledTimes(2);
+});
 
 it('recusa contribuição sem leitura registrada ou com versão divergente', async () => {
   const { operation, query } = fixture([{ ...mandate, read: false }], [mandate]);
