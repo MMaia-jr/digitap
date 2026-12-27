@@ -1,5 +1,12 @@
 <!-- cons01:current:start -->
 
+## Retomada de 27/12/2026 · estratégia #16 e execução #46
+
+**Direção em convergência** — [Muse CEO](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8110558474) propõe que a pessoa encontre a conversa, entenda o pedido, decida e recupere o resultado sem transportar mensagens.
+**GOAL em curso** — manter a terceira entrega na [PR #46](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8111818963). Para retomar, consultar o [checkpoint técnico de 27/12](https://github.com/MMaia-jr/digitap/blob/33a6650/sitrep/HANDOFF.md), posterior aos registros de 26/12 abaixo. Beta 843ac9d com gate desligado, GPT 7fcf644 local, backup atualizado pendente.
+**[Proposta em deliberação](proposals/validacao-30-dias.md)** — três de dez participantes com duas retomadas espontâneas em dias distintos e troca de IA em pelo menos uma. Aguarda decisão de Marcos Maia. Nenhum recrutamento, coleta ou mudança de precedência autorizado por este registro.
+
+
 ## Fechamento da ressalva de fonte humana — 26/12/2026
 
 Candidata final local `41b462b0e50bc45fb132ec3bb73ef3f35b5003a5`, derivada de `9cf256d`. Correção acordada `human.id <> $6` usa `sourceId` como sexto parâmetro; fixture comprova fonte humana nova distinta da origem humana histórica e `continuationId` é a resposta Codex real. `recover` verifica `human.tipo='comentario'` e retorna somente Muse+Codex, sem `latest_review`. Três arquivos/7 testes unitários focais PASS; integração PostgreSQL 17.12 descartável PASS, incluindo migration/FK, recuperação exata, negativa histórica, revogação e rollback antes/depois de proveniência; typecheck/diff check PASS. Harness reutiliza Vitest 5.1.0 existente, socket Unix privado, TCP desativado, symlink temporário com cleanup e shutdown por trap. Manifesto/hashes e recibo focal: [PR #46 #8099742658](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8099742658); diff de código/testes/harness SHA `333852df7477fea9798e85073975d926d6ba7fbbb21e260624487ac482f72aa0`. Learning loop aplicado: decisão → condição SQL → contraprova unitária/integrada → recibo; isso prova aplicação neste caso, não aprendizagem geral do ALE.

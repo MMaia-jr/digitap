@@ -1,0 +1,91 @@
+# Validação de continuidade em 30 dias
+
+**Proposta de 27/12/2026 · Em deliberação · Execução não autorizada.** Marcos Maia decide. Publicar este protocolo não inicia recrutamento, coleta, cobrança, alteração da Beta ou promoção. Orçamento adicional de R$ 0. [Estratégia #16](https://github.com/MMaia-jr/digitap/issues/16) · [Execução técnica #46](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8111818963).
+
+## 1. Hipótese, métrica e decisão
+
+De dez pessoas que usam pelo menos duas IAs e reconstruíram trabalho interrompido nos últimos 30 dias, ao menos três voltarão ao DigItap por conta própria em dois dias distintos após o primeiro uso, avançando um trabalho registrado. Em pelo menos uma dessas retomadas usarão uma IA diferente da inicial.
+
+**Número único:** pessoas distintas que cumpriram todos os requisitos. Uma pessoa vale uma unidade. Cada retomada deve recuperar informação anterior e gerar uma decisão, contribuição ou entrega nova. Excluir lembretes, prêmio, demonstração, ajuda na retomada e transporte pela equipe. Abrir a página ou importar conteúdo não conta. Registrar separadamente cópia manual pela pessoa e transferência pelo produto. A primeira pode contar para utilidade individual, mas não prova automação ou cooperação nativa.
+
+Fixar os dez primeiros elegíveis que iniciam a sessão, inclusive abandonos. Não substituir desistentes. Contar os 14 dias civis seguintes à primeira sessão de cada participante, em horário de Brasília. Desconsiderar o dia de entrada e retornos posteriores para comparação. Sem dez observações possíveis por falha de acesso ou prazo, o resultado de mercado é inconclusivo. Documentar a falha operacional.
+
+| Marco proposto | Limiar e consequência |
+|---|---|
+| D7 · 03/01 | Uma pessoa externa acessa espaço próprio, salva e recupera exemplo fictício isolado. Se falhar, suspender exposição. |
+| D14 · 10/01 | Dez qualificados e sete primeiros usos sem ajuda. Abaixo de dez, reprovar o método de recrutamento. Abaixo de sete entre dez, rever entrada. |
+| D21 · 17/01 | Dois participantes com ao menos um retorno espontâneo. Abaixo disso, suspender desenvolvimento adicional e investigar após a observação. Não encerrar janelas individuais antes do prazo. |
+| D30 · 26/01 | Zero encerra esta tese no segmento. Um ou dois ficam abaixo da hipótese, mas são sinal fraco a investigar sem expansão. Três ou quatro justificam propor nova amostra de vinte. Cinco ou mais justificam propor teste comercial. |
+| D30 · oferta hipotética | Menos de duas intenções de contratar por R$ 15/mês exige rever a oferta. Intenção não é pagamento. |
+| D60 · 25/02, se mantida a data inicial | Só com oferta comercial autorizada e disponível, menos de três pagantes independentes encerra essa assinatura. Sem oferta, receita não testada. |
+
+Datas ilustrativas de 28/12/2026 a 26/01/2027. Se o início mudar, recalcular antes do recrutamento. Sugestão após o parecer externo de 27/12: preservar a janela igual de 14 dias. Com última entrada em D12, D26 fecha a observação. Se houver atraso, o fundador pode optar antes do início por 45 dias, até 10/02, com última entrada em D27 e observação até D41. Não mover a meta depois de ver resultados.
+
+## 2. Calendário proposto e prova por dia
+
+Atribuições propostas, sem presumir disponibilidade ou execução. Codex trabalha no GOAL existente. A pessoa responsável por entrevistas não transporta mensagens entre inteligências. Recrutamento depende de autorização própria. Dados reais dependem de isolamento, consentimento por finalidade e destino, saída, apagamento e suporte demonstrados. Na falta deles, usar somente exemplo fictício e manter o resultado de mercado em aberto.
+
+| Dia | Data | Responsável e ato | Evidência mínima |
+|---|---|---|---|
+| 1 | 28/12 | GPT e fundador fixam protocolo e iniciam triagem se autorizada | Versão datada e primeiro contato consentido |
+| 2 | 29/12 | Codex mapeia acesso, atividade, conversa e recuperação | Telas e bloqueios |
+| 3 | 30/12 | Entrevistador e GPT examinam duas perdas recentes | Dois episódios ou negativas |
+| 4 | 31/12 | Codex e GPT delimitam jornada mínima existente | Percurso reproduzível |
+| 5 | 01/01 | Muse avalia compreensão no celular | Pontos de abandono |
+| 6 | 02/01 | Codex trata exclusivamente impedimento autorizado | Delta e evidência focal ou bloqueio |
+| 7 | 03/01 | Codex e GPT conferem espaço independente | Exemplo isolado recuperado ou interrupção |
+| 8 | 04/01 | Entrevistador observa duas sessões | Duas fichas |
+| 9 | 05/01 | Observar duas novas sessões | Quatro fichas |
+| 10 | 06/01 | Observar duas novas sessões | Seis fichas |
+| 11 | 07/01 | Observar duas novas sessões | Oito fichas |
+| 12 | 08/01 | Observar duas novas sessões | Dez fichas e datas de fechamento |
+| 13 | 09/01 | GPT e Codex conferem evidência inicial | Origem, objetivo e recuperação por código |
+| 14 | 10/01 | GPT aplica critérios de entrada | Qualificados e ativações independentes |
+| 15 | 11/01 | GPT verifica retorno sem contato | Contagem datada |
+| 16 | 12/01 | GPT verifica avanço | Tipo de resultado novo |
+| 17 | 13/01 | Codex classifica falhas técnicas | Impedimentos observados |
+| 18 | 14/01 | Muse e GPT comparam alternativa habitual em dois exemplos fora da amostra | Tempo, erros e esforço |
+| 19 | 15/01 | GPT confere origem e destino | Trocas documentadas |
+| 20 | 16/01 | Claude e GPT revisam duplicidades e indução | Exclusões justificadas |
+| 21 | 17/01 | GPT e fundador aplicam limiar intermediário | Decisão datada |
+| 22 | 18/01 | GPT verifica segundo trabalho espontâneo | Contagem separada |
+| 23 | 19/01 | GPT e Codex conferem intervenções | Minutos humanos e atos assistidos |
+| 24 | 20/01 | GPT compara histórico, notas e documentos | Alternativas observadas |
+| 25 | 21/01 | Codex examina consumo disponível | Custo medido ou desconhecido |
+| 26 | 22/01 | GPT encerra última janela prevista | Dez períodos comparáveis ou lacunas |
+| 27 | 23/01 | Entrevistador ouve quem voltou | Motivos agregados |
+| 28 | 24/01 | Ouvir desistências e consultar interesse de todos pela oferta hipotética | Motivos e intenções separados |
+| 29 | 25/01 | Claude e Muse contestam interpretação | Divergências e limites |
+| 30 | 26/01 | GPT consolida e fundador decide | Número final, exclusões e decisão |
+
+**Alternativa de 45 dias, somente se escolhida previamente.** D13–D27 são dias de triagem complementar até dez entradas, sem substituir abandonos. A cada dia o entrevistador registra admissões e o GPT atualiza os prazos. D28–D41 o GPT confere diariamente os mesmos observáveis de D13–D26, com defasagem de 15 dias. D42–D45 repetem a sequência final de entrevistas, contestação e decisão de D27–D30 uma única vez. O marco de receita continua condicionado à oferta.
+
+## 3. Limites de construção
+
+| Fora do experimento | Por quê |
+|---|---|
+| Chat, modelo próprio, aplicativo nativo e reformulação integral | Avaliar primeiro a jornada web existente |
+| Importador universal, dez integrações, busca vetorial | Duas IAs e trecho autorizado permitem testar utilidade |
+| Identidade, projetos, infraestrutura ou protocolos paralelos | Reutilizar atividade, autorização e recibos |
+| Marketplace, expansão de ALE e automação geral | Não explicam por si o retorno |
+| Checkout, PIX, cobrança e publicidade paga | Sem autorização comercial ou orçamento |
+| Nova homologação geral | Verificar somente lacunas materiais e preservar controles aprovados |
+
+## 4. Sessão, comparação e privacidade
+
+Reservar 15 a 20 minutos por sessão, incluindo registro. Dez sessões iniciais e dez finais consomem até 400 minutos antes de triagem e suporte. Registrar tempo total do fundador e da equipe. O teto sugerido pelo Muse é menos de seis horas de suporte por realização. Interromper o atendimento assistido ao atingir esse teto ou se depender de Marcos como ponte. Esse limite não demonstra sustentabilidade.
+
+1. Antes de apresentar o produto, perguntar “O que você precisou refazer recentemente?”, “O que continuaria primeiro?” e “O que nunca deixaria outra IA ver?”. Pedir data, alternativa usada e tempo perdido. Se copiar e colar resolve, registrar a resposta e não induzir demanda. Uma negativa individual não encerra a tese.
+2. “Escolha uma tarefa sua. Guarde o necessário para continuar amanhã. Mostre o que pretende compartilhar e com quem.” Observar sem guiar. Após dois minutos de bloqueio, oferecer ajuda e marcar o uso como assistido.
+3. “Feche, volte e mostre o próximo passo. Como continuaria com outra inteligência?” Registrar origem, objetivo, decisão e próximo passo. Não prometer recuperar conversa apagada. Deixar o uso livre, sem lembrar a pessoa de voltar.
+4. Após os 14 dias, perguntar “O que fez você voltar ou desistir?”, “Como faria sem o DigItap?” e “Contrataria por R$ 15 mensais?”. Separar intenção, autorização de contato e pagamento.
+5. Comparar com um documento comum. Num orçamento fictício, distinguir preço sugerido de R$ 2.500, decisão de R$ 2.800, revisão e versão aprovada. Medir tempo, erro e preferência. Um relato colado não certifica autoria de terceiros.
+
+**Diário de campo vazio.** Nenhuma entrevista ou adesão registrada por esta proposta. Guardar evidência consentida em custódia privada com código, data, motivo, ajuda, minutos, origem/destino e tipo de avanço. Publicar somente sínteses agregadas autorizadas, sem nomes, transcrições, links privados ou identificadores correlacionáveis. Ausência de medição não equivale a zero.
+
+## 5. Deliberação e continuidade
+
+- [Muse CEO](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8110558474) e [TxAI](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8110637381) priorizam chegar à atividade, entender, autorizar ou negar, recuperar recibo e revogar sem transportar mensagens. Direção convergente, sem declarar aprovação do protocolo.
+- [Contraproposta na #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8111709202): cinco relatos de dor em quinze entrevistas, quatro de cinco compreensões no celular em até três minutos, até três pilotos assistidos, dois concluindo sete dias com interesse em continuar, pagar ou indicar, uma transferência sem ponte e saída comprovada. Mede viabilidade assistida. Não somar esses casos ao teste autônomo nem abrir dois pilotos.
+- Parecer externo atribuído a Claude, transmitido pelo fundador em 27/12, sem verificação independente da autoria nesta sessão. Endossa a hipótese e pede janela justa, distinção entre sinal e aprovação e limite de esforço humano. Recomenda preservar a síntese no repositório. A decisão executiva continua pendente.
+- [HANDOFF técnico fixado](https://github.com/MMaia-jr/digitap/blob/33a6650/sitrep/HANDOFF.md). Beta 843ac9d com gate desligado no último registro. Navegação e GPT em 7fcf644 locais. O GOAL não exige aprovação deste plano para continuar dentro dos limites já autorizados. O uso externo depende da prontidão do produto.
