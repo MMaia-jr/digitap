@@ -40,6 +40,37 @@ Quando houver aprendizado material a transmitir, use as sete perguntas [ganha-ga
 
 Sem conhecimento novo após comparação suficiente, registre no checkpoint "nenhuma nova memória necessária", com as fontes consultadas e eventuais lacunas. Uma futura automação pode sugerir candidatas no fechamento, mas nunca importar sem a decisão humana pertinente.
 
+## Reconciliar o patrimônio reutilizável das ENGs
+
+Durante o fechamento já previsto, confrontar somente os instrumentos pertinentes
+à missão e os deltas de aprendizagem ainda locais (worktrees, skills específicas
+do projeto, scripts, procedimentos e regressões autorizadamente acessíveis) com
+a versão da main. Esta reconciliação faz parte do Engineering Close, não é uma
+auditoria integral, um novo GOAL ou um portão adicional de entrega.
+
+1. Identificar novidade material e dependências por caminho, SHA/hash e prova
+   existente. Equivalente na main: referenciar. Não acessível: NÃO VERIFICADO;
+   atribuir a conferência ao executor que possui acesso legítimo, sem solicitar
+   transporte manual ao fundador.
+2. Regra permanente vai ao AGENTS; procedimento à skill/guia existente; instrumento
+   independente e regressão a Operations/tests. Preferir o próprio artefato
+   reutilizável sanitizado, com entradas configuráveis, precondições, resultados
+   negativos e recuperação; não depender de caminhos pessoais, instalação ou
+   credencial específica. Não alterar um script qualificado só para torná-lo
+   portátil sem evidência e autorização. Código ou instrumento acoplado à
+   candidata fica na PR até integração autorizada; preservar versão e localizador.
+3. Separar publicação de patrimônio de promoção de produto. Backups, segredos,
+   dados pessoais, logs brutos e acervo restrito permanecem na custódia legítima;
+   referenciar a capacidade e o limite em resumo sanitizado, não copiar bytes
+   privados. Integrar à main apenas o delta autorizado e independente em commit
+   documental/de engenharia seletivo, com verificação proporcional ao delta.
+   Não reexecutar testes de produto aprovados nem fazer merge da candidata.
+4. No checkpoint, citar o commit da main e o remanescente local/privado ou
+   dependente da PR, com motivo e destino. Não declarar reconciliação completa
+   sem conferência das fontes realmente acessíveis. Se a cota ameaçar terminar,
+   preservar imediatamente o checkpoint e o próximo ato; retomar a entrega
+   antes de qualquer inventário não imprescindível.
+
 ## Recuperar e escolher o necessário
 
 1. Confira HEAD, branch, `git status --short` e arquivos staged. Compare com a base

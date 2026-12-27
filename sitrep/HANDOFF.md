@@ -38,6 +38,8 @@ A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) guarda debate e par
 
 **Encerramento de revisão (27/12, autorização do fundador):** aplicar [PASS encerra o escopo revisado](../AGENTS.md#homologação-independente) e [procedimento ENG-08](../docs/COMO-REVISAR-ENTREGAS.md#encerramento-da-revisão--pass-é-pass). Não reabrir a qualificação local de `7fcf644` sem evidência material nova. O próximo ato da PR #46 é superar o portão de backup atualizado/restaurado, não nova revisão geral; demais gates e autorizações permanecem. Muse/Claude/GPT consolidam apenas impedimentos materiais; Codex executa o GOAL vigente.
 
+**Patrimônio ENG — reconciliação incorporada ao Engineering Close (27/12):** autorização do fundador para preservar seletivamente na main o aprendizado reutilizável e independente que ainda estiver local, sem atrasar a PR #46. GPT recuperou as microinstruções registradas no [HANDOFF técnico fixado em 353ac94](https://github.com/MMaia-jr/digitap/blob/353ac94/sitrep/HANDOFF.md); AGENTS e skill Engineering Close passam a orientar reconciliação no fechamento já previsto. Codex confere os bytes locais pertinentes (skills, scripts, procedimentos, regressões), registra o delta e integra apenas o que puder ser sanitizado e separado da candidata; o restante fica referenciado na PR/custódia restrita. A extensão do acervo exclusivamente local NÃO VERIFICADA pelo GPT; a execução técnica mantém prioridade, sem novo portão ou frente.
+
 <!-- cons01:current:end -->
 
 ## Checkpoint anterior da main (22/12/2026) — histórico, não autorização vigente
