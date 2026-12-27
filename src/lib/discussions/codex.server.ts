@@ -167,7 +167,8 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
           // Browser admission authorizes an exact request chain, never group history.
           // A current grant may read its counterpart's immutable prior contribution
           // after the counterpart has expired; revocation still denies its own calls.
-          const {rows} = await db.query(`
+          const {rows} = await db.query<{responseCount:number;id:string;text:string;author:string;commit:string;
+            activityId:string|null;source:string;mandateId:string}>(`
             with requester as (
               select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
               where m.id=$2 and m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT') and m.finalidade='solicitar'
@@ -194,13 +195,16 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
                 and ($3 in ('Muse/TxAI','GPT') or m.id=$2)
             )
             select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
+              (select count(*)::int from responses) as "responseCount",
               c.atividade_id as "activityId",m.solicitacao_id as source,m.id as "mandateId"
             from public.comentarios_grupo_privado c
             join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
             where c.grupo_id=$1 and (c.id in (select id from request)
               or m.id in (select id from responses))
             order by c.criado_em,c.id`,[mandate.group_id,mandate.id,agent]);
-          return {agent,entries:rows};
+          if(agent==='GPT'&&rows.some(row=>row.responseCount>1))throw denied();
+          return {agent,entries:rows.map(row=>({id:row.id,text:row.text,author:row.author,
+            commit:row.commit,activityId:row.activityId,source:row.source,mandateId:row.mandateId}))};
         }
         if (firstSlot && window?.museFirst) {
           // A currently active member of the exact pair may recover both immutable historical entries.

@@ -365,6 +365,17 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
     expect(((await operate('Bearer '+gptCodexSecret,{action:'recover'})) as {entries:{author:string}[]})
       .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
+    const extraBinding=(await db.query<{id:string}>(`insert into public.vinculos_clientes_coop
+      (agente,emissor,sujeito_externo) values('Codex','legacy-test-v1',$1) returning id`,[randomUUID()])).rows[0].id;
+    const extraMandate=(await db.query<{id:string}>(`insert into public.mandatos_codex_grupo
+      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
+      values($1,$2,$3,clock_timestamp()+interval '5 minutes','Codex','responder',$4) returning id`,
+      [group,gptWrite.entryId,digest(randomBytes(32).toString('hex')),extraBinding])).rows[0].id;
+    await db.query(`insert into public.comentarios_grupo_privado
+      (grupo_id,mandato_codex_id,autor_nome,pedido_id,tipo,texto,evidencia_commit,atividade_id)
+      values($1,$2,'Codex',$2,'comentario','Outra resposta contratual',$3,$4)`,
+      [group,extraMandate,'e'.repeat(40),activity]);
+    await expect(operate('Bearer '+gptSecret,{action:'recover'})).rejects.toMatchObject({status:404});
     const gptContinuationSecret=randomBytes(32).toString('hex');
     const gptContinuation=await requestBrowserAdmission(scope,'GPT',gptContinuationSecret);
     expect(await decideBrowserAdmission(scope,gptContinuation.id,'approve','inline',15,undefined,gptCodexWrite.entryId,true))
