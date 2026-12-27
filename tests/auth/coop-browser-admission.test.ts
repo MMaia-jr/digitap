@@ -191,10 +191,10 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
     sources:[],relations:[],continuations:[{id:answer,text:'Resposta Codex autorizável'}]});
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await view.text();
-  expect(html).toContain('Sua decisão registra automaticamente a autorização');
+  expect(html).toContain('Sua aprovação fica registrada aqui automaticamente');
   expect(html).toContain('name="source" value="inline"');
   expect(html).toContain('Você não precisa escrever uma mensagem');
-  expect(html).toContain('Aprovar e lembrar este cliente');
+  expect(html).toContain('Permitir voltar a este trabalho');
   expect(html).not.toContain('name="continuation" required');
   expect(html).toContain(`value="${answer}"`);
   expect(html).toContain('name="remembered"');
@@ -220,7 +220,7 @@ it('relação ativa permanece revogável quando seu pedido não consta entre os 
     relations:[{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Muse/TxAI',subject:'cliente autorizado',request_id:requestId}]});
   const response=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await response.text();
-  expect(html).toContain('Autorizações lembradas');
+  expect(html).toContain('Podem voltar sem nova aprovação');
   expect(html).toContain(`name="id" value="${requestId}"`);
   expect(html).toContain('value="revokeRelation"');
 });
