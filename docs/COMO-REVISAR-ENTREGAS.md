@@ -40,6 +40,34 @@ não prova independência; revisores não recebem permissões maiores por sua fu
    SitRep/handoff é obrigatório mesmo com FAIL/BLOCKED: registrar evidências,
    pendências e próxima ação, sem apresentá-lo como entrega aprovada.
 
+## Encerramento da revisão — PASS é PASS
+
+Regra transversal ENG-01/04/08/09/10, aplicável ao recorte autorizado de qualquer
+entrega. Uma rodada consolidada de revisão por incremento, seguida de verificação
+focal das correções quando necessárias; não abrir nova rodada geral por rotina.
+
+- Antes da rodada, o autor reúne critérios observáveis de aceite e riscos pertinentes
+  (inclusive casos negativos, autoridade, concorrência, integridade, persistência,
+  rollback e coerência entre código e testes, quando aplicáveis). Reutilizar
+  provas ainda válidas; não exigir controles sem pertinência.
+- Revisores fazem suas leituras independentes na mesma rodada, pelos papéis e modalidades
+  necessários. O coordenador consolida uma lista única de achados, deduplicada por
+  causa/contrato, com versão, evidência, gravidade e disposição. A ausência de
+  achados materiais é resultado válido; não inventar achado nem inferir leitura.
+- O executor corrige impedimentos materiais e prova apenas o delta e as regressões
+  afetadas. Se não há impedimento e os gates obrigatórios do recorte passam,
+  registrar PASS, SHA/hash, escopo e limites, encerrar a revisão e avançar ao
+  próximo ato autorizado. Não condicionar avanço a parecer redundante.
+- Reabertura é exceção: somente evidência nova e concreta de risco material ou
+  violação do contrato, segurança, integridade dos dados, autoridade ou condição
+  obrigatória de aceite. Registrar evidência, consequência, escopo mínimo e
+  responsável; preservar FAIL/BLOCKED enquanto o impedimento subsistir. Não
+  transformar suspeita, preferência ou mudança de opinião em bloqueio automático.
+- Melhorias não impeditivas ficam registradas no instrumento/backlog existente,
+  sem abrir nova frente. Nenhum limite de rodadas permite ignorar impedimento
+  material, dispensar gates obrigatórios, aceitar risco não delegado, confundir
+  PASS local com homologação hospedada ou promover sem autorização.
+
 ## Ciclo de vida das Pull Requests
 
 Use a descrição da PR e suas revisões como registro. Referencie a Issue de origem,

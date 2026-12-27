@@ -85,6 +85,8 @@ Esta é uma regra de passagem sobre os instrumentos existentes, não uma integra
 
 - Para revisão de engenharia, use o [procedimento proporcional](docs/COMO-REVISAR-ENTREGAS.md): distinguir defeito, risco e sugestão; resolver divergências por contrato e evidência. Ele não substitui os gates de produto abaixo.
 
+- **PASS encerra o escopo revisado (ENG-08/09/10).** Antes de revisar, consolidar os critérios de aceite e os riscos pertinentes em uma única rodada proporcional, com achados independentes e deduplicados; após correção, verificar somente o delta e as regressões afetadas. Sem impedimento material, declarar PASS e avançar ao próximo portão autorizado, sem exigir novo parecer. Só reabrir por evidência nova de violação material de contrato, segurança, dados, autoridade ou objetivo/gate obrigatório; declarar o motivo, o alcance e a menor verificação. Melhorias não impeditivas ficam no backlog existente. Não reduzir gates, independência de homologação, autoridade humana ou requisitos de backup; um PASS local não comprova entrega hospedada.
+
 - Distinga sandbox do agente e sandbox do navegador. Para novos ensaios Chromium, exija `chromiumSandbox: true` e ambiente filho mínimo; a versão Playwright instalada adiciona `--no-sandbox` quando essa opção não é verdadeira. Cache local, filtros JavaScript e worktrees não constituem isolamento OS. Bloqueio de IPC não autoriza escalonar todo o QA ou remover proteções para obter PASS.
 
 - Separe implementação e homologação. Um subagente dedicado ou uma sessão independente inicia o QA exploratório pelo navegador, executa as tarefas críticas como usuário comum e pode reprovar a candidata. O fundador recebe o resultado da homologação e as decisões que exigem sua participação.
