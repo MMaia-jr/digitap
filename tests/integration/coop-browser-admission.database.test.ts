@@ -222,6 +222,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       .toMatchObject({status:'CONFIRMADA',entryId:reviewed.entryId});
     expect(((await operate('Bearer '+nextSessionSecret,{action:'recover'})) as {entries:{author:string}[]})
       .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
+    expect((await listBrowserAdmissions(scope)).sources.some(item=>item.id===reviewed.entryId)).toBe(true);
     // A fresh Codex mandate may answer the exact review selected by the owner.
     // The review mandate points to the historical Codex answer; its distinct
     // human source is kept on the admitted browser request.
@@ -302,6 +303,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(false);
     await expect(renewBrowserAdmission(scope,rememberedSecret,randomBytes(32).toString('hex'))).rejects.toMatchObject({status:404});
     await expect(operate('Bearer '+nextSessionSecret,{action:'recover'})).rejects.toMatchObject({status:404});
+    expect((await listBrowserAdmissions(scope)).sources.some(item=>item.id===reviewed.entryId)).toBe(false);
     const afterRevocation=randomUUID();
     await db.query(`insert into public.comentarios_grupo_privado
       (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)

@@ -223,8 +223,28 @@ export async function listBrowserAdmissions(scope: Scope) {
       order by v.id`,[scope.groupId,scope.activityId]);
     const {rows:sources} = await sql.query<{id:string;author:string;text:string;created_at:Date}>(`
       select c.id,c.autor_nome as author,left(c.texto,180) as text,c.criado_em as created_at
-      from public.comentarios_grupo_privado c where c.grupo_id=$1 and c.atividade_id=$2
-        and c.tipo='comentario' order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId]);
+      from public.comentarios_grupo_privado c
+      join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+      join public.vinculos_clientes_coop v on v.id=m.vinculo_cliente and v.agente=m.agente
+      left join public.comentarios_grupo_privado original on original.id=m.solicitacao_id
+        and original.grupo_id=m.grupo_id
+      left join digitap_beta.coop_browser_requests admission on admission.mandate_id=m.id
+        and admission.agent='Muse/TxAI' and admission.status='approved'
+        and admission.claimed_at is not null and admission.group_id=c.grupo_id
+        and admission.activity_id=c.atividade_id and admission.continuation_id=m.solicitacao_id
+      left join public.comentarios_grupo_privado fresh_human on fresh_human.id=admission.source_id
+        and fresh_human.grupo_id=c.grupo_id and fresh_human.atividade_id=c.atividade_id
+        and fresh_human.tipo='comentario' and fresh_human.mandato_codex_id is null
+      where c.grupo_id=$1 and c.atividade_id=$2 and c.tipo='comentario'
+        and c.autor_nome='Muse/TxAI' and m.agente='Muse/TxAI'
+        and m.revogado_em is null and m.expira_em>clock_timestamp()+interval '5 seconds'
+        and v.revogado_em is null and (
+          (m.finalidade='solicitar' and original.autor_conta_id=$3
+            and original.autor_sujeito_id=$4 and original.atividade_id=$2
+            and original.tipo='comentario' and original.mandato_codex_id is null) or
+          (m.finalidade='revisar' and fresh_human.autor_conta_id=$3
+            and fresh_human.autor_sujeito_id=$4 and fresh_human.atividade_id=$2))
+      order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id]);
     const {rows:continuations}=await sql.query<{id:string;text:string}>(`
       select c.id,left(c.texto,180) as text from public.comentarios_grupo_privado c
       join public.mandatos_codex_grupo cm on cm.id=c.mandato_codex_id and cm.grupo_id=c.grupo_id
@@ -339,14 +359,18 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     }
     const {rows:[source]} = await sql.query<{author:string;subject_id:string|null;account_id:string|null;
       mandate_id:string|null;agent:string|null;expires:Date|null;revoked:Date|null;
-      binding_id:string|null;binding_revoked:Date|null;origin_subject:string|null;origin_activity:string|null}>(`
+      binding_id:string|null;binding_revoked:Date|null;origin_subject:string|null;origin_activity:string|null;origin_type:string|null;origin_mandate:string|null}>(`
       select c.autor_nome as author,c.autor_sujeito_id as subject_id,c.autor_conta_id as account_id,
         c.mandato_codex_id as mandate_id,m.agente as agent,m.expira_em as expires,m.revogado_em as revoked,
         v.id as binding_id,v.revogado_em as binding_revoked,
         case when m.finalidade='revisar' then fresh_human.autor_sujeito_id
           else original.autor_sujeito_id end as origin_subject,
         case when m.finalidade='revisar' then fresh_human.atividade_id
-          else original.atividade_id end as origin_activity
+          else original.atividade_id end as origin_activity,
+        case when m.finalidade='revisar' then fresh_human.tipo
+          else original.tipo end as origin_type,
+        case when m.finalidade='revisar' then fresh_human.mandato_codex_id
+          else original.mandato_codex_id end as origin_mandate
       from public.comentarios_grupo_privado c
       left join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
       left join public.vinculos_clientes_coop v on v.id=m.vinculo_cliente and v.agente=m.agente
@@ -394,7 +418,8 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       }
     } else if (source.author !== 'Muse/TxAI' || !source.mandate_id || source.agent !== 'Muse/TxAI' ||
       source.revoked || !source.binding_id || source.binding_revoked || source.origin_subject !== viewer.sujeito_id ||
-      source.origin_activity !== scope.activityId || !source.expires ||
+      source.origin_activity !== scope.activityId || source.origin_type !== 'comentario' ||
+      source.origin_mandate !== null || !source.expires ||
       source.expires.getTime() <= Date.now()+5_000) throw unavailable();
     if (row.agent !== 'Muse/TxAI' && (continuationId || remembered)) throw unavailable();
     if(relationId&&lockedBinding!==relationId)throw unavailable();
