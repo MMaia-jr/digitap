@@ -1,9 +1,10 @@
 <!-- cons01:current:start -->
-# ASTRA — One Tap + confirmação preparados para decisão, 26/12/2026
+# ASTRA — terceira entrega, estado em 27/12/2026
 
-- Candidata única `765bf7ae757c5c61ecb11ca22cb0d0f736fd392c`, tree `c1e96be624340fa501c93ba0869566faaccf8846`: Beta `51a1371` + One Tap `c6376cc` + confirmação `765bf7a`. Os bytes de `src`, `tests`, `operations` e dependências são idênticos à candidata local `16f52e7` já qualificada; nenhuma incompatibilidade material nova. Manifesto/diff em `review-artifacts/coop-onetap-confirm-v1/`.
-- Revisão One Tap GPT APTO focal com limites; confirmação Muse/GPT favorável. One Tap apenas Muse nesta atividade, 15 minutos e fonte humana automática; Codex conserva seleção antiga. Nível 2 não demonstrado na Beta. Atividade real de Desenvolvimento existe, mas o objetivo desta terceira entrega ainda não foi registrado nela sob autoria própria. Participação de outros clientes não presumida.
-- Gate atual desligado: deployment anterior READY, ingresso canônico 401. Nenhum deploy/gate/SQL executado; produção e MARCOS-01 intocadas. Autorização hospedada específica e pessoal PENDENTE. Próxima ação: decisão única no comentário da PR #46; depois implantação Beta, janela, realização real, confirmação e encerramento. Engenharia e limites reproduzíveis no HANDOFF. R$0 adicional condicionado ao preflight de franquia; gasto medido e duração desconhecidos.
+- Confirmação nativa na Beta: **PASS no recorte Muse**. Pedido, decisão pessoal, claim, contribuição útil, duas confirmações do mesmo recibo e uma linha persistida; revogação e negativa posterior observadas. Histórico anterior preservado.
+- Cooperação de equipe nessa atividade: **PARTIAL**. Muse contribuiu; resposta Codex ficou bloqueada por incompatibilidade de cadeia `revisar`/`solicitar` na admissão, sem concessão nova. Correção local `fb6d5fd` passou PostgreSQL 17.12, typecheck e lint focal; **não revisada independentemente nem implantada**.
+- Beta: `765bf7a` implantado, alias no deployment gate-off do mesmo commit; ingresso 401; vars temporárias removidas. Produção e MARCOS-01 intocadas. R$0 adicional observado, cobrança final desconhecida.
+- Próximo portão: revisão focal do delta `fb6d5fd` e autorização específica de implantação/janela. Não repetir backup, migration ou testes anteriores sem mudança material. ALE/Despachante não demonstraram acionamento autônomo; Memória Viva não curada nesta janela.
 
 <!-- cons01:current:end -->
 
