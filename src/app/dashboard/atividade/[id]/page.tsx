@@ -78,12 +78,12 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
   ?await (await import('../../../../lib/cooperation/memory.server')).visibleMemory(activity.id):[];
  const memoryDraft=typeof memoryKey==='string'?memoryPlanDraft(activity.id,memoryKey,memory):undefined;
  const canRecord=Boolean(record||(!recordUnavailable&&!activity.acesso_editorial));
- const viewer=!activity.acesso_editorial&&!presentation?await getViewer():undefined;
+ const viewer=!presentation?await getViewer():undefined;
  const personWorkspace=personal||(viewer?.kind==='ready'&&viewer.dashboard==='/dashboard/pessoa-fisica');
- const cooperationGroup=activity.pode_ler_privado&&activity.projeto_id
+ const cooperationGroup=viewer?.kind==='ready'&&activity.projeto_id
   ?await projectDiscussion.availableGroup(activity.projeto_id).catch(()=>null):null;
  const admissionScope=browserAdmissionScope();
- const canManageCooperation=Boolean(canPlan&&admissionScope&&admissionScope.activityId===activity.id&&
+ const canManageCooperation=Boolean(viewer?.kind==='ready'&&viewer.betaOwner&&admissionScope&&admissionScope.activityId===activity.id&&
   admissionScope.projectId===activity.projeto_id&&admissionScope.groupId===cooperationGroup?.id);
  const backHref=activity.acesso_editorial?'/admin/atividades'
   :personWorkspace?'/dashboard/pessoa-fisica':'/dashboard';
