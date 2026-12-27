@@ -73,6 +73,28 @@ it('conflito preserva rascunho e oferece recuperação sem reenvio automático',
  const html=await response.text();expect(response.status).toBe(409);expect(html).toContain('rascunho &lt;seguro&gt;');expect(html).toContain('Conferir gravação sem reenviar');expect(html).not.toContain(token);expect(run).toHaveBeenCalledTimes(2);
 });
 
+it('confirma a contribuição exata no formulário atual com recibo legível e sem chamar contribute',async()=>{
+ const grant={agent:'Muse/TxAI',issuer:'issuer',subject:'subject',requestId:'11111111-1111-4111-8111-111111111111'};
+ const entryId='22222222-2222-4222-8222-222222222222';
+ const run=vi.fn().mockResolvedValueOnce(grant).mockResolvedValueOnce({status:'CONFIRMADA',entryId});
+ const response=await createCooperationWeb(run,origin)(request(origin,{method:'POST',headers:{origin},body:new URLSearchParams({credential:token,action:'confirm',text:'Texto salvo',commit:'a'.repeat(40)})}));
+ const html=await response.text();
+ expect(response.status).toBe(200);expect(html).toContain('Contribuição confirmada');expect(html).toContain(entryId);expect(html).not.toContain(token);
+ expect(run).toHaveBeenLastCalledWith('Bearer '+token,{action:'confirm',request:{id:grant.requestId,version:1},text:'Texto salvo',commit:'a'.repeat(40)});
+ expect(run).toHaveBeenCalledTimes(2);
+});
+
+it('nega confirmação fora de escopo e mostra incerteza sem sugerir que salvou',async()=>{
+ const grant={agent:'Muse/TxAI',issuer:'issuer',subject:'subject',requestId:'11111111-1111-4111-8111-111111111111'};
+ const form=new URLSearchParams({credential:token,action:'confirm',text:'Texto',commit:'a'.repeat(40)});
+ const denied=vi.fn().mockResolvedValueOnce(grant).mockRejectedValueOnce({status:404});
+ const blocked=await createCooperationWeb(denied,origin)(request(origin,{method:'POST',headers:{origin},body:form}));
+ expect(blocked.status).toBe(404);expect(await blocked.text()).toContain('Concessão ou escopo indisponível');
+ const uncertain=vi.fn().mockResolvedValueOnce(grant).mockResolvedValueOnce({status:'INDETERMINADA'});
+ const response=await createCooperationWeb(uncertain,origin)(request(origin,{method:'POST',headers:{origin},body:form}));
+ expect(response.status).toBe(503);expect(await response.text()).toContain('Não foi possível determinar');
+});
+
 it('só seleciona readmissão Muse individual explicitamente autorizada',async()=>{
  const {createWebCooperationOperation}=await import('../../src/lib/discussions/coop-web.server');
  const standard=vi.fn().mockRejectedValue(new Error('historically revoked'));

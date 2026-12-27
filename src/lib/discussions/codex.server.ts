@@ -28,7 +28,7 @@ function command(input: unknown) {
   const operation = record(input);
   if (operation.action === 'recover' && Object.keys(operation).length === 1) return { action: 'recover' as const };
   if (operation.action === 'read' && Object.keys(operation).length === 1) return { action: 'read' as const };
-  if (operation.action !== 'contribute' ||
+  if ((operation.action !== 'contribute' && operation.action !== 'confirm') ||
       Object.keys(operation).some(key => !['action', 'request', 'text', 'commit'].includes(key))) throw invalid();
   const request = record(operation.request);
   if (Object.keys(request).length !== 2 || !uuid(request.id) || request.version !== 1 ||
@@ -36,7 +36,7 @@ function command(input: unknown) {
       typeof operation.text !== 'string') throw invalid();
   const text = operation.text.trim().normalize('NFC');
   if (!text || text.length > 3800 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/u.test(text)) throw invalid();
-  return { action: 'contribute' as const, requestId: String(request.id).toLowerCase(), text, commit: operation.commit };
+  return { action: operation.action as 'contribute' | 'confirm', requestId: String(request.id).toLowerCase(), text, commit: operation.commit };
 }
 
 export function createCodexGroupOperation(transaction: Transaction = withTransaction, {
@@ -86,7 +86,8 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
     const operation = mode === 'authorize' || recovery ? null : command(input);
     const digest = createHash('sha256').update(token).digest('hex');
     const window = cooperation ? cooperationWindow() : undefined;
-    return transaction(async db => {
+    let confirmationAuthorized = false;
+    try { return await transaction(async db => {
       if (cooperation) await db.query(`select
         set_config('digitap.coop.digest',$1,true),
         set_config('digitap.coop.window_group',$2,true),
@@ -273,13 +274,22 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
         return { request, mandateId: mandate.id, projectId: mandate.project_id, groupId: mandate.group_id,
           activityId: mandate.activity_id, ...(cooperation ? { agent } : {}) };
       }
+      if (operation.action === 'confirm' && operation.requestId !== mandate.request_id) throw denied();
       if (!mandate.read || operation.requestId !== mandate.request_id) {
         throw new ActivityError(409, 'Leia a solicitação autorizada antes de contribuir.');
       }
+      if (operation.action === 'confirm') confirmationAuthorized = true;
       // HYLO A0: one result per operation, recovered by a retry of the same payload.
       const { rows: [prior] } = await db.query<Contribution>(`
         select id, texto as text, evidencia_commit as commit
         from public.comentarios_grupo_privado where mandato_codex_id=$1`, [mandate.id]);
+      if (operation.action === 'confirm') {
+        if (!prior) return { status: 'AUSENTE' as const };
+        if (prior.text !== operation.text || prior.commit !== operation.commit) {
+          return { status: 'DIVERGENTE' as const };
+        }
+        return { status: 'CONFIRMADA' as const, entryId: prior.id };
+      }
       if (prior) {
         if (prior.text !== operation.text || prior.commit !== operation.commit) {
           throw new ActivityError(409, 'Este mandato já registrou outra contribuição.');
@@ -315,6 +325,14 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
         await bindCodexAfterMuse(db, window, firstSlot, entry.id);
       }
       return { entryId: entry.id, repeated: false };
-    });
+    }); }
+    catch (error) {
+      // Only an already-authorized exact confirmation may report an uncertain
+      // database/commit result. An invalid or out-of-scope grant remains denied.
+      if (operation?.action === 'confirm' && confirmationAuthorized && !(error instanceof ActivityError)) {
+        return { status: 'INDETERMINADA' as const };
+      }
+      throw error;
+    }
   };
 }
