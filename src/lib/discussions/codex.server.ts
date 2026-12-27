@@ -51,7 +51,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       (s.autor_nome='Muse/TxAI' and exists (
         select 1 from public.mandatos_codex_grupo origin
         where origin.id=s.mandato_codex_id and origin.grupo_id=m.grupo_id
-          and origin.agente='Muse/TxAI' and origin.finalidade='solicitar'
+          and origin.agente='Muse/TxAI' and origin.finalidade in ('solicitar','revisar')
       ))))
     or (m.finalidade='solicitar' and m.agente='Muse/TxAI' and s.autor_sujeito_id=g.titular_id)
     or (m.finalidade='revisar' and s.mandato_codex_id is not null and s.autor_nome<>m.agente)
