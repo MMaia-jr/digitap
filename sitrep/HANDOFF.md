@@ -32,6 +32,8 @@ A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) guarda debate e par
 
 **Novo achado read-only, 27/12:** Database Token Access pelo Session Pooler IPv4 seria uma mudança material de autenticação, sem `cli_login_*`/`SET ROLE`, mas não está utilizável hoje: GET da Management API da Beta retornou `unavailable`/`ssl_enforcement_required`; SSL enforcement do banco está desligado e não se obteve regra de acesso de membro. Ativar SSL/DTA pode interromper conexões compartilhadas e precisa de custo R$0 confirmado e autorização focal. Nenhum token, alteração hospedada ou backup novo foi produzido. Não repetir o pooler efêmero nas mesmas condições. [HANDOFF técnico](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/HANDOFF.md) guarda a contraprova e o próximo portão; a candidata funcional GPT permanece isolada da main.
 
+**Portão condicional verificado no painel:** organização Free confirmada, mas a preview de Database Token Access não aparece na lista disponível nem em *Database access*; há uma sessão administrativa em repouso sem SSL. A autorização do titular para ativação temporária exigia recurso disponível, R$0 e impacto controlado. Essas condições não foram comprovadas; não foi feito PUT, criado token ou modificado SSL. Backup novo, DDL e deploy GPT continuam bloqueados. Não repetir a via efêmera do pooler. A alternativa é confirmar disponibilidade/custo da preview com o provedor ou usar o transporte IPv6 direto validado quando estiver disponível; detalhes no HANDOFF técnico da branch.
+
 <!-- cons01:current:end -->
 
 ## Checkpoint anterior da main (22/12/2026) — histórico, não autorização vigente
