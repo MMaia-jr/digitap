@@ -1,4 +1,16 @@
 <!-- cons01:current:start -->
+# ASTRA — Beta GPT 7fcf644 implantada; gate desligado; realização GPT/Codex pendente (27/12/2026)
+
+- **Portões técnicos PASS:** backup v7 cifrado `BACKUP_OK`, dump SHA-256 `ef596f314106ccd399af37879bf1ea12dca26e07bab365d29ee889721dfaca4a`, restauração isolada `RESTORE_OK 24 ledger 48 tables 18 policies`, credencial temporária revogada. Migration GPT `34907336…` aplicada somente no Supabase Beta e constraints conferidas. Candidata funcional `7fcf644` (tree `59aa1ffa…`) no deployment Beta `dpl_6JhRAeuFmQDJzK4VAT3eUQai1fYb` READY, alias canônico atribuído; gate desligado. Rotas cooperativas sem sessão 401. Primeira e segunda entregas, snapshots anteriores, produção pública e MARCOS-01 preservados.
+- **Portão operacional BLOCKED:** GPT foi contatado diretamente, mas seu executor HTTP nesta conversa não autoriza o domínio Beta; nenhum GET/POST próprio, cookie, pedido, mandato ou contribuição GPT foi demonstrado. Aprovação pessoal exigida pelo contrato não foi simulada. Sem janela aberta. Terceira entrega real ainda NÃO CONCLUÍDA.
+- **Engineering Close/ENG:** o ledger ganhou `20261226210924` e tornou o pin v6 obsoleto; v7 versionado corrigiu a guarda e foi reutilizado com backup/restauração PASS. Scripts e hashes ficam na custódia privada; comandos, limites e próximo ato no HANDOFF. A main `1c5dcb8` já contém os gatilhos comuns de aprendizado. A dependência pontual do iPhone para IPv6 permanece pendência operacional; Session Pooler com `invalid role OID` não deve ser repetido sem mudança material. ALE/Despachante não foram ativados. Custo adicional observado R$0; faturamento, tempo e tokens NÃO MEDIDOS.
+- **Próximo ato:** resolver acesso legítimo do cliente GPT à Beta; somente depois abrir janela curta, obter aprovação conforme o contrato, realizar GPT + Codex, confirmar/recuperar, provar revogação e fechar gate. Não repetir backup, migration, build ou deployment já aprovados.
+<!-- cons01:current:end -->
+
+
+## Checkpoint anterior preservado (antes do backup v7)
+
+
 # ASTRA — Beta em 843ac9d e GPT/Codex local qualificado, 27/12/2026
 
 - **Estado canônico separado:** este par técnico pertence à Beta `beta-homolog.digitap.com.br`; a main `cfe7db0` mantém o par de produção/direção e as ENG/skill comuns. Alias Vercel lido novamente: deployment `dpl_DC537ADyDaq9VLHG2a8wBSTaSqnu` READY, fonte CLI, sem SHA Git na resposta; `843ac9d` segue comprovado por recibo anterior. `7fcf644` permanece somente local. Backup novo continua BLOCKED, logo sem migration/deploy/gate GPT nesta rodada. Regras PASS/Engineering Close da main aplicadas sem repetir revisão. Classificação seletiva de scripts, regressões e acervo privado no HANDOFF.
@@ -26,7 +38,7 @@
 - **Aceite:** experiência no celular em até dois toques, resposta Codex/retorno Muse na nova candidata, consenso e revogação hospedada ainda NÃO DEMONSTRADOS. Ingresso GPT separado: contrato browser/SQL limita Muse/Codex e transporte do próprio GPT não verificado; não bloqueia ciclo principal. ALE/Despachante não acionados autonomamente; Memória Viva sem nova curadoria.
 - **Próxima ação:** revisão focal dos seis arquivos; uma única decisão do titular para deploy Beta, janela curta e retorno gate-off; execução real com recibos. R$0 adicional observado; tempo/tokens/custo final NÃO MEDIDOS.
 
-<!-- cons01:current:end -->
+
 
 ## Histórico preservado do checkpoint anterior
 
