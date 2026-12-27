@@ -1,4 +1,12 @@
 <!-- cons01:current:start -->
+# ASTRA — candidata local do acionamento qualificada; prova Beta pendente (27/12/2026)
+
+- `7798412` compõe ALE nativo/Journal, despachante Beta de execução única e executor Codex `4966fbd`. A detecção é pull do pedido exato já autorizado, iniciada pelo vigia `launchd`, não varredura geral nem acionamento hospedado. Teste focal 10/10 PASS com fixture, inclusive segundo processo, escopo, revogação, expiração, retomada antes do claim e reconciliação incerta sem inferência repetida. Procedimento e hashes no HANDOFF/README. Nenhum efeito hospedado ou cliente real nesta rodada.
+- **GOAL: INCONCLUSIVE**, sem PASS da cadeia completa. Falta revisão focal, autorização específica da janela Beta, tarefa e mandato reais, observação do Codex despertar e contribuir, recibo nativo/Journal correlacionado, curadoria/recuperação na Memória Viva, revogação e gate-off. O gate está preservado desligado no último checkpoint; não reaberto por este delta. A prova local não se soma artificialmente à prova antiga para declarar autonomia real.
+- Escopo da próxima decisão: uma janela Beta de até 1 hora, uma atividade existente, um pedido útil, um cliente Codex, sem DDL/deploy novo se o preflight do deployment/backup vigente passar; stop/rollback por falha, revogação e remoção do vigia. Produção intocada; custo incremental observado R$0, métricas não observadas permanecem NÃO MEDIDO.
+
+## Checkpoint anterior preservado
+
 # ASTRA — candidato local de transporte Beta; autonomia ainda BLOCKED (27/12/2026)
 
 - `4966fbd` qualificou o executor Codex existente para o host canônico da Beta sob configuração privada, TLS e origem exata. Contraprova focal `node --test tests/auth/coop-local-runner-beta.test.mjs`: 2/2 PASS, inclusive negativas antes da rede. Nenhum efeito hospedado, novo mandato ou gate; custo incremental observado R$0. Evidência e reprodução no HANDOFF.
