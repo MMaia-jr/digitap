@@ -409,6 +409,34 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       .request.id).toBe(gptReview.entryId);
     expect(((await operate('Bearer '+gptNextSecret,{action:'recover'})) as {entries:{author:string}[]})
       .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
+    // Two remembered admissions on one binding must never substitute for each
+    // other's provenance after mandate rotation or individual revocation.
+    const olderSecret=randomBytes(32).toString('hex');
+    const older=await requestBrowserAdmission(scope,'GPT',olderSecret);
+    expect(await decideBrowserAdmission(scope,older.id,'approve','inline',60,undefined,gptCodexWrite.entryId,true))
+      .toEqual({status:'approved'});
+    const olderRemembered=(await claimBrowserAdmission(scope,olderSecret)).rememberedSecret!;
+    const sharedBinding=(await db.query<{binding_id:string}>(`select binding_id
+      from digitap_beta.coop_browser_requests where id=$1`,[older.id])).rows[0].binding_id;
+    const newerSecret=randomBytes(32).toString('hex');
+    const newer=await requestBrowserAdmission(scope,'GPT',newerSecret);
+    expect(await decideBrowserAdmission(scope,newer.id,'approve','inline',60,sharedBinding,gptCodexWrite.entryId,true))
+      .toEqual({status:'approved'});
+    const newerRemembered=(await claimBrowserAdmission(scope,newerSecret)).rememberedSecret!;
+    await operate('Bearer '+newerSecret,{action:'read'});
+    const ambiguousReview=await operate('Bearer '+newerSecret,{action:'contribute',
+      request:{id:gptCodexWrite.entryId,version:1},text:'Revisão com duas admissões',
+      commit:'3'.repeat(40)}) as {entryId:string};
+    await renewBrowserAdmission(scope,newerRemembered,randomBytes(32).toString('hex'));
+    expect((await listBrowserAdmissions(scope)).sources.some(source=>source.id===ambiguousReview.entryId)).toBe(false);
+    const ambiguousCodex=await requestBrowserAdmission(scope,'Codex',randomBytes(32).toString('hex'));
+    await expect(decideBrowserAdmission(scope,ambiguousCodex.id,'approve',ambiguousReview.entryId,480))
+      .rejects.toMatchObject({status:404});
+    expect(await decideBrowserAdmission(scope,newer.id,'revoke')).toEqual({status:'revoked'});
+    expect(await rememberedBrowserStatus(scope,olderRemembered)).toBe(true);
+    expect((await listBrowserAdmissions(scope)).sources.some(source=>source.id===ambiguousReview.entryId)).toBe(false);
+    await expect(decideBrowserAdmission(scope,ambiguousCodex.id,'approve',ambiguousReview.entryId,480))
+      .rejects.toMatchObject({status:404});
     expect(await decideBrowserAdmission(scope,gptContinuation.id,'revokeRelation')).toEqual({status:'revoked'});
     const revokedReview=await requestBrowserAdmission(scope,'Codex',randomBytes(32).toString('hex'));
     await expect(decideBrowserAdmission(scope,revokedReview.id,'approve',gptReview.entryId,480))

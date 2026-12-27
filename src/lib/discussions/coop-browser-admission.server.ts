@@ -250,13 +250,17 @@ export async function listBrowserAdmissions(scope: Scope) {
       join public.vinculos_clientes_coop v on v.id=m.vinculo_cliente and v.agente=m.agente
       left join public.comentarios_grupo_privado original on original.id=m.solicitacao_id
         and original.grupo_id=m.grupo_id
-      left join lateral (select r.id,r.source_id,r.mandate_id,r.remembered
+      -- Exact mandate provenance wins. A rotated mandate without an exact row
+      -- is eligible only when one historical admission can have produced it.
+      -- Include revoked rows so another admission cannot replace a revoked one.
+      left join lateral (select r.id,r.source_id,r.mandate_id,r.remembered,r.status,
+          count(*) over () as candidate_count
         from digitap_beta.coop_browser_requests r
-        where r.binding_id=m.vinculo_cliente and r.agent=m.agente and r.status='approved'
+        where r.binding_id=m.vinculo_cliente and r.agent=m.agente and r.status in ('approved','revoked')
           and r.claimed_at is not null and r.group_id=c.grupo_id
           and r.activity_id=c.atividade_id and r.continuation_id=m.solicitacao_id
           and r.created_at<=m.criado_em and (r.mandate_id=m.id or r.remembered)
-        order by r.created_at desc limit 1) admission on true
+        order by (r.mandate_id=m.id) desc,r.created_at desc limit 1) admission on true
       left join public.mandatos_codex_grupo current_review on current_review.id=admission.mandate_id
         and current_review.vinculo_cliente=m.vinculo_cliente and current_review.agente=m.agente
         and current_review.grupo_id=m.grupo_id and current_review.finalidade='revisar'
@@ -270,7 +274,8 @@ export async function listBrowserAdmissions(scope: Scope) {
           (m.finalidade='solicitar' and m.revogado_em is null and original.autor_conta_id=$3
             and original.autor_sujeito_id=$4 and original.atividade_id=$2
             and original.tipo='comentario' and original.mandato_codex_id is null) or
-          (m.finalidade='revisar' and admission.id is not null
+          (m.finalidade='revisar' and admission.status='approved'
+            and (admission.mandate_id=m.id or admission.candidate_count=1)
             and ((admission.remembered and current_review.id is not null and current_review.revogado_em is null)
               or (not admission.remembered and m.revogado_em is null))
             and fresh_human.autor_conta_id=$3
@@ -393,11 +398,15 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     }
     const {rows:[source]} = await sql.query<{author:string;subject_id:string|null;account_id:string|null;
       mandate_id:string|null;agent:string|null;revoked:Date|null;
-      binding_id:string|null;binding_revoked:Date|null;origin_subject:string|null;origin_activity:string|null;origin_type:string|null;origin_mandate:string|null;rotated_review:boolean}>(`
+      binding_id:string|null;binding_revoked:Date|null;origin_subject:string|null;origin_activity:string|null;origin_type:string|null;origin_mandate:string|null;rotated_review:boolean;review_provenance:boolean}>(`
       select c.autor_nome as author,c.autor_sujeito_id as subject_id,c.autor_conta_id as account_id,
         c.mandato_codex_id as mandate_id,m.agente as agent,m.revogado_em as revoked,
         v.id as binding_id,v.revogado_em as binding_revoked,
-        (m.finalidade='revisar' and admission.remembered and current_review.id is not null
+        (m.finalidade<>'revisar' or (admission.status='approved'
+          and (admission.mandate_id=m.id or admission.candidate_count=1))) as review_provenance,
+        (m.finalidade='revisar' and admission.remembered and admission.status='approved'
+          and (admission.mandate_id=m.id or admission.candidate_count=1)
+          and current_review.id is not null
           and current_review.revogado_em is null) as rotated_review,
         case when m.finalidade='revisar' then fresh_human.autor_sujeito_id
           else original.autor_sujeito_id end as origin_subject,
@@ -412,13 +421,14 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       left join public.vinculos_clientes_coop v on v.id=m.vinculo_cliente and v.agente=m.agente
       left join public.comentarios_grupo_privado original on original.id=m.solicitacao_id
         and original.grupo_id=m.grupo_id
-      left join lateral (select r.id,r.source_id,r.mandate_id,r.remembered
+      left join lateral (select r.id,r.source_id,r.mandate_id,r.remembered,r.status,
+          count(*) over () as candidate_count
         from digitap_beta.coop_browser_requests r
-        where r.binding_id=m.vinculo_cliente and r.agent=m.agente and r.status='approved'
+        where r.binding_id=m.vinculo_cliente and r.agent=m.agente and r.status in ('approved','revoked')
           and r.claimed_at is not null and r.group_id=c.grupo_id
           and r.activity_id=c.atividade_id and r.continuation_id=m.solicitacao_id
           and r.created_at<=m.criado_em and (r.mandate_id=m.id or r.remembered)
-        order by r.created_at desc limit 1) admission on true
+        order by (r.mandate_id=m.id) desc,r.created_at desc limit 1) admission on true
       left join public.mandatos_codex_grupo current_review on current_review.id=admission.mandate_id
         and current_review.vinculo_cliente=m.vinculo_cliente and current_review.agente=m.agente
         and current_review.grupo_id=m.grupo_id and current_review.finalidade='revisar'
@@ -461,7 +471,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
         if (!prior) throw unavailable();
       }
     } else if (!['Muse/TxAI','GPT'].includes(source.author) || !source.mandate_id ||
-      source.agent !== source.author ||
+      source.agent !== source.author || !source.review_provenance ||
       (source.revoked && !source.rotated_review) || !source.binding_id || source.binding_revoked || source.origin_subject !== viewer.sujeito_id ||
       source.origin_activity !== scope.activityId || source.origin_type !== 'comentario' ||
       source.origin_mandate !== null) throw unavailable();
