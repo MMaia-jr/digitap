@@ -1,4 +1,12 @@
 <!-- cons01:current:start -->
+# ASTRA — candidato local de transporte Beta; autonomia ainda BLOCKED (27/12/2026)
+
+- `4966fbd` qualificou o executor Codex existente para o host canônico da Beta sob configuração privada, TLS e origem exata. Contraprova focal `node --test tests/auth/coop-local-runner-beta.test.mjs`: 2/2 PASS, inclusive negativas antes da rede. Nenhum efeito hospedado, novo mandato ou gate; custo incremental observado R$0. Evidência e reprodução no HANDOFF.
+- O critério de PASS vigente exige uma cadeia real de dez portões. ALE local continua pausado e alimentado por fixtures, despachante histórico depende do vigia e de reservas da Preview antiga, e o executor Beta aceita apenas tarefa já vinculada a mandato. Detecção de atividade hospedada, despacho compatível e despertar do cliente sob autoridade não foram demonstrados. Classificação **BLOCKED por lacuna concreta de capacidade/contrato**, sem FAIL de segurança observado neste delta; não declarar PASS com a prova launchd sintética nem com narrativas de modelo.
+- Próximo ato independente: qualificar a ligação mínima evento DigItap → ALE → despachante/cliente existente sem criar serviço redundante. Qualquer ensaio hospedado requer janela Beta específica com credencial e revogação novas; gate permanece desligado até autorização aplicável. Produção intocada, primeira/segunda/terceira entregas preservadas.
+
+## Checkpoint anterior preservado
+
 # ASTRA — acionamento autônomo NÃO DEMONSTRADO; Beta gate-off (27/12/2026)
 
 - **Contraprova isolada GPT:** tarefa única `Automation_f9c0b1bccec8819190ef743dddc4aee5` foi marcada como concluída no painel `Agendado` e abriu conversa separada que recuperou marcador público omitido do prompt salvo. O primeiro recibo alegou GET 401/curl e horários anteriores ao agendamento, sem traço verificável; GPT retificou e invalidou essa alegação após confronto. HTTP, custódia privada no agendamento e acionamento por pendência DigItap permanecem INDETERMINADOS. Nenhuma requisição ou escrita Beta deve ser inferida do texto; nenhum gate foi reaberto. Engineering Close e limites no HANDOFF.
