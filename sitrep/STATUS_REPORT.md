@@ -1,5 +1,35 @@
 <!-- cons01:current:start -->
 
+Verificação remota: `2026-12-27`
+main verificada (SHA): `ef03023718d3c4f852dd82d8f6ec2c33587c409b`
+Frente: https://github.com/MMaia-jr/digitap/issues/16
+Homologação: pendente
+
+## Remoto verificado
+
+**Escopo deste par canônico: produção `digitap.com.br` e direção comum do DigItap.** A referência Git `main` não é o deployment servido. Último estado de produção relatado em 27/12, [recibo #8112317799](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8112317799): deployment Production `dpl_xUzuiNBsPpNPJKtzQmBjk7CPUU26` (criado em 30/11), sem promoção da candidata. O provedor e a jornada pública não foram reconsultados nesta reconciliação documental; a versão de código servida e o aceite atual ficam NÃO VERIFICADOS. Nenhuma nova publicação ou alteração da produção autorizada por este registro.
+
+A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) guarda a direção executiva; [HANDOFF](HANDOFF.md) instrui a retomada. O experimento de mercado de 45 dias aprovado em 27/12 segue no [protocolo](proposals/validacao-30-dias.md); entrevistas, retornos e receita ainda não foram demonstrados. Nenhuma decisão de promoção resulta da validação documental.
+
+**Beta de testes — par canônico próprio:** [HANDOFF técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/HANDOFF.md) e [STATUS_REPORT técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/STATUS_REPORT.md), na branch da candidata da [PR #46](https://github.com/MMaia-jr/digitap/pull/46). Fotografia consultada: [`ff333f4`](https://github.com/MMaia-jr/digitap/commit/ff333f43071cc0d279e475b78f93501c207c03d1). Ambiente experimental separado (`beta-homolog.digitap.com.br`); não inferir capacidade da produção por esse estado. O Codex mantém o par técnico; o leitor confirma o HEAD atual antes de retomar. A main mantém regras ENG/skills e direção comuns, não replica o diário experimental.
+
+### ENG-01 — Verificação de reúso
+
+- **Recurso** Par Status/Handoff existente por referência Git; instrumentos ENG e skill comuns na main.
+- **Fonte** Main `ef03023`, par Beta `ff333f4` e [PR #46 #8112317799](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8112317799).
+- **Última prova** 2026-12-27, leitura dos dois pares no GitHub e recibo de estado de produção; sem nova consulta hospedada.
+- **Limite** COMPATÍVEL — separar por ambiente e ref sem criar arquivo concorrente; a main não comprova o deployment nem os testes da Beta.
+- **Ação** REUTILIZAR — manter o par principal para produção/direção e o par técnico na branch para a Beta; compartilhar método na main.
+- **Preservação** Histórico de ambos os pares, autorizações, critérios de aceite, experiências inconclusivas e evidências de cada ambiente.
+
+## Local relatado — NÃO VERIFICADO
+
+Sem acesso à worktree do Mac ou ao painel Vercel nesta reconciliação. A fotografia técnica detalhada permanece no par Beta; não elevar seus resultados a resultado de produção.
+
+<!-- cons01:current:end -->
+
+## Checkpoint preservado da main — 22/12/2026 (histórico)
+
 Verificação remota: `2026-12-22`
 main verificada (SHA): `82425608aaac1e7835716e9043a8e9e474d9af2c`
 Frente: https://github.com/MMaia-jr/digitap/issues/16
@@ -37,7 +67,6 @@ Fotografia anterior registrada sem acesso à worktree original nesta conferênci
 
 A atividade “Retomada operacional do DigItap” foi enviada como rascunho autorizado pela interface, mas a confirmação e a recuperação pelo botão nativo foram inconclusivas. A tentativa foi pausada na mudança de prioridade. Não reenviar, excluir ou presumir ausência.
 
-<!-- cons01:current:end -->
 
 ## Histórico preservado · checkpoint anterior
 

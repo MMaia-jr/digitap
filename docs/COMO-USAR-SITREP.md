@@ -19,6 +19,16 @@ decisões duráveis; Git, versões; operações, evidências. Comece por
 | [Skill de fechamento](../.agents/skills/digitap-engineering-close/SKILL.md) | Procedimento especializado reutilizável; não é decisão de produto, concessão de acesso ou autorização de publicação. |
 | Operations, por missão | Evidências/resultados verificáveis com SHA/hashes, ambiente e limites; bruto privado fora do histórico compartilhável. |
 
+## Separação de ambientes — produção e Beta
+
+| Ambiente | Par canônico e autoridade |
+| --- | --- |
+| Produção `digitap.com.br` | Status/Handoff da main, com versão Git observada e deployment realmente servido diferenciados; produção apenas no escopo autorizado. |
+| Beta de testes | Status/Handoff da branch/PR experimental já existente, apontada pelo Handoff da main; candidato local, hospedado, gate e provas explicitamente separados. |
+| Patrimônio comum | AGENTS, ENGs, skills, Master Context e Project Plan da main; reconciliação seletiva no Engineering Close. |
+
+A main não comprova deploy. Registrar domínio/alias, ref/SHA, deployment se observado e autorização do ambiente ao qual pertencem as evidências. Não importar o par Beta sobre o de produção nem replicar o diário experimental na main. A referência de branch é reconferida antes de ação; recibos citam SHAs imutáveis. Um aprendizado comum pode ser integrado independentemente da candidata, sem release de código ou alteração de dados. As regras e portões de promoção permanecem separados.
+
 ## Recuperação seletiva e preservação
 
 Os quatro instrumentos centrais têm bloco vigente entre `cons01:current:start` e `cons01:current:end`. Ler inicialmente Status/Handoff até o marcador final e conferir Git; do contexto/plano, recuperar apenas requisitos/decisões e fila pertinentes. Exemplo somente leitura:

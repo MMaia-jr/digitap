@@ -40,6 +40,16 @@ Quando houver aprendizado material a transmitir, use as sete perguntas [ganha-ga
 
 Sem conhecimento novo após comparação suficiente, registre no checkpoint "nenhuma nova memória necessária", com as fontes consultadas e eventuais lacunas. Uma futura automação pode sugerir candidatas no fechamento, mas nunca importar sem a decisão humana pertinente.
 
+## Identificar o ambiente do fechamento
+
+Conferir o par Status/Handoff do ambiente real da missão e a regra compartilhada
+vigente na main. Para produção, usar o par da main; para Beta, usar o da branch/PR
+experimental indicada no Handoff principal. Identificar ref/SHA, domínio/alias,
+deployment observado ou NÃO VERIFICADO e autoridade. Atualizar apenas o par dono
+do estado; não promover PASS local/Beta a produção. Conhecimento reutilizável
+independente segue a reconciliação abaixo; não fazer merge de estados ou código
+experimental por consequência do fechamento.
+
 ## Reconciliar o patrimônio reutilizável das ENGs
 
 Durante o fechamento já previsto, confrontar somente os instrumentos pertinentes

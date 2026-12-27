@@ -1,5 +1,50 @@
 <!-- cons01:current:start -->
 
+Verificação remota: `2026-12-27`
+main verificada (SHA): `ef03023718d3c4f852dd82d8f6ec2c33587c409b`
+Frente: https://github.com/MMaia-jr/digitap/issues/16
+Homologação: pendente
+
+## Remoto verificado
+
+**Escopo deste par canônico: produção `digitap.com.br` e direção comum do DigItap.** A referência Git `main` não é o deployment servido. Último estado de produção relatado em 27/12, [recibo #8112317799](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8112317799): deployment Production `dpl_xUzuiNBsPpNPJKtzQmBjk7CPUU26` (criado em 30/11), sem promoção da candidata. O provedor e a jornada pública não foram reconsultados nesta reconciliação documental; a versão de código servida e o aceite atual ficam NÃO VERIFICADOS. Nenhuma nova publicação ou alteração da produção autorizada por este registro.
+
+Reconfirmar GitHub, [Status](STATUS_REPORT.md), [ENG-01](../AGENTS.md#eng-01--verificação-de-reúso), [Plano Mestre](PROJECT_PLAN.md) e a [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) antes de retomar. Preservar produção, sem executar migrations ou publicar por este documento. A direção estratégica segue aprovada no [registro de decisão](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8112081441).
+
+**Beta de testes — par canônico próprio:** [HANDOFF técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/HANDOFF.md) e [STATUS_REPORT técnico vigente](https://github.com/MMaia-jr/digitap/blob/candidate/coop-gpt-admission-v1/sitrep/STATUS_REPORT.md), na branch da candidata da [PR #46](https://github.com/MMaia-jr/digitap/pull/46). Fotografia consultada: [`ff333f4`](https://github.com/MMaia-jr/digitap/commit/ff333f43071cc0d279e475b78f93501c207c03d1). Ambiente experimental separado (`beta-homolog.digitap.com.br`); não inferir capacidade da produção por esse estado. O Codex mantém o par técnico; o leitor confirma o HEAD atual antes de retomar. A main mantém regras ENG/skills e direção comuns, não replica o diário experimental.
+
+### Experimento em curso — direção compartilhada
+
+**Aprovado em 27/12:** [validação de 45 dias](proposals/validacao-30-dias.md), de 28/12/2026 a 10/02/2027, dez profissionais elegíveis com duas ou mais IAs, ao menos cinco sem vínculo pessoal próximo, meta de três retornos qualificados, R$0 adicional. Meta de entrada 08/01, prazo operacional 23/01 e **limite absoluto 27/01**, com 14 dias completos após primeiro uso. Menos de dez observações válidas ou composição insuficiente → relatar n e resultados, hipótese inconclusiva. Três a quatro retornos justificam nova amostra de 20; cinco ou mais teste comercial sujeito a decisão própria. Não confundir sinal com validação de mercado.
+
+**Próxima ação em 28/12:** primeira entrevista de escuta, se possível com a irmã do fundador mediante consentimento; não apresentar produto antes das perguntas, não presumir elegibilidade. Registrar evidência privada minimizada e somente síntese sanitizada autorizada no diário de campo. Nenhuma entrevista ou retorno demonstrado no fechamento documental.
+
+**Princípio econômico aprovado:** nenhuma distribuição de excedente antes de apurar e cobrir custos/obrigações, reserva operacional e remuneração digna do fundador e demais colaboradores. Reconhecer contribuições e horas desde já; nenhuma obrigação financeira ou pagamento fica autorizado. [Sustentabilidade integral](proposals/sustentabilidade-integral.md) contém os compromissos candidatos dos quatro eixos, ainda em deliberação. O teste de mercado segue independentemente dela.
+
+### Equipe e responsabilidade
+
+| Integrante | Responsabilidade em curso |
+|---|---|
+| Marcos Maia | Fundador, soberania decisória e primeira escuta de mercado, com consentimento. |
+| Muse CEO / TxAI | Direção executiva e experiência humana compreensível, da necessidade à realização sem atravessador. |
+| Codex/Luna | Engenharia e continuidade do GOAL existente na PR #46, preservando autorizações e evidências. |
+| Claude | Viabilidade econômica, distribuição e riscos; revisa fichas minimizadas/autorizadas quando existirem, declarou acesso ao repo indisponível nesta rodada. |
+| GPT | Coordenação, verificação de evidências, curadoria e publicação sanitizada, sem usar Marcos como transportador de mensagens. |
+
+A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) guarda debate e pareceres individuais; `main` guarda decisões e instrumentos. A [PR #46](https://github.com/MMaia-jr/digitap/pull/46) guarda execução técnica. O status de decisões está no protocolo e neste HANDOFF; alterações jurídicas, comerciais, financeiras e de produção exigem seu próprio mandato.
+
+### Próxima ação técnica
+
+Retomar exclusivamente na PR #46 pelo par Beta, sem repetir testes aprovados ou investigar novamente as rotas fracassadas. Portão de backup atualizado/restaurado continua conforme lá registrado. A reconciliação de patrimônio local segue no Engineering Close existente e contribui à main seletivamente; não implica promoção.
+
+## Local relatado — NÃO VERIFICADO
+
+Sem acesso à worktree do Mac nesta conferência remota. Confirmar o estado local com o executor pelo par Beta, sem usar o fundador para transportar comandos. Não inferir o estado de nenhuma instalação pelo commit documental.
+
+<!-- cons01:current:end -->
+
+## Checkpoint preservado da main — direção e acompanhamento da Beta em 27/12/2026 (histórico, sem novo mandato)
+
 # DigItap — retomada imediata · 27/12/2026
 
 **Estado:** decisão estratégica registrada na [Issue #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8112081441). Deliberação encerrada salvo impedimento material. Antes de executar, conferir o HEAD atual e os [instrumentos ENG](../AGENTS.md), [Status](STATUS_REPORT.md) e [Plano Mestre](PROJECT_PLAN.md). Este bloco reconcilia somente decisões e direcionamento documental, sem nova homologação nem aprovação de release.
@@ -40,7 +85,6 @@ A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) guarda debate e par
 
 **Patrimônio ENG — reconciliação incorporada ao Engineering Close (27/12):** autorização do fundador para preservar seletivamente na main o aprendizado reutilizável e independente que ainda estiver local, sem atrasar a PR #46. GPT recuperou as microinstruções registradas no [HANDOFF técnico fixado em 353ac94](https://github.com/MMaia-jr/digitap/blob/353ac94/sitrep/HANDOFF.md); AGENTS e skill Engineering Close passam a orientar reconciliação no fechamento já previsto. Codex confere os bytes locais pertinentes (skills, scripts, procedimentos, regressões), registra o delta e integra apenas o que puder ser sanitizado e separado da candidata; o restante fica referenciado na PR/custódia restrita. A extensão do acervo exclusivamente local NÃO VERIFICADA pelo GPT; a execução técnica mantém prioridade, sem novo portão ou frente.
 
-<!-- cons01:current:end -->
 
 ## Checkpoint anterior da main (22/12/2026) — histórico, não autorização vigente
 
