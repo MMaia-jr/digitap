@@ -1,0 +1,189 @@
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+index 994d8ac..0771606 100644
+--- a/src/app/meu-espaco/beta/coop/route.ts
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -37,2 +37,2 @@ export async function GET(request:Request){
+-    const continuationOptions=continuations
+-      .map(source=>`<option value="${escape(source.id)}">Resposta Codex: ${escape(source.text)} (${escape(source.id)})</option>`).join('');
++    const approvalForm=(id:string,source:string,continuation:string,remembered:boolean,label:string)=>
++      `<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(id)}"><input type="hidden" name="source" value="${escape(source)}"><input type="hidden" name="continuation" value="${escape(continuation)}"><input type="hidden" name="minutes" value="15">${remembered?'<input type="hidden" name="remembered" value="yes">':''}<button name="action" value="approve">${escape(label)}</button></form>`;
+@@ -44 +44,8 @@ export async function GET(request:Request){
+-      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now())return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.agent==='Muse/TxAI'?'<input type="hidden" name="source" value="inline"><p>Sua aprovação registra automaticamente um Comentário de autorização nesta atividade, com o trabalho e o pedido escolhidos.</p>':'<label>Solicitação Muse autorizada <select name="source" required>'+sourceOptions(item.agent)+'</select></label>'}${item.agent==='Muse/TxAI'?'<label>Trabalho autorizado <select name="continuation" required><option value="" selected>Escolha explicitamente o trabalho</option><option value="new">Nova solicitação sem acesso ao histórico</option>'+continuationOptions+'</select></label><p>A retomada libera somente o par Muse–Codex escolhido; uma nova solicitação não libera o histórico.</p><label><input type="checkbox" name="remembered" value="yes"> Lembrar este cliente nesta atividade: renovar mandatos de 15 minutos após prova da credencial guardada neste navegador. Revogável; expira após 30 dias sem uso. Outro cliente exige nova admissão.</label>':''}<label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração inicial <select name="minutes"><option value="15" selected>15 minutos</option><option value="5">5 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
++      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now()){
++        const denial=`<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button name="action" value="deny">Negar</button></form>`;
++        if(item.agent==='Muse/TxAI'){
++          const history=continuations.map(answer=>`<article><p><strong>Continuar este trabalho:</strong> resposta Codex ${escape(answer.text)}. Acesso somente à solicitação Muse e a esta resposta, nesta atividade; sem publicação nem Memória Viva.</p><p>Lembrar este cliente permite renovar mandatos de 15 minutos mediante prova da credencial guardada no próprio navegador, até revogação ou 30 dias sem uso. Outro cliente precisa de nova admissão.</p>${approvalForm(item.id,'inline',answer.id,true,'Aprovar este trabalho e lembrar o cliente')}${approvalForm(item.id,'inline',answer.id,false,'Aprovar este trabalho só por 15 minutos')}</article>`).join('');
++          return `<section>${info}<p>Sua aprovação registra automaticamente um Comentário de autorização nesta atividade. Não é preciso enviar outra mensagem.</p>${history}<article><p><strong>Nova solicitação:</strong> permite somente solicitar trabalho nesta atividade, sem acesso ao histórico e sem relação lembrada.</p>${approvalForm(item.id,'inline','new',false,'Aprovar nova solicitação por 15 minutos')}</article>${denial}</section>`;
++        }
++        return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><label>Solicitação Muse autorizada <select name="source" required>${sourceOptions(item.agent)}</select></label><label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração inicial <select name="minutes"><option value="15" selected>15 minutos</option><option value="5">5 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
++      }
+diff --git a/src/lib/discussions/codex.server.ts b/src/lib/discussions/codex.server.ts
+index 16f57b5..662e420 100644
+--- a/src/lib/discussions/codex.server.ts
++++ b/src/lib/discussions/codex.server.ts
+@@ -31 +31 @@ function command(input: unknown) {
+-  if (operation.action !== 'contribute' ||
++  if ((operation.action !== 'contribute' && operation.action !== 'confirm') ||
+@@ -39 +39 @@ function command(input: unknown) {
+-  return { action: 'contribute' as const, requestId: String(request.id).toLowerCase(), text, commit: operation.commit };
++  return { action: operation.action as 'contribute' | 'confirm', requestId: String(request.id).toLowerCase(), text, commit: operation.commit };
+@@ -89 +89,2 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+-    return transaction(async db => {
++    let confirmationAuthorized = false;
++    try { return await transaction(async db => {
+@@ -275,0 +277 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
++      if (operation.action === 'confirm' && operation.requestId !== mandate.request_id) throw denied();
+@@ -278,0 +281 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
++      if (operation.action === 'confirm') confirmationAuthorized = true;
+@@ -282,0 +286,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
++      if (operation.action === 'confirm') {
++        if (!prior) return { status: 'AUSENTE' as const };
++        if (prior.text !== operation.text || prior.commit !== operation.commit) {
++          return { status: 'DIVERGENTE' as const };
++        }
++        return { status: 'CONFIRMADA' as const, entryId: prior.id };
++      }
+@@ -318 +328,9 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+-    });
++    }); }
++    catch (error) {
++      // Only an already-authorized exact confirmation may report an uncertain
++      // database/commit result. An invalid or out-of-scope grant remains denied.
++      if (operation?.action === 'confirm' && confirmationAuthorized && !(error instanceof ActivityError)) {
++        return { status: 'INDETERMINADA' as const };
++      }
++      throw error;
++    }
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+index ce85d6f..c706590 100644
+--- a/src/lib/discussions/coop-browser-admission.server.ts
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -311 +311 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-    if (row.status === 'approved' && sourceId !== 'inline' && row.source_id === sourceId &&
++    if (row.status === 'approved' && (sourceId === 'inline' ? Boolean(row.source_id) : row.source_id === sourceId) &&
+diff --git a/src/lib/discussions/coop-web.server.ts b/src/lib/discussions/coop-web.server.ts
+index a5ed5c7..6004f37 100644
+--- a/src/lib/discussions/coop-web.server.ts
++++ b/src/lib/discussions/coop-web.server.ts
+@@ -86 +86,2 @@ export function createCooperationWeb(operate: Operate, origin: string) {
+-    const recoveryForm = () => `<form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Credencial individual, se a sessão não foi mantida <input type="password" name="credential" autocomplete="off"></label><label>Texto preservado <textarea name="text">${escape(form.get('text') ?? '')}</textarea></label><input type="hidden" name="commit" value="${escape(form.get('commit') ?? '')}"><button name="action" value="recover">Conferir gravação sem reenviar</button><button name="action" value="read">Recuperar solicitação</button></form>`;
++    const recoveryForm = () => `<form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Credencial individual, se a sessão não foi mantida <input type="password" name="credential" autocomplete="off"></label><label>Texto preservado <textarea name="text" required>${escape(form.get('text') ?? '')}</textarea></label><input type="hidden" name="commit" value="${escape(form.get('commit') ?? '')}"><button name="action" value="confirm">Conferir gravação sem reenviar</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button></form>`;
++    let verifiedGrant = false;
+@@ -90,0 +92 @@ export function createCooperationWeb(operate: Operate, origin: string) {
++      verifiedGrant = true;
+@@ -92 +94 @@ export function createCooperationWeb(operate: Operate, origin: string) {
+-      const input = action === 'read' ? { action: 'read' } : action === 'recover' ? {action:'recover'} : action === 'contribute' ? {
++      const input = action === 'read' ? { action: 'read' } : action === 'recover' ? {action:'recover'} : action === 'contribute' || action === 'confirm' ? {
+@@ -98 +100,12 @@ export function createCooperationWeb(operate: Operate, origin: string) {
+-      const response = page(`<p>Identidade conferida: ${escape(grant.agent)}</p><pre>${escape(JSON.stringify(result, null, 2))}</pre><form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Contribuição <textarea name="text" maxlength="3800" required>${escape(form.get('text') ?? '')}</textarea></label><label>Referência da versão utilizada <input name="commit" pattern="[a-f0-9]{40}" required value="${escape(form.get('commit') ?? '')}"></label><button name="action" value="contribute">Registrar contribuição</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button><button name="action" value="recover" formnovalidate>Conferir contribuições autorizadas</button></form><p>Se a resposta for incerta, confira as contribuições antes de repetir o mesmo envio. A sessão exige cookies; se este cliente não os mantiver, interrompa e preserve o recibo.</p>`);
++      const confirmation = action === 'confirm' && result && typeof result === 'object' && 'status' in result
++        ? result as {status:string;entryId?:string} : null;
++      const labels:Record<string,string> = {
++        CONFIRMADA:'Contribuição confirmada. O registro já estava salvo.',
++        AUSENTE:'Nenhuma contribuição deste mandato foi encontrada. Nada foi reenviado.',
++        DIVERGENTE:'Este mandato contém uma contribuição diferente. Nada foi reenviado.',
++        INDETERMINADA:'Não foi possível determinar o resultado. Nada foi reenviado.',
++      };
++      const receipt = confirmation && labels[confirmation.status]
++        ? `<p role="status">${labels[confirmation.status]}${confirmation.status === 'CONFIRMADA' && confirmation.entryId ? ` Recibo: <code>${escape(confirmation.entryId)}</code>.` : ''}</p>`
++        : `<pre>${escape(JSON.stringify(result, null, 2))}</pre>`;
++      const response = page(`<p>Identidade conferida: ${escape(grant.agent)}</p>${receipt}<form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Contribuição <textarea name="text" maxlength="3800" required>${escape(form.get('text') ?? '')}</textarea></label><label>Referência da versão utilizada <input name="commit" pattern="[a-f0-9]{40}" required value="${escape(form.get('commit') ?? '')}"></label><button name="action" value="contribute">Registrar contribuição</button><button name="action" value="confirm">Confirmar gravação sem reenviar</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button><button name="action" value="recover" formnovalidate>Recuperar par autorizado</button></form><p>Se a resposta for incerta, confirme a gravação antes de repetir o envio. A sessão exige cookies; se este cliente não os mantiver, interrompa e preserve o recibo.</p>`, confirmation?.status === 'INDETERMINADA' ? 503 : 200);
+@@ -107 +120,5 @@ export function createCooperationWeb(operate: Operate, origin: string) {
+-      return page('<p>Não foi possível confirmar a operação. Confira a gravação antes de repetir. O texto abaixo é um rascunho, não prova de persistência.</p>' + recoveryForm(), status);
++      const message = form.get('action') === 'confirm' && status === 503 && verifiedGrant
++        ? 'INDETERMINADA: não foi possível verificar a gravação. Nada foi reenviado.'
++        : status === 404 ? 'Concessão ou escopo indisponível.'
++        : 'Não foi possível confirmar a operação. Confira a gravação antes de repetir. O texto abaixo é um rascunho, não prova de persistência.';
++      return page(`<p role="status">${message}</p>` + recoveryForm(), status);
+diff --git a/tests/auth/codex-group-operation.test.ts b/tests/auth/codex-group-operation.test.ts
+index 7a4cfe3..06d0564 100644
+--- a/tests/auth/codex-group-operation.test.ts
++++ b/tests/auth/codex-group-operation.test.ts
+@@ -44,0 +45,38 @@ const publish = { action: 'contribute', request: { id, version: 1 }, text: 'Alte
++const confirm = { ...publish, action: 'confirm' };
++
++it('confirma o efeito exato por leitura, sem inserir, marcar leitura ou emitir recibo novo', async () => {
++  const prior = { id, text: publish.text, commit: publish.commit };
++  const { operation, query } = fixture([mandate], [prior], [mandate], [prior]);
++  expect(await operation('Bearer ' + token, confirm)).toEqual({ status: 'CONFIRMADA', entryId: id });
++  expect(await operation('Bearer ' + token, confirm)).toEqual({ status: 'CONFIRMADA', entryId: id });
++  expect(query.mock.calls.map(([sql]) => sql)).toEqual([
++    expect.stringContaining('for update of m'), expect.stringContaining('where mandato_codex_id=$1'),
++    expect.stringContaining('for update of m'), expect.stringContaining('where mandato_codex_id=$1'),
++  ]);
++});
++
++it('classifica ausência e divergência apenas dentro do mandato autorizado', async () => {
++  const { operation, query } = fixture([mandate], [], [mandate], [{ id, text: 'Outro texto', commit: publish.commit }]);
++  expect(await operation('Bearer ' + token, confirm)).toEqual({ status: 'AUSENTE' });
++  expect(await operation('Bearer ' + token, confirm)).toEqual({ status: 'DIVERGENTE' });
++  expect(query.mock.calls.some(([sql]) => /^\s*(insert|update|delete)\b/i.test(sql))).toBe(false);
++});
++
++it('nega escopo alheio, revogação e expiração antes da consulta de confirmação', async () => {
++  const outside = fixture([mandate]);
++  await expect(outside.operation('Bearer ' + token, { ...confirm, request: {id:'22222222-2222-4222-8222-222222222222',version:1} })).rejects.toMatchObject({status:404});
++  expect(outside.query).toHaveBeenCalledTimes(1);
++  const revoked = fixture([]);
++  await expect(revoked.operation('Bearer ' + token, confirm)).rejects.toMatchObject({status:404});
++  expect(revoked.query).toHaveBeenCalledTimes(1);
++  const expired = fixture([{...mandate,expires:new Date(0)}]);
++  await expect(expired.operation('Bearer ' + token, confirm)).rejects.toMatchObject({status:404});
++  expect(expired.query).toHaveBeenCalledTimes(1);
++});
++
++it('classifica falha de leitura autorizada como indeterminada sem reenvio', async () => {
++  const query = vi.fn().mockResolvedValueOnce({rows:[mandate]}).mockRejectedValueOnce(new Error('read failed'));
++  const operation = createCodexGroupOperation(run => run({query} as Sql));
++  expect(await operation('Bearer ' + token, confirm)).toEqual({status:'INDETERMINADA'});
++  expect(query).toHaveBeenCalledTimes(2);
++});
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+index 79c14ac..59611ca 100644
+--- a/tests/auth/coop-browser-admission.test.ts
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -196 +196,3 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
+-  expect(html).toContain('value="" selected>Escolha explicitamente o trabalho');
++  expect(html).toContain('Não é preciso enviar outra mensagem');
++  expect(html).toContain('Aprovar este trabalho e lembrar o cliente');
++  expect(html).not.toContain('name="continuation" required');
+diff --git a/tests/auth/coop-web.test.ts b/tests/auth/coop-web.test.ts
+index 9d39396..32d908f 100644
+--- a/tests/auth/coop-web.test.ts
++++ b/tests/auth/coop-web.test.ts
+@@ -75,0 +76,22 @@ it('conflito preserva rascunho e oferece recuperação sem reenvio automático',
++it('confirma a contribuição exata no formulário atual com recibo legível e sem chamar contribute',async()=>{
++ const grant={agent:'Muse/TxAI',issuer:'issuer',subject:'subject',requestId:'11111111-1111-4111-8111-111111111111'};
++ const entryId='22222222-2222-4222-8222-222222222222';
++ const run=vi.fn().mockResolvedValueOnce(grant).mockResolvedValueOnce({status:'CONFIRMADA',entryId});
++ const response=await createCooperationWeb(run,origin)(request(origin,{method:'POST',headers:{origin},body:new URLSearchParams({credential:token,action:'confirm',text:'Texto salvo',commit:'a'.repeat(40)})}));
++ const html=await response.text();
++ expect(response.status).toBe(200);expect(html).toContain('Contribuição confirmada');expect(html).toContain(entryId);expect(html).not.toContain(token);
++ expect(run).toHaveBeenLastCalledWith('Bearer '+token,{action:'confirm',request:{id:grant.requestId,version:1},text:'Texto salvo',commit:'a'.repeat(40)});
++ expect(run).toHaveBeenCalledTimes(2);
++});
++
++it('nega confirmação fora de escopo e mostra incerteza sem sugerir que salvou',async()=>{
++ const grant={agent:'Muse/TxAI',issuer:'issuer',subject:'subject',requestId:'11111111-1111-4111-8111-111111111111'};
++ const form=new URLSearchParams({credential:token,action:'confirm',text:'Texto',commit:'a'.repeat(40)});
++ const denied=vi.fn().mockResolvedValueOnce(grant).mockRejectedValueOnce({status:404});
++ const blocked=await createCooperationWeb(denied,origin)(request(origin,{method:'POST',headers:{origin},body:form}));
++ expect(blocked.status).toBe(404);expect(await blocked.text()).toContain('Concessão ou escopo indisponível');
++ const uncertain=vi.fn().mockResolvedValueOnce(grant).mockResolvedValueOnce({status:'INDETERMINADA'});
++ const response=await createCooperationWeb(uncertain,origin)(request(origin,{method:'POST',headers:{origin},body:form}));
++ expect(response.status).toBe(503);expect(await response.text()).toContain('Não foi possível determinar');
++});
++
+diff --git a/tests/integration/coop-browser-admission.database.test.ts b/tests/integration/coop-browser-admission.database.test.ts
+index 6fb457c..624c4f7 100644
+--- a/tests/integration/coop-browser-admission.database.test.ts
++++ b/tests/integration/coop-browser-admission.database.test.ts
+@@ -158,0 +159,8 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
++    const {rows:[beforeRetry]}=await db.query<{sources:number;mandates:number}>(`select
++      (select count(*)::int from public.comentarios_grupo_privado) as sources,
++      (select count(*)::int from public.mandatos_codex_grupo) as mandates`);
++    expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
++    const {rows:[afterRetry]}=await db.query<{sources:number;mandates:number}>(`select
++      (select count(*)::int from public.comentarios_grupo_privado) as sources,
++      (select count(*)::int from public.mandatos_codex_grupo) as mandates`);
++    expect(afterRetry).toEqual(beforeRetry);

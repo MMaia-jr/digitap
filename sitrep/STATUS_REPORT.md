@@ -1,11 +1,19 @@
 <!-- cons01:current:start -->
+# ASTRA — One Tap + confirmação preparados para decisão, 26/12/2026
+
+- Candidata única `765bf7ae757c5c61ecb11ca22cb0d0f736fd392c`, tree `c1e96be624340fa501c93ba0869566faaccf8846`: Beta `51a1371` + One Tap `c6376cc` + confirmação `765bf7a`. Os bytes de `src`, `tests`, `operations` e dependências são idênticos à candidata local `16f52e7` já qualificada; nenhuma incompatibilidade material nova. Manifesto/diff em `review-artifacts/coop-onetap-confirm-v1/`.
+- Revisão One Tap GPT APTO focal com limites; confirmação Muse/GPT favorável. One Tap apenas Muse nesta atividade, 15 minutos e fonte humana automática; Codex conserva seleção antiga. Nível 2 não demonstrado na Beta. Atividade real de Desenvolvimento existe, mas o objetivo desta terceira entrega ainda não foi registrado nela sob autoria própria. Participação de outros clientes não presumida.
+- Gate atual desligado: deployment anterior READY, ingresso canônico 401. Nenhum deploy/gate/SQL executado; produção e MARCOS-01 intocadas. Autorização hospedada específica e pessoal PENDENTE. Próxima ação: decisão única no comentário da PR #46; depois implantação Beta, janela, realização real, confirmação e encerramento. Engenharia e limites reproduzíveis no HANDOFF. R$0 adicional condicionado ao preflight de franquia; gasto medido e duração desconhecidos.
+
+<!-- cons01:current:end -->
+
+## Histórico preservado do checkpoint anterior
+
 # ASTRA — terceira entrega pronta para autorização hospedada, 26/12/2026
 
 - Composição linear hospedável: `candidate/coop-confirm-native-v1` / `ad9ae661af50a0954abafa0e2fd58e313e9ca4ea`, tree `1af3bdaa7c1706c23edc678e817a9a88964a37a1`, base Beta `51a1371` + somente confirmação nativa. `8e30b87` excluído por falta de revisão focal própria aprovada; a aprovação humana segue no fluxo atual. Quatro arquivos idênticos aos revisados `16f52e7`, hashes iguais ao manifesto.
 - Pareceres Muse e GPT favoráveis aos bytes; composição verificada por equivalência, typecheck e build Webpack PASS. 28/28 testes focais e lint já aprovados, não repetidos. Domínio Beta ainda aponta ao deployment gate-off READY; ingresso canônico 401. Nenhuma operação hospedada nesta preparação. Backup anterior preservado, sem restauração sobre contribuições posteriores.
 - Nível 2 local qualificado, demonstração hospedada PENDENTE de comentário de autorização específico do fundador na PR #46. Níveis: 1 conquistado, 2 aguardando realização, 3 não demonstrado/BLOCKED. Engineering Close reproduzível no HANDOFF. R$0 adicional observado; custo faturado, inferência e duração não medidos.
-
-<!-- cons01:current:end -->
 
 ## Histórico preservado do checkpoint anterior
 

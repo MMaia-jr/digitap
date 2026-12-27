@@ -1,0 +1,41 @@
+{
+  "base": "51a1371ba64c1d8aec76c8a5b9b48f7ab8c5b560",
+  "branch": "candidate/coop-onetap-confirm-v1",
+  "candidate": "765bf7ae757c5c61ecb11ca22cb0d0f736fd392c",
+  "tree": "c1e96be624340fa501c93ba0869566faaccf8846",
+  "linear_commits": [
+    "c6376cc",
+    "765bf7a"
+  ],
+  "included": [
+    "8e30b87 one-tap Muse",
+    "16f52e7 native confirmation"
+  ],
+  "scope": "Beta closed only; no hosted effect authorized by this artifact",
+  "files": {
+    "src/app/meu-espaco/beta/coop/route.ts": "1f6a5fab880b847ccff15fcc42ea49f7405182feebf3cb1380ea5d37ad956391",
+    "src/lib/discussions/codex.server.ts": "fda58422a96b32665ca9768128c989aacc15b9d8163e97454086546061d71039",
+    "src/lib/discussions/coop-browser-admission.server.ts": "c95ee45ad16d35071161d7826623c4ddc408553f17be9e34edf663813f57887e",
+    "src/lib/discussions/coop-web.server.ts": "c02563a7844e22a6b0635ad17671c6fa21fd6ceef9a394503b7bdcf56714a8a1",
+    "tests/auth/codex-group-operation.test.ts": "4a1b1ed63584edd6b44a2679a21676f1e01e55ca896811d07fc0a24822d9271c",
+    "tests/auth/coop-browser-admission.test.ts": "95977e82abcf8e6c4596f1389e627c72c118011382819fe79c68c9324f20820d",
+    "tests/auth/coop-web.test.ts": "51055d42cf73faac60b0aeea4c2f31d52949ffd216c47777182c028aa74c9103",
+    "tests/integration/coop-browser-admission.database.test.ts": "a6b5e217b4526924b852941570d810edce3cb82dd8f4ac8ae308b61f10e56266"
+  },
+  "composition_diff_sha256": "36dce32131a19bcbfbf21ce6168a8c0cdbd56278f1d1301636f08b238bdfffbe",
+  "qualification": {
+    "functional_bytes_equal_to_previously_qualified_16f52e7": "PASS for src, tests, operations, package.json and package-lock.json",
+    "one_tap_focal_review": "GPT #8109532756 APTO focal with limits",
+    "one_tap_existing_tests": "12/12 HTTP and 1/1 PostgreSQL 17.12 PASS, not repeated",
+    "confirmation_review": "Muse #8109043030 and GPT #8109153699 favorable for exact bytes",
+    "confirmation_existing_tests": "28/28 PASS, not repeated",
+    "typecheck_and_webpack_build": "PASS on functional-equivalent 16f52e7 tree",
+    "new_sql": "none"
+  },
+  "limits": [
+    "One Tap approval only for Muse in the existing activity; Codex approval uses the prior form",
+    "Declared agent name is not provider-certified identity",
+    "No hosted deployment or real-client demonstration of this composition yet",
+    "ALE not activated; no autonomous client activation demonstrated"
+  ]
+}
