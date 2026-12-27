@@ -217,10 +217,13 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
 it('relação ativa permanece revogável quando seu pedido não consta entre os recentes',async()=>{
   const requestId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
   calls.list.mockResolvedValue({activityTitle:'Cooperação para desenvolver o DigItap',requests:[],sources:[],continuations:[],
-    relations:[{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Muse/TxAI',subject:'cliente autorizado',request_id:requestId}]});
+    relations:[{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Muse/TxAI',subject:'cliente autorizado',request_id:requestId,remembered_eligible:false,active_mandate:false},
+      {id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',agent:'Muse/TxAI',subject:'navegador lembrado',request_id:'dddddddd-dddd-4ddd-8ddd-dddddddddddd',remembered_eligible:true,active_mandate:false}]});
   const response=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await response.text();
-  expect(html).toContain('Podem voltar sem nova aprovação');
+  expect(html).toContain('Vínculos que você pode cancelar');
+  expect(html).toContain('Vínculo registrado, sem acesso vigente ou retorno automático confirmado');
+  expect(html).toContain('Se o mesmo navegador ainda tiver a comprovação');
   expect(html).toContain(`name="id" value="${requestId}"`);
   expect(html).toContain('value="revokeRelation"');
 });
@@ -229,15 +232,46 @@ it('painel distingue pedido pendente, mandato vigente e revogação em linguagem
   const now=Date.now();
   calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',sources:[],relations:[],continuations:[],requests:[
     {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',claim_deadline:new Date(now+60_000)},
-    {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Codex',status:'approved',claim_deadline:new Date(now-60_000),mandate_expires:new Date(now+300_000)},
+    {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Codex',status:'approved',claim_deadline:new Date(now-60_000),claimed_at:new Date(now-30_000),mandate_expires:new Date(now+300_000)},
     {id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',agent:'Muse/TxAI',status:'revoked',claim_deadline:new Date(now-60_000)},
   ]});
   const response=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await response.text();
   expect(html).toContain('Aguardando sua aprovação');
-  expect(html).toContain('Autorização vigente por cerca de');
+  expect(html).toContain('Acesso vigente por cerca de');
   expect(html).toContain('Revogada');
   expect(html).toContain('Dados para conferência');
   expect(html).toContain('/coop-owner.css');
   expect(html).not.toContain('name="source" required');
+});
+
+it('mostra texto completo antes do clique e reconcilia aprovação de retorno incerto',async()=>{
+  const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',answer='77777777-7777-4777-8777-777777777777';
+  const full='Resposta Codex '+ 'texto autorizado '.repeat(20);
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'Muse/TxAI',status:'pending',claim_deadline:new Date(Date.now()+60_000)}],
+    sources:[],relations:[],continuations:[{id:answer,text:full}]});
+  const view=await owner.GET(request('/meu-espaco/beta/coop'));
+  const html=await view.text();
+  expect(html).toContain('Ler a mensagem completa antes de decidir');
+  expect(html).toContain(full);
+  const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
+  const headers={origin,'content-type':'application/x-www-form-urlencoded',cookie:view.headers.get('set-cookie')!.split(';')[0]};
+  calls.decide.mockRejectedValue(new Error('commit response lost'));
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'Muse/TxAI',status:'approved',claim_deadline:new Date(Date.now()+60_000),
+    approved_minutes:15,continuation_id:answer,source_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',remembered:true}],sources:[],relations:[],continuations:[]});
+  const committed=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
+    body:new URLSearchParams({action:'approve',id,csrf,source:'inline',continuation:answer,minutes:'15',remembered:'yes'})}));
+  expect(committed.status).toBe(303);
+  expect(calls.decide).toHaveBeenCalledTimes(1);
+  calls.list.mockRejectedValue(new Error('readback unavailable'));
+  const uncertain=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
+    body:new URLSearchParams({action:'approve',id,csrf,source:'inline',continuation:answer,minutes:'15',remembered:'yes'})}));
+  expect(uncertain.status).toBe(503);
+  expect(await uncertain.text()).toContain('Ela pode ter sido registrada');
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'Muse/TxAI',status:'revoked',binding_id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc'}],
+    relations:[{id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',request_id:id}],sources:[],continuations:[]});
+  const relationStillPresent=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
+    body:new URLSearchParams({action:'revokeRelation',id,csrf})}));
+  expect(relationStillPresent.status).toBe(409);
+  expect(await relationStillPresent.text()).toContain('revogado');
 });

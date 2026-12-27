@@ -241,6 +241,11 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       .toMatchObject({status:'CONFIRMADA',entryId:reply.entryId});
     expect(await decideBrowserAdmission(scope,reviewCodex.id,'revoke')).toEqual({status:'revoked'});
     await expect(operate('Bearer '+reviewCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
+    const codexRelation=(await listBrowserAdmissions(scope)).relations.find(item=>item.request_id===reviewCodex.id);
+    expect(codexRelation).toMatchObject({remembered_eligible:false,active_mandate:false});
+    const renewedAfterReply=randomBytes(32).toString('hex');
+    expect((await renewBrowserAdmission(scope,rememberedSecret,renewedAfterReply)).remembered).toBe(true);
+    await expect(operate('Bearer '+nextSessionSecret,{action:'read'})).rejects.toMatchObject({status:404});
     const latest=(await listBrowserAdmissions(scope)).continuations;
     expect(latest.some(item=>item.id===reply.entryId)).toBe(true);
     const receiveSecret=randomBytes(32).toString('hex');

@@ -11,5 +11,6 @@ form{margin:.6rem 0}
 button{display:block;width:100%;min-height:3rem;border:0;border-radius:.55rem;padding:.65rem 1rem;background:#167c70;color:white;font:inherit;font-weight:650;cursor:pointer;text-align:center}
 button.secondary{background:#e9eeeb;color:#183d32;border:1px solid #658477}
 details{margin:.8rem 0;color:#52675f}summary{cursor:pointer;min-height:2.75rem;padding:.45rem 0}code{overflow-wrap:anywhere;font-size:.85rem}
+.work-text{white-space:pre-wrap;overflow-wrap:anywhere}
 ul{padding-left:1.25rem}li{margin:.75rem 0;padding:.25rem 0}
 @media(min-width:36rem){main{padding:2rem}button{width:auto;min-width:14rem}}

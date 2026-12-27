@@ -205,13 +205,31 @@ export async function listBrowserAdmissions(scope: Scope) {
   return withTransaction(async sql => {
     const viewer=await checkedOwner(sql,scope,actor);
     const {rows:requests} = await sql.query<{id:string;agent:BrowserAgent;status:string;created_at:Date;
-      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean;mandate_expires:Date|null;mandate_revoked:Date|null}>(`select r.id,r.agent,r.status,r.created_at,r.claim_deadline,r.source_id,r.continuation_id,r.mandate_id,r.binding_id,r.remembered,m.expira_em as mandate_expires,m.revogado_em as mandate_revoked
+      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean;claimed_at:Date|null;approved_minutes:number|null;mandate_expires:Date|null;mandate_revoked:Date|null}>(`select r.id,r.agent,r.status,r.created_at,r.claim_deadline,r.source_id,r.continuation_id,r.mandate_id,r.binding_id,r.remembered,r.claimed_at,r.approved_minutes,m.expira_em as mandate_expires,m.revogado_em as mandate_revoked
       from digitap_beta.coop_browser_requests r
       left join public.mandatos_codex_grupo m on m.id=r.mandate_id and m.grupo_id=r.group_id
       where r.group_id=$1 and r.activity_id=$2
       order by r.created_at desc limit 20`,[scope.groupId,scope.activityId]);
-    const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string;request_id:string}>(`
-      select v.id,v.agente as agent,v.sujeito_externo as subject,r.id as request_id
+    const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string;request_id:string;remembered_eligible:boolean;active_mandate:boolean}>(`
+      select v.id,v.agente as agent,v.sujeito_externo as subject,r.id as request_id,
+        exists(select 1 from digitap_beta.coop_browser_requests remembered
+          join public.mandatos_codex_grupo current on current.id=remembered.mandate_id
+            and current.vinculo_cliente=v.id and current.grupo_id=$1
+          where remembered.binding_id=v.id and remembered.group_id=$1 and remembered.activity_id=$2
+            and remembered.agent='Muse/TxAI' and remembered.status='approved'
+            and remembered.remembered and remembered.remembered_digest is not null
+            and remembered.claimed_at is not null and remembered.remembered_last_used>clock_timestamp()-interval '30 days'
+            and v.emissor='digitap-owner-attested-relation-v1'
+            and current.agente='Muse/TxAI' and current.finalidade='revisar'
+            and current.solicitacao_id=remembered.continuation_id
+            and current.revogado_em is null) as remembered_eligible,
+        exists(select 1 from digitap_beta.coop_browser_requests active_request
+          join public.mandatos_codex_grupo active on active.id=active_request.mandate_id
+            and active.vinculo_cliente=v.id and active.grupo_id=$1
+          where active_request.binding_id=v.id and active_request.group_id=$1
+            and active_request.activity_id=$2 and active_request.status='approved'
+            and active_request.claimed_at is not null
+            and active.revogado_em is null and active.expira_em>clock_timestamp()) as active_mandate
       from public.vinculos_clientes_coop v
       join lateral (
         select id from digitap_beta.coop_browser_requests
@@ -222,7 +240,7 @@ export async function listBrowserAdmissions(scope: Scope) {
       where v.revogado_em is null
       order by v.id`,[scope.groupId,scope.activityId]);
     const {rows:sources} = await sql.query<{id:string;author:string;text:string;created_at:Date}>(`
-      select c.id,c.autor_nome as author,left(c.texto,180) as text,c.criado_em as created_at
+      select c.id,c.autor_nome as author,c.texto as text,c.criado_em as created_at
       from public.comentarios_grupo_privado c
       join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
       join public.vinculos_clientes_coop v on v.id=m.vinculo_cliente and v.agente=m.agente
@@ -246,15 +264,16 @@ export async function listBrowserAdmissions(scope: Scope) {
             and fresh_human.autor_sujeito_id=$4 and fresh_human.atividade_id=$2))
       order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id]);
     const {rows:continuations}=await sql.query<{id:string;text:string}>(`
-      select c.id,left(c.texto,180) as text from public.comentarios_grupo_privado c
+      select c.id,c.texto as text from public.comentarios_grupo_privado c
       join public.mandatos_codex_grupo cm on cm.id=c.mandato_codex_id and cm.grupo_id=c.grupo_id
       join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id and muse.grupo_id=c.grupo_id
       join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id and mm.grupo_id=c.grupo_id
       left join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
-      left join digitap_beta.coop_browser_requests review on review.mandate_id=mm.id
+      left join digitap_beta.coop_browser_requests review on review.binding_id=mm.vinculo_cliente
         and review.agent='Muse/TxAI' and review.status in ('approved','revoked')
         and review.claimed_at is not null and review.group_id=c.grupo_id
         and review.activity_id=$2 and review.continuation_id=mm.solicitacao_id
+        and (review.mandate_id=mm.id or review.remembered)
       left join public.comentarios_grupo_privado fresh_human on fresh_human.id=review.source_id
         and fresh_human.grupo_id=c.grupo_id
       where c.grupo_id=$1 and c.atividade_id=$2 and c.autor_nome='Codex' and c.tipo='comentario'
@@ -397,10 +416,11 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
           join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id and muse.grupo_id=c.grupo_id
           join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id and mm.grupo_id=c.grupo_id
           left join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
-          left join digitap_beta.coop_browser_requests review on review.mandate_id=mm.id
+          left join digitap_beta.coop_browser_requests review on review.binding_id=mm.vinculo_cliente
             and review.agent='Muse/TxAI' and review.status in ('approved','revoked')
             and review.claimed_at is not null and review.group_id=c.grupo_id
             and review.activity_id=$3 and review.continuation_id=mm.solicitacao_id
+            and (review.mandate_id=mm.id or review.remembered)
           left join public.comentarios_grupo_privado fresh_human on fresh_human.id=review.source_id
             and fresh_human.grupo_id=c.grupo_id
           where c.id=$1 and c.grupo_id=$2 and c.atividade_id=$3 and c.autor_nome='Codex'
