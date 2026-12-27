@@ -1,0 +1,24 @@
+{
+  "base": "8672cf0e3959628801ee4b783ab91d3fdb85b460",
+  "candidate": "16f52e7a3bf1e393d0c04ad4f5eebf12e8d1baad",
+  "scope": "Existing HTTP operation and HTML form: exact read-only contribution confirmation; no SQL or deployment",
+  "files": {
+    "src/lib/discussions/codex.server.ts": "fda58422a96b32665ca9768128c989aacc15b9d8163e97454086546061d71039",
+    "src/lib/discussions/coop-web.server.ts": "c02563a7844e22a6b0635ad17671c6fa21fd6ceef9a394503b7bdcf56714a8a1",
+    "tests/auth/codex-group-operation.test.ts": "4a1b1ed63584edd6b44a2679a21676f1e01e55ca896811d07fc0a24822d9271c",
+    "tests/auth/coop-web.test.ts": "51055d42cf73faac60b0aeea4c2f31d52949ffd216c47777182c028aa74c9103",
+    "review-artifacts/coop-native-confirm-v1/confirmation.diff": "1601b97b6bd4044f3a8c57014d8147c2a998b4d35d2fcde9cdc4dc8e50835a3b"
+  },
+  "verification": {
+    "focal_vitest": "28/28 PASS in 2 affected files",
+    "typecheck": "PASS",
+    "focal_lint": "PASS",
+    "webpack_build": "PASS",
+    "postgresql": "Existing SQL and RLS proof reused; no SQL delta, physical test not repeated"
+  },
+  "limits": [
+    "Local branch also contains prior undeployed one-click delta 8e30b87; hosted composition needs separate review and authorization",
+    "No hosted operation or agent-client acceptance in this increment",
+    "ALE resource admission and local Journal inspected, not activated; no autonomous dispatch demonstrated"
+  ]
+}

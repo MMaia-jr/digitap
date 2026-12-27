@@ -1,11 +1,19 @@
 <!-- cons01:current:start -->
+# ASTRA — terceira entrega: delta local qualificado, 26/12/2026
+
+- Candidata de confirmação nativa `16f52e7` contra `8672cf0`: ação `confirm` somente leitura no serviço e formulário HTTP existentes. Confirma resultado exato por mandato, devolve recibo anterior, classifica CONFIRMADA/AUSENTE/DIVERGENTE/INDETERMINADA; escopo alheio e autoridade inválida recebem negativa. Sem nova tabela, rota, serviço, migration ou ampliação de privilégio.
+- Verificação focal: 28/28 testes nos dois arquivos afetados, typecheck, lint focal e build Webpack PASS. SQL/RLS anteriores preservados, sem nova qualificação física por ausência de delta SQL. Pacote `review-artifacts/coop-native-confirm-v1/manifest.json` fixa bytes, hashes e limites. Revisão independente PENDENTE; Beta hospedada INALTERADA. A terceira entrega real ainda não foi demonstrada.
+- Engineering Close e procedimento reproduzível no bloco vigente do HANDOFF. ALE local localizado seletivamente; não ativado e sem autonomia demonstrada. Primeira e segunda entregas preservadas, relação anterior revogada e gate hospedado desligado. Próximo portão: revisão focal; depois composição hospedável e autorização específica. Custo adicional observado R$0; consumo de inferência/duração não medidos.
+
+<!-- cons01:current:end -->
+
+## Histórico preservado do checkpoint anterior
+
 # ASTRA — segunda entrega concluída no recorte observado, 26/12/2026
 
 - Segunda entrega: claim e leitura do par histórico em nova sessão Muse **CONFIRMADOS** pelo banco e pelo recibo Muse #8106864765. A contribuição incerta foi classificada **AUSENTE** por consulta exata aos mandatos e por consulta independente à atividade; `recover` limitado ao par não serviu como prova de ausência. Duas fontes humanas e dois claims na relação lembrada foram preservados. Naquele checkpoint, ambos os mandatos haviam expirado e a relação ainda não estava revogada.
 - O fundador confirmou diretamente no cliente Muse. A relação lembrada foi reutilizada com posse do cookie, novo mandato de 15 minutos, leitura e contribuição `e9ccf270-…`. Banco Beta e cliente Muse retornaram o mesmo recibo; autoria Muse/TxAI, atividade e fonte Codex corretas, uma linha por mandato e texto. Continuidade entre sessões **CONFIRMADA** neste recorte, sem autonomia de acionamento demonstrada.
 - Relação lembrada e todos os mandatos revogados depois da contribuição, antes da expiração do mandato; readback confirmou zero mandatos ativos e histórico preservado. Muse tentou ler pela sessão antiga e relatou negativa; o cliente não expôs código HTTP. Gate desligado por alias ao deployment gate-off da mesma candidata; ingresso canônico 401. Continuidade e revogação **PASS no recorte observado**. Autonomia de acionamento do ALE/Despachante **NÃO VERIFICADA**. Engineering Close e procedimento no bloco vigente do HANDOFF; UX de confirmação e aprovação simples permanece melhoria separada.
-
-<!-- cons01:current:end -->
 
 ## Histórico preservado do checkpoint anterior
 
