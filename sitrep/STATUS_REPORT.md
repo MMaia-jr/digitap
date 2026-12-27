@@ -1,11 +1,19 @@
 <!-- cons01:current:start -->
+# ASTRA — terceira entrega pronta para autorização hospedada, 26/12/2026
+
+- Composição linear hospedável: `candidate/coop-confirm-native-v1` / `ad9ae661af50a0954abafa0e2fd58e313e9ca4ea`, tree `1af3bdaa7c1706c23edc678e817a9a88964a37a1`, base Beta `51a1371` + somente confirmação nativa. `8e30b87` excluído por falta de revisão focal própria aprovada; a aprovação humana segue no fluxo atual. Quatro arquivos idênticos aos revisados `16f52e7`, hashes iguais ao manifesto.
+- Pareceres Muse e GPT favoráveis aos bytes; composição verificada por equivalência, typecheck e build Webpack PASS. 28/28 testes focais e lint já aprovados, não repetidos. Domínio Beta ainda aponta ao deployment gate-off READY; ingresso canônico 401. Nenhuma operação hospedada nesta preparação. Backup anterior preservado, sem restauração sobre contribuições posteriores.
+- Nível 2 local qualificado, demonstração hospedada PENDENTE de comentário de autorização específico do fundador na PR #46. Níveis: 1 conquistado, 2 aguardando realização, 3 não demonstrado/BLOCKED. Engineering Close reproduzível no HANDOFF. R$0 adicional observado; custo faturado, inferência e duração não medidos.
+
+<!-- cons01:current:end -->
+
+## Histórico preservado do checkpoint anterior
+
 # ASTRA — terceira entrega: delta local qualificado, 26/12/2026
 
 - Candidata de confirmação nativa `16f52e7` contra `8672cf0`: ação `confirm` somente leitura no serviço e formulário HTTP existentes. Confirma resultado exato por mandato, devolve recibo anterior, classifica CONFIRMADA/AUSENTE/DIVERGENTE/INDETERMINADA; escopo alheio e autoridade inválida recebem negativa. Sem nova tabela, rota, serviço, migration ou ampliação de privilégio.
 - Verificação focal: 28/28 testes nos dois arquivos afetados, typecheck, lint focal e build Webpack PASS. SQL/RLS anteriores preservados, sem nova qualificação física por ausência de delta SQL. Pacote `review-artifacts/coop-native-confirm-v1/manifest.json` fixa bytes, hashes e limites. Revisão independente PENDENTE; Beta hospedada INALTERADA. A terceira entrega real ainda não foi demonstrada.
 - Engineering Close e procedimento reproduzível no bloco vigente do HANDOFF. ALE local localizado seletivamente; não ativado e sem autonomia demonstrada. Primeira e segunda entregas preservadas, relação anterior revogada e gate hospedado desligado. Próximo portão: revisão focal; depois composição hospedável e autorização específica. Custo adicional observado R$0; consumo de inferência/duração não medidos.
-
-<!-- cons01:current:end -->
 
 ## Histórico preservado do checkpoint anterior
 

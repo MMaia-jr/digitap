@@ -1,0 +1,25 @@
+{
+  "branch": "candidate/coop-confirm-native-v1",
+  "base": "51a1371ba64c1d8aec76c8a5b9b48f7ab8c5b560",
+  "candidate": "ad9ae661af50a0954abafa0e2fd58e313e9ca4ea",
+  "tree": "1af3bdaa7c1706c23edc678e817a9a88964a37a1",
+  "commits_after_base": 1,
+  "included_delta": "16f52e7a3bf1e393d0c04ad4f5eebf12e8d1baad",
+  "excluded_delta": "8e30b871ef4538bdf81bb953ce5e38f3fbc29eb3",
+  "excluded_reason": "A aprovação em um clique não tem revisão focal própria aprovada para implantação.",
+  "source_bytes": {
+    "src/lib/discussions/codex.server.ts": "fda58422a96b32665ca9768128c989aacc15b9d8163e97454086546061d71039",
+    "src/lib/discussions/coop-web.server.ts": "c02563a7844e22a6b0635ad17671c6fa21fd6ceef9a394503b7bdcf56714a8a1",
+    "tests/auth/codex-group-operation.test.ts": "4a1b1ed63584edd6b44a2679a21676f1e01e55ca896811d07fc0a24822d9271c",
+    "tests/auth/coop-web.test.ts": "51055d42cf73faac60b0aeea4c2f31d52949ffd216c47777182c028aa74c9103"
+  },
+  "verification": {
+    "reviewed_bytes_equal": true,
+    "typecheck_composition": "PASS",
+    "webpack_build_composition": "PASS",
+    "focal_tests_reviewed_bytes": "28/28 PASS, not repeated",
+    "current_beta_ingress": "401, gate-off deployment READY"
+  },
+  "hosted_state": "NOT_DEPLOYED",
+  "next_gate": "Founder authorization in PR #46 naming candidate, Beta scope and monitored window"
+}
