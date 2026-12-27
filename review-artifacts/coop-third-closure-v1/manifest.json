@@ -1,0 +1,23 @@
+{
+  "base": "765bf7ae757c5c61ecb11ca22cb0d0f736fd392c",
+  "code_commit": "4723e078a6e991e7abc00106c539d6afc1d881d1",
+  "tree": "7708cc358e3300c695bcb25ce45dcf8a8d09d5d0",
+  "scope": "Beta fechada; correção exata do fio Muse-Codex-Muse e linguagem do painel; sem migration ou deploy",
+  "files_sha256": {
+    "public/coop-owner.css": "72913abd2f6f7400eff257490b3708ff70da84df875fabfe5da99a866b5e072e",
+    "src/app/meu-espaco/beta/coop/route.ts": "bd08a56a1437b05d6cf1f3429b294497a5bd279916ba6f0a43aca936498321a3",
+    "src/lib/discussions/codex.server.ts": "ca558763ec7c5bcb0f1d14cf9d20d01364c5b0d3e3d8d3a0e3a10f27bd35960e",
+    "src/lib/discussions/coop-browser-admission.server.ts": "5b083a80f460cc99e35f0f624a731ae04378c52096aff76692a5f633c811e4b3",
+    "tests/auth/coop-browser-admission.test.ts": "87958ca7a28d77251642933e411bdc879fb07cf051d537ea22cb0d75b8b20fde",
+    "tests/integration/coop-browser-admission.database.test.ts": "827bc751061c517ec49d3876313a1583fd7f1542bd30749050cc1ef6e7c7ae48"
+  },
+  "checks": [
+    "PostgreSQL 17.12 integration 1/1 PASS",
+    "owner HTTP tests 13/13 PASS",
+    "typecheck PASS",
+    "focal eslint PASS",
+    "Webpack build PASS"
+  ],
+  "hosted": "NOT DEPLOYED; gate remains off; independent focal review and founder deployment authorization pending",
+  "diff_url": "https://github.com/MMaia-jr/digitap/compare/765bf7ae757c5c61ecb11ca22cb0d0f736fd392c...4723e078a6e991e7abc00106c539d6afc1d881d1.diff"
+}
