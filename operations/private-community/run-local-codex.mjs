@@ -64,7 +64,9 @@ export async function runLocalCodex(dir, execute = infer) {
   const synthetic = config.scope === 'synthetic-loopback-only' || config.scope === 'private-connect-local';
   const preview = config.scope === 'private-connect-preview' && endpoint.protocol === 'https:' &&
     /^digitap-beta-fechado-20261116-[a-z0-9]+-digitap\.vercel\.app$/.test(endpoint.hostname) && !endpoint.port;
-  need(((synthetic && loopback) || preview) && endpoint.pathname === '/api/beta/codex' &&
+  const beta = config.scope === 'private-connect-beta' && endpoint.protocol === 'https:' &&
+    endpoint.hostname === 'beta-homolog.digitap.com.br' && !endpoint.port;
+  need(((synthetic && loopback) || preview || beta) && endpoint.pathname === '/api/beta/codex' &&
     !endpoint.username && !endpoint.password && !endpoint.search && !endpoint.hash &&
     /^[0-9a-f]{64}$/.test(config.token) && /^[0-9a-f]{40}$/.test(config.commit) &&
     uuid.test(config.mandateId), 'INGRESS_SCOPE');
