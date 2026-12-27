@@ -40,6 +40,44 @@ Quando houver aprendizado material a transmitir, use as sete perguntas [ganha-ga
 
 Sem conhecimento novo após comparação suficiente, registre no checkpoint "nenhuma nova memória necessária", com as fontes consultadas e eventuais lacunas. Uma futura automação pode sugerir candidatas no fechamento, mas nunca importar sem a decisão humana pertinente.
 
+## Gatilhos de registro, consolidação e reúso
+
+Registrar é preservar o fato/decisão/evidência na fonte da missão; consolidar é
+qualificar novidade e dar destino ao aprendizado; incorporar é alterar o
+instrumento canônico sob autoridade; reutilizar é demonstrar efeito em execução
+posterior. Esses momentos não precisam coincidir. Usar os instrumentos existentes,
+sem abrir nova frente, repetir provas, empilhar comentários ou criar novo gate.
+
+| Evento | Registro na ocorrência | Consolidação/incorporação |
+| --- | --- | --- |
+| Comentário, sugestão ou repetição sem novidade material | Nenhum novo registro além do trail existente. | Nenhuma; referenciar equivalente. |
+| Hipótese nova material | Registrar como hipótese, fonte e menor verificação. | Só com resultado que mude a ação; não converter hipótese em fato. |
+| Orientação nova do fundador | Registrar proveniência, escopo, efeito e autoridade; distinguir decisão de proposta. | Se for regra permanente aprovada, incorporar às ENGs/instrumento dono; se situacional, manter na missão. |
+| Erro, falha de teste ou descoberta material | Preservar esperado/observado, evidência negativa, condição e não repetição; distinguir causa confirmada de suspeita. | Ao estabelecer causa ou forma verificável de evitar repetição, incorporar procedimento, guard/regressão ou regra pertinente. Se inconclusivo, preservar limite e gatilho de retomada. |
+| Teste bem-sucedido | Registrar prova, versão, ambiente, alcance e limites. | Só incorporar aprendizado/capacidade nova; PASS repetido não exige nova memória. |
+| Implantação experimental ou produção autorizada | Registrar alvo, versão/deployment, portões, resultado e reversão no Status/Handoff do ambiente. | Engineering Close do incremento; jamais inferir promoção de um ambiente por prova de outro. |
+| GOAL atingido | Registrar aceites e provas do escopo. | Engineering Close obrigatório e reconciliação seletiva, sem novo portão de entrega. |
+| GOAL bloqueado, interrompido, transferido ou cota próxima do fim | Checkpoint imediato antes de perder a sessão (inclusive aviso de 5% de cota); preservar próximo ato, FAIL/BLOCKED/INCONCLUSIVE. | Consolidar apenas aprendizado material já estabelecido; manter lacuna e destino dos demais. Não apresentar interrupção como sucesso. |
+
+Para cada aprendizado material no fechamento, responder no registro existente,
+sem criar relatório separado:
+
+1. **O que aprendemos que não sabíamos?** Indicar evidência e distinção entre fato,
+   hipótese e decisão, bem como versão/ambiente.
+2. **Onde foi incorporado?** Indicar destino, caminho e SHA/hash (ou pendência
+   explícita com responsável e condição); equivalente já existente é referenciado.
+3. **O que evita ou habilita?** Especificar erro, retrabalho, esforço ou dependência
+   evitável; medida desconhecida fica NÃO MEDIDA, sem inventar economia.
+4. **O reúso foi demonstrado?** Indicar prova e limites da execução que aproveitou
+   o aprendizado, inclusive outra sessão/inteligência quando houver; sem prova,
+   marcar NÃO DEMONSTRADO. Não exigir ensaio novo só para preencher esse campo.
+
+Registrar fatos imediatamente se a perda de contexto ou repetição for material.
+Consolidar no primeiro ponto seguro e autorizado, no fluxo da execução, e
+reconciliar patrimônio comum no Engineering Close já previsto. Sem novidade,
+declarar nenhuma nova memória necessária. Curadoria sanitizada, autoridade,
+privacidade, segregação de ambientes e portões existentes continuam obrigatórios.
+
 ## Identificar o ambiente do fechamento
 
 Conferir o par Status/Handoff do ambiente real da missão e a regra compartilhada
