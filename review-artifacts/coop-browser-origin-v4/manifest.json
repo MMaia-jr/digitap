@@ -1,0 +1,15 @@
+{
+  "candidate": "ee8acc8d3fc372c47712d991e6aab4c3f7f9a608",
+  "base": "8a0b303272ba8d1bf50243ab2667a724f4914746",
+  "scope": "coop-web POST Origin with previously claimed Strict cookie and form CSRF",
+  "diff": "origin-post-delta.diff",
+  "diff_sha256": "f5bdd572146f0944d0875f3a79b755a48bee05fdc0d9e17e358c8fef2377f030",
+  "verification": {
+    "focal_vitest": "12/12 PASS",
+    "typecheck": "PASS",
+    "build": "PASS",
+    "hosted_write": "BLOCKED: previous candidate refused Origin before service; no contribution",
+    "revocation": "PASS: request, mandate, binding revoked; zero contributions"
+  },
+  "security": "New bearer submission still requires canonical Origin. Existing admitted session requires exact host, Strict cookie and HMAC form token. No schema or mandate change."
+}

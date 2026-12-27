@@ -1,0 +1,880 @@
+diff --git a/operations/private-community/schema-coop-browser-admission-review.sql b/operations/private-community/schema-coop-browser-admission-review.sql
+new file mode 100644
+index 0000000..150250a
+--- /dev/null
++++ b/operations/private-community/schema-coop-browser-admission-review.sql
+@@ -0,0 +1,33 @@
++-- REVIEW ONLY. Apply to the isolated Beta after catalog check, backup, review and authorization.
++begin;
++create table digitap_beta.coop_browser_requests (
++ id uuid primary key default gen_random_uuid(),
++ session_digest text not null unique check (session_digest ~ '^[0-9a-f]{64}$'),
++ agent text not null check (agent in ('Muse/TxAI','Codex')),
++ group_id uuid not null references public.grupos_privados(id) on delete restrict,
++ activity_id uuid not null references public.atividades(id) on delete restrict,
++ status text not null default 'pending' check (status in ('pending','approved','denied','revoked')),
++ created_at timestamptz not null default clock_timestamp(),
++ claim_deadline timestamptz not null default (clock_timestamp() + interval '10 minutes'),
++ source_id uuid,
++ binding_id uuid references public.vinculos_clientes_coop(id) on delete restrict,
++ reused_binding boolean not null default false,
++ mandate_id uuid unique references public.mandatos_codex_grupo(id) on delete restrict,
++ decided_by uuid references auth.users(id) on delete restrict,
++ decided_at timestamptz,
++ claimed_at timestamptz,
++ approved_minutes integer check (approved_minutes between 1 and 60),
++ unique(group_id,source_id,agent),
++ foreign key (group_id,source_id) references public.comentarios_grupo_privado(grupo_id,id),
++ check (claim_deadline > created_at and claim_deadline <= created_at + interval '10 minutes 5 seconds'),
++ check ((status in ('approved','revoked')) = (source_id is not null and binding_id is not null
++   and mandate_id is not null and approved_minutes is not null)),
++ check ((status <> 'pending') = (decided_by is not null and decided_at is not null))
++);
++create index coop_browser_requests_pending on digitap_beta.coop_browser_requests(created_at)
++ where status='pending';
++alter table digitap_beta.coop_browser_requests enable row level security;
++revoke all on digitap_beta.coop_browser_requests from public, anon, authenticated, service_role;
++-- The existing human runtime uses the schema owner. The isolated agent runtime
++-- receives no privilege on this table; owner authorization is enforced in code.
++commit;
+diff --git a/operations/private-community/schema-coop-browser-admission-rollback.sql b/operations/private-community/schema-coop-browser-admission-rollback.sql
+new file mode 100644
+index 0000000..0d8aaa3
+--- /dev/null
++++ b/operations/private-community/schema-coop-browser-admission-rollback.sql
+@@ -0,0 +1,9 @@
++-- Reversal before any request only. Never remove requests, decisions or provenance.
++begin;
++do $$ begin
++ if exists (select 1 from digitap_beta.coop_browser_requests) then
++  raise exception 'Preserve browser admission history and its provenance' using errcode='23514';
++ end if;
++end $$;
++drop table digitap_beta.coop_browser_requests;
++commit;
+diff --git a/src/app/api/beta/coop-ingress/route.ts b/src/app/api/beta/coop-ingress/route.ts
+new file mode 100644
+index 0000000..1816177
+--- /dev/null
++++ b/src/app/api/beta/coop-ingress/route.ts
+@@ -0,0 +1,93 @@
++import { randomBytes } from 'node:crypto';
++import { ActivityError } from '../../../../lib/activities/domain';
++import { appOrigin } from '../../../../lib/supabase/config.server';
++import { boundedBody } from '../../../../lib/discussions/coop-mcp.server';
++import { browserAdmissionScope, browserAdmissionStatus, claimBrowserAdmission,
++  requestBrowserAdmission, type BrowserAgent } from '../../../../lib/discussions/coop-browser-admission.server';
++
++export const runtime = 'nodejs';
++const cookieName = '__Host-digitap-coop-pending';
++const coopCookie = '__Secure-digitap-coop';
++const headers = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
++  'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
++  'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
++const escape = (value:string) => value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
++const page = (body:string,status=200) => new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ingresso cooperativo — DigItap</title><main><h1>Ingresso cooperativo</h1>${body}</main></html>`,{status,headers});
++const values = (request:Request,name:string) => (request.headers.get('cookie')??'').split(';').map(x=>x.trim())
++  .filter(x=>x.startsWith(name+'=')).map(x=>x.slice(name.length+1));
++const entry = `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post"><label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
++
++function canonical(request:Request,origin:string) {
++  const target=new URL(request.url),expected=new URL(origin);
++  return target.origin===expected.origin&&!target.search&&
++    request.headers.get('host')?.toLowerCase()===expected.host.toLowerCase()&&
++    (request.headers.get('x-forwarded-host')===null||request.headers.get('x-forwarded-host')?.toLowerCase()===expected.host.toLowerCase())&&
++    (request.headers.get('x-forwarded-proto')===null||request.headers.get('x-forwarded-proto')===expected.protocol.slice(0,-1));
++}
++
++export async function GET(request:Request) {
++  const scope=browserAdmissionScope();
++  if(!scope)return page('<p>Entrada indisponível.</p>',404);
++  const origin=appOrigin();
++  if(!canonical(request,origin))return page('<p>Destino indisponível.</p>',404);
++  const cookies=values(request,cookieName);
++  if(cookies.length>1)return page('<p>Sessão inválida.</p>',401);
++  if(cookies.length===0)return page(entry);
++  try {
++    const state=await browserAdmissionStatus(scope,cookies[0]);
++    if(state.status==='unavailable')return page(entry);
++    if(state.status==='denied'||state.status==='revoked')return page(`<p>Pedido ${escape(state.id)}: ${escape(state.status)}. Este pedido não concede acesso.</p>${entry}`);
++    const action=state.status==='approved'?'claim':'status';
++    return page(`<p>Pedido ${escape(state.id)}: ${escape(state.status)}. A autorização, se concedida, vale apenas para esta sessão.</p><form method="post"><button name="action" value="${action}">${action==='claim'?'Reivindicar concessão':'Conferir estado'}</button></form>`);
++  } catch {return page('<p>Não foi possível conferir o pedido.</p>',503);}
++}
++
++export async function POST(request:Request) {
++  const scope=browserAdmissionScope();
++  if(!scope)return page('<p>Entrada indisponível.</p>',404);
++  const origin=appOrigin();
++  if(!canonical(request,origin)||request.headers.get('origin')!==origin||
++    request.headers.get('sec-fetch-site')==='cross-site')return page('<p>Origem não autorizada.</p>',403);
++  if(request.headers.get('content-type')?.split(';')[0]!=='application/x-www-form-urlencoded')return page('<p>Formato indisponível.</p>',415);
++  let raw:string|null;
++  try{raw=await boundedBody(request.body,AbortSignal.any([request.signal,AbortSignal.timeout(8000)]),2048);}
++  catch{return page('<p>Pedido incompleto.</p>',422);}
++  if(raw===null)return page('<p>Pedido excessivo.</p>',413);
++  const form=new URLSearchParams(raw);
++  if([...form.keys()].some(key=>form.getAll(key).length!==1||!['action','agent'].includes(key)))return page('<p>Pedido inválido.</p>',422);
++  const action=form.get('action');
++  const cookies=values(request,cookieName);
++  if(cookies.length>1)return page('<p>Sessão inválida.</p>',401);
++  try{
++    if(action==='request'){
++      const agent=form.get('agent');
++      if(agent!=='Muse/TxAI'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
++      if(cookies.length===1){
++        const previous=await browserAdmissionStatus(scope,cookies[0]);
++        if(previous.status==='pending'&&previous.agent===agent)return page(`<p>Pedido ${escape(previous.id)} continua pendente. Confira a decisão nesta sessão.</p><form method="post"><button name="action" value="status">Conferir decisão</button></form>`,202);
++        if(previous.status==='approved')return page('<p>Há uma concessão aprovada nesta sessão. Reivindique-a antes de iniciar outro pedido.</p><form method="post"><button name="action" value="claim">Reivindicar concessão</button></form>',409);
++      }
++      const secret=randomBytes(32).toString('hex');
++      const result=await requestBrowserAdmission(scope,agent as BrowserAgent,secret);
++      const response=page(`<p>Pedido ${escape(result.id)} pendente. Este número serve para correlação; não é credencial nem prova de identidade. Aguarde a decisão do titular nesta mesma sessão.</p><form method="post"><button name="action" value="status">Conferir decisão</button></form>`,202);
++      response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
++      return response;
++    }
++    if(action==='status'||action==='claim'){
++      if(form.has('agent')||!cookies.length)return page('<p>Sessão indisponível.</p>',401);
++      const state=await browserAdmissionStatus(scope,cookies[0]);
++      if(state.status==='unavailable')return page('<p>Pedido expirado ou indisponível.</p>',404);
++      if(action==='status'||state.status!=='approved')return page(`<p>Pedido ${escape(state.id)}: ${escape(state.status)}.</p><form method="post"><button name="action" value="status">Conferir novamente</button>${state.status==='approved'?'<button name="action" value="claim">Reivindicar concessão</button>':''}</form>`);
++      const grant=await claimBrowserAdmission(scope,cookies[0]);
++      const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
++      if(remaining<1)return page('<p>Concessão expirada.</p>',404);
++      const response=page(`<p>Concessão individual ativa para ${escape(grant.agent)}. Abra a participação autorizada para ler a solicitação.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
++      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(3600,remaining)}`);
++      return response;
++    }
++    return page('<p>Operação inválida.</p>',422);
++  }catch(error){
++    const status=error instanceof ActivityError&&[401,403,404,409,422,429].includes(error.status)?error.status:503;
++    return page('<p>Não foi possível concluir esta operação. Confira o estado antes de repetir.</p>',status);
++  }
++}
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+new file mode 100644
+index 0000000..d5fda43
+--- /dev/null
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -0,0 +1,78 @@
++import { randomBytes, timingSafeEqual } from 'node:crypto';
++import { ActivityError } from '../../../../lib/activities/domain';
++import { BetaAdmissionError } from '../../../../lib/beta-admissions/issue';
++import { appOrigin } from '../../../../lib/supabase/config.server';
++import { boundedBody } from '../../../../lib/discussions/coop-mcp.server';
++import { browserAdmissionScope, decideBrowserAdmission, listBrowserAdmissions } from '../../../../lib/discussions/coop-browser-admission.server';
++
++export const runtime='nodejs';
++const path='/meu-espaco/beta/coop';
++const csrfCookie='__Host-digitap-coop-owner-csrf';
++const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
++  'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
++  'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
++const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
++const page=(body:string,status=200)=>new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admissão cooperativa — DigItap</title><main><h1>Admissão cooperativa</h1>${body}</main></html>`,{status,headers});
++const cookie=(request:Request)=>((request.headers.get('cookie')??'').split(';').map(x=>x.trim())
++  .filter(x=>x.startsWith(csrfCookie+'=')).map(x=>x.slice(csrfCookie.length+1)));
++const equal=(a:string,b:string)=>/^[a-f0-9]{64}$/.test(a)&&/^[a-f0-9]{64}$/.test(b)&&
++  timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'));
++function canonical(request:Request,origin:string){
++  const url=new URL(request.url),expected=new URL(origin);
++  return url.origin===expected.origin&&!url.search&&request.headers.get('host')?.toLowerCase()===expected.host.toLowerCase()&&
++    (request.headers.get('x-forwarded-host')===null||request.headers.get('x-forwarded-host')?.toLowerCase()===expected.host.toLowerCase());
++}
++
++export async function GET(request:Request){
++  const scope=browserAdmissionScope();
++  if(!scope)return page('<p>Administração indisponível.</p>',404);
++  if(!canonical(request,appOrigin()))return page('<p>Destino indisponível.</p>',404);
++  try{
++    const {requests,sources,relations}=await listBrowserAdmissions(scope);
++    const csrf=randomBytes(32).toString('hex');
++    const sourceOptions=(agent:string)=>sources.filter(source=>agent==='Muse/TxAI'
++      ? source.author!=='Muse/TxAI'&&source.author!=='Codex'
++      : source.author==='Muse/TxAI')
++      .map(source=>`<option value="${escape(source.id)}">${escape(source.author)}: ${escape(source.text)} (${escape(source.id)})</option>`).join('');
++    const rows=requests.map(item=>{
++      const actions=item.agent==='Muse/TxAI'?'ler a fonte, solicitar e recuperar o par':'ler a solicitação Muse, responder e recuperar o par';
++      const info=`<p>Participante declarado: ${escape(item.agent)}. Pedido ${escape(item.id)}. Estado ${escape(item.status)}. Ações: ${actions}. Sem publicação ou acesso à Memória Viva. Criado ${escape(item.created_at.toISOString())}; reivindicação até ${escape(item.claim_deadline.toISOString())}.</p>`;
++      const relationOptions=relations.filter(relation=>relation.agent===item.agent)
++        .map(relation=>`<option value="${escape(relation.id)}">Relação ${escape(relation.subject)}</option>`).join('');
++      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now())return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><label>Fonte autorizada na atividade <select name="source" required>${sourceOptions(item.agent)}</select></label><label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração máxima <select name="minutes"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="60">60 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
++      if(item.status==='approved'||(item.status==='revoked'&&item.binding_id&&relations.some(relation=>relation.id===item.binding_id)))return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.status==='approved'?'<button name="action" value="revoke">Encerrar só este mandato</button>':''}<button name="action" value="revokeRelation">Revogar a relação e todos os seus mandatos</button></form></section>`;
++      return `<section>${info}</section>`;
++    }).join('');
++    const response=page(`<p>Nome declarado não comprova fornecedor. Confira o identificador do pedido no cliente real que o iniciou e confira sua fonte antes de conceder acesso. O identificador é apenas correlação, nunca credencial. A aprovação vale apenas para a atividade indicada; o participante deve reivindicar na mesma sessão.</p><p><a href="/dashboard/atividade/${escape(scope.activityId)}#acompanhamento">Abrir atividade e registrar a fonte humana</a></p>${rows||'<p>Sem pedidos.</p>'}`);
++    response.headers.append('Set-Cookie',`${csrfCookie}=${csrf}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
++    return response;
++  }catch(error){return page('<p>Não foi possível conferir os pedidos. Nenhuma decisão foi tomada.</p>',
++    error instanceof ActivityError||error instanceof BetaAdmissionError?404:503);}
++}
++
++export async function POST(request:Request){
++  const scope=browserAdmissionScope();
++  if(!scope)return page('<p>Administração indisponível.</p>',404);
++  const origin=appOrigin();
++  if(!canonical(request,origin)||request.headers.get('origin')!==origin||
++    request.headers.get('sec-fetch-site')==='cross-site')return page('<p>Origem não autorizada.</p>',403);
++  if(request.headers.get('content-type')?.split(';')[0]!=='application/x-www-form-urlencoded')return page('<p>Formato indisponível.</p>',415);
++  let raw:string|null;
++  try{raw=await boundedBody(request.body,AbortSignal.any([request.signal,AbortSignal.timeout(8000)]),2048);}
++  catch{return page('<p>Pedido incompleto.</p>',422);}
++  if(raw===null)return page('<p>Pedido excessivo.</p>',413);
++  const form=new URLSearchParams(raw),cookies=cookie(request);
++  if(cookies.length!==1||!equal(cookies[0],form.get('csrf')??'')||
++    [...form.keys()].some(key=>form.getAll(key).length!==1||!['csrf','id','source','minutes','relation','action'].includes(key)))return page('<p>Confirmação inválida.</p>',403);
++  const action=form.get('action');
++  if(action!=='approve'&&action!=='deny'&&action!=='revoke'&&action!=='revokeRelation')return page('<p>Decisão inválida.</p>',422);
++  try{
++    await decideBrowserAdmission(scope,form.get('id')??'',action,form.get('source')??undefined,
++      form.has('minutes')?Number(form.get('minutes')):undefined,form.get('relation')||undefined);
++    return new Response(null,{status:303,headers:{Location:path,'Cache-Control':'private, no-store'}});
++  }catch(error){
++    const status=error instanceof ActivityError&&[403,404,409,422].includes(error.status)?error.status:
++      error instanceof BetaAdmissionError?404:503;
++    return page('<p>Não foi possível confirmar a decisão. Confira o estado antes de repetir.</p><p><a href="'+path+'">Voltar</a></p>',status);
++  }
++}
+diff --git a/src/lib/discussions/codex.server.ts b/src/lib/discussions/codex.server.ts
+index bc6d7ba..beaf122 100644
+--- a/src/lib/discussions/codex.server.ts
++++ b/src/lib/discussions/codex.server.ts
+@@ -124,6 +124,44 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+         activityId: mandate.activity_id, expiresAt: mandate.expires.toISOString() };
+       if (operation.action === 'recover') {
+         if (!requireClientBinding) throw denied();
++        if (mandate.issuer === 'digitap-owner-attested-relation-v1' && !firstSlot) {
++          // Browser admission authorizes an exact request chain, never group history.
++          // A current grant may read its counterpart's immutable prior contribution
++          // after the counterpart has expired; revocation still denies its own calls.
++          const {rows} = await db.query(`
++            with muse as (
++              select m.id,m.grupo_id,m.solicitacao_id from public.mandatos_codex_grupo m
++              where m.id=$2 and m.grupo_id=$1 and m.agente='Muse/TxAI' and m.finalidade='solicitar'
++              union all
++              select m.id,m.grupo_id,m.solicitacao_id from public.mandatos_codex_grupo m
++              join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id and e.grupo_id=m.grupo_id
++              join public.mandatos_codex_grupo counterpart on counterpart.solicitacao_id=e.id
++                and counterpart.grupo_id=m.grupo_id and counterpart.agente='Codex'
++                and counterpart.finalidade='responder'
++              where counterpart.id=$2 and m.grupo_id=$1 and m.agente='Muse/TxAI' and m.finalidade='solicitar'
++            ), request as (
++              select e.id,e.grupo_id from muse m
++              join public.grupos_privados g on g.id=m.grupo_id
++              join public.comentarios_grupo_privado human on human.id=m.solicitacao_id
++                and human.grupo_id=m.grupo_id and human.autor_sujeito_id=g.titular_id
++              join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id
++                and e.grupo_id=m.grupo_id and e.autor_nome='Muse/TxAI'
++                and e.atividade_id is not distinct from human.atividade_id
++            ), responses as (
++              select m.id from public.mandatos_codex_grupo m
++              join request r on r.id=m.solicitacao_id and r.grupo_id=m.grupo_id
++              where m.agente='Codex' and m.finalidade='responder'
++                and ($3='Muse/TxAI' or m.id=$2)
++            )
++            select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
++              c.atividade_id as "activityId",m.solicitacao_id as source,m.id as "mandateId"
++            from public.comentarios_grupo_privado c
++            join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
++            where c.grupo_id=$1 and (c.id in (select id from request)
++              or m.id in (select id from responses))
++            order by c.criado_em,c.id`,[mandate.group_id,mandate.id,agent]);
++          return {agent,entries:rows};
++        }
+         if (firstSlot && window?.museFirst) {
+           // A currently active member of the exact pair may recover both immutable historical entries.
+           // The counterpart's expiry/revocation denies that counterpart's own calls; it does not erase history.
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+new file mode 100644
+index 0000000..2846278
+--- /dev/null
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -0,0 +1,229 @@
++import 'server-only';
++import { createHash, randomUUID } from 'node:crypto';
++import { ActivityError } from '../activities/domain';
++import { withTransaction, type Sql } from '../database.server';
++import { userClient } from '../supabase/server';
++import { requireBetaOwner } from '../beta-admissions/admission.server';
++import { access, permittedGroup } from './service.server';
++import { cooperationMcpEnabled } from './codex-config';
++
++const uuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
++const digest = (secret: string) => createHash('sha256').update(secret).digest('hex');
++export type BrowserAgent = 'Muse/TxAI' | 'Codex';
++type Scope = { ownerId: string; projectId: string; groupId: string; activityId: string };
++type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_id: string;
++  activity_id: string; status: 'pending'|'approved'|'denied'|'revoked'; claim_deadline: Date;
++  source_id: string|null; approved_minutes: number|null; mandate_id: string|null;
++  binding_id: string|null; reused_binding: boolean };
++const unavailable = () => new ActivityError(404, 'Admissão indisponível.');
++const conflict = () => new ActivityError(409, 'O pedido já recebeu outra decisão.');
++
++/** Temporary closed-Beta perimeter; no agent or bearer is configured here. */
++export function browserAdmissionScope(): Scope | undefined {
++  if (!cooperationMcpEnabled()) return;
++  const raw = process.env.DIGITAP_COOP_BROWSER_SCOPE;
++  if (!raw) return;
++  try {
++    const data: unknown = JSON.parse(raw);
++    if (!data || typeof data !== 'object' || Array.isArray(data)) return;
++    const value = data as Record<string, unknown>;
++    if (Object.keys(value).sort().join(',') !== 'activityId,groupId,ownerId,projectId' ||
++        ![value.ownerId,value.projectId,value.groupId,value.activityId].every(x => typeof x === 'string' && uuid(x))) return;
++    if (String(value.ownerId).toLowerCase() !== process.env.DIGITAP_BETA_OWNER_ID?.toLowerCase()) return;
++    return { ownerId:String(value.ownerId).toLowerCase(),projectId:String(value.projectId).toLowerCase(),
++      groupId:String(value.groupId).toLowerCase(),activityId:String(value.activityId).toLowerCase() };
++  } catch { return; }
++}
++
++async function owner(): Promise<string> {
++  const { data, error } = await (await userClient()).auth.getUser();
++  if (error || !data.user?.email_confirmed_at) throw unavailable();
++  return data.user.id;
++}
++
++async function checkedOwner(sql: Sql, scope: Scope, actor: string) {
++  await requireBetaOwner(sql, actor);
++  if (scope.ownerId !== actor) throw unavailable();
++  const viewer = await access(sql, actor, scope.projectId, true);
++  if (!viewer.titular_projeto || !(await permittedGroup(sql, viewer, scope.projectId, scope.groupId))) throw unavailable();
++  const { rowCount } = await sql.query(`select 1 from public.atividades a
++    where a.id=$1 and a.projeto_id=$2 and a.criada_por_conta_id=$3 and a.criado_por_sujeito_id=$4 for share`,
++    [scope.activityId,scope.projectId,viewer.conta_id,viewer.sujeito_id]);
++  if (rowCount !== 1) throw unavailable();
++  return viewer;
++}
++
++async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=false): Promise<Pending|undefined> {
++  if (!/^[a-f0-9]{64}$/.test(secret)) return;
++  const { rows:[row] } = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
++    status,claim_deadline,source_id,approved_minutes,mandate_id,binding_id,reused_binding
++    from digitap_beta.coop_browser_requests
++    where session_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
++    [digest(secret),scope.groupId,scope.activityId]);
++  return row;
++}
++
++export async function requestBrowserAdmission(scope: Scope, agent: BrowserAgent, secret: string) {
++  if (!['Muse/TxAI','Codex'].includes(agent) || !/^[a-f0-9]{64}$/.test(secret)) throw unavailable();
++  return withTransaction(async sql => {
++    const previous = await pendingBySecret(sql,scope,secret);
++    if (previous && previous.status === 'pending' && previous.claim_deadline.getTime() > Date.now()) {
++      return { id: previous.id, status: 'pending' as const };
++    }
++    if (previous) throw conflict();
++    await sql.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
++      ['coop-browser-request:'+scope.groupId+':'+agent]);
++    const { rows:[count] } = await sql.query<{ n:number }>(`select count(*)::int as n
++      from digitap_beta.coop_browser_requests where group_id=$1 and agent=$2
++       and status='pending' and claim_deadline>clock_timestamp()`,[scope.groupId,agent]);
++    if (count.n >= 3) throw new ActivityError(429,'O limite temporário de pedidos foi atingido.');
++    const { rows:[created] } = await sql.query<{ id:string }>(`insert into digitap_beta.coop_browser_requests
++      (session_digest,agent,group_id,activity_id) values($1,$2,$3,$4) returning id`,
++      [digest(secret),agent,scope.groupId,scope.activityId]);
++    return { id:created.id,status:'pending' as const };
++  });
++}
++
++export async function browserAdmissionStatus(scope: Scope, secret: string) {
++  return withTransaction(async sql => {
++    const row = await pendingBySecret(sql,scope,secret);
++    if (!row || row.claim_deadline.getTime() <= Date.now()) return { status:'unavailable' as const };
++    return { status:row.status,id:row.id,agent:row.agent };
++  });
++}
++
++export async function claimBrowserAdmission(scope: Scope, secret: string) {
++  return withTransaction(async sql => {
++    const row = await pendingBySecret(sql,scope,secret,true);
++    if (!row || row.status !== 'approved' || row.claim_deadline.getTime() <= Date.now() || !row.mandate_id) throw unavailable();
++    const {rows:[grant]} = await sql.query<{ expires:Date }>(`select m.expira_em as expires
++      from public.mandatos_codex_grupo m join public.vinculos_clientes_coop v
++      on v.id=m.vinculo_cliente and v.agente=m.agente
++      where m.id=$1 and m.credencial_sha256=$2 and m.grupo_id=$3
++        and m.agente=$4 and m.revogado_em is null and v.revogado_em is null
++        and m.expira_em>clock_timestamp() for share of m,v`,
++      [row.mandate_id,digest(secret),scope.groupId,row.agent]);
++    if (!grant) throw unavailable();
++    await sql.query(`update digitap_beta.coop_browser_requests
++      set claimed_at=coalesce(claimed_at,clock_timestamp()) where id=$1`,[row.id]);
++    return { agent:row.agent,expiresAt:grant.expires.toISOString() };
++  });
++}
++
++export async function listBrowserAdmissions(scope: Scope) {
++  const actor = await owner();
++  return withTransaction(async sql => {
++    await checkedOwner(sql,scope,actor);
++    const {rows:requests} = await sql.query<{id:string;agent:BrowserAgent;status:string;created_at:Date;
++      claim_deadline:Date;source_id:string|null;mandate_id:string|null;binding_id:string|null}>(`select id,agent,status,created_at,claim_deadline,source_id,mandate_id,binding_id
++      from digitap_beta.coop_browser_requests where group_id=$1 and activity_id=$2
++      order by created_at desc limit 20`,[scope.groupId,scope.activityId]);
++    const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string}>(`
++      select distinct v.id,v.agente as agent,v.sujeito_externo as subject
++      from digitap_beta.coop_browser_requests r
++      join public.vinculos_clientes_coop v on v.id=r.binding_id and v.agente=r.agent
++      where r.group_id=$1 and r.activity_id=$2 and v.revogado_em is null
++      order by v.id`,[scope.groupId,scope.activityId]);
++    const {rows:sources} = await sql.query<{id:string;author:string;text:string;created_at:Date}>(`
++      select c.id,c.autor_nome as author,left(c.texto,180) as text,c.criado_em as created_at
++      from public.comentarios_grupo_privado c where c.grupo_id=$1 and c.atividade_id=$2
++        and c.tipo='comentario' order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId]);
++    return {requests,sources,relations};
++  });
++}
++
++export async function decideBrowserAdmission(scope: Scope, requestId: string,
++  action: 'approve'|'deny'|'revoke'|'revokeRelation', sourceId?: string, minutes?: number,
++  relationId?: string) {
++  if (!uuid(requestId) || (action === 'approve' && (!sourceId || !uuid(sourceId) ||
++    !Number.isInteger(minutes) || minutes! < 1 || minutes! > 60 ||
++    (relationId!==undefined&&!uuid(relationId))))) throw unavailable();
++  const actor = await owner();
++  try { return await withTransaction(async sql => {
++    const viewer = await checkedOwner(sql,scope,actor);
++    const {rows:[row]} = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
++      status,claim_deadline,source_id,approved_minutes,mandate_id,binding_id,reused_binding
++      from digitap_beta.coop_browser_requests where id=$1 and group_id=$2 and activity_id=$3 for update`,
++      [requestId,scope.groupId,scope.activityId]);
++    if (!row) throw unavailable();
++    if (action === 'deny') {
++      if (row.status === 'denied') return {status:'denied' as const};
++      if (row.status !== 'pending') throw conflict();
++      await sql.query(`update digitap_beta.coop_browser_requests
++        set status='denied',decided_by=$2,decided_at=clock_timestamp() where id=$1`,[requestId,actor]);
++      return {status:'denied' as const};
++    }
++    if (action === 'revokeRelation') {
++      if (!row.binding_id || row.status==='pending' || row.status==='denied') throw conflict();
++      await sql.query(`update public.vinculos_clientes_coop set revogado_em=clock_timestamp()
++        where id=$1 and revogado_em is null`,[row.binding_id]);
++      await sql.query(`update public.mandatos_codex_grupo set revogado_em=clock_timestamp()
++        where vinculo_cliente=$1 and revogado_em is null`,[row.binding_id]);
++      await sql.query(`update digitap_beta.coop_browser_requests set status='revoked'
++        where binding_id=$1 and status='approved'`,[row.binding_id]);
++      return {status:'revoked' as const};
++    }
++    if (action === 'revoke') {
++      if (row.status === 'revoked') return {status:'revoked' as const};
++      if (row.status !== 'approved' || !row.mandate_id) throw conflict();
++      await sql.query(`update public.mandatos_codex_grupo set revogado_em=clock_timestamp()
++        where id=$1 and revogado_em is null`,[row.mandate_id]);
++      await sql.query(`update digitap_beta.coop_browser_requests set status='revoked' where id=$1`,[requestId]);
++      return {status:'revoked' as const};
++    }
++    if (row.status === 'approved' && row.source_id === sourceId && row.approved_minutes === minutes &&
++      (row.reused_binding ? relationId===row.binding_id : relationId===undefined)) {
++      return {status:'approved' as const};
++    }
++    if (row.status !== 'pending' || row.claim_deadline.getTime() <= Date.now()) throw conflict();
++    const {rows:[source]} = await sql.query<{author:string;subject_id:string|null;account_id:string|null;
++      mandate_id:string|null;agent:string|null;expires:Date|null;revoked:Date|null;
++      binding_id:string|null;binding_revoked:Date|null;origin_subject:string|null;origin_activity:string|null}>(`
++      select c.autor_nome as author,c.autor_sujeito_id as subject_id,c.autor_conta_id as account_id,
++        c.mandato_codex_id as mandate_id,m.agente as agent,m.expira_em as expires,m.revogado_em as revoked,
++        v.id as binding_id,v.revogado_em as binding_revoked,original.autor_sujeito_id as origin_subject,
++        original.atividade_id as origin_activity
++      from public.comentarios_grupo_privado c
++      left join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
++      left join public.vinculos_clientes_coop v on v.id=m.vinculo_cliente and v.agente=m.agente
++      left join public.comentarios_grupo_privado original on original.id=m.solicitacao_id
++        and original.grupo_id=m.grupo_id
++      where c.id=$1 and c.grupo_id=$2 and c.atividade_id=$3 and c.tipo='comentario' for share of c`,
++      [sourceId,scope.groupId,scope.activityId]);
++    if (!source) throw unavailable();
++    if (row.agent === 'Muse/TxAI') {
++      if (source.account_id !== viewer.conta_id || source.subject_id !== viewer.sujeito_id || source.mandate_id) throw unavailable();
++    } else if (source.author !== 'Muse/TxAI' || !source.mandate_id || source.agent !== 'Muse/TxAI' ||
++      source.revoked || !source.binding_id || source.binding_revoked || source.origin_subject !== viewer.sujeito_id ||
++      source.origin_activity !== scope.activityId || !source.expires ||
++      source.expires.getTime() <= Date.now()+5_000) throw unavailable();
++    let bindingId=relationId;
++    if(bindingId){
++      const {rows:[existing]}=await sql.query<{id:string}>(`select v.id from public.vinculos_clientes_coop v
++        join digitap_beta.coop_browser_requests prior on prior.binding_id=v.id
++        where v.id=$1 and v.agente=$2 and v.emissor='digitap-owner-attested-relation-v1'
++          and v.revogado_em is null and prior.group_id=$3 and prior.activity_id=$4
++          and prior.agent=$2 and prior.status in ('approved','revoked') for share of v`,
++        [bindingId,row.agent,scope.groupId,scope.activityId]);
++      if(!existing)throw unavailable();
++    }else{
++      const {rows:[binding]} = await sql.query<{id:string}>(`insert into public.vinculos_clientes_coop
++        (agente,emissor,sujeito_externo) values($1,'digitap-owner-attested-relation-v1',$2) returning id`,
++        [row.agent,randomUUID()]);
++      bindingId=binding.id;
++    }
++    const {rows:[mandate]} = await sql.query<{id:string}>(`insert into public.mandatos_codex_grupo
++      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
++      values($1,$2,$3,least(clock_timestamp()+($4::int*interval '1 minute'),$5::timestamptz),$6,$7,$8)
++      returning id`,[scope.groupId,sourceId,row.session_digest,minutes,
++        row.agent === 'Codex' ? source.expires : new Date(Date.now()+3_600_000),
++        row.agent,row.agent === 'Muse/TxAI' ? 'solicitar':'responder',bindingId]);
++    await sql.query(`update digitap_beta.coop_browser_requests set status='approved',source_id=$2,
++      binding_id=$3,reused_binding=$7,mandate_id=$4,decided_by=$5,decided_at=clock_timestamp(),approved_minutes=$6 where id=$1`,
++      [requestId,sourceId,bindingId,mandate.id,actor,minutes,Boolean(relationId)]);
++    return {status:'approved' as const};
++  }); } catch (error) {
++    if (error && typeof error === 'object' && 'code' in error && error.code === '23505') throw conflict();
++    throw error;
++  }
++}
+diff --git a/src/lib/discussions/coop-web.server.ts b/src/lib/discussions/coop-web.server.ts
+index 9fe221c..41401a2 100644
+--- a/src/lib/discussions/coop-web.server.ts
++++ b/src/lib/discussions/coop-web.server.ts
+@@ -90,7 +90,7 @@ export function createCooperationWeb(operate: Operate, origin: string) {
+       const response = page(`<p>Identidade conferida: ${escape(grant.agent)}</p><pre>${escape(JSON.stringify(result, null, 2))}</pre><form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Contribuição <textarea name="text" maxlength="3800" required>${escape(form.get('text') ?? '')}</textarea></label><label>Referência da versão utilizada <input name="commit" pattern="[a-f0-9]{40}" required value="${escape(form.get('commit') ?? '')}"></label><button name="action" value="contribute">Registrar contribuição</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button><button name="action" value="recover" formnovalidate>Conferir contribuições autorizadas</button></form><p>Se a resposta for incerta, confira as contribuições antes de repetir o mesmo envio. A sessão exige cookies; se este cliente não os mantiver, interrompa e preserve o recibo.</p>`);
+       const remaining = grant.expiresAt ? Math.floor((Date.parse(grant.expiresAt) - Date.now()) / 1000) : 0;
+       if (remaining > 0 && Number.isFinite(remaining) && origin.startsWith('https://')) {
+-        response.headers.append('Set-Cookie', `${cookieName}=${credential}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(600, remaining)}`);
++        response.headers.append('Set-Cookie', `${cookieName}=${credential}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(3600, remaining)}`);
+       }
+       return response;
+     } catch (error) {
+diff --git a/src/lib/discussions/service.server.ts b/src/lib/discussions/service.server.ts
+index fd25951..2c27dd8 100644
+--- a/src/lib/discussions/service.server.ts
++++ b/src/lib/discussions/service.server.ts
+@@ -49,7 +49,7 @@ function parseEntry(value:unknown){
+ 
+ // Hylo HYLO-03/04 scopedCommentPolicy: authorize actor, target and audience
+ // within the writer transaction. This adaptation uses the existing DigItap membership.
+-async function access(sql:Sql,actor:string,project:string,write:boolean,lockMemoryOwner=false){
++export async function access(sql:Sql,actor:string,project:string,write:boolean,lockMemoryOwner=false){
+  await requireBetaParticipant(sql,actor);
+  const {rows:[row]}=await sql.query<Access>(`
+   select c.id as conta_id,p.sujeito_id,pr.titulo,s.nome_publico,'editar'=any(v.escopos) as pode_editar,pr.sujeito_id=s.id as titular_projeto
+@@ -72,7 +72,7 @@ async function access(sql:Sql,actor:string,project:string,write:boolean,lockMemo
+  return row;
+ }
+ 
+-async function permittedGroup(sql:Sql,viewer:Access,project:string,groupId?:string){
++export async function permittedGroup(sql:Sql,viewer:Access,project:string,groupId?:string){
+  const {rows:[group]}=await sql.query<{id:string;nome:string;membro:boolean}>(`
+   select g.id,g.nome,membro.id is not null as membro from public.grupos_privados g
+   left join lateral (
+diff --git a/src/proxy.ts b/src/proxy.ts
+index ce5dc8c..83a97ea 100644
+--- a/src/proxy.ts
++++ b/src/proxy.ts
+@@ -44,6 +44,11 @@ export async function proxy(request:NextRequest){
+      // This exact route authenticates an independent, scoped agent credential.
+      return NextResponse.next({request,headers:noStore});
+    }
++   if(path==='/api/beta/coop-ingress' && cooperationMcpEnabled() &&
++      (request.method==='GET'||request.method==='POST')){
++     // The route records a powerless request; its own host, origin and cookie guards apply.
++     return NextResponse.next({request,headers:noStore});
++   }
+    if(path==='/_next/image'||path.startsWith('/_next/image/')){
+      return new NextResponse(null,{status:404,headers:noStore});
+    }
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+new file mode 100644
+index 0000000..7abf71c
+--- /dev/null
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -0,0 +1,89 @@
++import { beforeEach, expect, it, vi } from 'vitest';
++vi.mock('server-only',()=>({}));
++const calls=vi.hoisted(()=>({
++  request:vi.fn(),status:vi.fn(),claim:vi.fn(),list:vi.fn(),decide:vi.fn(),
++}));
++vi.mock('../../src/lib/discussions/coop-browser-admission.server',()=>({
++  browserAdmissionScope:()=>({ownerId:'11111111-1111-4111-8111-111111111111',
++    projectId:'22222222-2222-4222-8222-222222222222',groupId:'33333333-3333-4333-8333-333333333333',
++    activityId:'44444444-4444-4444-8444-444444444444'}),
++  requestBrowserAdmission:calls.request,browserAdmissionStatus:calls.status,
++  claimBrowserAdmission:calls.claim,listBrowserAdmissions:calls.list,decideBrowserAdmission:calls.decide,
++}));
++vi.mock('../../src/lib/supabase/config.server',()=>({appOrigin:()=> 'https://beta.example.invalid'}));
++import * as ingress from '../../src/app/api/beta/coop-ingress/route';
++import * as owner from '../../src/app/meu-espaco/beta/coop/route';
++
++const origin='https://beta.example.invalid';
++const request=(path:string,init:RequestInit={})=>{
++  const headers=new Headers(init.headers);headers.set('host','beta.example.invalid');
++  return new Request(origin+path,{...init,headers});
++};
++beforeEach(()=>{vi.clearAllMocks();calls.request.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',status:'pending'});
++  calls.status.mockResolvedValue({status:'unavailable'});
++  calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString()});
++  calls.list.mockResolvedValue({requests:[],sources:[],relations:[]});calls.decide.mockResolvedValue({status:'approved'});});
++
++it('GET de ingresso não solicita nem concede autoridade',async()=>{
++  const response=await ingress.GET(request('/api/beta/coop-ingress'));
++  expect(response.status).toBe(200);
++  expect(await response.text()).toContain('Solicitar ingresso');
++  expect(calls.request).not.toHaveBeenCalled();expect(calls.claim).not.toHaveBeenCalled();
++});
++
++it('POST de ingresso gera cookie restrito e exibe só correlação, sem bearer no corpo',async()=>{
++  const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded'},
++    body:new URLSearchParams({action:'request',agent:'Muse/TxAI'})}));
++  expect(response.status).toBe(202);
++  const cookie=response.headers.get('set-cookie')!;
++  expect(cookie).toMatch(/^__Host-digitap-coop-pending=[a-f0-9]{64}; Path=\/; HttpOnly; Secure; SameSite=Strict; Max-Age=600$/);
++  expect(await response.text()).not.toContain(cookie.split('=')[1].split(';')[0]);
++  expect(calls.request).toHaveBeenCalledTimes(1);
++  expect(calls.claim).not.toHaveBeenCalled();
++});
++
++it('POST repetido da mesma sessão não reserva outro pedido',async()=>{
++  calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending'});
++  const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',
++      cookie:'__Host-digitap-coop-pending='+ 'a'.repeat(64)},
++    body:new URLSearchParams({action:'request',agent:'Muse/TxAI'})}));
++  expect(response.status).toBe(202);expect(response.headers.get('set-cookie')).toBeNull();
++  expect(calls.request).not.toHaveBeenCalled();
++});
++
++it('outra sessão e origem cruzada não reivindicam concessão',async()=>{
++  const noCookie=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({action:'claim'})}));
++  const otherOrigin=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin:'https://other.invalid','content-type':'application/x-www-form-urlencoded',
++      cookie:'__Host-digitap-coop-pending='+ 'a'.repeat(64)},body:new URLSearchParams({action:'claim'})}));
++  expect(noCookie.status).toBe(401);expect(otherOrigin.status).toBe(403);
++  expect(calls.claim).not.toHaveBeenCalled();
++});
++
++it('claim aprovado ainda exige que a sessão corresponda ao pedido persistido',async()=>{
++  calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'approved'});
++  const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',
++      cookie:'__Host-digitap-coop-pending='+ 'a'.repeat(64)},body:new URLSearchParams({action:'claim'})}));
++  expect(response.status).toBe(200);
++  expect(response.headers.get('set-cookie')).toContain('Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict');
++  expect(calls.claim).toHaveBeenCalledTimes(1);
++  expect(await response.text()).not.toContain('a'.repeat(64));
++});
++
++it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
++  const view=await owner.GET(request('/meu-espaco/beta/coop'));
++  expect(view.status).toBe(200);
++  const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
++  const denied=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded'},
++    body:new URLSearchParams({action:'deny',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf})}));
++  expect(denied.status).toBe(403);expect(calls.decide).not.toHaveBeenCalled();
++  const accepted=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:view.headers.get('set-cookie')!.split(';')[0]},
++    body:new URLSearchParams({action:'deny',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf})}));
++  expect(accepted.status).toBe(303);expect(calls.decide).toHaveBeenCalledTimes(1);
++});
+diff --git a/tests/auth/native-beta-perimeter.test.ts b/tests/auth/native-beta-perimeter.test.ts
+index 70725f2..ccb43a9 100644
+--- a/tests/auth/native-beta-perimeter.test.ts
++++ b/tests/auth/native-beta-perimeter.test.ts
+@@ -249,3 +249,23 @@ it('routes only the enabled Codex POST to independent agent authentication on th
+   vi.stubEnv('DIGITAP_CODEX_GROUP_PILOT', 'disabled');
+   expect((await proxy(req(path, 'POST', {}, previewOrigin))).status).toBe(401);
+ });
++
++it('passes only the gated browser ingress to its own powerless admission guards', async () => {
++  const path='/api/beta/coop-ingress';
++  expect((await proxy(req(path))).status).toBe(401);
++  for (const [key,value] of [
++    ['VERCEL','1'],['VERCEL_ENV','production'],
++    ['VERCEL_PROJECT_ID','prj_4VYoWBzr1DrF52gD67qTxzL1Lcma'],
++    ['DIGITAP_BETA_ADMISSIONS','database'],['DIGITAP_BETA_OWNER_ID',actor],
++    ['DIGITAP_PRIVATE_COMMUNITY','enabled'],['DIGITAP_BETA_PROJECT_DISCUSSION','enabled'],
++    ['DIGITAP_CODEX_GROUP_PILOT','enabled'],['DIGITAP_AGENT_COOP_PILOT','enabled'],
++  ]) vi.stubEnv(key,value);
++  vi.stubEnv('DIGITAP_BETA_PARTICIPANT_IDS','');
++  for(const method of ['GET','POST'])
++    expect((await proxy(req(path,method))).headers.get('x-middleware-next')).toBe('1');
++  expect((await proxy(req(path,'PUT'))).status).toBe(401);
++  expect((await proxy(req(path+'/other'))).status).toBe(401);
++  expect((await proxy(req(path,'GET',{'x-forwarded-host':'outside.example'}))).status).toBe(421);
++  vi.stubEnv('DIGITAP_AGENT_COOP_PILOT','disabled');
++  expect((await proxy(req(path))).status).toBe(401);
++});
+diff --git a/tests/integration/coop-browser-admission.database.test.ts b/tests/integration/coop-browser-admission.database.test.ts
+new file mode 100644
+index 0000000..d803fbd
+--- /dev/null
++++ b/tests/integration/coop-browser-admission.database.test.ts
+@@ -0,0 +1,179 @@
++import { readFileSync } from 'node:fs';
++import { createHash, randomBytes, randomUUID } from 'node:crypto';
++import { Client } from 'pg';
++import { expect, it, vi } from 'vitest';
++vi.mock('server-only',()=>({}));
++const state=vi.hoisted(()=>({client:null as Client|null,owner:'',viewer:{conta_id:'',sujeito_id:'',titular_projeto:true}}));
++vi.mock('../../src/lib/database.server',()=>({withTransaction:async <T>(fn:(sql:Client)=>Promise<T>)=>{
++  const db=state.client!;await db.query('begin');
++  try{const result=await fn(db);await db.query('commit');return result;}
++  catch(error){await db.query('rollback');throw error;}
++}}));
++vi.mock('../../src/lib/supabase/server',()=>({userClient:async()=>({auth:{getUser:async()=>({data:{user:{id:state.owner,email_confirmed_at:'now'}},error:null})}})}));
++vi.mock('../../src/lib/beta-admissions/admission.server',()=>({requireBetaOwner:async()=>{}}));
++vi.mock('../../src/lib/discussions/service.server',()=>({access:async()=>state.viewer,permittedGroup:async()=>({id:'group'})}));
++vi.mock('../../src/lib/discussions/codex-config',()=>({cooperationMcpEnabled:()=>true}));
++import { requestBrowserAdmission,claimBrowserAdmission,decideBrowserAdmission,
++  browserAdmissionStatus,listBrowserAdmissions } from '../../src/lib/discussions/coop-browser-admission.server';
++import { createCodexGroupOperation } from '../../src/lib/discussions/codex.server';
++
++const socket=process.env.DIGITAP_CODEX_FIXTURE_SOCKET;
++const fixture=(name:string)=>readFileSync(new URL('../../operations/private-community/'+name,import.meta.url),'utf8');
++const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
++
++it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativa, revogação e reversão sem apagar autoria',async()=>{
++  if(!socket||!/^\/private\/(?:var\/folders\/[\w/]+\/T|tmp)\/digitap-codex\.[a-f0-9]{12}\/socket$/.test(socket))
++    throw new Error('Use somente o socket local descartável qualificado.');
++  const db=new Client({host:socket,port:5432,user:'postgres',database:'digitap_codex_fixture'});
++  await db.connect();state.client=db;
++  let agent:Client|undefined;
++  const owner=randomUUID(),project=randomUUID(),group=randomUUID(),activity=randomUUID(),account=randomUUID(),subject=randomUUID();
++  state.owner=owner;state.viewer={conta_id:account,sujeito_id:subject,titular_projeto:true};
++  const scope={ownerId:owner,projectId:project,groupId:group,activityId:activity};
++  try{
++    const target=(await db.query('select current_database() as name,inet_server_addr() is null as local')).rows[0];
++    expect(target).toEqual({name:'digitap_codex_fixture',local:true});
++    await db.query(`do $$ begin
++      if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if;
++      if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if;
++      if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role; end if;
++      end $$;
++      create schema auth; create schema digitap_beta;
++      create table auth.users(id uuid primary key);
++      create table public.sujeitos_publicadores(id uuid primary key);
++      create table public.projetos(id uuid primary key,sujeito_id uuid not null);
++      create table public.vinculos_colaboracao(projeto_id uuid,status text);
++      create table public.contas_acesso(id uuid primary key,auth_user_id uuid not null);
++      create table public.atividades(id uuid primary key,projeto_id uuid not null,
++        criada_por_conta_id uuid not null,criado_por_sujeito_id uuid not null);
++      create table public.contextos_memoria(registro_id uuid,projeto_id uuid);
++      create table public.registros_memoria(id uuid,versao integer,publica boolean,primary key(id,versao));`);
++    await db.query(fixture('schema-review.sql'));
++    await db.query(fixture('schema-codex-review.sql'));
++    await db.query(fixture('schema-coop-review.sql'));
++    await db.query(fixture('schema-muse-regrant-review.sql'));
++    await db.query(fixture('schema-coop-memory-review.sql'));
++    await db.query('drop role if exists digitap_beta_coop');
++    await db.query(fixture('runtime-coop-role-review.sql'));
++    await db.query(fixture('schema-coop-browser-admission-review.sql'));
++    await db.query(fixture('schema-coop-browser-admission-rollback.sql'));
++    expect((await db.query("select to_regclass('digitap_beta.coop_browser_requests') is null as removed")).rows[0].removed).toBe(true);
++    await db.query(fixture('schema-coop-browser-admission-review.sql'));
++    await db.query('insert into auth.users(id) values($1)',[owner]);
++    await db.query('insert into public.sujeitos_publicadores(id) values($1)',[subject]);
++    await db.query('insert into public.contas_acesso(id,auth_user_id) values($1,$2)',[account,owner]);
++    await db.query('insert into public.projetos(id,sujeito_id) values($1,$2)',[project,subject]);
++    await db.query("insert into public.comunidades_privadas(titular_id,nome) values($1,'Desenvolvimento')",[subject]);
++    const community=(await db.query('select id from public.comunidades_privadas where titular_id=$1',[subject])).rows[0].id;
++    await db.query("insert into public.grupos_privados(id,comunidade_id,titular_id,projeto_id,nome) values($1,$2,$3,$4,'Desenvolvimento')",
++      [group,community,subject,project]);
++    await db.query('insert into public.atividades(id,projeto_id,criada_por_conta_id,criado_por_sujeito_id) values($1,$2,$3,$4)',
++      [activity,project,account,subject]);
++    const human=randomUUID();
++    await db.query(`insert into public.comentarios_grupo_privado
++      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
++      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Solicitação autorizada na atividade')`,
++      [human,group,activity,account,subject,randomUUID()]);
++    agent=new Client({host:socket,port:5432,user:'digitap_beta_coop',database:'digitap_codex_fixture'});
++    await agent.connect();
++    const agentDb=agent;
++    const operate=createCodexGroupOperation(async <T>(work:(sql:Client)=>Promise<T>)=>{
++      await agentDb.query('begin');
++      try{const result=await work(agentDb);await agentDb.query('commit');return result;}
++      catch(error){await agentDb.query('rollback');throw error;}
++    },{cooperation:true,requireClientBinding:true,reviews:()=>[]});
++    const museSecret=randomBytes(32).toString('hex'),otherSecret=randomBytes(32).toString('hex');
++    const pending=await requestBrowserAdmission(scope,'Muse/TxAI',museSecret);
++    expect(pending.status).toBe('pending');
++    expect((await requestBrowserAdmission(scope,'Muse/TxAI',museSecret)).id).toBe(pending.id);
++    await expect(claimBrowserAdmission(scope,museSecret)).rejects.toMatchObject({status:404});
++    await expect(claimBrowserAdmission(scope,otherSecret)).rejects.toMatchObject({status:404});
++    state.viewer.titular_projeto=false;
++    await expect(decideBrowserAdmission(scope,pending.id,'approve',human,15)).rejects.toMatchObject({status:404});
++    state.viewer.titular_projeto=true;
++    expect(await decideBrowserAdmission(scope,pending.id,'approve',human,15)).toEqual({status:'approved'});
++    expect(await decideBrowserAdmission(scope,pending.id,'approve',human,15)).toEqual({status:'approved'});
++    await expect(decideBrowserAdmission(scope,pending.id,'approve',human,60)).rejects.toMatchObject({status:409});
++    expect((await claimBrowserAdmission(scope,museSecret)).agent).toBe('Muse/TxAI');
++    expect((await db.query('select claimed_at is not null as claimed from digitap_beta.coop_browser_requests where id=$1',[pending.id])).rows[0].claimed).toBe(true);
++    const authorized=await operate('Bearer '+museSecret,null,'authorize') as {issuer:string;subject:string};
++    expect(authorized.issuer).toBe('digitap-owner-attested-relation-v1');
++    expect(authorized.subject).not.toBe(digest(museSecret));
++    const {rows:[museMandate]}=await db.query<{id:string}>(`select id from public.mandatos_codex_grupo where credencial_sha256=$1`,[digest(museSecret)]);
++    expect(museMandate.id).toBeTruthy();
++    const museRead=await operate('Bearer '+museSecret,{action:'read'}) as {request:{id:string;activityId:string}};
++    expect(museRead.request).toMatchObject({id:human,activityId:activity});
++    const museWrite=await operate('Bearer '+museSecret,{action:'contribute',request:{id:human,version:1},
++      text:'Solicitação Muse',commit:'a'.repeat(40)}) as {entryId:string;repeated:boolean};
++    expect(museWrite.repeated).toBe(false);
++    const museContribution=museWrite.entryId;
++    const codexSecret=randomBytes(32).toString('hex');
++    const codexPending=await requestBrowserAdmission(scope,'Codex',codexSecret);
++    expect(await decideBrowserAdmission(scope,codexPending.id,'approve',museContribution,5)).toEqual({status:'approved'});
++    expect((await claimBrowserAdmission(scope,codexSecret)).agent).toBe('Codex');
++    const codexRead=await operate('Bearer '+codexSecret,{action:'read'}) as {request:{id:string;activityId:string}};
++    expect(codexRead.request).toMatchObject({id:museContribution,activityId:activity});
++    const codexWrite=await operate('Bearer '+codexSecret,{action:'contribute',
++      request:{id:museContribution,version:1},text:'Resposta Codex',commit:'b'.repeat(40)}) as {entryId:string;repeated:boolean};
++    expect(codexWrite.repeated).toBe(false);
++    const museRecovery=await operate('Bearer '+museSecret,{action:'recover'}) as {entries:{author:string}[]};
++    expect(museRecovery.entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
++    const codexRecovery=await operate('Bearer '+codexSecret,{action:'recover'}) as {entries:{author:string}[]};
++    expect(codexRecovery.entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
++    const otherHuman=randomUUID(),otherMuseSecret=randomBytes(32).toString('hex');
++    await db.query(`insert into public.comentarios_grupo_privado
++      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
++      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Outra fonte autorizada')`,
++      [otherHuman,group,activity,account,subject,randomUUID()]);
++    const otherPending=await requestBrowserAdmission(scope,'Muse/TxAI',otherMuseSecret);
++    await expect(decideBrowserAdmission(scope,otherPending.id,'approve',museContribution,5))
++      .rejects.toMatchObject({status:404});
++    expect(await decideBrowserAdmission(scope,otherPending.id,'approve',otherHuman,5)).toEqual({status:'approved'});
++    expect(((await operate('Bearer '+otherMuseSecret,{action:'recover'})) as {entries:unknown[]}).entries).toEqual([]);
++    expect(((await operate('Bearer '+museSecret,{action:'recover'})) as {entries:{author:string}[]})
++      .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
++    const duplicate=await requestBrowserAdmission(scope,'Muse/TxAI',randomBytes(32).toString('hex'));
++    await expect(decideBrowserAdmission(scope,duplicate.id,'approve',otherHuman,5))
++      .rejects.toMatchObject({status:409});
++    const {rows:[count]}=await db.query<{n:number}>(`select count(*)::int n from public.mandatos_codex_grupo`);
++    expect(count.n).toBe(3);
++    expect(await decideBrowserAdmission(scope,pending.id,'revoke')).toEqual({status:'revoked'});
++    await expect(claimBrowserAdmission(scope,museSecret)).rejects.toMatchObject({status:404});
++    await expect(operate('Bearer '+museSecret,{action:'recover'})).rejects.toMatchObject({status:404});
++    expect(((await operate('Bearer '+codexSecret,{action:'recover'})) as {entries:{author:string}[]})
++      .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
++    const oldBinding=(await db.query('select vinculo_cliente from public.mandatos_codex_grupo where id=$1',[museMandate.id])).rows[0].vinculo_cliente;
++    expect((await listBrowserAdmissions(scope)).relations.some(relation=>relation.id===oldBinding)).toBe(true);
++    const nextHuman=randomUUID(),nextMuseSecret=randomBytes(32).toString('hex');
++    await db.query(`insert into public.comentarios_grupo_privado
++      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
++      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Continuidade autorizada')`,
++      [nextHuman,group,activity,account,subject,randomUUID()]);
++    const resumed=await requestBrowserAdmission(scope,'Muse/TxAI',nextMuseSecret);
++    expect(await decideBrowserAdmission(scope,resumed.id,'approve',nextHuman,5,oldBinding)).toEqual({status:'approved'});
++    const newIdentity=await operate('Bearer '+nextMuseSecret,null,'authorize') as {issuer:string;subject:string};
++    expect(newIdentity.issuer).toBe(authorized.issuer);
++    expect(newIdentity.subject).toBe(authorized.subject);
++    expect((await operate('Bearer '+nextMuseSecret,{action:'read'}) as {request:{id:string}}).request.id).toBe(nextHuman);
++    await operate('Bearer '+nextMuseSecret,{action:'contribute',request:{id:nextHuman,version:1},
++      text:'Retomada Muse',commit:'c'.repeat(40)});
++    expect(((await operate('Bearer '+nextMuseSecret,{action:'recover'})) as {entries:{author:string}[]})
++      .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI']);
++    expect(await decideBrowserAdmission(scope,pending.id,'revokeRelation')).toEqual({status:'revoked'});
++    await expect(operate('Bearer '+nextMuseSecret,{action:'recover'})).rejects.toMatchObject({status:404});
++    const afterRevocation=randomUUID();
++    await db.query(`insert into public.comentarios_grupo_privado
++      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
++      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Fonte após revogação')`,
++      [afterRevocation,group,activity,account,subject,randomUUID()]);
++    const blockedReuse=await requestBrowserAdmission(scope,'Muse/TxAI',randomBytes(32).toString('hex'));
++    await expect(decideBrowserAdmission(scope,blockedReuse.id,'approve',afterRevocation,5,oldBinding))
++      .rejects.toMatchObject({status:404});
++    expect((await browserAdmissionStatus(scope,museSecret)).status).toBe('revoked');
++    expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(7);
++    expect((await db.query("select has_table_privilege('digitap_beta_coop','digitap_beta.coop_browser_requests','SELECT') as readable")).rows[0].readable).toBe(false);
++    await expect(db.query(fixture('schema-coop-browser-admission-rollback.sql'))).rejects.toMatchObject({code:'23514'});
++    await db.query('rollback');
++    expect((await db.query("select to_regclass('digitap_beta.coop_browser_requests') is not null as kept")).rows[0].kept).toBe(true);
++  }finally{state.client=null;if(agent)await agent.end();await db.end();}
++});
