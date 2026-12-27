@@ -111,7 +111,7 @@ export function createCooperationWeb(operate: Operate, origin: string) {
       const response = page(`<p>Identidade conferida: ${escape(grant.agent)}</p>${receipt}<form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Contribuição <textarea name="text" maxlength="3800" required>${escape(form.get('text') ?? '')}</textarea></label><label>Referência da versão utilizada <input name="commit" pattern="[a-f0-9]{40}" required value="${escape(form.get('commit') ?? '')}"></label><button name="action" value="contribute">Registrar contribuição</button><button name="action" value="confirm">Confirmar gravação sem reenviar</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button><button name="action" value="recover" formnovalidate>Recuperar par autorizado</button></form><p>Se a resposta for incerta, confirme a gravação antes de repetir o envio. A sessão exige cookies; se este cliente não os mantiver, interrompa e preserve o recibo.</p>`, confirmation?.status === 'INDETERMINADA' ? 503 : 200);
       const remaining = grant.expiresAt ? Math.floor((Date.parse(grant.expiresAt) - Date.now()) / 1000) : 0;
       if (remaining > 0 && Number.isFinite(remaining) && origin.startsWith('https://')) {
-        response.headers.append('Set-Cookie', `${cookieName}=${credential}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(3600, remaining)}`);
+        response.headers.append('Set-Cookie', `${cookieName}=${credential}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(grant.agent === 'Codex' ? 28800 : 3600, remaining)}`);
       }
       return response;
     } catch (error) {

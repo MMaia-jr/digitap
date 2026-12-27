@@ -42,6 +42,15 @@ it('mantém concessão individual em cookie HttpOnly limitado à vigência e exi
  const blocked=await web(request(origin,{method:'POST',headers:{origin,cookie:cookie.split(';')[0]},body:new URLSearchParams({action:'recover'})}));
  expect(blocked.status).toBe(403);expect(run).toHaveBeenCalledTimes(4);
 });
+it('não encurta o cookie Codex após a primeira operação do turno autorizado',async()=>{
+ const grant={agent:'Codex',issuer:'issuer',subject:'subject',requestId:'source',
+   expiresAt:new Date(Date.now()+28_800_000).toISOString()};
+ const run=vi.fn().mockResolvedValueOnce(grant).mockResolvedValueOnce({request:{text:'fonte'}});
+ const response=await createCooperationWeb(run,origin)(request(origin,{method:'POST',headers:{origin},
+   body:new URLSearchParams({credential:token,action:'read'})}));
+ const age=Number(response.headers.get('set-cookie')!.match(/Max-Age=(\d+)/)![1]);
+ expect(age).toBeGreaterThan(7*3600);expect(age).toBeLessThanOrEqual(28800);
+});
 it('aceita Origin reescrita somente com sessão Strict e token do formulário',async()=>{
  const grant={agent:'Muse/TxAI',issuer:'issuer',subject:'subject',requestId:'source',expiresAt:new Date(Date.now()+300_000).toISOString()};
  const run=vi.fn().mockResolvedValueOnce(grant).mockResolvedValueOnce({request:{text:'fonte'}}).mockResolvedValueOnce(grant).mockResolvedValueOnce({entries:[]});

@@ -208,7 +208,9 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await db.query(`update digitap_beta.coop_browser_requests set mandate_id=$2 where id=$1`,[resumed.id,expired.id]);
     expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(true);
     const nextSessionSecret=randomBytes(32).toString('hex');
-    expect((await renewBrowserAdmission(scope,rememberedSecret,nextSessionSecret)).remembered).toBe(true);
+    const oldRenewal=await renewBrowserAdmission(scope,rememberedSecret,nextSessionSecret);
+    expect(oldRenewal.remembered).toBe(true);
+    expect(Date.parse(oldRenewal.expiresAt)-Date.now()).toBeLessThan(5*60_000);
     await expect(operate('Bearer '+nextMuseSecret,{action:'recover'})).rejects.toMatchObject({status:404});
     const newIdentity=await operate('Bearer '+nextSessionSecret,null,'authorize') as {issuer:string;subject:string};
     expect(newIdentity.issuer).toBe(authorized.issuer);
@@ -381,18 +383,36 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await expect(operate('Bearer '+gptSecret,{action:'recover'})).rejects.toMatchObject({status:404});
     const gptContinuationSecret=randomBytes(32).toString('hex');
     const gptContinuation=await requestBrowserAdmission(scope,'GPT',gptContinuationSecret);
-    expect(await decideBrowserAdmission(scope,gptContinuation.id,'approve','inline',15,undefined,gptCodexWrite.entryId,true))
+    expect(await decideBrowserAdmission(scope,gptContinuation.id,'approve','inline',60,undefined,gptCodexWrite.entryId,true))
       .toEqual({status:'approved'});
     const gptRemembered=(await claimBrowserAdmission(scope,gptContinuationSecret)).rememberedSecret!;
     expect(gptRemembered).toMatch(/^[a-f0-9]{64}$/);
     await expect(operate('Bearer '+gptRemembered,{action:'read'})).rejects.toMatchObject({status:404});
     expect(((await operate('Bearer '+gptContinuationSecret,{action:'recover'})) as {entries:{author:string}[]})
       .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
+    expect(((await operate('Bearer '+gptContinuationSecret,{action:'read'})) as {request:{id:string}})
+      .request.id).toBe(gptCodexWrite.entryId);
+    const gptReview=await operate('Bearer '+gptContinuationSecret,{action:'contribute',
+      request:{id:gptCodexWrite.entryId,version:1},text:'Avaliação GPT preservada',
+      commit:'2'.repeat(40)}) as {entryId:string};
     const gptNextSecret=randomBytes(32).toString('hex');
-    expect((await renewBrowserAdmission(scope,gptRemembered,gptNextSecret)).agent).toBe('GPT');
+    const freshRenewal=await renewBrowserAdmission(scope,gptRemembered,gptNextSecret);
+    expect(freshRenewal.agent).toBe('GPT');
+    expect(Date.parse(freshRenewal.expiresAt)-Date.now()).toBeGreaterThan(59*60_000);
+    expect((await listBrowserAdmissions(scope)).sources.some(source=>source.id===gptReview.entryId)).toBe(true);
+    const gptReviewCodexSecret=randomBytes(32).toString('hex');
+    const reviewCodexPending=await requestBrowserAdmission(scope,'Codex',gptReviewCodexSecret);
+    expect(await decideBrowserAdmission(scope,reviewCodexPending.id,'approve',gptReview.entryId,480))
+      .toEqual({status:'approved'});
+    await claimBrowserAdmission(scope,gptReviewCodexSecret);
+    expect(((await operate('Bearer '+gptReviewCodexSecret,{action:'read'})) as {request:{id:string}})
+      .request.id).toBe(gptReview.entryId);
     expect(((await operate('Bearer '+gptNextSecret,{action:'recover'})) as {entries:{author:string}[]})
       .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
     expect(await decideBrowserAdmission(scope,gptContinuation.id,'revokeRelation')).toEqual({status:'revoked'});
+    const revokedReview=await requestBrowserAdmission(scope,'Codex',randomBytes(32).toString('hex'));
+    await expect(decideBrowserAdmission(scope,revokedReview.id,'approve',gptReview.entryId,480))
+      .rejects.toMatchObject({status:404});
     await expect(operate('Bearer '+gptNextSecret,{action:'recover'})).rejects.toMatchObject({status:404});
     await expect(renewBrowserAdmission(scope,gptRemembered,randomBytes(32).toString('hex')))
       .rejects.toMatchObject({status:404});
