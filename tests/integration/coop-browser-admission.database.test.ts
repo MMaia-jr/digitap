@@ -214,8 +214,12 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     const recoveredPair=(await operate('Bearer '+nextSessionSecret,{action:'recover'})) as {entries:{id:string;author:string}[]};
     expect(recoveredPair.entries.map(entry=>entry.id)).toEqual([museContribution,codexWrite.entryId]);
     expect(recoveredPair.entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
+    const reviewText='Retomada Muse',reviewCommit='c'.repeat(40);
     const reviewed=await operate('Bearer '+nextSessionSecret,{action:'contribute',
-      request:{id:codexWrite.entryId,version:1},text:'Retomada Muse',commit:'c'.repeat(40)}) as {entryId:string};
+      request:{id:codexWrite.entryId,version:1},text:reviewText,commit:reviewCommit}) as {entryId:string};
+    expect(await operate('Bearer '+nextSessionSecret,{action:'confirm',
+      request:{id:codexWrite.entryId,version:1},text:reviewText,commit:reviewCommit}))
+      .toMatchObject({status:'CONFIRMADA',entryId:reviewed.entryId});
     expect(((await operate('Bearer '+nextSessionSecret,{action:'recover'})) as {entries:{author:string}[]})
       .entries.map(entry=>entry.author)).toEqual(['Muse/TxAI','Codex']);
     // A fresh Codex mandate may answer the exact review selected by the owner.
@@ -228,8 +232,27 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect((await claimBrowserAdmission(scope,reviewCodexSecret)).agent).toBe('Codex');
     expect((await operate('Bearer '+reviewCodexSecret,{action:'read'}) as {request:{id:string}})
       .request.id).toBe(reviewed.entryId);
+    const replyText='Resposta Codex à avaliação Muse',replyCommit='d'.repeat(40);
+    const reply=await operate('Bearer '+reviewCodexSecret,{action:'contribute',
+      request:{id:reviewed.entryId,version:1},text:replyText,commit:replyCommit}) as {entryId:string};
+    expect(await operate('Bearer '+reviewCodexSecret,{action:'confirm',
+      request:{id:reviewed.entryId,version:1},text:replyText,commit:replyCommit}))
+      .toMatchObject({status:'CONFIRMADA',entryId:reply.entryId});
     expect(await decideBrowserAdmission(scope,reviewCodex.id,'revoke')).toEqual({status:'revoked'});
     await expect(operate('Bearer '+reviewCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
+    const latest=(await listBrowserAdmissions(scope)).continuations;
+    expect(latest.some(item=>item.id===reply.entryId)).toBe(true);
+    const receiveSecret=randomBytes(32).toString('hex');
+    const receive=await requestBrowserAdmission(scope,'Muse/TxAI',receiveSecret);
+    expect(await decideBrowserAdmission(scope,receive.id,'approve','inline',5,undefined,reply.entryId))
+      .toEqual({status:'approved'});
+    expect((await claimBrowserAdmission(scope,receiveSecret)).agent).toBe('Muse/TxAI');
+    expect((await operate('Bearer '+receiveSecret,{action:'read'}) as {request:{id:string}})
+      .request.id).toBe(reply.entryId);
+    expect((await operate('Bearer '+receiveSecret,{action:'recover'}) as {entries:{id:string}[]})
+      .entries.map(entry=>entry.id)).toEqual([reviewed.entryId,reply.entryId]);
+    expect(await decideBrowserAdmission(scope,receive.id,'revoke')).toEqual({status:'revoked'});
+    await expect(operate('Bearer '+receiveSecret,{action:'read'})).rejects.toMatchObject({status:404});
     const sameRelationSecret=randomBytes(32).toString('hex');
     const sameRelation=await requestBrowserAdmission(scope,'Muse/TxAI',sameRelationSecret);
     expect(await decideBrowserAdmission(scope,sameRelation.id,'approve','inline',5,oldBinding,'new'))
@@ -288,7 +311,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await expect(decideBrowserAdmission(scope,blockedReuse.id,'approve',afterRevocation,5,oldBinding))
       .rejects.toMatchObject({status:404});
     expect((await browserAdmissionStatus(scope,museSecret)).status).toBe('revoked');
-    expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(9);
+    expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(11);
     expect((await db.query("select has_table_privilege('digitap_beta_coop','digitap_beta.coop_browser_requests','SELECT') as readable")).rows[0].readable).toBe(false);
     await expect(db.query(fixture('schema-coop-browser-remembered-rollback.sql'))).rejects.toMatchObject({code:'23514'});
     await db.query('rollback');

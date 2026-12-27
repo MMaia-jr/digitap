@@ -205,9 +205,11 @@ export async function listBrowserAdmissions(scope: Scope) {
   return withTransaction(async sql => {
     const viewer=await checkedOwner(sql,scope,actor);
     const {rows:requests} = await sql.query<{id:string;agent:BrowserAgent;status:string;created_at:Date;
-      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean}>(`select id,agent,status,created_at,claim_deadline,source_id,continuation_id,mandate_id,binding_id,remembered
-      from digitap_beta.coop_browser_requests where group_id=$1 and activity_id=$2
-      order by created_at desc limit 20`,[scope.groupId,scope.activityId]);
+      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean;mandate_expires:Date|null;mandate_revoked:Date|null}>(`select r.id,r.agent,r.status,r.created_at,r.claim_deadline,r.source_id,r.continuation_id,r.mandate_id,r.binding_id,r.remembered,m.expira_em as mandate_expires,m.revogado_em as mandate_revoked
+      from digitap_beta.coop_browser_requests r
+      left join public.mandatos_codex_grupo m on m.id=r.mandate_id and m.grupo_id=r.group_id
+      where r.group_id=$1 and r.activity_id=$2
+      order by r.created_at desc limit 20`,[scope.groupId,scope.activityId]);
     const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string;request_id:string}>(`
       select v.id,v.agente as agent,v.sujeito_externo as subject,r.id as request_id
       from public.vinculos_clientes_coop v
@@ -228,13 +230,22 @@ export async function listBrowserAdmissions(scope: Scope) {
       join public.mandatos_codex_grupo cm on cm.id=c.mandato_codex_id and cm.grupo_id=c.grupo_id
       join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id and muse.grupo_id=c.grupo_id
       join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id and mm.grupo_id=c.grupo_id
-      join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
+      left join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
+      left join digitap_beta.coop_browser_requests review on review.mandate_id=mm.id
+        and review.agent='Muse/TxAI' and review.status in ('approved','revoked')
+        and review.claimed_at is not null and review.group_id=c.grupo_id
+        and review.activity_id=$2 and review.continuation_id=mm.solicitacao_id
+      left join public.comentarios_grupo_privado fresh_human on fresh_human.id=review.source_id
+        and fresh_human.grupo_id=c.grupo_id
       where c.grupo_id=$1 and c.atividade_id=$2 and c.autor_nome='Codex' and c.tipo='comentario'
         and cm.agente='Codex' and cm.finalidade='responder'
         and muse.autor_nome='Muse/TxAI' and muse.atividade_id=$2
-        and mm.agente='Muse/TxAI' and mm.finalidade='solicitar'
-        and human.autor_conta_id=$3 and human.autor_sujeito_id=$4
-        and human.atividade_id=$2 and human.tipo='comentario'
+        and mm.agente='Muse/TxAI' and (
+          (mm.finalidade='solicitar' and human.autor_conta_id=$3 and human.autor_sujeito_id=$4
+            and human.atividade_id=$2 and human.tipo='comentario') or
+          (mm.finalidade='revisar' and fresh_human.autor_conta_id=$3
+            and fresh_human.autor_sujeito_id=$4 and fresh_human.atividade_id=$2
+            and fresh_human.tipo='comentario' and fresh_human.mandato_codex_id is null))
       order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id]);
     return {requests,sources,relations,continuations,activityTitle:viewer.activityTitle};
   });
@@ -361,13 +372,23 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
           join public.mandatos_codex_grupo cm on cm.id=c.mandato_codex_id and cm.grupo_id=c.grupo_id
           join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id and muse.grupo_id=c.grupo_id
           join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id and mm.grupo_id=c.grupo_id
-          join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
+          left join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
+          left join digitap_beta.coop_browser_requests review on review.mandate_id=mm.id
+            and review.agent='Muse/TxAI' and review.status in ('approved','revoked')
+            and review.claimed_at is not null and review.group_id=c.grupo_id
+            and review.activity_id=$3 and review.continuation_id=mm.solicitacao_id
+          left join public.comentarios_grupo_privado fresh_human on fresh_human.id=review.source_id
+            and fresh_human.grupo_id=c.grupo_id
           where c.id=$1 and c.grupo_id=$2 and c.atividade_id=$3 and c.autor_nome='Codex'
             and cm.agente='Codex' and cm.finalidade='responder'
             and muse.autor_nome='Muse/TxAI' and muse.atividade_id=$3
-            and mm.agente='Muse/TxAI' and mm.finalidade='solicitar'
-            and human.autor_conta_id=$4 and human.autor_sujeito_id=$5
-            and human.atividade_id=$3 and human.tipo='comentario' and human.id<>$6`,
+            and mm.agente='Muse/TxAI' and (
+              (mm.finalidade='solicitar' and human.autor_conta_id=$4 and human.autor_sujeito_id=$5
+                and human.atividade_id=$3 and human.tipo='comentario' and human.id<>$6) or
+              (mm.finalidade='revisar' and fresh_human.autor_conta_id=$4
+                and fresh_human.autor_sujeito_id=$5 and fresh_human.atividade_id=$3
+                and fresh_human.tipo='comentario' and fresh_human.mandato_codex_id is null
+                and fresh_human.id<>$6))`,
           [continuationId,scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id,sourceId]);
         if (!prior) throw unavailable();
       }

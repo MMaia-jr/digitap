@@ -191,10 +191,10 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
     sources:[],relations:[],continuations:[{id:answer,text:'Resposta Codex autorizável'}]});
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await view.text();
-  expect(html).toContain('registra automaticamente um Comentário de autorização');
+  expect(html).toContain('Sua decisão registra automaticamente a autorização');
   expect(html).toContain('name="source" value="inline"');
-  expect(html).toContain('Não é preciso enviar outra mensagem');
-  expect(html).toContain('Aprovar este trabalho e lembrar o cliente');
+  expect(html).toContain('Você não precisa escrever uma mensagem');
+  expect(html).toContain('Aprovar e lembrar este cliente');
   expect(html).not.toContain('name="continuation" required');
   expect(html).toContain(`value="${answer}"`);
   expect(html).toContain('name="remembered"');
@@ -220,7 +220,24 @@ it('relação ativa permanece revogável quando seu pedido não consta entre os 
     relations:[{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Muse/TxAI',subject:'cliente autorizado',request_id:requestId}]});
   const response=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await response.text();
-  expect(html).toContain('Relações ativas');
+  expect(html).toContain('Autorizações lembradas');
   expect(html).toContain(`name="id" value="${requestId}"`);
   expect(html).toContain('value="revokeRelation"');
+});
+
+it('painel distingue pedido pendente, mandato vigente e revogação em linguagem simples',async()=>{
+  const now=Date.now();
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',sources:[],relations:[],continuations:[],requests:[
+    {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',claim_deadline:new Date(now+60_000)},
+    {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Codex',status:'approved',claim_deadline:new Date(now-60_000),mandate_expires:new Date(now+300_000)},
+    {id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',agent:'Muse/TxAI',status:'revoked',claim_deadline:new Date(now-60_000)},
+  ]});
+  const response=await owner.GET(request('/meu-espaco/beta/coop'));
+  const html=await response.text();
+  expect(html).toContain('Aguardando sua aprovação');
+  expect(html).toContain('Autorização vigente por cerca de');
+  expect(html).toContain('Revogada');
+  expect(html).toContain('Dados para conferência');
+  expect(html).toContain('/coop-owner.css');
+  expect(html).not.toContain('name="source" required');
 });

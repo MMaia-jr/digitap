@@ -51,7 +51,8 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       (s.autor_nome='Muse/TxAI' and exists (
         select 1 from public.mandatos_codex_grupo origin
         where origin.id=s.mandato_codex_id and origin.grupo_id=m.grupo_id
-          and origin.agente='Muse/TxAI' and origin.finalidade in ('solicitar','revisar')
+          and origin.agente='Muse/TxAI' and (origin.finalidade='solicitar' or
+            (origin.finalidade='revisar' and origin.vinculo_cliente is not null))
       ))))
     or (m.finalidade='solicitar' and m.agente='Muse/TxAI' and s.autor_sujeito_id=g.titular_id)
     or (m.finalidade='revisar' and s.mandato_codex_id is not null and s.autor_nome<>m.agente)
@@ -129,7 +130,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
         if (mandate.issuer === 'digitap-owner-attested-relation-v1' && !firstSlot) {
           if (agent === 'Muse/TxAI' && mandate.purpose === 'revisar') {
             // The owner approved a fresh human source and selected one exact Codex
-            // response. Recover only the original Muse request and Codex response.
+            // response. Recover only that response and its Muse source.
             const {rows} = await db.query(`
               with pair as (
                 select muse.id as muse_id,codex.id as codex_id,codex.atividade_id
@@ -142,13 +143,16 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
                   and muse.grupo_id=current.grupo_id and muse.autor_nome='Muse/TxAI'
                   and muse.atividade_id=codex.atividade_id
                 join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id
-                  and mm.grupo_id=current.grupo_id and mm.agente='Muse/TxAI' and mm.finalidade='solicitar'
+                  and mm.grupo_id=current.grupo_id and mm.agente='Muse/TxAI'
+                  and mm.finalidade in ('solicitar','revisar')
                 join public.grupos_privados g on g.id=current.grupo_id
-                join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id
-                  and human.grupo_id=current.grupo_id and human.autor_sujeito_id=g.titular_id
-                  and human.atividade_id=codex.atividade_id and human.tipo='comentario'
+                left join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id
+                  and human.grupo_id=current.grupo_id
                 where current.id=$2 and current.grupo_id=$1 and current.agente='Muse/TxAI'
                   and current.finalidade='revisar' and codex.atividade_id is not null
+                  and ((mm.finalidade='solicitar' and human.autor_sujeito_id=g.titular_id
+                    and human.atividade_id=codex.atividade_id and human.tipo='comentario')
+                    or mm.finalidade='revisar')
               )
               select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
                 c.atividade_id as "activityId",m.solicitacao_id as source,m.id as "mandateId"
