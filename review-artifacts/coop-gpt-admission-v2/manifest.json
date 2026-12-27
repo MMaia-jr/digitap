@@ -61,7 +61,7 @@
   "limitations": [
     "No hosted GPT admission, mandate, authorship or continuity demonstrated",
     "Owner action in DigItap remains required by current contract",
-    "Review pending"
+    "Client-specific GPT review pending; independent static focal PASS"
   ],
   "focal_fix": {
     "path": "review-artifacts/coop-gpt-admission-v2/focal-fix.diff",
