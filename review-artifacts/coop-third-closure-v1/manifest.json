@@ -12,11 +12,11 @@
     "tests/integration/coop-browser-admission.database.test.ts": "f60c96e16a367fa4f126aecc8091217b9616085f1596155adbf134e0b0c70809"
   },
   "checks": [
-    "PostgreSQL 17.12 integration 1/1 PASS (including eligible source list and revocation)",
+    "PostgreSQL 17.12 integration 1/1 PASS (eligible source, exact reply, recover, revocation)",
     "owner HTTP tests 13/13 PASS",
     "typecheck PASS",
     "focal eslint PASS",
-    "Webpack build PASS before final SQL display filter; final filter typecheck and PostgreSQL PASS"
+    "final Webpack build PASS"
   ],
   "hosted": "NOT DEPLOYED; gate remains off; independent focal review and founder deployment authorization pending",
   "diff_url": "https://github.com/MMaia-jr/digitap/compare/765bf7ae757c5c61ecb11ca22cb0d0f736fd392c...c7c2c774634dde16181c391ecb37023228c226b1.diff"
