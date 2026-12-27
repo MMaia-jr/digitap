@@ -1,12 +1,20 @@
 <!-- cons01:current:start -->
+# ASTRA — segunda entrega concluída no recorte observado, 26/12/2026
+
+- Segunda entrega: claim e leitura do par histórico em nova sessão Muse **CONFIRMADOS** pelo banco e pelo recibo Muse #8106864765. A contribuição incerta foi classificada **AUSENTE** por consulta exata aos mandatos e por consulta independente à atividade; `recover` limitado ao par não serviu como prova de ausência. Duas fontes humanas e dois claims na relação lembrada foram preservados. Naquele checkpoint, ambos os mandatos haviam expirado e a relação ainda não estava revogada.
+- O fundador confirmou diretamente no cliente Muse. A relação lembrada foi reutilizada com posse do cookie, novo mandato de 15 minutos, leitura e contribuição `e9ccf270-…`. Banco Beta e cliente Muse retornaram o mesmo recibo; autoria Muse/TxAI, atividade e fonte Codex corretas, uma linha por mandato e texto. Continuidade entre sessões **CONFIRMADA** neste recorte, sem autonomia de acionamento demonstrada.
+- Relação lembrada e todos os mandatos revogados depois da contribuição, antes da expiração do mandato; readback confirmou zero mandatos ativos e histórico preservado. Muse tentou ler pela sessão antiga e relatou negativa; o cliente não expôs código HTTP. Gate desligado por alias ao deployment gate-off da mesma candidata; ingresso canônico 401. Continuidade e revogação **PASS no recorte observado**. Autonomia de acionamento do ALE/Despachante **NÃO VERIFICADA**. Engineering Close e procedimento no bloco vigente do HANDOFF; UX de confirmação e aprovação simples permanece melhoria separada.
+
+<!-- cons01:current:end -->
+
+## Histórico preservado do checkpoint anterior
+
 # ASTRA — estado observado em 26/12/2026 20h38 BRT
 
 - Beta fechada: `51a1371` implantada, SQL da relação lembrada aplicado; gate encerrado por alias ao deployment gate-off da mesma candidata e remoção das duas variáveis temporárias. Ingresso sem sessão 401. Produção pública e MARCOS-01 intocadas; custo adicional observado R$0.
 - Titular aprovou pedido Muse no DigItap; fonte humana foi criada automaticamente e recuperada no fio. A interface exibiu erro genérico antes do readback `approved`. Claim, nova recuperação e contribuição Muse ainda **NÃO VERIFICADOS**; segunda entrega pendente. Relação durável aprovada permanece registrada, sem revogação nesta janela. Verificar claim e autoridade antes de nova abertura.
 - Delta local `8e30b871ef4538bdf81bb953ce5e38f3fbc29eb3` (não implantado): decisão em um clique por trabalho escolhido e retry idêntico sem duplicação. 12/12 HTTP, 1/1 PostgreSQL 17.12 isolado, typecheck, lint focal e build Webpack PASS. Pacote/hash em `review-artifacts/coop-owner-oneclick-v1/manifest.json`. Revisão focal e autorização hospedada pendentes.
 - Engineering Close: harness PostgreSQL e Vitest locais reutilizados, cluster encerrado; ALE e despachante não acionados. Próxima ação: readback legítimo do claim, revisão do delta de UX e nova janela somente após autorização aplicável, sem repetir a decisão antiga.
-
-<!-- cons01:current:end -->
 
 ## Histórico preservado do checkpoint anterior
 
