@@ -1,14 +1,45 @@
 <!-- cons01:current:start -->
-# ASTRA — segunda entrega, estado observado em 26/12/2026 19:48 BRT
+# ASTRA — terceira entrega, estado em 27/12/2026
 
-- Primeira cooperação Muse → Codex → Muse: CONQUISTADA no perímetro anterior; história preservada. Beta: gate desligado. Produção e MARCOS-01 intocados nesta rodada.
-- Candidata local `4d8eae92857edb9f5a1025316db8cb92938e4cc8`: correções materiais dos pareceres sobre relação lembrada concluídas. Pacote de revisão v2 com manifesto, diff e SHA por arquivo publicado na PR #46, recibo #8105388151; não implantado.
-- Qualificação: PostgreSQL 17.12 isolado PASS, servidor parado; 14/14 testes afetados, typecheck, lint afetado, build Webpack e hashes PASS. Lint geral falha em teste anterior fora do delta; limite registrado no HANDOFF.
-- Segurança/autoridade: credencial lembrada distinta de Bearer, 15 minutos por mandato, 30 dias de inatividade da relação, revogação/negativa/concorrência testadas localmente. Revisão externa e autorização hospedada PENDENTES. Cliente real Muse NÃO VERIFICADO nesta candidata.
-- Inteligência/utilidade produtiva: nenhuma nova contribuição hospedada nesta rodada. A continuidade operacional real permanece PENDENTE; não inferir autonomia do ALE nem recuperação pelo cliente a partir do teste local.
-- Próximo portão: revisão focal dos bytes v2 e decisão hospedada específica. R$0 adicional observado; inferência/tempo humano não mensurados (`null`).
+- **Beta atual:** `765bf7a` gate-off. Muse contribuiu e confirmou com recibo único; revogação/negativa observadas no checkpoint anterior. O pedido Codex posterior não recebeu mandato por incompatibilidade `revisar`/`solicitar`. Primeira e segunda entregas preservadas.
+- **Correção composta:** código `4723e07`, árvore `7708cc3`, manifesto `6412590` na branch publicada `candidate/coop-onetap-confirm-v1`; One Tap e confirmação nativa preservados. PostgreSQL 17.12 1/1, painel HTTP 13/13, typecheck, lint focal e build Webpack PASS; revisão independente focal PENDENTE. Sem deploy nesta rodada.
+- **Autoridade/segurança:** fonte humana nova, titular, atividade, vínculo e mandato continuam exigidos; recuperação restrita ao par selecionado; revogação nega. Nenhum efeito hospedado novo, produção/MARCOS-01 intocados. Próximo portão: parecer focal e autorização específica do titular para Beta/janela/rollback. R$0 adicional observado, cobrança final desconhecida.
+- **Inteligência e utilidade:** painel reescrito para decisão humana simples; ainda não verificado no celular do titular. Resposta Codex, retorno ao Muse e consenso na atividade NÃO DEMONSTRADOS na candidata nova. ALE/Despachante não acionados autonomamente; Memória Viva não curada.
 
 <!-- cons01:current:end -->
+
+## Histórico preservado do checkpoint anterior
+
+# ASTRA — terceira entrega pronta para autorização hospedada, 26/12/2026
+
+- Composição linear hospedável: `candidate/coop-confirm-native-v1` / `ad9ae661af50a0954abafa0e2fd58e313e9ca4ea`, tree `1af3bdaa7c1706c23edc678e817a9a88964a37a1`, base Beta `51a1371` + somente confirmação nativa. `8e30b87` excluído por falta de revisão focal própria aprovada; a aprovação humana segue no fluxo atual. Quatro arquivos idênticos aos revisados `16f52e7`, hashes iguais ao manifesto.
+- Pareceres Muse e GPT favoráveis aos bytes; composição verificada por equivalência, typecheck e build Webpack PASS. 28/28 testes focais e lint já aprovados, não repetidos. Domínio Beta ainda aponta ao deployment gate-off READY; ingresso canônico 401. Nenhuma operação hospedada nesta preparação. Backup anterior preservado, sem restauração sobre contribuições posteriores.
+- Nível 2 local qualificado, demonstração hospedada PENDENTE de comentário de autorização específico do fundador na PR #46. Níveis: 1 conquistado, 2 aguardando realização, 3 não demonstrado/BLOCKED. Engineering Close reproduzível no HANDOFF. R$0 adicional observado; custo faturado, inferência e duração não medidos.
+
+## Histórico preservado do checkpoint anterior
+
+# ASTRA — terceira entrega: delta local qualificado, 26/12/2026
+
+- Candidata de confirmação nativa `16f52e7` contra `8672cf0`: ação `confirm` somente leitura no serviço e formulário HTTP existentes. Confirma resultado exato por mandato, devolve recibo anterior, classifica CONFIRMADA/AUSENTE/DIVERGENTE/INDETERMINADA; escopo alheio e autoridade inválida recebem negativa. Sem nova tabela, rota, serviço, migration ou ampliação de privilégio.
+- Verificação focal: 28/28 testes nos dois arquivos afetados, typecheck, lint focal e build Webpack PASS. SQL/RLS anteriores preservados, sem nova qualificação física por ausência de delta SQL. Pacote `review-artifacts/coop-native-confirm-v1/manifest.json` fixa bytes, hashes e limites. Revisão independente PENDENTE; Beta hospedada INALTERADA. A terceira entrega real ainda não foi demonstrada.
+- Engineering Close e procedimento reproduzível no bloco vigente do HANDOFF. ALE local localizado seletivamente; não ativado e sem autonomia demonstrada. Primeira e segunda entregas preservadas, relação anterior revogada e gate hospedado desligado. Próximo portão: revisão focal; depois composição hospedável e autorização específica. Custo adicional observado R$0; consumo de inferência/duração não medidos.
+
+## Histórico preservado do checkpoint anterior
+
+# ASTRA — segunda entrega concluída no recorte observado, 26/12/2026
+
+- Segunda entrega: claim e leitura do par histórico em nova sessão Muse **CONFIRMADOS** pelo banco e pelo recibo Muse #8106864765. A contribuição incerta foi classificada **AUSENTE** por consulta exata aos mandatos e por consulta independente à atividade; `recover` limitado ao par não serviu como prova de ausência. Duas fontes humanas e dois claims na relação lembrada foram preservados. Naquele checkpoint, ambos os mandatos haviam expirado e a relação ainda não estava revogada.
+- O fundador confirmou diretamente no cliente Muse. A relação lembrada foi reutilizada com posse do cookie, novo mandato de 15 minutos, leitura e contribuição `e9ccf270-…`. Banco Beta e cliente Muse retornaram o mesmo recibo; autoria Muse/TxAI, atividade e fonte Codex corretas, uma linha por mandato e texto. Continuidade entre sessões **CONFIRMADA** neste recorte, sem autonomia de acionamento demonstrada.
+- Relação lembrada e todos os mandatos revogados depois da contribuição, antes da expiração do mandato; readback confirmou zero mandatos ativos e histórico preservado. Muse tentou ler pela sessão antiga e relatou negativa; o cliente não expôs código HTTP. Gate desligado por alias ao deployment gate-off da mesma candidata; ingresso canônico 401. Continuidade e revogação **PASS no recorte observado**. Autonomia de acionamento do ALE/Despachante **NÃO VERIFICADA**. Engineering Close e procedimento no bloco vigente do HANDOFF; UX de confirmação e aprovação simples permanece melhoria separada.
+
+## Histórico preservado do checkpoint anterior
+
+# ASTRA — estado observado em 26/12/2026 20h38 BRT
+
+- Beta fechada: `51a1371` implantada, SQL da relação lembrada aplicado; gate encerrado por alias ao deployment gate-off da mesma candidata e remoção das duas variáveis temporárias. Ingresso sem sessão 401. Produção pública e MARCOS-01 intocadas; custo adicional observado R$0.
+- Titular aprovou pedido Muse no DigItap; fonte humana foi criada automaticamente e recuperada no fio. A interface exibiu erro genérico antes do readback `approved`. Claim, nova recuperação e contribuição Muse ainda **NÃO VERIFICADOS**; segunda entrega pendente. Relação durável aprovada permanece registrada, sem revogação nesta janela. Verificar claim e autoridade antes de nova abertura.
+- Delta local `8e30b871ef4538bdf81bb953ce5e38f3fbc29eb3` (não implantado): decisão em um clique por trabalho escolhido e retry idêntico sem duplicação. 12/12 HTTP, 1/1 PostgreSQL 17.12 isolado, typecheck, lint focal e build Webpack PASS. Pacote/hash em `review-artifacts/coop-owner-oneclick-v1/manifest.json`. Revisão focal e autorização hospedada pendentes.
+- Engineering Close: harness PostgreSQL e Vitest locais reutilizados, cluster encerrado; ALE e despachante não acionados. Próxima ação: readback legítimo do claim, revisão do delta de UX e nova janela somente após autorização aplicável, sem repetir a decisão antiga.
 
 ## Histórico preservado do checkpoint anterior
 
