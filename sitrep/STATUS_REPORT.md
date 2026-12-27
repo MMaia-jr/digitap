@@ -3,7 +3,7 @@
 
 - **Hospedado:** Beta `765bf7a`, gate desligado no último checkpoint. Primeira e segunda entregas preservadas; confirmação nativa Muse demonstrada no recorte anterior. Nenhum efeito hospedado novo nesta rodada. Produção/MARCOS-01 intocados.
 - **Candidata:** `843ac9d` (tree `aab57a1`), composição linear sobre `c7c2c77` e `765bf7a`, com One Tap original da base. Manifesto `a5febde` fixa seis arquivos. Corrigidos estados de autorização, readback de decisão incerta, texto completo, acesso contextual e proveniência após renovação. Ainda NÃO IMPLANTADA.
-- **Qualificação:** PostgreSQL 17.12 isolado 1/1, HTTP do titular 14/14, typecheck, lint focal e build Webpack PASS. Instância encerrada; nenhum pacote instalado. Parecer focal dos novos bytes e autorização hospedada PENDENTES.
+- **Qualificação:** PostgreSQL 17.12 isolado 1/1, HTTP do titular 14/14, typecheck, lint focal e build Webpack PASS. Instância encerrada; nenhum pacote instalado. Recibo PR #46 #8110759655; parecer focal dos novos bytes e autorização hospedada PENDENTES. GET de ingresso canônico 401 confirmou gate desligado.
 - **Aceite:** experiência no celular em até dois toques, resposta Codex/retorno Muse na nova candidata, consenso e revogação hospedada ainda NÃO DEMONSTRADOS. Ingresso GPT separado: contrato browser/SQL limita Muse/Codex e transporte do próprio GPT não verificado; não bloqueia ciclo principal. ALE/Despachante não acionados autonomamente; Memória Viva sem nova curadoria.
 - **Próxima ação:** revisão focal dos seis arquivos; uma única decisão do titular para deploy Beta, janela curta e retorno gate-off; execução real com recibos. R$0 adicional observado; tempo/tokens/custo final NÃO MEDIDOS.
 

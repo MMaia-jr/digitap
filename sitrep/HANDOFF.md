@@ -13,6 +13,8 @@
 
 **Ingresso GPT separado:** nesta interface Codex há HTTP programático, mas isso não prova o transporte do cliente GPT coordenador. O conector DigItap disponível aqui oferece somente leitura pública; a admissão browser limita `Muse/TxAI`/`Codex` e o CHECK SQL `coop_browser_requests.agent` também. Não simular o GPT com nossa sessão. Para ingresso próprio seriam necessários prova do transporte/cookie/POST no cliente GPT, revisão de identidade/autoria e autorização de eventual contrato/DDL; não é portão da terceira entrega Muse/Codex. Preservar a candidatura GPT na Issue #16 #8110538811.
 
+**Recibo e portão atual:** pacote focal publicado na PR #46 [#8110759655](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8110759655); GET canônico de ingresso confirmou HTTP 401 com gate desligado em 27/12/2026. Uma decisão condicional única de implantação/janela foi apresentada ao titular nesta sessão; resposta ainda não recebida e não constitui autorização. Parecer independente dos novos bytes também pendente.
+
 **Risco e reversão:** o delta é de aplicação, sem DDL; se autorizado e smoke falhar, devolver alias Beta ao deployment gate-off anterior, sem tocar dados. Não enfraquecer RLS, revogação ou provenance. Segurança/autoridade: local PASS no recorte; inteligência/benefício humano hospedados PARTIAL até experiência real. ENG-01/03/04/09/10 aplicadas por reúso, recibos, decisão pessoal, hashes e release reversível; demais não pertinentes a novo efeito neste checkpoint.
 
 <!-- cons01:current:end -->
