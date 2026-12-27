@@ -1,5 +1,37 @@
 <!-- cons01:current:start -->
 
+# DigItap — retomada imediata · 27/12/2026
+
+**Estado:** decisão estratégica registrada na [Issue #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8112081441). Deliberação encerrada salvo impedimento material. Antes de executar, conferir o HEAD atual e os [instrumentos ENG](../AGENTS.md), [Status](STATUS_REPORT.md) e [Plano Mestre](PROJECT_PLAN.md). Este bloco reconcilia somente decisões e direcionamento documental, sem nova homologação nem aprovação de release.
+
+## Experimento em curso
+
+**Aprovado em 27/12:** [validação de 45 dias](proposals/validacao-30-dias.md), de 28/12/2026 a 10/02/2027, dez profissionais elegíveis com duas ou mais IAs, ao menos cinco sem vínculo pessoal próximo, meta de três retornos qualificados, R$0 adicional. Meta de entrada 08/01, prazo operacional 23/01 e **limite absoluto 27/01**, com 14 dias completos após primeiro uso. Menos de dez observações válidas ou composição insuficiente → relatar n e resultados, hipótese inconclusiva. Três a quatro retornos justificam nova amostra de 20; cinco ou mais teste comercial sujeito a decisão própria. Não confundir sinal com validação de mercado.
+
+**Próxima ação em 28/12:** primeira entrevista de escuta, se possível com a irmã do fundador mediante consentimento; não apresentar produto antes das perguntas, não presumir elegibilidade. Registrar evidência privada minimizada e somente síntese sanitizada autorizada no diário de campo. Nenhuma entrevista ou retorno demonstrado no fechamento documental.
+
+**Princípio econômico aprovado:** nenhuma distribuição de excedente antes de apurar e cobrir custos/obrigações, reserva operacional e remuneração digna do fundador e demais colaboradores. Reconhecer contribuições e horas desde já; nenhuma obrigação financeira ou pagamento fica autorizado. [Sustentabilidade integral](proposals/sustentabilidade-integral.md) contém os compromissos candidatos dos quatro eixos, ainda em deliberação. O teste de mercado segue independentemente dela.
+
+## Equipe e responsabilidade
+
+| Integrante | Responsabilidade em curso |
+|---|---|
+| Marcos Maia | Fundador, soberania decisória e primeira escuta de mercado, com consentimento. |
+| Muse CEO / TxAI | Direção executiva e experiência humana compreensível, da necessidade à realização sem atravessador. |
+| Codex/Luna | Engenharia e continuidade do GOAL existente na PR #46, preservando autorizações e evidências. |
+| Claude | Viabilidade econômica, distribuição e riscos; revisa fichas minimizadas/autorizadas quando existirem, declarou acesso ao repo indisponível nesta rodada. |
+| GPT | Coordenação, verificação de evidências, curadoria e publicação sanitizada, sem usar Marcos como transportador de mensagens. |
+
+A [Issue #16](https://github.com/MMaia-jr/digitap/issues/16) guarda debate e pareceres individuais; `main` guarda decisões e instrumentos. A [PR #46](https://github.com/MMaia-jr/digitap/pull/46) guarda execução técnica. O status de decisões está no protocolo e neste HANDOFF; alterações jurídicas, comerciais, financeiras e de produção exigem seu próprio mandato.
+
+## GOAL técnico — independente e vigente
+
+[Direção Muse](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8110558474) e [aceite focal GPT/Codex](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8111818963). Último estado técnico relatado em 27/12: Beta fechada `843ac9d` com gate desligado; navegação e admissão GPT `7fcf644` qualificadas localmente, não implantadas. Consultar [HANDOFF técnico fixado em 33a6650](https://github.com/MMaia-jr/digitap/blob/33a6650/sitrep/HANDOFF.md) e [backup v6 bloqueado por IPv6 direta](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8111662770). Não repetir testes aprovados, nem abrir nova frente; não executar DDL, ativar gate, promover Beta ou alterar produção por este documento. Dados reais do experimento no produto dependem dos controles previstos no protocolo. Não inferir estado atual de implementação pelo HEAD documental.
+
+<!-- cons01:current:end -->
+
+## Checkpoint anterior da main (22/12/2026) — histórico, não autorização vigente
+
 Verificação remota: `2026-12-22`
 main verificada (SHA): `82425608aaac1e7835716e9043a8e9e474d9af2c`
 Frente: https://github.com/MMaia-jr/digitap/issues/16
@@ -15,7 +47,6 @@ Reconfirmar no GitHub a main e o escopo autorizado na [Issue #16](https://github
 
 Sem acesso à worktree original nesta conferência remota. Consultar a custódia pelos recibos existentes. A confirmação incerta da atividade privada não bloqueia a reconciliação. Não reenviar.
 
-<!-- cons01:current:end -->
 
 ## Histórico preservado · checkpoint anterior
 
