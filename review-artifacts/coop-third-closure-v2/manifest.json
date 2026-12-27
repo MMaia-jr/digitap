@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "beta_base": "765bf7ae757c5c61ecb11ca22cb0d0f736fd392c",
+  "previous_qualified": "c7c2c774634dde16181c391ecb37023228c226b1",
+  "code_commit": "843ac9d04de8a1086739f515668501cc0e49b54b",
+  "tree": "aab57a127979e4aa06789f558b0a88aec353a18a",
+  "diff_url": "https://github.com/MMaia-jr/digitap/compare/c7c2c774634dde16181c391ecb37023228c226b1...843ac9d04de8a1086739f515668501cc0e49b54b.diff",
+  "scope": "Beta fechada; somente estados, reconciliação de decisão, texto completo, acesso contextual e proveniência após renovação",
+  "files_sha256": {
+    "public/coop-owner.css": "df6ce23f544955b30fed9b7c73aa37a19baf5434ef8aaf81c730d118e0893d28",
+    "src/app/dashboard/atividade/[id]/page.tsx": "a7480813a824ed50cf033c2337d0af78a972059a360fa4663947753bac17fe55",
+    "src/app/meu-espaco/beta/coop/route.ts": "7d68e45c7b1145ccfea5e473873c6b15037bfbc1d7489f1509facc247eef1ae0",
+    "src/lib/discussions/coop-browser-admission.server.ts": "150759145b6f18cdd97045affcb33ec1f935ad3994b5ee4e64e7cae5c8b72ac8",
+    "tests/auth/coop-browser-admission.test.ts": "0c8adf3fb2f2d0b7c4b395f0144ea25d0356b97f9ad3553e33643d58c010832c",
+    "tests/integration/coop-browser-admission.database.test.ts": "647aa065acfb5da0156097174bb296a9ba5d3132732a024f034ad431242115fd"
+  },
+  "checks": [
+    "PostgreSQL 17.12 isolated integration 1/1 PASS; shutdown automatic",
+    "Owner HTTP tests 14/14 PASS",
+    "Typecheck PASS",
+    "Focal eslint PASS",
+    "Webpack build PASS"
+  ],
+  "hosted": "NOT DEPLOYED; gate off; independent focal review and owner authorization required",
+  "gpt": "Current browser admission and SQL constraint only support Muse/TxAI and Codex; GPT client transport not verified; separate decision/DDL needed for direct admission"
+}
