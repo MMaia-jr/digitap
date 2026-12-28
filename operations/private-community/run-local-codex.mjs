@@ -203,7 +203,16 @@ export async function runLocalCodex(dir, execute = isolatedInference, now = Date
     try { save(claimed, { source, launchedBy: process.ppid, startedAt: new Date().toISOString() }); }
     catch (error) { if (error.code === 'EEXIST') throw Error('EXECUTION_ALREADY_CLAIMED'); throw error; }
     if (beta) windowRemaining();
-    const text = await execute(request, dir, synthetic, windowEnd);
+    let text;
+    try {
+      text = await execute(request, dir, synthetic, windowEnd);
+    } catch (error) {
+      const code = typeof error?.message === 'string' && /^[A-Z0-9_]{3,64}$/.test(error.message)
+        ? error.message : 'INFERENCE_UNCLASSIFIED';
+      try { save(join(dir, 'failure.json'), { phase: 'inference', code, source }); }
+      catch (recordError) { if (recordError.code !== 'EEXIST') throw recordError; }
+      throw Error(code);
+    }
     if (beta) windowRemaining();
     need(typeof text === 'string' && text.trim() && text.length <= 3800, 'CONTRIBUTION_SCOPE');
     saved = { source, payload: { action: 'contribute', request: { id: request.id, version: request.version },

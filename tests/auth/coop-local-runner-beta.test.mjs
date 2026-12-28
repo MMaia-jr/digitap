@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -126,4 +126,31 @@ test('the runner rejects a changed activity on its own second read', async () =>
       request: { id: other, version: 1, activityId: other, text: 'Pedido alterado.' },
     }) }] } });
   }), /PRIVATE_REQUEST_MISMATCH/);
+});
+
+test('an inference failure leaves one sanitised diagnosis and no contribution to resend', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'digitap-runner-failure-'));
+  const previous = globalThis.fetch;
+  const requestId = '55555555-5555-4555-8555-555555555555';
+  let calls = 0;
+  try {
+    writeFileSync(join(dir, 'connect.json'), JSON.stringify({ ...config, requestId,
+      discoverRequest: false }), { mode: 0o600 });
+    globalThis.fetch = async (_url, options) => {
+      calls++;
+      assert.equal(JSON.parse(options.body).params.name, 'read_team_task');
+      return Response.json({ jsonrpc: '2.0', id: JSON.parse(options.body).id,
+        result: { content: [{ type: 'text', text: JSON.stringify({
+          agent: 'Codex', mandateId: config.mandateId, projectId: config.projectId,
+          groupId: config.groupId, activityId: config.activityId,
+          request: { id: requestId, version: 1, activityId: config.activityId, text: 'Tarefa.' },
+        }) }] } });
+    };
+    await assert.rejects(runLocalCodex(dir, () => { throw Error('CODEX_EXEC'); }), /CODEX_EXEC/);
+    assert.equal(calls, 1);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'failure.json'), 'utf8')),
+      { phase: 'inference', code: 'CODEX_EXEC', source: JSON.parse(readFileSync(join(dir, 'claimed.json'), 'utf8')).source });
+    await assert.rejects(runLocalCodex(dir, () => { throw Error('MUST_NOT_REINFER'); }), /EXECUTION_ALREADY_CLAIMED/);
+    assert.equal(calls, 2);
+  } finally { globalThis.fetch = previous; rmSync(dir, { recursive: true, force: true }); }
 });

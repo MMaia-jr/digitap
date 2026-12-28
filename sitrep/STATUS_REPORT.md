@@ -1,4 +1,7 @@
 <!-- cons01:current:start -->
+- Diagnóstico focal local de falha pós-claim: arquivo privado sanitizado; 8/8 testes afetados PASS. Causa do ensaio encerrado indeterminada.
+**Janela 02:14 UTC encerrada:** Muse aprovado/claim, contribuição `ed5ff9ea-d359-4ab4-b831-4213d21347ef` confirmada pelo cliente. Codex pedido `3a84af4f-8769-4637-91d3-170120dc2682` aprovado, claim e leitura HTTP PASS, mandato `7dac696e-b0fa-4d0a-a8a6-b6b4eaaff25b`. launchd iniciou processo independente; claimed.json parent=1 às 02:20:36.993Z; Journal seq1 registra claim. Executor terminou AWAITING_CONTRIBUTION_RECEIPT sem contribution.json/receipt.json; consulta focal por mandato confirmou zero contribuição. Não reiniciar inferência: causa específica foi suprimida pelo catch do contrato ALE. Próximo delta local mínimo: preservar código sanitizado da falha de start no Journal, sem relançar claim incerto. Fechamento automático solicitado por close-now: receipt errors=[]; mandato revogado, negativa=true, vigiaRemoved=true, gateOff=true. Mandato Muse 204251c5-140c-4b24-b64e-985931abd746 revogado separadamente. Cookie/config descartados, watchdogs removidos. Evidências privadas /private/tmp/digitap-astra-codex-origin. Resultado INCONCLUSIVE, sem PASS 10/10.
+
 # ASTRA — janela encerrada; origem elegível ausente (28/12/2026)
 
 - **GOAL 10/10: BLOCKED, não PASS.** Correção focal `b4bba71`/manifesto `585ca3e` e GPT #8135703657 PASS para isolamento do bearer e limite temporal; testes afetados 7/7 + 2/2 PASS. Nenhuma prova hospedada de ALE → despacho → resultado nesta janela.
