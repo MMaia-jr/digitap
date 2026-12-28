@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Close the authorized DD-01 Beta alias after 24 hours, independent of Codex."""
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+
+PROJECT = 'ce757e3a-2237-4915-90ce-b852fc395160'
+GROUP = 'da83eb2d-1a0c-4c8f-9a98-1d0f666dbabb'
+ACTIVITY = 'ed8d9475-d908-439f-8c6f-e36050a6c2b5'
+BETA_REF = 'looaneeqzxikneophzlv'
+
+ALIAS = 'beta-homolog.digitap.com.br'
+CLOSED = 'dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR'
+VERCEL = '/usr/local/bin/vercel'
+
+
+def private_json(path):
+    path = Path(path)
+    info = path.lstat()
+    if not path.is_file() or info.st_uid != os.getuid() or info.st_mode & 0o077 or info.st_size > 4096:
+        raise RuntimeError('PRIVATE_FILE')
+    return json.loads(path.read_text())
+
+
+def config(directory):
+    directory = Path(directory)
+    info = directory.lstat()
+    if not directory.is_absolute() or not directory.is_dir() or info.st_uid != os.getuid() or info.st_mode & 0o077:
+        raise RuntimeError('PRIVATE_DIR')
+    data = private_json(directory / 'window.json')
+    if (data.get('alias') != ALIAS or data.get('closedDeployment') != CLOSED or
+        data.get('projectId') != PROJECT or data.get('groupId') != GROUP or
+        data.get('activityId') != ACTIVITY or
+        not re.fullmatch(r'dpl_[A-Za-z0-9]{12,40}', data.get('openDeployment', '')) or
+        not isinstance(data.get('armedAt'), int) or
+        not isinstance(data.get('openBy'), int) or
+        not 0 < data['openBy'] - data['armedAt'] <= 600):
+        raise RuntimeError('WINDOW_SCOPE')
+    return directory, data
+
+
+def alias_deployment():
+    result = subprocess.run([VERCEL, 'alias', 'ls', '--json', '--scope', 'digitap',
+                             '--non-interactive'], capture_output=True, text=True, timeout=30)
+    if result.returncode:
+        raise RuntimeError('ALIAS_READ')
+    matches = [item for item in json.loads(result.stdout).get('aliases', [])
+               if item.get('alias') == ALIAS]
+    if len(matches) != 1:
+        raise RuntimeError('ALIAS_AMBIGUOUS')
+    return matches[0].get('deploymentId')
+
+
+def restore_alias(open_deployment):
+    current = alias_deployment()
+    if current == CLOSED:
+        return
+    if current != open_deployment:
+        raise RuntimeError('ALIAS_MOVED_INDEPENDENTLY')
+    result = subprocess.run([VERCEL, 'alias', 'set', CLOSED, ALIAS,
+                             '--scope', 'digitap', '--non-interactive'],
+                            capture_output=True, text=True, timeout=60)
+    if result.returncode or alias_deployment() != CLOSED:
+        raise RuntimeError('GATE_OFF_UNCONFIRMED')
+
+
+def verify_closed():
+    if alias_deployment() != CLOSED:
+        raise RuntimeError('GATE_OFF_UNCONFIRMED')
+    for path in ('/api/beta/coop-ingress', '/api/beta/codex'):
+        try:
+            urllib.request.urlopen('https://' + ALIAS + path, timeout=12)
+        except urllib.error.HTTPError as error:
+            if error.code == 401:
+                continue
+            raise RuntimeError('GATE_NEGATIVE_UNCONFIRMED') from None
+        raise RuntimeError('GATE_NEGATIVE_UNCONFIRMED')
+
+
+def management_query(sql):
+    secret = subprocess.run(['/usr/bin/security', 'find-generic-password', '-s',
+                             'Supabase CLI', '-a', 'supabase', '-w'],
+                            capture_output=True, timeout=20)
+    if secret.returncode or not secret.stdout:
+        raise RuntimeError('REVOCATION_CUSTODY')
+    token = bytearray(secret.stdout.strip())
+    try:
+        request = urllib.request.Request(
+            'https://api.supabase.com/v1/projects/' + BETA_REF + '/database/query',
+            data=json.dumps({'query': sql}).encode(), method='POST',
+            headers={'Authorization': 'Bearer ' + token.decode(),
+                     'Content-Type': 'application/json'})
+        with urllib.request.urlopen(request, timeout=15) as response:
+            if response.status != 201:
+                raise RuntimeError('REVOCATION_HTTP')
+            return json.load(response)
+    except urllib.error.HTTPError:
+        raise RuntimeError('REVOCATION_HTTP') from None
+    finally:
+        token[:] = b'\x00' * len(token)
+
+
+def revoke_window(data, end):
+    # This window is bound to one project, group and activity. No other authority
+    # is selected by agent label, source text or a model's declaration.
+    scope = f"""r.group_id='{GROUP}' and r.activity_id='{ACTIVITY}'
+      and g.id=r.group_id and g.projeto_id='{PROJECT}'
+      and r.decided_at >= to_timestamp({data['armedAt']})
+      and r.decided_at < to_timestamp({end})
+      and r.status in ('approved','revoked')"""
+    management_query(f"""update public.mandatos_codex_grupo m set revogado_em=clock_timestamp()
+      from digitap_beta.coop_browser_requests r, public.grupos_privados g
+      where {scope} and r.mandate_id=m.id and m.grupo_id=r.group_id
+        and m.vinculo_cliente=r.binding_id and m.revogado_em is null returning m.id""")
+    management_query(f"""update public.vinculos_clientes_coop v set revogado_em=clock_timestamp()
+      from digitap_beta.coop_browser_requests r, public.grupos_privados g
+      where {scope} and r.binding_id=v.id and v.revogado_em is null
+        and exists(select 1 from public.mandatos_codex_grupo m
+          where m.id=r.mandate_id and m.vinculo_cliente=v.id and m.revogado_em is not null)
+      returning v.id""")
+    management_query(f"""update digitap_beta.coop_browser_requests r set status='revoked'
+      from public.grupos_privados g
+      where {scope} and r.status='approved'
+        and exists(select 1 from public.mandatos_codex_grupo m
+          where m.id=r.mandate_id and m.revogado_em is not null)
+        and exists(select 1 from public.vinculos_clientes_coop v
+          where v.id=r.binding_id and v.revogado_em is not null)
+      returning r.id""")
+    remaining = management_query(f"""select r.id from digitap_beta.coop_browser_requests r
+      join public.grupos_privados g on g.id=r.group_id
+      left join public.mandatos_codex_grupo m on m.id=r.mandate_id
+      left join public.vinculos_clientes_coop v on v.id=r.binding_id
+      where {scope} and (r.status<>'revoked' or m.revogado_em is null
+        or v.revogado_em is null)""")
+    if remaining:
+        raise RuntimeError('REVOCATION_INCOMPLETE')
+
+
+def deadline(directory, data, now):
+    marker = directory / 'opened.json'
+    if not marker.exists():
+        return None
+    opened = private_json(marker).get('openedAt')
+    if (not isinstance(opened, int) or opened < data['armedAt'] or
+        opened > data['openBy'] or opened > now + 5):
+        raise RuntimeError('OPEN_MARKER_INVALID')
+    return opened + 86400
+
+
+def watch(directory, data):
+    while True:
+        now = int(time.time())
+        try:
+            end = deadline(directory, data, now)
+        except RuntimeError:
+            restore_alias(data['openDeployment'])
+            verify_closed()
+            revoke_window(data, data['openBy'] + 86400)
+            raise
+        if end is None:
+            if now >= data['openBy']:
+                restore_alias(data['openDeployment'])
+                verify_closed()
+                revoke_window(data, data['openBy'] + 86400)
+                return 'OPEN_NOT_MARKED_CLOSED'
+            time.sleep(min(5, data['openBy'] - now))
+            continue
+        if now >= end or (directory / 'close-now').exists():
+            restore_alias(data['openDeployment'])
+            verify_closed()
+            revoke_window(data, end)
+            return 'GATE_CLOSED_VERIFIED'
+        time.sleep(min(30, end - now))
+
+
+def main():
+    if len(sys.argv) != 3 or sys.argv[1] not in ('--preflight', '--watch'):
+        raise RuntimeError('ARGS')
+    directory, data = config(sys.argv[2])
+    if sys.argv[1] == '--preflight':
+        if (alias_deployment() != CLOSED or int(time.time()) > data['openBy'] or
+            (directory / 'opened.json').exists() or
+            (directory / 'close-receipt.json').exists()):
+            raise RuntimeError('PREFLIGHT_GATE')
+        print('WATCHDOG_READY')
+        return
+    receipt = directory / 'close-receipt.json'
+    if receipt.exists():
+        prior = private_json(receipt)
+        if prior.get('closedDeployment') != CLOSED:
+            raise RuntimeError('CLOSE_RECEIPT_CONFLICT')
+        verify_closed()
+        return
+    outcome = watch(directory, data)
+    with receipt.open('x') as output:
+        os.chmod(receipt, 0o600)
+        json.dump({'outcome': outcome, 'closedAt': int(time.time()),
+                   'closedDeployment': CLOSED}, output, sort_keys=True)
+    print(outcome)
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as error:
+        print('WATCHDOG_INCOMPLETE', str(error), file=sys.stderr)
+        raise SystemExit(1)
