@@ -141,7 +141,11 @@ export async function POST(request:Request) {
       const known=agent==='Muse/TxAI'||agent==='GPT'||agent==='Codex';
       const declarado=agent==='declarado'&&Object.keys(Object.fromEntries([...form].filter(([k,v])=>labelFields.includes(k)&&v!==''))).length>0;
       if(!known&&!declarado)return page('<p>Participante indisponível.</p>',422);
-      const declaration=Object.fromEntries([...form].filter(([key,value])=>labelFields.includes(key)&&value!==''));
+      const declaredAll=Object.fromEntries([...form].filter(([key,value])=>labelFields.includes(key)&&value!==''));
+      const declaration = agent==='declarado'
+        ? Object.keys(declaredAll).length===4 && ['provider','model','version','environment'].every(k=>declaredAll[k])
+          ? declaredAll : null
+        : declaredAll;
       const declared=Object.keys(declaration).length>0;
       const purpose=form.get('purpose')??undefined;
       const remembered=values(request,rememberedCookie);
