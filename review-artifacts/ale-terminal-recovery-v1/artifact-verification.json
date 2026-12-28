@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "review-artifacts/ale-terminal-recovery-v1/engineering-close.md",
+      "sha256": "b6a4e92e3650762252c049ef63bd5cafda030855895791ab20a5bf1fc443e7be"
+    },
+    {
+      "path": "review-artifacts/ale-terminal-recovery-v1/manifest.json",
+      "sha256": "2516d31acc8ef8b6e1dbf43633a937bf4343cd98bf3e1c2b3f3d4f4a2f39eeff",
+      "json": true
+    }
+  ]
+}

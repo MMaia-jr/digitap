@@ -1,0 +1,30 @@
+{
+  "base": "930d76adeb18a1d6206f361336de663d2be3dc2b",
+  "functionalCommit": "49ac1321ea164e3931e777b47835e6d47e3e70ba",
+  "functionalTree": "63e86cebf0b142bf28fe329fc203bd119a61ddde",
+  "classification": "LOCAL_FOCAL_QUALIFIED_REVIEW_PENDING",
+  "preserved": {
+    "reviewedBaseline": "17/17 Git blobs independently matched in PR #46 comment 8161133892; no prior reviewed file other than cooperation-native.mjs changed in this increment",
+    "previouslyQualifiedEvidence": [
+      "PostgreSQL 17.12 disposable integration 8/8 — preserved, not rerun",
+      "daily HTTP client 18/18 — preserved, not rerun"
+    ]
+  },
+  "changedFiles": {
+    "operations/connect-01/ale-001/cooperation-native.mjs": {
+      "baseSha256": "256a8a200c0a823f664ecec12d196760d6ce666c69b6e049a5031f43416fb594",
+      "sha256": "4c3ab92ac7c7f4ae89b372f32aa7b1c17e47e682da3a58be710ecefa30da7651"
+    },
+    "tests/auth/coop-dispatch-beta.test.mjs": {
+      "baseSha256": "18a5815c865f787940238331a312d2301c94baf6f1aed5e3aee45a4e0c833eac",
+      "sha256": "328057e09ca0505cf9bad6b538c92320087ff32075d05aad5148072bc499c90a"
+    }
+  },
+  "checks": {
+    "nodeTest": "11/11 PASS: tests/auth/coop-dispatch-beta.test.mjs",
+    "eslint": "PASS: both changed code files",
+    "typecheck": "PASS: tsc --noEmit --incremental false, existing local dependency tree through temporary symlink; symlink removed",
+    "diffCheck": "PASS",
+    "hosted": "NOT RUN; no Beta, production, gate, ingress, deployment, migration, or browser operation"
+  }
+}
