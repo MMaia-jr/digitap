@@ -146,7 +146,8 @@ export async function POST(request:Request) {
         ? Object.keys(declaredAll).length===4 && ['provider','model','version','environment'].every(k=>declaredAll[k])
           ? declaredAll : null
         : declaredAll;
-      const declared=Object.keys(declaration).length>0;
+      if(agent==='declarado'&&!declaration)return page('<p>Declaração incompleta: informe fornecedor, modelo, versão e ambiente.</p>',422);
+      const declared=declaration!==null&&Object.keys(declaration).length>0;
       const purpose=form.get('purpose')??undefined;
       const remembered=values(request,rememberedCookie);
       if(action==='replace'&&(!declared||remembered.length!==1))return page('<p>Troca indisponível. Confira o vínculo e a tecnologia.</p>',401);
