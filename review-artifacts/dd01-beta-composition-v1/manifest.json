@@ -10,10 +10,10 @@
     "operations/private-community/schema-coop-participant-review.sql": "5a3d68b3e20331291880297f30b532d389c8ae122c09e7b9fc86f200004d3d39",
     "operations/private-community/schema-coop-review.sql": "30ed82d45a98672ffffa5a37596401b5675026bc29b51d962eae9f8cc7ad78e9",
     "operations/private-community/schema-coop-browser-admission-review.sql": "d8dded34723a7a2776d3571492896104e45fe5574ec3887564c7c2799003ab1f",
-    "operations/private-community/coop-dd01-window-close.py": "ef115b30a9542c944b8d96e441253a79fc0749c90d1d4ee0ec9b72bcd61f38de",
-    "tests/auth/test_coop_dd01_window_close.py": "9dfa32b13f1e1de3a2e1a9cbdc184f527141e699e7963ea3e37f5e8fcc50ad51"
+    "operations/private-community/coop-dd01-window-close.py": "a50d5402ec3f68f3476a57f19100c2db1a6c35a12fea4ad27d5b8083f6ec66a7",
+    "tests/auth/test_coop_dd01_window_close.py": "72efafaaaa6c7831844b7351f14cd28053482f950ac483f53ff0a30aef4f09f8"
   },
   "scope": "Review-only additive Beta migration; no hosted operation performed",
   "limit": "This local catalog check does not prove hosted admission, author identity or 24h availability",
-  "watchdog": "launchd process armed before gate; 24h counted from effective alias opening; alias closed and activity-window mandates/bindings revoked; focal 5/5 and SQL on v10 restore PASS"
+  "watchdog": "launchd process armed before gate; 24h counted from effective alias opening; fail-close for marker read/parse and early close-now; one locked database transaction revokes scoped admissions through actual closure; prior 5/5 plus new 2/2 and disposable PostgreSQL late-approval SQL PASS; hosted operation pending"
 }

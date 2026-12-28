@@ -108,38 +108,44 @@ def management_query(sql):
 
 def revoke_window(data, end):
     # This window is bound to one project, group and activity. No other authority
-    # is selected by agent label, source text or a model's declaration.
+    # is selected by agent label, source text or a model's declaration. The
+    # nominal deadline is not a revocation cutoff: approval may finish late.
     scope = f"""r.group_id='{GROUP}' and r.activity_id='{ACTIVITY}'
       and g.id=r.group_id and g.projeto_id='{PROJECT}'
       and r.decided_at >= to_timestamp({data['armedAt']})
-      and r.decided_at < to_timestamp({end})
+      and r.decided_at <= cutoff
       and r.status in ('approved','revoked')"""
-    management_query(f"""update public.mandatos_codex_grupo m set revogado_em=clock_timestamp()
+    management_query(f"""do $$
+    declare cutoff timestamptz; remaining integer;
+    begin
+    -- Wait for in-flight admissions, then use one database-clock cutoff for
+    -- updates and readback while admissions remain locked out.
+    lock table digitap_beta.coop_browser_requests in share row exclusive mode;
+    cutoff := clock_timestamp();
+    update public.mandatos_codex_grupo m set revogado_em=clock_timestamp()
       from digitap_beta.coop_browser_requests r, public.grupos_privados g
       where {scope} and r.mandate_id=m.id and m.grupo_id=r.group_id
-        and m.vinculo_cliente=r.binding_id and m.revogado_em is null returning m.id""")
-    management_query(f"""update public.vinculos_clientes_coop v set revogado_em=clock_timestamp()
+        and m.vinculo_cliente=r.binding_id and m.revogado_em is null;
+    update public.vinculos_clientes_coop v set revogado_em=clock_timestamp()
       from digitap_beta.coop_browser_requests r, public.grupos_privados g
       where {scope} and r.binding_id=v.id and v.revogado_em is null
         and exists(select 1 from public.mandatos_codex_grupo m
-          where m.id=r.mandate_id and m.vinculo_cliente=v.id and m.revogado_em is not null)
-      returning v.id""")
-    management_query(f"""update digitap_beta.coop_browser_requests r set status='revoked'
+          where m.id=r.mandate_id and m.vinculo_cliente=v.id and m.revogado_em is not null);
+    update digitap_beta.coop_browser_requests r set status='revoked'
       from public.grupos_privados g
       where {scope} and r.status='approved'
         and exists(select 1 from public.mandatos_codex_grupo m
           where m.id=r.mandate_id and m.revogado_em is not null)
         and exists(select 1 from public.vinculos_clientes_coop v
-          where v.id=r.binding_id and v.revogado_em is not null)
-      returning r.id""")
-    remaining = management_query(f"""select r.id from digitap_beta.coop_browser_requests r
+          where v.id=r.binding_id and v.revogado_em is not null);
+    select count(*) into remaining from digitap_beta.coop_browser_requests r
       join public.grupos_privados g on g.id=r.group_id
       left join public.mandatos_codex_grupo m on m.id=r.mandate_id
       left join public.vinculos_clientes_coop v on v.id=r.binding_id
       where {scope} and (r.status<>'revoked' or m.revogado_em is null
-        or v.revogado_em is null)""")
-    if remaining:
-        raise RuntimeError('REVOCATION_INCOMPLETE')
+        or v.revogado_em is null);
+    if remaining <> 0 then raise exception 'REVOCATION_INCOMPLETE'; end if;
+    end $$;""")
 
 
 def deadline(directory, data, now):
@@ -158,17 +164,17 @@ def watch(directory, data):
         now = int(time.time())
         try:
             end = deadline(directory, data, now)
-        except RuntimeError:
+        except Exception as marker_error:
             restore_alias(data['openDeployment'])
             verify_closed()
             revoke_window(data, data['openBy'] + 86400)
-            raise
+            raise RuntimeError('OPEN_MARKER_INVALID') from marker_error
         if end is None:
-            if now >= data['openBy']:
+            if now >= data['openBy'] or (directory / 'close-now').exists():
                 restore_alias(data['openDeployment'])
                 verify_closed()
                 revoke_window(data, data['openBy'] + 86400)
-                return 'OPEN_NOT_MARKED_CLOSED'
+                return 'GATE_CLOSED_VERIFIED' if (directory / 'close-now').exists() else 'OPEN_NOT_MARKED_CLOSED'
             time.sleep(min(5, data['openBy'] - now))
             continue
         if now >= end or (directory / 'close-now').exists():

@@ -79,6 +79,44 @@ class WindowCloseTest(unittest.TestCase):
         verify.assert_called_once()
         watch.assert_not_called()
 
+    def test_unreadable_marker_or_early_close_always_closes(self):
+        self.marker(1000)
+        for failure in (OSError('marker unreadable'), ValueError('malformed json'),
+                        AttributeError('json is not an object')):
+            with self.subTest(failure=type(failure).__name__), \
+                 patch.object(WATCHDOG.time, 'time', return_value=1001), \
+                 patch.object(WATCHDOG, 'private_json', side_effect=failure), \
+                 patch.object(WATCHDOG, 'restore_alias') as restore, \
+                 patch.object(WATCHDOG, 'verify_closed') as verify, \
+                 patch.object(WATCHDOG, 'revoke_window') as revoke:
+                with self.assertRaisesRegex(RuntimeError, 'OPEN_MARKER_INVALID'):
+                    WATCHDOG.watch(self.directory, self.data)
+                restore.assert_called_once()
+                verify.assert_called_once()
+                revoke.assert_called_once()
+        (self.directory / 'opened.json').unlink()
+        (self.directory / 'close-now').touch()
+        with patch.object(WATCHDOG.time, 'time', return_value=1001), \
+             patch.object(WATCHDOG, 'restore_alias') as restore, \
+             patch.object(WATCHDOG, 'verify_closed') as verify, \
+             patch.object(WATCHDOG, 'revoke_window') as revoke:
+            self.assertEqual(WATCHDOG.watch(self.directory, self.data), 'GATE_CLOSED_VERIFIED')
+        restore.assert_called_once()
+        verify.assert_called_once()
+        revoke.assert_called_once()
+
+    def test_late_approval_is_in_same_locked_revocation_readback(self):
+        statements = []
+        with patch.object(WATCHDOG, 'management_query', side_effect=lambda sql: statements.append(sql)):
+            WATCHDOG.revoke_window(self.data, 87400)
+        self.assertEqual(len(statements), 1)
+        sql = statements[0].lower()
+        self.assertIn('lock table digitap_beta.coop_browser_requests', sql)
+        self.assertIn('cutoff := clock_timestamp()', sql)
+        self.assertIn('r.decided_at <= cutoff', sql)
+        self.assertNotIn('to_timestamp(87400)', sql)
+        self.assertIn('revocation_incomplete', sql)
+
 
 if __name__ == '__main__':
     unittest.main()
