@@ -18,6 +18,7 @@ import urllib.request
 
 UUID = re.compile(r"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")
 STATE = re.compile(r"Pedido [a-f0-9-]+: (pending|approved|denied|revoked)")
+REQUEST_ID = re.compile(r"Pedido ([a-f0-9-]{36})")
 
 
 def private(path, existing=True):
@@ -59,8 +60,12 @@ class Client:
         if self.cookies_path.exists():
             self.jar.load(ignore_discard=True, ignore_expires=True)
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar), NoRedirect())
+        self.budget = lambda: 12
 
     def call(self, path, data=None, daily=False, source=None):
+        remaining = self.budget()
+        if remaining <= 0:
+            raise ValueError('WINDOW_TIMEOUT')
         headers = {'Origin': self.origin}
         if daily:
             headers.update({'Content-Type': 'application/json', 'x-digitap-coop-daily': '1'})
@@ -75,7 +80,7 @@ class Client:
         request = urllib.request.Request(self.origin + path, data=payload, headers=headers,
                                          method='POST' if payload is not None else 'GET')
         try:
-            with self.opener.open(request, timeout=12) as response:
+            with self.opener.open(request, timeout=min(12, remaining)) as response:
                 body = response.read(20000)
                 self.jar.save(ignore_discard=True, ignore_expires=True)
                 os.chmod(self.cookies_path, 0o600)
@@ -85,10 +90,6 @@ class Client:
 
 
 def form(client, action, agent=None):
-    if action == 'request':
-        status, _ = client.call('/api/beta/coop-ingress')
-        if status != 200:
-            raise ValueError('INGRESS_UNAVAILABLE')
     pending = [cookie.value for cookie in client.jar if cookie.name == '__Host-digitap-coop-pending'
                and cookie.domain == urllib.parse.urlparse(client.origin).hostname]
     if len(pending) != 1 or not re.fullmatch(r'[a-f0-9]{64}', pending[0]):
@@ -98,6 +99,23 @@ def form(client, action, agent=None):
     if agent:
         fields['agent'] = agent
     return client.call('/api/beta/coop-ingress', fields)
+
+
+def request_state(state, code, page):
+    match = REQUEST_ID.search(page)
+    if not match or not UUID.fullmatch(match[1]):
+        raise ValueError('CORRELATION_UNAVAILABLE')
+    if state.get('request_id') and state['request_id'] != match[1]:
+        raise ValueError('CORRELATION_MISMATCH')
+    state['request_id'] = match[1]
+    status = STATE.search(page)
+    if status and status[1] in ('denied', 'revoked'):
+        raise ValueError('ADMISSION_' + status[1].upper())
+    if status and status[1] == 'approved':
+        return 'approved'
+    if (status and status[1] == 'pending') or (code == 202 and 'pendente' in page):
+        return 'pending'
+    raise ValueError('STATE_UNAVAILABLE')
 
 
 def reconcile(client, payload, source):
@@ -119,7 +137,7 @@ def reconcile(client, payload, source):
     return result['result']['entryId']
 
 
-def run(config_path, sleep=time.sleep, now=time.time):
+def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
     os.umask(0o077)
     config = json.loads(private(config_path).read_text())
     if config.get('agent') not in ('GPT', 'Codex', 'Muse/TxAI'):
@@ -146,48 +164,74 @@ def run(config_path, sleep=time.sleep, now=time.time):
         raise ValueError('STATE_SCOPE_MISMATCH')
     previously_done = state['stage'] == 'done'
     client = Client(config)
+    monotonic_deadline = monotonic() + max(0, deadline - now())
+    remaining = lambda: min(deadline - now(), monotonic_deadline - monotonic())
+    client.budget = remaining
     if state['stage'] == 'new':
-        code, page = form(client, 'request', config['agent'])
-        if code != 202 or 'pendente' not in page:
-            raise ValueError('REQUEST_NOT_PENDING')
-        state['stage'] = 'pending'; save(state_path, state)
-    delay = 2
-    while state['stage'] == 'pending' and now() < deadline:
+        code, _ = client.call('/api/beta/coop-ingress')
+        if code != 200:
+            raise ValueError('INGRESS_UNAVAILABLE')
+        # The originating cookie is durable before any admission mutation.
+        state['stage'] = 'requesting'; save(state_path, state)
+    if state['stage'] == 'requesting':
         code, page = form(client, 'status')
-        match = STATE.search(page)
+        if code == 404:
+            # No row in this exact session. If the original POST was lost,
+            # this same-session request is safe; an expired row returns 409.
+            code, page = form(client, 'request', config['agent'])
+        if code == 409:
+            code, page = form(client, 'status')
+        if code not in (200, 202):
+            raise ValueError('REQUEST_UNCERTAIN')
+        state['stage'] = request_state(state, code, page); save(state_path, state)
+    delay = 2
+    while state['stage'] == 'pending' and remaining() > 0:
+        code, page = form(client, 'status')
         if code == 404:
             raise ValueError('ADMISSION_EXPIRED')
-        if code != 200 or not match:
+        if code != 200:
             raise ValueError('STATUS_UNAVAILABLE')
-        if match[1] in ('denied', 'revoked'):
-            raise ValueError('ADMISSION_' + match[1].upper())
-        if match[1] == 'approved':
-            state['stage'] = 'approved'; save(state_path, state); break
-        sleep(min(delay, max(0, deadline - now())))
+        state['stage'] = request_state(state, code, page); save(state_path, state)
+        if state['stage'] == 'approved':
+            break
+        sleep(min(delay, max(0, remaining())))
         delay = min(delay * 2, 30)
     if state['stage'] == 'pending':
         raise ValueError('ADMISSION_TIMEOUT')
-    if state['stage'] != 'done' and now() >= deadline:
+    if state['stage'] != 'done' and remaining() <= 0:
         raise ValueError('WINDOW_TIMEOUT')
     if state['stage'] == 'approved':
         # A lost claim response is safe to retry in the same cookie session.
         for _ in range(2):
+            if remaining() <= 0:
+                raise ValueError('WINDOW_TIMEOUT')
             try:
-                code, _ = form(client, 'claim')
-                if code == 200:
+                code, page = form(client, 'claim')
+                remembered = [cookie for cookie in client.jar
+                    if cookie.name == '__Host-digitap-coop-remember'
+                    and cookie.domain == urllib.parse.urlparse(client.origin).hostname
+                    and re.fullmatch(r'[a-f0-9]{64}', cookie.value)]
+                if code == 200 and 'Cooperação ativa' in page and len(remembered) == 1:
                     state['stage'] = 'claimed'; save(state_path, state); break
             except (OSError, TimeoutError):
                 pass
         if state['stage'] != 'claimed':
             raise ValueError('CLAIM_UNCONFIRMED')
+    if state['stage'] in ('claimed', 'sending'):
+        # A page and cookie alone do not prove current operational authority.
+        code, listing = client.call('/api/beta/codex', {'action': 'list'}, True)
+        grant = listing.get('result', {}) if code == 200 and isinstance(listing, dict) else {}
+        if grant.get('agent') != config['agent'] or not UUID.fullmatch(grant.get('mandateId', '')) or \
+                not isinstance(grant.get('tasks'), list):
+            raise ValueError('DAILY_AUTHORITY_UNCONFIRMED')
     if state['stage'] == 'claimed' and payload['action'] == 'contribute':
-        if now() >= deadline:
+        if remaining() <= 0:
             raise ValueError('WINDOW_TIMEOUT')
         code, _ = client.call('/api/beta/codex', {'action': 'read'}, True, source)
         if code != 200:
             raise ValueError('READ_DENIED')
     if state['stage'] in ('claimed', 'sending'):
-        if now() >= deadline:
+        if remaining() <= 0:
             raise ValueError('WINDOW_TIMEOUT')
         state['stage'] = 'sending'; save(state_path, state)
         receipt = reconcile(client, payload, source)

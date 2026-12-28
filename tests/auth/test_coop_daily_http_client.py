@@ -19,12 +19,19 @@ RECEIPT = '33333333-3333-4333-8333-333333333333'
 
 class FakeClient:
     def __init__(self, config):
+        self.origin = config['origin']
         self.writes = 0
         self.committed = False
         self.lose_write = config.get('loseWrite', False)
         self.reads = 0
+        self.jar = [SimpleNamespace(name='__Host-digitap-coop-remember',
+            domain='127.0.0.1', value='b' * 64)]
 
     def call(self, path, data=None, daily=False, source=None):
+        if data is None:
+            return 200, 'entry'
+        if data['action'] == 'list':
+            return 200, {'result': {'agent': 'Codex', 'mandateId': KEY, 'tasks': []}}
         if data['action'] == 'read':
             self.reads += 1
             return 200, {'result': {'request': {'id': source}}}
@@ -59,8 +66,8 @@ class DailyClientTest(unittest.TestCase):
 
     def test_approved_claim_and_one_action(self):
         fake = FakeClient(self.data)
-        statuses = [('request', 202, 'Pedido pendente'), ('status', 200, 'Pedido ' + SOURCE + ': pending'),
-                    ('status', 200, 'Pedido ' + SOURCE + ': approved'), ('claim', 200, 'ok')]
+        statuses = [('status', 404, 'unavailable'), ('request', 202, 'Pedido ' + SOURCE + ' pendente'),
+                    ('status', 200, 'Pedido ' + SOURCE + ': approved'), ('claim', 200, 'Cooperação ativa')]
         def form(_, action, agent=None):
             expected, code, body = statuses.pop(0)
             self.assertEqual(action, expected)
@@ -77,20 +84,22 @@ class DailyClientTest(unittest.TestCase):
             (self.base / 'state').unlink(missing_ok=True)
             fake = FakeClient(self.data)
             with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form',
-                side_effect=[(202, 'Pedido pendente'), (200, 'Pedido ' + SOURCE + ': ' + response)]):
+                side_effect=[(404, 'unavailable'), (202, 'Pedido ' + SOURCE + ' pendente'),
+                             (200, 'Pedido ' + SOURCE + ': ' + response)]):
                 with self.assertRaisesRegex(ValueError, reason):
                     client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
             self.assertEqual(fake.writes, 0)
         (self.base / 'state').unlink(missing_ok=True)
         with patch.object(client_module, 'Client', return_value=FakeClient(self.data)), patch.object(client_module, 'form',
-            side_effect=[(202, 'Pedido pendente'), (404, 'Pedido expirado')]):
+            side_effect=[(404, 'unavailable'), (202, 'Pedido ' + SOURCE + ' pendente'), (404, 'Pedido expirado')]):
             with self.assertRaisesRegex(ValueError, 'ADMISSION_EXPIRED'):
                 client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
 
     def test_lost_write_is_confirmed_without_duplicate(self):
         fake = FakeClient(dict(self.data, loseWrite=True))
         with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form',
-            side_effect=[(202, 'Pedido pendente'), (200, 'Pedido ' + SOURCE + ': approved'), (200, 'ok')]):
+            side_effect=[(404, 'unavailable'), (202, 'Pedido ' + SOURCE + ' pendente'),
+                         (200, 'Pedido ' + SOURCE + ': approved'), (200, 'Cooperação ativa')]):
             with self.assertRaises(OSError):
                 client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
         with patch.object(client_module, 'Client', return_value=fake):
@@ -105,7 +114,11 @@ class DailyClientTest(unittest.TestCase):
             actions.append(action)
             if action == 'claim' and actions.count('claim') == 1:
                 raise OSError('response lost')
-            return (202, 'Pedido pendente') if action == 'request' else (200, 'Pedido ' + SOURCE + ': approved')
+            if action == 'status' and actions.count('status') == 1:
+                return 404, 'unavailable'
+            if action == 'request':
+                return 202, 'Pedido ' + SOURCE + ' pendente'
+            return (200, 'Cooperação ativa') if action == 'claim' else (200, 'Pedido ' + SOURCE + ': approved')
         with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form', form):
             self.assertEqual(client_module.run(self.config, now=lambda: 100)['receipt'], RECEIPT)
         self.assertEqual(actions.count('claim'), 2)
@@ -123,13 +136,81 @@ class DailyClientTest(unittest.TestCase):
         self.assertEqual(client_module.form(client, 'status')[0], 200)
         self.assertEqual(client.data['csrf'], hashlib.sha256(('coop-browser-form:' + secret).encode()).hexdigest())
 
+    def test_lost_ingress_response_recovers_same_session_without_second_request(self):
+        fake = FakeClient(self.data)
+        requests = []
+        def first_form(_, action, agent=None):
+            requests.append(action)
+            if action == 'status':
+                return 404, 'unavailable'
+            raise OSError('request accepted; response lost')
+        with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form', first_form):
+            with self.assertRaises(OSError):
+                client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(json.loads((self.base / 'state').read_text())['stage'], 'requesting')
+        def resumed_form(_, action, agent=None):
+            requests.append(action)
+            return (200, 'Cooperação ativa') if action == 'claim' else (200, 'Pedido ' + SOURCE + ': approved')
+        with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form', resumed_form):
+            self.assertEqual(client_module.run(self.config, now=lambda: 100)['receipt'], RECEIPT)
+        self.assertEqual(requests.count('request'), 1)
+        self.assertEqual(fake.writes, 1)
+
+    def test_claim_page_without_daily_cookie_never_writes(self):
+        fake = FakeClient(self.data)
+        fake.jar.clear()
+        with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form',
+            side_effect=[(200, 'Pedido ' + SOURCE + ': approved'),
+                         (200, 'Cooperação ativa'), (200, 'Cooperação ativa')]):
+            with self.assertRaisesRegex(ValueError, 'CLAIM_UNCONFIRMED'):
+                client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(fake.writes, 0)
+
+    def test_monotonic_budget_bounds_network_timeout(self):
+        class Response:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+            def read(self, amount):
+                return b'entry'
+        client = client_module.Client(self.data)
+        timeouts = []
+        client.opener.open = lambda request, timeout: (timeouts.append(timeout), Response())[1]
+        client.budget = lambda: 0.25
+        self.assertEqual(client.call('/api/beta/coop-ingress')[0], 200)
+        self.assertLessEqual(timeouts[0], 0.25)
+        client.budget = lambda: 0
+        with self.assertRaisesRegex(ValueError, 'WINDOW_TIMEOUT'):
+            client.call('/api/beta/coop-ingress')
+
+    def test_claim_without_active_daily_authority_never_writes(self):
+        fake = FakeClient(self.data)
+        original = fake.call
+        def blocked_list(path, data=None, daily=False, source=None):
+            if data and data['action'] == 'list':
+                return 404, 'revoked'
+            return original(path, data, daily, source)
+        fake.call = blocked_list
+        with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form',
+            side_effect=[(200, 'Pedido ' + SOURCE + ': approved'), (200, 'Cooperação ativa')]):
+            with self.assertRaisesRegex(ValueError, 'DAILY_AUTHORITY_UNCONFIRMED'):
+                client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(fake.writes, 0)
+
+    def test_correlated_request_cannot_switch_id(self):
+        state = {'request_id': SOURCE}
+        with self.assertRaisesRegex(ValueError, 'CORRELATION_MISMATCH'):
+            client_module.request_state(state, 200, 'Pedido ' + KEY + ': approved')
+
     def test_absolute_deadline_stops_claim(self):
         fake = FakeClient(self.data)
         calls = []
         def form(_, action, agent=None):
             calls.append(action)
-            return (202, 'Pedido pendente') if action == 'request' else (200, 'Pedido ' + SOURCE + ': approved')
-        clock = iter([100, 100, 100, 1000])
+            return (200, 'Pedido ' + SOURCE + ': approved')
+        clock = iter([100, 100, 100, 100, 1000])
         with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form', form):
             with self.assertRaisesRegex(ValueError, 'WINDOW_TIMEOUT'):
                 client_module.run(self.config, now=lambda: next(clock))
