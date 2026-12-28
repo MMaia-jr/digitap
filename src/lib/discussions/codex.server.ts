@@ -12,7 +12,7 @@ type Mandate = {
   id: string; group_id: string; project_id: string; request_id: string; request_operation_id?: string;
  activity_id: string | null;
   read: boolean; expires: Date; agent_name?: 'Codex' | 'GPT' | 'Muse/TxAI';
-  issuer?: string; subject?: string; memory_only?: boolean; purpose?: string;
+  issuer?: string; subject?: string; memory_only?: boolean; purpose?: string; binding_id?: string|null;
 };
 type SelectedRequest = { id: string; text: string; version: 1; activityId: string | null };
 type Contribution = { id: string; text: string; commit: string };
@@ -98,7 +98,8 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       // HYLO scoped comment: serialize each contribution and read with revocation.
       const { rows: [mandate] } = await db.query<Mandate>(`
         select m.id, m.grupo_id as group_id, g.projeto_id as project_id,
-          m.solicitacao_id as request_id, s.pedido_id as request_operation_id,
+          m.solicitacao_id as request_id, m.vinculo_cliente as binding_id,
+          s.pedido_id as request_operation_id,
           s.atividade_id as activity_id,
           m.lido_em is not null as read, m.expira_em as expires${authorColumn}
         from public.mandatos_codex_grupo m
@@ -289,9 +290,26 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
       }
       if (operation.action === 'confirm') confirmationAuthorized = true;
       // HYLO A0: one result per operation, recovered by a retry of the same payload.
-      const { rows: [prior] } = await db.query<Contribution>(`
-        select id, texto as text, evidencia_commit as commit
-        from public.comentarios_grupo_privado where mandato_codex_id=$1`, [mandate.id]);
+      if (requireClientBinding && mandate.binding_id) await db.query(
+        'select pg_advisory_xact_lock(hashtextextended($1,0))',
+        [`coop-result:${mandate.binding_id}:${mandate.request_id}:${agent}`]);
+      const { rows: previous } = requireClientBinding && mandate.binding_id
+        ? await db.query<Contribution>(`
+          select c.id,c.texto as text,c.evidencia_commit as commit
+          from public.comentarios_grupo_privado c
+          join public.mandatos_codex_grupo prior on prior.id=c.mandato_codex_id and prior.grupo_id=c.grupo_id
+          where prior.vinculo_cliente=$1 and prior.grupo_id=$2 and prior.solicitacao_id=$3
+            and prior.agente=$4 and prior.finalidade=$5
+          order by c.criado_em desc limit 2`,
+          [mandate.binding_id,mandate.group_id,mandate.request_id,agent,mandate.purpose??null])
+        : await db.query<Contribution>(`
+          select id,texto as text,evidencia_commit as commit
+          from public.comentarios_grupo_privado where mandato_codex_id=$1`,[mandate.id]);
+      if (previous.length>1) {
+        if (operation.action==='confirm') return {status:'INDETERMINADA' as const};
+        throw new ActivityError(409,'Mais de uma contribuição anterior exige reconciliação.');
+      }
+      const prior=previous[0];
       if (operation.action === 'confirm') {
         if (!prior) return { status: 'AUSENTE' as const };
         if (prior.text !== operation.text || prior.commit !== operation.commit) {

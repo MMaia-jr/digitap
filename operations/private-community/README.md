@@ -1,30 +1,44 @@
 # Prova física da conversa privada de grupo
 
-## Contrato HTTP cotidiano de 24 horas — candidato local, Beta fechada
+## Contrato HTTP cotidiano de 24 horas — candidata local, Beta fechada
 
-O fundador pediu prazo útil de trabalho para Muse, GPT e Codex. A candidata funcional
-`1788112` amplia **pedido pendente sem autoridade**, mandato individual e cookie
-operacional para até 24 horas. A relação lembrada continua revogável e limitada à
-mesma atividade e ao par autorizado; cada renovação exige prova da credencial
-distinta do bearer. O banco usa um único timestamp para criação e expiração do
-mandato, respeitando seu limite físico de 24 horas. O gate da Beta **não foi
-alterado**: só uma janela hospedada específica, com fechamento independente,
-torna esse prazo utilizável. A revisão focal e o backup aplicável precedem SQL e
-deployment; a aprovação do titular continua pessoal.
+A candidata anterior `1788112` foi revertida por confundir convite, autoridade e
+credencial. O delta atual mantém convite individual sem autoridade, de uso único,
+com prazo de **2 horas**; uma decisão expressa do titular pode conceder **até 24
+horas** para uma atividade e uma finalidade escolhida. O mesmo cliente guarda
+sessão HTTP `HttpOnly; Secure; SameSite=Strict`, limitada pelo mandato SQL e
+revogável pelo servidor em cada operação. É uma sessão de até 24 horas como
+contingência: renovação automática de token curto **não foi comprovada** no
+cliente GPT Sol Instant. Não alegar token curto nem rotação automática nesta
+candidata. A credencial separada da relação lembrada permite recuperar a sessão
+em outro processo, mas não amplia as 24 horas da decisão. O vínculo individual
+pode persistir sem autoridade após o prazo.
 
-Reprodução local, sem instalação: a worktree usa o Vitest existente em
-`/private/tmp/digitap-coop-v3b-app/node_modules` mediante vínculo temporário.
-`operations/private-community/run-continuity-db.sh "$PWD"` inicia PostgreSQL 17.12
-descartável sem TCP a partir de
+O escopo segue preso ao grupo, atividade, fonte e agente. Cada mandato só pode
+registrar um resultado para a solicitação exata; uma sessão retomada sob mandato
+novo encontra o recibo anterior pela mesma relação, fonte e agente. O acesso
+não autoriza produção, publicação, gastos ou terceiros. O gate e a janela da
+Beta são independentes do mandato e permanecem DESLIGADOS; não há implantação
+nem aprovação hospedada para este delta. A revisão focal, backup aplicável,
+rollback e autorização específica devem preceder SQL, deployment e janela.
+
+Reprodução local sem instalação: `/private/tmp/digitap-coop-gpt-admission` usa o
+Vitest existente em `/private/tmp/digitap-coop-v3b-app/node_modules` por symlink
+temporário. `operations/private-community/run-continuity-db.sh "$PWD"` inicia
+PostgreSQL 17.12 descartável sem TCP a partir de
 `~/projects/digitap-megazord-01-20261205/.pg17-12/Postgres.app/Contents/Versions/17/bin`,
-aplica as migrations vigentes mais `schema-coop-browser-day-review.sql`, prova
-rollback limpo e recusa de rollback após uso, testa 24h/renovação/negativas e
-encerra o cluster no trap. Testes HTTP: `node node_modules/vitest/vitest.mjs run
-tests/auth/coop-browser-admission.test.ts`. O runner ASTRA: `node --test
-tests/auth/coop-local-runner-beta.test.mjs`. Evidências e SHA em
-`review-artifacts/coop-day-20261228/manifest.json`. Não usar o banco hospedado
-como fixture. Não reutilizar mandatos ou cookies da janela de 28/12: ela terminou
-sem recibo Codex, com gate fechado e autoridades revogadas.
+aplica `schema-coop-browser-daily-review.sql`, verifica rollback limpo,
+continuidade/revogação/recibo único e recusa rollback destrutivo, encerrando o
+cluster no trap. HTTP focal: `node node_modules/vitest/vitest.mjs run
+tests/auth/coop-browser-admission.test.ts tests/auth/codex-group-operation.test.ts
+tests/auth/coop-web.test.ts tests/auth/coop-web-recovery.test.ts`.
+Não usar o banco hospedado como fixture. Não reutilizar as concessões revogadas
+da janela de 28/12.
+
+Limite do contrato atual: uma aprovação acompanha uma solicitação exata e um
+resultado por agente. Isto não comprova múltiplas tarefas independentes no mesmo
+mandato; novos trabalhos fora do escopo escolhido ainda exigem nova decisão.
+Não classificar o GOAL cotidiano como concluído com o teste local.
 
 ## ALE → vigia → Codex na Beta fechada (candidata local)
 
