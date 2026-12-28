@@ -14,14 +14,15 @@ const digest = (secret: string) => createHash('sha256').update(secret).digest('h
 const claimSecret=(secret:string,requestId:string,purpose:string)=>createHmac('sha256',secret)
   .update(`coop-daily-claim-v1:${requestId}:${purpose}`).digest('hex');
 export type BrowserAgent = 'Muse/TxAI' | 'GPT' | 'Codex' | 'declarado';
-const declarationComplete = declarationSchema.extend({ provider:z.string().min(1),model:z.string().min(1),version:z.string().min(1),environment:z.string().min(1) });
 
 // 'declarado' = cliente nao enumerado, exigindo declaracao tecnica completa
 // e vinculo atestado pelo titular. Rotao: ver decideBrowserAdmission/rota.
 // Nao cria confianca; a credencia/aceite continuam vindos do titular.
 // Reported by the client. Never use a label, network header or model as proof.
 const label = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,63}$/).optional();
-const declarationSchema = z.strictObject({ provider:label, model:label, version:label, environment:label })
+const declarationSchema = z.strictObject({ provider:label, model:label, version:label, environment:label });
+// Mesmo formato e limite do schema base, mas obrigatorio para 'declarado'.
+const declarationComplete = declarationSchema.extend({ provider:label,model:label,version:label,environment:label });
   .refine(d => Boolean(d.provider || d.model || d.environment) && (!d.version || Boolean(d.model)));
 type Declaration = z.infer<typeof declarationSchema>;
 const requester = (agent: BrowserAgent): agent is 'Muse/TxAI' | 'GPT' =>
