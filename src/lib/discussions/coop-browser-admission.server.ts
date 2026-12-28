@@ -1,5 +1,5 @@
 import 'server-only';
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { ActivityError } from '../activities/domain';
 import { withTransaction, type Sql } from '../database.server';
 import { userClient } from '../supabase/server';
@@ -139,6 +139,17 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
           remembered_digest=case when remembered then $2 else null end,
           remembered_last_used=case when remembered then clock_timestamp() else null end
       where id=$1 and claimed_at is null`,[row.id,rememberedSecret?digest(rememberedSecret):null]);
+    if (row.approved_minutes===1440 && rememberedSecret && row.decided_at) {
+      const {rows:[parent]}=await sql.query<{id:string}>(`insert into digitap_beta.coop_daily_authorities
+        (binding_id,group_id,activity_id,agent,purpose,consent_request_id,approved_at,expires_at)
+        select $1,$2,$3,$4,$5,r.id,r.decided_at,r.decided_at+interval '24 hours'
+        from digitap_beta.coop_browser_requests r where r.id=$6 returning id`,
+        [row.binding_id,scope.groupId,scope.activityId,row.agent,
+          requester(row.agent) ? (row.continuation_id?'revisar':'solicitar') : 'responder',
+          row.id]);
+      await sql.query(`update public.mandatos_codex_grupo set autoridade_diaria_id=$2
+        where id=$1 and autoridade_diaria_id is null`,[row.mandate_id,parent.id]);
+    }
     return { agent:row.agent,expiresAt:grant.expires.toISOString(),rememberedSecret };
   });
 }
@@ -179,6 +190,14 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
         (daily && (!row.decided_at || row.decided_at.getTime()+86_400_000<=Date.now())) ||
         row.remembered_last_used.getTime() <= Date.now()-30*24*60*60*1000) throw unavailable();
     if(row.binding_id!==observed.binding_id)throw unavailable();
+    const {rows:[parent]}=daily?await sql.query<{id:string;expires:Date}>(`
+      select a.id,a.expires_at as expires from digitap_beta.coop_daily_authorities a
+      join digitap_beta.coop_browser_requests r on r.id=a.consent_request_id
+      where a.consent_request_id=$1 and a.binding_id=$2 and a.group_id=$3 and a.activity_id=$4
+        and a.revoked_at is null and a.expires_at>clock_timestamp()
+        and r.status='approved' and r.decided_at=a.approved_at for share of a,r`,
+      [row.id,row.binding_id,scope.groupId,scope.activityId]):{rows:[]};
+    if(daily&&!parent)throw unavailable();
     const {rows:[current]} = await sql.query<{id:string;digest:string;expires:Date;
       revoked:Date|null;relation_revoked:Date|null}>(`select m.id,m.credencial_sha256 as digest,
       m.expira_em as expires,m.revogado_em as revoked,v.revogado_em as relation_revoked
@@ -197,16 +216,81 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
     if (current.expires.getTime() > Date.now()) await sql.query(`update public.mandatos_codex_grupo
       set revogado_em=clock_timestamp() where id=$1 and revogado_em is null`,[current.id]);
     const {rows:[next]} = await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
-      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
-      values($1,$2,$3,least(clock_timestamp()+($5::int*interval '1 minute'),$7::timestamptz),$6,$8,$4)
+      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
+      values($1,$2,$3,least(clock_timestamp()+(case when $5::int=1440 then 15 else $5::int end)*interval '1 minute',$7::timestamptz),$6,$8,$4,$9)
       returning id,expira_em as expires`,
       [scope.groupId,row.continuation_id??row.source_id,digest(sessionSecret),row.binding_id,
         row.approved_minutes,row.agent,daily?new Date(row.decided_at!.getTime()+86_400_000):new Date(Date.now()+3_600_000),
-        requester(row.agent) ? (row.continuation_id?'revisar':'solicitar') : 'responder']);
+        requester(row.agent) ? (row.continuation_id?'revisar':'solicitar') : 'responder',parent?.id??null]);
     await sql.query(`update digitap_beta.coop_browser_requests
       set mandate_id=$2,remembered_last_used=clock_timestamp() where id=$1`,[row.id,next.id]);
     return {agent:row.agent,expiresAt:next.expires.toISOString(),remembered:true};
   });
+}
+
+/** Resolve one exact task under the owner-approved day. The remembered cookie
+ * never becomes an operational Bearer; a short child stays server-side. */
+export async function dailyBrowserOperation(scope: Scope, rememberedSecret: string,
+  sourceId: string|undefined, input: unknown,
+  operate: (authorization:string,input:unknown,mode?:'operation'|'authorize')=>Promise<unknown>) {
+  const listing=Boolean(input && typeof input==='object' && !Array.isArray(input) &&
+    Object.keys(input).length===1 && 'action' in input && input.action==='list');
+  if (!/^[a-f0-9]{64}$/.test(rememberedSecret) || (!listing && (!sourceId || !uuid(sourceId)))) throw unavailable();
+  const taskId=sourceId?.toLowerCase();
+  const selected=await withTransaction(async sql => {
+    await sql.query('set transaction isolation level read committed');
+    const observed=await rememberedBySecret(sql,scope,rememberedSecret);
+    if (!observed?.binding_id) throw unavailable();
+    // Keep the binding -> request -> parent lock order used by owner revocation.
+    const {rows:[binding]}=await sql.query<{id:string}>(`select id from public.vinculos_clientes_coop
+      where id=$1 and agente=$2 and revogado_em is null
+        and emissor='digitap-owner-attested-relation-v1' for share`,
+      [observed.binding_id,observed.agent]);
+    if (!binding) throw unavailable();
+    const row=await rememberedBySecret(sql,scope,rememberedSecret,true);
+    if (!row || row.id!==observed.id || row.status!=='approved' || !row.claimed_at ||
+        !row.remembered || row.approved_minutes!==1440 || row.binding_id!==binding.id) throw unavailable();
+    const {rows:[parent]}=await sql.query<{id:string;agent:BrowserAgent;purpose:string;expires:Date}>(`
+      select a.id,a.agent,a.purpose,a.expires_at as expires from digitap_beta.coop_daily_authorities a
+      join digitap_beta.coop_browser_requests r on r.id=a.consent_request_id
+      where a.consent_request_id=$1 and a.binding_id=$2 and a.group_id=$3 and a.activity_id=$4
+        and a.revoked_at is null and a.expires_at>clock_timestamp()
+        and r.status='approved' and r.decided_at=a.approved_at for share of a,r`,
+      [row.id,binding.id,scope.groupId,scope.activityId]);
+    if (!parent) throw unavailable();
+    const {rows:sources}=await sql.query<{id:string;text:string;created:Date}>(`select c.id,c.texto as text,c.criado_em as created
+      from public.comentarios_grupo_privado c
+      join public.grupos_privados g on g.id=c.grupo_id
+      where ($1::uuid is null or c.id=$1) and c.grupo_id=$2 and c.atividade_id=$3 and c.tipo='comentario'
+        and (( $4='solicitar' and c.autor_sujeito_id=g.titular_id and c.mandato_codex_id is null)
+          or ($4='responder' and (c.autor_sujeito_id=g.titular_id and c.mandato_codex_id is null
+            or c.autor_nome in ('GPT','Muse/TxAI') and exists(select 1 from public.mandatos_codex_grupo origin
+              where origin.id=c.mandato_codex_id and origin.grupo_id=c.grupo_id and origin.agente=c.autor_nome)))
+          or ($4='revisar' and c.mandato_codex_id is not null and c.autor_nome<>$5))
+      order by c.criado_em desc,c.id desc limit 50`,
+      [taskId??null,scope.groupId,scope.activityId,parent.purpose,parent.agent]);
+    if (listing) return {tasks:sources.map(source=>({id:source.id,text:source.text,
+      createdAt:source.created.toISOString()})),agent:parent.agent,expiresAt:parent.expires.toISOString()};
+    if (sources.length!==1 || !taskId) throw unavailable();
+    const slot=Math.floor(Date.now()/900_000);
+    const secret=createHmac('sha256',rememberedSecret)
+      .update(`daily-task-v1:${parent.id}:${taskId}:${slot}`).digest('hex');
+    const {rows:[child]}=await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
+      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
+      values($1,$2,$3,least(clock_timestamp()+interval '15 minutes',$7::timestamptz),$4,$5,$6,$8)
+      on conflict (credencial_sha256) do nothing returning id,expira_em as expires`,
+      [scope.groupId,taskId,digest(secret),parent.agent,parent.purpose,binding.id,parent.expires,parent.id]);
+    if (!child) {
+      const {rows:[existing]}=await sql.query<{id:string;expires:Date}>(`select id,expira_em as expires
+        from public.mandatos_codex_grupo where credencial_sha256=$1 and autoridade_diaria_id=$2
+          and solicitacao_id=$3 and vinculo_cliente=$4 and agente=$5 and finalidade=$6
+          and revogado_em is null and expira_em>clock_timestamp() for share`,
+        [digest(secret),parent.id,taskId,binding.id,parent.agent,parent.purpose]);
+      if (!existing) throw unavailable();
+    }
+    return {bearer:`Bearer ${secret}`};
+  });
+  return 'tasks' in selected ? selected : operate(selected.bearer,input);
 }
 
 export async function listBrowserAdmissions(scope: Scope) {
@@ -506,7 +590,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     }
     const {rows:[mandate]} = await sql.query<{id:string}>(`insert into public.mandatos_codex_grupo
       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
-      values($1,$2,$3,least(clock_timestamp()+($4::int*interval '1 minute'),$5::timestamptz),$6,$7,$8)
+      values($1,$2,$3,least(clock_timestamp()+(case when $4::int=1440 then 15 else $4::int end)*interval '1 minute',$5::timestamptz),$6,$7,$8)
       returning id`,[scope.groupId,continuationId??sourceId,row.session_digest,minutes,
         row.agent === 'Codex' ? new Date(Date.now()+(minutes===1440?86_400_000:28_800_000)) : new Date(Date.now()+(minutes===1440?86_400_000:3_600_000)),
         row.agent,requester(row.agent) ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);

@@ -11,12 +11,13 @@ import { createCooperationMcp } from '../../../../lib/discussions/coop-mcp.serve
 import { memoryGrant } from '../../../../lib/discussions/coop-memory.server';
 import { authorizedLocalReviews, isAuthorizedLocalMuseRegrant } from '../../../../lib/discussions/coop-handoff.server';
 import { cooperationWindow, isAuthorizedMuseFirst } from '../../../../lib/discussions/coop-admission.server';
+import { browserAdmissionScope, dailyBrowserOperation } from '../../../../lib/discussions/coop-browser-admission.server';
 
 export const runtime = 'nodejs';
 const cooperation = process.env.DIGITAP_AGENT_COOP_PILOT === 'enabled';
 const operate = createCodexGroupOperation(withCooperationTransaction, { cooperation });
 const privateOperate = createCodexGroupOperation(withCooperationTransaction, {
-  cooperation: true, requireClientBinding: true, reviews: authorizedLocalReviews,
+  cooperation: true, requireClientBinding: true, dailyParent: true, reviews: authorizedLocalReviews,
 });
 
 const privateMuseRegrant = createCodexGroupOperation(withCooperationTransaction, {
@@ -66,6 +67,19 @@ export async function POST(request: Request) {
   }
   return handleMutation(request, appOrigin(), async input => {
     try {
+      if (request.headers.get('x-digitap-coop-daily') === '1') {
+        // This is the existing JSON endpoint, using the first-party remembered
+        // cookie solely to resolve one short, exact task mandate server-side.
+        if (request.headers.has('authorization')) throw new ActivityError(401,'Sessão diária indisponível.');
+        const scope=cooperationMcpEnabled()?browserAdmissionScope():undefined;
+        const cookies=(request.headers.get('cookie')??'').split(';').map(x=>x.trim())
+          .filter(x=>x.startsWith('__Host-digitap-coop-remember='));
+        if (!scope || cookies.length!==1) throw new ActivityError(401,'Sessão diária indisponível.');
+        const secret=cookies[0].slice('__Host-digitap-coop-remember='.length);
+        const result=await dailyBrowserOperation(scope,secret,
+          request.headers.get('x-digitap-coop-source')??undefined,input,privateOperate);
+        return {message:'Operação registrada.',result};
+      }
       const result = await operate(request.headers.get('authorization'), input);
       return { message: 'Operação registrada.', ...result };
     } catch (error) {

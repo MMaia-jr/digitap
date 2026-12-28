@@ -41,11 +41,13 @@ function command(input: unknown) {
 
 export function createCodexGroupOperation(transaction: Transaction = withTransaction, {
   cooperation = false, requireClientBinding = false, allowMuseRegrant = false,
+  dailyParent = false,
   reviews = (): readonly AuthorizedReview[] => [], memoryScope = undefined as CooperativeMemoryScope | undefined,
 } = {}) {
   if (requireClientBinding && !cooperation) throw new Error('COOPERATION_REQUIRED');
   if (allowMuseRegrant && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
   if (memoryScope && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
+  if (dailyParent && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
   const sourcePolicy = cooperation ? `and (
     (m.finalidade='responder' and (s.autor_sujeito_id=g.titular_id or
       (s.autor_nome in ('Muse/TxAI','GPT') and exists (
@@ -107,6 +109,9 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
         join public.comentarios_grupo_privado s on s.grupo_id=g.id and s.id=m.solicitacao_id
           and s.tipo='comentario' ${sourcePolicy}
         where m.credencial_sha256=$1 and m.revogado_em is null ${activeBinding}
+          ${dailyParent ? `and (m.autoridade_diaria_id is null or
+            digitap_beta.daily_authority_active(m.autoridade_diaria_id,m.vinculo_cliente,
+              m.grupo_id,s.atividade_id,m.agente,m.finalidade))` : ''}
         for update of m`, [digest]);
       if (!mandate || !(mandate.expires.getTime() > Date.now())) throw denied();
       const agent = cooperation ? mandate.agent_name : 'Codex';
