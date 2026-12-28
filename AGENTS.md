@@ -99,6 +99,9 @@ Esta é uma regra de passagem sobre os instrumentos existentes, não uma integra
 - Em mudanças de admissão, qualifique também uma atividade sem contribuição anterior. Pedido persistido não comprova decisão disponível: conferir botão, POST, consentimento, mandato e primeira operação sob a mesma autorização. Fonte humana gerada pela decisão não é tarefa realizada nem participação de outro cliente.
 - Expiração e revogação precisam de contraprovas independentes: uma negativa com mandato já expirado não comprova o efeito da revogação. Reutilizar o harness e as negativas de `tests/integration/coop-activity-admission.database.test.ts`.
 
+- Consentimento auditável não é tarefa: identificar por referências persistidas, incluindo fontes de outras admissões, e provar fila vazia antes do trabalho real. Não usar palavras-chave ou nome de modelo como classificador.
+- Finalidade diária vem do consentimento persistido, não do fornecedor. Ampliações exigem decisão explícita e não atingem mandatos legados; repetição/reconciliação deve comparar a finalidade efetiva. Recuperar pares por vínculos de solicitação/contribuição e autoria, sem procurar um nome fixo de respondente no percurso novo.
+
 ## Evidências antes do push
 
 - Compartilhe somente a evidência necessária. Antes de versionar para o remoto, revise conteúdo, metadados e objetos da ancestralidade a enviar. Capturas e registros com dados pessoais, credenciais ou informações operacionais privadas ficam em armazenamento local. Inclua somente cópias sanitizadas ou resultados agregados no histórico compartilhável.

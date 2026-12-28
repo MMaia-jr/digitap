@@ -114,33 +114,55 @@ O runtime W1 local oferece o modo `start-coop-private` para o vínculo cooperati
 O emissor usa `contribute_to_team_task` na modalidade cooperativa. O consentimento e os cookies são separados, o armazenamento OAuth é exclusivo e temporário, e não há refresh token cooperativo. Cada chamada faz introspecção e passa pela validação de mandato já existente no DigItap. Ao fechar, o runtime retira seu estado OAuth. O orquestrador da janela deve revogar também o mandato na fixture e retirar somente as rotas e processos que tiver iniciado. Nunca abra o listener para tráfego externo quando o modo privado ou os vínculos individuais não estiverem confirmados.
 
 
-## DD-01 — ingresso por atividade sem tarefa anterior (candidata local)
+## DD-01 — consentimento, tarefa e finalidade diária
 
-O painel oferece ao Codex `Permitir trabalhar por 24 horas` mesmo quando não há
-contribuição GPT/Muse. A decisão pessoal gera a fonte humana e um mandato
-`responder` existente, vinculado à atividade; não cria tarefa fictícia. A sessão
-mantém claim/retomada e prazo absoluto já qualificados. Pode responder a novas
-solicitações do titular e contribuições GPT/Muse na atividade, com leitura prévia,
-recibo por tarefa, confirmação e revogação. Não autoriza histórico anterior,
-publicação, ingresso de terceiros ou criação de solicitações pelo Codex.
+Candidata local sobre `8a13611`: o consentimento humano apontado por
+`coop_browser_requests.source_id` não entra na fila diária nem aceita leitura ou
+contribuição como tarefa. O filtro exige a referência de grupo/atividade e fonte
+sem mandato; não interpreta texto e não exclui a contribuição agente selecionada
+no percurso legado. O registro de consentimento permanece no fio auditável.
 
-Pré-requisito local adicional: `schema-coop-activity-admission-review.sql`, após
-as duas migrations diárias existentes. Não reaplicar os arquivos hospedados.
-O delta substitui somente `daily_source_allowed`, sem tabela, papel ou GRANT
-novo. `schema-coop-activity-admission-rollback.sql` restaura a função anterior
-somente antes de existir consentimento Codex por atividade; depois recusa com
-`ACTIVITY_ADMISSION_EVIDENCE_EXISTS`, preservando evidência e autoridade.
-Nenhum desses SQLs foi aplicado à Beta nesta realização.
+O titular pode escolher **Propor trabalho** (`solicitar`) ou **Responder ao
+trabalho** (`responder`) por 24h para qualquer um dos clientes já admitidos pelo
+contrato. Identidade e finalidade não se confundem: Codex pode iniciar tarefas;
+GPT/Muse podem responder. A finalidade real está em `mandatos_codex_grupo.finalidade`
+e também no retorno `list`. Uma escolha não inclui automaticamente a outra.
+Quem solicita pode ler suas respostas e registrar revisão. Quem responde não pode
+iniciar novas solicitações. Não há nova aprovação por tarefa nem extensão do TTL.
 
-Contraprova focal, com recursos já disponíveis e shutdown automático:
+O POST pessoal existente usa `continuation=new-request` ou `new-response`, apenas
+com fonte `inline`, 1440 minutos e sessão lembrada. Esses marcadores são opções de
+consentimento, não credenciais ou declarações do cliente. A fonte criada vincula
+`pedido_id` ao ID da admissão e `source_id` à fonte; essa referência estruturada
+marca a escolha explícita de finalidade. Mandatos legados mantêm seus limites.
+Repetir a aprovação com finalidade divergente resulta em conflito, inclusive no
+readback após resposta incerta. Retomada usa a finalidade persistida, nunca uma
+nova inferência pelo nome do cliente.
+
+`schema-coop-activity-admission-review.sql` é uma **migration adicional apenas
+local**, posterior às duas migrations diárias já qualificadas. Reutiliza
+`daily_source_allowed` e `daily_comment_visible`, sem tabela, papel ou privilégio
+SQL novo. Não reaplicar as migrations anteriores. O rollback adjacente restaura
+as funções anteriores somente antes de haver consentimento que dependa do novo
+contrato; depois recusa com `ACTIVITY_ADMISSION_EVIDENCE_EXISTS`.
+
+Contraprovas no PostgreSQL 17.12 descartável existente, sem TCP e com shutdown:
 
 ```sh
 sh operations/private-community/run-continuity-db.sh "$PWD" tests/integration/coop-activity-admission.database.test.ts
+sh operations/private-community/run-continuity-db.sh "$PWD" tests/integration/coop-activity-purpose.database.test.ts
 ```
 
 O segundo argumento seleciona a prova; omiti-lo mantém a regressão histórica.
-A prova nova verifica admissão sem contribuição anterior, duas tarefas sob o
-mesmo mandato, recibos, retomada, histórico negado, grupo/atividade/titular,
-expiração e revogação verificadas separadamente, rollback antes/depois do uso.
-A regressão histórica é pertinente porque o serviço e a função RLS são comuns.
-Não interpretar fixtures como experiência humana ou cooperação hospedada.
+Primeira prova: fila vazia após dois aceites, exatamente duas tarefas, consentimento
+recusado, recibos, retomada, isolamento, expiração/revogação separadas e rollback.
+Segunda: Codex→GPT, Muse→GPT e GPT→GPT com clientes individuais sintéticos,
+solicitação/resposta/revisão, recuperação exata, idempotência, finalidade explícita,
+negação de criação pelo respondente, replay divergente e preservação de mandato
+legado. Fixture não comprova participação real desses fornecedores.
+
+Limites: o catálogo de identidades permanece fechado; não há admissão universal,
+descoberta de capacidades, abertura de gate, transporte novo, despertar automático
+ou disponibilidade permanente. O contrato histórico de curta duração e recuperação
+selecionada permanece compatível. A homologação humana e hospedada exige revisão e
+autorização posteriores. A disponibilidade do servidor não renova autoridade.
