@@ -66,6 +66,9 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await db.query(fixture('schema-coop-browser-workday-review.sql'));
     await db.query(fixture('schema-coop-browser-workday-rollback.sql'));
     await db.query(fixture('schema-coop-browser-workday-review.sql'));
+    await db.query(fixture('schema-coop-browser-day-review.sql'));
+    await db.query(fixture('schema-coop-browser-day-rollback.sql'));
+    await db.query(fixture('schema-coop-browser-day-review.sql'));
     await db.query('insert into auth.users(id) values($1)',[owner]);
     await db.query('insert into public.sujeitos_publicadores(id) values($1)',[subject]);
     await db.query('insert into public.contas_acesso(id,auth_user_id) values($1,$2)',[account,owner]);
@@ -158,11 +161,11 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       .rejects.toMatchObject({status:404});
     await expect(decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding))
       .rejects.toMatchObject({status:404});
-    expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
+    expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',1440,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
     const {rows:[beforeRetry]}=await db.query<{sources:number;mandates:number}>(`select
       (select count(*)::int from public.comentarios_grupo_privado) as sources,
       (select count(*)::int from public.mandatos_codex_grupo) as mandates`);
-    expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
+    expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',1440,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
     const {rows:[afterRetry]}=await db.query<{sources:number;mandates:number}>(`select
       (select count(*)::int from public.comentarios_grupo_privado) as sources,
       (select count(*)::int from public.mandatos_codex_grupo) as mandates`);
@@ -172,11 +175,11 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect(freshSource).toMatchObject({tipo:'comentario',activity});
     expect(freshSource.id).not.toBe(human);
     expect(freshSource.text).toContain(codexWrite.entryId);
-    expect(freshSource.text).toContain('Mandato inicial de até 5 minutos');
+    expect(freshSource.text).toContain('Mandato inicial de até 1440 minutos');
     expect(freshSource.text).toContain('30 dias sem uso');
-    expect(freshSource.text).toContain('novos mandatos de 60 minutos');
+    expect(freshSource.text).toContain('novos mandatos de até 24 horas');
     expect(freshSource.text).toContain('revogar a relação');
-    await expect(decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,museContribution))
+    await expect(decideBrowserAdmission(scope,resumed.id,'approve','inline',1440,oldBinding,museContribution))
       .rejects.toMatchObject({status:409});
     const rememberedSecret=(await claimBrowserAdmission(scope,nextMuseSecret)).rememberedSecret!;
     expect(rememberedSecret).toMatch(/^[a-f0-9]{64}$/);
@@ -210,7 +213,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     const nextSessionSecret=randomBytes(32).toString('hex');
     const oldRenewal=await renewBrowserAdmission(scope,rememberedSecret,nextSessionSecret);
     expect(oldRenewal.remembered).toBe(true);
-    expect(Date.parse(oldRenewal.expiresAt)-Date.now()).toBeLessThan(5*60_000);
+    expect(Date.parse(oldRenewal.expiresAt)-Date.now()).toBeGreaterThan(23*3_600_000);
     await expect(operate('Bearer '+nextMuseSecret,{action:'recover'})).rejects.toMatchObject({status:404});
     const newIdentity=await operate('Bearer '+nextSessionSecret,null,'authorize') as {issuer:string;subject:string};
     expect(newIdentity.issuer).toBe(authorized.issuer);
@@ -450,9 +453,12 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     // Only the exact contribution can be read and answered under a fresh owner decision.
     const workSecret=randomBytes(32).toString('hex');
     const workRequest=await requestBrowserAdmission(scope,'GPT',workSecret);
-    await expect(decideBrowserAdmission(scope,workRequest.id,'approve','inline',480,undefined,'new'))
+    const workDeadline=(await db.query<{remaining:number}>(`select extract(epoch from claim_deadline-clock_timestamp())::int as remaining
+      from digitap_beta.coop_browser_requests where id=$1`,[workRequest.id])).rows[0].remaining;
+    expect(workDeadline).toBeGreaterThan(23*3600);
+    await expect(decideBrowserAdmission(scope,workRequest.id,'approve','inline',1441,undefined,'new'))
       .rejects.toMatchObject({status:404});
-    expect(await decideBrowserAdmission(scope,workRequest.id,'approve','inline',60,undefined,'new'))
+    expect(await decideBrowserAdmission(scope,workRequest.id,'approve','inline',1440,undefined,'new'))
       .toEqual({status:'approved'});
     await claimBrowserAdmission(scope,workSecret);
     // The fixture inserts a historical expired lease because provenance guards
@@ -471,13 +477,13 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect((await listBrowserAdmissions(scope)).sources.some(source=>source.id===historicalWrite)).toBe(true);
     const workCodexSecret=randomBytes(32).toString('hex');
     const workCodex=await requestBrowserAdmission(scope,'Codex',workCodexSecret);
-    expect(await decideBrowserAdmission(scope,workCodex.id,'approve',historicalWrite,480))
+    expect(await decideBrowserAdmission(scope,workCodex.id,'approve',historicalWrite,1440))
       .toEqual({status:'approved'});
     await claimBrowserAdmission(scope,workCodexSecret);
     const workCodexMandate=(await db.query<{expires:Date}>(`select m.expira_em as expires
       from public.mandatos_codex_grupo m join digitap_beta.coop_browser_requests r on r.mandate_id=m.id
       where r.id=$1`,[workCodex.id])).rows[0];
-    expect(workCodexMandate.expires.getTime()-Date.now()).toBeGreaterThan(7*3_600_000);
+    expect(workCodexMandate.expires.getTime()-Date.now()).toBeGreaterThan(23*3_600_000);
     expect(((await operate('Bearer '+workCodexSecret,{action:'read'})) as {request:{id:string}})
       .request.id).toBe(historicalWrite);
     const workReply=await operate('Bearer '+workCodexSecret,{action:'contribute',
@@ -490,7 +496,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     const afterWorkRevocation=await requestBrowserAdmission(scope,'Codex',randomBytes(32).toString('hex'));
     await expect(decideBrowserAdmission(scope,afterWorkRevocation.id,'approve',historicalWrite,480))
       .rejects.toMatchObject({status:404});
-    await expect(db.query(fixture('schema-coop-browser-workday-rollback.sql')))
+    await expect(db.query(fixture('schema-coop-browser-day-rollback.sql')))
       .rejects.toMatchObject({code:'23514'});
     await db.query('rollback');
   }finally{if(agent)await agent.end();await db.end();}

@@ -20,14 +20,14 @@ const values = (request:Request,name:string) => (request.headers.get('cookie')??
 const csrf = (secret:string) => createHash('sha256').update('coop-browser-form:').update(secret).digest('hex');
 const tokenField = (secret:string) => `<input type="hidden" name="csrf" value="${csrf(secret)}">`;
 const renew = (response:Response,secret:string) => {
-  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
+  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`);
   return response;
 };
 const entry = (secret:string) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>GPT</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
 function freshEntry(message='') {
   const secret=randomBytes(32).toString('hex');
   const response=page(`${message}${entry(secret)}`);
-  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
+  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400`);
   return response;
 }
 function freshRenewal() {
@@ -104,7 +104,7 @@ export async function POST(request:Request) {
       const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
       if(remaining<1)return page('<p>Concessão expirada.</p>',404);
       const response=page(`<p>Mandato curto ativo para ${escape(grant.agent)} nesta atividade.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
-      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(3600,remaining)}`);
+      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
       response.headers.append('Set-Cookie',`${rememberedCookie}=${remembered[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
       return response;
     }
@@ -127,7 +127,7 @@ export async function POST(request:Request) {
       const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
       if(remaining<1)return page('<p>Concessão expirada.</p>',404);
       const response=page(`<p>Concessão individual ativa para ${escape(grant.agent)}. Abra a participação autorizada para ler a solicitação.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
-      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(grant.agent==='Codex'?28800:3600,remaining)}`);
+      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
       if(grant.rememberedSecret)response.headers.append('Set-Cookie',`${rememberedCookie}=${grant.rememberedSecret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
       return response;
     }
