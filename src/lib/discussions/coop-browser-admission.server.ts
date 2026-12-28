@@ -26,7 +26,6 @@ const declarationSchema = z.strictObject({ provider:label, model:label, version:
 // Mesmo formato e limite (label, 64) das obrigatorias para 'declarado'.
 const declarationComplete = z.strictObject({ provider:requiredLabel, model:requiredLabel, version:requiredLabel, environment:requiredLabel })
   .refine(d => Boolean(d.provider || d.model || d.environment) && (!d.version || Boolean(d.model)));
-  .refine(d => Boolean(d.provider || d.model || d.environment) && (!d.version || Boolean(d.model)));
 type Declaration = z.infer<typeof declarationSchema>;
 const requester = (agent: BrowserAgent): agent is 'Muse/TxAI' | 'GPT' =>
   agent === 'Muse/TxAI' || agent === 'GPT';
