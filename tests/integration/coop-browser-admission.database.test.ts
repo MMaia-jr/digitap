@@ -513,6 +513,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       from digitap_beta.coop_browser_requests r
       join public.mandatos_codex_grupo m on m.id=r.mandate_id where r.id=$1`,[daily.id])).rows[0];
     expect(approvedWindow.grant_expiry.getTime()).toBeGreaterThan(approvedWindow.claim_deadline.getTime());
+    await expect(operate('Bearer '+dailySecret,{action:'read'})).rejects.toMatchObject({status:404});
     const firstGrant=await claimBrowserAdmission(scope,dailySecret);
     expect(firstGrant.operationalSecret).toMatch(/^[a-f0-9]{64}$/);
     expect(firstGrant.operationalSecret).not.toBe(dailySecret);
@@ -629,6 +630,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     const dailyCodex=await requestBrowserAdmission(scope,'Codex',dailyCodexSecret);
     expect(await decideBrowserAdmission(scope,dailyCodex.id,'approve',resultA.entryId,1440,
       undefined,undefined,true)).toEqual({status:'approved'});
+    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
     const codexGrant=await claimBrowserAdmission(scope,dailyCodexSecret);
     expect(codexGrant.operationalSecret).toMatch(/^[a-f0-9]{64}$/);
     expect(Date.parse(codexGrant.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);

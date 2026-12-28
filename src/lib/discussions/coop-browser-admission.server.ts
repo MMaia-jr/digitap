@@ -126,10 +126,10 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
     const {rows:[grant]} = await sql.query<{ expires:Date }>(`select m.expira_em as expires
       from public.mandatos_codex_grupo m join public.vinculos_clientes_coop v
       on v.id=m.vinculo_cliente and v.agente=m.agente
-      where m.id=$1 and m.credencial_sha256=$2 and m.grupo_id=$3
+      where m.id=$1 and ($5::boolean or m.credencial_sha256=$2) and m.grupo_id=$3
         and m.agente=$4 and m.revogado_em is null and v.revogado_em is null
         and m.expira_em>clock_timestamp() for share of m`,
-      [row.mandate_id,digest(secret),scope.groupId,row.agent]);
+      [row.mandate_id,digest(secret),scope.groupId,row.agent,row.approved_minutes===1440]);
     if (!grant) throw unavailable();
     // A repeated claim may recover the same short mandate, but can never
     // rotate or issue another remembered credential after the first commit.
@@ -606,7 +606,8 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     const {rows:[mandate]} = await sql.query<{id:string}>(`insert into public.mandatos_codex_grupo
       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
       values($1,$2,$3,least(clock_timestamp()+($4::int*interval '1 minute'),$5::timestamptz),$6,$7,$8)
-      returning id`,[scope.groupId,continuationId??sourceId,row.session_digest,minutes,
+      returning id`,[scope.groupId,continuationId??sourceId,
+        minutes===1440?digest(randomBytes(32).toString('hex')):row.session_digest,minutes,
         row.agent === 'Codex' ? new Date(Date.now()+(minutes===1440?86_400_000:28_800_000)) : new Date(Date.now()+(minutes===1440?86_400_000:3_600_000)),
         row.agent,requester(row.agent) ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);
     await sql.query(`update digitap_beta.coop_browser_requests set status='approved',source_id=$2,

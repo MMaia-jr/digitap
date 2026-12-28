@@ -100,7 +100,7 @@ begin
    and exists(select 1 from digitap_beta.coop_daily_authorities a
      join digitap_beta.coop_browser_requests r on r.id=a.consent_request_id
      where a.id=new.autoridade_diaria_id and r.mandate_id=old.id
-       and r.claimed_at is not null and r.session_digest=old.credencial_sha256
+       and r.claimed_at is not null
        and r.binding_id=old.vinculo_cliente and r.group_id=old.grupo_id
        and r.agent=old.agente)
  ) then
