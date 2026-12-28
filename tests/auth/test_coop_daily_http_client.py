@@ -24,7 +24,9 @@ class FakeClient:
         self.committed = False
         self.lose_write = config.get('loseWrite', False)
         self.reads = 0
-        self.jar = [SimpleNamespace(name='__Host-digitap-coop-remember',
+        self.jar = [SimpleNamespace(name='__Host-digitap-coop-pending',
+            domain='127.0.0.1', value='a' * 64),
+            SimpleNamespace(name='__Host-digitap-coop-remember',
             domain='127.0.0.1', value='b' * 64)]
 
     def call(self, path, data=None, daily=False, source=None):
@@ -158,11 +160,41 @@ class DailyClientTest(unittest.TestCase):
 
     def test_claim_page_without_daily_cookie_never_writes(self):
         fake = FakeClient(self.data)
-        fake.jar.clear()
+        fake.jar = [fake.jar[0]]
         with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form',
             side_effect=[(200, 'Pedido ' + SOURCE + ': approved'),
                          (200, 'Cooperação ativa'), (200, 'Cooperação ativa')]):
             with self.assertRaisesRegex(ValueError, 'CLAIM_UNCONFIRMED'):
+                client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(fake.writes, 0)
+
+    def test_resume_with_replaced_originating_cookie_is_denied_before_http(self):
+        fake = FakeClient(self.data)
+        (self.base / 'state').write_text(json.dumps({'stage': 'requesting', 'fingerprint':
+            hashlib.sha256(json.dumps({'origin': self.data['origin'], 'agent': self.data['agent'],
+                'source': SOURCE, 'payload': self.data['payload'], 'deadline': 1000},
+                sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
+            'pending_cookie_sha256': hashlib.sha256(('c' * 64).encode()).hexdigest()}))
+        (self.base / 'state').chmod(0o600)
+        with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form') as request:
+            with self.assertRaisesRegex(ValueError, 'ORIGINATING_SESSION_CHANGED'):
+                client_module.run(self.config, now=lambda: 100)
+        request.assert_not_called()
+        self.assertEqual(fake.writes, 0)
+
+    def test_resume_with_changed_mandate_is_denied(self):
+        fake = FakeClient(self.data)
+        fingerprint = hashlib.sha256(json.dumps({'origin': self.data['origin'], 'agent': self.data['agent'],
+            'source': SOURCE, 'payload': self.data['payload'], 'deadline': 1000},
+            sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        pending_hash = hashlib.sha256(('a' * 64).encode()).hexdigest()
+        (self.base / 'state').write_text(json.dumps({'stage': 'sending', 'fingerprint': fingerprint,
+            'pending_cookie_sha256': pending_hash, 'mandate_id': KEY}))
+        (self.base / 'state').chmod(0o600)
+        fake.call = lambda path, data=None, daily=False, source=None: (200, {'result': {
+            'agent': 'Codex', 'mandateId': RECEIPT, 'tasks': []}}) if data and data.get('action') == 'list' else (401, {})
+        with patch.object(client_module, 'Client', return_value=fake):
+            with self.assertRaisesRegex(ValueError, 'MANDATE_CHANGED'):
                 client_module.run(self.config, now=lambda: 100)
         self.assertEqual(fake.writes, 0)
 

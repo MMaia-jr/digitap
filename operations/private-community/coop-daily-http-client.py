@@ -44,6 +44,14 @@ def save(path, data):
     os.replace(temporary, path)
 
 
+def cookie_digest(client, name):
+    matches = [cookie.value for cookie in client.jar if cookie.name == name and
+               cookie.domain == urllib.parse.urlparse(client.origin).hostname]
+    if len(matches) != 1 or not re.fullmatch(r'[a-f0-9]{64}', matches[0]):
+        raise ValueError('SESSION_UNAVAILABLE')
+    return hashlib.sha256(matches[0].encode()).hexdigest()
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, fp, code, msg, headers, newurl):
         raise ValueError('REDIRECT_DENIED')
@@ -164,15 +172,16 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
         raise ValueError('STATE_SCOPE_MISMATCH')
     previously_done = state['stage'] == 'done'
     client = Client(config)
+    pending_digest = cookie_digest(client, '__Host-digitap-coop-pending')
+    if state.get('pending_cookie_sha256') and state['pending_cookie_sha256'] != pending_digest:
+        raise ValueError('ORIGINATING_SESSION_CHANGED')
+    if state['stage'] == 'new':
+        state['pending_cookie_sha256'] = pending_digest
+        state['stage'] = 'requesting'
+        save(state_path, state)
     monotonic_deadline = monotonic() + max(0, deadline - now())
     remaining = lambda: min(deadline - now(), monotonic_deadline - monotonic())
     client.budget = remaining
-    if state['stage'] == 'new':
-        code, _ = client.call('/api/beta/coop-ingress')
-        if code != 200:
-            raise ValueError('INGRESS_UNAVAILABLE')
-        # The originating cookie is durable before any admission mutation.
-        state['stage'] = 'requesting'; save(state_path, state)
     if state['stage'] == 'requesting':
         code, page = form(client, 'status')
         if code == 404:
@@ -224,6 +233,11 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
         if grant.get('agent') != config['agent'] or not UUID.fullmatch(grant.get('mandateId', '')) or \
                 not isinstance(grant.get('tasks'), list):
             raise ValueError('DAILY_AUTHORITY_UNCONFIRMED')
+        mandate_id = grant['mandateId']
+        if state.get('mandate_id') and state['mandate_id'] != mandate_id:
+            raise ValueError('MANDATE_CHANGED')
+        state['mandate_id'] = mandate_id
+        save(state_path, state)
     if state['stage'] == 'claimed' and payload['action'] == 'contribute':
         if remaining() <= 0:
             raise ValueError('WINDOW_TIMEOUT')
