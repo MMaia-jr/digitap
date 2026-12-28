@@ -1,0 +1,16 @@
+{
+  "candidateSource": "78e3058544c6df725a61a9bbdcfb299477db7bd0",
+  "betaAliasBefore": "dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR",
+  "betaProject": "looaneeqzxikneophzlv",
+  "backup": "DD-01 v10, encrypted; restore offline PASS; 49 tables, 28 migrations, 21 policies",
+  "catalogBefore": "28 migrations; declared columns absent; 36 activity comments preserved",
+  "files": {
+    "operations/private-community/schema-coop-dd01-beta-review.sql": "9d20e5be6da5ac7aff70e51731ebde0fde416eb27088f671c3d6784e7387260d",
+    "operations/private-community/schema-coop-activity-admission-review.sql": "06d460766339c3a1136c943c4c4da9b0ecf5cea0a9e595eded7eb89165fd60fa",
+    "operations/private-community/schema-coop-participant-review.sql": "5a3d68b3e20331291880297f30b532d389c8ae122c09e7b9fc86f200004d3d39",
+    "operations/private-community/schema-coop-review.sql": "30ed82d45a98672ffffa5a37596401b5675026bc29b51d962eae9f8cc7ad78e9",
+    "operations/private-community/schema-coop-browser-admission-review.sql": "d8dded34723a7a2776d3571492896104e45fe5574ec3887564c7c2799003ab1f"
+  },
+  "scope": "Review-only additive Beta migration; no hosted operation performed",
+  "limit": "This local catalog check does not prove hosted admission, author identity or 24h availability"
+}

@@ -1,0 +1,9 @@
+# DD-01 — integração Beta, checkpoint antes de DDL
+
+- Fonte funcional: `78e3058544c6df725a61a9bbdcfb299477db7bd0`; PR #46 tem HEAD documental distinto.
+- Estado inicial: alias Beta `dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR` READY; ingresso e codex anônimos retornaram 401. Ledger Beta com 28 migrations; colunas de identidade participante ausentes. Atividade de Desenvolvimento com 36 comentários, último em 28/12 às 12:26 UTC.
+- Backup v10: conexão IPv6 direta e TLS verificado, login read-only temporário; `BACKUP_OK`, 49 tabelas, 28 migrations, 28 identidades referenciadas. Login revogado e ausente; custódia cifrada desmontada. Restauração offline: `RESTORE_OK 28 ledger 49 tables 21 policies`, cluster parado.
+- Composição: `schema-coop-dd01-beta-review.sql` deriva os três CHECKs ampliados para `declarado` e inclui os bytes já qualificados de activity-admission e participant. Não reaplica schemas base. Precondição de ledger/catálogo e transação única. Aplicação apenas no snapshot restaurado: `DD01_COMPOSITION_OK`, 4 colunas, 3 checks, 2 funções, 36 comentários preservados; cluster isolado parado.
+- Aprendizado aplicado: reconciliar catálogo hospedado e backup real antes de compor DDL; manter migrations base já presentes, preservar registros posteriores e não aceitar REVIEW ONLY como comando genérico. O teste sobre snapshot recuperado detectaria conflito de esquema sem tocar a Beta.
+- Limite: a composição ainda exige contrarrevisão focal e decisão hospedada específica por alterar admissibilidade/autoridade. O retorno operacional deve fechar o alias sem reverter dados; watchdog de 24h e revogação individual precisam estar comprovados antes do gate.
+- Reúso: wrapper PostgreSQL 17.12 e SQL qualificado do Hermes/Astra, backup direto v9 adaptado apenas em destino/ledger para v10, sem nova dependência. Custo adicional observado R$0; faturamento final e qualidade de uso ainda não medidos.
