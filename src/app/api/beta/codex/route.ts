@@ -62,7 +62,9 @@ export async function POST(request: Request) {
     return createCooperationMcp({origin:appOrigin(),operate,
       authorize: credential => operate(credential,null,'authorize')})(request);
   }
-  if (!codexPilotEnabled()) {
+  // The closed Beta cooperative JSON contract has its own gate. The legacy
+  // Codex pilot remains limited to its original preview-only configuration.
+  if (!codexPilotEnabled() && !(request.headers.get('x-digitap-coop-daily') === '1' && cooperationMcpEnabled())) {
     return Response.json({ message: 'Solicitação indisponível.' }, { status: 404, headers: privateHeaders });
   }
   return handleMutation(request, appOrigin(), async input => {

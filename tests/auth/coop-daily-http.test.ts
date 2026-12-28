@@ -7,7 +7,7 @@ vi.mock('../../src/lib/discussions/coop-browser-admission.server',()=>({
   dailyBrowserOperation:calls.daily,
 }));
 vi.mock('../../src/lib/discussions/codex-config',()=>({
-  codexPilotEnabled:()=>true,cooperationMcpEnabled:()=>true,
+  codexPilotEnabled:()=>false,cooperationMcpEnabled:()=>true,
 }));
 vi.mock('../../src/lib/discussions/codex.server',()=>({createCodexGroupOperation:()=>vi.fn()}));
 vi.mock('../../src/lib/discussions/coop-web.server',()=>({
