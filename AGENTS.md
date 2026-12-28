@@ -94,6 +94,11 @@ Esta é uma regra de passagem sobre os instrumentos existentes, não uma integra
 - A homologação ponta a ponta é gate de release. Defeito crítico conhecido impede promoção, salvo decisão explícita e registrada do fundador.
 - Trace cada ação nova ou alterada do frontend até a rota e o serviço, com leitura, escrita, persistência, recuperação, permissões e resultado para a pessoa. Declare se a ação funciona de ponta a ponta, funciona parcialmente, só foi comprovada com simulação, apenas navega ou carece de implementação. Um redirecionamento, botão renderizado ou HTTP 200 não comprova conclusão. Para ações com gravação, o gate exige observar o resultado e recuperá-lo após recarga com autorização real. Para IA, registre separadamente a evidência com Gateway simulado e com inferência real autorizada.
 
+## Aprendizado DD-01 — ingresso e ação disponível
+
+- Em mudanças de admissão, qualifique também uma atividade sem contribuição anterior. Pedido persistido não comprova decisão disponível: conferir botão, POST, consentimento, mandato e primeira operação sob a mesma autorização. Fonte humana gerada pela decisão não é tarefa realizada nem participação de outro cliente.
+- Expiração e revogação precisam de contraprovas independentes: uma negativa com mandato já expirado não comprova o efeito da revogação. Reutilizar o harness e as negativas de `tests/integration/coop-activity-admission.database.test.ts`.
+
 ## Evidências antes do push
 
 - Compartilhe somente a evidência necessária. Antes de versionar para o remoto, revise conteúdo, metadados e objetos da ancestralidade a enviar. Capturas e registros com dados pessoais, credenciais ou informações operacionais privadas ficam em armazenamento local. Inclua somente cópias sanitizadas ou resultados agregados no histórico compartilhável.

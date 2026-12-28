@@ -112,3 +112,35 @@ O diagnóstico com a credencial de runtime recuperada pelo mecanismo W1 confirmo
 O runtime W1 local oferece o modo `start-coop-private` para o vínculo cooperativo. Use o perfil privado já verificado, uma janela protegida de até 30 minutos e o alvo DigItap em loopback com a árvore correspondente. O arquivo protegido da própria janela `coop-mandate.private.json` vincula agente GPT, sujeito do emissor, endpoint local, digest da sonda exclusiva de descoberta, credencial do mandato e IDs imutáveis do mandato e da solicitação. Mantenha os valores fora da linha de comando, dos logs e do Git. O servidor confere o emissor e o sujeito do vínculo persistido e recusa qualquer divergência nos IDs. A sonda de descoberta não pode chamar ferramentas.
 
 O emissor usa `contribute_to_team_task` na modalidade cooperativa. O consentimento e os cookies são separados, o armazenamento OAuth é exclusivo e temporário, e não há refresh token cooperativo. Cada chamada faz introspecção e passa pela validação de mandato já existente no DigItap. Ao fechar, o runtime retira seu estado OAuth. O orquestrador da janela deve revogar também o mandato na fixture e retirar somente as rotas e processos que tiver iniciado. Nunca abra o listener para tráfego externo quando o modo privado ou os vínculos individuais não estiverem confirmados.
+
+
+## DD-01 — ingresso por atividade sem tarefa anterior (candidata local)
+
+O painel oferece ao Codex `Permitir trabalhar por 24 horas` mesmo quando não há
+contribuição GPT/Muse. A decisão pessoal gera a fonte humana e um mandato
+`responder` existente, vinculado à atividade; não cria tarefa fictícia. A sessão
+mantém claim/retomada e prazo absoluto já qualificados. Pode responder a novas
+solicitações do titular e contribuições GPT/Muse na atividade, com leitura prévia,
+recibo por tarefa, confirmação e revogação. Não autoriza histórico anterior,
+publicação, ingresso de terceiros ou criação de solicitações pelo Codex.
+
+Pré-requisito local adicional: `schema-coop-activity-admission-review.sql`, após
+as duas migrations diárias existentes. Não reaplicar os arquivos hospedados.
+O delta substitui somente `daily_source_allowed`, sem tabela, papel ou GRANT
+novo. `schema-coop-activity-admission-rollback.sql` restaura a função anterior
+somente antes de existir consentimento Codex por atividade; depois recusa com
+`ACTIVITY_ADMISSION_EVIDENCE_EXISTS`, preservando evidência e autoridade.
+Nenhum desses SQLs foi aplicado à Beta nesta realização.
+
+Contraprova focal, com recursos já disponíveis e shutdown automático:
+
+```sh
+sh operations/private-community/run-continuity-db.sh "$PWD" tests/integration/coop-activity-admission.database.test.ts
+```
+
+O segundo argumento seleciona a prova; omiti-lo mantém a regressão histórica.
+A prova nova verifica admissão sem contribuição anterior, duas tarefas sob o
+mesmo mandato, recibos, retomada, histórico negado, grupo/atividade/titular,
+expiração e revogação verificadas separadamente, rollback antes/depois do uso.
+A regressão histórica é pertinente porque o serviço e a função RLS são comuns.
+Não interpretar fixtures como experiência humana ou cooperação hospedada.

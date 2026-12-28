@@ -1,0 +1,46 @@
+-- Local rollback only before activity-based Codex consent has been used.
+begin;
+do $$ begin
+ if exists(select 1 from digitap_beta.coop_browser_requests r
+   join public.comentarios_grupo_privado c on c.id=r.source_id and c.grupo_id=r.group_id
+   where r.agent='Codex' and r.approved_minutes=1440 and r.status in ('approved','revoked')
+     and c.mandato_codex_id is null) then
+   raise exception 'ACTIVITY_ADMISSION_EVIDENCE_EXISTS' using errcode='23514';
+ end if;
+end $$;
+create or replace function digitap_beta.daily_source_allowed(target_mandate uuid,target_source uuid)
+returns boolean language sql volatile security definer set search_path=pg_catalog as $$
+ select exists(select 1 from public.coop_current_scope() active
+   join public.mandatos_codex_grupo m on m.id=active.mandate_id and m.id=target_mandate
+   join digitap_beta.coop_browser_requests r on r.mandate_id=m.id
+   join public.grupos_privados g on g.id=m.grupo_id
+   join public.comentarios_grupo_privado s on s.id=target_source and s.grupo_id=m.grupo_id
+   where session_user='digitap_beta_coop' and r.status='approved' and r.claimed_at is not null
+     and r.approved_minutes=1440 and r.remembered and r.binding_id=m.vinculo_cliente
+     and r.group_id=m.grupo_id and r.activity_id=s.atividade_id and r.agent=m.agente
+     and m.solicitacao_id=coalesce(r.continuation_id,r.source_id)
+     and s.tipo='comentario'
+     and (s.id=case when m.finalidade='revisar' then r.continuation_id else r.source_id end
+       or s.criado_em>=r.decided_at)
+     and ((m.finalidade in ('solicitar','revisar') and m.agente in ('GPT','Muse/TxAI')
+       and ((s.autor_sujeito_id=g.titular_id and s.mandato_codex_id is null)
+         or (s.mandato_codex_id=m.id and s.coop_source_id is null)
+         or (s.autor_nome='Codex' and exists(
+           select 1 from public.mandatos_codex_grupo responder
+           join public.comentarios_grupo_privado own on own.id=coalesce(s.coop_source_id,responder.solicitacao_id)
+           where responder.id=s.mandato_codex_id and responder.agente='Codex'
+             and responder.grupo_id=m.grupo_id and own.mandato_codex_id=m.id))))
+       or (m.finalidade='responder' and m.agente='Codex' and s.autor_nome in ('GPT','Muse/TxAI')
+         and exists(select 1 from public.mandatos_codex_grupo origin
+           where origin.id=s.mandato_codex_id and origin.grupo_id=s.grupo_id and origin.agente=s.autor_nome))
+       or (m.finalidade='revisar' and m.agente in ('GPT','Muse/TxAI') and s.autor_nome='Codex'
+         and exists(select 1 from public.mandatos_codex_grupo origin
+           join public.comentarios_grupo_privado request on request.grupo_id=origin.grupo_id
+             and request.id=coalesce(s.coop_source_id,origin.solicitacao_id)
+           where origin.id=s.mandato_codex_id and origin.grupo_id=s.grupo_id and origin.agente='Codex'
+             and request.autor_nome=m.agente and request.atividade_id=r.activity_id))));
+$$;
+revoke all on function digitap_beta.daily_source_allowed(uuid,uuid) from public,anon,authenticated,service_role;
+grant execute on function digitap_beta.daily_source_allowed(uuid,uuid) to digitap_beta_coop;
+
+commit;

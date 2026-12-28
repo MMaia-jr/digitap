@@ -359,6 +359,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     (continuationId==='new'&&sourceId!=='inline') ||
     (remembered&&minutes!==1440&&(!continuationId||continuationId==='new'||minutes!>60)) ||
     (minutes===1440&&!remembered)))) throw unavailable();
+  const activityAdmission=sourceId==='inline'&&continuationId==='new'&&minutes===1440&&remembered;
   if(sourceId==='inline'&&continuationId==='new')continuationId=undefined;
   const actor = await owner();
   try { return await withTransaction(async sql => {
@@ -426,9 +427,11 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     if (row.status !== 'pending' || row.claim_deadline.getTime() <= Date.now()) throw conflict();
     if (minutes! > (row.agent === 'Codex' ? 480 : 60) && minutes!==1440) throw unavailable();
     if (sourceId === 'inline') {
-      if (!requester(row.agent)) throw unavailable();
+      if (!requester(row.agent) && !activityAdmission) throw unavailable();
       const agent=row.agent;
-      const text=continuationId
+      const text=!requester(agent)
+        ? `Autorizo ${agent} a responder ao trabalho nesta atividade ${scope.activityId} (${viewer.activityTitle}) durante 24 horas. Pode ler esta autorização, novas solicitações do titular e novas contribuições GPT/Muse nesta atividade após esta aprovação, responder e recuperar seus recibos. Não pode ler o histórico anterior, publicar ou admitir participantes. Autoria própria, sessão retomável dentro do mesmo prazo e revogação a qualquer momento. Pedido ${requestId}.`
+        : continuationId
         ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId}${minutes===1440?' e respostas Codex produzidas nesta atividade após esta aprovação':''} e continuar o trabalho com autoria própria. Pedido ${requestId}. ${minutes===1440?'Mandato de até 24 horas':'Mandato inicial de até '+minutes+' minutos'}. ${remembered?minutes===1440?'Autorizo uma sessão revogável deste cliente, sob o mesmo mandato da atividade, somente dentro destas 24 horas; posso encerrar seu acesso no DigItap.':'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 60 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
         : `Autorizo ${agent} a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), por até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. ${minutes===1440?'Pode criar várias solicitações próprias, ler esta autorização e novas solicitações do titular nesta atividade após a aprovação, e recuperar suas contribuições e respostas; não pode ler comentários históricos anteriores.':'Sem recuperação do histórico.'} ${remembered?'Este cliente poderá retomar a sessão somente dentro destas 24 horas; posso revogar a relação e todos os mandatos.':'Sem relação lembrada.'}`;
       const {rows:[created]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
@@ -482,7 +485,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       where c.id=$1 and c.grupo_id=$2 and c.atividade_id=$3 and c.tipo='comentario' for share of c`,
       [sourceId,scope.groupId,scope.activityId]);
     if (!source) throw unavailable();
-    if (requester(row.agent)) {
+    if (requester(row.agent) || activityAdmission) {
       if (source.account_id !== viewer.conta_id || source.subject_id !== viewer.sujeito_id || source.mandate_id) throw unavailable();
       if (continuationId) {
         // The owner selects an exact historical pair. Neither the declared agent

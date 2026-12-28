@@ -13,4 +13,4 @@ if [ ! -e node_modules ]; then test -f "$M/vitest/vitest.mjs" || { echo EXISTING
 "$P/pg_ctl" -D "$D/data" -l "$D/postgres.log" -o "-c listen_addresses='' -c unix_socket_directories=$D/socket -c unix_socket_permissions=0700" -w start
 "$P/createdb" -h "$D/socket" -U postgres digitap_codex_fixture
 cd "${1:?candidate worktree required}"
-DIGITAP_CODEX_FIXTURE_SOCKET="$D/socket" /usr/local/opt/node@24/bin/node ./node_modules/vitest/vitest.mjs run --config vitest.database.config.ts tests/integration/coop-browser-admission.database.test.ts
+DIGITAP_CODEX_FIXTURE_SOCKET="$D/socket" /usr/local/opt/node@24/bin/node ./node_modules/vitest/vitest.mjs run --config vitest.database.config.ts "${2:-tests/integration/coop-browser-admission.database.test.ts}"

@@ -377,3 +377,21 @@ it('sessão diária ativa informa continuidade sem botão de renovação manual'
   expect(html).not.toContain('Solicitar ingresso');
   expect(calls.request).not.toHaveBeenCalled();
 });
+
+
+it('admissão Codex por atividade oferece aprovação sem contribuição anterior',async()=>{
+  const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'Codex',status:'pending',
+    claim_deadline:new Date(Date.now()+60_000)}],sources:[],relations:[],continuations:[]});
+  const view=await owner.GET(request('/meu-espaco/beta/coop'));
+  const html=await view.text();
+  expect(html).toContain('Permitir trabalhar por 24 horas');
+  expect(html).toContain('Não precisa existir uma tarefa agora');
+  expect(html).not.toContain('Nenhuma ação necessária neste pedido');
+  const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
+  const response=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:view.headers.get('set-cookie')!.split(';')[0]},
+    body:new URLSearchParams({action:'approve',id,source:'inline',continuation:'new',minutes:'1440',remembered:'yes',csrf})}));
+  expect(response.status).toBe(303);
+  expect(calls.decide).toHaveBeenCalledWith(expect.anything(),id,'approve','inline',1440,undefined,'new',true);
+});
