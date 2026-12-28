@@ -693,6 +693,11 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       .toEqual({status:'CONFIRMADA',entryId:codexReceipt.entryId});
     await db.query(`update digitap_beta.coop_daily_authorities set revoked_at=clock_timestamp()
       where consent_request_id=$1`,[dailyCodex.id]);
+    const revokedView=await listBrowserAdmissions(scope);
+    expect(revokedView.relations.find(relation=>relation.agent==='Codex')).toMatchObject({
+      remembered_eligible:false});
+    expect(revokedView.requests.find(request=>request.id===dailyCodex.id)).toMatchObject({
+      daily_revoked:expect.any(Date)});
     await expect(operate('Bearer '+codexGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
     await expect(operate('Bearer '+codexNextSecret,{action:'read'})).rejects.toMatchObject({status:404});
     await expect(dailyBrowserOperation(scope,codexDaily,resultC.entryId,{action:'read'},operate))

@@ -337,7 +337,11 @@ export async function listBrowserAdmissions(scope: Scope) {
             and remembered.status='approved'
             and remembered.remembered and remembered.remembered_digest is not null
             and remembered.claimed_at is not null and remembered.remembered_last_used>clock_timestamp()-interval '30 days'
-            and (remembered.approved_minutes<>1440 or remembered.decided_at+interval '24 hours'>clock_timestamp())
+            and (remembered.approved_minutes<>1440 or exists(
+              select 1 from digitap_beta.coop_daily_authorities parent
+              where parent.consent_request_id=remembered.id and parent.binding_id=v.id
+                and parent.group_id=$1 and parent.activity_id=$2
+                and parent.revoked_at is null and parent.expires_at>clock_timestamp()))
             and v.emissor='digitap-owner-attested-relation-v1'
             and current.agente=v.agente
             and current.finalidade=case when remembered.agent='Codex' then 'responder'
@@ -350,6 +354,11 @@ export async function listBrowserAdmissions(scope: Scope) {
           where active_request.binding_id=v.id and active_request.group_id=$1
             and active_request.activity_id=$2 and active_request.status='approved'
             and active_request.claimed_at is not null
+            and (active_request.approved_minutes<>1440 or exists(
+              select 1 from digitap_beta.coop_daily_authorities parent
+              where parent.consent_request_id=active_request.id and parent.binding_id=v.id
+                and parent.group_id=$1 and parent.activity_id=$2
+                and parent.revoked_at is null and parent.expires_at>clock_timestamp()))
             and active.revogado_em is null and active.expira_em>clock_timestamp()) as active_mandate
       from public.vinculos_clientes_coop v
       join lateral (
