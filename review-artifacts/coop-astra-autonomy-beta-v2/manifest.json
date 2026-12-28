@@ -1,0 +1,19 @@
+{
+  "candidate": "b4bba71471cf512a53823754718257c88f24329f",
+  "tree": "8a3453f83c1ad48ecd6ee9036a7e033c23b52429",
+  "base": "522900564bc7704753ce693e9307f24624d56880",
+  "scope": "ASTRA Beta local runner isolation, deadline, activity pin and bounded closure; no hosted effect",
+  "files_sha256": {
+    "operations/private-community/run-local-codex.mjs": "0f903e4f3e4608c5678f56a489b8f0ac4cbd71bce4e0da54ebd9000aaed83a5a",
+    "operations/private-community/coop46-window-close.py": "f82f3409a9e3761627c3160a12612de5a67d811c7dbd402245e63bdcd83ec62a",
+    "operations/private-community/README.md": "5f2b50a16d20935d6939df6bf282935ad98cccb55c7e8abe274d9434e3224615",
+    "tests/auth/coop-local-runner-beta.test.mjs": "ad4066760cb6b09eb51ec4c635afb241a06c0c0aba4eb456526e53d3f8f180d8",
+    "tests/auth/test_coop46_window_close.py": "4bca2fe4e4a37b66624c879ba6cd0750d509edb64a1e673f276dc5cbc8bc9ba5"
+  },
+  "qualification": [
+    "node --test tests/auth/coop-local-runner-beta.test.mjs: 7/7 PASS",
+    "python3 -B -m unittest discover -s tests/auth -p test_coop46_window_close.py -v: 2/2 PASS",
+    "codex-cli 0.174.0: synthetic sandbox canary: no tool event, canary not reported",
+    "git diff --check: PASS"
+  ]
+}
