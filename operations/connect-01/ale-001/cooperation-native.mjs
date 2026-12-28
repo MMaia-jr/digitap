@@ -61,16 +61,27 @@ export async function advanceNativeCooperation(store,scope,ports,clock=Date.now)
         persist();
         return unavailable(label+'_'+status);
       };
+      const observed=claim?.observed;
+      const observedBinding={operationKey:intent.key,source:intent.source,activityId:intent.activity,
+        projectId:intent.project,groupId:intent.group,agent:intent.agent,issuer:intent.issuer,
+        subject:intent.subject,mandateId:intent.mandateId};
+      if(claim&&(claim.observedEntryId!==undefined||observed!==undefined)){
+        if(!observed||claim.observedEntryId!==observed.entryId||
+          Object.keys(observedBinding).some(key=>observed[key]!==observedBinding[key])){
+          return terminal('RECEIPT_DIVERGENT');
+        }
+      }
       let result;
       if(claim){
         // After an uncertain delivery only a lookup can move this claim forward.
-        try{result=await port.lookup(intent,claim.deliveryHash);}catch(error){
+        try{result=await port.lookup(intent,claim.deliveryHash,claim.observedEntryId);}catch(error){
           if(error?.message==='MCP_AUTHORITY_DENIED')return terminal('AUTHORITY_DENIED');
           if(error?.message==='MCP_RECEIPT_DIVERGENT')return terminal('RECEIPT_DIVERGENT');
           return unavailable('AWAITING_'+label+'_RECEIPT');
         }
         if(result?.status==='RECEIPT_DIVERGENT')return terminal('RECEIPT_DIVERGENT');
         if(!result)return unavailable('AWAITING_'+label+'_RECEIPT');
+        if(claim.observedEntryId&&result.entryId!==claim.observedEntryId)return terminal('RECEIPT_DIVERGENT');
       }else{
         let receipt;
         try{receipt=await port?.read(intent);}catch(error){
@@ -92,7 +103,22 @@ export async function advanceNativeCooperation(store,scope,ports,clock=Date.now)
         run.claims[role]=deliveryHash?{key:intent.key,deliveryHash,participant:participant.subject,
           mandateId:participant.mandateId,source}:{key:intent.key};
         persist();
-        try{result=await port.start(intent,deliveryHash);}catch(error){
+        const recordObserved=entryId=>{
+          need(typeof entryId==='string'&&uuid.test(entryId)&&entryId!==intent.source&&
+            entryId!==scope.request,'CONTRIBUTION_RECEIPT_ID');
+          const current=run.claims[role];
+          if(current.observedEntryId!==undefined||current.observed!==undefined){
+            if(current.observedEntryId!==entryId||!current.observed||
+              Object.keys(observedBinding).some(key=>current.observed[key]!==observedBinding[key])){
+              throw Error('MCP_RECEIPT_DIVERGENT');
+            }
+            return;
+          }
+          run.claims[role]={...current,observedEntryId:entryId,observed:{entryId,...observedBinding},
+            writeUncertain:true};
+          persist();
+        };
+        try{result=await port.start(intent,deliveryHash,recordObserved);}catch(error){
           if(error?.message==='MCP_AUTHORITY_DENIED')return terminal('AUTHORITY_DENIED');
           if(error?.message==='MCP_RECEIPT_DIVERGENT')return terminal('RECEIPT_DIVERGENT');
           return unavailable('AWAITING_'+label+'_RECEIPT');
@@ -133,7 +159,7 @@ export function dailyCooperationPort({operate,prepare,clock=Date.now}){
     return operate(action,intent.source,intent.mandateId);
   };
   const fingerprint=(intent,entry)=>digest([intent.key,entry.text,entry.commit]);
-  async function lookup(intent,deliveryHash){
+  async function lookup(intent,deliveryHash,observedEntryId){
     need(typeof deliveryHash==='string'&&/^[a-f0-9]{64}$/.test(deliveryHash),'DELIVERY_HASH');
     const pair=await call(intent,{action:'recover'});
     need(pair.mandateId===intent.mandateId&&pair.agent===intent.agent&&
@@ -153,6 +179,7 @@ export function dailyCooperationPort({operate,prepare,clock=Date.now}){
     if(receipt.status==='DIVERGENTE')throw Error('MCP_RECEIPT_DIVERGENT');
     if(receipt.status!=='CONFIRMADA'||typeof receipt.entryId!=='string')throw Error('MCP_RESPONSE_INVALID');
     if(receipt.entryId!==entry.id)throw Error('MCP_RECEIPT_DIVERGENT');
+    if(observedEntryId!==undefined&&receipt.entryId!==observedEntryId)throw Error('MCP_RECEIPT_DIVERGENT');
     return {...intent,entryId:entry.id};
   }
   return {
@@ -169,13 +196,17 @@ export function dailyCooperationPort({operate,prepare,clock=Date.now}){
       prepared={text:text.trim().normalize('NFC'),commit};
       return fingerprint(intent,prepared);
     },
-    async start(intent,deliveryHash){
+    async start(intent,deliveryHash,recordObserved){
+      need(typeof recordObserved==='function','OBSERVATION_PERSISTENCE_REQUIRED');
       need(prepared&&fingerprint(intent,prepared)===deliveryHash,'DELIVERY_HASH');
       const delivery=prepared;
       prepared=undefined;
       const sent=await call(intent,{action:'contribute',request:{id:intent.source,version:1},...delivery});
-      if(!sent||typeof sent!=='object'||typeof sent.entryId!=='string')throw Error('MCP_RESPONSE_INVALID');
-      const receipt=await lookup(intent,deliveryHash);
+      if(!sent||typeof sent!=='object'||typeof sent.entryId!=='string'||!uuid.test(sent.entryId)){
+        throw Error('MCP_RESPONSE_INVALID');
+      }
+      await recordObserved(sent.entryId);
+      const receipt=await lookup(intent,deliveryHash,sent.entryId);
       if(!receipt)return null;
       if(receipt.entryId!==sent.entryId)throw Error('MCP_RECEIPT_DIVERGENT');
       return receipt;

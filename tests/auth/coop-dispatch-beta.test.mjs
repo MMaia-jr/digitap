@@ -283,9 +283,11 @@ function dailyFixture(dir, { entries, confirm, recoverError, sentId = dailyEntry
     if (payload.action === 'contribute') return { entryId: sentId, repeated: false };
     if (payload.action === 'recover') {
       if (recoverError) throw Error(recoverError);
-      return { agent: 'Codex', mandateId: dailyMandate, entries: entries ?? [row()] };
+      const recovered = typeof entries === 'function' ? entries(counts.recover) : entries ?? [row()];
+      return { agent: 'Codex', mandateId: dailyMandate, entries: recovered };
     }
-    if (payload.action === 'confirm') return confirm ?? { status: 'CONFIRMADA', entryId: dailyEntryId };
+    if (payload.action === 'confirm') return typeof confirm === 'function'
+      ? confirm(counts.confirm) : confirm ?? { status: 'CONFIRMADA', entryId: dailyEntryId };
     assert.fail(`unexpected daily action ${payload.action}`);
   };
   const port = dailyCooperationPort({ operate, prepare: async () => {
@@ -395,4 +397,48 @@ test('dailyCooperationPort keeps AUSENTE and INDETERMINADA uncertain without rep
   const malformed = await dailyTick(malformedDir, { confirm: { status: 'unknown' } });
   assert.equal(malformed.result.status, 'AWAITING_CONTRIBUTION_RECEIPT');
   assert.equal(malformed.store.read().nativeCooperation[dailyRequest].claims.contributor.terminalStatus, undefined);
+});
+
+test('dailyCooperationPort journals the sent ID and detects A versus B after process reconstruction', async () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-observed-id-'));
+  dirs.push(dir);
+  let confirms = 0;
+  const config = {
+    entries: () => [dailyFixture(dir).row(confirmedEntryId)],
+    confirm: () => ++confirms === 1
+      ? { status: 'INDETERMINADA' }
+      : { status: 'CONFIRMADA', entryId: confirmedEntryId },
+  };
+  const first = await dailyTick(dir, config);
+  assert.equal(first.result.status, 'AWAITING_CONTRIBUTION_RECEIPT');
+  const savedAfterSend = first.store.read().nativeCooperation[dailyRequest].claims.contributor;
+  assert.equal(savedAfterSend.observedEntryId, dailyEntryId);
+  assert.equal(savedAfterSend.writeUncertain, true);
+  assert.equal(savedAfterSend.observed.operationKey, savedAfterSend.key);
+  assert.equal(savedAfterSend.observed.source, dailyRequest);
+  assert.equal(savedAfterSend.observed.activityId, dailyActivity);
+  assert.equal(savedAfterSend.observed.projectId, dailyProject);
+  assert.equal(savedAfterSend.observed.groupId, dailyGroup);
+  assert.equal(savedAfterSend.observed.agent, 'Codex');
+  assert.equal(savedAfterSend.observed.issuer, 'digitap-activity-participant-v1');
+  assert.equal(savedAfterSend.observed.subject, dailySubject);
+  assert.equal(savedAfterSend.observed.mandateId, dailyMandate);
+  assert.equal(JSON.stringify(savedAfterSend).includes(dailyText), false);
+
+  const resumed = await dailyTick(dir, config);
+  assert.equal(resumed.result.status, 'CONTRIBUTION_RECEIPT_DIVERGENT');
+  const terminal = resumed.store.read().nativeCooperation[dailyRequest].claims.contributor;
+  assert.equal(terminal.observedEntryId, dailyEntryId);
+  assert.equal(terminal.terminalStatus, 'RECEIPT_DIVERGENT');
+  assert.equal(terminal.writeUncertain, true);
+
+  const callsBeforeFinalResume = confirms;
+  const reopened = await dailyTick(dir, config);
+  assert.equal(reopened.result.status, 'CONTRIBUTION_RECEIPT_DIVERGENT');
+  assert.equal(reopened.counts.read, 0);
+  assert.equal(reopened.counts.contribute, 0);
+  assert.equal(reopened.counts.recover, 0);
+  assert.equal(reopened.counts.confirm, 0);
+  assert.equal(reopened.counts.prepare, 0);
+  assert.equal(confirms, callsBeforeFinalResume);
 });
