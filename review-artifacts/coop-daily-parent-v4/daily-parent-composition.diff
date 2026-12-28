@@ -1,0 +1,978 @@
+diff --git a/operations/private-community/schema-coop-daily-parent-review.sql b/operations/private-community/schema-coop-daily-parent-review.sql
+new file mode 100644
+index 0000000..86b9aa1
+--- /dev/null
++++ b/operations/private-community/schema-coop-daily-parent-review.sql
+@@ -0,0 +1,170 @@
++-- REVIEW ONLY. Parent authorization for multiple task mandates in one activity.
++-- Does not issue task mandates or change hosted state by itself.
++begin;
++create table digitap_beta.coop_daily_authorities (
++  id uuid primary key default gen_random_uuid(),
++  binding_id uuid not null references public.vinculos_clientes_coop(id) on delete restrict,
++  group_id uuid not null references public.grupos_privados(id) on delete restrict,
++  activity_id uuid not null references public.atividades(id) on delete restrict,
++  agent text not null check (agent in ('GPT','Codex','Muse/TxAI')),
++  purpose text not null check (purpose in ('solicitar','responder','revisar')),
++  consent_request_id uuid not null references digitap_beta.coop_browser_requests(id) on delete restrict,
++  approved_at timestamptz not null default clock_timestamp(),
++  expires_at timestamptz not null,
++  revoked_at timestamptz,
++  check (expires_at > approved_at and expires_at <= approved_at + interval '24 hours'),
++  unique(id,binding_id,group_id,activity_id,agent,purpose)
++);
++create function digitap_beta.check_daily_parent() returns trigger
++language plpgsql security invoker set search_path=pg_catalog as $$
++declare source_ok boolean;
++begin
++  if tg_op='UPDATE' then
++    if (new.id,new.binding_id,new.group_id,new.activity_id,new.agent,new.purpose,
++        new.consent_request_id,new.approved_at,new.expires_at)
++       is distinct from
++       (old.id,old.binding_id,old.group_id,old.activity_id,old.agent,old.purpose,
++        old.consent_request_id,old.approved_at,old.expires_at)
++       or (old.revoked_at is not null and new.revoked_at is distinct from old.revoked_at) then
++      raise exception 'DAILY_PARENT_IMMUTABLE' using errcode='23514';
++    end if;
++    return new;
++  end if;
++  select exists(select 1 from digitap_beta.coop_browser_requests r
++    join public.vinculos_clientes_coop v on v.id=r.binding_id and v.agente=r.agent
++    join public.comentarios_grupo_privado c on c.id=r.source_id and c.grupo_id=r.group_id
++    join public.grupos_privados g on g.id=r.group_id
++    where r.id=new.consent_request_id and r.status='approved' and r.claimed_at is not null
++      and r.remembered and r.approved_minutes=1440 and r.binding_id=new.binding_id
++      and r.group_id=new.group_id and r.activity_id=new.activity_id and r.agent=new.agent
++      and r.source_id=c.id and new.purpose=case when r.agent='Codex' then 'responder' when r.continuation_id is null then 'solicitar' else 'revisar' end
++      and c.atividade_id=new.activity_id and c.tipo='comentario'
++      and ((new.purpose='responder' and c.autor_nome in ('GPT','Muse/TxAI')
++        and exists(select 1 from public.mandatos_codex_grupo origin
++          where origin.id=c.mandato_codex_id and origin.grupo_id=c.grupo_id
++            and origin.agente=c.autor_nome))
++        or (new.purpose<>'responder' and c.mandato_codex_id is null
++          and c.autor_sujeito_id=g.titular_id))
++      and v.revogado_em is null
++      and r.decided_at=new.approved_at and new.expires_at=r.decided_at+interval '24 hours')
++    into source_ok;
++  if not source_ok then raise exception 'DAILY_PARENT_CONSENT_DENIED' using errcode='42501'; end if;
++  return new;
++end;
++$$;
++create trigger coop_daily_parent_guard before insert or update on digitap_beta.coop_daily_authorities
++ for each row execute function digitap_beta.check_daily_parent();
++revoke all on function digitap_beta.check_daily_parent() from public,anon,authenticated,service_role;
++
++create index coop_daily_authority_active on digitap_beta.coop_daily_authorities
++  (binding_id,group_id,activity_id,agent,purpose,expires_at) where revoked_at is null;
++alter table public.mandatos_codex_grupo
++  add column autoridade_diaria_id uuid references digitap_beta.coop_daily_authorities(id) on delete restrict;
++create index coop_child_by_daily_authority on public.mandatos_codex_grupo(autoridade_diaria_id)
++  where autoridade_diaria_id is not null;
++
++create function digitap_beta.check_daily_child_mandate() returns trigger
++language plpgsql security definer set search_path=pg_catalog as $$
++declare a digitap_beta.coop_daily_authorities%rowtype; task_activity uuid;
++  source_agent text; source_owner uuid; source_mandate uuid; source_created timestamptz;
++  consent_source uuid; consent_continuation uuid; consent_ok boolean;
++begin
++  if new.autoridade_diaria_id is null then return new; end if;
++  select * into a from digitap_beta.coop_daily_authorities
++   where id=new.autoridade_diaria_id for share;
++  select c.atividade_id,c.autor_nome,c.autor_sujeito_id,c.mandato_codex_id,c.criado_em
++    into task_activity,source_agent,source_owner,source_mandate,source_created
++    from public.comentarios_grupo_privado c
++   where c.grupo_id=new.grupo_id and c.id=new.solicitacao_id and c.tipo='comentario';
++  select r.source_id,r.continuation_id,(r.status='approved' and r.claimed_at is not null)
++    into consent_source,consent_continuation,consent_ok
++    from digitap_beta.coop_browser_requests r where r.id=a.consent_request_id for share;
++  if not found or a.id is null or a.revoked_at is not null or a.expires_at<=clock_timestamp()
++     or a.group_id<>new.grupo_id or a.activity_id is distinct from task_activity
++     or a.agent<>new.agente or a.purpose<>new.finalidade or a.binding_id is distinct from new.vinculo_cliente
++     or new.expira_em>a.expires_at or consent_ok is not true
++     or not (new.solicitacao_id=case when new.finalidade='revisar' then consent_continuation else consent_source end
++       or source_created>=a.approved_at)
++     or not exists(
++       select 1 from public.grupos_privados g where g.id=new.grupo_id and (
++         (new.finalidade='solicitar' and source_owner=g.titular_id and source_mandate is null)
++         or (new.finalidade='responder' and source_agent in ('GPT','Muse/TxAI') and exists(
++             select 1 from public.mandatos_codex_grupo origin where origin.id=source_mandate
++               and origin.agente=source_agent and origin.grupo_id=new.grupo_id))
++         or (new.finalidade='revisar' and source_agent='Codex' and source_mandate is not null
++           and new.agente<>source_agent and exists(select 1 from public.mandatos_codex_grupo origin
++             where origin.id=source_mandate and origin.agente='Codex' and origin.grupo_id=new.grupo_id))
++       )) then
++    raise exception 'DAILY_AUTHORITY_SCOPE_DENIED' using errcode='42501';
++  end if;
++  return new;
++end;
++$$;
++create function digitap_beta.prevent_daily_child_rebind() returns trigger
++language plpgsql security definer set search_path=pg_catalog as $$
++begin
++ if new.autoridade_diaria_id is distinct from old.autoridade_diaria_id and not (
++   old.autoridade_diaria_id is null and new.autoridade_diaria_id is not null
++   and exists(select 1 from digitap_beta.coop_daily_authorities a
++     join digitap_beta.coop_browser_requests r on r.id=a.consent_request_id
++     where a.id=new.autoridade_diaria_id and r.mandate_id=old.id
++       and r.claimed_at is not null
++       and r.binding_id=old.vinculo_cliente and r.group_id=old.grupo_id
++       and r.agent=old.agente)
++ ) then
++   raise exception 'DAILY_CHILD_IMMUTABLE' using errcode='23514';
++ end if;
++ return new;
++end;
++$$;
++create trigger coop_daily_child_immutable before update on public.mandatos_codex_grupo
++ for each row execute function digitap_beta.prevent_daily_child_rebind();
++revoke all on function digitap_beta.prevent_daily_child_rebind() from public,anon,authenticated,service_role;
++create trigger coop_daily_child_scope before insert or update of autoridade_diaria_id on public.mandatos_codex_grupo
++ for each row execute function digitap_beta.check_daily_child_mandate();
++revoke all on function digitap_beta.check_daily_child_mandate() from public,anon,authenticated,service_role;
++
++-- The restricted agent role can ask only whether its exact child still has
++-- active parent authority. The lock serializes every operation with revocation.
++create function digitap_beta.daily_authority_active(
++  parent_id uuid, binding uuid, grp uuid, activity uuid, agent_name text, purpose_name text)
++returns boolean language sql security definer set search_path=pg_catalog as $$
++  select exists(select 1 from digitap_beta.coop_daily_authorities a
++    join digitap_beta.coop_browser_requests r on r.id=a.consent_request_id
++    join public.vinculos_clientes_coop v on v.id=a.binding_id
++    where a.id=parent_id and a.binding_id=binding and a.group_id=grp
++      and a.activity_id=activity and a.agent=agent_name and a.purpose=purpose_name
++      and a.revoked_at is null and a.expires_at>clock_timestamp()
++      and r.status='approved' and r.claimed_at is not null and r.binding_id=a.binding_id
++      and r.decided_at=a.approved_at and r.approved_minutes=1440 and r.remembered
++      and v.revogado_em is null
++    for share of a,r,v)
++$$;
++revoke all on function digitap_beta.daily_authority_active(uuid,uuid,uuid,uuid,text,text)
++  from public,anon,authenticated,service_role;
++grant execute on function digitap_beta.daily_authority_active(uuid,uuid,uuid,uuid,text,text)
++  to digitap_beta_coop;
++grant usage on schema digitap_beta to digitap_beta_coop;
++
++-- Keep the existing RLS scope predicate exact, including for direct SQL by
++-- the restricted role. Revocation of a parent therefore closes its children.
++create or replace function public.coop_current_scope()
++returns table(mandate_id uuid,group_id uuid,agent text,binding_id uuid,expires_at timestamptz,issuer text,subject text,memory_only boolean)
++language sql volatile security definer set search_path=pg_catalog as $$
++ select m.id,m.grupo_id,m.agente,m.vinculo_cliente,m.expira_em,v.emissor,v.sujeito_externo,m.somente_memoria
++ from public.mandatos_codex_grupo m
++ join public.vinculos_clientes_coop v on v.id=m.vinculo_cliente and v.agente=m.agente
++ join public.comentarios_grupo_privado c on c.id=m.solicitacao_id and c.grupo_id=m.grupo_id
++ where session_user='digitap_beta_coop'
++   and m.credencial_sha256=nullif(current_setting('digitap.coop.digest',true),'')
++   and m.revogado_em is null and m.expira_em>clock_timestamp()
++   and (v.revogado_em is null or
++        (m.reemissao_muse and m.agente='Muse/TxAI' and m.criado_em>v.revogado_em))
++   and (m.autoridade_diaria_id is null or digitap_beta.daily_authority_active(
++     m.autoridade_diaria_id,m.vinculo_cliente,m.grupo_id,c.atividade_id,m.agente,m.finalidade))
++ limit 1;
++$$;
++
++alter table digitap_beta.coop_daily_authorities enable row level security;
++revoke all on digitap_beta.coop_daily_authorities from public,anon,authenticated,service_role;
++commit;
+diff --git a/operations/private-community/schema-coop-daily-parent-rollback.sql b/operations/private-community/schema-coop-daily-parent-rollback.sql
+new file mode 100644
+index 0000000..b7faaae
+--- /dev/null
++++ b/operations/private-community/schema-coop-daily-parent-rollback.sql
+@@ -0,0 +1,30 @@
++-- REVIEW ONLY. Safe only before any task mandate references parent authority.
++begin;
++do $$ begin
++  if exists(select 1 from public.mandatos_codex_grupo where autoridade_diaria_id is not null) then
++    raise exception 'ROLLBACK_REFUSED_PARENT_REFERENCES_PRESENT';
++  end if;
++end $$;
++create or replace function public.coop_current_scope()
++returns table(mandate_id uuid,group_id uuid,agent text,binding_id uuid,expires_at timestamptz,issuer text,subject text,memory_only boolean)
++language sql volatile security definer set search_path=pg_catalog as $$
++ select m.id,m.grupo_id,m.agente,m.vinculo_cliente,m.expira_em,v.emissor,v.sujeito_externo,m.somente_memoria
++ from public.mandatos_codex_grupo m
++ join public.vinculos_clientes_coop v on v.id=m.vinculo_cliente and v.agente=m.agente
++ where session_user='digitap_beta_coop'
++   and m.credencial_sha256=nullif(current_setting('digitap.coop.digest',true),'')
++   and m.revogado_em is null and m.expira_em>clock_timestamp()
++   and (v.revogado_em is null or
++        (m.reemissao_muse and m.agente='Muse/TxAI' and m.criado_em>v.revogado_em))
++ limit 1;
++$$;
++drop trigger coop_daily_child_scope on public.mandatos_codex_grupo;
++drop function digitap_beta.daily_authority_active(uuid,uuid,uuid,uuid,text,text);
++drop trigger coop_daily_child_immutable on public.mandatos_codex_grupo;
++drop function digitap_beta.prevent_daily_child_rebind();
++drop function digitap_beta.check_daily_child_mandate();
++alter table public.mandatos_codex_grupo drop column autoridade_diaria_id;
++drop trigger coop_daily_parent_guard on digitap_beta.coop_daily_authorities;
++drop function digitap_beta.check_daily_parent();
++drop table digitap_beta.coop_daily_authorities;
++commit;
+diff --git a/src/app/api/beta/codex/route.ts b/src/app/api/beta/codex/route.ts
+index 70e87ae..4803f49 100644
+--- a/src/app/api/beta/codex/route.ts
++++ b/src/app/api/beta/codex/route.ts
+@@ -11,12 +11,13 @@ import { createCooperationMcp } from '../../../../lib/discussions/coop-mcp.serve
+ import { memoryGrant } from '../../../../lib/discussions/coop-memory.server';
+ import { authorizedLocalReviews, isAuthorizedLocalMuseRegrant } from '../../../../lib/discussions/coop-handoff.server';
+ import { cooperationWindow, isAuthorizedMuseFirst } from '../../../../lib/discussions/coop-admission.server';
++import { browserAdmissionScope, dailyBrowserOperation } from '../../../../lib/discussions/coop-browser-admission.server';
+ 
+ export const runtime = 'nodejs';
+ const cooperation = process.env.DIGITAP_AGENT_COOP_PILOT === 'enabled';
+ const operate = createCodexGroupOperation(withCooperationTransaction, { cooperation });
+ const privateOperate = createCodexGroupOperation(withCooperationTransaction, {
+-  cooperation: true, requireClientBinding: true, reviews: authorizedLocalReviews,
++  cooperation: true, requireClientBinding: true, dailyParent: true, reviews: authorizedLocalReviews,
+ });
+ 
+ const privateMuseRegrant = createCodexGroupOperation(withCooperationTransaction, {
+@@ -66,6 +67,19 @@ export async function POST(request: Request) {
+   }
+   return handleMutation(request, appOrigin(), async input => {
+     try {
++      if (request.headers.get('x-digitap-coop-daily') === '1') {
++        // This is the existing JSON endpoint, using the first-party remembered
++        // cookie solely to resolve one short, exact task mandate server-side.
++        if (request.headers.has('authorization')) throw new ActivityError(401,'Sessão diária indisponível.');
++        const scope=cooperationMcpEnabled()?browserAdmissionScope():undefined;
++        const cookies=(request.headers.get('cookie')??'').split(';').map(x=>x.trim())
++          .filter(x=>x.startsWith('__Host-digitap-coop-remember='));
++        if (!scope || cookies.length!==1) throw new ActivityError(401,'Sessão diária indisponível.');
++        const secret=cookies[0].slice('__Host-digitap-coop-remember='.length);
++        const result=await dailyBrowserOperation(scope,secret,
++          request.headers.get('x-digitap-coop-source')??undefined,input,privateOperate);
++        return {message:'Operação registrada.',result};
++      }
+       const result = await operate(request.headers.get('authorization'), input);
+       return { message: 'Operação registrada.', ...result };
+     } catch (error) {
+diff --git a/src/app/api/beta/coop-ingress/route.ts b/src/app/api/beta/coop-ingress/route.ts
+index aa020c0..15ce0ad 100644
+--- a/src/app/api/beta/coop-ingress/route.ts
++++ b/src/app/api/beta/coop-ingress/route.ts
+@@ -128,8 +128,8 @@ export async function POST(request:Request) {
+       const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
+       if(remaining<1)return page('<p>Concessão expirada.</p>',404);
+       const response=page(`<p>Concessão individual ativa para ${escape(grant.agent)}. Abra a participação autorizada para ler a solicitação.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
+-      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
+-      if(grant.rememberedSecret)response.headers.append('Set-Cookie',`${rememberedCookie}=${grant.rememberedSecret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
++      response.headers.append('Set-Cookie',`${coopCookie}=${grant.operationalSecret??cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
++      if(grant.rememberedSecret)response.headers.append('Set-Cookie',`${rememberedCookie}=${grant.rememberedSecret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${grant.daily?86400:2592000}`);
+       return response;
+     }
+     return page('<p>Operação inválida.</p>',422);
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+index a530413..b1f3979 100644
+--- a/src/app/meu-espaco/beta/coop/route.ts
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -39,19 +39,25 @@ export async function GET(request:Request){
+       const denial=`<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button class="secondary" name="action" value="deny">Negar pedido</button></form>`;
+       {
+         if(item.agent==='Muse/TxAI'||item.agent==='GPT'){
+-          const history=continuations.filter(answer=>answer.requester===item.agent).map(answer=>`<article><h4>Continuar este trabalho</h4><p>Resposta do Codex:</p>${workText(answer.text)}<p>${escape(item.agent)} poderá ler só essa resposta e a mensagem própria que a originou, e escrever uma avaliação aqui. Não poderá publicar nem ver outras conversas.</p><p>Este cliente poderá trabalhar por até 24 horas sem nova aprovação. A sessão fica restrita a este trabalho e é conferida pelo servidor a cada operação. Você pode revogar a qualquer momento; após 24 horas, a aprovação termina.</p>${approvalForm(item.id,'inline',answer.id,true,'Permitir continuar por 24 horas',1440)}${approvalForm(item.id,'inline',answer.id,false,'Permitir acesso por 1 hora')}</article>`).join('');
+-          return `<section class="card">${info}<p>Sua aprovação fica registrada aqui automaticamente. Você não precisa escrever uma mensagem.</p>${history}<article><h4>Começar um trabalho novo</h4><p>${escape(item.agent)} poderá escrever uma solicitação nesta atividade. Não poderá ler conversas anteriores nem publicar. Você pode cancelar a qualquer momento.</p>${approvalForm(item.id,'inline','new',true,'Permitir trabalhar por 24 horas',1440)}${approvalForm(item.id,'inline','new',false,'Permitir uma solicitação por 1 hora')}</article>${denial}</section>`;
++          const history=continuations.filter(answer=>answer.requester===item.agent).map(answer=>`<article><h4>Continuar este trabalho</h4><p>Resposta do Codex:</p>${workText(answer.text)}<p>${escape(item.agent)} poderá recuperar este par anterior e ler novas respostas Codex nesta atividade durante 24 horas. Não poderá ler outros comentários antigos nem publicar.</p><p>Você pode revogar a qualquer momento; após 24 horas, a aprovação termina.</p>${approvalForm(item.id,'inline',answer.id,true,'Permitir continuar por 24 horas',1440)}${approvalForm(item.id,'inline',answer.id,false,'Permitir acesso por 1 hora')}</article>`).join('');
++          return `<section class="card">${info}<p>Sua aprovação fica registrada aqui automaticamente. Você não precisa escrever uma mensagem.</p>${history}<article><h4>Começar um trabalho novo</h4><p>${escape(item.agent)} poderá escrever uma solicitação após ler esta autorização ou novas solicitações suas nesta atividade durante 24 horas, sem ver comentários antigos nem publicar. Você pode cancelar a qualquer momento.</p>${approvalForm(item.id,'inline','new',true,'Permitir trabalhar por 24 horas',1440)}${approvalForm(item.id,'inline','new',false,'Permitir uma solicitação por 1 hora')}</article>${denial}</section>`;
+         }
+-        const proposals=sources.filter(source=>source.author==='Muse/TxAI'||source.author==='GPT').map(source=>`<article><h4>Responder a ${escape(source.author)}</h4><p>Mensagem:</p>${workText(source.text)}<p>O Codex poderá ler só esta mensagem e responder aqui. Não poderá ver outras conversas nem publicar. Você pode revogar a qualquer momento.</p><form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><input type="hidden" name="source" value="${escape(source.id)}"><input type="hidden" name="minutes" value="1440"><input type="hidden" name="remembered" value="yes"><button name="action" value="approve">Permitir respostas por 24 horas</button></form></article>`).join('');
++        const proposals=sources.filter(source=>source.author==='Muse/TxAI'||source.author==='GPT').map(source=>`<article><h4>Responder a ${escape(source.author)}</h4><p>Mensagem:</p>${workText(source.text)}<p>O Codex poderá responder a esta mensagem e a novas contribuições GPT/Muse nesta atividade durante 24 horas. Não verá comentários antigos não selecionados nem poderá publicar. Você pode revogar a qualquer momento.</p><form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><input type="hidden" name="source" value="${escape(source.id)}"><input type="hidden" name="minutes" value="1440"><input type="hidden" name="remembered" value="yes"><button name="action" value="approve">Permitir respostas por 24 horas</button></form></article>`).join('');
+         return `<section class="card">${info}${proposals||'<p>Nenhuma contribuição elegível foi encontrada. Nenhuma ação necessária neste pedido.</p>'}${denial}</section>`;
+       }
+     }).join('');
+     const relationRows=relations.map(relation=>`<li><strong>${escape(relation.agent)}</strong>: ${relation.remembered_eligible?'Existe uma autorização lembrada. Se o mesmo navegador ainda tiver a comprovação, ele poderá pedir novo acesso ao trabalho aprovado sem outra decisão sua. Isso não prova que está conectado agora.':relation.active_mandate?'Existe um acesso curto em vigor. O vínculo sozinho não permite voltar depois que ele terminar.':'Vínculo registrado, sem acesso vigente ou retorno automático confirmado.'} Você pode cancelar este vínculo a qualquer momento.
+       <form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(relation.request_id)}"><button class="secondary" name="action" value="revokeRelation">Cancelar este acesso e os atuais</button></form></li>`).join('');
+     const recent=requests.filter(item=>!pending.some(open=>open.id===item.id)).map(item=>{
+-      const expiry=item.mandate_expires?.getTime();
+-      const expired=item.status==='pending'||(item.status==='approved'&&expiry!==undefined&&expiry<=Date.now());
+-      const state=item.status==='revoked'||item.mandate_revoked?'Revogada':item.status==='denied'?'Negada':expired?'Expirada':item.status==='approved'&&!item.claimed_at?'Aprovado; aguardando o participante entrar':item.status==='approved'&&expiry!==undefined?'Acesso vigente':'Participação ainda não verificada';
++      const daily=item.approved_minutes===1440;
++      const expiry=daily?(item.daily_expires?.getTime()??(item.decided_at?item.decided_at.getTime()+86_400_000:undefined)):item.mandate_expires?.getTime();
++      const expired=item.status==='pending'||(item.status==='approved'&&
++        (expiry!==undefined&&expiry<=Date.now()||!item.claimed_at&&item.claim_deadline.getTime()<=Date.now()));
++      const state=item.status==='revoked'||item.daily_revoked||(!daily&&item.mandate_revoked)?'Revogada':item.status==='denied'?'Negada':
++        expired?daily?'Autorização de 24 horas expirada':'Expirada':item.status==='approved'&&!item.claimed_at?'Aprovado; aguardando o participante entrar':
++        item.status==='approved'&&daily&&item.daily_expires?'Autorização de 24 horas vigente; a credencial curta é renovada pelo servidor':
++        item.status==='approved'&&daily?'Participação ainda não verificada':
++        item.status==='approved'&&expiry!==undefined?'Acesso vigente':'Participação ainda não verificada';
+       const remaining=item.status==='approved'&&item.claimed_at&&expiry!==undefined&&expiry>Date.now()
+         ? ` por cerca de ${Math.max(1,Math.ceil((expiry-Date.now())/60000))} minutos`:'';
+       const revoke=item.status==='approved'&&!item.remembered&&!expired&&!item.mandate_revoked
+diff --git a/src/lib/discussions/codex.server.ts b/src/lib/discussions/codex.server.ts
+index fab21f9..b078e3b 100644
+--- a/src/lib/discussions/codex.server.ts
++++ b/src/lib/discussions/codex.server.ts
+@@ -41,11 +41,13 @@ function command(input: unknown) {
+ 
+ export function createCodexGroupOperation(transaction: Transaction = withTransaction, {
+   cooperation = false, requireClientBinding = false, allowMuseRegrant = false,
++  dailyParent = false,
+   reviews = (): readonly AuthorizedReview[] => [], memoryScope = undefined as CooperativeMemoryScope | undefined,
+ } = {}) {
+   if (requireClientBinding && !cooperation) throw new Error('COOPERATION_REQUIRED');
+   if (allowMuseRegrant && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
+   if (memoryScope && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
++  if (dailyParent && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
+   const sourcePolicy = cooperation ? `and (
+     (m.finalidade='responder' and (s.autor_sujeito_id=g.titular_id or
+       (s.autor_nome in ('Muse/TxAI','GPT') and exists (
+@@ -101,12 +103,21 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+           m.solicitacao_id as request_id, m.vinculo_cliente as binding_id,
+           s.pedido_id as request_operation_id,
+           s.atividade_id as activity_id,
+-          m.lido_em is not null as read, m.expira_em as expires${authorColumn}
++          ${dailyParent ? `(m.lido_em is not null or (m.autoridade_diaria_id is not null and exists (
++            select 1 from public.mandatos_codex_grupo prior
++            where prior.autoridade_diaria_id=m.autoridade_diaria_id
++              and prior.solicitacao_id=m.solicitacao_id and prior.grupo_id=m.grupo_id
++              and prior.agente=m.agente and prior.finalidade=m.finalidade
++              and prior.vinculo_cliente=m.vinculo_cliente and prior.lido_em is not null)))` : 'm.lido_em is not null'} as read,
++          m.expira_em as expires${authorColumn}
+         from public.mandatos_codex_grupo m
+         join public.grupos_privados g on g.id=m.grupo_id
+         join public.comentarios_grupo_privado s on s.grupo_id=g.id and s.id=m.solicitacao_id
+           and s.tipo='comentario' ${sourcePolicy}
+         where m.credencial_sha256=$1 and m.revogado_em is null ${activeBinding}
++          ${dailyParent ? `and (m.autoridade_diaria_id is null or
++            digitap_beta.daily_authority_active(m.autoridade_diaria_id,m.vinculo_cliente,
++              m.grupo_id,s.atividade_id,m.agente,m.finalidade))` : ''}
+         for update of m`, [digest]);
+       if (!mandate || !(mandate.expires.getTime() > Date.now())) throw denied();
+       const agent = cooperation ? mandate.agent_name : 'Codex';
+@@ -172,26 +183,33 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+             activityId:string|null;source:string;mandateId:string}>(`
+             with requester as (
+               select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
+-              where m.id=$2 and m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT') and m.finalidade='solicitar'
++              join public.mandatos_codex_grupo current on current.id=$2 and current.grupo_id=m.grupo_id
++              where m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT') and m.finalidade='solicitar'
++                and (m.id=current.id or (${dailyParent?'true':'false'} and current.autoridade_diaria_id is not null
++                  and m.autoridade_diaria_id=current.autoridade_diaria_id
++                  and m.solicitacao_id=current.solicitacao_id and m.agente=current.agente
++                  and m.finalidade=current.finalidade and m.vinculo_cliente=current.vinculo_cliente))
+               union all
+               select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
+               join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id and e.grupo_id=m.grupo_id
+-              join public.mandatos_codex_grupo counterpart on counterpart.solicitacao_id=e.id
+-                and counterpart.grupo_id=m.grupo_id and counterpart.agente='Codex'
+-                and counterpart.finalidade='responder'
+-              where counterpart.id=$2 and m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT')
++              join public.mandatos_codex_grupo current on current.id=$2 and current.grupo_id=m.grupo_id
++                and current.solicitacao_id=e.id and current.agente='Codex' and current.finalidade='responder'
++              where m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT')
+                 and m.finalidade='solicitar'
+             ), request as (
+               select e.id,e.grupo_id from requester m
+               join public.grupos_privados g on g.id=m.grupo_id
+               join public.comentarios_grupo_privado human on human.id=m.solicitacao_id
+                 and human.grupo_id=m.grupo_id and human.autor_sujeito_id=g.titular_id
++                and human.tipo='comentario'
+               join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id
+                 and e.grupo_id=m.grupo_id and e.autor_nome=m.agente
+                 and e.atividade_id is not distinct from human.atividade_id
+             ), responses as (
+               select m.id from public.mandatos_codex_grupo m
+               join request r on r.id=m.solicitacao_id and r.grupo_id=m.grupo_id
++              join public.comentarios_grupo_privado actual on actual.mandato_codex_id=m.id
++                and actual.grupo_id=m.grupo_id and actual.autor_nome='Codex'
+               where m.agente='Codex' and m.finalidade='responder'
+                 and ($3 in ('Muse/TxAI','GPT') or m.id=$2)
+             )
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+index 5199bde..35a33b5 100644
+--- a/src/lib/discussions/coop-browser-admission.server.ts
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -1,5 +1,5 @@
+ import 'server-only';
+-import { createHash, randomBytes, randomUUID } from 'node:crypto';
++import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
+ import { ActivityError } from '../activities/domain';
+ import { withTransaction, type Sql } from '../database.server';
+ import { userClient } from '../supabase/server';
+@@ -122,13 +122,14 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
+     const row = await pendingBySecret(sql,scope,secret,true);
+     if (!row || row.status !== 'approved' || row.claim_deadline.getTime() <= Date.now() || !row.mandate_id) throw unavailable();
+     if(row.binding_id!==observed.binding_id)throw unavailable();
++    if(row.claimed_at && row.approved_minutes===1440)throw conflict();
+     const {rows:[grant]} = await sql.query<{ expires:Date }>(`select m.expira_em as expires
+       from public.mandatos_codex_grupo m join public.vinculos_clientes_coop v
+       on v.id=m.vinculo_cliente and v.agente=m.agente
+-      where m.id=$1 and m.credencial_sha256=$2 and m.grupo_id=$3
++      where m.id=$1 and ($5::boolean or m.credencial_sha256=$2) and m.grupo_id=$3
+         and m.agente=$4 and m.revogado_em is null and v.revogado_em is null
+         and m.expira_em>clock_timestamp() for share of m`,
+-      [row.mandate_id,digest(secret),scope.groupId,row.agent]);
++      [row.mandate_id,digest(secret),scope.groupId,row.agent,row.approved_minutes===1440]);
+     if (!grant) throw unavailable();
+     // A repeated claim may recover the same short mandate, but can never
+     // rotate or issue another remembered credential after the first commit.
+@@ -139,6 +140,31 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
+           remembered_digest=case when remembered then $2 else null end,
+           remembered_last_used=case when remembered then clock_timestamp() else null end
+       where id=$1 and claimed_at is null`,[row.id,rememberedSecret?digest(rememberedSecret):null]);
++    if (row.approved_minutes===1440 && rememberedSecret && row.decided_at) {
++      const {rows:[parent]}=await sql.query<{id:string}>(`insert into digitap_beta.coop_daily_authorities
++        (binding_id,group_id,activity_id,agent,purpose,consent_request_id,approved_at,expires_at)
++        select $1,$2,$3,$4,$5,r.id,r.decided_at,r.decided_at+interval '24 hours'
++        from digitap_beta.coop_browser_requests r where r.id=$6 returning id`,
++        [row.binding_id,scope.groupId,scope.activityId,row.agent,
++          requester(row.agent) ? (row.continuation_id?'revisar':'solicitar') : 'responder',
++          row.id]);
++      await sql.query(`update public.mandatos_codex_grupo set autoridade_diaria_id=$2
++        where id=$1 and autoridade_diaria_id is null`,[row.mandate_id,parent.id]);
++      await sql.query(`update public.mandatos_codex_grupo set revogado_em=clock_timestamp()
++        where id=$1 and revogado_em is null`,[row.mandate_id]);
++      const operationalSecret=randomBytes(32).toString('hex');
++      const {rows:[short]}=await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
++        (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
++        values($1,$2,$3,least(clock_timestamp()+interval '15 minutes',$7::timestamptz),$4,$5,$6,$8)
++        returning id,expira_em as expires`,[scope.groupId,row.continuation_id??row.source_id,
++          digest(operationalSecret),row.agent,
++          requester(row.agent)?(row.continuation_id?'revisar':'solicitar'):'responder',
++          row.binding_id,new Date(row.decided_at.getTime()+86_400_000),parent.id]);
++      await sql.query(`update digitap_beta.coop_browser_requests set mandate_id=$2 where id=$1`,
++        [row.id,short.id]);
++      return {agent:row.agent,expiresAt:short.expires.toISOString(),rememberedSecret,
++        operationalSecret,daily:true};
++    }
+     return { agent:row.agent,expiresAt:grant.expires.toISOString(),rememberedSecret };
+   });
+ }
+@@ -179,6 +205,14 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+         (daily && (!row.decided_at || row.decided_at.getTime()+86_400_000<=Date.now())) ||
+         row.remembered_last_used.getTime() <= Date.now()-30*24*60*60*1000) throw unavailable();
+     if(row.binding_id!==observed.binding_id)throw unavailable();
++    const {rows:[parent]}=daily?await sql.query<{id:string;expires:Date}>(`
++      select a.id,a.expires_at as expires from digitap_beta.coop_daily_authorities a
++      join digitap_beta.coop_browser_requests r on r.id=a.consent_request_id
++      where a.consent_request_id=$1 and a.binding_id=$2 and a.group_id=$3 and a.activity_id=$4
++        and a.revoked_at is null and a.expires_at>clock_timestamp()
++        and r.status='approved' and r.decided_at=a.approved_at for share of a,r`,
++      [row.id,row.binding_id,scope.groupId,scope.activityId]):{rows:[]};
++    if(daily&&!parent)throw unavailable();
+     const {rows:[current]} = await sql.query<{id:string;digest:string;expires:Date;
+       revoked:Date|null;relation_revoked:Date|null}>(`select m.id,m.credencial_sha256 as digest,
+       m.expira_em as expires,m.revogado_em as revoked,v.revogado_em as relation_revoked
+@@ -197,26 +231,100 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+     if (current.expires.getTime() > Date.now()) await sql.query(`update public.mandatos_codex_grupo
+       set revogado_em=clock_timestamp() where id=$1 and revogado_em is null`,[current.id]);
+     const {rows:[next]} = await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
+-      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
+-      values($1,$2,$3,least(clock_timestamp()+($5::int*interval '1 minute'),$7::timestamptz),$6,$8,$4)
++      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
++      values($1,$2,$3,least(clock_timestamp()+(case when $5::int=1440 then 15 else $5::int end)*interval '1 minute',$7::timestamptz),$6,$8,$4,$9)
+       returning id,expira_em as expires`,
+       [scope.groupId,row.continuation_id??row.source_id,digest(sessionSecret),row.binding_id,
+         row.approved_minutes,row.agent,daily?new Date(row.decided_at!.getTime()+86_400_000):new Date(Date.now()+3_600_000),
+-        requester(row.agent) ? (row.continuation_id?'revisar':'solicitar') : 'responder']);
++        requester(row.agent) ? (row.continuation_id?'revisar':'solicitar') : 'responder',parent?.id??null]);
+     await sql.query(`update digitap_beta.coop_browser_requests
+       set mandate_id=$2,remembered_last_used=clock_timestamp() where id=$1`,[row.id,next.id]);
+     return {agent:row.agent,expiresAt:next.expires.toISOString(),remembered:true};
+   });
+ }
+ 
++/** Resolve one exact task under the owner-approved day. The remembered cookie
++ * never becomes an operational Bearer; a short child stays server-side. */
++export async function dailyBrowserOperation(scope: Scope, rememberedSecret: string,
++  sourceId: string|undefined, input: unknown,
++  operate: (authorization:string,input:unknown,mode?:'operation'|'authorize')=>Promise<unknown>,
++  slotNow:()=>number=Date.now) {
++  const listing=Boolean(input && typeof input==='object' && !Array.isArray(input) &&
++    Object.keys(input).length===1 && 'action' in input && input.action==='list');
++  if (!/^[a-f0-9]{64}$/.test(rememberedSecret) || (!listing && (!sourceId || !uuid(sourceId)))) throw unavailable();
++  const taskId=sourceId?.toLowerCase();
++  const selected=await withTransaction(async sql => {
++    await sql.query('set transaction isolation level read committed');
++    const observed=await rememberedBySecret(sql,scope,rememberedSecret);
++    if (!observed?.binding_id) throw unavailable();
++    // Keep the binding -> request -> parent lock order used by owner revocation.
++    const {rows:[binding]}=await sql.query<{id:string}>(`select id from public.vinculos_clientes_coop
++      where id=$1 and agente=$2 and revogado_em is null
++        and emissor='digitap-owner-attested-relation-v1' for share`,
++      [observed.binding_id,observed.agent]);
++    if (!binding) throw unavailable();
++    const row=await rememberedBySecret(sql,scope,rememberedSecret,true);
++    if (!row || row.id!==observed.id || row.status!=='approved' || !row.claimed_at ||
++        !row.remembered || row.approved_minutes!==1440 || row.binding_id!==binding.id) throw unavailable();
++    const {rows:[parent]}=await sql.query<{id:string;agent:BrowserAgent;purpose:string;expires:Date}>(`
++      select a.id,a.agent,a.purpose,a.expires_at as expires from digitap_beta.coop_daily_authorities a
++      join digitap_beta.coop_browser_requests r on r.id=a.consent_request_id
++      where a.consent_request_id=$1 and a.binding_id=$2 and a.group_id=$3 and a.activity_id=$4
++        and a.revoked_at is null and a.expires_at>clock_timestamp()
++        and r.status='approved' and r.decided_at=a.approved_at for share of a,r`,
++      [row.id,binding.id,scope.groupId,scope.activityId]);
++    if (!parent) throw unavailable();
++    const {rows:sources}=await sql.query<{id:string;text:string;created:Date}>(`select c.id,c.texto as text,c.criado_em as created
++      from public.comentarios_grupo_privado c
++      join public.grupos_privados g on g.id=c.grupo_id
++      join digitap_beta.coop_daily_authorities a on a.id=$6
++      join digitap_beta.coop_browser_requests r on r.id=a.consent_request_id
++      where ($1::uuid is null or c.id=$1) and c.grupo_id=$2 and c.atividade_id=$3 and c.tipo='comentario'
++        and (c.id=case when $4='revisar' then r.continuation_id else r.source_id end
++          or c.criado_em>=a.approved_at)
++        and (( $4='solicitar' and c.autor_sujeito_id=g.titular_id and c.mandato_codex_id is null)
++          or ($4='responder' and c.autor_nome in ('GPT','Muse/TxAI')
++            and exists(select 1 from public.mandatos_codex_grupo origin
++              where origin.id=c.mandato_codex_id and origin.grupo_id=c.grupo_id and origin.agente=c.autor_nome))
++          or ($4='revisar' and c.autor_nome='Codex' and c.mandato_codex_id is not null
++            and c.autor_nome<>$5 and exists(select 1 from public.mandatos_codex_grupo origin
++              where origin.id=c.mandato_codex_id and origin.grupo_id=c.grupo_id and origin.agente='Codex')))
++      order by c.criado_em desc,c.id desc limit 50`,
++      [taskId??null,scope.groupId,scope.activityId,parent.purpose,parent.agent,parent.id]);
++    if (listing) return {tasks:sources.map(source=>({id:source.id,text:source.text,
++      createdAt:source.created.toISOString()})),agent:parent.agent,expiresAt:parent.expires.toISOString()};
++    if (sources.length!==1 || !taskId) throw unavailable();
++    const slot=Math.floor(slotNow()/900_000);
++    const secret=createHmac('sha256',rememberedSecret)
++      .update(`daily-task-v1:${parent.id}:${taskId}:${slot}`).digest('hex');
++    const {rows:[child]}=await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
++      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
++      values($1,$2,$3,least(clock_timestamp()+interval '15 minutes',$7::timestamptz),$4,$5,$6,$8)
++      on conflict (credencial_sha256) do nothing returning id,expira_em as expires`,
++      [scope.groupId,taskId,digest(secret),parent.agent,parent.purpose,binding.id,parent.expires,parent.id]);
++    if (!child) {
++      const {rows:[existing]}=await sql.query<{id:string;expires:Date}>(`select id,expira_em as expires
++        from public.mandatos_codex_grupo where credencial_sha256=$1 and autoridade_diaria_id=$2
++          and solicitacao_id=$3 and vinculo_cliente=$4 and agente=$5 and finalidade=$6
++          and revogado_em is null and expira_em>clock_timestamp() for share`,
++        [digest(secret),parent.id,taskId,binding.id,parent.agent,parent.purpose]);
++      if (!existing) throw unavailable();
++    }
++    return {bearer:`Bearer ${secret}`};
++  });
++  return 'tasks' in selected ? selected : operate(selected.bearer,input);
++}
++
+ export async function listBrowserAdmissions(scope: Scope) {
+   const actor = await owner();
+   return withTransaction(async sql => {
+     const viewer=await checkedOwner(sql,scope,actor);
+     const {rows:requests} = await sql.query<{id:string;agent:BrowserAgent;status:string;created_at:Date;
+-      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean;claimed_at:Date|null;approved_minutes:number|null;mandate_expires:Date|null;mandate_revoked:Date|null}>(`select r.id,r.agent,r.status,r.created_at,r.claim_deadline,r.source_id,r.continuation_id,r.mandate_id,r.binding_id,r.remembered,r.claimed_at,r.approved_minutes,m.expira_em as mandate_expires,m.revogado_em as mandate_revoked
++      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean;claimed_at:Date|null;decided_at:Date|null;approved_minutes:number|null;mandate_expires:Date|null;mandate_revoked:Date|null;daily_expires:Date|null;daily_revoked:Date|null}>(`select r.id,r.agent,r.status,r.created_at,r.claim_deadline,r.source_id,r.continuation_id,r.mandate_id,r.binding_id,r.remembered,r.claimed_at,r.decided_at,r.approved_minutes,m.expira_em as mandate_expires,m.revogado_em as mandate_revoked,
++        a.expires_at as daily_expires,a.revoked_at as daily_revoked
+       from digitap_beta.coop_browser_requests r
+       left join public.mandatos_codex_grupo m on m.id=r.mandate_id and m.grupo_id=r.group_id
++      left join digitap_beta.coop_daily_authorities a on a.consent_request_id=r.id
+       where r.group_id=$1 and r.activity_id=$2
+       order by r.created_at desc limit 20`,[scope.groupId,scope.activityId]);
+     const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string;request_id:string;remembered_eligible:boolean;active_mandate:boolean}>(`
+@@ -229,7 +337,11 @@ export async function listBrowserAdmissions(scope: Scope) {
+             and remembered.status='approved'
+             and remembered.remembered and remembered.remembered_digest is not null
+             and remembered.claimed_at is not null and remembered.remembered_last_used>clock_timestamp()-interval '30 days'
+-            and (remembered.approved_minutes<>1440 or remembered.decided_at+interval '24 hours'>clock_timestamp())
++            and (remembered.approved_minutes<>1440 or exists(
++              select 1 from digitap_beta.coop_daily_authorities parent
++              where parent.consent_request_id=remembered.id and parent.binding_id=v.id
++                and parent.group_id=$1 and parent.activity_id=$2
++                and parent.revoked_at is null and parent.expires_at>clock_timestamp()))
+             and v.emissor='digitap-owner-attested-relation-v1'
+             and current.agente=v.agente
+             and current.finalidade=case when remembered.agent='Codex' then 'responder'
+@@ -242,6 +354,11 @@ export async function listBrowserAdmissions(scope: Scope) {
+           where active_request.binding_id=v.id and active_request.group_id=$1
+             and active_request.activity_id=$2 and active_request.status='approved'
+             and active_request.claimed_at is not null
++            and (active_request.approved_minutes<>1440 or exists(
++              select 1 from digitap_beta.coop_daily_authorities parent
++              where parent.consent_request_id=active_request.id and parent.binding_id=v.id
++                and parent.group_id=$1 and parent.activity_id=$2
++                and parent.revoked_at is null and parent.expires_at>clock_timestamp()))
+             and active.revogado_em is null and active.expira_em>clock_timestamp()) as active_mandate
+       from public.vinculos_clientes_coop v
+       join lateral (
+@@ -398,8 +515,8 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+       if (!requester(row.agent)) throw unavailable();
+       const agent=row.agent;
+       const text=continuationId
+-        ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. ${minutes===1440?'Mandato de até 24 horas':'Mandato inicial de até '+minutes+' minutos'}. ${remembered?minutes===1440?'Autorizo lembrar este cliente com credencial distinta da operacional e novos mandatos somente dentro destas 24 horas; posso revogar a relação e todos os mandatos no DigItap.':'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 60 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
+-        : `Autorizo ${agent} a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), por até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. Sem recuperação do histórico. ${remembered?'Este cliente poderá retomar a sessão somente dentro destas 24 horas; posso revogar a relação e todos os mandatos.':'Sem relação lembrada.'}`;
++        ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId}${minutes===1440?' e respostas Codex produzidas nesta atividade após esta aprovação':''} e continuar o trabalho com autoria própria. Pedido ${requestId}. ${minutes===1440?'Mandato de até 24 horas':'Mandato inicial de até '+minutes+' minutos'}. ${remembered?minutes===1440?'Autorizo lembrar este cliente com credencial distinta da operacional e novos mandatos somente dentro destas 24 horas; posso revogar a relação e todos os mandatos no DigItap.':'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 60 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
++        : `Autorizo ${agent} a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), por até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. ${minutes===1440?'Pode ler esta autorização e novas solicitações do titular criadas nesta atividade após a aprovação; não pode ler comentários históricos anteriores.':'Sem recuperação do histórico.'} ${remembered?'Este cliente poderá retomar a sessão somente dentro destas 24 horas; posso revogar a relação e todos os mandatos.':'Sem relação lembrada.'}`;
+       const {rows:[created]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
+         (grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
+         values($1,$2,$3,$4,$5,'comentario',$6,$7) returning id`,
+@@ -507,7 +624,8 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+     const {rows:[mandate]} = await sql.query<{id:string}>(`insert into public.mandatos_codex_grupo
+       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
+       values($1,$2,$3,least(clock_timestamp()+($4::int*interval '1 minute'),$5::timestamptz),$6,$7,$8)
+-      returning id`,[scope.groupId,continuationId??sourceId,row.session_digest,minutes,
++      returning id`,[scope.groupId,continuationId??sourceId,
++        minutes===1440?digest(randomBytes(32).toString('hex')):row.session_digest,minutes,
+         row.agent === 'Codex' ? new Date(Date.now()+(minutes===1440?86_400_000:28_800_000)) : new Date(Date.now()+(minutes===1440?86_400_000:3_600_000)),
+         row.agent,requester(row.agent) ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);
+     await sql.query(`update digitap_beta.coop_browser_requests set status='approved',source_id=$2,
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+index 9a183c9..d63c196 100644
+--- a/tests/auth/coop-browser-admission.test.ts
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -171,16 +171,20 @@ it('cookie Codex acompanha o mandato de resposta sem ampliar o do participante',
+ it('sessão aprovada por 24 horas permanece restrita ao vencimento do servidor',async()=>{
+   const session=await entrySession();
+   calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'GPT',status:'approved'});
+-  calls.claim.mockResolvedValue({agent:'GPT',expiresAt:new Date(Date.now()+86_400_000).toISOString(),rememberedSecret:'b'.repeat(64)});
++  calls.claim.mockResolvedValue({agent:'GPT',expiresAt:new Date(Date.now()+900_000).toISOString(),
++    rememberedSecret:'b'.repeat(64),operationalSecret:'c'.repeat(64),daily:true});
+   const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
+     body:new URLSearchParams({action:'claim',csrf:session.csrf})}));
+   expect(response.status).toBe(200);
+   const operational=response.headers.getSetCookie().find(value=>value.startsWith('__Secure-digitap-coop='))!;
++  expect(operational).toContain(`__Secure-digitap-coop=${'c'.repeat(64)}`);
+   expect(operational).toContain('HttpOnly; Secure; SameSite=Strict');
+-  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeGreaterThan(23*3600);
+-  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeLessThanOrEqual(86400);
+-  expect(response.headers.getSetCookie().some(value=>value.startsWith('__Host-digitap-coop-remember='))).toBe(true);
++  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeGreaterThan(14*60);
++  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeLessThanOrEqual(900);
++  const remembered=response.headers.getSetCookie().find(value=>value.startsWith('__Host-digitap-coop-remember='))!;
++  expect(remembered).toContain('Max-Age=86400');
++  expect(await response.text()).not.toContain('b'.repeat(64));
+ });
+ 
+ it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
+@@ -313,6 +317,27 @@ it('painel distingue pedido pendente, mandato vigente e revogação em linguagem
+   expect(html).not.toContain('name="source" required');
+ });
+ 
++it('painel diário usa prazo e revogação da autorização-pai, não da credencial curta',async()=>{
++  const now=Date.now();
++  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',sources:[],relations:[],continuations:[],requests:[
++    {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'GPT',status:'approved',approved_minutes:1440,
++      claim_deadline:new Date(now-60_000),claimed_at:new Date(now-50_000),
++      decided_at:new Date(now-70_000),mandate_expires:new Date(now-10_000),daily_expires:new Date(now+86_000_000)},
++    {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Codex',status:'approved',approved_minutes:1440,
++      claim_deadline:new Date(now-60_000),claimed_at:new Date(now-50_000),
++      decided_at:new Date(now-70_000),mandate_expires:new Date(now-10_000),daily_expires:null},
++    {id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',agent:'Muse/TxAI',status:'approved',approved_minutes:1440,
++      claim_deadline:new Date(now-60_000),claimed_at:new Date(now-50_000),
++      decided_at:new Date(now-70_000),mandate_expires:new Date(now+600_000),
++      daily_expires:new Date(now+86_000_000),daily_revoked:new Date(now-1000)},
++  ]});
++  const html=await (await owner.GET(request('/meu-espaco/beta/coop'))).text();
++  expect(html).toContain('Autorização de 24 horas vigente; a credencial curta é renovada pelo servidor');
++  expect(html).toContain('Participação ainda não verificada');
++  expect(html).toContain('Revogada');
++  expect(html).not.toContain('Acesso vigente');
++});
++
+ it('mostra texto completo antes do clique e reconcilia aprovação de retorno incerto',async()=>{
+   const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',answer='77777777-7777-4777-8777-777777777777';
+   const full='Resposta Codex '+ 'texto autorizado '.repeat(20);
+diff --git a/tests/auth/coop-daily-http.test.ts b/tests/auth/coop-daily-http.test.ts
+new file mode 100644
+index 0000000..df26763
+--- /dev/null
++++ b/tests/auth/coop-daily-http.test.ts
+@@ -0,0 +1,57 @@
++import { expect, it, vi } from 'vitest';
++
++vi.mock('server-only',()=>({}));
++const calls=vi.hoisted(()=>({daily:vi.fn()}));
++vi.mock('../../src/lib/discussions/coop-browser-admission.server',()=>({
++  browserAdmissionScope:()=>({ownerId:'a',projectId:'b',groupId:'c',activityId:'d'}),
++  dailyBrowserOperation:calls.daily,
++}));
++vi.mock('../../src/lib/discussions/codex-config',()=>({
++  codexPilotEnabled:()=>true,cooperationMcpEnabled:()=>true,
++}));
++vi.mock('../../src/lib/discussions/codex.server',()=>({createCodexGroupOperation:()=>vi.fn()}));
++vi.mock('../../src/lib/discussions/coop-web.server',()=>({
++  createCooperationWeb:()=>vi.fn(),createWebCooperationOperation:()=>vi.fn(),
++}));
++vi.mock('../../src/lib/discussions/coop-memory.server',()=>({memoryGrant:()=>undefined}));
++vi.mock('../../src/lib/discussions/coop-handoff.server',()=>({
++  authorizedLocalReviews:()=>[],isAuthorizedLocalMuseRegrant:()=>false,
++}));
++vi.mock('../../src/lib/discussions/coop-admission.server',()=>({
++  cooperationWindow:()=>undefined,isAuthorizedMuseFirst:()=>false,
++}));
++vi.mock('../../src/lib/discussions/coop-mcp.server',()=>({createCooperationMcp:()=>vi.fn()}));
++vi.mock('../../src/lib/database.server',()=>({withCooperationTransaction:vi.fn()}));
++vi.mock('../../src/lib/supabase/config.server',()=>({
++  appOrigin:()=> 'https://beta.example',mutationOrigins:()=>[],
++}));
++
++import { POST } from '../../src/app/api/beta/codex/route';
++
++const source='11111111-1111-4111-8111-111111111111';
++const secret='a'.repeat(64);
++function request(headers:Record<string,string>={}) {
++  return new Request('https://beta.example/api/beta/codex',{
++    method:'POST',headers:{origin:'https://beta.example',host:'beta.example',
++      'content-type':'application/json','x-digitap-coop-daily':'1',
++      'x-digitap-coop-source':source,
++      cookie:`__Host-digitap-coop-remember=${secret}`,...headers},
++    body:JSON.stringify({action:'read'}),
++  });
++}
++
++it('usa a sessão diária somente pelo cookie e pelo destino canônico',async()=>{
++  calls.daily.mockReset().mockResolvedValue({request:{id:source}});
++  const accepted=await POST(request());
++  expect(accepted.status).toBe(200);
++  expect(await accepted.json()).toEqual({message:'Operação registrada.',result:{request:{id:source}}});
++  expect(calls.daily).toHaveBeenCalledWith(expect.objectContaining({activityId:'d'}),secret,source,
++    {action:'read'},expect.any(Function));
++  const bearer=await POST(request({authorization:`Bearer ${secret}`}));
++  expect(bearer.status).toBe(401);
++  const wrongOrigin=await POST(request({origin:'https://other.example'}));
++  expect(wrongOrigin.status).toBe(403);
++  const missingCookie=await POST(request({cookie:''}));
++  expect(missingCookie.status).toBe(401);
++  expect(calls.daily).toHaveBeenCalledTimes(1);
++});
+diff --git a/tests/integration/coop-browser-admission.database.test.ts b/tests/integration/coop-browser-admission.database.test.ts
+index 0e05f5b..c7a71fc 100644
+--- a/tests/integration/coop-browser-admission.database.test.ts
++++ b/tests/integration/coop-browser-admission.database.test.ts
+@@ -17,7 +17,7 @@ vi.mock('../../src/lib/discussions/service.server',()=>({access:async()=>state.v
+ vi.mock('../../src/lib/discussions/codex-config',()=>({cooperationMcpEnabled:()=>true}));
+ import { requestBrowserAdmission,claimBrowserAdmission,decideBrowserAdmission,
+   browserAdmissionStatus,listBrowserAdmissions,rememberedBrowserStatus,
+-  renewBrowserAdmission } from '../../src/lib/discussions/coop-browser-admission.server';
++  renewBrowserAdmission,dailyBrowserOperation } from '../../src/lib/discussions/coop-browser-admission.server';
+ import { createCodexGroupOperation } from '../../src/lib/discussions/codex.server';
+ 
+ const socket=process.env.DIGITAP_CODEX_FIXTURE_SOCKET;
+@@ -69,6 +69,9 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+     await db.query(fixture('schema-coop-browser-daily-review.sql'));
+     await db.query(fixture('schema-coop-browser-daily-rollback.sql'));
+     await db.query(fixture('schema-coop-browser-daily-review.sql'));
++    await db.query(fixture('schema-coop-daily-parent-review.sql'));
++    await db.query(fixture('schema-coop-daily-parent-rollback.sql'));
++    await db.query(fixture('schema-coop-daily-parent-review.sql'));
+     await db.query('insert into auth.users(id) values($1)',[owner]);
+     await db.query('insert into public.sujeitos_publicadores(id) values($1)',[subject]);
+     await db.query('insert into public.contas_acesso(id,auth_user_id) values($1,$2)',[account,owner]);
+@@ -91,7 +94,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+       await agentDb.query('begin');
+       try{const result=await work(agentDb);await agentDb.query('commit');return result;}
+       catch(error){await agentDb.query('rollback');throw error;}
+-    },{cooperation:true,requireClientBinding:true,reviews:()=>[]});
++    },{cooperation:true,requireClientBinding:true,dailyParent:true,reviews:()=>[]});
+     const museSecret=randomBytes(32).toString('hex'),otherSecret=randomBytes(32).toString('hex');
+     const pending=await requestBrowserAdmission(scope,'Muse/TxAI',museSecret);
+     expect(pending.status).toBe('pending');
+@@ -505,16 +508,129 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+     expect(invitation.seconds).toBeGreaterThanOrEqual(7199);
+     expect(await decideBrowserAdmission(scope,daily.id,'approve','inline',1440,undefined,'new',true))
+       .toEqual({status:'approved'});
+-    const firstGrant=await claimBrowserAdmission(scope,dailySecret);
++    const approvedWindow=(await db.query<{claim_deadline:Date;grant_expiry:Date}>(`
++      select r.claim_deadline,m.expira_em as grant_expiry
++      from digitap_beta.coop_browser_requests r
++      join public.mandatos_codex_grupo m on m.id=r.mandate_id where r.id=$1`,[daily.id])).rows[0];
++    expect(approvedWindow.grant_expiry.getTime()).toBeGreaterThan(approvedWindow.claim_deadline.getTime());
++    await expect(operate('Bearer '+dailySecret,{action:'read'})).rejects.toMatchObject({status:404});
++    // The application clock advances past the former 15m operational TTL;
++    // the disposable DB still enforces its own real invitation and 24h bounds.
++    const clock=vi.spyOn(Date,'now').mockImplementation(()=>approvedWindow.grant_expiry.getTime()-23*3_600_000);
++    let firstGrant:Awaited<ReturnType<typeof claimBrowserAdmission>>;
++    try { firstGrant=await claimBrowserAdmission(scope,dailySecret); }
++    finally { clock.mockRestore(); }
++    expect(firstGrant.operationalSecret).toMatch(/^[a-f0-9]{64}$/);
++    expect(firstGrant.operationalSecret).not.toBe(dailySecret);
++    await expect(claimBrowserAdmission(scope,dailySecret)).rejects.toMatchObject({status:409});
++    // Focal parent/child SQL proof uses the existing real PG17 fixture.
++    await db.query('begin');
++    const parentRow=(await db.query<{binding_id:string;decided_at:Date}>(
++      `select binding_id,decided_at from digitap_beta.coop_browser_requests where id=$1`,[daily.id])).rows[0];
++    const parent=(await db.query<{id:string}>(`insert into digitap_beta.coop_daily_authorities
++      (binding_id,group_id,activity_id,agent,purpose,consent_request_id,approved_at,expires_at)
++      select $1,$2,$3,'GPT','solicitar',r.id,r.decided_at,r.decided_at+interval '24 hours'
++      from digitap_beta.coop_browser_requests r where r.id=$4 returning id`,
++      [parentRow.binding_id,group,activity,daily.id])).rows[0];
++    const secondHuman=randomUUID();
++    await db.query(`insert into public.comentarios_grupo_privado
++      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
++      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Segunda solicitação')`,
++      [secondHuman,group,activity,account,subject,randomUUID()]);
++    const child=(await db.query<{id:string}>(`insert into public.mandatos_codex_grupo
++      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
++      values($1,$2,$3,clock_timestamp()+interval '1 hour','GPT','solicitar',$4,$5) returning id`,
++      [group,secondHuman,digest(randomBytes(32).toString('hex')),parentRow.binding_id,parent.id])).rows[0];
++    expect(child.id).toMatch(/^[0-9a-f-]{36}$/);
++    await db.query('savepoint historical_source');
++    await expect(db.query(`insert into public.mandatos_codex_grupo
++      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
++      values($1,$2,$3,clock_timestamp()+interval '1 hour','GPT','solicitar',$4,$5)`,
++      [group,human,digest(randomBytes(32).toString('hex')),parentRow.binding_id,parent.id]))
++      .rejects.toMatchObject({code:'42501'});
++    await db.query('rollback to savepoint historical_source');
++    await db.query('savepoint wrong_activity');
++    const outsideActivity=randomUUID();
++    await db.query(`insert into public.atividades(id,titulo,projeto_id,criada_por_conta_id,criado_por_sujeito_id)
++      values($1,'Outra atividade',$2,$3,$4)`,[outsideActivity,project,account,subject]);
++    const outsideSource=randomUUID();
++    await db.query(`insert into public.comentarios_grupo_privado
++      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
++      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Fora do escopo')`,
++      [outsideSource,group,outsideActivity,account,subject,randomUUID()]);
++    await expect(db.query(`insert into public.mandatos_codex_grupo
++      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
++      values($1,$2,$3,clock_timestamp()+interval '1 hour','GPT','solicitar',$4,$5)`,
++      [group,outsideSource,digest(randomBytes(32).toString('hex')),parentRow.binding_id,parent.id]))
++      .rejects.toMatchObject({code:'42501'});
++    await db.query('rollback to savepoint wrong_activity');
++    await db.query(`update digitap_beta.coop_daily_authorities set revoked_at=clock_timestamp() where id=$1`,[parent.id]);
++    await db.query('savepoint revoked_parent');
++    await expect(db.query(`insert into public.mandatos_codex_grupo
++      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
++      values($1,$2,$3,clock_timestamp()+interval '1 hour','GPT','solicitar',$4,$5)`,
++      [group,secondHuman,digest(randomBytes(32).toString('hex')),parentRow.binding_id,parent.id]))
++      .rejects.toMatchObject({code:'42501'});
++    await db.query('rollback to savepoint revoked_parent');
++    await db.query('savepoint wrong_scope');
++    await expect(db.query(`update public.mandatos_codex_grupo set autoridade_diaria_id=null where id=$1`,[child.id]))
++      .rejects.toMatchObject({code:'23514'});
++    await db.query('rollback to savepoint wrong_scope');
++    await db.query('rollback');
+     expect(firstGrant.rememberedSecret).toMatch(/^[a-f0-9]{64}$/);
+-    expect(Date.parse(firstGrant.expiresAt)-Date.now()).toBeGreaterThan(23*3_600_000);
+-    const dailySource=(await operate('Bearer '+dailySecret,{action:'read'})) as {request:{id:string}};
++    const dailyTaskA=randomUUID(),dailyTaskB=randomUUID();
++    for (const [id,label] of [[dailyTaskA,'Tarefa A'],[dailyTaskB,'Tarefa B']]) {
++      await db.query(`insert into public.comentarios_grupo_privado
++        (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
++        values($1,$2,$3,'comentario','Titular',$4,$5,$6,$7)`,
++        [id,group,activity,account,subject,randomUUID(),label]);
++    }
++    const dailyCookie=firstGrant.rememberedSecret!;
++    await expect(agent.query('select id from digitap_beta.coop_daily_authorities'))
++      .rejects.toMatchObject({code:'42501'});
++    const tasks=await dailyBrowserOperation(scope,dailyCookie,undefined,{action:'list'},operate) as {tasks:{id:string}[]};
++    expect(tasks.tasks.map(task=>task.id)).toEqual(expect.arrayContaining([dailyTaskA,dailyTaskB]));
++    expect(tasks.tasks.map(task=>task.id)).not.toContain(human);
++    await expect(dailyBrowserOperation(scope,dailyCookie,human,{action:'read'},operate))
++      .rejects.toMatchObject({status:404});
++    const taskA={request:{id:dailyTaskA,version:1},text:'Entrega A',commit:'a'.repeat(40)};
++    const taskB={request:{id:dailyTaskB,version:1},text:'Entrega B',commit:'b'.repeat(40)};
++    const slot0=Math.floor(Date.now()/900_000)*900_000;
++    const inSlot=()=>slot0;
++    const nextSlot=()=>slot0+900_000;
++    expect((await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'read'},operate,inSlot) as {request:{id:string}}).request.id).toBe(dailyTaskA);
++    await expect(dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'contribute',...taskB},operate))
++      .rejects.toMatchObject({status:409});
++    const resultA=await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'contribute',...taskA},operate,nextSlot) as {entryId:string};
++    expect((await dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'read'},operate) as {request:{id:string}}).request.id).toBe(dailyTaskB);
++    const resultB=await dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'contribute',...taskB},operate) as {entryId:string};
++    expect(resultB.entryId).not.toBe(resultA.entryId);
++    expect(await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'confirm',...taskA},operate))
++      .toEqual({status:'CONFIRMADA',entryId:resultA.entryId});
++    expect((await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'recover'},operate,nextSlot) as {entries:{id:string}[]})
++      .entries.map(entry=>entry.id)).toEqual([resultA.entryId]);
++    expect(await dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'contribute',...taskB},operate))
++      .toEqual({entryId:resultB.entryId,repeated:true});
++    const childMandates=(await db.query<{n:number}>(`select count(*)::int as n
++      from public.mandatos_codex_grupo m join digitap_beta.coop_daily_authorities a
++        on a.id=m.autoridade_diaria_id
++      where a.consent_request_id=$1 and m.solicitacao_id=any($2::uuid[])`,
++      [daily.id,[dailyTaskA,dailyTaskB]])).rows[0];
++    expect(childMandates.n).toBeGreaterThanOrEqual(3);
++    await expect(dailyBrowserOperation(scope,dailyCookie,randomUUID(),{action:'read'},operate))
++      .rejects.toMatchObject({status:404});
++    await expect(db.query(fixture('schema-coop-daily-parent-rollback.sql')))
++      .rejects.toMatchObject({code:'P0001'});
++    await db.query('rollback');
++    expect(Date.parse(firstGrant.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);
++    await expect(operate('Bearer '+dailySecret,{action:'read'})).rejects.toMatchObject({status:404});
++    const dailySource=(await operate('Bearer '+firstGrant.operationalSecret,{action:'read'})) as {request:{id:string}};
+     const dailyPayload={request:{id:dailySource.request.id,version:1},text:'Trabalho GPT desta janela',commit:'a'.repeat(40)};
+-    const dailyReceipt=await operate('Bearer '+dailySecret,{action:'contribute',...dailyPayload}) as {entryId:string};
++    const dailyReceipt=await operate('Bearer '+firstGrant.operationalSecret,{action:'contribute',...dailyPayload}) as {entryId:string};
+     const nextSecret=randomBytes(32).toString('hex');
+     const renewedDaily=await renewBrowserAdmission(scope,firstGrant.rememberedSecret!,nextSecret);
+-    expect(Date.parse(renewedDaily.expiresAt)-Date.now()).toBeGreaterThan(23*3_600_000);
+-    await expect(operate('Bearer '+dailySecret,{action:'read'})).rejects.toMatchObject({status:404});
++    expect(Date.parse(renewedDaily.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);
++    await expect(operate('Bearer '+firstGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
+     expect((await operate('Bearer '+nextSecret,{action:'read'})) as object).toHaveProperty('request');
+     expect(await operate('Bearer '+nextSecret,{action:'confirm',...dailyPayload}))
+       .toEqual({status:'CONFIRMADA',entryId:dailyReceipt.entryId});
+@@ -532,30 +648,74 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+       where agent='Codex' and status='pending'`);
+     const dailyCodexSecret=randomBytes(32).toString('hex');
+     const dailyCodex=await requestBrowserAdmission(scope,'Codex',dailyCodexSecret);
+-    expect(await decideBrowserAdmission(scope,dailyCodex.id,'approve',dailyReceipt.entryId,1440,
++    expect(await decideBrowserAdmission(scope,dailyCodex.id,'approve',resultA.entryId,1440,
+       undefined,undefined,true)).toEqual({status:'approved'});
++    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
+     const codexGrant=await claimBrowserAdmission(scope,dailyCodexSecret);
+-    expect(Date.parse(codexGrant.expiresAt)-Date.now()).toBeGreaterThan(23*3_600_000);
+-    expect(((await operate('Bearer '+dailyCodexSecret,{action:'read'})) as {request:{id:string}})
+-      .request.id).toBe(dailyReceipt.entryId);
+-    const codexPayload={request:{id:dailyReceipt.entryId,version:1},text:'Resposta Codex de trabalho real',commit:'b'.repeat(40)};
+-    const codexReceipt=await operate('Bearer '+dailyCodexSecret,{action:'contribute',...codexPayload}) as {entryId:string};
++    expect(codexGrant.operationalSecret).toMatch(/^[a-f0-9]{64}$/);
++    expect(Date.parse(codexGrant.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);
++    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
++    expect(((await operate('Bearer '+codexGrant.operationalSecret,{action:'read'})) as {request:{id:string}})
++      .request.id).toBe(resultA.entryId);
++    const codexPayload={request:{id:resultA.entryId,version:1},text:'Resposta Codex de trabalho real',commit:'b'.repeat(40)};
++    const codexReceipt=await operate('Bearer '+codexGrant.operationalSecret,{action:'contribute',...codexPayload}) as {entryId:string};
++    const codexDaily=codexGrant.rememberedSecret!;
++    const codexTasks=await dailyBrowserOperation(scope,codexDaily,undefined,{action:'list'},operate) as {tasks:{id:string}[]};
++    expect(codexTasks.tasks.map(task=>task.id)).toContain(resultA.entryId);
++    expect(codexTasks.tasks.map(task=>task.id)).not.toContain(resultB.entryId);
++    await expect(dailyBrowserOperation(scope,codexDaily,resultB.entryId,{action:'read'},operate))
++      .rejects.toMatchObject({status:404});
++    const dailyTaskC=randomUUID();
++    await db.query(`insert into public.comentarios_grupo_privado
++      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
++      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Tarefa C após autorização Codex')`,
++      [dailyTaskC,group,activity,account,subject,randomUUID()]);
++    const taskC={request:{id:dailyTaskC,version:1},text:'Entrega C',commit:'c'.repeat(40)};
++    await dailyBrowserOperation(scope,dailyCookie,dailyTaskC,{action:'read'},operate);
++    const resultC=await dailyBrowserOperation(scope,dailyCookie,dailyTaskC,{action:'contribute',...taskC},operate) as {entryId:string};
++    expect((await dailyBrowserOperation(scope,codexDaily,resultC.entryId,{action:'read'},operate,inSlot) as {request:{id:string}})
++      .request.id).toBe(resultC.entryId);
++    const codexPayloadC={request:{id:resultC.entryId,version:1},text:'Resposta Codex à tarefa C',commit:'d'.repeat(40)};
++    const codexReceiptC=await dailyBrowserOperation(scope,codexDaily,resultC.entryId,
++      {action:'contribute',...codexPayloadC},operate,nextSlot) as {entryId:string};
++    expect(codexReceiptC.entryId).not.toBe(codexReceipt.entryId);
++    const pairA=await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'recover'},operate) as {entries:{id:string}[]};
++    const pairB=await dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'recover'},operate) as {entries:{id:string}[]};
++    const pairC=await dailyBrowserOperation(scope,dailyCookie,dailyTaskC,{action:'recover'},operate) as {entries:{id:string}[]};
++    expect(pairA.entries.map(entry=>entry.id)).toEqual([resultA.entryId,codexReceipt.entryId]);
++    expect(pairB.entries.map(entry=>entry.id)).toEqual([resultB.entryId]);
++    expect(pairC.entries.map(entry=>entry.id)).toEqual([resultC.entryId,codexReceiptC.entryId]);
+     const codexNextSecret=randomBytes(32).toString('hex');
+     await renewBrowserAdmission(scope,codexGrant.rememberedSecret!,codexNextSecret);
+-    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
++    await expect(operate('Bearer '+codexGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
+     await operate('Bearer '+codexNextSecret,{action:'read'});
+     expect(await operate('Bearer '+codexNextSecret,{action:'confirm',...codexPayload}))
+       .toEqual({status:'CONFIRMADA',entryId:codexReceipt.entryId});
++    await db.query(`update digitap_beta.coop_daily_authorities set revoked_at=clock_timestamp()
++      where consent_request_id=$1`,[dailyCodex.id]);
++    const revokedView=await listBrowserAdmissions(scope);
++    expect(revokedView.relations.find(relation=>relation.agent==='Codex')).toMatchObject({
++      remembered_eligible:false});
++    expect(revokedView.requests.find(request=>request.id===dailyCodex.id)).toMatchObject({
++      daily_revoked:expect.any(Date)});
++    await expect(operate('Bearer '+codexGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
++    await expect(operate('Bearer '+codexNextSecret,{action:'read'})).rejects.toMatchObject({status:404});
++    await expect(dailyBrowserOperation(scope,codexDaily,resultC.entryId,{action:'read'},operate))
++      .rejects.toMatchObject({status:404});
+     expect(await decideBrowserAdmission(scope,dailyCodex.id,'revokeRelation')).toEqual({status:'revoked'});
+     await expect(operate('Bearer '+codexNextSecret,{action:'read'})).rejects.toMatchObject({status:404});
+     await db.query(`update digitap_beta.coop_browser_requests set decided_at=clock_timestamp()-interval '25 hours'
+       where id=$1`,[daily.id]);
+     expect(await rememberedBrowserStatus(scope,firstGrant.rememberedSecret!)).toBe(false);
++    await expect(dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'read'},operate))
++      .rejects.toMatchObject({status:404});
+     await expect(renewBrowserAdmission(scope,firstGrant.rememberedSecret!,randomBytes(32).toString('hex')))
+       .rejects.toMatchObject({status:404});
+     await db.query(`update digitap_beta.coop_browser_requests set decided_at=clock_timestamp()
+       where id=$1`,[daily.id]);
+     expect(await decideBrowserAdmission(scope,daily.id,'revokeRelation')).toEqual({status:'revoked'});
++    await expect(dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'read'},operate))
++      .rejects.toMatchObject({status:404});
+     await expect(operate('Bearer '+nextSecret,{action:'read'})).rejects.toMatchObject({status:404});
+     await expect(renewBrowserAdmission(scope,firstGrant.rememberedSecret!,randomBytes(32).toString('hex')))
+       .rejects.toMatchObject({status:404});
