@@ -78,6 +78,13 @@ reconciliar patrimônio comum no Engineering Close já previsto. Sem novidade,
 declarar nenhuma nova memória necessária. Curadoria sanitizada, autoridade,
 privacidade, segregação de ambientes e portões existentes continuam obrigatórios.
 
+### Fechamento progressivo e saída de repetição
+
+- No primeiro incremento material, abra ou atualize o registro de fechamento já usado pela missão. A cada mudança que afete a retomada, acrescente somente o delta. Guarde referência à versão ou diff, prova e resultado observados, limites, pendência e próximo ato executável. Referencie recibos existentes. Sem atualização por mensagem nem commit obrigatório por etapa.
+- Se uma prova falhar e o código mudar, mantenha o resultado ligado à versão ensaiada. Marque a correção como **sem reconfirmação** até haver evidência sobre os bytes corrigidos. Recupere os PASS ainda válidos e selecione só o caso falho e regressões afetadas.
+- Antes de repetir uma consulta, teste ou informe, identifique o que mudou ou qual decisão o resultado pode alterar. Se nada mudou, execute a próxima ação útil autorizada. Se depender de evento externo, de recurso indisponível ou de autorização, registre a condição de retomada uma vez e pare. Respeite vigias de segurança e esperas limitadas já autorizadas.
+- Ao receber ordem de encerrar ou sinal de esgotamento, priorize o fechamento seguro e salve imediatamente o checkpoint parcial, mesmo sem manifesto completo. Se não puder gravar, devolva um único recibo sanitizado com o que ficou sem persistir. Não mantenha o GOAL em repetição para obter PASS. Na retomada, comece pela primeira lacuna registrada.
+
 ### Continuidade operacional e acionamento cooperativo
 
 No fechamento de um ciclo cooperativo, além do contexto, preservar no instrumento
