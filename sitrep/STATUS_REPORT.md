@@ -1,4 +1,5 @@
 <!-- cons01:current:start -->
+- Muse/TxAI PASS focal #8136750788 para diagnóstico; próxima janela requer autorização nova, pois a anterior encerrou. Gate-off 401.
 - Revisão focal interna PASS do diagnóstico, #8136723223; resposta do cliente GPT/Muse ainda pendente. Gate-off HTTP 401.
 - Probe real do runner em `launchd` com HTTP local PASS; job removido. Diagnóstico inclui validação do resultado antes de POST; 9/9 testes focais PASS. Causa anterior ainda não demonstrável.
 - Diagnóstico focal local de falha pós-claim: arquivo privado sanitizado; 8/8 testes afetados PASS. Causa do ensaio encerrado indeterminada.
