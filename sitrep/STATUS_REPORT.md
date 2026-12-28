@@ -1,4 +1,6 @@
 <!-- cons01:current:start -->
+- 28/12 02:30–02:43 UTC: nova janela ASTRA teve Muse aprovado e pendência real, Codex aprovado e leitura exata; `launchd`/Journal claim PASS, inferência resultou `CONTRIBUTION_SCOPE` antes de escrita. Sem recibo Codex; 10/10 INCONCLUSIVE. Fechamento automático completo e negativo: gate-off, mandatos Muse/Codex revogados, vigia removido, segredos temporários apagados. PR #8137085838.
+- GOAL HTTP cotidiano Luna–GPT Sol Instant: resposta inicial na PR #8137059062. Alteração local de contrato 24h em qualificação (pedido pendente, mandato e sessão): banco isolado, rollback condicionado, HTTP 18/18, runner 9/9, typecheck, lint focal e build PASS. Ainda sem revisão/implantação; Beta gate-off. Não há pedido GPT novo. Próximo portão: publicar bytes exatos, revisão focal e autorização hospedada única com encerramento de gate de 24h.
 - Muse/TxAI PASS focal #8136750788 para diagnóstico; próxima janela requer autorização nova, pois a anterior encerrou. Gate-off 401.
 - Revisão focal interna PASS do diagnóstico, #8136723223; resposta do cliente GPT/Muse ainda pendente. Gate-off HTTP 401.
 - Probe real do runner em `launchd` com HTTP local PASS; job removido. Diagnóstico inclui validação do resultado antes de POST; 9/9 testes focais PASS. Causa anterior ainda não demonstrável.
