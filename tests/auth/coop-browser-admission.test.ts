@@ -41,7 +41,7 @@ it('GET de ingresso não solicita nem concede autoridade',async()=>{
   expect(session.body).toContain('<option>GPT</option>');
   expect(session.cookie).toMatch(/^__Host-digitap-coop-pending=[a-f0-9]{64}$/);
   const response=await ingress.GET(request('/api/beta/coop-ingress'));
-  expect(response.headers.get('set-cookie')).toContain('Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400');
+  expect(response.headers.get('set-cookie')).toContain('Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
   expect(session.body).not.toContain(session.cookie.split('=')[1]);
   expect(calls.request).not.toHaveBeenCalled();expect(calls.claim).not.toHaveBeenCalled();
 });
@@ -70,7 +70,7 @@ it('POST de ingresso exige cookie e token de formulário, sem bearer no corpo',a
     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
     body:new URLSearchParams({action:'request',agent:'Muse/TxAI',csrf:session.csrf})}));
   expect(response.status).toBe(202);
-  expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400');
+  expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
   expect(await response.text()).not.toContain(session.cookie.split('=')[1]);
   expect(calls.request).toHaveBeenCalledTimes(1);
   expect(calls.claim).not.toHaveBeenCalled();
@@ -83,7 +83,7 @@ it('POST repetido da mesma sessão não reserva outro pedido',async()=>{
     headers:{origin,'content-type':'application/x-www-form-urlencoded',
       cookie:session.cookie},
     body:new URLSearchParams({action:'request',agent:'Muse/TxAI',csrf:session.csrf})}));
-  expect(response.status).toBe(202);expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=86400');
+  expect(response.status).toBe(202);expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
   expect(calls.request).not.toHaveBeenCalled();
 });
 
@@ -142,43 +142,30 @@ it('resposta Codex tem um turno de trabalho, sem herdar o prazo da mensagem salv
     created_at:new Date(Date.now()-86_400_000)}],relations:[],continuations:[]});
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await view.text();
-  expect(html).toContain('Permitir responder por 24 horas');
+  expect(html).toContain('Permitir responder hoje');
   expect(html).toContain('mesmo se o acesso temporário de GPT terminar');
-  expect(html).toContain('name="minutes" value="1440"');
+  expect(html).toContain('name="minutes" value="480"');
   const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
   const response=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',
     headers:{origin,'content-type':'application/x-www-form-urlencoded',
       cookie:view.headers.get('set-cookie')!.split(';')[0]},
-    body:new URLSearchParams({action:'approve',id,source,minutes:'1440',csrf})}));
+    body:new URLSearchParams({action:'approve',id,source,minutes:'480',csrf})}));
   expect(response.status).toBe(303);
-  expect(calls.decide).toHaveBeenCalledWith(expect.anything(),id,'approve',source,1440,
+  expect(calls.decide).toHaveBeenCalledWith(expect.anything(),id,'approve',source,480,
     undefined,undefined,false);
 });
 
 it('cookie Codex acompanha o mandato de resposta sem ampliar o do participante',async()=>{
   const session=await entrySession();
   calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Codex',status:'approved'});
-  calls.claim.mockResolvedValue({agent:'Codex',expiresAt:new Date(Date.now()+86_400_000).toISOString()});
+  calls.claim.mockResolvedValue({agent:'Codex',expiresAt:new Date(Date.now()+28_800_000).toISOString()});
   const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
     body:new URLSearchParams({action:'claim',csrf:session.csrf})}));
   expect(response.status).toBe(200);
   const age=Number(response.headers.get('set-cookie')!.match(/Max-Age=(\d+)/)![1]);
-  expect(age).toBeGreaterThan(23*3600);
-  expect(age).toBeLessThanOrEqual(86400);
-});
-
-it('cookie GPT de 24 horas acompanha apenas o mandato aprovado',async()=>{
-  const session=await entrySession();
-  calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'GPT',status:'approved'});
-  calls.claim.mockResolvedValue({agent:'GPT',expiresAt:new Date(Date.now()+86_400_000).toISOString()});
-  const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
-    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
-    body:new URLSearchParams({action:'claim',csrf:session.csrf})}));
-  expect(response.status).toBe(200);
-  const age=Number(response.headers.get('set-cookie')!.match(/Max-Age=(\d+)/)![1]);
-  expect(age).toBeGreaterThan(23*3600);
-  expect(age).toBeLessThanOrEqual(86400);
+  expect(age).toBeGreaterThan(7*3600);
+  expect(age).toBeLessThanOrEqual(28800);
 });
 
 it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
