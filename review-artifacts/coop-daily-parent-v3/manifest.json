@@ -1,0 +1,34 @@
+{
+  "base": "d891f6f",
+  "candidate": "22c2981b3886e96ba21aa45fb205df49f2a381ef",
+  "tree": "ccb0786b9d10d3407579891dfe78210fd400fb03",
+  "supersedes": [
+    "9614826",
+    "de61a97"
+  ],
+  "scope": "local only; Beta gate off; no hosted migration or deployment",
+  "diffs": {
+    "daily-parent-composition.diff": "63bb710adaf9c07487ac166527939ae256e9883d30bd266a8a386a5ad90e137a",
+    "daily-parent-focal.diff": "a2f3b4ee06f9fe775938f3da1a7768cdc9579f87803bedd63ce6b7bd1aa6c90b"
+  },
+  "files": {
+    "operations/private-community/schema-coop-daily-parent-review.sql": "e7e9063745de0dbe97d376d4c41ffe2e3b221b348f03ae1904b965cff3e51a00",
+    "operations/private-community/schema-coop-daily-parent-rollback.sql": "0ed157a5c58adda86bad0ae25b17dad9d4b6877277ca931e167e3094c5ce793b",
+    "src/app/api/beta/codex/route.ts": "cf341ddfe2ea99e9b06e1c0c33a567103d2151a09ca74910522a9f9cb7d036b7",
+    "src/app/api/beta/coop-ingress/route.ts": "13b2ea97ab7c335df4f6a23cd920d52e35b09038bc7b23673a4c2023707b73ee",
+    "src/app/meu-espaco/beta/coop/route.ts": "1b8e12843c41a90ffed7db4bc3a5918e7a8e9cb87a8d52b042968127a3be1848",
+    "src/lib/discussions/codex.server.ts": "f2c876ed200a60edd94628cb4ea7ba5a7db99ee84e9380f6b0971d74297b69f0",
+    "src/lib/discussions/coop-browser-admission.server.ts": "f940701197460d541108368189e2dbec340d272064b859409c5c59ce442cdc41",
+    "tests/auth/coop-daily-http.test.ts": "d3d7d1c1803a25f93f93c90d45e5647a191d6083d4549fe474fcc23dce2b1cee",
+    "tests/auth/coop-browser-admission.test.ts": "f250c95dccb5debeff6a0d432f2ee9fc85bfddefe7cd0ec5f9599f484d3a517f",
+    "tests/integration/coop-browser-admission.database.test.ts": "20c02c9cfb46ceeb34e319cc29b4d7d553a9db54701a5ee6be06b07b4e52bf61"
+  },
+  "qualification": {
+    "postgresql": "17.12 isolated harness PASS 1/1; rollback and negative scope checks",
+    "http": "affected tests PASS 20/20",
+    "typecheck": "PASS",
+    "lint": "focal PASS",
+    "build": "Next 16.5.3 Webpack PASS"
+  },
+  "limits": "Claim after 15m verified with controlled application clock plus live PostgreSQL invitation/24h bounds; no hosted test or GPT client proof."
+}
