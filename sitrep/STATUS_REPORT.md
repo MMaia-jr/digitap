@@ -333,6 +333,10 @@ Os resultados RED originais e recibos foram preservados em armazenamento local d
 
 O aditivo estratégico de consultoria foi registrado somente no Roadmap/backlog como propostas/hipóteses pendentes. Nenhuma investigação, ferramenta, funcionalidade ou missão adicional foi ativada. Próxima realização: conferir os gates finais e apresentar o delta para autorização de versionamento complementar; nenhuma correção amplia poderes do runtime.
 
+## Cuidar de Nós — qualificação local do contrato diário
+
+`9614826` corrige o limite de uma solicitação da candidata `715b693`: pai de 24 horas por cliente/atividade e filhos exatos de 15 minutos por tarefa, com seleção e renovação interna pelo HTTP existente. PostgreSQL 17.12 descartável, teste HTTP focal, typecheck, lint focal e build Webpack PASS; manifesto e procedimentos no HANDOFF. Segurança/autoridade local: PASS focal. Cooperação real GPT Sol Instant–Luna, experiência humana e duração hospedada: NÃO DEMONSTRADAS. Beta e produção sem alteração; gate desligado. Próxima ação: revisão focal independente e, somente depois, autorização específica para migration/deploy/janela. Métricas de tempo, tokens e custo desta sessão: `null`.
+
 
 
 
