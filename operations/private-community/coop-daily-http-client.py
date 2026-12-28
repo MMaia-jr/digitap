@@ -244,7 +244,7 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
                 not isinstance(grant.get('tasks'), list):
             raise ValueError('DAILY_AUTHORITY_UNCONFIRMED')
         mandate_id = grant['mandateId']
-        if state['stage'] == 'sending' and state.get('mandate_id') != mandate_id:
+        if state.get('mandate_id') and state['mandate_id'] != mandate_id:
             raise ValueError('MANDATE_CHANGED')
         state['mandate_id'] = mandate_id
         save(state_path, state)

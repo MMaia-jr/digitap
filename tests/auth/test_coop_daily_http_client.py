@@ -243,6 +243,27 @@ class DailyClientTest(unittest.TestCase):
         self.assertEqual(result, {'status': 'CONFIRMADA', 'receipt': RECEIPT,
                                   'origin': 'local-completed-state', 'mandateId': KEY})
 
+    def test_claimed_rejects_changed_mandate_before_read_and_preserves_marker(self):
+        fingerprint = hashlib.sha256(json.dumps({'origin': self.data['origin'], 'agent': self.data['agent'],
+            'source': SOURCE, 'payload': self.data['payload'], 'deadline': 1000},
+            sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        (self.base / 'state').write_text(json.dumps({'stage': 'claimed', 'fingerprint': fingerprint,
+            'pending_cookie_sha256': hashlib.sha256(('a' * 64).encode()).hexdigest(), 'mandate_id': KEY}))
+        (self.base / 'state').chmod(0o600)
+        fake = FakeClient(self.data)
+        actions = []
+        def changed_authority(path, data=None, daily=False, source=None):
+            actions.append(data.get('action') if data else 'GET')
+            if data and data.get('action') == 'list':
+                return 200, {'result': {'agent': 'Codex', 'mandateId': RECEIPT, 'tasks': []}}
+            return 200, {'result': {'entryId': RECEIPT}}
+        fake.call = changed_authority
+        with patch.object(client_module, 'Client', return_value=fake):
+            with self.assertRaisesRegex(ValueError, 'MANDATE_CHANGED'):
+                client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(actions, ['list'])
+        self.assertEqual(json.loads((self.base / 'state').read_text())['mandate_id'], KEY)
+
     def test_sending_without_mandate_marker_is_denied(self):
         fingerprint = hashlib.sha256(json.dumps({'origin': self.data['origin'], 'agent': self.data['agent'],
             'source': SOURCE, 'payload': self.data['payload'], 'deadline': 1000},
