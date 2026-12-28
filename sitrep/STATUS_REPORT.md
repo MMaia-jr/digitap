@@ -1,4 +1,12 @@
 <!-- cons01:current:start -->
+- Candidata local `f5afd5e96c233ad1d64272051b604d496406bb8a`: mandato único por atividade por 24h, várias tarefas, claim recuperável, sessão contínua revogável, histórico restrito. Substitui v4 pai/filho.
+- PostgreSQL 17.12 1/1, HTTP 21/21, typecheck/lint focal/build PASS; ambiente descartável encerrado. Bytes/evidências: `review-artifacts/coop-daily-activity-v1/`. Engineering Close e reprodução no HANDOFF/README.
+- Próximo portão: contrarrevisão GPT e autorização hospedada específica. Sem SQL/deploy/gate novos. Cooperação diária real ainda INCONCLUSIVE; produção preservada, R$0 adicional observado.
+
+<!-- cons01:current:end -->
+
+## Checkpoint anterior preservado — substituído pela candidata por atividade
+
 - Contrarrevisão v4 substitui v3: funcional `230fa05`, manifesto `review-artifacts/coop-daily-parent-v4/`. Corrigida ainda a apresentação de relação diária após revogação do pai; PostgreSQL 17.12 1/1, HTTP afetado 20/20, typecheck e lint focal PASS. Build Webpack da versão imediatamente anterior PASS, não repetido para consulta de estado. Beta gate-off; parecer GPT e autorização hospedada ainda pendentes.
 - GOAL HTTP cotidiano, candidato local `22c2981`/manifesto v3: três impedimentos GPT A/B/C corrigidos para contrarrevisão. PostgreSQL 17.12 descartável 1/1, HTTP afetado 20/20, typecheck, lint focal e Webpack PASS; sem operação hospedada. Manifesto, limites e procedimento no HANDOFF. Beta gate desligado. Revisão focal GPT e autorização hospedada específica pendentes; cooperação diária real ainda NÃO DEMONSTRADA.
 - 28/12 02:30–02:43 UTC: nova janela ASTRA teve Muse aprovado e pendência real, Codex aprovado e leitura exata; `launchd`/Journal claim PASS, inferência resultou `CONTRIBUTION_SCOPE` antes de escrita. Sem recibo Codex; 10/10 INCONCLUSIVE. Fechamento automático completo e negativo: gate-off, mandatos Muse/Codex revogados, vigia removido, segredos temporários apagados. PR #8137085838.
@@ -43,7 +51,6 @@
 - **Realização:** GPT fez claim HTTP 200, recuperou o par histórico GPT/Codex 2/2; novo processo renovou HTTP 200 e recuperou 2/2; conversa GPT distinta usou custódia privada existente, renovou HTTP 200 e recuperou 2/2. Nenhuma nova contribuição/recibo duplicado ou segredo em chat. [PR #46 #8122659073](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8122659073), [#8122688733](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8122688733).
 - **Encerramento e limites:** GPT revogado; relação antiga negada em página de estado HTTP 200 (“A relação deste cliente terminou”), sem prova de 404 do recover com bearer antigo. Muse contatado e capaz de HTTP, mas pedido próprio expirou pendente, sem autoridade/claim. ALE local pausado; despachante histórico exige vigia local, logo acionamento autônomo não comprovado. Portabilidade da custódia fora do mesmo ambiente GPT não comprovada. Custo adicional observado R$0; tempo, tokens e faturamento final NÃO MEDIDOS.
 - **Próximo ato:** nenhum efeito hospedado pendente desta janela. Eventual novo ciclo Muse requer pedido novo e decisão individual. Engenharia deve delimitar gatilho/retorno real do cliente a partir dos contratos ALE/Despachante existentes, sem declarar autonomia antes da demonstração. Registro técnico da Beta permanece nesta branch; método comum da main não foi alterado.
-<!-- cons01:current:end -->
 
 ## Checkpoint anterior preservado (histórico)
 

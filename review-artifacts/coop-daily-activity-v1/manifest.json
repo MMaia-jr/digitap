@@ -1,0 +1,38 @@
+{
+  "base": "d891f6f",
+  "candidate": "f5afd5e96c233ad1d64272051b604d496406bb8a",
+  "tree": "5f143ac463f3da7604384d44d8e7e2d09a217cf1",
+  "supersedes": [
+    "230fa05",
+    "22c2981",
+    "9614826"
+  ],
+  "scope": "Local qualification only. No hosted SQL, deployment, gate change or new client admission.",
+  "files": {
+    "operations/private-community/schema-coop-browser-daily-review.sql": "d866810c90d7100fb81b59fe60b83d158f070025f9f0f255db3e1ae48c701b49",
+    "operations/private-community/schema-coop-browser-daily-rollback.sql": "3b7d1d6ae1947bc1ff0c0fd7a6228f0e63c8a3db28f1c6508cf06632108ba9f0",
+    "operations/private-community/schema-coop-daily-activity-review.sql": "4e5c723d74e5c19334eb8f896b9e2acd097588cd03a0ad1252fa552f2c4673e3",
+    "operations/private-community/schema-coop-daily-activity-rollback.sql": "0687ec648ec110ca298e4788db2df910078c4e8437709d20995ce3c556f72674",
+    "src/lib/discussions/codex.server.ts": "3c0309fddd1edd2a227f55bf7f447c2fdd9c7757acfa5a567da36a8c4fffb4f4",
+    "src/lib/discussions/coop-browser-admission.server.ts": "03e45eafc3b047ff1d91eaa951fabd2b5f4def3d90ccf7cb8c2439d6c6a38546",
+    "src/app/api/beta/codex/route.ts": "1488a0e5b9d309416d10e2cc4fc933d20d77b903677a1a20ad5986b507a525fe",
+    "src/app/api/beta/coop-ingress/route.ts": "ef0990d2a79f610670599d83061639b47501a647a9fb1336880037b4f15914d8",
+    "src/app/meu-espaco/beta/coop/route.ts": "7cb5775ca1187719ddeada6bcc3cd6817796c3192061e3b0a93a6c29a3e37168",
+    "tests/auth/coop-browser-admission.test.ts": "43f8d845451ec8a13638800e8bdb3cedc2efe74feda26159fc8c79d2e05f0440",
+    "tests/auth/coop-daily-http.test.ts": "d3d7d1c1803a25f93f93c90d45e5647a191d6083d4549fe474fcc23dce2b1cee",
+    "tests/integration/coop-browser-admission.database.test.ts": "7640eb0640125044aa2b542b54df5b1a6fe45843b42afc4c2b955e266f287d40",
+    "operations/private-community/README.md": "adf71e48df6cfa8bb9840d0fdacd13da6d7cf82d4be51acb740692403121b0fd"
+  },
+  "diffs": {
+    "activity-composition.diff": "8d3728633d6877451d2a2803639948f526c9137acf436219c13e097796bd50f5",
+    "activity-focal.diff": "e4bbefa1f36aa92440db71d232cc4e25534eea973e0e5ff53973655b3db84178"
+  },
+  "qualification": {
+    "postgresql": "17.12 isolated Unix-socket harness PASS 1/1, automatically stopped; final run 2026-12-28 08:25:51 BRT",
+    "http": "affected Vitest PASS 21/21",
+    "typecheck": "PASS",
+    "lint": "focal PASS",
+    "build": "Next 16.5.3 Webpack PASS"
+  },
+  "limits": "One synthetic integration chain is not a real GPT HTTP session or 24 hours elapsed. Claim after 15m uses application clock control and live PostgreSQL absolute expiry. Independent counterreview and specific hosted authorization remain required."
+}
