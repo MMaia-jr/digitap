@@ -59,7 +59,8 @@ it('GPT solicita pela própria sessão e o titular vê o escopo sem misturar fon
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await view.text();
   expect(html).toContain('GPT quer participar');
-  expect(html).toContain('GPT poderá criar várias solicitações próprias');
+  expect(html).toContain('Criar solicitações próprias');
+  expect(html).toContain('Permitir propor trabalho por 24 horas');
   expect(html).not.toContain('Par Muse antigo');
   expect(html).not.toContain('Permitir voltar a este trabalho');
 });
@@ -308,7 +309,8 @@ it('painel distingue pedido pendente, mandato vigente e revogação em linguagem
   const response=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await response.text();
   expect(html).toContain('Aguardando sua aprovação');
-  expect(html).toContain('Acesso vigente por cerca de');
+  expect(html).toContain('Acesso vigente até');
+  expect(html).toContain('(Brasília)');
   expect(html).toContain('Revogada');
   expect(html).toContain('Dados para conferência');
   expect(html).toContain('/coop-owner.css');

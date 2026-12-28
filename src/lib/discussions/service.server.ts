@@ -8,6 +8,7 @@ import {createMemoryImporter} from '../memory/import.server';
 import {privateCommunityEnabled} from '../communities/config.server';
 import {canActInGroup} from '../communities/hylo-group-policy';
 import {codexPilotEnabled,cooperationMcpEnabled} from './codex-config';
+import type { TechnologyDeclaration } from './participant-presentation';
 import {admitCooperation,cooperationWindow,mayRequestCooperation} from './coop-admission.server';
 
 type Actor = {id:string;email_confirmed_at?:string|null};
@@ -22,7 +23,8 @@ export type DiscussionEntry={
  criado_em:string;
  atividade_id:string|null;
 };
-type DiscussionReadEntry = DiscussionEntry & {minha_autoria:boolean; commit_codex?:string|null; solicitacao_codex?:string|null};
+type DiscussionReadEntry = DiscussionEntry & {minha_autoria:boolean; commit_codex?:string|null; solicitacao_codex?:string|null;
+ participant?:{id:string;declared:Omit<TechnologyDeclaration,'environment'>|null}|null};
 const entryColumns='id,ordem::text as ordem,tipo,texto,autor_nome as autor,criado_em::text as criado_em,atividade_id';
 
 export function discussionEnabled(){
@@ -123,11 +125,23 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
    if(before!==undefined&&(!/^[1-9][0-9]{0,18}$/.test(before)||(before.length===19&&before>'9223372036854775807')))throw missing();
    if(activityId!==undefined&&!uuid(activityId))throw missing();
    return run(project,async(sql,viewer,user)=>{
+    // Daily roots are tasks in their own right. Never label their consent as the
+    // task they answered. Only the owner sees the private admission attribution.
+    const daily=grouped&&cooperationMcpEnabled()&&Boolean(process.env.DIGITAP_COOP_BROWSER_SCOPE);
+    const provenance=daily?`, evidencia_commit as commit_codex,
+      coalesce(coop_source_id,(select m.solicitacao_id from public.mandatos_codex_grupo m
+        where m.id=mandato_codex_id and not exists(select 1 from digitap_beta.coop_browser_requests r
+          where r.mandate_id=m.id and r.approved_minutes=1440))) as solicitacao_codex,
+      case when $6::boolean then (select jsonb_build_object('id',r.participant_id,'declared',r.declaration-'environment')
+        from digitap_beta.coop_browser_requests r where r.mandate_id=mandato_codex_id
+          and r.group_id=grupo_id and r.activity_id=atividade_id and r.agent=autor_nome
+          and r.claimed_at is not null and r.participant_id is not null) end as participant`:
+      codexEnabled()?', evidencia_commit as commit_codex, (select solicitacao_id from public.mandatos_codex_grupo where id=mandato_codex_id) as solicitacao_codex':'';
     const {rows}=await sql.query<DiscussionReadEntry>(
      `select id,ordem::text as ordem,tipo,texto,autor_nome as autor,criado_em::text as criado_em,
         coalesce(autor_conta_id=$4 and autor_sujeito_id=$5,false) as minha_autoria,
         case when $6::boolean or (autor_conta_id=$4 and autor_sujeito_id=$5) then atividade_id end as atividade_id
-        ${codexEnabled()?', evidencia_commit as commit_codex, (select solicitacao_id from public.mandatos_codex_grupo where id=mandato_codex_id) as solicitacao_codex':''}
+        ${provenance}
       from ${table}
       where ${audience}=$1 and ($2::bigint is null or ordem < $2) and ($3::uuid is null or id=$3)
         and ($7::uuid is null or atividade_id=$7)

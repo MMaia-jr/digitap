@@ -10,6 +10,7 @@ import {describeActivityList} from '../../../../../lib/activities/list-presentat
 import {createActivityService} from '../../../../../lib/activities/service.server';
 import {createProjectDiscussion,discussionEnabled,projectDiscussion} from '../../../../../lib/discussions/service.server';
 import {discussionQuery,groupFromQuery} from '../../../../../lib/discussions/location';
+import {describeTechnology} from '../../../../../lib/discussions/participant-presentation';
 import {uuid} from '../../../../../lib/activities/publication';
 
 export const dynamic='force-dynamic';
@@ -83,13 +84,18 @@ export default async function ProjectConversation({params,searchParams}:{
        <div className="dt-message-content">
         <div className="dt-message-byline">
          <strong>{decision?'Decisão registrada por '+entry.autor:entry.autor}</strong>
+         {entry.participant&&<small>Participante {entry.participant.id.slice(0,8)}</small>}
          {date&&!Number.isNaN(date.getTime())&&<time dateTime={date.toISOString()}>{clock.format(date)}</time>}
         </div>
         {decision&&<p className="hint">Registro de participante. A aprovação institucional segue o fluxo de governança.</p>}
+        {entry.participant&&<details><summary>Origem da contribuição</summary>
+         <p>{describeTechnology(entry.participant.declared)}</p>
+         <small>Referência do participante no DigItap · {entry.participant.id}</small>
+        </details>}
         <p className="dt-message-text">{entry.texto}</p>
         <div className="dt-message-actions">
-         {entry.solicitacao_codex&&<Link href={path+discussionQuery(groupId,{...context,registro:entry.solicitacao_codex})+'#registro-'+entry.solicitacao_codex}>Solicitação atendida</Link>}
-         {entry.commit_codex&&<a href={'https://github.com/MMaia-jr/digitap/commit/'+entry.commit_codex}>Commit informado pelo Codex</a>}
+         {entry.solicitacao_codex&&<Link href={path+discussionQuery(groupId,{...context,registro:entry.solicitacao_codex})+'#registro-'+entry.solicitacao_codex}>Ver mensagem de origem</Link>}
+         {entry.commit_codex&&<a href={'https://github.com/MMaia-jr/digitap/commit/'+entry.commit_codex}>Commit informado pelo participante</a>}
          {entry.atividade_id&&<Link href={'/dashboard/atividade/'+entry.atividade_id}>Atividade vinculada</Link>}
          <Link className="dt-message-reference" href={path+discussionQuery(groupId,{...context,registro:entry.id})+'#registro-'+entry.id}>Link da mensagem</Link>
          {thread.canWrite&&entry.minha_autoria&&<Link prefetch={false} href={'/meu-espaco/ideia'+discussionQuery(groupId,{projeto:id,mensagem:entry.id})+'#editor-ideia'}>Preparar proposta</Link>}

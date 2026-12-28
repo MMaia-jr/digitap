@@ -37,14 +37,20 @@ returns boolean language sql volatile security definer set search_path=pg_catalo
              and consent.atividade_id=r.activity_id and consent.tipo='comentario'
              and consent.autor_sujeito_id=g.titular_id and consent.mandato_codex_id is null))
        or (m.finalidade='responder' and s.mandato_codex_id is not null
+         -- Peer reviews are results on an existing source, never new assignments.
+         -- Preserve only a historical item the owner selected explicitly.
+         and (s.id=r.source_id or s.coop_source_id is null)
          and exists(select 1 from public.mandatos_codex_grupo origin
            where origin.id=s.mandato_codex_id and origin.grupo_id=s.grupo_id and origin.agente=s.autor_nome and origin.finalidade in ('solicitar','revisar')
+             and (origin.finalidade='solicitar' or s.id=r.source_id or exists(
+               select 1 from digitap_beta.coop_browser_requests daily
+               where daily.mandate_id=origin.id and daily.approved_minutes=1440 and daily.claimed_at is not null))
              and ((m.agente='Codex' and origin.agente in ('GPT','Muse/TxAI'))
                or exists(select 1 from public.comentarios_grupo_privado consent
                  where consent.id=r.source_id and consent.pedido_id=r.id
                    and consent.grupo_id=r.group_id and consent.atividade_id=r.activity_id
                    and consent.autor_sujeito_id=g.titular_id and consent.mandato_codex_id is null))))
-       or (m.finalidade='revisar' and m.agente in ('GPT','Muse/TxAI') and s.autor_nome='Codex'
+       or (m.finalidade='revisar' and s.id=r.continuation_id and m.agente in ('GPT','Muse/TxAI') and s.autor_nome='Codex'
          and exists(select 1 from public.mandatos_codex_grupo origin
            join public.comentarios_grupo_privado request on request.grupo_id=origin.grupo_id
              and request.id=coalesce(s.coop_source_id,origin.solicitacao_id)

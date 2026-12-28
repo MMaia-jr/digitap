@@ -40,8 +40,8 @@ function command(input: unknown) {
 }
 
 /** One activity mandate; reads and receipts belong to each work item. */
-async function operateDailyActivity(transaction:Transaction,token:string,
-  scope:{sourceId:string|null;groupId:string;activityId:string},input:unknown){
+type DailyScope={sourceId:string|null;groupId:string;activityId:string;expectedMandate?:string};
+async function operateDailyActivity(transaction:Transaction,token:string,scope:DailyScope,input:unknown){
   const listing=Boolean(input&&typeof input==='object'&&!Array.isArray(input)&&
     Object.keys(input).length===1&&'action' in input&&input.action==='list');
   const creating=Boolean(input&&typeof input==='object'&&'action' in input&&input.action==='request');
@@ -54,8 +54,11 @@ async function operateDailyActivity(transaction:Transaction,token:string,
     await db.query("select set_config('digitap.coop.digest',$1,true)",
       [createHash('sha256').update(token).digest('hex')]);
     const {rows:[mandate]}=await db.query<{id:string;group_id:string;activity_id:string;
-      project_id:string;agent:string;purpose:string;expires_at:Date}>('select * from digitap_beta.daily_scope()');
-    if(!mandate||mandate.group_id!==scope.groupId||mandate.activity_id!==scope.activityId)throw denied();
+      project_id:string;agent:string;purpose:string;expires_at:Date;participant:unknown}>(`
+      select s.*,case when $1 then digitap_beta.daily_participant(null) end as participant
+      from digitap_beta.daily_scope() s`,[listing||operation?.action==='read']);
+    if(!mandate||mandate.group_id!==scope.groupId||mandate.activity_id!==scope.activityId||
+      (scope.expectedMandate!==undefined&&scope.expectedMandate!==mandate.id))throw denied();
     if(creating){
       if(!['solicitar','revisar'].includes(mandate.purpose)||!operation||operation.action!=='contribute')throw denied();
       await db.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
@@ -73,25 +76,30 @@ async function operateDailyActivity(transaction:Transaction,token:string,
         [scope.groupId,mandate.id,mandate.agent,operation.requestId,operation.text,operation.commit,scope.activityId]);
       return {entryId:created.id,repeated:false,mandateId:mandate.id};
     }
-    const {rows:sources}=await db.query<{id:string;text:string;created:Date}>(`
-      select c.id,c.texto as text,c.criado_em as created from public.comentarios_grupo_privado c
+    const {rows:sources}=await db.query<{id:string;text:string;created:Date;participant:unknown}>(`
+      select c.id,c.texto as text,c.criado_em as created,
+        case when $5 then digitap_beta.daily_participant(c.id) end as participant
+      from public.comentarios_grupo_privado c
       where c.grupo_id=$1 and c.atividade_id=$2 and ($3::uuid is null or c.id=$3)
         and digitap_beta.daily_source_allowed($4,c.id)
-      order by c.criado_em,c.id`,[scope.groupId,scope.activityId,scope.sourceId,mandate.id]);
+      order by c.criado_em,c.id`,[scope.groupId,scope.activityId,scope.sourceId,mandate.id,operation?.action==='read']);
     if(listing)return {tasks:sources.map(s=>({id:s.id,text:s.text,createdAt:s.created.toISOString()})),
-      agent:mandate.agent,purpose:mandate.purpose,mandateId:mandate.id,expiresAt:mandate.expires_at.toISOString()};
+      agent:mandate.agent,participant:mandate.participant,purpose:mandate.purpose,
+      activityId:scope.activityId,groupId:scope.groupId,projectId:mandate.project_id,
+      mandateId:mandate.id,expiresAt:mandate.expires_at.toISOString()};
     if(!scope.sourceId||sources.length!==1||!operation)throw denied();
     const source=sources[0];
     if(operation.action==='read'){
       await db.query(`insert into digitap_beta.coop_daily_reads(mandate_id,source_id)
         values($1,$2) on conflict do nothing`,[mandate.id,source.id]);
-      return {request:{id:source.id,text:source.text,version:1,activityId:scope.activityId},
+      return {request:{id:source.id,text:source.text,version:1,activityId:scope.activityId,participant:source.participant},
+        participant:mandate.participant,
         mandateId:mandate.id,projectId:mandate.project_id,groupId:scope.groupId,
         activityId:scope.activityId,agent:mandate.agent};
     }
     if(operation.action==='recover'){
       const {rows}=await db.query<{id:string;text:string;author:string;commit:string;
-        activityId:string;source:string;mandateId:string;purpose:string}>(`
+        activityId:string;source:string;mandateId:string;purpose:string;participant:unknown}>(`
         with entries as (
           select c.*,m.agente,m.finalidade,
             coalesce(c.coop_source_id,m.solicitacao_id) as source
@@ -111,7 +119,8 @@ async function operateDailyActivity(transaction:Transaction,token:string,
               or (not exists(select 1 from entries where id=$4 and agente='Codex')
                 and (e.id in(select id from mine) or e.agente='Codex' and e.source in(select id from mine)))))
         ) select e.id,e.texto as text,e.autor_nome as author,e.evidencia_commit as commit,
-            e.atividade_id as "activityId",e.source,e.mandato_codex_id as "mandateId",e.finalidade as purpose
+            e.atividade_id as "activityId",e.source,e.mandato_codex_id as "mandateId",e.finalidade as purpose,
+            digitap_beta.daily_participant(e.id) as participant
           from entries e join selected s on s.id=e.id order by e.criado_em,e.id`,
         [scope.groupId,scope.activityId,mandate.id,source.id,mandate.purpose]);
       if(rows.length>2)throw new ActivityError(409,'Mais de um resultado exige reconciliação.');
@@ -194,7 +203,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
     coalesce((to_jsonb(m)->>'somente_memoria')::boolean,false) as memory_only,
     (select s.issuer from public.coop_current_scope() s) as issuer,
     (select s.subject from public.coop_current_scope() s) as subject` : '';
-  return async (authorization: string | null, input: unknown, mode: 'operation' | 'authorize' = 'operation', daily?:{sourceId:string|null;groupId:string;activityId:string}) => {
+  return async (authorization: string | null, input: unknown, mode: 'operation' | 'authorize' = 'operation', daily?:DailyScope) => {
     const token = authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
     if (!token) throw new ActivityError(401, 'Credencial de agente necessária.');
     if(daily){

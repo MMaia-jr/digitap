@@ -89,6 +89,7 @@ it.runIf(Boolean(socket))('autoriza finalidade diária independentemente do clie
     await db.query(fixture('schema-coop-activity-admission-rollback.sql'));
     await db.query(fixture('schema-coop-activity-admission-review.sql'));
     await db.query(fixture('schema-coop-browser-gpt-review.sql'));
+    await db.query(fixture('schema-coop-participant-review.sql'));
     const legacySecret=randomBytes(32).toString('hex');
     const legacy=await requestBrowserAdmission(scope,'Codex',legacySecret);
     await decideBrowserAdmission(scope,legacy.id,'approve','inline',1440,undefined,'new',true);

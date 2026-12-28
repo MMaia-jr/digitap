@@ -73,6 +73,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await db.query(fixture('schema-coop-daily-activity-rollback.sql'));
     await db.query(fixture('schema-coop-daily-activity-review.sql'));
     await db.query(fixture('schema-coop-activity-admission-review.sql'));
+    await db.query(fixture('schema-coop-participant-review.sql'));
     await db.query('insert into auth.users(id) values($1)',[owner]);
     await db.query('insert into public.sujeitos_publicadores(id) values($1)',[subject]);
     await db.query('insert into public.contas_acesso(id,auth_user_id) values($1,$2)',[account,owner]);

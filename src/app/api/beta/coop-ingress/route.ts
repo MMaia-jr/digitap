@@ -24,10 +24,11 @@ const renew = (response:Response,secret:string) => {
   response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${invitationSeconds}`);
   return response;
 };
-const entry = (secret:string) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>GPT</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
-function freshEntry(message='') {
+const labelFields=['provider','model','version','environment'];
+const entry = (secret:string,replace:boolean) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Cliente <select name="agent"><option>Muse/TxAI</option><option>GPT</option><option>Codex</option></select></label><details><summary>Tecnologia declarada</summary><p>Use apenas rótulos técnicos. Não inclua segredos ou dados pessoais. Fornecedor, modelo e versão podem acompanhar a autoria na atividade.</p><label>Fornecedor <input name="provider" maxlength="64"></label><label>Modelo <input name="model" maxlength="64"></label><label>Versão <input name="version" maxlength="64"></label><label>Ambiente <input name="environment" maxlength="64"></label></details><button name="action" value="${replace?'replace':'request'}">${replace?'Solicitar troca de tecnologia':'Solicitar ingresso'}</button></form>`;
+function freshEntry(message='',replace=false) {
   const secret=randomBytes(32).toString('hex');
-  const response=page(`${message}${entry(secret)}`);
+  const response=page(`${message}${entry(secret,replace)}`);
   response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${invitationSeconds}`);
   return response;
 }
@@ -51,11 +52,31 @@ export async function GET(request:Request) {
   const origin=appOrigin();
   if(!canonical(request,origin))return page('<p>Destino indisponível.</p>',404);
   const remembered=values(request,rememberedCookie);
+  const replacing=request.headers.get('x-digitap-coop-replace')==='1';
+  if(replacing&&remembered.length!==1)return page('<p>É necessário comprovar o acesso anterior.</p>',401);
   if(remembered.length>1)return page('<p>Sessão inválida.</p>',401);
   if(remembered.length===1) {
     if(!/^[a-f0-9]{64}$/.test(remembered[0]))return page('<p>Sessão inválida.</p>',401);
     try {
       const status=await rememberedBrowserStatus(scope,remembered[0]);
+      // Approval retires the old relation before the replacement is claimed.
+      // Preserve the pending cookie across a restart, including a lost response.
+      if(replacing||!status){
+        const pending=values(request,cookieName);
+        if(pending.length>1)return page('<p>Sessão inválida.</p>',401);
+        if(pending.length===1){
+          if(!/^[a-f0-9]{64}$/.test(pending[0]))return page('<p>Sessão inválida.</p>',401);
+          const existing=await browserAdmissionStatus(scope,pending[0]);
+          if(existing.status==='approved'&&existing.replacing&&!status)
+            return page(`<p>Pedido ${escape(existing.id)}: approved.</p><form method="post">${tokenField(pending[0])}<button name="action" value="claim">Continuar com a troca aprovada</button></form>`);
+          if(existing.status==='pending'&&existing.replacing&&status&&status.daily)
+            return page(`<p>Pedido ${escape(existing.id)}: pending.</p><form method="post">${tokenField(pending[0])}<button name="action" value="status">Conferir decisão</button></form>`);
+        }
+      }
+      if(replacing){
+        if(!status||!status.daily)return page('<p>A troca exige autorização diária vigente.</p>',404);
+        return freshEntry('<p>Informe a nova tecnologia. A troca depende de nova decisão do titular e encerra o acesso anterior.</p>',true);
+      }
       if(status&&status.daily)return page('<p>Sua autorização de cooperação está vigente. A mesma sessão permite várias tarefas nesta atividade, sem renovar o acesso a cada operação.</p><p>Use o contrato HTTP diário do DigItap para listar, criar, ler e confirmar o trabalho autorizado.</p>');
       if(status)return freshRenewal();
       const response=freshEntry('<p>A relação deste cliente terminou. É necessário novo ingresso.</p>');
@@ -87,8 +108,10 @@ export async function POST(request:Request) {
   catch{return page('<p>Pedido incompleto.</p>',422);}
   if(raw===null)return page('<p>Pedido excessivo.</p>',413);
   const form=new URLSearchParams(raw);
-  if([...form.keys()].some(key=>form.getAll(key).length!==1||!['action','agent','csrf'].includes(key)))return page('<p>Pedido inválido.</p>',422);
   const action=form.get('action');
+  const admission=action==='request'||action==='replace';
+  const allowed=admission?['action','agent','csrf','purpose',...labelFields]:['action','csrf'];
+  if([...form.keys()].some(key=>form.getAll(key).length!==1||!allowed.includes(key)))return page('<p>Pedido inválido.</p>',422);
   const cookies=values(request,cookieName);
   if(cookies.length!==1||!/^[a-f0-9]{64}$/.test(cookies[0]))return page('<p>Sessão inválida.</p>',401);
   const supplied=form.get('csrf');
@@ -113,14 +136,23 @@ export async function POST(request:Request) {
       response.headers.append('Set-Cookie',`${rememberedCookie}=${remembered[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${grant.daily?Math.min(86400,remaining):2592000}`);
       return response;
     }
-    if(action==='request'){
+    if(admission){
       const agent=form.get('agent');
       if(agent!=='Muse/TxAI'&&agent!=='GPT'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
+      const declaration=Object.fromEntries([...form].filter(([key,value])=>labelFields.includes(key)&&value!==''));
+      const declared=Object.keys(declaration).length>0;
+      const purpose=form.get('purpose')??undefined;
+      const remembered=values(request,rememberedCookie);
+      if(action==='replace'&&(!declared||remembered.length!==1))return page('<p>Troca indisponível. Confira o vínculo e a tecnologia.</p>',401);
+      if(action==='request'&&remembered.length)return page('<p>Confira o acesso deste cliente antes de pedir outro ingresso.</p>',409);
       const previous=await browserAdmissionStatus(scope,cookies[0]);
-      if(previous.status==='pending'&&previous.agent===agent)return renew(page(`<p>Pedido ${escape(previous.id)} continua pendente. Confira a decisão nesta sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202),cookies[0]);
+      if(previous.status==='pending'&&previous.agent===agent&&purpose===undefined&&!declared&&!previous.hasDeclaration)return renew(page(`<p>Pedido ${escape(previous.id)} continua pendente. Confira a decisão nesta sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202),cookies[0]);
       if(previous.status==='approved')return page(`<p>Há uma concessão aprovada nesta sessão. Reivindique-a antes de iniciar outro pedido.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="claim">Reivindicar concessão</button></form>`,409);
-      if(previous.status!=='unavailable')return page('<p>Recarregue a entrada antes de solicitar outro ingresso.</p>',409);
-      const result=await requestBrowserAdmission(scope,agent as BrowserAgent,cookies[0]);
+      if(previous.status!=='unavailable'&&previous.status!=='pending')return page('<p>Recarregue a entrada antes de solicitar outro ingresso.</p>',409);
+      const result=declared||purpose!==undefined
+        ?await requestBrowserAdmission(scope,agent,cookies[0],{declaration:declared?declaration:undefined,purpose,
+          replaceSecret:action==='replace'?remembered[0]:undefined})
+        :await requestBrowserAdmission(scope,agent as BrowserAgent,cookies[0]);
       return renew(page(`<p>Pedido ${escape(result.id)} pendente. Este número serve para correlação; não é credencial nem prova de identidade. Aguarde a decisão do titular nesta mesma sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202),cookies[0]);
     }
     if(action==='status'||action==='claim'){

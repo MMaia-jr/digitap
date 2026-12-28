@@ -88,6 +88,7 @@ it.runIf(Boolean(socket))('admite Codex por atividade sem tarefa pr√©via e mant√
     await db.query(fixture('schema-coop-activity-admission-review.sql'));
     await db.query(fixture('schema-coop-activity-admission-rollback.sql'));
     await db.query(fixture('schema-coop-activity-admission-review.sql'));
+    await db.query(fixture('schema-coop-participant-review.sql'));
     const secret=randomBytes(32).toString('hex');
     const admission=await requestBrowserAdmission(scope,'Codex',secret);
     expect(await requestBrowserAdmission(scope,'Codex',secret)).toEqual(admission);

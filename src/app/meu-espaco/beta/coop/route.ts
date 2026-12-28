@@ -3,6 +3,7 @@ import { ActivityError } from '../../../../lib/activities/domain';
 import { BetaAdmissionError } from '../../../../lib/beta-admissions/issue';
 import { appOrigin } from '../../../../lib/supabase/config.server';
 import { boundedBody } from '../../../../lib/discussions/coop-mcp.server';
+import { describeTechnology, type TechnologyDeclaration } from '../../../../lib/discussions/participant-presentation';
 import { browserAdmissionScope, decideBrowserAdmission, listBrowserAdmissions } from '../../../../lib/discussions/coop-browser-admission.server';
 
 export const runtime='nodejs';
@@ -12,6 +13,10 @@ const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'privat
   'Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff',
   'Content-Security-Policy':"default-src 'none'; style-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
 const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
+const reference=(id?:string|null)=>id?` <small>· participante ${escape(id.slice(0,8))}</small>`:'';
+function technology(info?:TechnologyDeclaration|null){
+  return info?`<p>${escape(describeTechnology(info))}</p>`:'';
+}
 const workText=(value:string)=>`<p class="work-text">${escape(value.slice(0,180))}${value.length>180?'…':''}</p>${value.length>180?`<details><summary>Ler a mensagem completa antes de decidir</summary><p class="work-text">${escape(value)}</p></details>`:''}`;
 const page=(body:string,status=200)=>new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/coop-owner.css"><title>Cooperação — DigItap</title><main><h1>Cooperação</h1>${body}</main></html>`,{status,headers});
 const cookie=(request:Request)=>((request.headers.get('cookie')??'').split(';').map(x=>x.trim())
@@ -31,13 +36,33 @@ export async function GET(request:Request){
   try{
     const {requests,sources,relations,continuations,activityTitle}=await listBrowserAdmissions(scope);
     const csrf=randomBytes(32).toString('hex');
-    const approvalForm=(id:string,source:string,continuation:string,remembered:boolean,label:string,minutes=60)=>
-      `<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(id)}"><input type="hidden" name="source" value="${escape(source)}"><input type="hidden" name="continuation" value="${escape(continuation)}"><input type="hidden" name="minutes" value="${minutes}">${remembered?'<input type="hidden" name="remembered" value="yes">':''}<button name="action" value="approve">${escape(label)}</button></form>`;
+    const approvalForm=(id:string,source:string,continuation:string,remembered:boolean,label:string,minutes=60,replaces?:string)=>
+      `<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(id)}"><input type="hidden" name="source" value="${escape(source)}"><input type="hidden" name="continuation" value="${escape(continuation)}"><input type="hidden" name="minutes" value="${minutes}">${remembered?'<input type="hidden" name="remembered" value="yes">':''}${replaces?`<input type="hidden" name="replaces" value="${escape(replaces)}">`:''}<button name="action" value="approve">${escape(label)}</button></form>`;
     const activityChoices=(id:string)=>`<p>Escolha uma participação. O acesso dura até 24 horas e pode ser cancelado aqui.</p><article><h4>Propor trabalho</h4><p>Criar solicitações próprias, ler novas solicitações suas, contribuir e revisar as respostas recebidas nesta atividade. Sem acesso ao histórico anterior, publicação ou admissão de terceiros.</p>${approvalForm(id,'inline','new-request',true,'Permitir propor trabalho por 24 horas',1440)}</article><article><h4>Responder ao trabalho</h4><p>Ler e responder a novas solicitações suas e dos participantes autorizados nesta atividade. Não precisa existir uma tarefa agora. Este aceite não abre o histórico anterior nem permite publicar, admitir terceiros ou iniciar solicitações próprias.</p>${approvalForm(id,'inline','new-response',true,'Permitir responder por 24 horas',1440)}</article>`;
     const pending=requests.filter(item=>item.status==='pending'&&item.claim_deadline.getTime()>Date.now());
     const rows=pending.map(item=>{
-      const info=`<p class="state">Aguardando sua aprovação</p><h3>${escape(item.agent)} quer participar</h3><p>Onde: <strong>${escape(activityTitle)}</strong>. Confira no aplicativo do participante se foi ele quem pediu acesso.</p><details><summary>Dados para conferência, se precisar</summary><code>${escape(item.id)}</code></details>`;
+      const info=`<p class="state">Aguardando sua aprovação</p><h3>${escape(item.agent)} quer participar</h3><p>Em <strong>${escape(activityTitle)}</strong>. O cliente informou o próprio nome. Aprove só se reconhecer o pedido.</p>${technology(item.declaration)}<details><summary>Dados para conferência, se precisar</summary><code>${escape(item.id)}</code></details>`;
       const denial=`<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button class="secondary" name="action" value="deny">Negar pedido</button></form>`;
+      if(item.replaces_id){
+        if(!item.prior_participant||!['solicitar','responder'].includes(item.prior_purpose??'')){
+          return `<section class="card"><h3>Troca indisponível</h3><p>O acesso anterior terminou. Você pode recusar este pedido.</p>${denial}</section>`;
+        }
+        const asks=item.prior_purpose==='solicitar';
+        const permission=asks?'propor trabalho e revisar as respostas recebidas':'ler e responder a novas solicitações';
+        return `<section class="card"><h3>Trocar a tecnologia de um participante${reference(item.prior_participant)}</h3>
+          <p>A sessão anterior foi comprovada nesta atividade. Cliente anterior — ${escape(item.prior_agent??'')}. </p>${technology(item.prior_declaration)}
+          <p>Novo cliente declarado — ${escape(item.agent)}.</p>${technology(item.declaration)}
+          <p>Ao aprovar, você encerra o acesso anterior e mantém a autoria. O novo vínculo permite ${permission} em <strong>${escape(activityTitle)}</strong> por até 24 horas. Sem acesso ao histórico anterior, publicação ou admissão de terceiros. Você pode cancelar aqui.</p>
+          ${approvalForm(item.id,'inline',asks?'new-request':'new-response',true,'Autorizar troca por 24 horas',1440,item.replaces_id)}${denial}</section>`;
+      }
+      if(item.requested_purpose){
+        const asks=item.requested_purpose==='solicitar';
+        const permission=asks?'Propor trabalho, ler suas novas solicitações e revisar as respostas recebidas.':
+          'Ler e responder às novas solicitações suas e dos participantes autorizados. Não pode iniciar pedidos de trabalho.';
+        return `<section class="card">${info}<p><strong>${permission}</strong></p>
+          <p>Vale para várias tarefas por até 24 horas. Você pode cancelar aqui a qualquer momento. Sem acesso ao histórico anterior, publicação ou admissão de terceiros.</p>
+          ${approvalForm(item.id,'inline',asks?'new-request':'new-response',true,asks?'Permitir propor trabalho por 24 horas':'Permitir responder por 24 horas',1440)}${denial}</section>`;
+      }
       {
         if(item.agent==='Muse/TxAI'||item.agent==='GPT'){
           const history=continuations.filter(answer=>answer.requester===item.agent).map(answer=>`<article><h4>Continuar este trabalho</h4><p>Resposta do Codex:</p>${workText(answer.text)}<p>${escape(item.agent)} poderá recuperar este par anterior, criar solicitações próprias e ler e responder ao trabalho autorizado nesta atividade durante 24 horas. Não poderá ler outros comentários antigos nem publicar.</p><p>Você pode revogar a qualquer momento; após 24 horas, a aprovação termina.</p>${approvalForm(item.id,'inline',answer.id,true,'Permitir continuar por 24 horas',1440)}</article>`).join('');
@@ -47,7 +72,9 @@ export async function GET(request:Request){
         return `<section class="card">${info}${activityChoices(item.id)}${proposals}${denial}</section>`;
       }
     }).join('');
-    const relationRows=relations.map(relation=>`<li><strong>${escape(relation.agent)}</strong>: ${relation.remembered_eligible?'Existe autorização para retomar o trabalho dentro do prazo aprovado, usando a comprovação do mesmo cliente. Isso não prova que está conectado agora.':relation.active_mandate?'Existe um acesso em vigor. O vínculo sozinho não permite voltar depois que ele terminar.':'Vínculo registrado, sem acesso vigente ou retorno automático confirmado.'} Você pode cancelar este vínculo a qualquer momento.
+    const relationRows=relations.map(relation=>`<li><strong>${escape(relation.agent)}</strong>${reference(relation.participant_id)}. ${relation.remembered_eligible?'Existe autorização para retomar o trabalho dentro do prazo aprovado, usando a comprovação do mesmo cliente. Isso não prova que está conectado agora.':relation.active_mandate?'Existe um acesso em vigor. O vínculo sozinho não permite voltar depois que ele terminar.':'Vínculo registrado, sem acesso vigente ou retorno automático confirmado.'}
+      ${relation.active_mandate&&relation.expires?`Pode ${relation.purpose==='solicitar'?'propor trabalho e revisar respostas':'responder a solicitações'} até ${relation.expires.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'})} (Brasília).`:''}
+      ${technology(relation.declaration)} Você pode cancelar este vínculo a qualquer momento.
       <form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(relation.request_id)}"><button class="secondary" name="action" value="revokeRelation">Cancelar este acesso e os atuais</button></form></li>`).join('');
     const recent=requests.filter(item=>!pending.some(open=>open.id===item.id)).map(item=>{
       const daily=item.approved_minutes===1440;
@@ -59,12 +86,13 @@ export async function GET(request:Request){
         item.status==='approved'&&daily&&item.daily_expires?'Cooperação autorizada por 24 horas; sem nova aprovação por tarefa':
         item.status==='approved'&&daily?'Participação ainda não verificada':
         item.status==='approved'&&expiry!==undefined?'Acesso vigente':'Participação ainda não verificada';
-      const remaining=item.status==='approved'&&item.claimed_at&&expiry!==undefined&&expiry>Date.now()
-        ? ` por cerca de ${Math.max(1,Math.ceil((expiry-Date.now())/60000))} minutos`:'';
+      const remaining=item.status==='approved'&&item.claimed_at&&!item.daily_revoked&&
+        !item.mandate_revoked&&expiry!==undefined&&expiry>Date.now()
+        ? ` até ${new Date(expiry).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'})} (Brasília)`:'';
       const revoke=item.status==='approved'&&!item.remembered&&!expired&&!item.mandate_revoked
         ? `<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button class="secondary" name="action" value="revoke">Encerrar este acesso</button></form>`:'';
       const permission=item.purpose==='solicitar'?'Escopo registrado: propor trabalho e revisar respostas':item.purpose==='responder'?'Escopo registrado: responder ao trabalho autorizado':item.purpose==='revisar'?'Escopo registrado: continuar o trabalho histórico autorizado':'Permissões não verificadas';
-      return `<li><strong>${escape(item.agent)}</strong>: ${state}${remaining}. ${permission}. ${revoke}<details><summary>Dados de conferência</summary><code>${escape(item.id)}</code></details></li>`;
+      return `<li><strong>${escape(item.agent)}</strong>${reference(item.participant_id)}: ${state}${remaining}. ${permission}. ${revoke}<details><summary>Dados de conferência</summary>${technology(item.declaration)}<code>${escape(item.id)}</code></details></li>`;
     }).join('');
     const thread=`/dashboard/projetos/${scope.projectId}/conversa?grupo=${scope.groupId}&atividade=${scope.activityId}`;
     const response=page(`<p>Você decide quem pode trabalhar em <strong>${escape(activityTitle)}</strong>. O participante pede acesso; você escolhe o trabalho e pode cancelar a autorização.</p><p><a href="${escape(thread)}">Ver a conversa da atividade</a></p><h2>Precisam de você</h2>${rows||'<p class="state">Nenhuma ação necessária.</p>'}<h2>Vínculos que você pode cancelar</h2>${relationRows?`<ul>${relationRows}</ul>`:'<p>Nenhum vínculo ativo.</p>'}<h2>Pedidos anteriores</h2>${recent?`<ul>${recent}</ul>`:'<p>Nenhum pedido anterior.</p>'}`);
@@ -89,7 +117,7 @@ export async function POST(request:Request){
   if(raw===null)return page('<p>Pedido excessivo.</p>',413);
   const form=new URLSearchParams(raw),cookies=cookie(request);
   if(cookies.length!==1||!equal(cookies[0],form.get('csrf')??'')||
-    [...form.keys()].some(key=>form.getAll(key).length!==1||!['csrf','id','source','continuation','minutes','relation','remembered','action'].includes(key)))return page('<p>Confirmação inválida.</p>',403);
+    [...form.keys()].some(key=>form.getAll(key).length!==1||!['csrf','id','source','continuation','minutes','relation','remembered','action','replaces'].includes(key)))return page('<p>Confirmação inválida.</p>',403);
   const action=form.get('action');
   if(action!=='approve'&&action!=='deny'&&action!=='revoke'&&action!=='revokeRelation')return page('<p>Decisão inválida.</p>',422);
   if(form.has('remembered')&&form.get('remembered')!=='yes')return page('<p>Decisão inválida.</p>',422);
@@ -99,7 +127,8 @@ export async function POST(request:Request){
   try{
     await decideBrowserAdmission(scope,form.get('id')??'',action,form.get('source')??undefined,
       form.has('minutes')?Number(form.get('minutes')):undefined,form.get('relation')||undefined,
-      form.get('continuation')||undefined,form.get('remembered')==='yes');
+      form.get('continuation')||undefined,form.get('remembered')==='yes',
+      ...(form.has('replaces')?[form.get('replaces')!]:[]));
     return new Response(null,{status:303,headers:{Location:path,'Cache-Control':'private, no-store'}});
   }catch(error){
     // The write may have committed before the response failed. A fresh owner
@@ -113,6 +142,7 @@ export async function POST(request:Request){
       const expectedPurpose=expectedContinuation==='new-request'?'solicitar':expectedContinuation==='new-response'?'responder':
         form.get('source')==='inline'?(observed?.agent==='Codex'?'responder':newActivity?'solicitar':'revisar'):undefined;
       const sameApproval=action==='approve'&&observed?.status==='approved'&&
+        (observed.replaces_id??null)===form.get('replaces')&&
         observed.approved_minutes===Number(form.get('minutes'))&&
         observed.remembered===(form.get('remembered')==='yes')&&
         observed.continuation_id===(newActivity?null:expectedContinuation??null)&&

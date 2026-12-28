@@ -58,7 +58,7 @@ export async function advanceNativeCooperation(store,scope,ports,clock=Date.now)
       let result;
       if(claim){
         // After an uncertain delivery only a lookup can move this claim forward.
-        try{result=await port.lookup(intent);}catch{return unavailable('AWAITING_'+label+'_RECEIPT');}
+        try{result=await port.lookup(intent,claim.deliveryHash);}catch{return unavailable('AWAITING_'+label+'_RECEIPT');}
         if(!result)return unavailable('AWAITING_'+label+'_RECEIPT');
       }else{
         let receipt;
@@ -73,9 +73,15 @@ export async function advanceNativeCooperation(store,scope,ports,clock=Date.now)
         if(!receipt)return unavailable(role.toUpperCase()+'_UNAVAILABLE');
         checkTask(receipt,scope,participant,source);
         if(!active())return unavailable('WINDOW_CLOSED');
-        run.claims[role]={key:intent.key};
+        // Daily clients bind the prepared result before sending. The journal
+        // carries no body or session and a restart must not repeat inference.
+        const deliveryHash=port.prepare?await port.prepare(intent,receipt):undefined;
+        if(port.prepare)need(typeof deliveryHash==='string'&&/^[a-f0-9]{64}$/.test(deliveryHash),'DELIVERY_HASH');
+        if(!active())return unavailable('WINDOW_CLOSED');
+        run.claims[role]=deliveryHash?{key:intent.key,deliveryHash,participant:participant.subject,
+          mandateId:participant.mandateId,source}:{key:intent.key};
         persist();
-        try{result=await port.start(intent);}catch{return unavailable('AWAITING_'+label+'_RECEIPT');}
+        try{result=await port.start(intent,deliveryHash);}catch{return unavailable('AWAITING_'+label+'_RECEIPT');}
         if(!result)return unavailable('AWAITING_'+label+'_RECEIPT');
       }
       need(typeof result.entryId==='string'&&uuid.test(result.entryId)&&result.entryId!==source&&
@@ -91,6 +97,64 @@ export async function advanceNativeCooperation(store,scope,ports,clock=Date.now)
       ? {status:'WAIT_OWNER_CURATION',contribution:run.claims.contributor.entryId,review:run.claims.reviewer.entryId}
       : {status:'RESULT_RECORDED',contribution:run.claims.contributor.entryId};
   }finally{unlock();}
+}
+
+// Only an authenticated daily response can supply this activity-local identity.
+// Neither the declared technology nor a network address can select a mandate.
+export function dailyParticipant(grant){
+  need(uuid.test(grant?.participant?.id)&&uuid.test(grant.mandateId)&&
+    grant.agent===grant.participant.client&&typeof grant.agent==='string','PARTICIPANT_SCOPE');
+  return {issuer:'digitap-activity-participant-v1',subject:grant.participant.id,
+    agent:grant.agent,mandateId:grant.mandateId};
+}
+
+// The caller retains its cookie and supplies its own daily HTTP transport.
+// The third argument pins the mandate on the server, including on writes.
+export function dailyCooperationPort({operate,prepare,clock=Date.now}){
+  let prepared;
+  const call=(intent,action)=>{
+    if(clock()>=intent.expiresAt)throw Error('MCP_AUTHORITY_DENIED');
+    return operate(action,intent.source,intent.mandateId);
+  };
+  const fingerprint=(intent,entry)=>digest([intent.key,entry.text,entry.commit]);
+  async function lookup(intent,deliveryHash){
+    need(typeof deliveryHash==='string'&&/^[a-f0-9]{64}$/.test(deliveryHash),'DELIVERY_HASH');
+    const pair=await call(intent,{action:'recover'});
+    need(pair.mandateId===intent.mandateId&&pair.agent===intent.agent&&
+      intent.issuer==='digitap-activity-participant-v1','PARTICIPANT_SCOPE');
+    const matches=pair.entries.filter(row=>row.mandateId===intent.mandateId&&
+      row.source===intent.source&&row.activityId===intent.activity&&row.author===intent.agent&&
+      row.participant?.id===intent.subject&&row.participant.client===intent.agent);
+    if(matches.length!==1||fingerprint(intent,matches[0])!==deliveryHash)return null;
+    const [entry]=matches;
+    const receipt=await call(intent,{action:'confirm',request:{id:intent.source,version:1},
+      text:entry.text,commit:entry.commit});
+    return receipt.status==='CONFIRMADA'&&receipt.entryId===entry.id?{...intent,entryId:entry.id}:null;
+  }
+  return {
+    async read(intent){
+      const receipt=await call(intent,{action:'read'});
+      const actor=dailyParticipant(receipt);
+      need(Object.keys(actor).every(key=>actor[key]===intent[key]),'PARTICIPANT_SCOPE');
+      return receipt;
+    },
+    async prepare(intent,receipt){
+      const {text,commit}=await prepare(receipt);
+      need(typeof text==='string'&&text.trim().length>0&&text.length<=3800&&
+        typeof commit==='string'&&/^[a-f0-9]{40}$/.test(commit),'DELIVERY_INVALID');
+      prepared={text:text.trim().normalize('NFC'),commit};
+      return fingerprint(intent,prepared);
+    },
+    async start(intent,deliveryHash){
+      need(prepared&&fingerprint(intent,prepared)===deliveryHash,'DELIVERY_HASH');
+      const delivery=prepared;
+      prepared=undefined;
+      const sent=await call(intent,{action:'contribute',request:{id:intent.source,version:1},...delivery});
+      const receipt=await lookup(intent,deliveryHash);
+      return receipt&&receipt.entryId===sent.entryId?receipt:null;
+    },
+    lookup,
+  };
 }
 
 /**

@@ -79,7 +79,8 @@ export async function POST(request: Request) {
         if (!scope || cookies.length!==1) throw new ActivityError(401,'Sessão diária indisponível.');
         const secret=cookies[0].slice('__Host-digitap-coop-remember='.length);
         const result=await dailyBrowserOperation(scope,secret,
-          request.headers.get('x-digitap-coop-source')??undefined,input,privateOperate);
+          request.headers.get('x-digitap-coop-source')??undefined,input,privateOperate,
+          request.headers.get('x-digitap-coop-mandate')??undefined);
         return {message:'Operação registrada.',result};
       }
       const result = await operate(request.headers.get('authorization'), input);
