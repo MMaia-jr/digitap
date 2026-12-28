@@ -66,5 +66,11 @@ SQL
     fi
     log "Reversao aplicada. Comparar catalogo/dados com o snapshot da base e confirmar antes de declarar equivalencia."
     ;;
-  *) die "modo invalido: $MODE (check|run|reverse)" ;;
+  pg18)
+    # Evidencia adicional de compatibilidade. NAO substitui o harness PG17.
+    command -v docker >/dev/null || die "docker ausente"
+    docker image inspect postgres:18-alpine >/dev/null 2>&1 || die "imagem postgres:18-alpine ausente"
+    log "PG18 disponivel via docker (postgres:18-alpine). O harness e fixado em PG17: esta e apenas compatibilidade adicional, nao a prova oficial. Adaptacao de versao do harness nao implementada."
+    ;;
+  *) die "modo invalido: $MODE (check|run|reverse|pg18)" ;;
 esac
