@@ -15,7 +15,7 @@ vi.mock('../../src/lib/supabase/server',()=>({userClient:async()=>({auth:{getUse
 vi.mock('../../src/lib/beta-admissions/admission.server',()=>({requireBetaOwner:async()=>{}}));
 vi.mock('../../src/lib/discussions/service.server',()=>({access:async()=>state.viewer,permittedGroup:async()=>({id:'group'})}));
 vi.mock('../../src/lib/discussions/codex-config',()=>({cooperationMcpEnabled:()=>true}));
-import { requestBrowserAdmission,claimBrowserAdmission,decideBrowserAdmission } from '../../src/lib/discussions/coop-browser-admission.server';
+import { requestBrowserAdmission,claimBrowserAdmission,decideBrowserAdmission,dailyBrowserOperation } from '../../src/lib/discussions/coop-browser-admission.server';
 import { createCodexGroupOperation } from '../../src/lib/discussions/codex.server';
 
 const socket=process.env.DIGITAP_CODEX_FIXTURE_SOCKET;
@@ -47,7 +47,7 @@ beforeAll(async()=>{
         criada_por_conta_id uuid not null,criado_por_sujeito_id uuid not null);
       create table public.contextos_memoria(registro_id uuid,projeto_id uuid);
       create table public.registros_memoria(id uuid,versao integer,publica boolean,primary key(id,versao));`);
-  for (const f of ['schema-review.sql','schema-codex-review.sql','schema-coop-review.sql','schema-coop-memory-review.sql','schema-muse-regrant-review.sql','runtime-coop-role-review.sql','schema-coop-browser-admission-review.sql','schema-coop-browser-continuation-review.sql','schema-coop-browser-remembered-review.sql','schema-coop-browser-daily-review.sql','schema-coop-daily-activity-review.sql','schema-coop-participant-review.sql']) {
+  for (const f of ['schema-review.sql','schema-codex-review.sql','schema-coop-review.sql','schema-coop-memory-review.sql','schema-muse-regrant-review.sql','runtime-coop-role-review.sql','schema-coop-browser-admission-review.sql','schema-coop-browser-continuation-review.sql','schema-coop-browser-remembered-review.sql','schema-coop-browser-daily-review.sql','schema-coop-daily-activity-review.sql','schema-coop-activity-admission-review.sql','schema-coop-participant-review.sql']) {
     await db.query(fixture(f));
   }
   await db.query('insert into auth.users(id) values($1)',[owner]);
@@ -137,29 +137,45 @@ it.runIf(Boolean(socket))('5. isolamento, autoria e revogacao individual', async
   const ca = await claimBrowserAdmission(scope,sa);
   const cb = await claimBrowserAdmission(scope,sb);
   expect(ca).not.toEqual(cb);
-  expect(cb.rememberedSecret).toBeTruthy();
+  expect(cb.rememberedSecret!).toBeTruthy();
 
-  const {rows:[ra]} = await db.query(`select r.mandate_id from digitap_beta.coop_browser_requests r where r.id=$1`,[pa.id]);
-  const {rows:[rb]} = await db.query(`select r.mandate_id from digitap_beta.coop_browser_requests r where r.id=$1`,[pb.id]);
+  const {rows:[ra]} = await db.query(`select r.mandate_id, r.participant_id from digitap_beta.coop_browser_requests r where r.id=$1`,[pa.id]);
+  const {rows:[rb]} = await db.query(`select r.mandate_id, r.participant_id from digitap_beta.coop_browser_requests r where r.id=$1`,[pb.id]);
   const mandateA = ra.mandate_id, mandateB = rb.mandate_id;
-  const scopeA = {sourceId: pa.id, groupId: scope.groupId, activityId: scope.activityId, expectedMandate: mandateA};
-  const scopeB = {sourceId: pb.id, groupId: scope.groupId, activityId: scope.activityId, expectedMandate: mandateB};
+  const scopeA = {ownerId: scope.ownerId, projectId: scope.projectId, sourceId: pa.id, groupId: scope.groupId, activityId: scope.activityId, expectedMandate: mandateA};
+  const scopeB = {ownerId: scope.ownerId, projectId: scope.projectId, sourceId: pb.id, groupId: scope.groupId, activityId: scope.activityId, expectedMandate: mandateB};
 
-  // autoria: B escreve pela operação diária, com o seu próprio mandato
-  const writeB = await operate('Bearer '+cb.rememberedSecret, {action:'request', id: randomUUID(), commit: randomBytes(20).toString('hex'), text:'contribuicao B'}, 'operation', scopeB);
+  // B contribui pela operação diária, com seu próprio mandato
+  const writeB:any = await dailyBrowserOperation(scopeB, cb.rememberedSecret!, undefined,
+    {action:'request', id: randomUUID(), commit: randomBytes(20).toString('hex'), text:'contribuicao B'},
+    operate, mandateB);
   expect(writeB.entryId).toBeDefined();
-  const {rows:[written]} = await db.query(`select autor_nome, mandato_codex_id from public.comentarios_grupo_privado where id=$1`,[writeB.entryId]);
+  const entryId = writeB.entryId;
+  const {rows:[written]} = await db.query(`select autor_nome, mandato_codex_id from public.comentarios_grupo_privado where id=$1`,[entryId]);
   expect(written.autor_nome).toBe('declarado');
   expect(written.mandato_codex_id).toBe(mandateB);
 
-  // tentativa cruzada: token de A com escopo/mandato de B é negada
-  await expect(operate('Bearer '+ca.rememberedSecret, {action:'request', id: randomUUID(), commit: randomBytes(20).toString('hex'), text:'x'}, 'operation', scopeB)).rejects.toMatchObject({status:404});
+  // B lê e recupera a própria entrada real
+  const readB:any = await dailyBrowserOperation(scopeB, cb.rememberedSecret!, entryId, {action:'read'}, operate, mandateB);
+  expect(readB.request.id).toBe(entryId);
+  expect(readB.request.text).toBe('contribuicao B');
+  expect(readB.mandateId).toBe(mandateB);
+  expect(readB.participant.id).toBe(rb.participant_id);
 
-  // revogar A; A deixa de claimar/operar; B segue ativo
+  // A, com seu próprio mandato, não lê/recupera a entrada real de B antes da revogação
+  const readsBefore = (await db.query(`select count(*)::int n from digitap_beta.coop_daily_reads where mandate_id in ($1,$2)`,[mandateA,mandateB])).rows[0].n;
+  await expect(dailyBrowserOperation(scopeA, ca.rememberedSecret!, entryId, {action:'read'}, operate, mandateA)).rejects.toMatchObject({status:404});
+  const readsAfter = (await db.query(`select count(*)::int n from digitap_beta.coop_daily_reads where mandate_id in ($1,$2)`,[mandateA,mandateB])).rows[0].n;
+  expect(readsAfter).toBe(readsBefore);
+
+  // revogar A; A negado; B mantém acesso efetivo à própria entrada
   await expect(decideBrowserAdmission(scope,pa.id,'revoke','inline',1440,undefined,'new-request',true)).resolves.toEqual({status:'revoked'});
   await expect(claimBrowserAdmission(scope,sa)).rejects.toMatchObject({status:404});
-  await expect(operate('Bearer '+ca.rememberedSecret, {action:'list'}, 'operation', scopeA)).rejects.toMatchObject({status:404});
-  const listB = await operate('Bearer '+cb.rememberedSecret, {action:'list'}, 'operation', scopeB);
-  expect(listB.tasks).toBeDefined();
+  await expect(dailyBrowserOperation(scopeA, ca.rememberedSecret!, entryId, {action:'read'}, operate, mandateA)).rejects.toMatchObject({status:404});
+  const readBAfter:any = await dailyBrowserOperation(scopeB, cb.rememberedSecret!, entryId, {action:'read'}, operate, mandateB);
+  expect(readBAfter.request.id).toBe(entryId);
+  expect(readBAfter.participant.id).toBe(rb.participant_id);
+  const listB:any = await dailyBrowserOperation(scopeB, cb.rememberedSecret!, undefined, {action:'list'}, operate, mandateB);
+  expect(listB.tasks.map((t:any)=>t.id)).toContain(entryId);
   expect(listB.mandateId).toBe(mandateB);
 });
