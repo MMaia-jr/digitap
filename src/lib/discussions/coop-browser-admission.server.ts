@@ -20,9 +20,12 @@ export type BrowserAgent = 'Muse/TxAI' | 'GPT' | 'Codex' | 'declarado';
 // Nao cria confianca; a credencia/aceite continuam vindos do titular.
 // Reported by the client. Never use a label, network header or model as proof.
 const label = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,63}$/).optional();
-const declarationSchema = z.strictObject({ provider:label, model:label, version:label, environment:label });
-// Mesmo formato e limite do schema base, mas obrigatorio para 'declarado'.
-const declarationComplete = declarationSchema.extend({ provider:label,model:label,version:label,environment:label });
+const requiredLabel = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,63}$/);
+const declarationSchema = z.strictObject({ provider:label, model:label, version:label, environment:label })
+  .refine(d => Boolean(d.provider || d.model || d.environment) && (!d.version || Boolean(d.model)));
+// Mesmo formato e limite (label, 64) das obrigatorias para 'declarado'.
+const declarationComplete = z.strictObject({ provider:requiredLabel, model:requiredLabel, version:requiredLabel, environment:requiredLabel })
+  .refine(d => Boolean(d.provider || d.model || d.environment) && (!d.version || Boolean(d.model)));
   .refine(d => Boolean(d.provider || d.model || d.environment) && (!d.version || Boolean(d.model)));
 type Declaration = z.infer<typeof declarationSchema>;
 const requester = (agent: BrowserAgent): agent is 'Muse/TxAI' | 'GPT' =>
