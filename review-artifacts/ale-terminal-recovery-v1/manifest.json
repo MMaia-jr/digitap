@@ -22,6 +22,7 @@
   },
   "checks": {
     "nodeTest": "11/11 PASS: tests/auth/coop-dispatch-beta.test.mjs",
+    "pendingHttpCase": "1/1 PASS: tests/auth/coop-browser-admission.test.ts filtered to the previously pending text-expectation case; 21 sibling tests skipped",
     "eslint": "PASS: both changed code files",
     "typecheck": "PASS: tsc --noEmit --incremental false, existing local dependency tree through temporary symlink; symlink removed",
     "diffCheck": "PASS",

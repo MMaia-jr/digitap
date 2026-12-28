@@ -14,6 +14,7 @@ Quando `start` ou `lookup` comprova `MCP_AUTHORITY_DENIED` ou `MCP_RECEIPT_DIVER
 - `node --test tests/auth/coop-dispatch-beta.test.mjs`: 11/11 PASS; cobre negativa persistida sem nova I/O, recibo divergente terminal, ausência temporária em espera e recuperação positiva sem segunda inferência.
 - ESLint focal nos dois arquivos: PASS.
 - `tsc --noEmit --incremental false`: PASS usando dependências já existentes via link local temporário, removido ao terminar.
+- Caso HTTP anteriormente pendente, `tests/auth/coop-browser-admission.test.ts` (`GPT solicita pela própria sessão...`): 1/1 PASS, com 21 testes irmãos filtrados e não executados.
 - `git diff --check`: PASS. PostgreSQL 8/8, cliente offline 18/18 e outros resultados anteriores preservados e não repetidos.
 - `scripts/verify-engineering-artifacts.mjs review-artifacts/ale-terminal-recovery-v1/artifact-verification.json`: PASS para os artefatos sanitizados.
 

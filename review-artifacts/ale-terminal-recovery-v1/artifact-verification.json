@@ -3,11 +3,11 @@
   "files": [
     {
       "path": "review-artifacts/ale-terminal-recovery-v1/engineering-close.md",
-      "sha256": "b6a4e92e3650762252c049ef63bd5cafda030855895791ab20a5bf1fc443e7be"
+      "sha256": "7829062de957fafd723c45709b2b625c8f37e3dd0bb17d3dc5739c32b6d46944"
     },
     {
       "path": "review-artifacts/ale-terminal-recovery-v1/manifest.json",
-      "sha256": "2516d31acc8ef8b6e1dbf43633a937bf4343cd98bf3e1c2b3f3d4f4a2f39eeff",
+      "sha256": "35a39fa2f0e48f0141bc0d93582f064180599e067156b7c1317ee04efcca3663",
       "json": true
     }
   ]
