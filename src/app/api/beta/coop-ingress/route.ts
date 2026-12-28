@@ -25,7 +25,7 @@ const renew = (response:Response,secret:string) => {
   return response;
 };
 const labelFields=['provider','model','version','environment'];
-const entry = (secret:string,replace:boolean) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Cliente <select name="agent"><option>Muse/TxAI</option><option>GPT</option><option>Codex</option></select></label><details><summary>Tecnologia declarada</summary><p>Use apenas rótulos técnicos. Não inclua segredos ou dados pessoais. Fornecedor, modelo e versão podem acompanhar a autoria na atividade.</p><label>Fornecedor <input name="provider" maxlength="64"></label><label>Modelo <input name="model" maxlength="64"></label><label>Versão <input name="version" maxlength="64"></label><label>Ambiente <input name="environment" maxlength="64"></label></details><button name="action" value="${replace?'replace':'request'}">${replace?'Solicitar troca de tecnologia':'Solicitar ingresso'}</button></form>`;
+const entry = (secret:string,replace:boolean) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Cliente <select name="agent"><option>Muse/TxAI</option><option>GPT</option><option>Codex</option><option value="declarado">Outro / declarado</option></select></label><details><summary>Tecnologia declarada</summary><p>Use apenas rótulos técnicos. Não inclua segredos ou dados pessoais. Fornecedor, modelo e versão podem acompanhar a autoria na atividade.</p><label>Fornecedor <input name="provider" maxlength="64"></label><label>Modelo <input name="model" maxlength="64"></label><label>Versão <input name="version" maxlength="64"></label><label>Ambiente <input name="environment" maxlength="64"></label></details><button name="action" value="${replace?'replace':'request'}">${replace?'Solicitar troca de tecnologia':'Solicitar ingresso'}</button></form>`;
 function freshEntry(message='',replace=false) {
   const secret=randomBytes(32).toString('hex');
   const response=page(`${message}${entry(secret,replace)}`);
@@ -138,7 +138,9 @@ export async function POST(request:Request) {
     }
     if(admission){
       const agent=form.get('agent');
-      if(agent!=='Muse/TxAI'&&agent!=='GPT'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
+      const known=agent==='Muse/TxAI'||agent==='GPT'||agent==='Codex';
+      const declarado=agent==='declarado'&&Object.keys(Object.fromEntries([...form].filter(([k,v])=>labelFields.includes(k)&&v!==''))).length>0;
+      if(!known&&!declarado)return page('<p>Participante indisponível.</p>',422);
       const declaration=Object.fromEntries([...form].filter(([key,value])=>labelFields.includes(key)&&value!==''));
       const declared=Object.keys(declaration).length>0;
       const purpose=form.get('purpose')??undefined;

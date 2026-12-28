@@ -13,7 +13,11 @@ const uuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab
 const digest = (secret: string) => createHash('sha256').update(secret).digest('hex');
 const claimSecret=(secret:string,requestId:string,purpose:string)=>createHmac('sha256',secret)
   .update(`coop-daily-claim-v1:${requestId}:${purpose}`).digest('hex');
-export type BrowserAgent = 'Muse/TxAI' | 'GPT' | 'Codex';
+export type BrowserAgent = 'Muse/TxAI' | 'GPT' | 'Codex' | 'declarado';
+
+// 'declarado' = cliente nao enumerado, exigindo declaracao tecnica completa
+// e vinculo atestado pelo titular. Rotao: ver decideBrowserAdmission/rota.
+// Nao cria confianca; a credencia/aceite continuam vindos do titular.
 // Reported by the client. Never use a label, network header or model as proof.
 const label = z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,63}$/).optional();
 const declarationSchema = z.strictObject({ provider:label, model:label, version:label, environment:label })
