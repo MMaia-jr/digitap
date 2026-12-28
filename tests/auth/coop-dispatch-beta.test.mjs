@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
 import { dispatchBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
+import { advanceNativeCooperation } from '../../operations/connect-01/ale-001/cooperation-native.mjs';
+import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
 const origin = 'https://beta-homolog.digitap.com.br';
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
@@ -190,4 +192,62 @@ test('an uncertain delivery reuses the saved contribution without new inference'
     assert.equal(inferences, 1);
     assert.equal(deliveries, 2);
   } finally { globalThis.fetch = oldFetch; }
+});
+
+test('a revoked mandate after uncertain delivery is persisted and never queried again', async () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-native-revoked-'));
+  dirs.push(dir);
+  const store = new StateStore(dir);
+  const scope = { request: requestId, activity: activityId, project: projectId, group: groupId,
+    startsAt: 100, expiresAt: 1000,
+    contributor: { agent: 'Codex', issuer: 'urn:test', subject: 'client-one', mandateId } };
+  const counts = { read: 0, start: 0, writes: 0, lookup: 0 };
+  const ports = { contributor: {
+    async read() { counts.read++; return { mandateId, agent: 'Codex', projectId, groupId,
+      activityId, request: { id: requestId, version: 1, activityId } }; },
+    async prepare() { return 'a'.repeat(64); },
+    async start() { counts.start++; counts.writes++; throw Error('RESPONSE_LOST_AFTER_WRITE'); },
+    async lookup() { counts.lookup++; throw Error('MCP_AUTHORITY_DENIED'); },
+  } };
+
+  assert.equal((await advanceNativeCooperation(store, scope, ports, () => 200)).status,
+    'AWAITING_CONTRIBUTION_RECEIPT');
+  assert.equal((await advanceNativeCooperation(store, scope, ports, () => 300)).status,
+    'CONTRIBUTION_AUTHORITY_DENIED');
+  const saved = store.read().nativeCooperation[requestId].claims.contributor;
+  assert.equal(saved.terminalStatus, 'AUTHORITY_DENIED');
+  assert.equal(saved.writeUncertain, true);
+
+  assert.equal((await advanceNativeCooperation(store, scope, ports, () => 400)).status,
+    'CONTRIBUTION_AUTHORITY_DENIED');
+  assert.deepEqual(counts, { read: 1, start: 1, writes: 1, lookup: 1 });
+});
+
+test('a proven divergent receipt is terminal while an absent receipt remains pending', async () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-native-divergent-'));
+  dirs.push(dir);
+  const store = new StateStore(dir);
+  const scope = { request: requestId, activity: activityId, project: projectId, group: groupId,
+    startsAt: 100, expiresAt: 1000,
+    contributor: { agent: 'Codex', issuer: 'urn:test', subject: 'client-one', mandateId } };
+  let lookups = 0;
+  const ports = { contributor: {
+    async read() { return { mandateId, agent: 'Codex', projectId, groupId, activityId,
+      request: { id: requestId, version: 1, activityId } }; },
+    async prepare() { return 'a'.repeat(64); },
+    async start() { throw Error('RESPONSE_LOST'); },
+    async lookup() { lookups++; return null; },
+  } };
+  assert.equal((await advanceNativeCooperation(store, scope, ports, () => 200)).status,
+    'AWAITING_CONTRIBUTION_RECEIPT');
+  assert.equal((await advanceNativeCooperation(store, scope, ports, () => 300)).status,
+    'AWAITING_CONTRIBUTION_RECEIPT');
+  ports.contributor.lookup = async () => { lookups++; return { status: 'RECEIPT_DIVERGENT' }; };
+  assert.equal((await advanceNativeCooperation(store, scope, ports, () => 400)).status,
+    'CONTRIBUTION_RECEIPT_DIVERGENT');
+  assert.equal(store.read().nativeCooperation[requestId].claims.contributor.terminalStatus,
+    'RECEIPT_DIVERGENT');
+  assert.equal((await advanceNativeCooperation(store, scope, ports, () => 500)).status,
+    'CONTRIBUTION_RECEIPT_DIVERGENT');
+  assert.equal(lookups, 2);
 });

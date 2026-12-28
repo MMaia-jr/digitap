@@ -54,11 +54,22 @@ export async function advanceNativeCooperation(store,scope,ports,clock=Date.now)
         continue;
       }
       const label=role==='contributor'?'CONTRIBUTION':'REVIEW';
+      if(claim?.terminalStatus)return unavailable(label+'_'+claim.terminalStatus);
       if(claim?.denied)return unavailable(label+'_AUTHORITY_DENIED');
+      const terminal=(status,uncertain=true)=>{
+        run.claims[role]={...run.claims[role],terminalStatus:status,writeUncertain:uncertain};
+        persist();
+        return unavailable(label+'_'+status);
+      };
       let result;
       if(claim){
         // After an uncertain delivery only a lookup can move this claim forward.
-        try{result=await port.lookup(intent,claim.deliveryHash);}catch{return unavailable('AWAITING_'+label+'_RECEIPT');}
+        try{result=await port.lookup(intent,claim.deliveryHash);}catch(error){
+          if(error?.message==='MCP_AUTHORITY_DENIED')return terminal('AUTHORITY_DENIED');
+          if(error?.message==='MCP_RECEIPT_DIVERGENT')return terminal('RECEIPT_DIVERGENT');
+          return unavailable('AWAITING_'+label+'_RECEIPT');
+        }
+        if(result?.status==='RECEIPT_DIVERGENT')return terminal('RECEIPT_DIVERGENT');
         if(!result)return unavailable('AWAITING_'+label+'_RECEIPT');
       }else{
         let receipt;
@@ -81,13 +92,18 @@ export async function advanceNativeCooperation(store,scope,ports,clock=Date.now)
         run.claims[role]=deliveryHash?{key:intent.key,deliveryHash,participant:participant.subject,
           mandateId:participant.mandateId,source}:{key:intent.key};
         persist();
-        try{result=await port.start(intent,deliveryHash);}catch{return unavailable('AWAITING_'+label+'_RECEIPT');}
+        try{result=await port.start(intent,deliveryHash);}catch(error){
+          if(error?.message==='MCP_AUTHORITY_DENIED')return terminal('AUTHORITY_DENIED');
+          if(error?.message==='MCP_RECEIPT_DIVERGENT')return terminal('RECEIPT_DIVERGENT');
+          return unavailable('AWAITING_'+label+'_RECEIPT');
+        }
         if(!result)return unavailable('AWAITING_'+label+'_RECEIPT');
       }
-      need(typeof result.entryId==='string'&&uuid.test(result.entryId)&&result.entryId!==source&&
+      if(!(typeof result.entryId==='string'&&uuid.test(result.entryId)&&result.entryId!==source&&
         result.entryId!==scope.request&&result.key===intent.key&&result.source===source&&
-        result.mandateId===intent.mandateId&&result.issuer===intent.issuer&&result.subject===intent.subject,
-        'CONTRIBUTION_RECEIPT');
+        result.mandateId===intent.mandateId&&result.issuer===intent.issuer&&result.subject===intent.subject)){
+        return terminal('RECEIPT_DIVERGENT');
+      }
       run.claims[role].entryId=result.entryId;
       persist();
       source=result.entryId;
