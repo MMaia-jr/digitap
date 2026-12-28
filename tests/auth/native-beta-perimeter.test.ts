@@ -46,6 +46,15 @@ it('rejects methods and auth actions outside the explicit allowlist', async () =
   expect((await proxy(req('/api/auth/login'))).status).toBe(401);
   expect((await proxy(req('/api/auth/cadastro-pf','POST'))).status).toBe(401);
 });
+it('serves only the exact public cooperation README to clients before admission', async () => {
+  for (const method of ['GET','HEAD']) {
+    expect((await proxy(req('/coop/README.md',method))).headers.get('x-middleware-next')).toBe('1');
+  }
+  expect((await proxy(req('/coop/README.md','POST'))).status).toBe(401);
+  expect((await proxy(req('/coop/README.md/other'))).status).toBe(307);
+  expect((await proxy(req('/coop/other.md'))).status).toBe(307);
+  expect((await proxy(req('/coop/README.md','GET',{host:'other.example.invalid'}))).status).toBe(421);
+});
 it('does not pass a private request when Supabase fails', async () => {
   auth.getUser.mockRejectedValue(new Error('provider unavailable'));
   const r=await proxy(req('/api/atividades'));

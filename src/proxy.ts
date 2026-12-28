@@ -11,7 +11,7 @@ import { codexPilotEnabled, codexPilotPath, cooperationMcpEnabled } from './lib/
 const participantId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const unavailable=()=>NextResponse.json({message:'Serviço indisponível.'},{status:503,headers:noStore});
 const forbidden=()=>NextResponse.json({message:'Acesso indisponível.'},{status:403,headers:noStore});
-const betaEntryPages = new Set(['/login','/auth/confirm','/recuperar-acesso','/favicon.ico','/favicon.svg','/branding/digitap-horizontal-approved.png']);
+const betaEntryPages = new Set(['/login','/auth/confirm','/recuperar-acesso','/favicon.ico','/favicon.svg','/branding/digitap-horizontal-approved.png','/coop/README.md']);
 const betaEntryActions = new Set(['/api/auth/login','/api/auth/recuperar','/api/auth/redefinir','/api/auth/aceitar-convite']);
 const legacyStaticAsset = /\.(?:svg|png|jpg|jpeg|gif|webp)$/;
 const noStore = {'Cache-Control':'private, no-store'};
