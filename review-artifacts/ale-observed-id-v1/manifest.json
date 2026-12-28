@@ -1,0 +1,35 @@
+{
+  "base": "7bcc404031a8ea32faa38587fa5bd4bd1eb4a1d0",
+  "functionalCommits": [
+    "0713d3390000badfd33c58e3a9863eaa88a4180f",
+    "1d15f34dcefcb65a744246e219a925e9162f89bc"
+  ],
+  "functionalTree": "955d849d6f816824328e6ae4acb8a6def77a9314",
+  "classification": "LOCAL_FOCAL_QUALIFIED_REVIEW_PENDING",
+  "changedFiles": {
+    "operations/connect-01/ale-001/cooperation-native.mjs": {
+      "baseSha256": "be1f50a1f31a48d5f883289a0f5b14dc9b2c2fbbd4fcc5347a675d021581a109",
+      "sha256": "305bce9d4033960f69a0008b9962c043100361ee7c7587fcee98d127a04bfe0a"
+    },
+    "tests/auth/coop-dispatch-beta.test.mjs": {
+      "baseSha256": "facad178995859258cba1e588263364dc4b0827e4e50a0b36278f30e4221cef1",
+      "sha256": "00899cd37ba0f93c295a12695f0b1061337652280309f75c0ff50f1a6959f1a7"
+    }
+  },
+  "preservedEvidence": [
+    "PostgreSQL 8/8",
+    "daily HTTP client 18/18",
+    "ALE coordinator 11/11",
+    "prior HTTP case 1/1",
+    "daily adapter 5/5",
+    "prior positive database integration 1/1"
+  ],
+  "newEvidence": {
+    "dailyAdapterCounterproofs": "7/7 PASS",
+    "positiveDatabaseRecoveryWithoutObservedId": "1/1 PASS on disposable PostgreSQL 17.12",
+    "eslintFocal": "PASS",
+    "typecheck": "PASS",
+    "diffCheck": "PASS",
+    "hosted": "NOT RUN; Beta/production untouched"
+  }
+}

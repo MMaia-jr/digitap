@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "review-artifacts/ale-observed-id-v1/engineering-close.md",
+      "sha256": "e1677c73a351cffbf581f284c8007061c38f81833d4f92d0a034ff3d91060a4f"
+    },
+    {
+      "path": "review-artifacts/ale-observed-id-v1/manifest.json",
+      "sha256": "6a58e53c44cbe96532c16cb69338cc8d2cdbfde41bc5bd422e73c07fbb0135e7",
+      "json": true
+    }
+  ]
+}
