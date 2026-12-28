@@ -118,8 +118,8 @@ async function predecessor(sql:Sql,scope:Scope,proof:{digest:string}|{id:string}
 
 export async function requestBrowserAdmission(scope: Scope, agent: BrowserAgent, secret: string,
   options?:{declaration?:unknown;replaceSecret?:string;purpose?:string;participantId?:string;mode?: 'declarado'}) {
-  const requested = agent === 'declarado' ? 'declarado' : agent;
-  if (requested !== 'declarado' && !['Muse/TxAI','GPT','Codex'].includes(requested)) throw unavailable();
+  const mode = agent === 'declarado' ? 'declarado' : agent;
+  if (mode !== 'declarado' && !['Muse/TxAI','GPT','Codex'].includes(mode)) throw unavailable();
   if (!/^[a-f0-9]{64}$/.test(secret)) throw unavailable();
   const declared=options?.declaration!==undefined?declarationSchema.safeParse(options.declaration):undefined;
   const requested=options?.purpose??null;
@@ -133,7 +133,7 @@ export async function requestBrowserAdmission(scope: Scope, agent: BrowserAgent,
     // 'declarado' is technology metadata, never identity: resolve the real agent
     // from an existing participant (pinned by the owner's binding), or refuse.
     let effective = requested;
-    if (requested === 'declarado') {
+    if (mode === 'declarado') {
       const pid = options?.participantId;
       if (!pid || !/^[0-9a-f-]{36}$/i.test(pid)) throw new ActivityError(422,'Identidade necessaria para declarado.');
       const {rows:[p]} = await sql.query<{agente:string}>(
