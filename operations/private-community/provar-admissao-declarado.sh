@@ -5,7 +5,7 @@ set -euo pipefail
 MODE="${1:-run}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PATCH_BASE="${PATCH_BASE:-fc1310e3ea7d74af4671e096cd571efd9b4a2bce}"
-CANDIDATE="${CANDIDATE:-a5560e38841c44cf3a5bbe7716c2475bc7102903}"
+CANDIDATE="${CANDIDATE:-$(git -C "$ROOT" rev-parse HEAD)}"
 SOCKET="${DIGITAP_CODEX_FIXTURE_SOCKET:-${SOCKET:-}}"
 PG_BIN="${PG_BIN:-}"
 : "${PSQL_ARGS:=--host=${SOCKET:-127.0.0.1} -p ${PGPORT:-5432} -U postgres -d digitap_codex_fixture}"
