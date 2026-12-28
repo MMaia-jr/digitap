@@ -1,7 +1,7 @@
 <!-- cons01:current:start -->
 - Candidata local `f5afd5e96c233ad1d64272051b604d496406bb8a`: mandato único por atividade por 24h, várias tarefas, claim recuperável, sessão contínua revogável, histórico restrito. Substitui v4 pai/filho.
 - PostgreSQL 17.12 1/1, HTTP 21/21, typecheck/lint focal/build PASS; ambiente descartável encerrado. Bytes/evidências: `review-artifacts/coop-daily-activity-v1/`. Engineering Close e reprodução no HANDOFF/README.
-- Próximo portão: contrarrevisão GPT e autorização hospedada específica. Sem SQL/deploy/gate novos. Cooperação diária real ainda INCONCLUSIVE; produção preservada, R$0 adicional observado.
+- Publicação e pedido de revisão: PR #46 #8148728612. Próximo portão: contrarrevisão GPT e autorização hospedada específica. Sem SQL/deploy/gate novos. Cooperação diária real ainda INCONCLUSIVE; produção preservada, R$0 adicional observado.
 
 <!-- cons01:current:end -->
 

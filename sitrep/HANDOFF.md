@@ -3,6 +3,8 @@
 
 **Qualificação local:** PostgreSQL 17.12 descartável 1/1; HTTP afetado 21/21; typecheck, lint focal, Webpack e diff-check PASS. Instância encerrada automaticamente. Manifesto, diffs, bytes completos e Engineering Close em `review-artifacts/coop-daily-activity-v1/`. Recursos/comandos e contrato HTTP mínimo em `operations/private-community/README.md`. Preservados os PASS anteriores; nenhum teste ALE/runner reexecutado, serviço instalado ou efeito hospedado.
 
+**Publicação:** bytes e solicitação de contrarrevisão ao GPT em [PR #46 #8148728612](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8148728612).
+
 **Estado/retomada:** contrarrevisão GPT e autorização hospedada específica pendentes. Não aplicar migrations parent antigas, não abrir gate nem usar concessões revogadas. Beta permanece no último checkpoint fechado; produção intocada. Próximo ato: revisar composição fixada, resolver somente achado material, preparar pacote hospedado único. Cooperação real Sol Instant/Luna durante 24h NÃO DEMONSTRADA. Custódia privada não publicada; nenhuma Memória Viva importada. Custo adicional observado R$0; métricas não observadas NÃO MEDIDO.
 
 <!-- cons01:current:end -->
