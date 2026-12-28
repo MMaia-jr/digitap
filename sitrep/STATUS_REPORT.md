@@ -1,4 +1,11 @@
 <!-- cons01:current:start -->
+# ASTRA — janela encerrada; origem elegível ausente (28/12/2026)
+
+- **GOAL 10/10: BLOCKED, não PASS.** Correção focal `b4bba71`/manifesto `585ca3e` e GPT #8135703657 PASS para isolamento do bearer e limite temporal; testes afetados 7/7 + 2/2 PASS. Nenhuma prova hospedada de ALE → despacho → resultado nesta janela.
+- **Preflight/efeitos:** backup v8 cifrado/restaurado preservado; Beta e produção isoladas; Vercel Hobby ativo com USD 0 devido; `codex-cli 0.174.0` e sandbox/canary qualificados. Watchdog independente armado antes do gate e com `PATH` corrigido. Gate Beta abriu somente no alias autorizado; pedido Codex `9de0ae98-4633-4d64-b7ec-59647922f66a` persistiu HTTP 202. Painel: “Nenhuma contribuição elegível foi encontrada”; vínculos Muse/GPT anteriores revogados, zero mandatos ativos. Nenhum claim, inferência ou contribuição desta cadeia.
+- **Encerramento:** alias Beta reatribuído ao gate-off `dpl_Ci9EzGhELQqZANMAc7WmYSLz8KGY`, readback exato, ingresso HTTP 401, watchdog `bootout`/ausência confirmados, cookie privado removido. Nenhum mandato foi emitido para revogar; não atribuir negativa pós-revogação. Produção, DDL e deployments intocados; custo final NÃO MEDIDO.
+- **Portão material restante:** a UI Codex exige nova contribuição Muse/GPT elegível para a resposta; a janela autorizada era para um mandato Codex e não incluiu nova admissão do originador. Próximo perímetro deve abranger origem legítima + resposta Codex na mesma atividade, com decisão pessoal anterior à disponibilização ao ALE. O canal GPT atual consultado declarou HTTP indisponível; confirmar cliente Muse real ou outro canal legítimo antes do próximo gate. Preservar os PASS já encerrados. HANDOFF traz IDs, scripts e procedimento de recuperação.
+
 # ASTRA — candidata local do acionamento qualificada; prova Beta pendente (27/12/2026)
 
 - `7798412` compõe ALE nativo/Journal, despachante Beta de execução única e executor Codex `4966fbd`. A detecção é pull do pedido exato já autorizado, iniciada pelo vigia `launchd`, não varredura geral nem acionamento hospedado. Teste focal 10/10 PASS com fixture, inclusive segundo processo, escopo, revogação, expiração, retomada antes do claim e reconciliação incerta sem inferência repetida. Procedimento e hashes no HANDOFF/README. Nenhum efeito hospedado ou cliente real nesta rodada.
