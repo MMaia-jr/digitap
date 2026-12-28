@@ -141,11 +141,19 @@ export function dailyCooperationPort({operate,prepare,clock=Date.now}){
     const matches=pair.entries.filter(row=>row.mandateId===intent.mandateId&&
       row.source===intent.source&&row.activityId===intent.activity&&row.author===intent.agent&&
       row.participant?.id===intent.subject&&row.participant.client===intent.agent);
-    if(matches.length!==1||fingerprint(intent,matches[0])!==deliveryHash)return null;
+    if(matches.length===0)return null;
+    if(matches.length!==1)throw Error('MCP_RECEIPT_AMBIGUOUS');
     const [entry]=matches;
+    if(fingerprint(intent,entry)!==deliveryHash)throw Error('MCP_RECEIPT_DIVERGENT');
     const receipt=await call(intent,{action:'confirm',request:{id:intent.source,version:1},
       text:entry.text,commit:entry.commit});
-    return receipt.status==='CONFIRMADA'&&receipt.entryId===entry.id?{...intent,entryId:entry.id}:null;
+    if(!receipt||typeof receipt!=='object'||typeof receipt.status!=='string')throw Error('MCP_RESPONSE_INVALID');
+    if(receipt.status==='AUSENTE')return null;
+    if(receipt.status==='INDETERMINADA')throw Error('MCP_RECEIPT_INDETERMINATE');
+    if(receipt.status==='DIVERGENTE')throw Error('MCP_RECEIPT_DIVERGENT');
+    if(receipt.status!=='CONFIRMADA'||typeof receipt.entryId!=='string')throw Error('MCP_RESPONSE_INVALID');
+    if(receipt.entryId!==entry.id)throw Error('MCP_RECEIPT_DIVERGENT');
+    return {...intent,entryId:entry.id};
   }
   return {
     async read(intent){
@@ -166,8 +174,11 @@ export function dailyCooperationPort({operate,prepare,clock=Date.now}){
       const delivery=prepared;
       prepared=undefined;
       const sent=await call(intent,{action:'contribute',request:{id:intent.source,version:1},...delivery});
+      if(!sent||typeof sent!=='object'||typeof sent.entryId!=='string')throw Error('MCP_RESPONSE_INVALID');
       const receipt=await lookup(intent,deliveryHash);
-      return receipt&&receipt.entryId===sent.entryId?receipt:null;
+      if(!receipt)return null;
+      if(receipt.entryId!==sent.entryId)throw Error('MCP_RECEIPT_DIVERGENT');
+      return receipt;
     },
     lookup,
   };

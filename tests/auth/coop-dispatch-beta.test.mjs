@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
 import { dispatchBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
-import { advanceNativeCooperation } from '../../operations/connect-01/ale-001/cooperation-native.mjs';
+import { advanceNativeCooperation, dailyCooperationPort }
+  from '../../operations/connect-01/ale-001/cooperation-native.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
 const origin = 'https://beta-homolog.digitap.com.br';
@@ -250,4 +251,148 @@ test('a proven divergent receipt is terminal while an absent receipt remains pen
   assert.equal((await advanceNativeCooperation(store, scope, ports, () => 500)).status,
     'CONTRIBUTION_RECEIPT_DIVERGENT');
   assert.equal(lookups, 2);
+});
+
+const dailyIds = ['33333333-3333-4333-8333-333333333333',
+  '44444444-4444-4444-8444-444444444444', '55555555-5555-4555-8555-555555555555',
+  '66666666-6666-4666-8666-666666666666', '77777777-7777-4777-8777-777777777777',
+  '88888888-8888-4888-8888-888888888888'];
+const [dailyRequest, dailyActivity, dailyProject, dailyGroup, dailyMandate, dailySubject] = dailyIds;
+const dailyEntryId = '99999999-9999-4999-8999-999999999999';
+const confirmedEntryId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const dailyText = 'Contribuição diária de teste útil.';
+const dailyCommit = 'd'.repeat(40);
+
+function dailyFixture(dir, { entries, confirm, recoverError, sentId = dailyEntryId } = {}) {
+  const scope = { request: dailyRequest, activity: dailyActivity, project: dailyProject,
+    group: dailyGroup, startsAt: 100, expiresAt: 1000,
+    contributor: { agent: 'Codex', issuer: 'digitap-activity-participant-v1',
+      subject: dailySubject, mandateId: dailyMandate } };
+  const counts = { read: 0, contribute: 0, recover: 0, confirm: 0, prepare: 0 };
+  const row = (id = dailyEntryId, text = dailyText, commit = dailyCommit) => ({ id,
+    source: dailyRequest, activityId: dailyActivity, author: 'Codex', mandateId: dailyMandate,
+    participant: { id: dailySubject, client: 'Codex' }, text, commit });
+  const operate = async (payload, source, mandate) => {
+    assert.equal(source, dailyRequest);
+    assert.equal(mandate, dailyMandate);
+    counts[payload.action]++;
+    if (payload.action === 'read') return { request: { id: dailyRequest, version: 1,
+      activityId: dailyActivity, text: 'Tarefa autorizada' }, participant: { id: dailySubject, client: 'Codex' },
+      mandateId: dailyMandate, projectId: dailyProject, groupId: dailyGroup,
+      activityId: dailyActivity, agent: 'Codex' };
+    if (payload.action === 'contribute') return { entryId: sentId, repeated: false };
+    if (payload.action === 'recover') {
+      if (recoverError) throw Error(recoverError);
+      return { agent: 'Codex', mandateId: dailyMandate, entries: entries ?? [row()] };
+    }
+    if (payload.action === 'confirm') return confirm ?? { status: 'CONFIRMADA', entryId: dailyEntryId };
+    assert.fail(`unexpected daily action ${payload.action}`);
+  };
+  const port = dailyCooperationPort({ operate, prepare: async () => {
+    counts.prepare++;
+    return { text: dailyText, commit: dailyCommit };
+  }, clock: () => 200 });
+  return { scope, counts, store: new StateStore(dir), port, row };
+}
+
+async function dailyTick(dir, config) {
+  const fixture = dailyFixture(dir, config);
+  const result = await advanceNativeCooperation(fixture.store, fixture.scope,
+    { contributor: fixture.port }, () => 200);
+  return { ...fixture, result };
+}
+
+test('dailyCooperationPort sends a matching-identity hash divergence to the terminal Journal state', async () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-hash-divergent-'));
+  dirs.push(dir);
+  const first = await dailyTick(dir, { entries: [dailyFixture(dir).row(dailyEntryId, 'Outra escrita')] });
+  assert.equal(first.result.status, 'CONTRIBUTION_RECEIPT_DIVERGENT');
+  assert.equal(first.counts.contribute, 1);
+  assert.equal(first.counts.recover, 1);
+  assert.equal(first.counts.confirm, 0);
+  const saved = first.store.read().nativeCooperation[dailyRequest].claims.contributor;
+  assert.equal(saved.terminalStatus, 'RECEIPT_DIVERGENT');
+  assert.equal(saved.writeUncertain, true);
+  assert.equal(saved.mandateId, dailyMandate);
+  assert.equal(saved.participant, dailySubject);
+  assert.equal(saved.source, dailyRequest);
+  const reopened = await dailyTick(dir, {});
+  assert.equal(reopened.result.status, 'CONTRIBUTION_RECEIPT_DIVERGENT');
+  assert.deepEqual(reopened.counts, { read: 0, contribute: 0, recover: 0, confirm: 0, prepare: 0 });
+});
+
+test('dailyCooperationPort preserves explicit DIVERGENTE and terminally resumes without HTTP', async () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-confirm-divergent-'));
+  dirs.push(dir);
+  const first = await dailyTick(dir, { confirm: { status: 'DIVERGENTE' } });
+  assert.equal(first.result.status, 'CONTRIBUTION_RECEIPT_DIVERGENT');
+  assert.equal(first.counts.confirm, 1);
+  const saved = first.store.read().nativeCooperation[dailyRequest].claims.contributor;
+  assert.equal(saved.writeUncertain, true);
+  assert.equal(saved.mandateId, dailyMandate);
+  const reopened = await dailyTick(dir, {});
+  assert.equal(reopened.result.status, first.result.status);
+  assert.deepEqual(reopened.counts, { read: 0, contribute: 0, recover: 0, confirm: 0, prepare: 0 });
+});
+
+test('dailyCooperationPort preserves a confirmed ID conflict as terminal', async () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-id-conflict-'));
+  dirs.push(dir);
+  const first = await dailyTick(dir, { confirm: { status: 'CONFIRMADA', entryId: confirmedEntryId } });
+  assert.equal(first.result.status, 'CONTRIBUTION_RECEIPT_DIVERGENT');
+  const saved = first.store.read().nativeCooperation[dailyRequest].claims.contributor;
+  assert.equal(saved.writeUncertain, true);
+  assert.equal(saved.mandateId, dailyMandate);
+  const reopened = await dailyTick(dir, {});
+  assert.equal(reopened.result.status, first.result.status);
+  assert.deepEqual(reopened.counts, { read: 0, contribute: 0, recover: 0, confirm: 0, prepare: 0 });
+});
+
+test('dailyCooperationPort refuses ambiguous matches and treats only typed denial as terminal', async () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-ambiguous-'));
+  dirs.push(dir);
+  const rows = [dailyFixture(dir).row(), dailyFixture(dir).row(confirmedEntryId)];
+  const ambiguous = await dailyTick(dir, { entries: rows });
+  assert.equal(ambiguous.result.status, 'AWAITING_CONTRIBUTION_RECEIPT');
+  assert.equal(ambiguous.counts.confirm, 0);
+  assert.equal(ambiguous.counts.contribute, 1);
+  for (const recoverError of ['MCP_HTTP_404', 'MCP_UNAVAILABLE', 'MCP_RESPONSE_INVALID']) {
+    const failedDir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-not-denied-'));
+    dirs.push(failedDir);
+    const failed = await dailyTick(failedDir, { recoverError });
+    assert.equal(failed.result.status, 'AWAITING_CONTRIBUTION_RECEIPT');
+    assert.equal(failed.store.read().nativeCooperation[dailyRequest].claims.contributor.terminalStatus, undefined);
+  }
+  const denied = await dailyTick(dir, { recoverError: 'MCP_AUTHORITY_DENIED' });
+  assert.equal(denied.result.status, 'CONTRIBUTION_AUTHORITY_DENIED');
+  assert.equal(denied.store.read().nativeCooperation[dailyRequest].claims.contributor.terminalStatus,
+    'AUTHORITY_DENIED');
+});
+
+test('dailyCooperationPort keeps AUSENTE and INDETERMINADA uncertain without repeating contribution', async () => {
+  const absentDir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-absent-'));
+  dirs.push(absentDir);
+  const absent = await dailyTick(absentDir, { entries: [] });
+  assert.equal(absent.result.status, 'AWAITING_CONTRIBUTION_RECEIPT');
+  assert.equal(absent.counts.confirm, 0);
+  assert.equal(absent.store.read().nativeCooperation[dailyRequest].claims.contributor.terminalStatus, undefined);
+
+  const uncertainDir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-indeterminate-'));
+  dirs.push(uncertainDir);
+  const first = await dailyTick(uncertainDir, { confirm: { status: 'INDETERMINADA' } });
+  assert.equal(first.result.status, 'AWAITING_CONTRIBUTION_RECEIPT');
+  const resumed = await dailyTick(uncertainDir, { confirm: { status: 'INDETERMINADA' } });
+  assert.equal(resumed.result.status, 'AWAITING_CONTRIBUTION_RECEIPT');
+  assert.equal(resumed.counts.contribute, 0);
+  assert.equal(resumed.counts.prepare, 0);
+  assert.equal(resumed.counts.read, 0);
+  assert.equal(resumed.counts.recover, 1);
+  assert.equal(resumed.counts.confirm, 1);
+  assert.equal(resumed.store.read().nativeCooperation[dailyRequest].claims.contributor.terminalStatus, undefined);
+
+  const malformedDir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-malformed-'));
+  dirs.push(malformedDir);
+  const malformed = await dailyTick(malformedDir, { confirm: { status: 'unknown' } });
+  assert.equal(malformed.result.status, 'AWAITING_CONTRIBUTION_RECEIPT');
+  assert.equal(malformed.store.read().nativeCooperation[dailyRequest].claims.contributor.terminalStatus, undefined);
 });
