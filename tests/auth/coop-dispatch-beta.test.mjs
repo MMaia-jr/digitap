@@ -442,3 +442,17 @@ test('dailyCooperationPort journals the sent ID and detects A versus B after pro
   assert.equal(reopened.counts.prepare, 0);
   assert.equal(confirms, callsBeforeFinalResume);
 });
+
+test('dailyCooperationPort clears write uncertainty only after matching confirmation', async () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-confirmed-id-'));
+  dirs.push(dir);
+  const first = await dailyTick(dir, {});
+  assert.equal(first.result.status, 'RESULT_RECORDED');
+  const saved = first.store.read().nativeCooperation[dailyRequest].claims.contributor;
+  assert.equal(saved.observedEntryId, dailyEntryId);
+  assert.equal(saved.entryId, dailyEntryId);
+  assert.equal(saved.writeUncertain, false);
+  const reopened = await dailyTick(dir, {});
+  assert.deepEqual(reopened.result, first.result);
+  assert.deepEqual(reopened.counts, { read: 0, contribute: 0, recover: 0, confirm: 0, prepare: 0 });
+});

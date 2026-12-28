@@ -130,7 +130,7 @@ export async function advanceNativeCooperation(store,scope,ports,clock=Date.now)
         result.mandateId===intent.mandateId&&result.issuer===intent.issuer&&result.subject===intent.subject)){
         return terminal('RECEIPT_DIVERGENT');
       }
-      run.claims[role].entryId=result.entryId;
+      run.claims[role]={...run.claims[role],entryId:result.entryId,writeUncertain:false};
       persist();
       source=result.entryId;
       if(!active())return unavailable('WINDOW_CLOSED');
