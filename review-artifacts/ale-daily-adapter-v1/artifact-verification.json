@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "review-artifacts/ale-daily-adapter-v1/engineering-close.md",
+      "sha256": "4dce2be73394bc5a4dffb945d215506c315150ae8a20a7b7e3e2b01f1759b940"
+    },
+    {
+      "path": "review-artifacts/ale-daily-adapter-v1/manifest.json",
+      "sha256": "79f0a7b87e8b092463eb0cf31fc67046803ef5a0c2a37c858ad272dd542a02f5",
+      "json": true
+    }
+  ]
+}
