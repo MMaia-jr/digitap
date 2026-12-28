@@ -1,10 +1,11 @@
--- Local rollback only before activity-based Codex consent has been used.
+-- Local rollback only before activity-based Codex consent or explicit response roles have been used.
 begin;
 do $$ begin
  if exists(select 1 from digitap_beta.coop_browser_requests r
+   join public.mandatos_codex_grupo m on m.id=r.mandate_id
    join public.comentarios_grupo_privado c on c.id=r.source_id and c.grupo_id=r.group_id
-   where r.agent='Codex' and r.approved_minutes=1440 and r.status in ('approved','revoked')
-     and c.mandato_codex_id is null) then
+   where r.approved_minutes=1440 and r.status in ('approved','revoked')
+     and c.mandato_codex_id is null and (r.agent='Codex' or m.finalidade='responder')) then
    raise exception 'ACTIVITY_ADMISSION_EVIDENCE_EXISTS' using errcode='23514';
  end if;
 end $$;
@@ -43,4 +44,28 @@ $$;
 revoke all on function digitap_beta.daily_source_allowed(uuid,uuid) from public,anon,authenticated,service_role;
 grant execute on function digitap_beta.daily_source_allowed(uuid,uuid) to digitap_beta_coop;
 
+create or replace function digitap_beta.daily_comment_visible(target uuid)
+returns boolean language plpgsql volatile security definer set search_path=pg_catalog as $$
+declare current_mandate uuid; daily boolean;
+begin
+ select s.mandate_id into current_mandate from public.coop_current_scope() s;
+ if current_mandate is null then return false; end if;
+ select exists(select 1 from digitap_beta.coop_browser_requests r
+   where r.mandate_id=current_mandate and r.approved_minutes=1440) into daily;
+ if not daily then return true; end if;
+ return digitap_beta.daily_source_allowed(current_mandate,target) or exists(
+   select 1 from public.comentarios_grupo_privado c
+   join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+   where c.id=target and (m.id=current_mandate
+     or (m.agente='Codex' and exists(select 1 from public.comentarios_grupo_privado own
+       where own.id=coalesce(c.coop_source_id,m.solicitacao_id)
+         and own.mandato_codex_id=current_mandate))
+     or exists(select 1 from public.comentarios_grupo_privado answer
+       join public.mandatos_codex_grupo responder on responder.id=answer.mandato_codex_id
+       where responder.agente='Codex' and coalesce(answer.coop_source_id,responder.solicitacao_id)=c.id
+         and digitap_beta.daily_source_allowed(current_mandate,answer.id))));
+end;
+$$;
+revoke all on function digitap_beta.daily_comment_visible(uuid) from public,anon,authenticated,service_role;
+grant execute on function digitap_beta.daily_comment_visible(uuid) to digitap_beta_coop;
 commit;

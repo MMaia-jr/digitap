@@ -79,7 +79,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,
         and digitap_beta.daily_source_allowed($4,c.id)
       order by c.criado_em,c.id`,[scope.groupId,scope.activityId,scope.sourceId,mandate.id]);
     if(listing)return {tasks:sources.map(s=>({id:s.id,text:s.text,createdAt:s.created.toISOString()})),
-      agent:mandate.agent,mandateId:mandate.id,expiresAt:mandate.expires_at.toISOString()};
+      agent:mandate.agent,purpose:mandate.purpose,mandateId:mandate.id,expiresAt:mandate.expires_at.toISOString()};
     if(!scope.sourceId||sources.length!==1||!operation)throw denied();
     const source=sources[0];
     if(operation.action==='read'){
@@ -91,7 +91,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,
     }
     if(operation.action==='recover'){
       const {rows}=await db.query<{id:string;text:string;author:string;commit:string;
-        activityId:string;source:string;mandateId:string}>(`
+        activityId:string;source:string;mandateId:string;purpose:string}>(`
         with entries as (
           select c.*,m.agente,m.finalidade,
             coalesce(c.coop_source_id,m.solicitacao_id) as source
@@ -103,7 +103,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,
         ), selected as (
           select e.id from entries e where
             ($5='solicitar' and (e.id in(select id from mine)
-              or e.agente='Codex' and (e.id=$4 or e.source in(select id from mine))))
+              or e.finalidade='responder' and (e.id=$4 or e.source in(select id from mine))))
             or ($5='responder' and (e.id=$4 or e.id in(select id from mine)))
             or ($5='revisar' and (
               (exists(select 1 from entries where id=$4 and agente='Codex')
@@ -111,12 +111,12 @@ async function operateDailyActivity(transaction:Transaction,token:string,
               or (not exists(select 1 from entries where id=$4 and agente='Codex')
                 and (e.id in(select id from mine) or e.agente='Codex' and e.source in(select id from mine)))))
         ) select e.id,e.texto as text,e.autor_nome as author,e.evidencia_commit as commit,
-            e.atividade_id as "activityId",e.source,e.mandato_codex_id as "mandateId"
+            e.atividade_id as "activityId",e.source,e.mandato_codex_id as "mandateId",e.finalidade as purpose
           from entries e join selected s on s.id=e.id order by e.criado_em,e.id`,
         [scope.groupId,scope.activityId,mandate.id,source.id,mandate.purpose]);
       if(rows.length>2)throw new ActivityError(409,'Mais de um resultado exige reconciliação.');
       return {agent:mandate.agent,mandateId:mandate.id,entries:rows,
-        responseCount:rows.filter(entry=>entry.author==='Codex').length};
+        responseCount:rows.filter(entry=>entry.purpose==='responder').length};
     }
     if(operation.requestId!==source.id)throw denied();
     const {rowCount}=await db.query(`select 1 from digitap_beta.coop_daily_reads

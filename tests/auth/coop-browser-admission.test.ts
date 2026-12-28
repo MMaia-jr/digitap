@@ -349,7 +349,7 @@ it('mostra texto completo antes do clique e reconcilia aprovação de retorno in
   const headers={origin,'content-type':'application/x-www-form-urlencoded',cookie:view.headers.get('set-cookie')!.split(';')[0]};
   calls.decide.mockRejectedValue(new Error('commit response lost'));
   calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'Muse/TxAI',status:'approved',claim_deadline:new Date(Date.now()+60_000),
-    approved_minutes:15,continuation_id:answer,source_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',remembered:true}],sources:[],relations:[],continuations:[]});
+    approved_minutes:15,purpose:'revisar',continuation_id:answer,source_id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',remembered:true}],sources:[],relations:[],continuations:[]});
   const committed=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
     body:new URLSearchParams({action:'approve',id,csrf,source:'inline',continuation:answer,minutes:'15',remembered:'yes'})}));
   expect(committed.status).toBe(303);
@@ -385,7 +385,8 @@ it('admissão Codex por atividade oferece aprovação sem contribuição anterio
     claim_deadline:new Date(Date.now()+60_000)}],sources:[],relations:[],continuations:[]});
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await view.text();
-  expect(html).toContain('Permitir trabalhar por 24 horas');
+  expect(html).toContain('Permitir propor trabalho por 24 horas');
+  expect(html).toContain('Permitir responder por 24 horas');
   expect(html).toContain('Não precisa existir uma tarefa agora');
   expect(html).not.toContain('Nenhuma ação necessária neste pedido');
   const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
@@ -394,4 +395,26 @@ it('admissão Codex por atividade oferece aprovação sem contribuição anterio
     body:new URLSearchParams({action:'approve',id,source:'inline',continuation:'new',minutes:'1440',remembered:'yes',csrf})}));
   expect(response.status).toBe(303);
   expect(calls.decide).toHaveBeenCalledWith(expect.anything(),id,'approve','inline',1440,undefined,'new',true);
+});
+
+
+it('finalidade escolhida no painel não pode ser trocada numa aprovação incerta',async()=>{
+  const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'GPT',status:'approved',
+    approved_minutes:1440,remembered:true,continuation_id:null,source_id:'77777777-7777-4777-8777-777777777777',
+    purpose:'solicitar',claim_deadline:new Date(Date.now()+60_000)}],sources:[],relations:[],continuations:[]});
+  const view=await owner.GET(request('/meu-espaco/beta/coop'));
+  const html=await view.text();
+  expect(html).toContain('Escopo registrado: propor trabalho e revisar respostas');
+  const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
+  calls.decide.mockRejectedValue(new Error('resposta incerta'));
+  const post=(continuation:string)=>owner.POST(request('/meu-espaco/beta/coop',{method:'POST',
+    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:view.headers.get('set-cookie')!.split(';')[0]},
+    body:new URLSearchParams({action:'approve',id,source:'inline',continuation,minutes:'1440',remembered:'yes',csrf})}));
+  expect((await post('new-response')).status).toBe(409);
+  expect((await post('new-request')).status).toBe(303);
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'GPT',status:'revoked',purpose:'solicitar'}],sources:[],relations:[],continuations:[]});
+  const revoked=await (await owner.GET(request('/meu-espaco/beta/coop'))).text();
+  expect(revoked).toContain('Revogada');
+  expect(revoked).not.toContain('Pode propor trabalho');
 });
