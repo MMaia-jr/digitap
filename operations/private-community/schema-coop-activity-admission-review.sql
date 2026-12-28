@@ -13,6 +13,12 @@ returns boolean language sql volatile security definer set search_path=pg_catalo
      and r.group_id=m.grupo_id and r.activity_id=s.atividade_id and r.agent=m.agente
      and m.solicitacao_id=coalesce(r.continuation_id,r.source_id)
      and s.tipo='comentario'
+     -- A human source referenced by an admission is consent, not executable work.
+     -- Do not exclude an agent contribution selected for legacy response approval.
+     and not (s.mandato_codex_id is null and exists(
+       select 1 from digitap_beta.coop_browser_requests consent
+       where consent.source_id=s.id and consent.group_id=s.grupo_id
+         and consent.activity_id=s.atividade_id))
      and (s.id=case when m.finalidade='revisar' then r.continuation_id else r.source_id end
        or s.criado_em>=r.decided_at)
      and ((m.finalidade in ('solicitar','revisar') and m.agente in ('GPT','Muse/TxAI')

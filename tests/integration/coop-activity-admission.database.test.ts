@@ -84,7 +84,8 @@ it.runIf(Boolean(socket))('admite Codex por atividade sem tarefa prévia e mant�
       await agentDb.query('begin');
       try{const result=await work(agentDb);await agentDb.query('commit');return result;}
       catch(error){await agentDb.query('rollback');throw error;}
-    },{cooperation:true,requireClientBinding:true,dailyActivity:true,reviews:()=>[]});    await db.query(fixture('schema-coop-activity-admission-review.sql'));
+    },{cooperation:true,requireClientBinding:true,dailyActivity:true,reviews:()=>[]});
+    await db.query(fixture('schema-coop-activity-admission-review.sql'));
     await db.query(fixture('schema-coop-activity-admission-rollback.sql'));
     await db.query(fixture('schema-coop-activity-admission-review.sql'));
     const secret=randomBytes(32).toString('hex');
@@ -100,14 +101,23 @@ it.runIf(Boolean(socket))('admite Codex por atividade sem tarefa prévia e mant�
     expect(grant.daily).toBe(true);
     const call=(id:string|undefined,input:unknown)=>dailyBrowserOperation(scope,grant.rememberedSecret!,id,input,operate);
     const initial=await call(undefined,{action:'list'}) as {tasks:{id:string}[];mandateId:string};
-    expect(initial.tasks).toHaveLength(1); // persisted consent, not a fabricated work item
+    expect(initial.tasks).toHaveLength(0); // consent is audit evidence, never a task
     expect(initial.tasks.map(t=>t.id)).not.toContain(human);
     await expect(call(human,{action:'read'})).rejects.toMatchObject({status:404});
+    const next=await requestBrowserAdmission(scope,'Muse/TxAI',randomBytes(32).toString('hex'));
+    await decideBrowserAdmission(scope,next.id,'approve','inline',1440,undefined,'new',true);
+    expect((await call(undefined,{action:'list'}) as {tasks:unknown[]}).tasks).toEqual([]);
+    const consents=(await db.query('select source_id from digitap_beta.coop_browser_requests where id=any($1::uuid[])',[[admission.id,next.id]])).rows;
+    for(const consent of consents){
+      await expect(call(consent.source_id,{action:'read'})).rejects.toMatchObject({status:404});
+      await expect(call(consent.source_id,{action:'contribute',request:{id:consent.source_id,version:1},text:'Não executar consentimento',commit:'a'.repeat(40)})).rejects.toMatchObject({status:404});
+    }
     const tasks=[randomUUID(),randomUUID()];
     for(const id of tasks)await db.query(`insert into public.comentarios_grupo_privado
       (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
       values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Revisar o percurso de cooperação')`,
       [id,group,activity,account,subject,randomUUID()]);
+    expect((await call(undefined,{action:'list'}) as {tasks:{id:string}[]}).tasks.map(t=>t.id).sort()).toEqual([...tasks].sort());
     for(const id of tasks){
       const read=await call(id,{action:'read'}) as {mandateId:string};
       expect(read.mandateId).toBe(initial.mandateId);
