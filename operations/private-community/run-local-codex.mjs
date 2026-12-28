@@ -213,8 +213,16 @@ export async function runLocalCodex(dir, execute = isolatedInference, now = Date
       catch (recordError) { if (recordError.code !== 'EEXIST') throw recordError; }
       throw Error(code);
     }
-    if (beta) windowRemaining();
-    need(typeof text === 'string' && text.trim() && text.length <= 3800, 'CONTRIBUTION_SCOPE');
+    try {
+      if (beta) windowRemaining();
+      need(typeof text === 'string' && text.trim() && text.length <= 3800, 'CONTRIBUTION_SCOPE');
+    } catch (error) {
+      const code = typeof error?.message === 'string' && /^[A-Z0-9_]{3,64}$/.test(error.message)
+        ? error.message : 'RESULT_UNCLASSIFIED';
+      try { save(join(dir, 'failure.json'), { phase: 'result_validation', code, source }); }
+      catch (recordError) { if (recordError.code !== 'EEXIST') throw recordError; }
+      throw Error(code);
+    }
     saved = { source, payload: { action: 'contribute', request: { id: request.id, version: request.version },
       text, commit: config.commit } };
     const pending = record + '.pending';

@@ -154,3 +154,28 @@ test('an inference failure leaves one sanitised diagnosis and no contribution to
     assert.equal(calls, 2);
   } finally { globalThis.fetch = previous; rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('an overlong inferred answer is diagnosed without sending or retrying it', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'digitap-result-scope-'));
+  const previous = globalThis.fetch;
+  const requestId = '55555555-5555-4555-8555-555555555555';
+  let calls = 0;
+  try {
+    writeFileSync(join(dir, 'connect.json'), JSON.stringify({ ...config, requestId,
+      discoverRequest: false }), { mode: 0o600 });
+    globalThis.fetch = async (_url, options) => {
+      calls++;
+      assert.equal(JSON.parse(options.body).params.name, 'read_team_task');
+      return Response.json({ jsonrpc: '2.0', id: JSON.parse(options.body).id,
+        result: { content: [{ type: 'text', text: JSON.stringify({
+          agent: 'Codex', mandateId: config.mandateId, projectId: config.projectId,
+          groupId: config.groupId, activityId: config.activityId,
+          request: { id: requestId, version: 1, activityId: config.activityId, text: 'Tarefa.' },
+        }) }] } });
+    };
+    await assert.rejects(runLocalCodex(dir, () => 'x'.repeat(3801)), /CONTRIBUTION_SCOPE/);
+    assert.equal(calls, 1);
+    assert.equal(JSON.parse(readFileSync(join(dir, 'failure.json'), 'utf8')).code, 'CONTRIBUTION_SCOPE');
+    await assert.rejects(runLocalCodex(dir, () => { throw Error('MUST_NOT_REINFER'); }), /EXECUTION_ALREADY_CLAIMED/);
+  } finally { globalThis.fetch = previous; rmSync(dir, { recursive: true, force: true }); }
+});
