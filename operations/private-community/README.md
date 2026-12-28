@@ -1,5 +1,31 @@
 # Prova física da conversa privada de grupo
 
+## Contrato HTTP cotidiano de 24 horas — candidato local, Beta fechada
+
+O fundador pediu prazo útil de trabalho para Muse, GPT e Codex. A candidata funcional
+`1788112` amplia **pedido pendente sem autoridade**, mandato individual e cookie
+operacional para até 24 horas. A relação lembrada continua revogável e limitada à
+mesma atividade e ao par autorizado; cada renovação exige prova da credencial
+distinta do bearer. O banco usa um único timestamp para criação e expiração do
+mandato, respeitando seu limite físico de 24 horas. O gate da Beta **não foi
+alterado**: só uma janela hospedada específica, com fechamento independente,
+torna esse prazo utilizável. A revisão focal e o backup aplicável precedem SQL e
+deployment; a aprovação do titular continua pessoal.
+
+Reprodução local, sem instalação: a worktree usa o Vitest existente em
+`/private/tmp/digitap-coop-v3b-app/node_modules` mediante vínculo temporário.
+`operations/private-community/run-continuity-db.sh "$PWD"` inicia PostgreSQL 17.12
+descartável sem TCP a partir de
+`~/projects/digitap-megazord-01-20261205/.pg17-12/Postgres.app/Contents/Versions/17/bin`,
+aplica as migrations vigentes mais `schema-coop-browser-day-review.sql`, prova
+rollback limpo e recusa de rollback após uso, testa 24h/renovação/negativas e
+encerra o cluster no trap. Testes HTTP: `node node_modules/vitest/vitest.mjs run
+tests/auth/coop-browser-admission.test.ts`. O runner ASTRA: `node --test
+tests/auth/coop-local-runner-beta.test.mjs`. Evidências e SHA em
+`review-artifacts/coop-day-20261228/manifest.json`. Não usar o banco hospedado
+como fixture. Não reutilizar mandatos ou cookies da janela de 28/12: ela terminou
+sem recibo Codex, com gate fechado e autoridades revogadas.
+
 ## ALE → vigia → Codex na Beta fechada (candidata local)
 
 `coop46-dispatch-beta.mjs` adapta o despacho de execução única ao contrato HTTP atual da Beta. Reutiliza o `StateStore`/Journal e `cooperation-native.mjs` recuperados seletivamente do ALE original, o runner Codex já qualificado e o vigia `launchd` do ensaio anterior. Não cria serviço, fila, endpoint ou concessão. O ALE faz um pull **somente do pedido exato de um mandato vigente**; não descobre atividades gerais. O despachante só inicia Codex depois de conferir agente, titularidade do mandato, projeto, grupo, atividade e solicitação no recibo nativo. Uma resposta incerta usa o payload salvo e a idempotência do servidor, sem repetir a inferência.
