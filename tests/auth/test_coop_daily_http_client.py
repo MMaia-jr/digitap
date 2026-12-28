@@ -18,19 +18,22 @@ RECEIPT = '33333333-3333-4333-8333-333333333333'
 
 
 class FakeClient:
-    def __init__(self, config):
+    def __init__(self, config, empty=False):
         self.origin = config['origin']
         self.writes = 0
         self.committed = False
         self.lose_write = config.get('loseWrite', False)
         self.reads = 0
-        self.jar = [SimpleNamespace(name='__Host-digitap-coop-pending',
+        self.jar = [] if empty else [SimpleNamespace(name='__Host-digitap-coop-pending',
             domain='127.0.0.1', value='a' * 64),
             SimpleNamespace(name='__Host-digitap-coop-remember',
             domain='127.0.0.1', value='b' * 64)]
 
     def call(self, path, data=None, daily=False, source=None):
         if data is None:
+            if not self.jar:
+                self.jar.append(SimpleNamespace(name='__Host-digitap-coop-pending',
+                    domain='127.0.0.1', value='a' * 64))
             return 200, 'entry'
         if data['action'] == 'list':
             return 200, {'result': {'agent': 'Codex', 'mandateId': KEY, 'tasks': []}}
@@ -197,6 +200,72 @@ class DailyClientTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'MANDATE_CHANGED'):
                 client_module.run(self.config, now=lambda: 100)
         self.assertEqual(fake.writes, 0)
+
+    def test_new_client_gets_origin_cookie_before_request_mutation(self):
+        fake = FakeClient(self.data, empty=True)
+        sequence = []
+        original_call = fake.call
+        def call(path, data=None, daily=False, source=None):
+            sequence.append('GET' if data is None else data['action'])
+            return original_call(path, data, daily, source)
+        fake.call = call
+        def form(_, action, agent=None):
+            sequence.append(action)
+            if action == 'claim':
+                fake.jar.append(SimpleNamespace(name='__Host-digitap-coop-remember',
+                    domain='127.0.0.1', value='b' * 64))
+                return 200, 'Cooperação ativa'
+            return 200, 'Pedido ' + SOURCE + ': approved'
+        with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form', form):
+            result = client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(sequence[0], 'GET')
+        self.assertEqual(result['receipt'], RECEIPT)
+        self.assertEqual(fake.writes, 1)
+        state = json.loads((self.base / 'state').read_text())
+        self.assertEqual(state['pending_cookie_sha256'], hashlib.sha256(('a' * 64).encode()).hexdigest())
+
+    def test_done_returns_local_receipt_without_using_changed_authority(self):
+        fingerprint = hashlib.sha256(json.dumps({'origin': self.data['origin'], 'agent': self.data['agent'],
+            'source': SOURCE, 'payload': self.data['payload'], 'deadline': 1000},
+            sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        (self.base / 'state').write_text(json.dumps({'stage': 'done', 'fingerprint': fingerprint,
+            'pending_cookie_sha256': hashlib.sha256(('a' * 64).encode()).hexdigest(),
+            'mandate_id': KEY, 'receipt': RECEIPT}))
+        (self.base / 'state').chmod(0o600)
+        fake = FakeClient(self.data)
+        def unexpected(path, data=None, daily=False, source=None):
+            if data and data.get('action') in ('contribute', 'request'):
+                self.fail('done attempted a mutating operation')
+            return 200, {'result': {'agent': 'Codex', 'mandateId': '44444444-4444-4444-8444-444444444444', 'tasks': []}}
+        fake.call = unexpected
+        with patch.object(client_module, 'Client', return_value=fake):
+            result = client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(result, {'status': 'CONFIRMADA', 'receipt': RECEIPT,
+                                  'origin': 'local-completed-state', 'mandateId': KEY})
+
+    def test_sending_without_mandate_marker_is_denied(self):
+        fingerprint = hashlib.sha256(json.dumps({'origin': self.data['origin'], 'agent': self.data['agent'],
+            'source': SOURCE, 'payload': self.data['payload'], 'deadline': 1000},
+            sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        (self.base / 'state').write_text(json.dumps({'stage': 'sending', 'fingerprint': fingerprint,
+            'pending_cookie_sha256': hashlib.sha256(('a' * 64).encode()).hexdigest()}))
+        (self.base / 'state').chmod(0o600)
+        with patch.object(client_module, 'Client', return_value=FakeClient(self.data)) as client, \
+             patch.object(client_module, 'form') as form:
+            with self.assertRaisesRegex(ValueError, 'MANDATE_MARKER_MISSING'):
+                client_module.run(self.config, now=lambda: 100)
+        form.assert_not_called()
+
+    def test_requesting_without_session_marker_is_denied(self):
+        fingerprint = hashlib.sha256(json.dumps({'origin': self.data['origin'], 'agent': self.data['agent'],
+            'source': SOURCE, 'payload': self.data['payload'], 'deadline': 1000},
+            sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        (self.base / 'state').write_text(json.dumps({'stage': 'requesting', 'fingerprint': fingerprint}))
+        (self.base / 'state').chmod(0o600)
+        with patch.object(client_module, 'Client', return_value=FakeClient(self.data)), patch.object(client_module, 'form') as form:
+            with self.assertRaisesRegex(ValueError, 'SESSION_MARKER_MISSING'):
+                client_module.run(self.config, now=lambda: 100)
+        form.assert_not_called()
 
     def test_monotonic_budget_bounds_network_timeout(self):
         class Response:

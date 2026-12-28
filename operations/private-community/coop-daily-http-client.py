@@ -172,16 +172,24 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
         raise ValueError('STATE_SCOPE_MISMATCH')
     previously_done = state['stage'] == 'done'
     client = Client(config)
+    monotonic_deadline = monotonic() + max(0, deadline - now())
+    remaining = lambda: min(deadline - now(), monotonic_deadline - monotonic())
+    client.budget = remaining
+    if state['stage'] == 'new':
+        if remaining() <= 0:
+            raise ValueError('WINDOW_TIMEOUT')
+        code, _ = client.call('/api/beta/coop-ingress')
+        if code != 200:
+            raise ValueError('INGRESS_UNAVAILABLE')
     pending_digest = cookie_digest(client, '__Host-digitap-coop-pending')
+    if state['stage'] != 'new' and not re.fullmatch(r'[a-f0-9]{64}', state.get('pending_cookie_sha256', '')):
+        raise ValueError('SESSION_MARKER_MISSING')
     if state.get('pending_cookie_sha256') and state['pending_cookie_sha256'] != pending_digest:
         raise ValueError('ORIGINATING_SESSION_CHANGED')
     if state['stage'] == 'new':
         state['pending_cookie_sha256'] = pending_digest
         state['stage'] = 'requesting'
         save(state_path, state)
-    monotonic_deadline = monotonic() + max(0, deadline - now())
-    remaining = lambda: min(deadline - now(), monotonic_deadline - monotonic())
-    client.budget = remaining
     if state['stage'] == 'requesting':
         code, page = form(client, 'status')
         if code == 404:
@@ -226,6 +234,8 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
                 pass
         if state['stage'] != 'claimed':
             raise ValueError('CLAIM_UNCONFIRMED')
+    if state['stage'] == 'sending' and not UUID.fullmatch(state.get('mandate_id', '')):
+        raise ValueError('MANDATE_MARKER_MISSING')
     if state['stage'] in ('claimed', 'sending'):
         # A page and cookie alone do not prove current operational authority.
         code, listing = client.call('/api/beta/codex', {'action': 'list'}, True)
@@ -234,7 +244,7 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
                 not isinstance(grant.get('tasks'), list):
             raise ValueError('DAILY_AUTHORITY_UNCONFIRMED')
         mandate_id = grant['mandateId']
-        if state.get('mandate_id') and state['mandate_id'] != mandate_id:
+        if state['stage'] == 'sending' and state.get('mandate_id') != mandate_id:
             raise ValueError('MANDATE_CHANGED')
         state['mandate_id'] = mandate_id
         save(state_path, state)
@@ -252,9 +262,13 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
         state.update(stage='done', receipt=receipt); save(state_path, state)
     if state['stage'] != 'done' or not UUID.fullmatch(state['receipt']):
         raise ValueError('STATE_INVALID')
-    if previously_done and reconcile(client, payload, source) != state['receipt']:
-        raise ValueError('RECEIPT_DIVERGENT')
-    return {'status': 'CONFIRMADA', 'receipt': state['receipt']}
+    if previously_done:
+        if not UUID.fullmatch(state.get('mandate_id', '')):
+            raise ValueError('MANDATE_MARKER_MISSING')
+        return {'status': 'CONFIRMADA', 'receipt': state['receipt'],
+                'origin': 'local-completed-state', 'mandateId': state['mandate_id']}
+    return {'status': 'CONFIRMADA', 'receipt': state['receipt'], 'origin': 'server-response',
+            'mandateId': state['mandate_id']}
 
 
 if __name__ == '__main__':
