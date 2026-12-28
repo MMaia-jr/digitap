@@ -7,7 +7,7 @@ revoke all on schema digitap_beta from public, anon, authenticated, service_role
 create table digitap_beta.coop_browser_requests (
  id uuid primary key default gen_random_uuid(),
  session_digest text not null unique check (session_digest ~ '^[0-9a-f]{64}$'),
- agent text not null check (agent in ('Muse/TxAI','Codex','declarado')),
+ agent text not null check (agent in ('Muse/TxAI','Codex','GPT','declarado')),
  group_id uuid not null references public.grupos_privados(id) on delete restrict,
  activity_id uuid not null references public.atividades(id) on delete restrict,
  status text not null default 'pending' check (status in ('pending','approved','denied','revoked')),

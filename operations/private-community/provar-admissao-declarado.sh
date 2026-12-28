@@ -8,7 +8,7 @@ PATCH_BASE="${PATCH_BASE:-fc1310e3ea7d74af4671e096cd571efd9b4a2bce}"
 CANDIDATE="${CANDIDATE:-$(git -C "$ROOT" rev-parse HEAD)}"
 SOCKET="${DIGITAP_CODEX_FIXTURE_SOCKET:-${SOCKET:-}}"
 PG_BIN="${PG_BIN:-}"
-: "${PSQL_ARGS:=--host=${SOCKET:-127.0.0.1} -p ${PGPORT:-5432} -U postgres -d digitap_codex_fixture}"
+PSQL_ARGS=(--host="${SOCKET:-127.0.0.1}" -p "${PGPORT:-5432}" -U postgres -d digitap_codex_fixture)
 LOG="provar-admissao-declarado.$(date -u +%Y%m%dT%H%M%SZ).log"
 
 log(){ echo "$*" | tee -a "$LOG"; }
@@ -19,7 +19,7 @@ catalog_check(){
              from pg_constraint where conrelid::regclass::text in
              ('digitap_beta.coop_browser_requests','public.vinculos_clientes_coop','public.mandatos_codex_grupo')
              order by 1,2;"
-  psql "$PSQL_ARGS" -Atc "$sql" | tee -a "$LOG"
+  psql "${PSQL_ARGS[@]}" -Atc "$sql" | tee -a "$LOG"
 }
 
 apply_patch(){
@@ -31,7 +31,7 @@ apply_patch(){
 
 run_tests(){
   cd "${1:-$(cat /tmp/digitap-prova-wt 2>/dev/null || echo "$ROOT")}"
-  DIGITAP_CODEX_FIXTURE_SOCKET="$SOCKET" npx vitest run --config vitest.database.config.ts \
+  DIGITAP_CODEX_FIXTURE_SOCKET="$SOCKET" "$ROOT/node_modules/.bin/vitest" run --config vitest.database.config.ts \
     tests/integration/coop-browser-admission-declarado.database.test.ts 2>&1 | tee -a "$LOG"
 }
 
@@ -55,16 +55,16 @@ case "$MODE" in
     wt="$(cat /tmp/digitap-prova-wt 2>/dev/null || true)"
     [ -n "$wt" ] && [ -d "$wt" ] || die "worktree de prova nao encontrado"
     git -C "$wt" revert --no-edit "$PATCH_BASE..$CANDIDATE" >>"$LOG" 2>&1
-    psql "$PSQL_ARGS" -v ON_ERROR_STOP=1 <<'SQL' | tee -a "$LOG"
+    if psql "${PSQL_ARGS[@]}" -Atc "select count(*) from digitap_beta.coop_browser_requests where agent='declarado'" | grep -qv '^0$'; then
+      die "existem linhas 'declarado': reversao de esquema bloqueada antes do ALTER (preservar dados, sem DELETE)"
+    fi
+    psql "${PSQL_ARGS[@]}" -v ON_ERROR_STOP=1 <<'SQL' | tee -a "$LOG"
 BEGIN;
 ALTER TABLE digitap_beta.coop_browser_requests DROP CONSTRAINT IF EXISTS coop_browser_requests_agent_check;
 ALTER TABLE digitap_beta.coop_browser_requests ADD CONSTRAINT coop_browser_requests_agent_check
   CHECK (agent in ('Muse/TxAI','GPT','Codex'));
 COMMIT;
 SQL
-    if psql "$PSQL_ARGS" -Atc "select count(*) from digitap_beta.coop_browser_requests where agent='declarado'" | grep -qv '^0$'; then
-      die "existem linhas 'declarado': reversao de esquema bloqueada (preservar dados, sem DELETE)"
-    fi
     log "Reversao aplicada. Comparar catalogo/dados com o snapshot da base e confirmar antes de declarar equivalencia."
     ;;
   pg18)

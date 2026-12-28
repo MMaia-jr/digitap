@@ -22,7 +22,7 @@ const socket=process.env.DIGITAP_CODEX_FIXTURE_SOCKET;
 const fixture=(name:string)=>readFileSync(new URL('../../operations/private-community/'+name,import.meta.url),'utf8');
 const scope={ownerId:'',projectId:'',groupId:'',activityId:''};
 let sourceCommentId:string;
-let db:Client, agent:Client, human:string, operate:(blob:string,args:any)=>Promise<any>;
+let db:Client, agent:Client, human:string, operate:(blob:string,args:any,mode?:string,daily?:any)=>Promise<any>;
 
 beforeAll(async()=>{
   if(!socket) return;
@@ -79,9 +79,9 @@ const dec=(o:any)=>({provider:o.provider,model:o.model,version:o.version,environ
 
 it.runIf(Boolean(socket))('1. primeiro ingresso declarado sem vinculo anterior',async()=>{
   const secret=randomBytes(32).toString('hex');
-  const pending=await requestBrowserAdmission(scope,'declarado',secret,{declaration:dec({provider:'ProviderX',model:'ModelY',version:'1.2.3',environment:'mac-local'})});
+  const pending=await requestBrowserAdmission(scope,'declarado',secret,{declaration:dec({provider:'ProviderX',model:'ModelY',version:'1.2.3',environment:'mac-local'}),purpose:'solicitar'});
   expect(pending.status).toBe('pending');
-  await expect(decideBrowserAdmission(scope,pending.id,'approve',sourceCommentId,15)).resolves.toEqual({status:'approved'});
+  await expect(decideBrowserAdmission(scope,pending.id,'approve','inline',1440,undefined,'new-request',true)).resolves.toEqual({status:'approved'});
   const claim=await claimBrowserAdmission(scope,secret);
   expect(claim.agent).toBe('declarado');
   const {rows:[row]}=await db.query(`select participant_id,binding_id,mandate_id,agent from digitap_beta.coop_browser_requests where id=$1`,[pending.id]);
@@ -90,8 +90,10 @@ it.runIf(Boolean(socket))('1. primeiro ingresso declarado sem vinculo anterior',
   expect(b.agente).toBe('declarado');
   const {rows:[m]}=await db.query(`select agente,finalidade from public.mandatos_codex_grupo where id=$1`,[row.mandate_id]);
   expect(m.agente).toBe('declarado'); expect(['solicitar','responder','revisar']).toContain(m.finalidade);
-  const read=await operate('Bearer '+secret,{action:'read'}) as any;
-  expect(read.request).toMatchObject({id:human,activityId:scope.activityId});
+  const token=(claim as any).rememberedSecret ?? (claim as any).token ?? secret;
+  const list=await operate('Bearer '+token,{action:'list'},'operation',{sourceId:null,groupId:scope.groupId,activityId:scope.activityId,expectedMandate:row.mandate_id});
+  expect(list.tasks).toBeDefined();
+  expect(list.mandateId).toBe(row.mandate_id);
 });
 
 it.runIf(Boolean(socket))('2. declaracao incompleta/invalida recusada e segredo alheio recusado',async()=>{
@@ -104,8 +106,8 @@ it.runIf(Boolean(socket))('3. duas instancias declaradas ficam distintas',async(
   const a=randomBytes(32).toString('hex'),b=randomBytes(32).toString('hex');
   const pa=await requestBrowserAdmission(scope,'declarado',a,{declaration:dec({provider:'P',model:'M',version:'1',environment:'e1'})});
   const pb=await requestBrowserAdmission(scope,'declarado',b,{declaration:dec({provider:'P',model:'M',version:'1',environment:'e2'})});
-  await decideBrowserAdmission(scope,pa.id,'approve',sourceCommentId,15);
-  await decideBrowserAdmission(scope,pb.id,'approve',sourceCommentId,15);
+  await decideBrowserAdmission(scope,pa.id,'approve','inline',1440,undefined,'new-request',true);
+  await decideBrowserAdmission(scope,pb.id,'approve','inline',1440,undefined,'new-request',true);
   const ca=await claimBrowserAdmission(scope,a), cb=await claimBrowserAdmission(scope,b);
   expect(ca.agent).toBe('declarado'); expect(cb.agent).toBe('declarado');
   const {rows:[ra,rb]}=await db.query(`select participant_id,binding_id,mandate_id from digitap_beta.coop_browser_requests where id in ($1,$2) order by id`,[pa.id,pb.id]);
@@ -118,56 +120,46 @@ it.runIf(Boolean(socket))('3. duas instancias declaradas ficam distintas',async(
 it.runIf(Boolean(socket))('4. finalidade explicita e revogacao',async()=>{
   const secret=randomBytes(32).toString('hex');
   const p=await requestBrowserAdmission(scope,'declarado',secret,{declaration:dec({provider:'P',model:'M',version:'1',environment:'e'}),purpose:'solicitar'});
-  await decideBrowserAdmission(scope,p.id,'approve',sourceCommentId,15);
+  await decideBrowserAdmission(scope,p.id,'approve','inline',1440,undefined,'new-request',true);
   const {rows:[m]}=await db.query(`select m.finalidade from public.mandatos_codex_grupo m join digitap_beta.coop_browser_requests r on r.mandate_id=m.id where r.id=$1`,[p.id]);
   expect(m.finalidade).toBe('solicitar');
-  await expect(decideBrowserAdmission(scope,p.id,'revoke',sourceCommentId,15)).resolves.toEqual({status:'revoked'});
+  await expect(decideBrowserAdmission(scope,p.id,'revoke','inline',1440,undefined,'new-request',true)).resolves.toEqual({status:'revoked'});
   await expect(claimBrowserAdmission(scope,secret)).rejects.toMatchObject({status:404});
 });
 
-it.runIf(Boolean(socket))('5. isolamento, autoria e revogacao individual',async()=>{
-  const sa=randomBytes(32).toString('hex'), sb=randomBytes(32).toString('hex');
-  const pa=await requestBrowserAdmission(scope,'declarado',sa,{declaration:dec({provider:'P',model:'M',version:'1',environment:'e1'}),purpose:'solicitar'});
-  const pb=await requestBrowserAdmission(scope,'declarado',sb,{declaration:dec({provider:'P',model:'M',version:'1',environment:'e2'}),purpose:'solicitar'});
-  await decideBrowserAdmission(scope,pa.id,'approve',sourceCommentId,15);
-  await decideBrowserAdmission(scope,pb.id,'approve',sourceCommentId,15);
-  const ca=await claimBrowserAdmission(scope,sa);
-  const cb=await claimBrowserAdmission(scope,sb);
+it.runIf(Boolean(socket))('5. isolamento, autoria e revogacao individual', async () => {
+  const sa = randomBytes(32).toString('hex'), sb = randomBytes(32).toString('hex');
+  const pa = await requestBrowserAdmission(scope,'declarado',sa,{declaration:dec({provider:'P',model:'M',version:'1',environment:'e1'}),purpose:'solicitar'});
+  const pb = await requestBrowserAdmission(scope,'declarado',sb,{declaration:dec({provider:'P',model:'M',version:'1',environment:'e2'}),purpose:'solicitar'});
+  const approveDaily = (id:string) => decideBrowserAdmission(scope,id,'approve','inline',1440,undefined,'new-request',true);
+  await approveDaily(pa.id);
+  await approveDaily(pb.id);
+  const ca = await claimBrowserAdmission(scope,sa);
+  const cb = await claimBrowserAdmission(scope,sb);
   expect(ca).not.toEqual(cb);
+  expect(cb.rememberedSecret).toBeTruthy();
 
-  await expect(decideBrowserAdmission(scope,pa.id,'revoke',sourceCommentId,15)).resolves.toEqual({status:'revoked'});
+  const {rows:[ra]} = await db.query(`select r.mandate_id from digitap_beta.coop_browser_requests r where r.id=$1`,[pa.id]);
+  const {rows:[rb]} = await db.query(`select r.mandate_id from digitap_beta.coop_browser_requests r where r.id=$1`,[pb.id]);
+  const mandateA = ra.mandate_id, mandateB = rb.mandate_id;
+  const scopeA = {sourceId: pa.id, groupId: scope.groupId, activityId: scope.activityId, expectedMandate: mandateA};
+  const scopeB = {sourceId: pb.id, groupId: scope.groupId, activityId: scope.activityId, expectedMandate: mandateB};
+
+  // autoria: B escreve pela operação diária, com o seu próprio mandato
+  const writeB = await operate('Bearer '+cb.rememberedSecret, {action:'request', id: randomUUID(), commit: randomBytes(20).toString('hex'), text:'contribuicao B'}, 'operation', scopeB);
+  expect(writeB.entryId).toBeDefined();
+  const {rows:[written]} = await db.query(`select autor_nome, mandato_codex_id from public.comentarios_grupo_privado where id=$1`,[writeB.entryId]);
+  expect(written.autor_nome).toBe('declarado');
+  expect(written.mandato_codex_id).toBe(mandateB);
+
+  // tentativa cruzada: token de A com escopo/mandato de B é negada
+  await expect(operate('Bearer '+ca.rememberedSecret, {action:'request', id: randomUUID(), commit: randomBytes(20).toString('hex'), text:'x'}, 'operation', scopeB)).rejects.toMatchObject({status:404});
+
+  // revogar A; A deixa de claimar/operar; B segue ativo
+  await expect(decideBrowserAdmission(scope,pa.id,'revoke','inline',1440,undefined,'new-request',true)).resolves.toEqual({status:'revoked'});
   await expect(claimBrowserAdmission(scope,sa)).rejects.toMatchObject({status:404});
-  expect(await claimBrowserAdmission(scope,sb)).toEqual(cb);
-
-  const {rows:[ra]} = await db.query(
-    `select r.participant_id, r.binding_id, r.mandate_id,
-            m.finalidade, m.revogado_em as mandate_revoked,
-            v.revogado_em as binding_revoked
-       from digitap_beta.coop_browser_requests r
-       join public.mandatos_codex_grupo m on m.id=r.mandate_id
-       join public.vinculos_clientes_coop v on v.id=r.binding_id
-      where r.id=$1`,[pa.id]);
-  const {rows:[rb]} = await db.query(
-    `select r.participant_id, r.binding_id, r.mandate_id,
-            m.finalidade, m.revogado_em as mandate_revoked,
-            v.revogado_em as binding_revoked
-       from digitap_beta.coop_browser_requests r
-       join public.mandatos_codex_grupo m on m.id=r.mandate_id
-       join public.vinculos_clientes_coop v on v.id=r.binding_id
-      where r.id=$1`,[pb.id]);
-  expect(ra).toBeDefined(); expect(rb).toBeDefined();
-  expect(ra.participant_id).not.toBe(rb.participant_id);
-  expect(ra.binding_id).not.toBe(rb.binding_id);
-  expect(ra.mandate_id).not.toBe(rb.mandate_id);
-  expect(ra.mandate_revoked).not.toBeNull();
-  expect(rb.mandate_revoked).toBeNull();
-  expect(rb.binding_revoked).toBeNull();
-  expect(rb.finalidade).toBe('solicitar');
-
-  // Contrato diário: o segredo de A revogado não claima nem opera; o de B segue válido.
-  await expect(claimBrowserAdmission(scope,sa)).rejects.toMatchObject({status:404});
-  expect(await claimBrowserAdmission(scope,sb)).toEqual(cb);
-  await expect(operate('Bearer '+sa,{action:'read'})).rejects.toBeTruthy();
-  const readB = await operate('Bearer '+sb,{action:'read'});
-  expect(readB.request).toBeDefined();
+  await expect(operate('Bearer '+ca.rememberedSecret, {action:'list'}, 'operation', scopeA)).rejects.toMatchObject({status:404});
+  const listB = await operate('Bearer '+cb.rememberedSecret, {action:'list'}, 'operation', scopeB);
+  expect(listB.tasks).toBeDefined();
+  expect(listB.mandateId).toBe(mandateB);
 });

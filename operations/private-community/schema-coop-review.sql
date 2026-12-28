@@ -4,7 +4,7 @@ begin;
 -- Provision only after the external connector proves control of the issuer/subject.
 create table public.vinculos_clientes_coop (
  id uuid primary key default gen_random_uuid(),
- agente text not null check (agente in ('Codex','GPT','Muse/TxAI')),
+ agente text not null check (agente in ('Codex','GPT','Muse/TxAI','declarado')),
  emissor text not null check (char_length(btrim(emissor)) between 1 and 255),
  sujeito_externo text not null check (char_length(btrim(sujeito_externo)) between 1 and 255),
  revogado_em timestamptz,
@@ -33,7 +33,7 @@ create trigger proteger_vinculo_cliente_coop before update or delete on public.v
 for each row execute function public.proteger_vinculo_cliente_coop();
 
 alter table public.mandatos_codex_grupo
- add column agente text not null default 'Codex' check (agente in ('Codex','GPT','Muse/TxAI')),
+ add column agente text not null default 'Codex' check (agente in ('Codex','GPT','Muse/TxAI','declarado')),
  add column finalidade text not null default 'responder' check (finalidade in ('responder','revisar','solicitar')),
  add column vinculo_cliente uuid,
  add constraint mandato_coop_vinculo_individual check (
