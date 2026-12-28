@@ -508,7 +508,15 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect(invitation.seconds).toBeGreaterThanOrEqual(7199);
     expect(await decideBrowserAdmission(scope,daily.id,'approve','inline',1440,undefined,'new',true))
       .toEqual({status:'approved'});
+    const approvedWindow=(await db.query<{claim_deadline:Date;grant_expiry:Date}>(`
+      select r.claim_deadline,m.expira_em as grant_expiry
+      from digitap_beta.coop_browser_requests r
+      join public.mandatos_codex_grupo m on m.id=r.mandate_id where r.id=$1`,[daily.id])).rows[0];
+    expect(approvedWindow.grant_expiry.getTime()).toBeGreaterThan(approvedWindow.claim_deadline.getTime());
     const firstGrant=await claimBrowserAdmission(scope,dailySecret);
+    expect(firstGrant.operationalSecret).toMatch(/^[a-f0-9]{64}$/);
+    expect(firstGrant.operationalSecret).not.toBe(dailySecret);
+    await expect(claimBrowserAdmission(scope,dailySecret)).rejects.toMatchObject({status:409});
     // Focal parent/child SQL proof uses the existing real PG17 fixture.
     await db.query('begin');
     const parentRow=(await db.query<{binding_id:string;decided_at:Date}>(
@@ -594,13 +602,14 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       .rejects.toMatchObject({code:'P0001'});
     await db.query('rollback');
     expect(Date.parse(firstGrant.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);
-    const dailySource=(await operate('Bearer '+dailySecret,{action:'read'})) as {request:{id:string}};
+    await expect(operate('Bearer '+dailySecret,{action:'read'})).rejects.toMatchObject({status:404});
+    const dailySource=(await operate('Bearer '+firstGrant.operationalSecret,{action:'read'})) as {request:{id:string}};
     const dailyPayload={request:{id:dailySource.request.id,version:1},text:'Trabalho GPT desta janela',commit:'a'.repeat(40)};
-    const dailyReceipt=await operate('Bearer '+dailySecret,{action:'contribute',...dailyPayload}) as {entryId:string};
+    const dailyReceipt=await operate('Bearer '+firstGrant.operationalSecret,{action:'contribute',...dailyPayload}) as {entryId:string};
     const nextSecret=randomBytes(32).toString('hex');
     const renewedDaily=await renewBrowserAdmission(scope,firstGrant.rememberedSecret!,nextSecret);
     expect(Date.parse(renewedDaily.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);
-    await expect(operate('Bearer '+dailySecret,{action:'read'})).rejects.toMatchObject({status:404});
+    await expect(operate('Bearer '+firstGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
     expect((await operate('Bearer '+nextSecret,{action:'read'})) as object).toHaveProperty('request');
     expect(await operate('Bearer '+nextSecret,{action:'confirm',...dailyPayload}))
       .toEqual({status:'CONFIRMADA',entryId:dailyReceipt.entryId});
@@ -621,11 +630,13 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect(await decideBrowserAdmission(scope,dailyCodex.id,'approve',resultA.entryId,1440,
       undefined,undefined,true)).toEqual({status:'approved'});
     const codexGrant=await claimBrowserAdmission(scope,dailyCodexSecret);
+    expect(codexGrant.operationalSecret).toMatch(/^[a-f0-9]{64}$/);
     expect(Date.parse(codexGrant.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);
-    expect(((await operate('Bearer '+dailyCodexSecret,{action:'read'})) as {request:{id:string}})
+    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
+    expect(((await operate('Bearer '+codexGrant.operationalSecret,{action:'read'})) as {request:{id:string}})
       .request.id).toBe(resultA.entryId);
     const codexPayload={request:{id:resultA.entryId,version:1},text:'Resposta Codex de trabalho real',commit:'b'.repeat(40)};
-    const codexReceipt=await operate('Bearer '+dailyCodexSecret,{action:'contribute',...codexPayload}) as {entryId:string};
+    const codexReceipt=await operate('Bearer '+codexGrant.operationalSecret,{action:'contribute',...codexPayload}) as {entryId:string};
     const codexDaily=codexGrant.rememberedSecret!;
     expect((await dailyBrowserOperation(scope,codexDaily,resultB.entryId,{action:'read'},operate) as {request:{id:string}})
       .request.id).toBe(resultB.entryId);
@@ -639,13 +650,13 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect(pairB.entries.map(entry=>entry.id)).toEqual([resultB.entryId,codexReceiptB.entryId]);
     const codexNextSecret=randomBytes(32).toString('hex');
     await renewBrowserAdmission(scope,codexGrant.rememberedSecret!,codexNextSecret);
-    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
+    await expect(operate('Bearer '+codexGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
     await operate('Bearer '+codexNextSecret,{action:'read'});
     expect(await operate('Bearer '+codexNextSecret,{action:'confirm',...codexPayload}))
       .toEqual({status:'CONFIRMADA',entryId:codexReceipt.entryId});
     await db.query(`update digitap_beta.coop_daily_authorities set revoked_at=clock_timestamp()
       where consent_request_id=$1`,[dailyCodex.id]);
-    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
+    await expect(operate('Bearer '+codexGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
     await expect(operate('Bearer '+codexNextSecret,{action:'read'})).rejects.toMatchObject({status:404});
     await expect(dailyBrowserOperation(scope,codexDaily,resultB.entryId,{action:'read'},operate))
       .rejects.toMatchObject({status:404});

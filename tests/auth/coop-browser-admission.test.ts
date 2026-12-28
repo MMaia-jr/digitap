@@ -171,16 +171,20 @@ it('cookie Codex acompanha o mandato de resposta sem ampliar o do participante',
 it('sessão aprovada por 24 horas permanece restrita ao vencimento do servidor',async()=>{
   const session=await entrySession();
   calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'GPT',status:'approved'});
-  calls.claim.mockResolvedValue({agent:'GPT',expiresAt:new Date(Date.now()+86_400_000).toISOString(),rememberedSecret:'b'.repeat(64)});
+  calls.claim.mockResolvedValue({agent:'GPT',expiresAt:new Date(Date.now()+900_000).toISOString(),
+    rememberedSecret:'b'.repeat(64),operationalSecret:'c'.repeat(64),daily:true});
   const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
     body:new URLSearchParams({action:'claim',csrf:session.csrf})}));
   expect(response.status).toBe(200);
   const operational=response.headers.getSetCookie().find(value=>value.startsWith('__Secure-digitap-coop='))!;
+  expect(operational).toContain(`__Secure-digitap-coop=${'c'.repeat(64)}`);
   expect(operational).toContain('HttpOnly; Secure; SameSite=Strict');
-  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeGreaterThan(23*3600);
-  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeLessThanOrEqual(86400);
-  expect(response.headers.getSetCookie().some(value=>value.startsWith('__Host-digitap-coop-remember='))).toBe(true);
+  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeGreaterThan(14*60);
+  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeLessThanOrEqual(900);
+  const remembered=response.headers.getSetCookie().find(value=>value.startsWith('__Host-digitap-coop-remember='))!;
+  expect(remembered).toContain('Max-Age=86400');
+  expect(await response.text()).not.toContain('b'.repeat(64));
 });
 
 it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{

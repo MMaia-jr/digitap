@@ -128,8 +128,8 @@ export async function POST(request:Request) {
       const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
       if(remaining<1)return page('<p>Concessão expirada.</p>',404);
       const response=page(`<p>Concessão individual ativa para ${escape(grant.agent)}. Abra a participação autorizada para ler a solicitação.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
-      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
-      if(grant.rememberedSecret)response.headers.append('Set-Cookie',`${rememberedCookie}=${grant.rememberedSecret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
+      response.headers.append('Set-Cookie',`${coopCookie}=${grant.operationalSecret??cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
+      if(grant.rememberedSecret)response.headers.append('Set-Cookie',`${rememberedCookie}=${grant.rememberedSecret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${grant.daily?86400:2592000}`);
       return response;
     }
     return page('<p>Operação inválida.</p>',422);

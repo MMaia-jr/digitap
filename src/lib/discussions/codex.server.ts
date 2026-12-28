@@ -197,6 +197,8 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
             ), responses as (
               select m.id from public.mandatos_codex_grupo m
               join request r on r.id=m.solicitacao_id and r.grupo_id=m.grupo_id
+              join public.comentarios_grupo_privado actual on actual.mandato_codex_id=m.id
+                and actual.grupo_id=m.grupo_id and actual.autor_nome='Codex'
               where m.agente='Codex' and m.finalidade='responder'
                 and ($3 in ('Muse/TxAI','GPT') or m.id=$2)
             )

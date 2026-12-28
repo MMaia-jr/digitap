@@ -122,6 +122,7 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
     const row = await pendingBySecret(sql,scope,secret,true);
     if (!row || row.status !== 'approved' || row.claim_deadline.getTime() <= Date.now() || !row.mandate_id) throw unavailable();
     if(row.binding_id!==observed.binding_id)throw unavailable();
+    if(row.claimed_at && row.approved_minutes===1440)throw conflict();
     const {rows:[grant]} = await sql.query<{ expires:Date }>(`select m.expira_em as expires
       from public.mandatos_codex_grupo m join public.vinculos_clientes_coop v
       on v.id=m.vinculo_cliente and v.agente=m.agente
@@ -149,6 +150,20 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
           row.id]);
       await sql.query(`update public.mandatos_codex_grupo set autoridade_diaria_id=$2
         where id=$1 and autoridade_diaria_id is null`,[row.mandate_id,parent.id]);
+      await sql.query(`update public.mandatos_codex_grupo set revogado_em=clock_timestamp()
+        where id=$1 and revogado_em is null`,[row.mandate_id]);
+      const operationalSecret=randomBytes(32).toString('hex');
+      const {rows:[short]}=await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
+        (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
+        values($1,$2,$3,least(clock_timestamp()+interval '15 minutes',$7::timestamptz),$4,$5,$6,$8)
+        returning id,expira_em as expires`,[scope.groupId,row.continuation_id??row.source_id,
+          digest(operationalSecret),row.agent,
+          requester(row.agent)?(row.continuation_id?'revisar':'solicitar'):'responder',
+          row.binding_id,new Date(row.decided_at.getTime()+86_400_000),parent.id]);
+      await sql.query(`update digitap_beta.coop_browser_requests set mandate_id=$2 where id=$1`,
+        [row.id,short.id]);
+      return {agent:row.agent,expiresAt:short.expires.toISOString(),rememberedSecret,
+        operationalSecret,daily:true};
     }
     return { agent:row.agent,expiresAt:grant.expires.toISOString(),rememberedSecret };
   });
@@ -590,7 +605,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     }
     const {rows:[mandate]} = await sql.query<{id:string}>(`insert into public.mandatos_codex_grupo
       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
-      values($1,$2,$3,least(clock_timestamp()+(case when $4::int=1440 then 15 else $4::int end)*interval '1 minute',$5::timestamptz),$6,$7,$8)
+      values($1,$2,$3,least(clock_timestamp()+($4::int*interval '1 minute'),$5::timestamptz),$6,$7,$8)
       returning id`,[scope.groupId,continuationId??sourceId,row.session_digest,minutes,
         row.agent === 'Codex' ? new Date(Date.now()+(minutes===1440?86_400_000:28_800_000)) : new Date(Date.now()+(minutes===1440?86_400_000:3_600_000)),
         row.agent,requester(row.agent) ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);
