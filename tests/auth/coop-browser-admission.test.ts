@@ -317,6 +317,27 @@ it('painel distingue pedido pendente, mandato vigente e revogação em linguagem
   expect(html).not.toContain('name="source" required');
 });
 
+it('painel diário usa prazo e revogação da autorização-pai, não da credencial curta',async()=>{
+  const now=Date.now();
+  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',sources:[],relations:[],continuations:[],requests:[
+    {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'GPT',status:'approved',approved_minutes:1440,
+      claim_deadline:new Date(now-60_000),claimed_at:new Date(now-50_000),
+      decided_at:new Date(now-70_000),mandate_expires:new Date(now-10_000),daily_expires:new Date(now+86_000_000)},
+    {id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Codex',status:'approved',approved_minutes:1440,
+      claim_deadline:new Date(now-60_000),claimed_at:new Date(now-50_000),
+      decided_at:new Date(now-70_000),mandate_expires:new Date(now-10_000),daily_expires:null},
+    {id:'cccccccc-cccc-4ccc-8ccc-cccccccccccc',agent:'Muse/TxAI',status:'approved',approved_minutes:1440,
+      claim_deadline:new Date(now-60_000),claimed_at:new Date(now-50_000),
+      decided_at:new Date(now-70_000),mandate_expires:new Date(now+600_000),
+      daily_expires:new Date(now+86_000_000),daily_revoked:new Date(now-1000)},
+  ]});
+  const html=await (await owner.GET(request('/meu-espaco/beta/coop'))).text();
+  expect(html).toContain('Autorização de 24 horas vigente; a credencial curta é renovada pelo servidor');
+  expect(html).toContain('Participação ainda não verificada');
+  expect(html).toContain('Revogada');
+  expect(html).not.toContain('Acesso vigente');
+});
+
 it('mostra texto completo antes do clique e reconcilia aprovação de retorno incerto',async()=>{
   const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',answer='77777777-7777-4777-8777-777777777777';
   const full='Resposta Codex '+ 'texto autorizado '.repeat(20);

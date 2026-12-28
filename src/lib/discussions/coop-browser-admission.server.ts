@@ -247,7 +247,8 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
  * never becomes an operational Bearer; a short child stays server-side. */
 export async function dailyBrowserOperation(scope: Scope, rememberedSecret: string,
   sourceId: string|undefined, input: unknown,
-  operate: (authorization:string,input:unknown,mode?:'operation'|'authorize')=>Promise<unknown>) {
+  operate: (authorization:string,input:unknown,mode?:'operation'|'authorize')=>Promise<unknown>,
+  slotNow:()=>number=Date.now) {
   const listing=Boolean(input && typeof input==='object' && !Array.isArray(input) &&
     Object.keys(input).length===1 && 'action' in input && input.action==='list');
   if (!/^[a-f0-9]{64}$/.test(rememberedSecret) || (!listing && (!sourceId || !uuid(sourceId)))) throw unavailable();
@@ -276,18 +277,24 @@ export async function dailyBrowserOperation(scope: Scope, rememberedSecret: stri
     const {rows:sources}=await sql.query<{id:string;text:string;created:Date}>(`select c.id,c.texto as text,c.criado_em as created
       from public.comentarios_grupo_privado c
       join public.grupos_privados g on g.id=c.grupo_id
+      join digitap_beta.coop_daily_authorities a on a.id=$6
+      join digitap_beta.coop_browser_requests r on r.id=a.consent_request_id
       where ($1::uuid is null or c.id=$1) and c.grupo_id=$2 and c.atividade_id=$3 and c.tipo='comentario'
+        and (c.id=case when $4='revisar' then r.continuation_id else r.source_id end
+          or c.criado_em>=a.approved_at)
         and (( $4='solicitar' and c.autor_sujeito_id=g.titular_id and c.mandato_codex_id is null)
-          or ($4='responder' and (c.autor_sujeito_id=g.titular_id and c.mandato_codex_id is null
-            or c.autor_nome in ('GPT','Muse/TxAI') and exists(select 1 from public.mandatos_codex_grupo origin
-              where origin.id=c.mandato_codex_id and origin.grupo_id=c.grupo_id and origin.agente=c.autor_nome)))
-          or ($4='revisar' and c.mandato_codex_id is not null and c.autor_nome<>$5))
+          or ($4='responder' and c.autor_nome in ('GPT','Muse/TxAI')
+            and exists(select 1 from public.mandatos_codex_grupo origin
+              where origin.id=c.mandato_codex_id and origin.grupo_id=c.grupo_id and origin.agente=c.autor_nome))
+          or ($4='revisar' and c.autor_nome='Codex' and c.mandato_codex_id is not null
+            and c.autor_nome<>$5 and exists(select 1 from public.mandatos_codex_grupo origin
+              where origin.id=c.mandato_codex_id and origin.grupo_id=c.grupo_id and origin.agente='Codex')))
       order by c.criado_em desc,c.id desc limit 50`,
-      [taskId??null,scope.groupId,scope.activityId,parent.purpose,parent.agent]);
+      [taskId??null,scope.groupId,scope.activityId,parent.purpose,parent.agent,parent.id]);
     if (listing) return {tasks:sources.map(source=>({id:source.id,text:source.text,
       createdAt:source.created.toISOString()})),agent:parent.agent,expiresAt:parent.expires.toISOString()};
     if (sources.length!==1 || !taskId) throw unavailable();
-    const slot=Math.floor(Date.now()/900_000);
+    const slot=Math.floor(slotNow()/900_000);
     const secret=createHmac('sha256',rememberedSecret)
       .update(`daily-task-v1:${parent.id}:${taskId}:${slot}`).digest('hex');
     const {rows:[child]}=await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
@@ -313,9 +320,11 @@ export async function listBrowserAdmissions(scope: Scope) {
   return withTransaction(async sql => {
     const viewer=await checkedOwner(sql,scope,actor);
     const {rows:requests} = await sql.query<{id:string;agent:BrowserAgent;status:string;created_at:Date;
-      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean;claimed_at:Date|null;approved_minutes:number|null;mandate_expires:Date|null;mandate_revoked:Date|null}>(`select r.id,r.agent,r.status,r.created_at,r.claim_deadline,r.source_id,r.continuation_id,r.mandate_id,r.binding_id,r.remembered,r.claimed_at,r.approved_minutes,m.expira_em as mandate_expires,m.revogado_em as mandate_revoked
+      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean;claimed_at:Date|null;decided_at:Date|null;approved_minutes:number|null;mandate_expires:Date|null;mandate_revoked:Date|null;daily_expires:Date|null;daily_revoked:Date|null}>(`select r.id,r.agent,r.status,r.created_at,r.claim_deadline,r.source_id,r.continuation_id,r.mandate_id,r.binding_id,r.remembered,r.claimed_at,r.decided_at,r.approved_minutes,m.expira_em as mandate_expires,m.revogado_em as mandate_revoked,
+        a.expires_at as daily_expires,a.revoked_at as daily_revoked
       from digitap_beta.coop_browser_requests r
       left join public.mandatos_codex_grupo m on m.id=r.mandate_id and m.grupo_id=r.group_id
+      left join digitap_beta.coop_daily_authorities a on a.consent_request_id=r.id
       where r.group_id=$1 and r.activity_id=$2
       order by r.created_at desc limit 20`,[scope.groupId,scope.activityId]);
     const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string;request_id:string;remembered_eligible:boolean;active_mandate:boolean}>(`
@@ -497,8 +506,8 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
       if (!requester(row.agent)) throw unavailable();
       const agent=row.agent;
       const text=continuationId
-        ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. ${minutes===1440?'Mandato de até 24 horas':'Mandato inicial de até '+minutes+' minutos'}. ${remembered?minutes===1440?'Autorizo lembrar este cliente com credencial distinta da operacional e novos mandatos somente dentro destas 24 horas; posso revogar a relação e todos os mandatos no DigItap.':'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 60 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
-        : `Autorizo ${agent} a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), por até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. Sem recuperação do histórico. ${remembered?'Este cliente poderá retomar a sessão somente dentro destas 24 horas; posso revogar a relação e todos os mandatos.':'Sem relação lembrada.'}`;
+        ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId}${minutes===1440?' e respostas Codex produzidas nesta atividade após esta aprovação':''} e continuar o trabalho com autoria própria. Pedido ${requestId}. ${minutes===1440?'Mandato de até 24 horas':'Mandato inicial de até '+minutes+' minutos'}. ${remembered?minutes===1440?'Autorizo lembrar este cliente com credencial distinta da operacional e novos mandatos somente dentro destas 24 horas; posso revogar a relação e todos os mandatos no DigItap.':'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 60 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
+        : `Autorizo ${agent} a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), por até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. ${minutes===1440?'Pode ler esta autorização e novas solicitações do titular criadas nesta atividade após a aprovação; não pode ler comentários históricos anteriores.':'Sem recuperação do histórico.'} ${remembered?'Este cliente poderá retomar a sessão somente dentro destas 24 horas; posso revogar a relação e todos os mandatos.':'Sem relação lembrada.'}`;
       const {rows:[created]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
         (grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
         values($1,$2,$3,$4,$5,'comentario',$6,$7) returning id`,

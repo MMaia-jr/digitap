@@ -103,7 +103,13 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
           m.solicitacao_id as request_id, m.vinculo_cliente as binding_id,
           s.pedido_id as request_operation_id,
           s.atividade_id as activity_id,
-          m.lido_em is not null as read, m.expira_em as expires${authorColumn}
+          ${dailyParent ? `(m.lido_em is not null or (m.autoridade_diaria_id is not null and exists (
+            select 1 from public.mandatos_codex_grupo prior
+            where prior.autoridade_diaria_id=m.autoridade_diaria_id
+              and prior.solicitacao_id=m.solicitacao_id and prior.grupo_id=m.grupo_id
+              and prior.agente=m.agente and prior.finalidade=m.finalidade
+              and prior.vinculo_cliente=m.vinculo_cliente and prior.lido_em is not null)))` : 'm.lido_em is not null'} as read,
+          m.expira_em as expires${authorColumn}
         from public.mandatos_codex_grupo m
         join public.grupos_privados g on g.id=m.grupo_id
         join public.comentarios_grupo_privado s on s.grupo_id=g.id and s.id=m.solicitacao_id
@@ -177,20 +183,25 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
             activityId:string|null;source:string;mandateId:string}>(`
             with requester as (
               select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
-              where m.id=$2 and m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT') and m.finalidade='solicitar'
+              join public.mandatos_codex_grupo current on current.id=$2 and current.grupo_id=m.grupo_id
+              where m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT') and m.finalidade='solicitar'
+                and (m.id=current.id or (${dailyParent?'true':'false'} and current.autoridade_diaria_id is not null
+                  and m.autoridade_diaria_id=current.autoridade_diaria_id
+                  and m.solicitacao_id=current.solicitacao_id and m.agente=current.agente
+                  and m.finalidade=current.finalidade and m.vinculo_cliente=current.vinculo_cliente))
               union all
               select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
               join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id and e.grupo_id=m.grupo_id
-              join public.mandatos_codex_grupo counterpart on counterpart.solicitacao_id=e.id
-                and counterpart.grupo_id=m.grupo_id and counterpart.agente='Codex'
-                and counterpart.finalidade='responder'
-              where counterpart.id=$2 and m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT')
+              join public.mandatos_codex_grupo current on current.id=$2 and current.grupo_id=m.grupo_id
+                and current.solicitacao_id=e.id and current.agente='Codex' and current.finalidade='responder'
+              where m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT')
                 and m.finalidade='solicitar'
             ), request as (
               select e.id,e.grupo_id from requester m
               join public.grupos_privados g on g.id=m.grupo_id
               join public.comentarios_grupo_privado human on human.id=m.solicitacao_id
                 and human.grupo_id=m.grupo_id and human.autor_sujeito_id=g.titular_id
+                and human.tipo='comentario'
               join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id
                 and e.grupo_id=m.grupo_id and e.autor_nome=m.agente
                 and e.atividade_id is not distinct from human.atividade_id

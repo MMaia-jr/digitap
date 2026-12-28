@@ -66,26 +66,34 @@ create index coop_child_by_daily_authority on public.mandatos_codex_grupo(autori
 create function digitap_beta.check_daily_child_mandate() returns trigger
 language plpgsql security definer set search_path=pg_catalog as $$
 declare a digitap_beta.coop_daily_authorities%rowtype; task_activity uuid;
-  source_agent text; source_owner uuid; source_mandate uuid;
+  source_agent text; source_owner uuid; source_mandate uuid; source_created timestamptz;
+  consent_source uuid; consent_continuation uuid; consent_ok boolean;
 begin
   if new.autoridade_diaria_id is null then return new; end if;
   select * into a from digitap_beta.coop_daily_authorities
    where id=new.autoridade_diaria_id for share;
-  select c.atividade_id,c.autor_nome,c.autor_sujeito_id,c.mandato_codex_id
-    into task_activity,source_agent,source_owner,source_mandate
+  select c.atividade_id,c.autor_nome,c.autor_sujeito_id,c.mandato_codex_id,c.criado_em
+    into task_activity,source_agent,source_owner,source_mandate,source_created
     from public.comentarios_grupo_privado c
    where c.grupo_id=new.grupo_id and c.id=new.solicitacao_id and c.tipo='comentario';
+  select r.source_id,r.continuation_id,(r.status='approved' and r.claimed_at is not null)
+    into consent_source,consent_continuation,consent_ok
+    from digitap_beta.coop_browser_requests r where r.id=a.consent_request_id for share;
   if not found or a.id is null or a.revoked_at is not null or a.expires_at<=clock_timestamp()
      or a.group_id<>new.grupo_id or a.activity_id is distinct from task_activity
      or a.agent<>new.agente or a.purpose<>new.finalidade or a.binding_id is distinct from new.vinculo_cliente
-     or new.expira_em>a.expires_at or not exists(
+     or new.expira_em>a.expires_at or consent_ok is not true
+     or not (new.solicitacao_id=case when new.finalidade='revisar' then consent_continuation else consent_source end
+       or source_created>=a.approved_at)
+     or not exists(
        select 1 from public.grupos_privados g where g.id=new.grupo_id and (
          (new.finalidade='solicitar' and source_owner=g.titular_id and source_mandate is null)
-         or (new.finalidade='responder' and (source_owner=g.titular_id and source_mandate is null
-           or source_agent in ('GPT','Muse/TxAI') and exists(
+         or (new.finalidade='responder' and source_agent in ('GPT','Muse/TxAI') and exists(
              select 1 from public.mandatos_codex_grupo origin where origin.id=source_mandate
-               and origin.agente=source_agent and origin.grupo_id=new.grupo_id)))
-         or (new.finalidade='revisar' and source_mandate is not null and source_agent<>new.agente)
+               and origin.agente=source_agent and origin.grupo_id=new.grupo_id))
+         or (new.finalidade='revisar' and source_agent='Codex' and source_mandate is not null
+           and new.agente<>source_agent and exists(select 1 from public.mandatos_codex_grupo origin
+             where origin.id=source_mandate and origin.agente='Codex' and origin.grupo_id=new.grupo_id))
        )) then
     raise exception 'DAILY_AUTHORITY_SCOPE_DENIED' using errcode='42501';
   end if;
