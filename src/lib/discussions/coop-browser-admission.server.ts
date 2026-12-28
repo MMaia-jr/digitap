@@ -14,6 +14,7 @@ const digest = (secret: string) => createHash('sha256').update(secret).digest('h
 const claimSecret=(secret:string,requestId:string,purpose:string)=>createHmac('sha256',secret)
   .update(`coop-daily-claim-v1:${requestId}:${purpose}`).digest('hex');
 export type BrowserAgent = 'Muse/TxAI' | 'GPT' | 'Codex' | 'declarado';
+const declarationComplete = declarationSchema.extend({ provider:z.string().min(1),model:z.string().min(1),version:z.string().min(1),environment:z.string().min(1) });
 
 // 'declarado' = cliente nao enumerado, exigindo declaracao tecnica completa
 // e vinculo atestado pelo titular. Rotao: ver decideBrowserAdmission/rota.
@@ -117,34 +118,21 @@ async function predecessor(sql:Sql,scope:Scope,proof:{digest:string}|{id:string}
 }
 
 export async function requestBrowserAdmission(scope: Scope, agent: BrowserAgent, secret: string,
-  options?:{declaration?:unknown;replaceSecret?:string;purpose?:string;participantId?:string;mode?: 'declarado'}) {
+  options?:{declaration?:unknown;replaceSecret?:string;purpose?:string;mode?: 'declarado'}) {
   const mode = agent === 'declarado' ? 'declarado' : agent;
   if (mode !== 'declarado' && !['Muse/TxAI','GPT','Codex'].includes(mode)) throw unavailable();
   if (!/^[a-f0-9]{64}$/.test(secret)) throw unavailable();
-  const declared=options?.declaration!==undefined?declarationSchema.safeParse(options.declaration):undefined;
+  const declared=options?.declaration!==undefined?(mode==='declarado'?declarationComplete:declarationSchema).safeParse(options.declaration):undefined;
   const requested=options?.purpose??null;
   if(requested!==null&&requested!=='solicitar'&&requested!=='responder')throw new ActivityError(422,'Finalidade indisponível.');
   if(declared&&!declared.success)throw new ActivityError(422,'Confira os dados declarados do cliente.');
+  if(mode==='declarado'&&!declared?.success)throw new ActivityError(422,'Declaração completa é obrigatória.');
   const declaration=declared?.data??null;
   const replace=options?.replaceSecret;
   if(replace!==undefined&&(!declaration||!/^[a-f0-9]{64}$/.test(replace)||replace===secret))throw unavailable();
   return withTransaction(async sql => {
     await sql.query('set transaction isolation level read committed');
-    // 'declarado' is technology metadata, never identity: resolve the real agent
-    // from an existing participant (pinned by the owner's binding), or refuse.
-    let effective = requested;
-    if (mode === 'declarado') {
-      const pid = options?.participantId;
-      if (!pid || !/^[0-9a-f-]{36}$/i.test(pid)) throw new ActivityError(422,'Identidade necessaria para declarado.');
-      const {rows:[p]} = await sql.query<{agente:string}>(
-        `select v.agente from digitap_beta.coop_browser_requests r
-           join public.vinculos_clientes_coop v on v.id=r.binding_id
-          where r.participant_id=$1 and r.group_id=$2 and r.activity_id=$3
-            and r.status='approved' and r.claimed_at is not null and v.revogado_em is null
-          order by r.decided_at desc limit 1`,[pid,scope.groupId,scope.activityId]);
-      if (!p) throw new ActivityError(422,'Participante sem vinculo ativo nesta atividade.');
-      effective = p.agente as BrowserAgent;
-    }
+
     // Serialize retries from the same browser session before checking its row.
     await sql.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
       ['coop-browser-secret:'+digest(secret)]);
@@ -173,7 +161,7 @@ export async function requestBrowserAdmission(scope: Scope, agent: BrowserAgent,
     if (count.n >= 3) throw new ActivityError(429,'O limite temporário de pedidos foi atingido.');
     const { rows:[created] } = await sql.query<{ id:string }>(`insert into digitap_beta.coop_browser_requests
       (session_digest,agent,group_id,activity_id,declaration,replaces_id,requested_purpose) values($1,$2,$3,$4,$5,$6,$7) returning id`,
-      [digest(secret),effective,scope.groupId,scope.activityId,declaration,prior?.id??null,requested]);
+      [digest(secret),mode,scope.groupId,scope.activityId,declaration,prior?.id??null,requested]);
     return { id:created.id,status:'pending' as const };
   });
 }
