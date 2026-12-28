@@ -13,7 +13,7 @@ vi.mock('../../src/lib/database.server',()=>({withTransaction:async <T>(fn:(sql:
 }}));
 vi.mock('../../src/lib/supabase/server',()=>({userClient:async()=>({auth:{getUser:async()=>({data:{user:{id:state.owner,email_confirmed_at:'now'}},error:null})}})}));
 vi.mock('../../src/lib/beta-admissions/admission.server',()=>({requireBetaOwner:async()=>{}}));
-vi.mock('../../src/lib/discussions/service.server',()=>({access:async()=>state.viewer,permittedGroup:async()=>({id:'group'})});
+vi.mock('../../src/lib/discussions/service.server',()=>({access:async()=>state.viewer,permittedGroup:async()=>({id:'group'})}));
 vi.mock('../../src/lib/discussions/codex-config',()=>({cooperationMcpEnabled:()=>true}));
 import { requestBrowserAdmission,claimBrowserAdmission,decideBrowserAdmission } from '../../src/lib/discussions/coop-browser-admission.server';
 import { createCodexGroupOperation } from '../../src/lib/discussions/codex.server';
@@ -120,4 +120,35 @@ it.runIf(Boolean(socket))('4. finalidade explicita e revogacao',async()=>{
   expect(m.finalidade).toBe('solicitar');
   await expect(decideBrowserAdmission(scope,p.id,'revoke',human,15)).resolves.toEqual({status:'revoked'});
   await expect(claimBrowserAdmission(scope,secret)).rejects.toMatchObject({status:404});
+});
+
+it.runIf(Boolean(socket))('5. isolamento, autoria e revogacao individual',async()=>{
+  const sa=randomBytes(32).toString('hex'), sb=randomBytes(32).toString('hex');
+  const pa=await requestBrowserAdmission(scope,'declarado',sa,{declaration:dec({provider:'P',model:'M',version:'1',environment:'e1'}),purpose:'solicitar'});
+  const pb=await requestBrowserAdmission(scope,'declarado',sb,{declaration:dec({provider:'P',model:'M',version:'1',environment:'e2'}),purpose:'solicitar'});
+  await decideBrowserAdmission(scope,pa.id,'approve',human,15);
+  await decideBrowserAdmission(scope,pb.id,'approve',human,15);
+  const ca=await claimBrowserAdmission(scope,sa);
+  const cb=await claimBrowserAdmission(scope,sb);
+  expect(ca).not.toEqual(cb);
+
+  await expect(decideBrowserAdmission(scope,pa.id,'revoke',human,15)).resolves.toEqual({status:'revoked'});
+  await expect(claimBrowserAdmission(scope,sa)).rejects.toMatchObject({status:404});
+  expect(await claimBrowserAdmission(scope,sb)).toEqual(cb);
+
+  const {rows:[ra,rb]}=await db.query(
+    `select r.id, r.participant_id, r.binding_id, r.mandate_id,
+            m.finalidade, m.revogado_em as mandate_revoked,
+            v.revogado_em as binding_revoked
+       from digitap_beta.coop_browser_requests r
+       join public.mandatos_codex_grupo m on m.id=r.mandate_id
+       join public.vinculos_clientes_coop v on v.id=r.binding_id
+      where r.id in ($1,$2) order by r.id`,[pa.id,pb.id]);
+  expect(ra.participant_id).not.toBe(rb.participant_id);
+  expect(ra.binding_id).not.toBe(rb.binding_id);
+  expect(ra.mandate_id).not.toBe(rb.mandate_id);
+  expect(ra.mandate_revoked).not.toBeNull();
+  expect(rb.mandate_revoked).toBeNull();
+  expect(rb.binding_revoked).toBeNull();
+  expect(rb.finalidade).toBe('solicitar');
 });
