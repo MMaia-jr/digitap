@@ -1,0 +1,29 @@
+{
+  "base": "d891f6f",
+  "candidate": "de61a9767bdcfdf17b816f2a38c8fb9c17173027",
+  "tree": "1e7dcbd873b2e76fb75931860d94e4846bcb7ad9",
+  "supersedes": "9614826",
+  "scope": "local-only; no hosted migration, deployment or gate",
+  "diff": {
+    "path": "review-artifacts/coop-daily-parent-v2/daily-parent-delta.diff",
+    "sha256": "aad75471d94ee09ee87c3b121c60ad215dfb1ed99e93aef8904905796e15903d"
+  },
+  "files": {
+    "operations/private-community/schema-coop-daily-parent-review.sql": "bb0d608770140429166dc6908fe0faaf8f70b488720e127f8afb8d5f0f689724",
+    "operations/private-community/schema-coop-daily-parent-rollback.sql": "0ed157a5c58adda86bad0ae25b17dad9d4b6877277ca931e167e3094c5ce793b",
+    "src/app/api/beta/codex/route.ts": "cf341ddfe2ea99e9b06e1c0c33a567103d2151a09ca74910522a9f9cb7d036b7",
+    "src/app/api/beta/coop-ingress/route.ts": "13b2ea97ab7c335df4f6a23cd920d52e35b09038bc7b23673a4c2023707b73ee",
+    "src/lib/discussions/codex.server.ts": "91adaff657a6472d7ea3f8481698b25b676a741e9f0422b0aa3a1dc22980394b",
+    "src/lib/discussions/coop-browser-admission.server.ts": "6d4505e7f022142ab4a7613a608c5a8a12ffc6ca6cfa1b64f49ee705a7971d3d",
+    "tests/auth/coop-daily-http.test.ts": "d3d7d1c1803a25f93f93c90d45e5647a191d6083d4549fe474fcc23dce2b1cee",
+    "tests/auth/coop-browser-admission.test.ts": "56333c79a0ef0efb466aad6a27b90007f7fd1068575cb9638ef12954939a6c37",
+    "tests/integration/coop-browser-admission.database.test.ts": "b50087ba54d09213a58a46d4c31f7afd47db5414b103d3bb6d870e100c2fe4f3"
+  },
+  "qualification": {
+    "postgresql": "17.12 isolated disposable harness PASS 1/1",
+    "http": "affected admission and daily route PASS 19/19",
+    "typecheck": "PASS",
+    "lint": "focal PASS",
+    "build": "Next 16.5.3 webpack PASS"
+  }
+}
