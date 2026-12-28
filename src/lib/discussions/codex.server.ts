@@ -39,15 +39,129 @@ function command(input: unknown) {
   return { action: operation.action as 'contribute' | 'confirm', requestId: String(request.id).toLowerCase(), text, commit: operation.commit };
 }
 
+/** One activity mandate; reads and receipts belong to each work item. */
+async function operateDailyActivity(transaction:Transaction,token:string,
+  scope:{sourceId:string|null;groupId:string;activityId:string},input:unknown){
+  const listing=Boolean(input&&typeof input==='object'&&!Array.isArray(input)&&
+    Object.keys(input).length===1&&'action' in input&&input.action==='list');
+  const creating=Boolean(input&&typeof input==='object'&&'action' in input&&input.action==='request');
+  const data=creating?record(input):undefined;
+  if(data&&(Object.keys(data).sort().join(',')!=='action,commit,id,text'||!uuid(data.id)))throw invalid();
+  const operation=listing?null:creating?command({action:'contribute',request:{id:data!.id,version:1},
+    text:data!.text,commit:data!.commit}):command(input);
+  let confirmationAuthorized=false;
+  try{return await transaction(async db=>{
+    await db.query("select set_config('digitap.coop.digest',$1,true)",
+      [createHash('sha256').update(token).digest('hex')]);
+    const {rows:[mandate]}=await db.query<{id:string;group_id:string;activity_id:string;
+      project_id:string;agent:string;purpose:string;expires_at:Date}>('select * from digitap_beta.daily_scope()');
+    if(!mandate||mandate.group_id!==scope.groupId||mandate.activity_id!==scope.activityId)throw denied();
+    if(creating){
+      if(!['solicitar','revisar'].includes(mandate.purpose)||!operation||operation.action!=='contribute')throw denied();
+      await db.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
+        [`coop-daily-result:${mandate.id}:${operation.requestId}`]);
+      const {rows:[prior]}=await db.query<Contribution & {source:string|null}>(`select id,texto as text,evidencia_commit as commit,coop_source_id as source
+        from public.comentarios_grupo_privado where grupo_id=$1 and mandato_codex_id=$2 and pedido_id=$3`,
+        [scope.groupId,mandate.id,operation.requestId]);
+      if(prior){
+        if(prior.source!==null||prior.text!==operation.text||prior.commit!==operation.commit)throw new ActivityError(409,'Chave de solicitação já utilizada.');
+        return {entryId:prior.id,repeated:true,mandateId:mandate.id};
+      }
+      const {rows:[created]}=await db.query<{id:string}>(`insert into public.comentarios_grupo_privado
+        (grupo_id,mandato_codex_id,autor_nome,pedido_id,tipo,texto,evidencia_commit,atividade_id)
+        values($1,$2,$3,$4,'comentario',$5,$6,$7) returning id`,
+        [scope.groupId,mandate.id,mandate.agent,operation.requestId,operation.text,operation.commit,scope.activityId]);
+      return {entryId:created.id,repeated:false,mandateId:mandate.id};
+    }
+    const {rows:sources}=await db.query<{id:string;text:string;created:Date}>(`
+      select c.id,c.texto as text,c.criado_em as created from public.comentarios_grupo_privado c
+      where c.grupo_id=$1 and c.atividade_id=$2 and ($3::uuid is null or c.id=$3)
+        and digitap_beta.daily_source_allowed($4,c.id)
+      order by c.criado_em,c.id`,[scope.groupId,scope.activityId,scope.sourceId,mandate.id]);
+    if(listing)return {tasks:sources.map(s=>({id:s.id,text:s.text,createdAt:s.created.toISOString()})),
+      agent:mandate.agent,mandateId:mandate.id,expiresAt:mandate.expires_at.toISOString()};
+    if(!scope.sourceId||sources.length!==1||!operation)throw denied();
+    const source=sources[0];
+    if(operation.action==='read'){
+      await db.query(`insert into digitap_beta.coop_daily_reads(mandate_id,source_id)
+        values($1,$2) on conflict do nothing`,[mandate.id,source.id]);
+      return {request:{id:source.id,text:source.text,version:1,activityId:scope.activityId},
+        mandateId:mandate.id,projectId:mandate.project_id,groupId:scope.groupId,
+        activityId:scope.activityId,agent:mandate.agent};
+    }
+    if(operation.action==='recover'){
+      const {rows}=await db.query<{id:string;text:string;author:string;commit:string;
+        activityId:string;source:string;mandateId:string}>(`
+        with entries as (
+          select c.*,m.agente,m.finalidade,
+            coalesce(c.coop_source_id,m.solicitacao_id) as source
+          from public.comentarios_grupo_privado c
+          join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+          where c.grupo_id=$1 and c.atividade_id=$2
+        ), mine as (
+          select id from entries where mandato_codex_id=$3 and (coop_source_id=$4 or id=$4)
+        ), selected as (
+          select e.id from entries e where
+            ($5='solicitar' and (e.id in(select id from mine)
+              or e.agente='Codex' and (e.id=$4 or e.source in(select id from mine))))
+            or ($5='responder' and (e.id=$4 or e.id in(select id from mine)))
+            or ($5='revisar' and (
+              (exists(select 1 from entries where id=$4 and agente='Codex')
+                and (e.id=$4 or e.id in(select source from entries where id=$4)))
+              or (not exists(select 1 from entries where id=$4 and agente='Codex')
+                and (e.id in(select id from mine) or e.agente='Codex' and e.source in(select id from mine)))))
+        ) select e.id,e.texto as text,e.autor_nome as author,e.evidencia_commit as commit,
+            e.atividade_id as "activityId",e.source,e.mandato_codex_id as "mandateId"
+          from entries e join selected s on s.id=e.id order by e.criado_em,e.id`,
+        [scope.groupId,scope.activityId,mandate.id,source.id,mandate.purpose]);
+      if(rows.length>2)throw new ActivityError(409,'Mais de um resultado exige reconciliação.');
+      return {agent:mandate.agent,mandateId:mandate.id,entries:rows,
+        responseCount:rows.filter(entry=>entry.author==='Codex').length};
+    }
+    if(operation.requestId!==source.id)throw denied();
+    const {rowCount}=await db.query(`select 1 from digitap_beta.coop_daily_reads
+      where mandate_id=$1 and source_id=$2`,[mandate.id,source.id]);
+    if(!rowCount)throw new ActivityError(409,'Leia a solicitação autorizada antes de contribuir.');
+    confirmationAuthorized=operation.action==='confirm';
+    await db.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
+      [`coop-daily-result:${mandate.id}:${source.id}`]);
+    const {rows:previous}=await db.query<Contribution>(`select id,texto as text,evidencia_commit as commit
+      from public.comentarios_grupo_privado where grupo_id=$1 and mandato_codex_id=$2
+        and (coop_source_id=$3 or (id=$3 and coop_source_id is null))`,
+      [scope.groupId,mandate.id,source.id]);
+    if(previous.length>1){
+      if(operation.action==='confirm')return {status:'INDETERMINADA' as const};
+      throw new ActivityError(409,'Mais de uma contribuição exige reconciliação.');
+    }
+    const prior=previous[0],same=prior?.text===operation.text&&prior?.commit===operation.commit;
+    if(operation.action==='confirm')return !prior?{status:'AUSENTE' as const}:same
+      ?{status:'CONFIRMADA' as const,entryId:prior.id}:{status:'DIVERGENTE' as const};
+    if(prior){
+      if(!same)throw new ActivityError(409,'Esta solicitação já recebeu outra contribuição.');
+      return {entryId:prior.id,repeated:true};
+    }
+    const {rows:[entry]}=await db.query<{id:string}>(`insert into public.comentarios_grupo_privado
+      (grupo_id,mandato_codex_id,autor_nome,pedido_id,tipo,texto,evidencia_commit,atividade_id,coop_source_id)
+      select $1,$2,$3,$4,'comentario',$5,$6,$7,$4
+      where exists(select 1 from digitap_beta.daily_scope() s where s.id=$2)
+      returning id`,[scope.groupId,mandate.id,mandate.agent,source.id,operation.text,operation.commit,scope.activityId]);
+    if(!entry)throw denied();
+    return {entryId:entry.id,repeated:false};
+  });}catch(error){
+    if(confirmationAuthorized&&!(error instanceof ActivityError))return {status:'INDETERMINADA' as const};
+    throw error;
+  }
+}
+
 export function createCodexGroupOperation(transaction: Transaction = withTransaction, {
   cooperation = false, requireClientBinding = false, allowMuseRegrant = false,
-  dailyParent = false,
+  dailyActivity = false,
   reviews = (): readonly AuthorizedReview[] => [], memoryScope = undefined as CooperativeMemoryScope | undefined,
 } = {}) {
   if (requireClientBinding && !cooperation) throw new Error('COOPERATION_REQUIRED');
   if (allowMuseRegrant && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
   if (memoryScope && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
-  if (dailyParent && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
+  if (dailyActivity && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
   const sourcePolicy = cooperation ? `and (
     (m.finalidade='responder' and (s.autor_sujeito_id=g.titular_id or
       (s.autor_nome in ('Muse/TxAI','GPT') and exists (
@@ -80,9 +194,13 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
     coalesce((to_jsonb(m)->>'somente_memoria')::boolean,false) as memory_only,
     (select s.issuer from public.coop_current_scope() s) as issuer,
     (select s.subject from public.coop_current_scope() s) as subject` : '';
-  return async (authorization: string | null, input: unknown, mode: 'operation' | 'authorize' = 'operation') => {
+  return async (authorization: string | null, input: unknown, mode: 'operation' | 'authorize' = 'operation', daily?:{sourceId:string|null;groupId:string;activityId:string}) => {
     const token = authorization?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
     if (!token) throw new ActivityError(401, 'Credencial de agente necessária.');
+    if(daily){
+      if(!dailyActivity||mode!=='operation')throw denied();
+      return operateDailyActivity(transaction,token,daily,input);
+    }
     const recovery = Boolean(memoryScope && input && typeof input === 'object' &&
       Object.keys(input).length === 1 && 'action' in input && input.action === 'recover-memory');
     if (memoryScope && mode === 'operation' && !recovery) throw denied();
@@ -103,21 +221,13 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
           m.solicitacao_id as request_id, m.vinculo_cliente as binding_id,
           s.pedido_id as request_operation_id,
           s.atividade_id as activity_id,
-          ${dailyParent ? `(m.lido_em is not null or (m.autoridade_diaria_id is not null and exists (
-            select 1 from public.mandatos_codex_grupo prior
-            where prior.autoridade_diaria_id=m.autoridade_diaria_id
-              and prior.solicitacao_id=m.solicitacao_id and prior.grupo_id=m.grupo_id
-              and prior.agente=m.agente and prior.finalidade=m.finalidade
-              and prior.vinculo_cliente=m.vinculo_cliente and prior.lido_em is not null)))` : 'm.lido_em is not null'} as read,
+          m.lido_em is not null as read,
           m.expira_em as expires${authorColumn}
         from public.mandatos_codex_grupo m
         join public.grupos_privados g on g.id=m.grupo_id
         join public.comentarios_grupo_privado s on s.grupo_id=g.id and s.id=m.solicitacao_id
           and s.tipo='comentario' ${sourcePolicy}
         where m.credencial_sha256=$1 and m.revogado_em is null ${activeBinding}
-          ${dailyParent ? `and (m.autoridade_diaria_id is null or
-            digitap_beta.daily_authority_active(m.autoridade_diaria_id,m.vinculo_cliente,
-              m.grupo_id,s.atividade_id,m.agente,m.finalidade))` : ''}
         for update of m`, [digest]);
       if (!mandate || !(mandate.expires.getTime() > Date.now())) throw denied();
       const agent = cooperation ? mandate.agent_name : 'Codex';
@@ -185,10 +295,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
               select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
               join public.mandatos_codex_grupo current on current.id=$2 and current.grupo_id=m.grupo_id
               where m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT') and m.finalidade='solicitar'
-                and (m.id=current.id or (${dailyParent?'true':'false'} and current.autoridade_diaria_id is not null
-                  and m.autoridade_diaria_id=current.autoridade_diaria_id
-                  and m.solicitacao_id=current.solicitacao_id and m.agente=current.agente
-                  and m.finalidade=current.finalidade and m.vinculo_cliente=current.vinculo_cliente))
+                and m.id=current.id
               union all
               select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
               join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id and e.grupo_id=m.grupo_id

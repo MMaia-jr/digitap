@@ -1,44 +1,67 @@
 # Prova física da conversa privada de grupo
 
-## Contrato HTTP cotidiano de 24 horas — candidata local, Beta fechada
+## Contrato HTTP cotidiano de 24 horas — candidata local por atividade
 
-A candidata anterior `1788112` foi revertida por confundir convite, autoridade e
-credencial. O delta atual mantém convite individual sem autoridade, de uso único,
-com prazo de **2 horas**; uma decisão expressa do titular pode conceder **até 24
-horas** para uma atividade e uma finalidade escolhida. O mesmo cliente guarda
-sessão HTTP `HttpOnly; Secure; SameSite=Strict`, limitada pelo mandato SQL e
-revogável pelo servidor em cada operação. É uma sessão de até 24 horas como
-contingência: renovação automática de token curto **não foi comprovada** no
-cliente GPT Sol Instant. Não alegar token curto nem rotação automática nesta
-candidata. A credencial separada da relação lembrada permite recuperar a sessão
-em outro processo, mas não amplia as 24 horas da decisão. O vínculo individual
-pode persistir sem autoridade após o prazo.
+Um mandato existente de `mandatos_codex_grupo` autoriza o cliente na atividade
+por no máximo 24 horas desde a decisão. Não existem mandatos filhos nem tabela
+paralela de autoridade. A âncora `solicitacao_id` preserva a proveniência do
+consentimento; `coop_source_id` identifica a tarefa de cada resposta. A tabela
+`coop_daily_reads` registra a leitura por mandato/tarefa, pois o antigo `lido_em`
+único não distingue várias tarefas. Ela não concede autoridade.
 
-O escopo segue preso ao grupo, atividade, fonte e agente. Cada mandato só pode
-registrar um resultado para a solicitação exata; uma sessão retomada sob mandato
-novo encontra o recibo anterior pela mesma relação, fonte e agente. O acesso
-não autoriza produção, publicação, gastos ou terceiros. O gate e a janela da
-Beta são independentes do mandato e permanecem DESLIGADOS; não há implantação
-nem aprovação hospedada para este delta. A revisão focal, backup aplicável,
-rollback e autorização específica devem preceder SQL, deployment e janela.
+Convite: 2 horas, sem acesso antes da decisão e do claim. A mesma sessão originadora
+pode repetir um claim de resultado incerto durante esse prazo: recebe exatamente
+a mesma credencial e não cria outro vínculo/mandato. Outra sessão não consegue.
+A sessão diária usa somente cookie `__Host-digitap-coop-remember`, HttpOnly,
+Secure, SameSite=Strict, com prazo restante do mandato. Não é um Bearer irrestrito
+nem uma autorização permanente. A escolha da sessão revogável até 24h é o fallback
+expressamente permitido pelo fundador; não alegar rotação de 15 minutos ou sua
+comprovação no Sol Instant. Cada operação revalida mandato, vínculo, atividade,
+finalidade, expiração absoluta e revogação no servidor. Nova sessão/processo pode
+reutilizar a custódia legítima já qualificada; não copiar segredo para chat.
 
-Reprodução local sem instalação: `/private/tmp/digitap-coop-gpt-admission` usa o
-Vitest existente em `/private/tmp/digitap-coop-v3b-app/node_modules` por symlink
-temporário. `operations/private-community/run-continuity-db.sh "$PWD"` inicia
-PostgreSQL 17.12 descartável sem TCP a partir de
-`~/projects/digitap-megazord-01-20261205/.pg17-12/Postgres.app/Contents/Versions/17/bin`,
-aplica `schema-coop-browser-daily-review.sql`, verifica rollback limpo,
-continuidade/revogação/recibo único e recusa rollback destrutivo, encerrando o
-cluster no trap. HTTP focal: `node node_modules/vitest/vitest.mjs run
-tests/auth/coop-browser-admission.test.ts tests/auth/codex-group-operation.test.ts
-tests/auth/coop-web.test.ts tests/auth/coop-web-recovery.test.ts`.
-Não usar o banco hospedado como fixture. Não reutilizar as concessões revogadas
-da janela de 28/12.
+### Contrato mínimo do cliente
 
-Limite do contrato atual: uma aprovação acompanha uma solicitação exata e um
-resultado por agente. Isto não comprova múltiplas tarefas independentes no mesmo
-mandato; novos trabalhos fora do escopo escolhido ainda exigem nova decisão.
-Não classificar o GOAL cotidiano como concluído com o teste local.
+Após GET/formulário de `/api/beta/coop-ingress`, decisão pessoal no painel e claim
+na sessão originadora, conservar privadamente o cookie jar. POST no endpoint
+existente `/api/beta/codex`, com Origin canônica, Content-Type application/json,
+`x-digitap-coop-daily: 1` e o cookie. Não enviar Authorization.
+
+- `{"action":"list"}` encontra fontes permitidas; não exige selecionar tarefa.
+- GPT/Muse podem criar solicitações próprias com `{"action":"request","id":"UUID de idempotência","text":"trabalho real","commit":"SHA de evidência"}`.
+- Para tarefa existente, header `x-digitap-coop-source: UUID` e `{"action":"read"}`.
+- `contribute` e `confirm` mantêm `{action,request:{id,version:1},text,commit}`.
+  Ler antes de contribuir; manter a mesma chave e payload em repetição incerta.
+- `{"action":"recover"}` recupera o par exato selecionado, não o histórico geral.
+- Codex mantém finalidade responder; GPT/Muse mantêm solicitar/revisar. A seleção
+  de tarefa não emite autoridade. Todos os resultados usam o mesmo mandato.
+
+Idempotência é por mandato e tarefa/chave de criação. Confirmação devolve o recibo
+existente sem escrita; contagem de respostas usa comentários persistidos, não
+mandatos ou credenciais. Leituras e recibos sobrevivem à retomada. O consentimento
+abrange somente âncora/par escolhido e fontes elegíveis posteriores à decisão,
+na atividade autorizada. RLS também nega leitura direta de histórico não concedido.
+Revogação usa a ordem vínculo → pedido → mandato, compartilhada com a operação.
+
+### Qualificação e implantação pendente
+
+`operations/private-community/run-continuity-db.sh "$PWD"` reaproveita PostgreSQL
+17.12 descartável por socket Unix e encerra automaticamente o cluster no trap.
+Executável: `~/projects/digitap-megazord-01-20261205/.pg17-12/Postgres.app/Contents/Versions/17/bin`.
+Dependências existentes: `/private/tmp/digitap-coop-v3b-app/node_modules`; Node
+`/usr/local/opt/node@24/bin/node`. A worktree usa symlink temporário removido no
+trap, sem instalar pacotes. HTTP focal: Vitest com
+`tests/auth/coop-browser-admission.test.ts tests/auth/coop-daily-http.test.ts`.
+SQL: após os pré-requisitos ASTRA vigentes, aplicar na ordem
+`schema-coop-browser-daily-review.sql`, `schema-coop-daily-activity-review.sql`.
+As migrations parent antigas **nunca foram implantadas** e foram retiradas da
+candidata; não aplicá-las. Rollback em ordem inversa, somente antes de uso; havendo
+leituras/resultados, recusa destruição de evidência. Preservar backup e snapshot.
+
+Gate e janela hospedada são independentes das 24h: esta candidata não autoriza
+abrir gate, migration ou deployment. Exige contrarrevisão e autorização hospedada
+específica. Testes locais não demonstram transporte do Sol Instant, cooperação
+cotidiana real nem autonomia ALE. Nenhuma credencial revogada pode ser reutilizada.
 
 ## ALE → vigia → Codex na Beta fechada (candidata local)
 

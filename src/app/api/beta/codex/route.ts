@@ -17,7 +17,7 @@ export const runtime = 'nodejs';
 const cooperation = process.env.DIGITAP_AGENT_COOP_PILOT === 'enabled';
 const operate = createCodexGroupOperation(withCooperationTransaction, { cooperation });
 const privateOperate = createCodexGroupOperation(withCooperationTransaction, {
-  cooperation: true, requireClientBinding: true, dailyParent: true, reviews: authorizedLocalReviews,
+  cooperation: true, requireClientBinding: true, dailyActivity: true, reviews: authorizedLocalReviews,
 });
 
 const privateMuseRegrant = createCodexGroupOperation(withCooperationTransaction, {
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
     try {
       if (request.headers.get('x-digitap-coop-daily') === '1') {
         // This is the existing JSON endpoint, using the first-party remembered
-        // cookie solely to resolve one short, exact task mandate server-side.
+        // cookie to prove the single activity mandate; selecting a task grants no authority.
         if (request.headers.has('authorization')) throw new ActivityError(401,'Sessão diária indisponível.');
         const scope=cooperationMcpEnabled()?browserAdmissionScope():undefined;
         const cookies=(request.headers.get('cookie')??'').split(';').map(x=>x.trim())

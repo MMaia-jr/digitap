@@ -69,9 +69,9 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await db.query(fixture('schema-coop-browser-daily-review.sql'));
     await db.query(fixture('schema-coop-browser-daily-rollback.sql'));
     await db.query(fixture('schema-coop-browser-daily-review.sql'));
-    await db.query(fixture('schema-coop-daily-parent-review.sql'));
-    await db.query(fixture('schema-coop-daily-parent-rollback.sql'));
-    await db.query(fixture('schema-coop-daily-parent-review.sql'));
+    await db.query(fixture('schema-coop-daily-activity-review.sql'));
+    await db.query(fixture('schema-coop-daily-activity-rollback.sql'));
+    await db.query(fixture('schema-coop-daily-activity-review.sql'));
     await db.query('insert into auth.users(id) values($1)',[owner]);
     await db.query('insert into public.sujeitos_publicadores(id) values($1)',[subject]);
     await db.query('insert into public.contas_acesso(id,auth_user_id) values($1,$2)',[account,owner]);
@@ -94,7 +94,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
       await agentDb.query('begin');
       try{const result=await work(agentDb);await agentDb.query('commit');return result;}
       catch(error){await agentDb.query('rollback');throw error;}
-    },{cooperation:true,requireClientBinding:true,dailyParent:true,reviews:()=>[]});
+    },{cooperation:true,requireClientBinding:true,dailyActivity:true,reviews:()=>[]});
     const museSecret=randomBytes(32).toString('hex'),otherSecret=randomBytes(32).toString('hex');
     const pending=await requestBrowserAdmission(scope,'Muse/TxAI',museSecret);
     expect(pending.status).toBe('pending');
@@ -193,7 +193,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     expect((await db.query(`select remembered_digest from digitap_beta.coop_browser_requests
       where id=$1`,[resumed.id])).rows[0].remembered_digest).toBe(firstDigest);
     await expect(operate('Bearer '+rememberedSecret,{action:'recover'})).rejects.toMatchObject({status:404});
-    expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(true);
+    expect(await rememberedBrowserStatus(scope,rememberedSecret)).toMatchObject({daily:false});
     await db.query(`update digitap_beta.coop_browser_requests
       set remembered_last_used=clock_timestamp()-interval '31 days' where id=$1`,[resumed.id]);
     expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(false);
@@ -212,7 +212,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
         'Muse/TxAI','revisar',$4) returning id`,
       [group,codexWrite.entryId,digest(randomBytes(32).toString('hex')),oldBinding]);
     await db.query(`update digitap_beta.coop_browser_requests set mandate_id=$2 where id=$1`,[resumed.id,expired.id]);
-    expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(true);
+    expect(await rememberedBrowserStatus(scope,rememberedSecret)).toMatchObject({daily:false});
     const nextSessionSecret=randomBytes(32).toString('hex');
     const oldRenewal=await renewBrowserAdmission(scope,rememberedSecret,nextSessionSecret);
     expect(oldRenewal.remembered).toBe(true);
@@ -439,7 +439,7 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await expect(decideBrowserAdmission(scope,ambiguousCodex.id,'approve',ambiguousReview.entryId,480))
       .rejects.toMatchObject({status:404});
     expect(await decideBrowserAdmission(scope,newer.id,'revoke')).toEqual({status:'revoked'});
-    expect(await rememberedBrowserStatus(scope,olderRemembered)).toBe(true);
+    expect(await rememberedBrowserStatus(scope,olderRemembered)).toMatchObject({daily:false});
     expect((await listBrowserAdmissions(scope)).sources.some(source=>source.id===ambiguousReview.entryId)).toBe(false);
     await expect(decideBrowserAdmission(scope,ambiguousCodex.id,'approve',ambiguousReview.entryId,480))
       .rejects.toMatchObject({status:404});
@@ -499,228 +499,130 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
     await expect(db.query(fixture('schema-coop-browser-workday-rollback.sql')))
       .rejects.toMatchObject({code:'23514'});
     await db.query('rollback');
-    // A single owner decision grants a bounded day. The one-use invitation is
-    // longer than the old ten-minute window but never grants authority itself.
+    // One consent, one mandate, multiple task receipts. No 15m rotation.
     const dailySecret=randomBytes(32).toString('hex');
     const daily=await requestBrowserAdmission(scope,'GPT',dailySecret);
-    const invitation=(await db.query<{seconds:number}>(`select extract(epoch from claim_deadline-created_at)::int as seconds
-      from digitap_beta.coop_browser_requests where id=$1`,[daily.id])).rows[0];
-    expect(invitation.seconds).toBeGreaterThanOrEqual(7199);
     expect(await decideBrowserAdmission(scope,daily.id,'approve','inline',1440,undefined,'new',true))
       .toEqual({status:'approved'});
-    const approvedWindow=(await db.query<{claim_deadline:Date;grant_expiry:Date}>(`
-      select r.claim_deadline,m.expira_em as grant_expiry
-      from digitap_beta.coop_browser_requests r
-      join public.mandatos_codex_grupo m on m.id=r.mandate_id where r.id=$1`,[daily.id])).rows[0];
-    expect(approvedWindow.grant_expiry.getTime()).toBeGreaterThan(approvedWindow.claim_deadline.getTime());
+    const approved=(await db.query<{mandate_id:string;decided_at:Date;claim_deadline:Date}>(
+      'select mandate_id,decided_at,claim_deadline from digitap_beta.coop_browser_requests where id=$1',[daily.id])).rows[0];
+    const clock=vi.spyOn(Date,'now').mockReturnValue(approved.decided_at.getTime()+16*60_000);
+    let grant:Awaited<ReturnType<typeof claimBrowserAdmission>>;
+    try{grant=await claimBrowserAdmission(scope,dailySecret);}finally{clock.mockRestore();}
+    expect(grant.daily).toBe(true);
+    expect(Date.parse(grant.expiresAt)-Date.now()).toBeGreaterThan(23*3_600_000);
+    expect(await claimBrowserAdmission(scope,dailySecret)).toEqual(grant);
+    expect((await db.query('select count(*)::int as n from public.mandatos_codex_grupo where id=$1',[approved.mandate_id])).rows[0].n).toBe(1);
+    await expect(claimBrowserAdmission(scope,randomBytes(32).toString('hex'))).rejects.toMatchObject({status:404});
     await expect(operate('Bearer '+dailySecret,{action:'read'})).rejects.toMatchObject({status:404});
-    // The application clock advances past the former 15m operational TTL;
-    // the disposable DB still enforces its own real invitation and 24h bounds.
-    const clock=vi.spyOn(Date,'now').mockImplementation(()=>approvedWindow.grant_expiry.getTime()-23*3_600_000);
-    let firstGrant:Awaited<ReturnType<typeof claimBrowserAdmission>>;
-    try { firstGrant=await claimBrowserAdmission(scope,dailySecret); }
-    finally { clock.mockRestore(); }
-    expect(firstGrant.operationalSecret).toMatch(/^[a-f0-9]{64}$/);
-    expect(firstGrant.operationalSecret).not.toBe(dailySecret);
-    await expect(claimBrowserAdmission(scope,dailySecret)).rejects.toMatchObject({status:409});
-    // Focal parent/child SQL proof uses the existing real PG17 fixture.
-    await db.query('begin');
-    const parentRow=(await db.query<{binding_id:string;decided_at:Date}>(
-      `select binding_id,decided_at from digitap_beta.coop_browser_requests where id=$1`,[daily.id])).rows[0];
-    const parent=(await db.query<{id:string}>(`insert into digitap_beta.coop_daily_authorities
-      (binding_id,group_id,activity_id,agent,purpose,consent_request_id,approved_at,expires_at)
-      select $1,$2,$3,'GPT','solicitar',r.id,r.decided_at,r.decided_at+interval '24 hours'
-      from digitap_beta.coop_browser_requests r where r.id=$4 returning id`,
-      [parentRow.binding_id,group,activity,daily.id])).rows[0];
-    const secondHuman=randomUUID();
-    await db.query(`insert into public.comentarios_grupo_privado
+    const cookie=grant.rememberedSecret!;
+    const dailyCall=(source:string|undefined,input:unknown)=>dailyBrowserOperation(scope,cookie,source,input,operate);
+    const listing=await dailyCall(undefined,{action:'list'}) as {tasks:{id:string}[];mandateId:string};
+    expect(listing.mandateId).toBe(approved.mandate_id);
+    expect(listing.tasks.map(t=>t.id)).not.toContain(human);
+    await expect(dailyCall(human,{action:'read'})).rejects.toMatchObject({status:404});
+    const tasks=[randomUUID(),randomUUID()];
+    for(const id of tasks)await db.query(`insert into public.comentarios_grupo_privado
       (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
-      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Segunda solicitação')`,
-      [secondHuman,group,activity,account,subject,randomUUID()]);
-    const child=(await db.query<{id:string}>(`insert into public.mandatos_codex_grupo
-      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
-      values($1,$2,$3,clock_timestamp()+interval '1 hour','GPT','solicitar',$4,$5) returning id`,
-      [group,secondHuman,digest(randomBytes(32).toString('hex')),parentRow.binding_id,parent.id])).rows[0];
-    expect(child.id).toMatch(/^[0-9a-f-]{36}$/);
-    await db.query('savepoint historical_source');
-    await expect(db.query(`insert into public.mandatos_codex_grupo
-      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
-      values($1,$2,$3,clock_timestamp()+interval '1 hour','GPT','solicitar',$4,$5)`,
-      [group,human,digest(randomBytes(32).toString('hex')),parentRow.binding_id,parent.id]))
-      .rejects.toMatchObject({code:'42501'});
-    await db.query('rollback to savepoint historical_source');
-    await db.query('savepoint wrong_activity');
-    const outsideActivity=randomUUID();
-    await db.query(`insert into public.atividades(id,titulo,projeto_id,criada_por_conta_id,criado_por_sujeito_id)
-      values($1,'Outra atividade',$2,$3,$4)`,[outsideActivity,project,account,subject]);
-    const outsideSource=randomUUID();
-    await db.query(`insert into public.comentarios_grupo_privado
-      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
-      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Fora do escopo')`,
-      [outsideSource,group,outsideActivity,account,subject,randomUUID()]);
-    await expect(db.query(`insert into public.mandatos_codex_grupo
-      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
-      values($1,$2,$3,clock_timestamp()+interval '1 hour','GPT','solicitar',$4,$5)`,
-      [group,outsideSource,digest(randomBytes(32).toString('hex')),parentRow.binding_id,parent.id]))
-      .rejects.toMatchObject({code:'42501'});
-    await db.query('rollback to savepoint wrong_activity');
-    await db.query(`update digitap_beta.coop_daily_authorities set revoked_at=clock_timestamp() where id=$1`,[parent.id]);
-    await db.query('savepoint revoked_parent');
-    await expect(db.query(`insert into public.mandatos_codex_grupo
-      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente,autoridade_diaria_id)
-      values($1,$2,$3,clock_timestamp()+interval '1 hour','GPT','solicitar',$4,$5)`,
-      [group,secondHuman,digest(randomBytes(32).toString('hex')),parentRow.binding_id,parent.id]))
-      .rejects.toMatchObject({code:'42501'});
-    await db.query('rollback to savepoint revoked_parent');
-    await db.query('savepoint wrong_scope');
-    await expect(db.query(`update public.mandatos_codex_grupo set autoridade_diaria_id=null where id=$1`,[child.id]))
-      .rejects.toMatchObject({code:'23514'});
-    await db.query('rollback to savepoint wrong_scope');
-    await db.query('rollback');
-    expect(firstGrant.rememberedSecret).toMatch(/^[a-f0-9]{64}$/);
-    const dailyTaskA=randomUUID(),dailyTaskB=randomUUID();
-    for (const [id,label] of [[dailyTaskA,'Tarefa A'],[dailyTaskB,'Tarefa B']]) {
-      await db.query(`insert into public.comentarios_grupo_privado
-        (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
-        values($1,$2,$3,'comentario','Titular',$4,$5,$6,$7)`,
-        [id,group,activity,account,subject,randomUUID(),label]);
-    }
-    const dailyCookie=firstGrant.rememberedSecret!;
-    await expect(agent.query('select id from digitap_beta.coop_daily_authorities'))
-      .rejects.toMatchObject({code:'42501'});
-    const tasks=await dailyBrowserOperation(scope,dailyCookie,undefined,{action:'list'},operate) as {tasks:{id:string}[]};
-    expect(tasks.tasks.map(task=>task.id)).toEqual(expect.arrayContaining([dailyTaskA,dailyTaskB]));
-    expect(tasks.tasks.map(task=>task.id)).not.toContain(human);
-    await expect(dailyBrowserOperation(scope,dailyCookie,human,{action:'read'},operate))
-      .rejects.toMatchObject({status:404});
-    const taskA={request:{id:dailyTaskA,version:1},text:'Entrega A',commit:'a'.repeat(40)};
-    const taskB={request:{id:dailyTaskB,version:1},text:'Entrega B',commit:'b'.repeat(40)};
-    const slot0=Math.floor(Date.now()/900_000)*900_000;
-    const inSlot=()=>slot0;
-    const nextSlot=()=>slot0+900_000;
-    expect((await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'read'},operate,inSlot) as {request:{id:string}}).request.id).toBe(dailyTaskA);
-    await expect(dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'contribute',...taskB},operate))
-      .rejects.toMatchObject({status:409});
-    const resultA=await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'contribute',...taskA},operate,nextSlot) as {entryId:string};
-    expect((await dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'read'},operate) as {request:{id:string}}).request.id).toBe(dailyTaskB);
-    const resultB=await dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'contribute',...taskB},operate) as {entryId:string};
-    expect(resultB.entryId).not.toBe(resultA.entryId);
-    expect(await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'confirm',...taskA},operate))
+      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Tarefa cotidiana')`,
+      [id,group,activity,account,subject,randomUUID()]);
+    const payload=(id:string)=>({request:{id,version:1},text:'Entrega '+id,commit:'a'.repeat(40)});
+    const readA=await dailyCall(tasks[0],{action:'read'}) as {mandateId:string};
+    expect(readA.mandateId).toBe(approved.mandate_id);
+    await expect(dailyCall(tasks[1],{action:'contribute',...payload(tasks[1])})).rejects.toMatchObject({status:409});
+    const resultA=await dailyCall(tasks[0],{action:'contribute',...payload(tasks[0])}) as {entryId:string};
+    const dailyResumed=await renewBrowserAdmission(scope,cookie,randomBytes(32).toString('hex'));
+    expect(dailyResumed.expiresAt).toBe(grant.expiresAt);
+    const readB=await dailyCall(tasks[1],{action:'read'}) as {mandateId:string};
+    expect(readB.mandateId).toBe(approved.mandate_id);
+    const resultB=await dailyCall(tasks[1],{action:'contribute',...payload(tasks[1])}) as {entryId:string};
+    expect(resultA.entryId).not.toBe(resultB.entryId);
+    expect(await dailyCall(tasks[0],{action:'confirm',...payload(tasks[0])}))
       .toEqual({status:'CONFIRMADA',entryId:resultA.entryId});
-    expect((await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'recover'},operate,nextSlot) as {entries:{id:string}[]})
-      .entries.map(entry=>entry.id)).toEqual([resultA.entryId]);
-    expect(await dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'contribute',...taskB},operate))
+    expect(await dailyCall(tasks[1],{action:'contribute',...payload(tasks[1])}))
       .toEqual({entryId:resultB.entryId,repeated:true});
-    const childMandates=(await db.query<{n:number}>(`select count(*)::int as n
-      from public.mandatos_codex_grupo m join digitap_beta.coop_daily_authorities a
-        on a.id=m.autoridade_diaria_id
-      where a.consent_request_id=$1 and m.solicitacao_id=any($2::uuid[])`,
-      [daily.id,[dailyTaskA,dailyTaskB]])).rows[0];
-    expect(childMandates.n).toBeGreaterThanOrEqual(3);
-    await expect(dailyBrowserOperation(scope,dailyCookie,randomUUID(),{action:'read'},operate))
+    expect(await dailyCall(tasks[0],{action:'confirm',...payload(tasks[0]),text:'Divergente'}))
+      .toEqual({status:'DIVERGENTE'});
+    expect((await db.query(`select count(distinct mandato_codex_id)::int n
+      from public.comentarios_grupo_privado where id=any($1::uuid[])`,[[resultA.entryId,resultB.entryId]])).rows[0].n).toBe(1);
+    await expect(dailyBrowserOperation({...scope,activityId:randomUUID()},cookie,tasks[0],{action:'read'},operate))
       .rejects.toMatchObject({status:404});
-    await expect(db.query(fixture('schema-coop-daily-parent-rollback.sql')))
-      .rejects.toMatchObject({code:'P0001'});
+    await expect(agent.query('select * from digitap_beta.coop_browser_requests')).rejects.toMatchObject({code:'42501'});
+    await db.query(`update digitap_beta.coop_browser_requests set created_at=clock_timestamp()-interval '3 hours',
+      claim_deadline=clock_timestamp()-interval '1 hour' where agent='Codex' and status='pending'`);
+    const codexSecretDaily=randomBytes(32).toString('hex');
+    const codexDailyRequest=await requestBrowserAdmission(scope,'Codex',codexSecretDaily);
+    await decideBrowserAdmission(scope,codexDailyRequest.id,'approve',resultA.entryId,1440,undefined,undefined,true);
+    const codexGrant=await claimBrowserAdmission(scope,codexSecretDaily);
+    const codexCall=(source:string,input:unknown)=>dailyBrowserOperation(scope,codexGrant.rememberedSecret!,source,input,operate);
+    await expect(codexCall(resultB.entryId,{action:'read'})).rejects.toMatchObject({status:404});
+    await codexCall(resultA.entryId,{action:'read'});
+    const answer=await codexCall(resultA.entryId,{action:'contribute',...payload(resultA.entryId)}) as {entryId:string};
+    expect(await codexCall(resultA.entryId,{action:'confirm',...payload(resultA.entryId)}))
+      .toEqual({status:'CONFIRMADA',entryId:answer.entryId});
+    expect((await dailyCall(tasks[0],{action:'recover'}) as {responseCount:number}).responseCount).toBe(1);
+    expect((await dailyCall(tasks[0],{action:'recover'}) as {entries:{id:string}[]}).entries.map(e=>e.id))
+      .toEqual([resultA.entryId,answer.entryId]);
+    expect((await dailyCall(tasks[1],{action:'recover'}) as {entries:{id:string}[]}).entries.map(e=>e.id))
+      .toEqual([resultB.entryId]);
+    expect((await codexCall(resultA.entryId,{action:'recover'}) as {entries:{id:string}[]}).entries.map(e=>e.id))
+      .toEqual([resultA.entryId,answer.entryId]);
+    // The participant creates two independent requests without another human
+    // source, approval, mandate, or credential renewal.
+    let lastPair:string[]=[];
+    for(const label of ['Melhorar nosso percurso','Revisar o resultado']){
+      const requestPayload={action:'request',id:randomUUID(),text:label,commit:'b'.repeat(40)};
+      const own=await dailyCall(undefined,requestPayload) as {entryId:string;mandateId:string};
+      expect(own.mandateId).toBe(approved.mandate_id);
+      expect(await dailyCall(undefined,requestPayload)).toEqual({...own,repeated:true});
+      await dailyCall(own.entryId,{action:'read'});
+      expect(await dailyCall(own.entryId,{action:'confirm',request:{id:own.entryId,version:1},
+        text:label,commit:'b'.repeat(40)})).toEqual({status:'CONFIRMADA',entryId:own.entryId});
+      const reading=await codexCall(own.entryId,{action:'read'}) as {mandateId:string};
+      const expectedMandate=(await db.query('select mandate_id from digitap_beta.coop_browser_requests where id=$1',
+        [codexDailyRequest.id])).rows[0].mandate_id;
+      expect(reading.mandateId).toBe(expectedMandate);
+      const response=await codexCall(own.entryId,{action:'contribute',...payload(own.entryId)}) as {entryId:string};
+      lastPair=[own.entryId,response.entryId];
+      expect((await dailyCall(own.entryId,{action:'recover'}) as {entries:{id:string}[]}).entries.map(e=>e.id))
+        .toEqual([own.entryId,response.entryId]);
+      await dailyCall(response.entryId,{action:'read'});
+      const review=await dailyCall(response.entryId,{action:'contribute',...payload(response.entryId)}) as {entryId:string};
+      expect(await dailyCall(response.entryId,{action:'confirm',...payload(response.entryId)}))
+        .toEqual({status:'CONFIRMADA',entryId:review.entryId});
+      expect((await dailyCall(response.entryId,{action:'recover'}) as {entries:{id:string}[]}).entries.map(e=>e.id))
+        .toEqual([response.entryId,review.entryId]);
+    }
+    // A new client receives only the expressly selected historical pair, using
+    // the result's task reference rather than the activity mandate's anchor.
+    const continuingSecret=randomBytes(32).toString('hex');
+    const continuing=await requestBrowserAdmission(scope,'GPT',continuingSecret);
+    expect((await listBrowserAdmissions(scope)).continuations.map(c=>c.id)).toContain(lastPair[1]);
+    await decideBrowserAdmission(scope,continuing.id,'approve','inline',1440,undefined,lastPair[1],true);
+    const continuingGrant=await claimBrowserAdmission(scope,continuingSecret);
+    const continuingCall=(source:string|undefined,input:unknown)=>dailyBrowserOperation(
+      scope,continuingGrant.rememberedSecret!,source,input,operate);
+    expect((await continuingCall(lastPair[1],{action:'recover'}) as {entries:{id:string}[]}).entries.map(e=>e.id))
+      .toEqual(lastPair);
+    await expect(continuingCall(answer.entryId,{action:'read'})).rejects.toMatchObject({status:404});
+    const continued=await continuingCall(undefined,{action:'request',id:randomUUID(),
+      text:'Continuar o trabalho selecionado',commit:'c'.repeat(40)}) as {entryId:string};
+    expect(continued.entryId).toBeTruthy();
+    await decideBrowserAdmission(scope,continuing.id,'revokeRelation');
+    await expect(continuingCall(lastPair[1],{action:'recover'})).rejects.toMatchObject({status:404});
+    await agent.query('begin');
+    await agent.query("select set_config('digitap.coop.digest',$1,true)",[digest(cookie)]);
+    expect((await agent.query('select id from public.comentarios_grupo_privado where id=$1',[human])).rows).toEqual([]);
+    await agent.query('rollback');
+    await expect(db.query(fixture('schema-coop-daily-activity-rollback.sql'))).rejects.toMatchObject({code:'23514'});
     await db.query('rollback');
-    expect(Date.parse(firstGrant.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);
-    await expect(operate('Bearer '+dailySecret,{action:'read'})).rejects.toMatchObject({status:404});
-    const dailySource=(await operate('Bearer '+firstGrant.operationalSecret,{action:'read'})) as {request:{id:string}};
-    const dailyPayload={request:{id:dailySource.request.id,version:1},text:'Trabalho GPT desta janela',commit:'a'.repeat(40)};
-    const dailyReceipt=await operate('Bearer '+firstGrant.operationalSecret,{action:'contribute',...dailyPayload}) as {entryId:string};
-    const nextSecret=randomBytes(32).toString('hex');
-    const renewedDaily=await renewBrowserAdmission(scope,firstGrant.rememberedSecret!,nextSecret);
-    expect(Date.parse(renewedDaily.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);
-    await expect(operate('Bearer '+firstGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
-    expect((await operate('Bearer '+nextSecret,{action:'read'})) as object).toHaveProperty('request');
-    expect(await operate('Bearer '+nextSecret,{action:'confirm',...dailyPayload}))
-      .toEqual({status:'CONFIRMADA',entryId:dailyReceipt.entryId});
-    expect(await operate('Bearer '+nextSecret,{action:'contribute',...dailyPayload}))
-      .toEqual({entryId:dailyReceipt.entryId,repeated:true});
-    await expect(operate('Bearer '+nextSecret,{action:'contribute',...dailyPayload,text:'Outro texto'}))
-      .rejects.toMatchObject({status:409});
-    expect((await db.query<{n:number}>(`select count(*)::int as n from public.comentarios_grupo_privado
-      where id=$1`,[dailyReceipt.entryId])).rows[0].n).toBe(1);
-    // Earlier negative fixtures left pending Codex requests. Advance only
-    // their disposable clock so the longer invitation does not hide this proof.
-    await db.query(`update digitap_beta.coop_browser_requests
-      set created_at=clock_timestamp()-interval '3 hours',
-        claim_deadline=clock_timestamp()-interval '1 hour'
-      where agent='Codex' and status='pending'`);
-    const dailyCodexSecret=randomBytes(32).toString('hex');
-    const dailyCodex=await requestBrowserAdmission(scope,'Codex',dailyCodexSecret);
-    expect(await decideBrowserAdmission(scope,dailyCodex.id,'approve',resultA.entryId,1440,
-      undefined,undefined,true)).toEqual({status:'approved'});
-    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
-    const codexGrant=await claimBrowserAdmission(scope,dailyCodexSecret);
-    expect(codexGrant.operationalSecret).toMatch(/^[a-f0-9]{64}$/);
-    expect(Date.parse(codexGrant.expiresAt)-Date.now()).toBeGreaterThan(14*60_000);
-    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
-    expect(((await operate('Bearer '+codexGrant.operationalSecret,{action:'read'})) as {request:{id:string}})
-      .request.id).toBe(resultA.entryId);
-    const codexPayload={request:{id:resultA.entryId,version:1},text:'Resposta Codex de trabalho real',commit:'b'.repeat(40)};
-    const codexReceipt=await operate('Bearer '+codexGrant.operationalSecret,{action:'contribute',...codexPayload}) as {entryId:string};
-    const codexDaily=codexGrant.rememberedSecret!;
-    const codexTasks=await dailyBrowserOperation(scope,codexDaily,undefined,{action:'list'},operate) as {tasks:{id:string}[]};
-    expect(codexTasks.tasks.map(task=>task.id)).toContain(resultA.entryId);
-    expect(codexTasks.tasks.map(task=>task.id)).not.toContain(resultB.entryId);
-    await expect(dailyBrowserOperation(scope,codexDaily,resultB.entryId,{action:'read'},operate))
-      .rejects.toMatchObject({status:404});
-    const dailyTaskC=randomUUID();
-    await db.query(`insert into public.comentarios_grupo_privado
-      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
-      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Tarefa C após autorização Codex')`,
-      [dailyTaskC,group,activity,account,subject,randomUUID()]);
-    const taskC={request:{id:dailyTaskC,version:1},text:'Entrega C',commit:'c'.repeat(40)};
-    await dailyBrowserOperation(scope,dailyCookie,dailyTaskC,{action:'read'},operate);
-    const resultC=await dailyBrowserOperation(scope,dailyCookie,dailyTaskC,{action:'contribute',...taskC},operate) as {entryId:string};
-    expect((await dailyBrowserOperation(scope,codexDaily,resultC.entryId,{action:'read'},operate,inSlot) as {request:{id:string}})
-      .request.id).toBe(resultC.entryId);
-    const codexPayloadC={request:{id:resultC.entryId,version:1},text:'Resposta Codex à tarefa C',commit:'d'.repeat(40)};
-    const codexReceiptC=await dailyBrowserOperation(scope,codexDaily,resultC.entryId,
-      {action:'contribute',...codexPayloadC},operate,nextSlot) as {entryId:string};
-    expect(codexReceiptC.entryId).not.toBe(codexReceipt.entryId);
-    const pairA=await dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'recover'},operate) as {entries:{id:string}[]};
-    const pairB=await dailyBrowserOperation(scope,dailyCookie,dailyTaskB,{action:'recover'},operate) as {entries:{id:string}[]};
-    const pairC=await dailyBrowserOperation(scope,dailyCookie,dailyTaskC,{action:'recover'},operate) as {entries:{id:string}[]};
-    expect(pairA.entries.map(entry=>entry.id)).toEqual([resultA.entryId,codexReceipt.entryId]);
-    expect(pairB.entries.map(entry=>entry.id)).toEqual([resultB.entryId]);
-    expect(pairC.entries.map(entry=>entry.id)).toEqual([resultC.entryId,codexReceiptC.entryId]);
-    const codexNextSecret=randomBytes(32).toString('hex');
-    await renewBrowserAdmission(scope,codexGrant.rememberedSecret!,codexNextSecret);
-    await expect(operate('Bearer '+codexGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
-    await operate('Bearer '+codexNextSecret,{action:'read'});
-    expect(await operate('Bearer '+codexNextSecret,{action:'confirm',...codexPayload}))
-      .toEqual({status:'CONFIRMADA',entryId:codexReceipt.entryId});
-    await db.query(`update digitap_beta.coop_daily_authorities set revoked_at=clock_timestamp()
-      where consent_request_id=$1`,[dailyCodex.id]);
-    const revokedView=await listBrowserAdmissions(scope);
-    expect(revokedView.relations.find(relation=>relation.agent==='Codex')).toMatchObject({
-      remembered_eligible:false});
-    expect(revokedView.requests.find(request=>request.id===dailyCodex.id)).toMatchObject({
-      daily_revoked:expect.any(Date)});
-    await expect(operate('Bearer '+codexGrant.operationalSecret,{action:'read'})).rejects.toMatchObject({status:404});
-    await expect(operate('Bearer '+codexNextSecret,{action:'read'})).rejects.toMatchObject({status:404});
-    await expect(dailyBrowserOperation(scope,codexDaily,resultC.entryId,{action:'read'},operate))
-      .rejects.toMatchObject({status:404});
-    expect(await decideBrowserAdmission(scope,dailyCodex.id,'revokeRelation')).toEqual({status:'revoked'});
-    await expect(operate('Bearer '+codexNextSecret,{action:'read'})).rejects.toMatchObject({status:404});
-    await db.query(`update digitap_beta.coop_browser_requests set decided_at=clock_timestamp()-interval '25 hours'
-      where id=$1`,[daily.id]);
-    expect(await rememberedBrowserStatus(scope,firstGrant.rememberedSecret!)).toBe(false);
-    await expect(dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'read'},operate))
-      .rejects.toMatchObject({status:404});
-    await expect(renewBrowserAdmission(scope,firstGrant.rememberedSecret!,randomBytes(32).toString('hex')))
-      .rejects.toMatchObject({status:404});
-    await db.query(`update digitap_beta.coop_browser_requests set decided_at=clock_timestamp()
-      where id=$1`,[daily.id]);
-    expect(await decideBrowserAdmission(scope,daily.id,'revokeRelation')).toEqual({status:'revoked'});
-    await expect(dailyBrowserOperation(scope,dailyCookie,dailyTaskA,{action:'read'},operate))
-      .rejects.toMatchObject({status:404});
-    await expect(operate('Bearer '+nextSecret,{action:'read'})).rejects.toMatchObject({status:404});
-    await expect(renewBrowserAdmission(scope,firstGrant.rememberedSecret!,randomBytes(32).toString('hex')))
-      .rejects.toMatchObject({status:404});
-    await expect(db.query(fixture('schema-coop-browser-daily-rollback.sql')))
-      .rejects.toMatchObject({code:'23514'});
-    await db.query('rollback');
+    await decideBrowserAdmission(scope,codexDailyRequest.id,'revokeRelation');
+    await expect(codexCall(resultA.entryId,{action:'read'})).rejects.toMatchObject({status:404});
+    await expect(claimBrowserAdmission(scope,codexSecretDaily)).rejects.toMatchObject({status:404});
+    await db.query(`update digitap_beta.coop_browser_requests set decided_at=clock_timestamp()-interval '25 hours' where id=$1`,[daily.id]);
+    await expect(dailyCall(tasks[0],{action:'read'})).rejects.toMatchObject({status:404});
+    await expect(renewBrowserAdmission(scope,cookie,randomBytes(32).toString('hex'))).rejects.toMatchObject({status:404});
+    await decideBrowserAdmission(scope,daily.id,'revokeRelation');
+    await expect(dailyCall(tasks[0],{action:'confirm',...payload(tasks[0])})).rejects.toMatchObject({status:404});
   }finally{if(agent)await agent.end();await db.end();}
 });

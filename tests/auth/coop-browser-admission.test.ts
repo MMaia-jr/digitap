@@ -59,7 +59,7 @@ it('GPT solicita pela própria sessão e o titular vê o escopo sem misturar fon
   const view=await owner.GET(request('/meu-espaco/beta/coop'));
   const html=await view.text();
   expect(html).toContain('GPT quer participar');
-  expect(html).toContain('GPT poderá escrever uma solicitação');
+  expect(html).toContain('GPT poderá criar várias solicitações próprias');
   expect(html).not.toContain('Par Muse antigo');
   expect(html).not.toContain('Permitir voltar a este trabalho');
 });
@@ -171,19 +171,17 @@ it('cookie Codex acompanha o mandato de resposta sem ampliar o do participante',
 it('sessão aprovada por 24 horas permanece restrita ao vencimento do servidor',async()=>{
   const session=await entrySession();
   calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'GPT',status:'approved'});
-  calls.claim.mockResolvedValue({agent:'GPT',expiresAt:new Date(Date.now()+900_000).toISOString(),
-    rememberedSecret:'b'.repeat(64),operationalSecret:'c'.repeat(64),daily:true});
+  calls.claim.mockResolvedValue({agent:'GPT',expiresAt:new Date(Date.now()+86_400_000).toISOString(),
+    rememberedSecret:'b'.repeat(64),daily:true});
   const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
     body:new URLSearchParams({action:'claim',csrf:session.csrf})}));
   expect(response.status).toBe(200);
-  const operational=response.headers.getSetCookie().find(value=>value.startsWith('__Secure-digitap-coop='))!;
-  expect(operational).toContain(`__Secure-digitap-coop=${'c'.repeat(64)}`);
-  expect(operational).toContain('HttpOnly; Secure; SameSite=Strict');
-  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeGreaterThan(14*60);
-  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeLessThanOrEqual(900);
+  expect(response.headers.getSetCookie().some(value=>value.startsWith('__Secure-digitap-coop='))).toBe(false);
   const remembered=response.headers.getSetCookie().find(value=>value.startsWith('__Host-digitap-coop-remember='))!;
-  expect(remembered).toContain('Max-Age=86400');
+  expect(remembered).toContain('HttpOnly; Secure; SameSite=Strict');
+  const age=Number(remembered.match(/Max-Age=(\d+)/)![1]);
+  expect(age).toBeGreaterThan(86_390);expect(age).toBeLessThanOrEqual(86_400);
   expect(await response.text()).not.toContain('b'.repeat(64));
 });
 
@@ -295,7 +293,7 @@ it('relação ativa permanece revogável quando seu pedido não consta entre os 
   const html=await response.text();
   expect(html).toContain('Vínculos que você pode cancelar');
   expect(html).toContain('Vínculo registrado, sem acesso vigente ou retorno automático confirmado');
-  expect(html).toContain('Se o mesmo navegador ainda tiver a comprovação');
+  expect(html).toContain('usando a comprovação do mesmo cliente');
   expect(html).toContain(`name="id" value="${requestId}"`);
   expect(html).toContain('value="revokeRelation"');
 });
@@ -317,7 +315,7 @@ it('painel distingue pedido pendente, mandato vigente e revogação em linguagem
   expect(html).not.toContain('name="source" required');
 });
 
-it('painel diário usa prazo e revogação da autorização-pai, não da credencial curta',async()=>{
+it('painel mostra o mandato diário e não afirma acesso sem mandato confirmado',async()=>{
   const now=Date.now();
   calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',sources:[],relations:[],continuations:[],requests:[
     {id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'GPT',status:'approved',approved_minutes:1440,
@@ -332,7 +330,7 @@ it('painel diário usa prazo e revogação da autorização-pai, não da credenc
       daily_expires:new Date(now+86_000_000),daily_revoked:new Date(now-1000)},
   ]});
   const html=await (await owner.GET(request('/meu-espaco/beta/coop'))).text();
-  expect(html).toContain('Autorização de 24 horas vigente; a credencial curta é renovada pelo servidor');
+  expect(html).toContain('Cooperação autorizada por 24 horas; sem nova aprovação por tarefa');
   expect(html).toContain('Participação ainda não verificada');
   expect(html).toContain('Revogada');
   expect(html).not.toContain('Acesso vigente');
@@ -367,4 +365,15 @@ it('mostra texto completo antes do clique e reconcilia aprovação de retorno in
     body:new URLSearchParams({action:'revokeRelation',id,csrf})}));
   expect(relationStillPresent.status).toBe(409);
   expect(await relationStillPresent.text()).toContain('revogado');
+});
+
+
+it('sessão diária ativa informa continuidade sem botão de renovação manual',async()=>{
+  calls.rememberedStatus.mockResolvedValue({daily:true,expiresAt:new Date(Date.now()+86_000_000).toISOString()});
+  const response=await ingress.GET(request('/api/beta/coop-ingress',{headers:{
+    cookie:'__Host-digitap-coop-remember='+ 'a'.repeat(64)}}));
+  const html=await response.text();
+  expect(html).not.toContain('value="renew"');
+  expect(html).not.toContain('Solicitar ingresso');
+  expect(calls.request).not.toHaveBeenCalled();
 });

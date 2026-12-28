@@ -1,5 +1,5 @@
--- Closed Beta only. The owner approves an outer 24-hour authority; operational
--- SQL mandates and HTTP bearers remain short and revocable.
+-- Closed Beta only. One activity mandate lasts at most 24 hours.
+-- Its first-party HTTP session is revocable and cannot extend that expiry.
 begin;
 do $$ declare old_name text; begin
   select conname into old_name from pg_constraint

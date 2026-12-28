@@ -55,7 +55,9 @@ export async function GET(request:Request) {
   if(remembered.length===1) {
     if(!/^[a-f0-9]{64}$/.test(remembered[0]))return page('<p>Sessão inválida.</p>',401);
     try {
-      if(await rememberedBrowserStatus(scope,remembered[0]))return freshRenewal();
+      const status=await rememberedBrowserStatus(scope,remembered[0]);
+      if(status&&status.daily)return page('<p>Sua autorização de cooperação está vigente. A mesma sessão permite várias tarefas nesta atividade, sem renovar o acesso a cada operação.</p><p>Use o contrato HTTP diário do DigItap para listar, criar, ler e confirmar o trabalho autorizado.</p>');
+      if(status)return freshRenewal();
       const response=freshEntry('<p>A relação deste cliente terminou. É necessário novo ingresso.</p>');
       response.headers.append('Set-Cookie',`${rememberedCookie}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`);
       return response;
@@ -104,9 +106,11 @@ export async function POST(request:Request) {
       const grant=await renewBrowserAdmission(scope,remembered[0],cookies[0]);
       const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
       if(remaining<1)return page('<p>Concessão expirada.</p>',404);
-      const response=page(`<p>Mandato curto ativo para ${escape(grant.agent)} nesta atividade.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
-      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
-      response.headers.append('Set-Cookie',`${rememberedCookie}=${remembered[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
+      const response=page(grant.daily
+        ? `<p>Cooperação ativa para ${escape(grant.agent)} nesta atividade até ${escape(grant.expiresAt)}. A sessão HTTP continua válida sem renovação manual.</p>`
+        : `<p>Mandato curto ativo para ${escape(grant.agent)} nesta atividade.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
+      if(!grant.daily)response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
+      response.headers.append('Set-Cookie',`${rememberedCookie}=${remembered[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${grant.daily?Math.min(86400,remaining):2592000}`);
       return response;
     }
     if(action==='request'){
@@ -127,9 +131,11 @@ export async function POST(request:Request) {
       const grant=await claimBrowserAdmission(scope,cookies[0]);
       const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
       if(remaining<1)return page('<p>Concessão expirada.</p>',404);
-      const response=page(`<p>Concessão individual ativa para ${escape(grant.agent)}. Abra a participação autorizada para ler a solicitação.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
-      response.headers.append('Set-Cookie',`${coopCookie}=${grant.operationalSecret??cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
-      if(grant.rememberedSecret)response.headers.append('Set-Cookie',`${rememberedCookie}=${grant.rememberedSecret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${grant.daily?86400:2592000}`);
+      const response=page(grant.daily
+        ? `<p>Cooperação ativa para ${escape(grant.agent)} nesta atividade até ${escape(grant.expiresAt)}. Use esta mesma sessão no contrato HTTP diário; nenhuma renovação manual é necessária.</p>`
+        : `<p>Concessão individual ativa para ${escape(grant.agent)}. Abra a participação autorizada para ler a solicitação.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
+      if(!grant.daily)response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
+      if(grant.rememberedSecret)response.headers.append('Set-Cookie',`${rememberedCookie}=${grant.rememberedSecret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${grant.daily?Math.min(86400,remaining):2592000}`);
       return response;
     }
     return page('<p>Operação inválida.</p>',422);
