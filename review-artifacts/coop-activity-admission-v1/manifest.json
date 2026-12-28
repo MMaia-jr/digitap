@@ -1,0 +1,26 @@
+{
+  "commit": "8a136117eb5a21e66c18c148632d0cec82dece86",
+  "tree": "2264a2483ec4c76aa7148f1c19185fb460adff92",
+  "base": "04faf6db1ea77188f713ca87fd88c4e5ec7b9725",
+  "classification": "LOCAL_QUALIFIED_REVIEW_PENDING",
+  "files": {
+    "AGENTS.md": "498960ee66bd7e2a4de851ee1de56041031cb2b11113b7627763e2909d7bbca0",
+    "operations/private-community/README.md": "808ce9b1cb31e6a80447b05331b6640b0e3e0e4910cd59621e0136729f006b5d",
+    "operations/private-community/run-continuity-db.sh": "51f633db5949d0d1ceb80feb59061966abf87fbf9c0075b4a8126fc039fbd731",
+    "operations/private-community/schema-coop-activity-admission-review.sql": "af29d0426d4bcf9794fae65944eb7a73abf349b76897bc43a7dba6a78d9cbebc",
+    "operations/private-community/schema-coop-activity-admission-rollback.sql": "3179a58d71d26b7806899ff245f2a0f8f0a56add27a8e66683621b27d6d61023",
+    "src/app/meu-espaco/beta/coop/route.ts": "ea94ec6344a7391095e48db1aa81e7acf76e49d0fc04e1ce71cb9dc756b83d8e",
+    "src/lib/discussions/coop-browser-admission.server.ts": "17239232a668fcb34bf6c3316f8a17ac71fb7372832100f18f711ed21b13ac7e",
+    "tests/auth/coop-browser-admission.test.ts": "e9c7413ccec0e97bed4c2b348aed85c57ca389088101b0d3b5531a2afecc09d5",
+    "tests/integration/coop-activity-admission.database.test.ts": "de341969c12f37b799315fb6903a09fc97c4778d1989d8fcee3634a5f66c2b19",
+    "tests/integration/coop-browser-admission.database.test.ts": "2f61a08c33d356179be463f1d096d94a0d39331c597ab26aacd996a6e9ad2fba"
+  },
+  "verification": {
+    "postgresql": "17.12, isolated Unix socket, new integration PASS; affected existing integration PASS; automatic shutdown",
+    "http": "2 targeted tests PASS; 19 skipped. Final wording: new test PASS, 20 skipped.",
+    "typecheck": "PASS",
+    "lint": "PASS, zero warnings after removal of unused fixture imports",
+    "hosted": "Only safe closure; ingress HTTP 401, no active grants, watchdog unloaded",
+    "cost": "No new services or paid APIs; inference and final billing not measured"
+  }
+}

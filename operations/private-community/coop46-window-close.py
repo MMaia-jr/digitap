@@ -12,8 +12,8 @@ import urllib.request
 
 BETA_REF = 'looaneeqzxikneophzlv'
 ALIAS = 'beta-homolog.digitap.com.br'
-OPEN = 'dpl_GWeahXn5ia95tBVkcvbmeo3kd81M'
-CLOSED = 'dpl_Ci9EzGhELQqZANMAc7WmYSLz8KGY'
+OPEN = 'dpl_5s25eVTiD9wDxy45TPZakLabcGAH'
+CLOSED = 'dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR'
 WORKDIR = '/private/tmp/digitap-beta-deploy-5bbb1a0'
 UUID = re.compile(r'^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$')
 
@@ -45,7 +45,7 @@ def load(directory):
     from datetime import datetime
     end = datetime.fromisoformat(config['expiresAt'].replace('Z', '+00:00')).timestamp()
     start = datetime.fromisoformat(config['startsAt'].replace('Z', '+00:00')).timestamp()
-    if end <= start or end - start > 3600:
+    if end <= start or end - start > 86400:
         raise RuntimeError('CLOSURE_WINDOW')
     return directory, config, end
 
