@@ -19,6 +19,10 @@ let token = null;
 let pending = null;
 let statusPolls = 0;
 let approved = false;
+let readAgent = 'declarado';
+let readOmit = false;
+let recoverAgent = 'declarado';
+let recoverOmit = false;
 const tasks = [first, second];
 const expiresAt = process.env.STUB_EXPIRES_AT || new Date(Date.now() + 3600_000).toISOString();
 
@@ -44,6 +48,24 @@ const server = http.createServer((req, res) => {
       const source = JSON.parse(body).source;
       if (!tasks.includes(source)) tasks.push(source);
       json(200, { tasks });
+    });
+    return;
+  }
+  if (url.pathname === '/__admin/read-agent' && req.method === 'POST') {
+    readBody().then(body => {
+      const data = JSON.parse(body);
+      readAgent = data.agent;
+      readOmit = data.omit === true;
+      json(200, { ok: true });
+    });
+    return;
+  }
+  if (url.pathname === '/__admin/recover-agent' && req.method === 'POST') {
+    readBody().then(body => {
+      const data = JSON.parse(body);
+      recoverAgent = data.agent;
+      recoverOmit = data.omit === true;
+      json(200, { ok: true });
     });
     return;
   }
@@ -107,11 +129,13 @@ const server = http.createServer((req, res) => {
       }
       if (action === 'read') {
         if (!approved || !source) return json(403, { status: 'DENIED' });
-        return json(200, { result: {
+        const result = {
           request: { id: source, version: 1, activityId, text: 'Trabalho autorizado.' },
           participant: { id: participantId, client: 'declarado' },
           projectId, groupId, activityId, mandateId,
-        } });
+        };
+        if (!readOmit) result.agent = readAgent;
+        return json(200, { result: result });
       }
       if (action === 'contribute') {
         if (!approved || !source) return json(403, { status: 'DENIED' });
@@ -136,7 +160,9 @@ const server = http.createServer((req, res) => {
         if (!source) return json(400, { status: 'INVALID' });
         counts.recover += 1;
         const list = [...entries.values()].filter(row => row.source === source);
-        return json(200, { result: { agent: 'declarado', mandateId, entries: list, responseCount: list.length } });
+        const result = { mandateId, entries: list, responseCount: list.length };
+        if (!recoverOmit) result.agent = recoverAgent;
+        return json(200, { result: result });
       }
       return json(422, { status: 'ACTION_DENIED' });
     });

@@ -96,8 +96,26 @@ export function createHermesClient({
       }
       if (kind === 'recover') {
         const out = run({ action: 'recover', source }, mandate, source);
-        if (out?.status !== 'RECOVERED') throw Error(out?.reason || 'CLIENT_OUTPUT_INVALID');
-        return { agent: out.agent, mandateId: out.mandateId, entries: out.entries };
+        if (out?.status === 'RECOVER_DENIED' || out?.provenance !== 'SERVER_AGENT' || out?.accepted !== true) {
+          return {
+            status: 'PROVENANCE_DENIED',
+            reason: out?.reason || 'PROVENANCE_DENIED',
+            provenance: out?.provenance || 'INVALID',
+            accepted: false,
+            agent: out?.agent ?? null,
+            serverAgent: out?.serverAgent ?? null,
+            configAgent: out?.configAgent ?? null,
+            mandateId: out?.mandateId ?? null,
+            entries: out?.entries ?? null,
+            responseCount: out?.responseCount ?? null,
+          };
+        }
+        return {
+          status: 'RECOVERED', agent: out.agent, mandateId: out.mandateId,
+          entries: out.entries, provenance: out.provenance, accepted: out.accepted,
+          configAgent: out.configAgent, agentMatchesConfig: out.agentMatchesConfig,
+          serverAgent: out.serverAgent,
+        };
       }
       throw Error('ACTION_DENIED');
     },
