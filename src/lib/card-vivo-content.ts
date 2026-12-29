@@ -71,7 +71,7 @@ export const CARD_VIVO = {
     },
   },
   metrics: {
-    status: 'medido na prova focal (1/1, 3.74s); interface Next local bloqueada por falta de ambiente Supabase',
+    status: 'medido na prova focal (1/1, 3.74s); interface Next local servida via Webpack em 127.0.0.1:3215; Supabase local ausente, consultas públicas com aviso',
     promptInitial: '1 mensagem de Marcos com escopo do primeiro ciclo',
     intermediaryMessages: 0,
     humanDecisions: 1,

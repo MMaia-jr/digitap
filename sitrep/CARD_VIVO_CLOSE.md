@@ -51,3 +51,29 @@ Sua atuação como revisor do Astra é registrada separadamente da sua atuação
 ## Próximo passo
 
 Revisar o cartão com uma pessoa ou inteligência que não participou da construção e registrar o que ficou claro/confuso/inexistente; depois decidir com a autoridade competente se iniciar a Experiência 2 — O DigItap pensa — com modelo local já instalado, só com autorização explícita, escopo delimitado e custo zero comprovado. Enquanto isso: contrarrevisão GPT/Sol, leitura do recibo/aprendizado e verificação do SHA/árvore final. Não abrir segundo ciclo, reabrir Beta/produção ou alterar cron sem autorização nova.
+
+## Delta de experiência — 29/12/2026 (após avaliação de Marcos)
+
+**Feedback registrado:** “Não consigo avaliar agora, parece que vocês criaram o cartão para as IAs. Tem muito texto e muita informação. Se for para usar a mesma ideia para seres humanos também tem que deixar mais intuitivo e com UI fácil.” Trata-se de avaliação legítima do produto; a prioridade passou a ser a chegada humana na Praça, com o Cartão Vivo como fonte progressiva, não como página técnica separada.
+
+**Mudanças:**
+- `src/app/page.tsx`: nova seção “Chegada” dentro do hero, com a pergunta “O que você gostaria de realizar?”, três caminhos públicos (`/cartao-vivo`, `/encontros`, `/biblioteca-acoes`) e o exemplo “Cuidar de Nós” explicitamente ilustrativo, sem registro de atividade/presença/progresso. “Quero ajudar” e “Tenho uma ideia” continuam em Contribuir.
+- `src/app/cartao-vivo/page.tsx`: primeira tela agora é “Você chegou à Praça”, com uma pergunta, duas ações principais e links secundários; Conhecer a comunidade e Aprofundar ficam em `<details>`; o documento A–G, as métricas, a proveniência e os limites não aparecem na primeira tela. O `aria-labelledby="cartao-limites"` agora aponta para um `<h2 id="cartao-limites">` existente. A receita do exemplo de Cuidar de Nós permanece ilustrativa e não é apresentada como atividade registrada.
+- `src/lib/card-vivo-content.ts`: status atualizado para interface Next local servida via Webpack; conteúdo preservado.
+- `src/components/HomeMultimedia.module.css`: estilos compactos para `.chegada`, links com alvo mínimo de 44 px e foco visível, sem nova biblioteca.
+- `package.json`: `dev` passa a usar o perfil Webpack existente. A exceção efetiva do HTTP 500 era o resolvedor Turbopack falhar em `next/package.json` com `node_modules` symlink fora do workspace; não era falha de autenticação/RLS. Não houve desabilitação de autenticação, remoção de controles ou alteração de RLS.
+- `review-artifacts/dd01-vivo/cartao-vivo.html`: regerada como representação estática da nova experiência (chegada + níveis progressivos + `aria-labelledby` corrigido), sem a nota antiga de 500.
+
+**Validação HTTP/navegação (sem navegador automatizado):**
+- `/`: HTTP 200; contém “O que você gostaria de realizar?”, os três links e o exemplo ilustrativo.
+- `/cartao-vivo`: HTTP 200; contém “Você chegou à Praça.”, as ações, os sumários “Conhecer a comunidade” e “Aprofundar…”, o final com `id="cartao-limites"`, e `aria-labelledby="cartao-limites"` apontando para esse h2. Métricas ficam em detalhes recolhidos.
+- `/encontros`: HTTP 200; informa a indisponibilidade das ações/ dados, sem conteúdo inventado.
+- `/biblioteca-acoes`: HTTP 200; modelos sugeridos, não atividades reais.
+- `/atividades`: HTTP 200; informa consulta indisponível.
+- Não houve avaliação visual nem de acessibilidade manual, pois não se usou navegador; o teste de acessibilidade/visual fica pendente para revisão humana. Não se declara UI servida por navegador.
+
+**Provas/limitantes:** o teste novo do cartão permanece 1/1 PASS em 3,74 s; não foi reexecutado para esta alteração de página (o conteúdo de prova não mudou). A typecheck completa ainda exibe erros preexistentes de fixture no ensaio antigo `coop-ale-real-service.database.test.ts`; a página nova compila no servidor. Não houve nova prova aprovada repetida, subagente, inferência paga, credencial, Beta/produção/deploy/migration/nova PR/merge ou alteração de cron.
+
+**Métricas desta validação:** tempo humano/token/faturamento não medidos; R$0 adicional contratado/observado; GitHub apenas publicação/recibo; Astra 0; recuperação do mesmo ID/sem duplicação na prova anterior. Não há tempo humano nem observação visual nesta rodada; ausência de telemetria não é custo zero medido.
+
+**Próximo passo:** contrarrevisão GPT/Sol e revisão do recibo/aprendizado; depois, uma pessoa comum (sem conhecimento de programação/IA) abre a Praça e registra 5/15/30 s de compreensão, intenção e primeira ação, se houver. Só então decidir, com autoridade competente, sobre a Experiência 2 — O DigItap pensa — com modelo local já instalado, autorização explícita, escopo delimitado e custo zero comprovado. Não abrir segundo ciclo/Beta/produção/cron sem autorização nova.
