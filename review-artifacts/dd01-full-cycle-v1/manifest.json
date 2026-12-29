@@ -1,0 +1,163 @@
+{
+  "scope": "DD-01 full cycle simulated",
+  "parent_commit": "22a611ca2361b5a0e34f9c2968beab930406bd2a",
+  "prior_scheduler_evidence": "review-artifacts/dd01-wake-scheduler-v1/evidence.json",
+  "new_integration_test": {
+    "test": "dd01-wake-integration",
+    "file": "tests/auth/coop-dd01-wake-integration.test.mjs",
+    "exit": 0,
+    "pass": 1,
+    "fail": 0,
+    "wall_ms": 24309,
+    "tick_lines": 13,
+    "status_counts": {
+      "NO_ELIGIBLE_TASK": 7,
+      "RESULT_RECORDED": 2,
+      "AWAITING_CONTRIBUTION_RECEIPT": 1,
+      "AUTHORITY_DENIED": 1,
+      "WINDOW_CLOSED": 1,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "stub_counts": {
+      "admissions": 1,
+      "claims": 1,
+      "contribute": {
+        "11111111-1111-4111-8111-111111111111": 1,
+        "55555555-5555-4555-8555-555555555555": 1
+      },
+      "confirm": 5,
+      "recover": 3
+    },
+    "entries": 2,
+    "model_calls": 0,
+    "human_interventions_during_ticks": 0,
+    "rework": 0,
+    "tokens_billing": null,
+    "cpu_memory": null,
+    "scenarios": [
+      "no work/silence",
+      "legitimate execution",
+      "uncertain confirmation/resume",
+      "novelty without authority",
+      "revoked mandate",
+      "expired window",
+      "exhausted budget"
+    ],
+    "log": "review-artifacts/dd01-full-cycle-v1/integration-test.log"
+  },
+  "prior_scheduler_passage": {
+    "job_id": "9329fbb4917f",
+    "job_name": "DD-01 scheduler passage (temporary isolated)",
+    "schedule": "every 1m",
+    "repeat": "3/3 completed",
+    "last_run_at": "2026-12-29T00:07:37.088472-03:00",
+    "last_status": "ok",
+    "enabled": false,
+    "state": "completed",
+    "next_run_at": null,
+    "tickExecutions": 3,
+    "contributions": 1,
+    "silenceTicks": 2,
+    "modelCalls": 0,
+    "humanInterventionsDuringTicks": 0,
+    "window": {
+      "startsAt": "2026-12-29T03:01:22.064Z",
+      "expiresAt": "2026-12-29T03:11:23.065Z",
+      "mandateId": "44444444-4444-4444-8444-444444444444"
+    },
+    "budget": {
+      "exhausted": false,
+      "remaining": 100
+    },
+    "evidence_path": "review-artifacts/dd01-wake-scheduler-v1/evidence.json",
+    "evidence_sha256": "27419963a64e6f5c8c7ad8c76d51d4186c1c24463cb0ff4f9aeef5a529d00ba1"
+  },
+  "new_scheduler_attempt": {
+    "new_harness_run": true,
+    "proof_dir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-full-cycle-run",
+    "ready": true,
+    "cronjob_creation": "declined by the create card; nothing saved; not retried",
+    "new_ticks": 0,
+    "reason": "A new temporary job was not approved/saved; per policy a declined job is not retried. The prior scheduler passage 9329fbb4917f is reused as the real scheduler->watcher->tick evidence.",
+    "cleanup": "harness/stub/proof/copied wrapper removed; no new cronjob; no temp processes"
+  },
+  "cleanup": {
+    "harness_process": "killed",
+    "stub_process": "killed",
+    "proof_dir": "removed",
+    "copied_wrapper": "removed",
+    "new_cronjob": "none",
+    "original_job": {
+      "job_id": "c35bff0c44a4",
+      "schedule": "every 10m",
+      "repeat": "10/144",
+      "last_run_at": "2026-12-29T00:20:54.626154-03:00",
+      "next_run_at": "2026-12-29T00:30:54.626154-03:00",
+      "last_status": "ok",
+      "enabled": true,
+      "state": "scheduled",
+      "note": "intact; normal scheduled runs continued; not modified/renewed/duplicated"
+    },
+    "final_cronjob_list_count": 1
+  },
+  "classification": {
+    "full_cycle": "PASS LOCAL no recorte autorizado",
+    "layers": {
+      "despertar_agendador": "PASS LOCAL (prior job 9329fbb4917f)",
+      "passagem_vigia": "PASS LOCAL (prior job + tick/watcher)",
+      "integracao_ale_despachante": "PASS LOCAL (new integration test)",
+      "execucao_deterministic_autorizada": "PASS LOCAL (new integration test)",
+      "confirmacao_persistencia": "PASS LOCAL (new integration test; awaiting/resume/recover)",
+      "retorno_repouso": "PASS LOCAL (silence/no duplicate; cleanup)",
+      "autonomia_ia_real": "OUT OF SCOPE / NÃO DEMONSTRADO",
+      "operacao_hospedada": "OUT OF SCOPE / NÃO DEMONSTRADO"
+    },
+    "not_demonstrated": [
+      "agente ausente",
+      "config/mandato/executor/orçamento reais",
+      "operação hospedada/Beta/prod",
+      "autonomia de IA real"
+    ],
+    "not_dd01_integral": true
+  },
+  "learning": {
+    "issue16_latest": [
+      "8172617297",
+      "8172598506",
+      "8172655262",
+      "8172846341"
+    ],
+    "lessons": [
+      "A PASS vale só para a pergunta feita; registrar o que não foi examinado.",
+      "Teste ausência/divergência, não só o caminho feliz; o teste integrado novo não cobre agente ausente.",
+      "Subagentes não são independência demonstrada; não usei subagentes.",
+      "Autor Git não distingue autor; mérito/responsabilidade/competência/confiança/autoridade são conceitos separados.",
+      "INCONCLUSIVE/não sei são resultados legítimos; não transformar reconhecimento em pontuação/ranking/autoridade.",
+      "Não acionar IA para trabalho determinístico; 0 modelo/0 humano no ciclo."
+    ],
+    "q1_heritage": "Reuso do tick/cliente/ALE/Despachante/Journal/stub/harness/teste integrado e do vigia com run_tick/--tick; sem novo motor.",
+    "q2_without_ai": "Teste integrado novo: 13 linhas, 2 contribuições, 1 awaiting, 1 authority denied, 1 window closed, 1 budget exhausted, 7 no eligible; 0 modelo/0 humano/rework.",
+    "q3_human": "O disparo/execução local não exigiu intervenção humana na janela; a preparação do fixture/config e o mandato sintético permaneceram humanas/externas antes.",
+    "q4_reuse": "Teste integrado/harness, patch do watcher/tick, evidência/manifesto, classificação por camada e ENG-12/95be1f7; próxima execução com mandato/config reais quando autorizados.",
+    "q5_limit": "Prova local com mandato sintético/fixture/cliente real; agente ausente, config/mandato/executor/orçamento reais, hospedada/Beta/prod e autonomia de IA real não demonstradas; DD-01 não integral."
+  },
+  "files": [
+    {
+      "path": "review-artifacts/dd01-full-cycle-v1/full-cycle-evidence.json",
+      "sha256": "48581aef44810ba5eda1d5850fb7532d04bf32e514da44703c07d5509478df1e",
+      "bytes": 6768
+    },
+    {
+      "path": "review-artifacts/dd01-full-cycle-v1/full-cycle-evidence.md",
+      "sha256": "61eb8edd827184a4721e31c44ea7e825bbaf7e07c839f5351c2376191e1403cb",
+      "bytes": 4081
+    },
+    {
+      "path": "review-artifacts/dd01-full-cycle-v1/integration-test.log",
+      "sha256": "a8c11c231a27807fa5e126977451972dc3d8d6185c59df25c5df9786170352fb",
+      "bytes": 913
+    }
+  ],
+  "final_commit_sha": "read back after push",
+  "receipts": "posted after commit/push; read back"
+}
