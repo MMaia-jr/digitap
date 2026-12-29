@@ -69,3 +69,77 @@ test('the existing launchd vigia wakes the Beta dispatcher in a separate process
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+test('the existing launchd vigia starts daily discovery and deterministic delivery',
+  { skip: process.platform !== 'darwin', timeout: 15000 }, async () => {
+    const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-vigia-daily-'));
+    const [requestId, activityId, projectId, groupId, mandateId] =
+      Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
+    const participantId = '33333333-3333-4333-8333-333333333333';
+    const entryId = '22222222-2222-4222-8222-222222222222';
+    const label = 'br.digitap.astra-daily-local-' + process.pid;
+    const domain = 'gui/' + process.getuid();
+    let bootstrapped = false;
+    try {
+      const expiresAt = new Date(Date.now() + 60_000).toISOString();
+      writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify({
+        version: 1, origin: 'https://beta-homolog.digitap.com.br',
+        requestId, activityId, projectId, groupId, mandateId, participantId,
+        agent: 'Codex', purpose: 'responder', commit: 'b'.repeat(40),
+        externalInferenceAuthorized: true, startsAt: new Date(Date.now() - 1000).toISOString(),
+        expiresAt,
+      }), { mode: 0o600 });
+      const dispatcher = fileURLToPath(new URL('../../operations/private-community/coop46-dispatch-beta.mjs', import.meta.url));
+      const helper = join(dir, 'vigia-daily-fixture.mjs');
+      writeFileSync(helper, `
+        import { writeFileSync } from 'node:fs';
+        import { dispatchDailyBeta } from ${JSON.stringify(pathToFileURL(dispatcher).href)};
+        const dir=${JSON.stringify(dir)},source=${JSON.stringify(requestId)},entryId=${JSON.stringify(entryId)};
+        const mandateId=${JSON.stringify(mandateId)},activityId=${JSON.stringify(activityId)};
+        const projectId=${JSON.stringify(projectId)},groupId=${JSON.stringify(groupId)};
+        const participant={id:${JSON.stringify(participantId)},client:'Codex'};
+        const client={
+          list:async()=>({agent:'Codex',participant,mandateId,projectId,groupId,activityId,
+            purpose:'responder',expiresAt:${JSON.stringify(expiresAt)},
+            tasks:[{id:source,createdAt:new Date(0).toISOString()}]}),
+          operate:async(action)=>{
+            if(action.action==='read')return {agent:'Codex',participant,mandateId,projectId,groupId,
+              activityId,request:{id:source,version:1,activityId,text:'Pendência local autorizada.'}};
+            if(action.action==='contribute')return {entryId,repeated:false};
+            if(action.action==='recover')return {agent:'Codex',mandateId,entries:[{id:entryId,
+              source,activityId,mandateId,author:'Codex',participant,
+              text:'Resultado local útil.',commit:'b'.repeat(40)}]};
+            if(action.action==='confirm')return {status:'CONFIRMADA',entryId};
+            throw Error('UNEXPECTED_ACTION');
+          },
+        };
+        dispatchDailyBeta(dir,{client,prepare:async()=>({text:'Resultado local útil.',
+          commit:'b'.repeat(40)})})
+          .then(result=>writeFileSync(dir+'/vigia-daily-result.json',
+            JSON.stringify({result,parent:process.ppid}),{flag:'wx',mode:0o600}))
+          .catch(error=>writeFileSync(dir+'/vigia-daily-error.txt',error.message,{flag:'wx',mode:0o600}));
+      `, { mode: 0o600 });
+      const plist = join(dir, 'vigia-daily.plist');
+      writeFileSync(plist, `<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict><key>Label</key><string>${label}</string>
+<key>ProgramArguments</key><array><string>${process.execPath}</string><string>${helper}</string></array>
+<key>StartInterval</key><integer>2</integer><key>RunAtLoad</key><false/>
+<key>StandardOutPath</key><string>${dir}/vigia-daily-out.log</string>
+<key>StandardErrorPath</key><string>${dir}/vigia-daily-err.log</string></dict></plist>`, { mode: 0o600 });
+      execFileSync('/bin/launchctl', ['bootstrap', domain, plist]);
+      bootstrapped = true;
+      for (let i = 0; i < 80 && !existsSync(join(dir, 'vigia-daily-result.json')) &&
+        !existsSync(join(dir, 'vigia-daily-error.txt')); i++) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      assert.equal(existsSync(join(dir, 'vigia-daily-error.txt')), false,
+        existsSync(join(dir, 'vigia-daily-error.txt')) ? readFileSync(join(dir, 'vigia-daily-error.txt'), 'utf8') : '');
+      const receipt = JSON.parse(readFileSync(join(dir, 'vigia-daily-result.json'), 'utf8'));
+      assert.equal(receipt.parent, 1);
+      assert.equal(receipt.result.status, 'RESULT_RECORDED');
+      assert.equal(receipt.result.contribution, entryId);
+    } finally {
+      if (bootstrapped) execFileSync('/bin/launchctl', ['bootout', domain + '/' + label]);
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
