@@ -1,6 +1,9 @@
 {
   "schema": "dd01-card-vivo-manifest/1",
   "createdAt": "2026-12-29T06:00:00Z",
+  "implementationCommit": "0c7cba5f25e279978258b88f8ecc72ee319fd763",
+  "implementationTree": "da8edf4de1c6db778ebc07042e9df019c7a7a79d",
+  "deliveryCommit": "0c7cba5f25e279978258b88f8ecc72ee319fd763 / tree da8edf4de1c6db778ebc07042e9df019c7a7a79d (commit de implementação); este registro é docs após a entrega",
   "base": {
     "astraHead": "11925c1ea572e8d4ded640d5035dbf216b59fffc",
     "astraFunctional": "c71e260ab3e87123bd0ff1f18c9a44349730b9b9",
@@ -86,8 +89,8 @@
       "bytes": 13709
     },
     "review-artifacts/dd01-vivo/evidence.json": {
-      "sha256": "5cf4f1190717fe5029b5333fa394ae4a592239fa50e4eb68d949c40c4c4b2f43",
-      "bytes": 6820
+      "sha256": "58b63b326d79572942ebccb624df8394cfcec3ff69296ab1aa8dce0d4ce6c653",
+      "bytes": 6951
     },
     "review-artifacts/dd01-vivo/pr50-receipt.md": {
       "sha256": "c66d08e10596430d1f6004c5e84d8f76349e18685937cef9148f6374a94200e3",
@@ -109,6 +112,5 @@
       "sha256": "532f7ec9be3d14e564c091911bef1d27ba3a15b9fd47625540cab32f29ad56ca",
       "bytes": 82601
     }
-  },
-  "deliveryCommit": "pending final commit; SHA/tree recorded in PR #50 receipt/final report"
+  }
 }
