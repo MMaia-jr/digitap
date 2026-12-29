@@ -1,3 +1,7 @@
+## Estado vigente — Fio da Meada (29/12/2026)
+
+Kit, exemplo e metaprompt de retomada adicionados em `f5138b2` (árvore `7c541ac33345a2e72846bb146f723b81011d122c`). Artefatos de estudo/protocolo, não app/motor/segundo Journal. O exemplo registra o estado local do DD-01/Cartão Vivo: entrega parcial, sem Supabase/auth/banco local, sem prova de persistência, servidor desligado, sem navegador/visual/a11y; teste focal 1/1 PASS 3,74 s preservado, não repetido. `LOCAL_DELIVERY_PARTIAL`; DD-01 integral, IA autônoma, persistência no app e utilidade humana não declaradas. Próxima ação: usar o kit no início da próxima sessão com Marcos/AI, uma rodada, sem código/pessoas de fora; não é implementação. Close/manifesto/verification em `review-artifacts/dd01-vivo/fio-da-meada/`.
+
 ## Estado vigente — assimilação Hermes · 29/12/2026
 
 PARTIAL global; correções locais qualificadas e rota POST/serviço/SQL reais ligados ao ALE/Journal em PostgreSQL descartável. Contenção de sessão separada de incerteza; morte do escritor libera lock de kernel. Vigia versionado corrigido, cron privado intocado. Autoria declarada e conta técnica distinguidas, sem assinatura fabricada. [Evidência e residuais](../review-artifacts/dd01-reconciliation/reconciliation-report.md#assimilação-da-contrarrevisão-hermes--29122026). Contrarrevisão pendente; DD-01, IA autônoma e curadoria coletiva não declarados concluídos. Beta/produção intocadas.
