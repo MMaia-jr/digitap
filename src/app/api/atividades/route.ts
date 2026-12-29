@@ -6,7 +6,7 @@ export async function GET(request:Request){
  const service=selected?createActivityService({subjectId:selected}):activities;
  return activityResponse(async()=>{
   const pedido=query.get('pedido_id');
-  if(pedido===null)return {atividades:await service.list()};
+  if(pedido===null)return {atividades:await service.list({includeCreatedAt:query.get('retomada')==='1'})};
   const origin=query.get('origem');
   if(origin!=='direta'&&origin!=='ideia')throw new ActivityError(422,'Origem de pedido inválida.');
   const draft=await service.findCreatedDraft(pedido,origin==='ideia'?'idea':'direct');

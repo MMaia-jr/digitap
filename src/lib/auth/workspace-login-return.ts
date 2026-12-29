@@ -3,6 +3,7 @@ import {discussionQuery} from '../discussions/location';
 
 export function workspaceLoginReturn(value:unknown):string|null{
  if(value==='/dashboard/comunidade')return value;
+ if(value==='/cuidar-de-nos')return value;
  if(typeof value!=='string'||value.length>250)return null;
  if(value==='/meu-espaco/memoria')return value;
  const memory=/^\/meu-espaco\/memoria\/([^/?#]+)$/.exec(value);

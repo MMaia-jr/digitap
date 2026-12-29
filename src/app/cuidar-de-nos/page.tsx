@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { REALIZACAO } from '../../lib/cuidar-de-nos-content';
 import { CuidarDecision } from '../../components/CuidarDecision';
+import { CuidarActivityThread } from '../../components/CuidarActivityThread';
 
 export const metadata = {
   title: 'Cuidar de Nós — DigItap',
@@ -22,14 +23,14 @@ export default function CuidarDeNosPage() {
       </nav>
 
       <section className="card" aria-labelledby="cuidar-titulo">
-        <p className="eyebrow">Realização local de desenvolvimento · primeiro caso</p>
+        <p className="eyebrow">Registro histórico local de desenvolvimento · primeiro caso</p>
         <h1 id="cuidar-titulo">{REALIZACAO.titulo}</h1>
-        <p>{RESULTADO_TEXTO()}</p>
+        {RESULTADO_TEXTO()}
         <p>
           {REALIZACAO.escopo}
         </p>
         <p>
-          <span className="pill">{REALIZACAO.estado.humano}</span>
+          <span className="pill">Estado do registro anterior: {REALIZACAO.estado.humano}</span>
         </p>
         <div className="actions">
           <Link className="button" href="#entrega">
@@ -48,8 +49,10 @@ export default function CuidarDeNosPage() {
         </p>
       </section>
 
+      <CuidarActivityThread />
+
       <section className="card" aria-labelledby="o-que-acontece">
-        <h2 id="o-que-acontece">O que está acontecendo</h2>
+        <h2 id="o-que-acontece">O que o registro anterior descreve</h2>
         <p>
           <strong>Necessidade:</strong> {REALIZACAO.necessidade}
         </p>
@@ -64,8 +67,8 @@ export default function CuidarDeNosPage() {
           medições ausentes não foram medidos. Ausência de telemetria não é custo zero medido.
         </p>
         <p>
-          <strong>Próximo passo:</strong> Marcos confere a entrega e registra sua decisão
-          nesta página. A observação humana de 5/15/30/180 s é pendente.
+          <strong>Pendência desse registro:</strong> conferir a entrega local e, se desejar,
+          registrar uma decisão privada. Isto não comprova a situação atual de uma atividade.
         </p>
       </section>
 
