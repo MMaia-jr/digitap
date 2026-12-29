@@ -68,7 +68,16 @@ export default async function Home(){
         <li><Link href="/encontros">Pedir ajuda</Link></li>
         <li><Link href="/biblioteca-acoes">Encontrar um caminho</Link></li>
       </ul>
-      <p className={styles.small}>“Quero ajudar” e “Tenho uma ideia” estão em Contribuir abaixo. <strong>Exemplo ilustrativo:</strong> “Cuidar de Nós — estamos melhorando a chegada de novas pessoas ao DigItap.” Isto não registra atividade, presença ou progresso; verifique publicações reais em Atividades/Encontros.</p>
+      <p className={styles.small}>
+        <strong>Realização atual:</strong>{' '}
+        <Link href="/cuidar-de-nos">Cuidar de Nós — melhorar a chegada e a experiência das pessoas no DigItap</Link>.
+        É uma realização local de desenvolvimento, não atividade pública registrada.
+      </p>
+      <p className={styles.small}>
+        “Quero ajudar” e “Tenho uma ideia” estão em Contribuir abaixo. <strong>Realização local de desenvolvimento:</strong>
+        “Cuidar de Nós — estamos melhorando a chegada de novas pessoas ao DigItap.” Não registra
+        atividade, presença ou progresso; a página detalha a entrega e o que ainda precisa ser decidido.
+      </p>
     </div>
    </div>
   </section>
