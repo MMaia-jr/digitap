@@ -1,0 +1,12 @@
+{
+  "verifiedBy": "sha256sum recomputation; commit/tree read back via GitHub API",
+  "artifacts": {
+    "review-artifacts/coop-daily-http-client-v1/engineering-close.md": "df2ebce83782d0f4a5f6e268c6c7e6a96fba04d7f101ac37b9c26290033f8477",
+    "review-artifacts/coop-daily-http-client-v1/manifest.json": "2a6af0792c26d56f2a9530b6938d74c9a504117632f51fad8d1b69af074b2789"
+  },
+  "incrementFiles": {
+    "operations/private-community/coop-daily-http-client.py": "e41fe5bbd5ccdee44e8b98cccdcd607c4c7fcc79c1310da314fe3f271fb67455",
+    "tests/auth/test_coop_daily_http_client.py": "29f2d3a0872e82f220699db581685f47d458b833d24888334e0f36e7bbef5166"
+  },
+  "notes": "Beta, production, SQL, auth, infrastructure and watchdog untouched. Hosted integration NOT RUN; 409 plural recovery remains a typed conflict pending REC-01. ':free' label limitation documented in engineering-close.md."
+}

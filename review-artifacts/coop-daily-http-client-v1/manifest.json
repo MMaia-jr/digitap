@@ -1,0 +1,28 @@
+{
+  "base": "78e3058544c6df725a61a9bbdcfb299477db7bd0",
+  "functionalCommit": "22985512180521e6af20f7128e0004354f048072",
+  "functionalTree": "abc3fc0753da48eedefe5a2404ba48510db2c097",
+  "classification": "LOCAL_FOCAL_QUALIFIED_REVIEW_PENDING",
+  "changedFiles": {
+    "operations/private-community/coop-daily-http-client.py": {
+      "baseSha256": "f9b6feafea436fde3dfdb083e4f593f95759d847afe54d62daf4c0943f93732f",
+      "sha256": "e41fe5bbd5ccdee44e8b98cccdcd607c4c7fcc79c1310da314fe3f271fb67455"
+    },
+    "tests/auth/test_coop_daily_http_client.py": {
+      "baseSha256": "cc6e29671d4b01da1ffe066c4c700df65d12ab34d205b50f0ba3dd0abebefd30",
+      "sha256": "29f2d3a0872e82f220699db581685f47d458b833d24888334e0f36e7bbef5166"
+    }
+  },
+  "preserved": [
+    "14/14 anteriores unit tests included in 28/28",
+    "legacy modes and fingerprints covered by existing tests",
+    "Beta/production untouched"
+  ],
+  "newChecks": {
+    "focalUnitTests": "28/28 OK (exit 0)",
+    "pyCompile": "PASS",
+    "diffCheck": "PASS",
+    "hosted": "NOT RUN; Beta and production untouched",
+    "typecheck/eslint": "not applicable (Python increment)"
+  }
+}
