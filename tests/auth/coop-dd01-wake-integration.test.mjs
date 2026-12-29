@@ -339,3 +339,37 @@ test('DD-01 scheduled tick with real CLI: silence, legitimate execution, novelty
       cpu_memory: null,
     }, null, 2));
   });
+test('arrival card survives a fresh tick process without command budget or GitHub coordination', { timeout: 30000 }, async () => {
+  const root = privateDir('dd01-card-');
+  const expiresAt = new Date(Date.now() + 60000).toISOString();
+  const { stubProcess, origin } = await startStub(expiresAt);
+  try {
+    await postAdmin(origin, '/__admin/tasks', { clear: true });
+    await postAdmin(origin, '/__admin/tasks', { source: first });
+    await postAdmin(origin, '/__admin/uncertain-confirm', { source: first });
+    writeDaily(root, expiresAt);
+    const card = 'Cartão Vivo DD-01 — ensaio local. Onde estamos: continuidade determinística qualificada; Beta fechada. Próxima mão: recuperar Journal e recibo antes de agir. Limites: nenhum mandato hospedado ou despertar de IA demonstrado. Próxima realização: contrarrevisão independente e decisão de homologação.';
+    const configPath = join(root, 'tick.json'), resultFile = join(root, 'result.json');
+    writeTick(configPath, { dailyDispatchPath: join(root, 'daily-dispatch.json'),
+      clientOrigin: origin, workdir: join(root, 'client'), prepareText: card,
+      resultFile, logFile: join(root, 'ticks.jsonl') });
+    assert.equal(runTick(configPath).status, 0);
+    assert.equal(readJson(resultFile).status, 'AWAITING_CONTRIBUTION_RECEIPT');
+    const observed = new StateStore(join(root, 'journal')).read().nativeCooperation[first].claims.contributor.observedEntryId;
+    assert.ok(observed);
+    // A new OS process reuses the legitimate synthetic session and persisted work.
+    assert.equal(runTick(configPath).status, 0);
+    assert.equal(readJson(resultFile).status, 'RESULT_RECORDED');
+    assert.equal(readJson(resultFile).contribution, observed);
+    assert.equal(runTick(configPath).status, 0);
+    assert.equal(readJson(resultFile).status, 'NO_ELIGIBLE_TASK');
+    const stats = await stubStats(origin);
+    assert.equal(stats.counts.contribute[first], 1);
+    assert.equal(stats.entries.length, 1);
+    assert.ok(JSON.stringify(stats.entries[0]).includes(card));
+    assert.equal(new StateStore(join(root, 'journal')).read().dailyDispatch.completed[first], observed);
+    console.log(JSON.stringify({ case: 'arrival-card-local', processes: 3, contributions: 1,
+      githubOperationalCalls: 0, modelCalls: 0, humanTransitions: 0,
+      authority: 'synthetic HTTP fixture', result: 'recoverable arrival card, not collective DD-01' }));
+  } finally { stubProcess.kill(); rmSync(root, { recursive: true, force: true }); }
+});

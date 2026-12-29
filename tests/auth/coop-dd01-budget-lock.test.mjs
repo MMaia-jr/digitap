@@ -4,6 +4,7 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSy
 import { spawn, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { preparationFingerprint } from '../../operations/private-community/coop-dd01-tick.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
 const sourceA = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -29,7 +30,7 @@ console.log(JSON.stringify({ text: 'Resposta local determinística do ciclo 3.',
 const budgetSourceScript = `import { readFileSync, writeFileSync } from 'node:fs';
 const ledger = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const remaining = Math.max(0, ledger.limit - ledger.used);
-writeFileSync(process.argv[3], JSON.stringify({ exhausted: ledger.used >= ledger.limit, remaining }, null, 2));
+writeFileSync(process.argv[3], JSON.stringify({ exhausted: ledger.used >= ledger.limit, remaining, authorization: ledger.authorization }, null, 2));
 `;
 
 function privateDir(prefix) {
@@ -80,7 +81,7 @@ function makeScenario(root, name, sources, limit, used, origin, expiresAt) {
   budgetSourceScriptPath = budgetSourcePath;
   writeFileSync(budgetSourcePath, budgetSourceScript, { mode: 0o600 });
   writeFileSync(preparePath, prepareScript, { mode: 0o600 });
-  writeFileSync(ledgerPath, JSON.stringify({ limit, used }, null, 2), { mode: 0o600 });
+  writeFileSync(ledgerPath, JSON.stringify({ limit, used, authorization: { additionalCostBRL: 0, evidence: 'synthetic local deterministic executor reviewed in test', mandateId, participantId, expiresAt, commandFingerprint: preparationFingerprint([process.execPath, preparePath]) } }, null, 2), { mode: 0o600 });
   syncBudget(ledgerPath, budgetPath);
 
   writeFileSync(join(dailyDir, 'daily-dispatch.json'), JSON.stringify({
@@ -152,6 +153,17 @@ test('DD-01 local budget ledger and concurrent lock/overlap without duplicate wo
     });
     stubProcess.on('error', reject);
   });
+
+  // New negative through the real tick, CLI, dispatcher and local HTTP transport.
+  const unknown = makeScenario(root, 'unknown', [sourceA], 1, 0, origin, expiresAt);
+  await resetTasks(origin, [sourceA]);
+  writeFileSync(unknown.budgetPath, JSON.stringify({ remaining: 1, exhausted: false }));
+  const unknownRun = runTick(unknown.tickConfigPath, unknown.counterPath);
+  assert.equal(unknownRun.status, 1);
+  assert.equal(readJson(unknown.resultPath).reason, 'ECONOMIC_AUTHORITY_REQUIRED');
+  assert.equal(counterLines(unknown.counterPath), 0);
+  assert.equal((await stubStats(origin)).entries.length, 0);
+  rmSync(unknown.dir, { recursive: true, force: true });
 
   // Budget ledger: 3 eligible tasks, limit 2. Ticks 1/2 contribute; tick 3 must stop before list/prepare/contribution/Journal.
   const budget = makeScenario(root, 'budget', [sourceA, sourceB, sourceC], 2, 0, origin, expiresAt);

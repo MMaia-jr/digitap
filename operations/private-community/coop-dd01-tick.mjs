@@ -1,6 +1,8 @@
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
 import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
 
@@ -25,6 +27,34 @@ function appendLog(file, value) {
   appendFileSync(file, `${JSON.stringify(value)}\n`, { mode: 0o600 });
 }
 
+// Economic authorization is operator-controlled, independent of task authority.
+// This is not a billing sandbox: only reviewed, zero-additional-cost commands
+// may be pinned here. Unknown cost never enables a command.
+export function preparationFingerprint(command) {
+  if (!Array.isArray(command) || !command.length || command.some(x => typeof x !== 'string'))
+    throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+  const files = command.filter(x => isAbsolute(x) && existsSync(x));
+  if (!isAbsolute(command[0]) || !files.includes(command[0])) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+  return createHash('sha256').update(JSON.stringify({ command,
+    files: files.map(path => [path, createHash('sha256').update(readFileSync(path)).digest('hex')]),
+  })).digest('hex');
+}
+
+export function assertPreparationBudget(config, daily, now = Date.now()) {
+  if (!config.prepareCommand) return; // built-in static text has no model invocation
+  let budget;
+  try { budget = readJson(config.budgetFile); } catch { throw Error('ECONOMIC_AUTHORITY_REQUIRED'); }
+  const a = budget?.authorization;
+  if (!a || a.additionalCostBRL !== 0 || typeof a.evidence !== 'string' || !a.evidence.trim() ||
+      a.mandateId !== daily.mandateId || a.participantId !== daily.participantId ||
+      !Number.isFinite(Date.parse(a.expiresAt)) || Date.parse(a.expiresAt) <= now ||
+      Date.parse(a.expiresAt) > Date.parse(daily.expiresAt) ||
+      a.commandFingerprint !== preparationFingerprint(config.prepareCommand) ||
+      typeof budget.remaining !== 'number' || !Number.isFinite(budget.remaining) ||
+      budget.remaining <= 0 || budget.exhausted !== false) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+}
+
+async function main() {
 const configPath = arg('config');
 if (!configPath || !isAbsolute(configPath)) {
   console.error('TICK_CONFIG_REQUIRED');
@@ -115,6 +145,7 @@ const client = {
 
 const prepare = (receipt, intent) => {
   if (config.prepareCommand) {
+    assertPreparationBudget(config, daily); // re-read immediately before any executor
     const invoked = spawnSync(config.prepareCommand[0], [
       ...config.prepareCommand.slice(1),
       JSON.stringify({ receipt, intent }),
@@ -167,3 +198,5 @@ finish({
   writeUncertain: result.writeUncertain ?? null,
   reason: result.reason ?? null,
 });
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

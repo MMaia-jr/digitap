@@ -4,7 +4,21 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
+// A local run is not publication, readback or independent acceptance.
+export function evidenceStages(localExecutionOk, receipts = null) {
+  return {
+    local_execution: localExecutionOk ? 'PASS_LOCAL' : 'FAIL',
+    evidence_integrity: 'HASHES_EMITTED_NOT_INDEPENDENTLY_VERIFIED',
+    publication: 'NOT_VERIFIED_BY_RUNNER',
+    readback: 'NOT_VERIFIED_BY_RUNNER',
+    independent_acceptance: 'NOT_VERIFIED_BY_RUNNER',
+    reported_receipt_status: receipts?.status ?? null,
+  };
+}
+
+function main() {
 const args = process.argv.slice(2);
 const arg = (name, fallback) => {
   const index = args.indexOf(name);
@@ -140,7 +154,10 @@ const cycle5 = existsSync(cycle5Path) ? JSON.parse(readFileSync(cycle5Path, 'utf
 const lockReasons = [...new Set(budget?.summary?.lock?.reasons ?? [])].filter(Boolean);
 const historicalLockReasons = [...new Set(cycle3.summary?.lock?.reasons ?? [])].filter(Boolean);
 
+const localExecutionOk = Boolean(tests.every(test => test.exit === 0) && agentOk && budgetOk && integrationOk && cycle2Ok && cycle3Ok && jobsOk && (!expectClean || clean));
+const stages = evidenceStages(localExecutionOk, receipts);
 const full = {
+  stages,
   schema: 'dd01-full-cycle-improvement-v1',
   generated_at: new Date().toISOString(),
   runner: 'tools/dd01-full-cycle-runner.mjs',
@@ -149,7 +166,7 @@ const full = {
     1: { status: agentOk ? 'PASS_LOCAL' : 'FAIL', summary: agent?.summary, code: 'tick catch denial mapping + tests/auth/coop-dd01-agent-absence.test.mjs' },
     2: { status: cycle2Ok ? 'PASS_LOCAL_NEW_SCHEDULER_PASSAGE' : 'FAIL', summary: cycle2.conclusion, evidence: cycle2, note: 'new job a0465286d4ae; prior 9329fbb4917f remains valid' },
     3: { status: cycle3Ok ? 'PASS_LOCAL_BUDGET_NO_DUPLICATE_WITH_UNCERTAIN_GAP' : 'FAIL', summary: budget.summary, evidence: cycle3, note: 'current test summary used for validation; concurrent loser uncertainty is not a clean denial; historical evidence may differ; adapter/config/state temp race fixed' },
-    4: { status: 'PASS_LOCAL_RUNNER', summary: { tests, jobsOk, clean, receipts } },
+    4: { status: localExecutionOk ? 'PASS_LOCAL_RUNNER' : 'FAIL', summary: { tests, jobsOk, clean, receipts } },
     5: cycle5,
   },
   layers: {
@@ -186,7 +203,7 @@ const full = {
         'Clean-denial/uncertain handling for the concurrent loser: the current output is REQUEST_UNCERTAIN; the prior evidence was CLAIM_UNCONFIRMED. Neither is a proven clean denial.'
       ],
       receipts,
-  classification: 'PASS LOCAL no recorte autorizado (Cycle 1/2/3/4); not DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; concurrent-loser clean-denial gap recorded.',
+  classification: (localExecutionOk ? 'PASS LOCAL' : 'FAIL LOCAL') + ' no recorte autorizado (Cycle 1/2/3/4); not DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; concurrent-loser clean-denial gap recorded.',
 };
 writeFileSync(join(outDir, 'full-cycle-improvement.json'), JSON.stringify(full, null, 2), { mode: 0o600 });
 
@@ -212,6 +229,9 @@ ${Object.entries(full.layers).map(([layer, status]) => `- ${layer}: ${status}`).
 ${full.gaps.map(gap => `- ${gap}`).join('\n')}
 ${full.not_examined.map(item => `- ${item}`).join('\n')}
 
+## Evidence stages
+${Object.entries(stages).map(([stage, value]) => `- ${stage}: ${value}`).join('\n')}
+
 ## Classification
 ${full.classification}
 `;
@@ -224,6 +244,7 @@ const manifest = {
   parent_commit: commit,
   runner: { path: 'tools/dd01-full-cycle-runner.mjs', sha256: hash('tools/dd01-full-cycle-runner.mjs') },
   tests: tests.map(test => ({ file: test.file, exit: test.exit, summary: test.summary })),
+  stages,
   cycles: full.cycles,
   layers: full.layers,
   jobs: full.jobs,
@@ -241,7 +262,8 @@ const manifest = {
 writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2), { mode: 0o600 });
 
 console.log(JSON.stringify({
-  ok: Boolean(agentOk && budgetOk && integrationOk && cycle2Ok && cycle3Ok && jobsOk && (!expectClean || clean)),
+  local_execution_ok: localExecutionOk,
+  stages,
   parent_commit: commit,
   agent_ok: agentOk, budget_ok: budgetOk, integration_ok: integrationOk, cycle2_ok: cycle2Ok, cycle3_ok: cycle3Ok, jobs_ok: jobsOk, clean,
   receipts: receipts.status,
@@ -249,4 +271,7 @@ console.log(JSON.stringify({
   artifacts: ['full-cycle-improvement.json', 'full-cycle-improvement.md', 'manifest.json', 'full-cycle-improvement.log'],
 }, null, 2));
 
-if (!Boolean(agentOk && budgetOk && integrationOk && cycle2Ok && cycle3Ok && jobsOk && (!expectClean || clean))) process.exitCode = 1;
+if (!localExecutionOk) process.exitCode = 1;
+
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();
