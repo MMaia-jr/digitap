@@ -79,11 +79,18 @@ export function createHermesClient({
       if (kind === 'contribute') {
         const out = run({ action: 'contribute', request: action.request,
           text: action.text, commit: action.commit }, mandate, source);
-        // The ALE must persist the observed ID before any confirmation call.
-        if (out?.status !== 'SENT' || typeof out.entryId !== 'string') {
+        // The Python client returns an ID observed from POST or a prior confirm.
+        // Its CONFIRMADA label is not the ALE's final confirmation: ALE journals
+        // this observed ID before its own read-only confirm/reconciliation.
+        const observed = out?.status === 'SENT' ? out.entryId :
+          out?.status === 'CONFIRMADA' && ['server-response', 'local-completed-state']
+            .includes(out.origin) ? out.receipt : null;
+        if (typeof observed !== 'string' ||
+            !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(observed)) {
           throw Error('OBSERVATION_BEFORE_CONFIRM_REQUIRED');
         }
-        return { entryId: out.entryId, repeated: out.repeated === true };
+        return { entryId: observed, repeated: out.repeated === true ||
+          out.origin === 'local-completed-state' };
       }
       if (kind === 'confirm') {
         try {

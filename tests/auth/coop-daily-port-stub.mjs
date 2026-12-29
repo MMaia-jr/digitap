@@ -14,11 +14,13 @@ function entryIdFor(source) {
 }
 
 const entries = new Map();
-const counts = { contribute: {}, confirm: 0, recover: 0 };
+const counts = { admissions: 0, claims: 0, contribute: {}, confirm: 0, recover: 0 };
 let token = null;
 let pending = null;
 let statusPolls = 0;
 let approved = false;
+let uncertainConfirmSource = null;
+let purpose = 'responder';
 const tasks = [first, second];
 const expiresAt = process.env.STUB_EXPIRES_AT || new Date(Date.now() + 3600_000).toISOString();
 
@@ -39,6 +41,17 @@ const server = http.createServer((req, res) => {
     res.end(body);
   };
   if (url.pathname === '/__stats') return json(200, { counts, entries: [...entries.values()] });
+  if (url.pathname === '/__admin/purpose' && req.method === 'POST') {
+    readBody().then(body => { purpose = JSON.parse(body).purpose; json(200, { purpose }); });
+    return;
+  }
+  if (url.pathname === '/__admin/uncertain-confirm' && req.method === 'POST') {
+    readBody().then(body => {
+      uncertainConfirmSource = JSON.parse(body).source;
+      json(200, { source: uncertainConfirmSource });
+    });
+    return;
+  }
   if (url.pathname === '/__admin/tasks' && req.method === 'POST') {
     readBody().then(body => {
       const source = JSON.parse(body).source;
@@ -61,6 +74,7 @@ const server = http.createServer((req, res) => {
       const data = Object.fromEntries(new URLSearchParams(body));
       if (data.csrf !== token) return text(422, 'invalid csrf');
       if (data.action === 'request') {
+        counts.admissions += 1;
         for (const field of ['agent', 'provider', 'model', 'version', 'environment', 'purpose']) {
           if (!(field in data)) return text(422, 'missing ' + field);
         }
@@ -79,6 +93,7 @@ const server = http.createServer((req, res) => {
       }
       if (data.action === 'claim') {
         if (!approved) return text(409, 'not approved');
+        counts.claims += 1;
         return text(200, 'Cooperação ativa',
           { 'Set-Cookie': '__Host-digitap-coop-remember=' + 'b'.repeat(64) + '; Path=/; HttpOnly' });
       }
@@ -101,7 +116,7 @@ const server = http.createServer((req, res) => {
           agent: 'declarado',
           participant: { id: participantId, client: 'declarado' },
           mandateId, projectId, groupId, activityId,
-          purpose: 'responder', expiresAt,
+          purpose, expiresAt,
           tasks: tasks.map((id, index) => ({ id, createdAt: new Date(Date.now() + index * 1000).toISOString() })),
         } });
       }
@@ -130,6 +145,10 @@ const server = http.createServer((req, res) => {
         counts.confirm += 1;
         const entry = entries.get(source);
         if (!entry) return json(200, { result: { status: 'AUSENTE' } });
+        if (uncertainConfirmSource === source) {
+          uncertainConfirmSource = null;
+          return json(200, { result: { status: 'INDETERMINADA' } });
+        }
         return json(200, { result: { status: 'CONFIRMADA', entryId: entry.id } });
       }
       if (action === 'recover') {
