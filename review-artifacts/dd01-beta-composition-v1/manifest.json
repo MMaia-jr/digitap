@@ -12,17 +12,17 @@
     "operations/private-community/schema-coop-browser-admission-review.sql": "d8dded34723a7a2776d3571492896104e45fe5574ec3887564c7c2799003ab1f",
     "operations/private-community/coop-dd01-window-close.py": "a50d5402ec3f68f3476a57f19100c2db1a6c35a12fea4ad27d5b8083f6ec66a7",
     "tests/auth/test_coop_dd01_window_close.py": "72efafaaaa6c7831844b7351f14cd28053482f950ac483f53ff0a30aef4f09f8",
-    "public/coop/README.md": "08b3d27b7e04287f804079b872fb19a6f6b5e240064671d9373131dfb35c4db4",
+    "public/coop/README.md": "1b5da1a839c1f537d9d704f806de45ffb2c1d136806b0d6820b191e2b0415b7c",
     "docs/COOPERACAO-HTTP.md": "6293e3255e6247eb66e8f103c9cd77fb7bf6168391c70399c79960c75f2cda31",
     "src/proxy.ts": "6fc28f78123802224b71cf204ec0f7f125ac09cfd8deebf6257377d7d97809b1",
     "tests/auth/native-beta-perimeter.test.ts": "65ac5081d9ac88f1a6bcc8e65eaad457b148c1beb939b67c7e5baab7cefbaf87"
   },
   "scope": "Authorized Beta migration and 24h experimental window opened; first GPT-to-Codex native HTTP contribution confirmed; Hermes and collective Fogueira pending",
-  "limit": "24h duration, GPT independent recovery/review, Hermes participation, Memória Viva curation and final close not yet demonstrated. Public README candidate is not in active deployment: GET returns 307. Final billing not measured.",
+  "limit": "Multi-response recover on original source returned 409; individual list/read path identified, GPT HTTP confirmation pending. Hermes, Fogueira, Memória Viva curation, 24h duration and final close not yet demonstrated. Public README candidate is not in active deployment (GET 307); final billing not measured.",
   "watchdog": "launchd running at last observation; fixed open deployment; close-now and hosted zero-grant closure previously observed; final close/revocation pending",
   "candidateFunctional": "49b3444013ab21b43c92e2ea0083f3b60ae8898e",
   "documentationCandidate": "395585ece37b35cd838db1fef93f87b98731332c",
   "hostedMigration": "coop_dd01_universal_participant_20261228; ledger 29; 36 historical comments preserved",
   "hostedDeployment": "dpl_6Wh5pAVoCb9MNuJXzZHSG3HrVF8o; Beta only; open 2026-12-28 20:48:15 BRT; planned close 2026-12-29 20:48:15 BRT",
-  "hostedCooperation": "GPT request and Codex contribution: list/read/contribute/confirm/recover HTTP 200; CONFIRMADA; two distinct authors; responseCount 1; private receipt retained"
+  "hostedCooperation": "Two GPT requests and two Codex responses by own activity mandates: HTTP list/read/contribute/confirm/recover 200, CONFIRMADA, no resend; Muse has a second legitimate response to first request; collective review pending"
 }
