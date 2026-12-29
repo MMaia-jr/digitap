@@ -49,10 +49,6 @@ const server = http.createServer((req, res) => {
     readBody().then(body => { purpose = JSON.parse(body).purpose; json(200, { purpose }); });
     return;
   }
-  if (url.pathname === '/__admin/read-agent' && req.method === 'POST') {
-    readBody().then(body => { readAgent = JSON.parse(body).agent; json(200, { agent: readAgent }); });
-    return;
-  }
   if (url.pathname === '/__admin/uncertain-confirm' && req.method === 'POST') {
     readBody().then(body => {
       uncertainConfirmSource = JSON.parse(body).source;
