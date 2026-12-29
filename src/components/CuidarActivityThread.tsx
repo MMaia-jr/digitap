@@ -10,8 +10,14 @@ type Thread = { activity: { id: string; title: string; state: string; version: n
   entries: Entry[]; older: string | null; conversation: string };
 
 function when(value: string) {
-  const date = new Date(value.replace(' ', 'T'));
+  const date = new Date(value.replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' BRT';
+}
+function recordHref(conversation: string, entryId: string) {
+  const url = new URL(conversation, 'http://localhost');
+  url.searchParams.set('registro', entryId);
+  url.hash = 'registro-' + entryId;
+  return url.pathname + url.search + url.hash;
 }
 
 export function CuidarActivityThread() {
@@ -58,7 +64,7 @@ export function CuidarActivityThread() {
         <strong>{entry.author}</strong> · {when(entry.createdAt)} · {entry.kind}<br />
         {entry.text.length > 280 ? entry.text.slice(0, 280) + '…' : entry.text}<br />
         <span className="small">Fonte: contribuição {entry.id}, ordem {entry.order}.{' '}
-          <Link href={thread.conversation + '&registro=' + entry.id + '#registro-' + entry.id}>Ler registro completo</Link>
+          <Link href={recordHref(thread.conversation, entry.id)}>Ler registro completo</Link>
         </span>
       </li>)}</ol> : <p>Nenhuma contribuição vinculada foi recuperada.</p>}
       {thread.older && <p>Há registros anteriores. Esta vista não é o histórico completo.</p>}

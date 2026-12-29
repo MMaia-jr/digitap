@@ -37,7 +37,7 @@ it('mostra registros autorizados com origem sem inventar o intervalo da ausênci
     activity: { id: '0e59022b-bdd9-46d3-8b22-cec09cc1b75b', title: 'Desenvolvimento',
       state: 'publicada', version: 3, projectId: '058b9d38-4562-4351-b7ab-8d14816a1e9f' },
     entries: [{ id: '9a5f38bd-acbb-4f19-a194-95e593f659c2', order: '12', kind: 'comentario',
-      text: 'Resultado verificável.', author: 'Participante', createdAt: '2026-12-29T12:00:00+00:00' }],
+      text: 'Resultado verificável.', author: 'Participante', createdAt: '2026-12-29 12:00:00.000000+00' }],
     older: null, conversation: '/dashboard/projetos/058b9d38-4562-4351-b7ab-8d14816a1e9f/conversa',
   }) }));
   render(<CuidarActivityThread />);
@@ -45,4 +45,7 @@ it('mostra registros autorizados com origem sem inventar o intervalo da ausênci
   expect(screen.getByText(/Sem registro confiável do seu último acesso/)).toBeTruthy();
   expect(screen.getByText(/Resultado verificável/)).toBeTruthy();
   expect(screen.getByText(/Fonte: contribuição 9a5f38bd/)).toBeTruthy();
+  expect(screen.getAllByText(/29\/12\/2026, 09:00:00 BRT/)).toHaveLength(2);
+  expect(screen.getByRole('link', { name: 'Ler registro completo' }).getAttribute('href'))
+    .toContain('/conversa?registro=9a5f38bd-acbb-4f19-a194-95e593f659c2#registro-');
 });
