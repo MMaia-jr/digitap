@@ -1,0 +1,18 @@
+{
+  "publishedCommit": "64ca48e014a28ec5ac5beb8645b2d85d42011f45",
+  "manifestRemoteExact": true,
+  "receipts": [
+    {
+      "id": 8175535911,
+      "url": "https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8175535911",
+      "exactReadback": true,
+      "bodySha256": "3e27d91089345e86f6c6838bfaf50aea9bb143840b5d6b21b6f2f5a573d6cf6d"
+    },
+    {
+      "id": 8175536375,
+      "url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8175536375",
+      "exactReadback": true,
+      "bodySha256": "bfe9138e187f259cd6f80b9482594686e0055be6b8765e7141dd83286ec6bcdf"
+    }
+  ]
+}
