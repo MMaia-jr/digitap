@@ -109,6 +109,35 @@ que altera a continuidade. Propor uma disposição não autoriza mudar o estado 
 integrar, excluir branches, publicar ou implantar. Use as autorizações específicas
 e os gates vigentes.
 
+### Aprendizagem no fechamento · ENG-01/04/08/09/10
+
+Use o registro existente. A partir do método compartilhado por Hermes na
+[Issue #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8174801282),
+aplique estas perguntas ao achado que muda a decisão ou a próxima execução.
+Sem erro relevante, registre só o limite ou aprendizado útil. Não há novo portão.
+
+- **O que mudou?** Identifique a pergunta, a autoridade e o escopo. Separe o
+  fato observado da hipótese de causa, da proposta e da decisão de quem tem
+  autoridade. Distinga negativa comprovada, resultado incerto, erro do
+  verificador e falta de evidência.
+- **O que precisa de prova?** Prefira a menor correção reversível. Registre
+  qual premissa mudou e qual prova perdeu validade. Reuse o restante. Confira
+  o que o comando agregado executa antes de escolhê-lo. Valide a saída da
+  execução atual em separado do histórico. Por exemplo, um recibo anterior
+  de claim incerto não demonstra o resultado da solicitação atual.
+- **O que chegou ao destino?** Diferencie resultado local, publicação,
+  leitura posterior e aceite. Confira o HEAD da PR e a candidata examinada.
+  Se divergirem, vincule o parecer ao SHA correto. Quando houver publicação
+  autorizada, releia no destino e compare o conteúdo com o emitido. Vincule
+  URL, versão e, quando pertinente, árvore ou hash. Se a escrita for incerta,
+  reconcilie antes de reenviar. Um teste aprovado não certifica publicação.
+- **O que outra pessoa consegue reaplicar?** Preserve autoria, ressalvas e um
+  exemplo que ensine a reconhecer o caso em outra entrega. Na celebração do
+  ciclo, leve à Fogueira o que ajudou, o que falhou e o que segue desconhecido.
+  Registre na ENG existente apenas a lição generalizável aprovada. Automatize
+  conferências mecânicas, preserve o julgamento e a decisão humana sobre
+  mudanças de regra. Evidência de engenharia não gera pontuação ou mandato.
+
 ## Achados e gravidade
 
 Usar formato existente no artefato da missão, sem ferramenta nova obrigatória.
