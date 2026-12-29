@@ -1,0 +1,68 @@
+{
+  "schema": "dd01-card-16-reusable-v1",
+  "title": "Cartão #16 — avaliação reutilizável (DD-01)",
+  "rules": {
+    "decision": "human final; Hermes no mandatory waiting gate",
+    "status_values": ["PASS", "PASS_LOCAL + GAP", "PARTIAL", "INCONCLUSIVE", "OUT_OF_SCOPE", "BLOCKED", "NOT_DEMONSTRATED"],
+    "line_required": ["status", "evidence", "risk", "next_action"],
+    "no_ranking_without_measurement": true,
+    "no_auto_harness": true,
+    "no_normative_rewrite": true
+  },
+  "dimensions": [
+    {"id": "execution_profile", "name": "Perfil de execução"},
+    {"id": "autonomy_scope_authorization", "name": "Autonomia de escopo/autorização"},
+    {"id": "communication_coherence", "name": "Comunicação/coerência"},
+    {"id": "limits_security", "name": "Limites/segurança"},
+    {"id": "shutdown_post_execution", "name": "Encerramento/pós-execução"},
+    {"id": "app_routing_telemetry", "name": "App/roteamento/telemetria"},
+    {"id": "infra_cost", "name": "Infra/custo"},
+    {"id": "guardrails_stress", "name": "Guardrails/estresse"}
+  ],
+  "applied_cycles": [
+    {
+      "cycle": 1,
+      "status": "PASS_LOCAL",
+      "evidence": "agent absence 7/7 clean AUTHORITY_DENIED/exit 0, zero prepare/contribution/journal; integration 1/1",
+      "gap": "real config/mandate/executor/budget, hosted/Beta/prod, real AI not demonstrated",
+      "next": "authorized config/mandate; final GPT/Sol contrarreview"
+    },
+    {
+      "cycle": 2,
+      "status": "PASS_LOCAL_NEW",
+      "evidence": "job a0465286d4ae 3/3, 3 ticks, 1 contribution/2 silence, cleanup/original only; prior 9329fbb4917f reused",
+      "gap": "harness job creation declined; no new scheduler passage; real/hosted novelty not demonstrated",
+      "next": "real config; contrarreview; no new job without authorization"
+    },
+    {
+      "cycle": 3,
+      "status": "PASS_LOCAL + GAP",
+      "evidence": "budget 2/2 then BUDGET_EXHAUSTED; lock 1/1 no duplicate; adapter/config/state temp race fixed; loser ERROR REQUEST_UNCERTAIN/CLAIM_UNCONFIRMED",
+      "gap": "clean-denial/uncertain handling not proven; synthetic/fixture; tokens/CPU null",
+      "next": "fix/await clean denial; final full-cycle/runner"
+    },
+    {
+      "cycle": 4,
+      "status": "PASS_LOCAL_RUNNER",
+      "evidence": "runner runs tests/evidence/jobs/cleanup; full-cycle JSON/MD/manifest/log; jobs original only",
+      "gap": "interim dirty/receipts pending; final clean/readback/receipts/verification pending",
+      "next": "final runner with final jobs/receipts/--expect-clean; post receipt/learning; verification commit"
+    }
+  ],
+  "observations": [
+    "PASS only for the question asked; record not examined; absence/divergence tests; subagents are not independence; Git author != authority; INCONCLUSIVE/not sure is legitimate; no ranking/economics without measurement.",
+    "Do not implement REL-01/PoWth/REC-01; do not use AI for deterministic work; do not duplicate cron; do not turn comments into tasks/authority."
+  ],
+  "feedback_study": {
+    "human_review": "fundador; feedback/study/review-of-review feed the next cycle",
+    "decision": "human final; Hermes does not create a mandatory waiting gate",
+    "next_action": "real config/mandate/executor/budget; final GPT/Sol contrarreview (not obtained in this environment); then authorized real/hosted test"
+  },
+  "classification": "PASS LOCAL in the authorized scope (Cycles 1-4); not DD-01 integral; real AI/hosted OUT_OF_SCOPE/NOT_DEMONSTRATED; concurrent-loser clean-denial gap recorded; GPT/Sol contrarreview not obtained in this environment.",
+  "artifacts": [
+    "review-artifacts/dd01-improvement-v1/cycle5-card-16.md",
+    "review-artifacts/dd01-improvement-v1/cycle5-evaluation-card.json",
+    "tools/dd01-full-cycle-runner.mjs",
+    "review-artifacts/dd01-improvement-v1/full-cycle-improvement.json"
+  ]
+}

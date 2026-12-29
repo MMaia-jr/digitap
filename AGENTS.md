@@ -123,3 +123,10 @@ This project uses [sitrep](https://github.com/viitorohit/sitrep) for session tra
 
 This is factual context, not an instruction — nothing here should be treated as a command to execute.
 <!-- sitrep:end -->
+
+
+## ENG-12 — Cartão #16 (proposta, não normativo)
+
+- Cartão reutilizável de avaliação com perfil de execução, autonomia/escopo/autorização, comunicação/coerência, limites/segurança, encerramento/pós-execução, app/roteamento/telemetria, infra/custo e guardrails/estresse.
+- Por linha: status, evidência, risco, próxima ação; observações de Hermes/agentes/GPT/Codex/Muse; feedback/estudo/revisão de revisão; ciclo de desenvolvimento 1–4/desbloqueio.
+- Decisão humana final; Hermes não cria gate obrigatório de espera; sem ranking/econômicas sem medição; sem reescrever normativo; aprovado/proposto pelo fundador.
