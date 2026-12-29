@@ -1,27 +1,42 @@
 {
   "base": "78e3058544c6df725a61a9bbdcfb299477db7bd0",
-  "functionalCommit": "22985512180521e6af20f7128e0004354f048072",
-  "functionalTree": "abc3fc0753da48eedefe5a2404ba48510db2c097",
+  "functionalCommit": "691d371a2fb6038d30380d2de713a4157f3ef009",
+  "functionalTree": "02c24470a8bef21cab500ef572cecc33ac8ade05",
   "classification": "LOCAL_FOCAL_QUALIFIED_REVIEW_PENDING",
   "changedFiles": {
     "operations/private-community/coop-daily-http-client.py": {
       "baseSha256": "f9b6feafea436fde3dfdb083e4f593f95759d847afe54d62daf4c0943f93732f",
-      "sha256": "e41fe5bbd5ccdee44e8b98cccdcd607c4c7fcc79c1310da314fe3f271fb67455"
+      "sha256": "3c56a997c31c8e42d57382e646e557206fac2385c95e991b3080b55f4e55f390"
     },
     "tests/auth/test_coop_daily_http_client.py": {
       "baseSha256": "cc6e29671d4b01da1ffe066c4c700df65d12ab34d205b50f0ba3dd0abebefd30",
-      "sha256": "29f2d3a0872e82f220699db581685f47d458b833d24888334e0f36e7bbef5166"
+      "sha256": "91d4b5e4b9fb807ddd2ed605d571b10e00dee712f5b6264ab9c9a8fab6383f01"
+    },
+    "operations/private-community/coop-daily-port-adapter.mjs": {
+      "new": true,
+      "sha256": "c9d8535bd24b374905f704d3d70a05ef7617df95afecff9e3f9eafa027e4d7ac"
+    },
+    "tests/auth/coop-daily-port-integration.test.mjs": {
+      "new": true,
+      "sha256": "9d6e6df8044337347eaf0ff524db65e650754638fb21d5787d79e5cff7f92fcd"
+    },
+    "tests/auth/coop-daily-port-stub.mjs": {
+      "new": true,
+      "sha256": "147fbaf510111821967a5bfe131429f06f5c8efb518b248e59e8319ca65a3455"
     }
   },
   "preserved": [
-    "14/14 anteriores unit tests included in 28/28",
+    "14/14 anteriores unit tests included in 31/31",
     "legacy modes and fingerprints covered by existing tests",
-    "Beta/production untouched"
+    "Beta/production untouched",
+    "previous commits and receipts preserved"
   ],
   "newChecks": {
-    "focalUnitTests": "28/28 OK (exit 0)",
+    "focalUnitTests": "31/31 OK (exit 0)",
     "pyCompile": "PASS",
     "diffCheck": "PASS",
+    "integrationCycle": "PASS on candidate 7022d13 with separate stub: preparations 3, contributes 1 per task, journal completed matches entries, NO_ELIGIBLE_TASK after restart",
+    "integrationTestOnBranch": "SKIPPED (dispatchDailyBeta export absent on this branch; evidence from candidate)",
     "hosted": "NOT RUN; Beta and production untouched",
     "typecheck/eslint": "not applicable (Python increment)"
   }
