@@ -2,13 +2,15 @@
 
 ## Dia 1 — homologação Beta focal, 29 dez 2026 12h31 BRT
 
-**Estado:** deployment técnico READY e alias Beta ativo; avaliação humana autenticada **PENDENTE**. O deployment `dpl_BkQjH647Sf7of2bzfurwQQLAthdk` serve a candidata `2418382735178b7e1479eeb21e7b6fce0400c242` em `beta-homolog.digitap.com.br`. Retorno por alias ao deployment fechado `dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR` preparado. Produção intocada; nenhuma migration ou escrita de dados nesta entrega.
+**Avaliação posterior do titular:** Marcos entrou na Beta e confirmou que viu a atividade, o último registro e as fontes com IDs. Relatou que a experiência continua confusa e que Muse contribuirá para melhorar UI/UX. A resposta não individualizou uma decisão concreta; não há evidência suficiente para declarar esse terceiro quesito resolvido. Classificação: leitura autenticada e origem observadas pelo titular; utilidade e clareza **PARCIAIS**. DD-01/Dia 1 ainda não aceitos integralmente.
+
+**Estado:** deployment técnico READY e alias Beta ativo; avaliação humana autenticada **PARTIAL**. O deployment `dpl_BkQjH647Sf7of2bzfurwQQLAthdk` serve a candidata `2418382735178b7e1479eeb21e7b6fce0400c242` em `beta-homolog.digitap.com.br`. Retorno por alias ao deployment fechado `dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR` preparado. Produção intocada; nenhuma migration ou escrita de dados nesta entrega.
 
 **Pré-requisitos e execução:** atividade, projeto, grupo e titular foram reconciliados por IDs estruturados no watchdog existente e leitura agregada da Beta; 47 registros vinculados estavam preservados antes do deploy. O backup v10 é restaurável apenas para seu tempo e antecede esses registros; não foi restaurado. IPv6 direto indisponível, então a mudança foi exclusivamente código de leitura com retorno pelo alias. Vercel Hobby e Supabase Free ativos; saldo devido/vencido observado USD 0, custo final `null`. `DIGITAP_COOP_BROWSER_SCOPE` foi configurado como variável sensível do projeto Beta para o escopo exato; o gate de agentes não foi habilitado.
 
 **Evidência hospedada sem sessão:** inspeção do alias retornou o deployment novo READY. `GET /login` = 200; `GET /cuidar-de-nos` = 307 para `/login?continuar=%2Fcuidar-de-nos`; `GET /api/cuidar-de-nos/fio` = 401 com `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff` e `X-Frame-Options: DENY`; `GET /api/beta/coop-ingress` = 401. A URL direta do deployment retornou 421 pela guarda de host canônico. Estes resultados verificam fronteiras públicas, não comprovam que o titular vê conteúdo correto após login.
 
-**Próximo portão:** Marcos autentica-se pessoalmente na Beta e avalia as três respostas na página, inclusive no celular. Se a fonte estiver indisponível, a página deve exibir lacuna honesta; não fabricar vínculo ou decisão. A revisão focal do Hermes foi solicitada na PR #50; seu parecer ainda não foi incorporado aqui. Não declarar Dia 1 concluído antes da avaliação e do readback de conteúdo com origem.
+**Próximo portão:** melhorar a compreensão da página com Muse e verificar se existe decisão concreta estruturadamente vinculada; caso contrário, declarar a lacuna. A revisão focal do Hermes foi solicitada na PR #50; o parecer #8190544789 examinou principalmente bytes anteriores e ressalvas do perfil Hermes, sem qualificar o conteúdo autenticado deste deployment. Não declarar Dia 1 concluído apenas pela aparição da página.
 
 ## Dia 1 — retomada humana híbrida, 29 dez 2026
 
