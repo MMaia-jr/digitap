@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { REALIZACAO } from '../../lib/cuidar-de-nos-content';
+import { CuidarDecision } from '../../components/CuidarDecision';
 
 export const metadata = {
   title: 'Cuidar de Nós — DigItap',
@@ -28,8 +29,7 @@ export default function CuidarDeNosPage() {
           {REALIZACAO.escopo}
         </p>
         <p>
-          <span className="pill">{REALIZACAO.estado.humano}</span>{' '}
-          <span className="pill">{REALIZACAO.decisao.humana}</span>
+          <span className="pill">{REALIZACAO.estado.humano}</span>
         </p>
         <div className="actions">
           <Link className="button" href="#entrega">
@@ -40,12 +40,11 @@ export default function CuidarDeNosPage() {
           </Link>
         </div>
         <p>
-          <Link href="/">Voltar à Praça</Link> ·{' '}
-          <Link href="/meu-espaco/ideia">Fluxo existente de decisões</Link>
+          <Link href="/">Voltar à Praça</Link> · <Link href="#decisao">Registrar minha decisão</Link>
         </p>
         <p className="small">
           Esta é uma realização local de desenvolvimento, não uma atividade pública registrada.
-          Não há pagamento, comércio, logística, confirmação de resultado ou decisão registrada.
+          Não há pagamento, comércio ou logística. Sua decisão privada aparece abaixo após consulta autenticada.
         </p>
       </section>
 
@@ -65,31 +64,16 @@ export default function CuidarDeNosPage() {
           medições ausentes não foram medidos. Ausência de telemetria não é custo zero medido.
         </p>
         <p>
-          <strong>Próximo passo:</strong> Marcos confere a entrega. Se concordar, a decisão
-          deve ser registrada pelo fluxo existente de decisões; se não, pedir revisão ou
-          recusar/encerrar. A observação humana de 5/15/30/180 s é pendente.
+          <strong>Próximo passo:</strong> Marcos confere a entrega e registra sua decisão
+          nesta página. A observação humana de 5/15/30/180 s é pendente.
         </p>
       </section>
 
       <section className="card" aria-labelledby="decisao">
         <h2 id="decisao">Decisão</h2>
-        <p>
-          <span className="pill">{REALIZACAO.decisao.humana}</span>
-        </p>
-        <p>
-          <strong>Precisa decidir:</strong> {REALIZACAO.decisao.necessidade}
-        </p>
-        <p>{REALIZACAO.decisao.mecanismo}</p>
-        <p>
-          <Link href="/meu-espaco/ideia">
-            Abrir o fluxo existente de decisões (exige login/banco)
-          </Link>
-        </p>
-        <p className="small">
-          Este cartão não registra a decisão e não cria segundo mecanismo. Se o fluxo existente
-          estiver disponível, a decisão da ideia persistiria e reapareceria após recarregar;
-          aqui não há registro para este cartão.
-        </p>
+        <p>Confirme a entrega, peça revisão, deixe pendente ou não a aceite. A decisão usa o
+          histórico privado de ideias já existente e exige sua conta.</p>
+        <CuidarDecision />
       </section>
 
       <details className="card" id="mudancas">
@@ -123,8 +107,7 @@ export default function CuidarDeNosPage() {
           </a>
         </p>
         <p className="small">
-          Recuperação: este cartão não registra decisão; o fluxo existente de ideias é o único.
-          Não há segundo Journal ou armazenamento paralelo.
+          Sua decisão usa o histórico privado de ideias já existente. Não há segundo Journal ou armazenamento paralelo.
         </p>
       </details>
 
@@ -140,22 +123,20 @@ export default function CuidarDeNosPage() {
       <details className="card" id="alteracoes">
         <summary>Como altero, recuso, contesto ou encerro?</summary>
         <p>
-          Você pode recusar, contestar, pedir revisão ou encerrar. O fluxo existente de decisões
-          de ideias é o mecanismo legítimo; este cartão não registra a ação e não cria botão
-          decorativo. Se o fluxo não estiver disponível, não há decisão a registrar.
+          Você pode alterar sua decisão privada na seção Decisão. O histórico preserva cada revisão.
+          A contestação geral permanece no canal próprio.
         </p>
         <p className="small">
-          <Link href="/meu-espaco/ideia">Abrir o fluxo existente de decisões</Link>
+          <Link href="#decisao">Voltar à decisão</Link>
         </p>
       </details>
 
       <details className="card" id="aprofundar">
         <summary>Leitura para inteligências</summary>
         <p>
-          Mesmo estado autorizado, sem segunda verdade. O identificador persistente é{' '}
-          <code>{REALIZACAO.id}</code>; o estado é <code>{REALIZACAO.estado.tecnico}</code>.
-          A decisão é <code>null</code>; o mecanismo é o fluxo existente de ideias, indisponível
-          nesta sessão.
+          Este bloco descreve a entrega anterior ao registro de decisões nesta página. O
+          identificador da realização é <code>{REALIZACAO.id}</code>; a decisão vigente é privada
+          e só aparece na seção Decisão para a conta autenticada.
         </p>
         <pre>{JSON.stringify(REALIZACAO.machine, null, 2)}</pre>
         <p className="small">

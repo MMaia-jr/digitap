@@ -10,13 +10,13 @@ export const REALIZACAO = {
     historia: ['Chegou', 'Estamos combinando', 'Em realização', 'Pronto para conferir']
   },
   decisao: {
-    registrada: false,
-    humana: 'Nenhuma decisão registrada.',
+    registrada: 'consulta autenticada',
+    humana: 'Consulte sua decisão na página.',
     necessidade: 'Confirmar a entrega, pedir revisão ou recusar/encerrar.',
     mecanismo:
-      'O fluxo existente de decisões privadas de ideias está em /meu-espaco/ideia. Ele exige login e banco. Nesta sessão local, Supabase/auth/banco não estão configurados; portanto não há botão operacional e não há segundo mecanismo.',
+      'A decisão privada usa o histórico de ideias existente e exige login no LocalRuntime.',
     persistencia:
-      'Se o fluxo existente estiver disponível, a decisão da ideia persistiria e reapareceria após recarregar. Aqui não há registro para este cartão.'
+      'A decisão é consultada novamente por identidade após recarregar a página.'
   },
   contribuicoes: [
     {
@@ -84,8 +84,8 @@ export const REALIZACAO = {
   machine: {
     id: 'cuidar-de-nos',
     estado: 'pronto_para_conferir',
-    decisao: null,
-    mecanismo: 'ideia_decisoes (existente; indisponível sem Supabase/auth/banco local)',
+    decisao: 'consulta privada autenticada na seção Decisão',
+    mecanismo: 'ideias_privadas + ideia_decisoes_revisoes (LocalRuntime)',
     contexto:
       'Primeiro ciclo local de desenvolvimento; escopo exclusivamente autorizado; não é atividade pública.',
     participantes: [
@@ -102,7 +102,7 @@ export const REALIZACAO = {
       'review-artifacts/dd01-vivo/cartao-vivo-muse.png'
     ],
     divergencias: [
-      'mecanismo de decisão indisponível nesta sessão; nenhuma decisão registrada',
+      'decisão humana depende do login e da ação da pessoa; nenhuma foi presumida',
       'avaliação visual/a11y e observação humana pendentes',
       'GPT/Sol contrarrevisão pendente'
     ],
@@ -113,7 +113,7 @@ export const REALIZACAO = {
     },
     contestar: '/meu-espaco/ideia (fluxo existente; exige login/banco)',
     sair: 'sem registro automático; encerrar localmente',
-    journal: 'sem entrada de decisão; o fluxo existente de ideias é o único',
+    journal: 'decisão privada no histórico existente de ideias; sem segundo Journal',
     escopo: 'primeiro ciclo local; sem Beta/produção/deploy/migration/PR nova/merge/cron'
   }
 };
