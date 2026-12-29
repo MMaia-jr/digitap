@@ -25,6 +25,59 @@ para delegação/substituição; não há roteador/config paralela.
 | L3 | Investigação ambígua, arquitetura, concorrência: contexto focal e reasoning high como hipótese documentada, sem homologação geral nesta missão | fontes/contrato, testes adequados e revisão conforme risco; não alegar competência por nome do modelo |
 | L4 | Segurança, autorização, dados, transações, migrations, release: é requisito de processo sobre L0–L3, não modelo mais poderoso | revisão independente e gates físicos/humanos pertinentes; autoridade separada |
 
+## Complementaridade entre automação, cognição e autoridade humana (ENG-01/07/09)
+
+**Princípio:** não consumir cognição onde basta automação; não substituir cognição
+por automação onde é preciso compreender; não substituir consentimento e
+responsabilidade humana por capacidade técnica. Selecionar a capacidade exigida
+pelo recorte, não o prestígio, nome ou natureza do participante. A divisão não é
+rígida nem hierárquica: uma realização pode combinar as três capacidades.
+
+- **Automação (L0):** scripts, bots e verificadores existentes para regras
+  determinísticas, descoberta, ordenação, transporte, hashes, testes, persistência
+  e recibos. Uma falha de regra é evidência, não decisão semântica. Um bot não
+  deve inventar julgamento, inferir consentimento ou se autoacionar por seus
+  próprios recibos. Distinguir novidade de trabalho elegível; deduplicar por
+  identidade/proveniência do evento, respeitar autoridade, orçamento, parada e
+  revogação. Não invocar IA nem exigir pessoa para executar um comando quando a
+  ferramenta autorizada basta.
+- **Cognição (L1–L3):** interpretação, investigação, síntese, diagnóstico de
+  ambiguidades, concepção e revisão semântica. Usar o executor com menor capacidade
+  suficiente demonstrada, ferramentas determinísticas para os efeitos verificáveis
+  e escalonamento limitado conforme a política vigente. Inferência não substitui
+  evidência, autorização, regra de segurança ou decisão humana competente.
+- **Humano (inclusive gates L4 pertinentes):** sentido, prioridades, valores,
+  consentimento, responsabilidade e decisões não delegadas. Delegar operações
+  técnicas reversíveis dentro do mandato e reservar intervenção humana para o que
+  realmente exige seu julgamento ou autoridade; não tornar o titular fiscal
+  diário, transportador de mensagens ou executor de rotinas. Bots e IA podem
+  auxiliar, nunca fingir a decisão ou ampliar a delegação.
+
+No DigItap, reutilizar ALE, Despachante, Journal, Memória Viva e o Cartão Vivo
+existentes para separar descoberta determinística, elegibilidade, seleção de
+capacidade, acionamento real, execução cognitiva ou humana quando necessária,
+verificação e aprendizado. Não presumir que um agendador desperta uma IA ou que um
+recibo autoriza novo trabalho. A passagem exige identidade/custódia legítimas,
+mandato vigente e evidência do efeito; falta de executor compatível e autorizado é
+bloqueio, não motivo para improvisar, aumentar custo ou escalar privilégios.
+
+Relacionar autoria e contribuições humanas, cognitivas e automatizadas à atividade
+e ao contexto, distinguindo o autorizador, o executor e a fonte da evidência.
+Reutilizar o [REL-01](../specs/REL-01-registro-relacoes.md) e o
+[PoWth — Proof-of-Worth](digitap/00-norte-do-produto.md) como direção de
+proveniência contextual e reconhecimento justo: capacidade, valor ou frequência
+não conferem autoridade, ranking, dívida, privilégio ou pontuação social; não
+confundir proposta com motor implementado nem habilitar VERIFICADA bloqueada.
+Preservar divergência, contestação, revogação e privacidade.
+
+Verificar o princípio no Engineering Close existente quando pertinente: efeito
+aceito, trabalho determinístico delegado, inferência ou intervenção humana evitável,
+tempo/consumo/custo observados (desconhecidos ficam null). Não medir dignidade,
+cuidado ou pertencimento por volume, nem presumir economia causal. Esta orientação
+não cria nova classe de identidade, tabela, fila, roteador, motor, portão, métrica
+obrigatória ou frente de implementação. O aprofundamento comunitário ocorre na
+Issue #16; as operações e provas do DD-01 permanecem na PR #46.
+
 Não executar automaticamente modelo ausente ou trocar de provedor. Verificar catálogo
 exposto na sessão; identidade solicitada, anunciada e reportada pelo cliente são
 campos distintos. Não mudar configuração global, assinatura ou inferência do produto.
