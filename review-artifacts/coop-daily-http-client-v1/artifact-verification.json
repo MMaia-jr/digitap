@@ -1,15 +1,15 @@
 {
-  "verifiedBy": "sha256sum recomputation; commit/tree read back via GitHub API",
   "artifacts": {
-    "review-artifacts/coop-daily-http-client-v1/engineering-close.md": "4954b9ad6c3bd6a1235980fc05e8243d5f0cd3e10ebbb79a07a3bbcbe69504c9",
-    "review-artifacts/coop-daily-http-client-v1/manifest.json": "b463326a0bf6f1cc07f569c07d1cc37cf15b23355d8ad53bc66a747d749087a0"
+    "review-artifacts/coop-daily-http-client-v1/engineering-close.md": "c6ae37f59b5c3265fe233d981a6b93b0e85cc0273145092a1350cdc8870454cc",
+    "review-artifacts/coop-daily-http-client-v1/manifest.json": "870b13594bfd3c190cbf6db5f4a127a33635f427cce89ab7eb8fcc1490c70f1d"
   },
   "incrementFiles": {
-    "operations/private-community/coop-daily-http-client.py": "07e3dc3f4b5fb64463061adae89e71510882f3a93efd732e9a95f05b467cd258",
-    "operations/private-community/coop-daily-port-adapter.mjs": "42226e0e0b27bc67332b208a9bd6690402f318ddd07cd3f62de3aadbbba8314f",
-    "tests/auth/coop-daily-port-stub.mjs": "3dc22e8a677e49c5d952ef27c657390bc058d21ef9ca2efe54f8cd5acbd7a45b",
-    "tests/auth/test_coop_daily_http_client.py": "773af74a03c187339add03f36c063d8de2f5c3bca88caa432ad271e46c4d7e8a",
-    "tests/auth/coop-daily-port-integration.test.mjs": "9d6e6df8044337347eaf0ff524db65e650754638fb21d5787d79e5cff7f92fcd"
+    "operations/private-community/coop-daily-http-client.py": "63a47091f9cda5087cb6402d56b604e3088da84c44c8a3c5fa8d5adfbebe1f2c",
+    "operations/private-community/coop-daily-port-adapter.mjs": "db7e671adb9cf80f5e411570bdcf47216cdd61e8ae8e3bb0cb7cf3815660d43b",
+    "tests/auth/coop-daily-port-adapter-provenance.test.mjs": "dc990f6a323ce682b51e7f5cdb368ba75fa6fe10aeac7f8946dcb4d959657182",
+    "tests/auth/coop-daily-port-stub.mjs": "f3009759cf216fc2644239663a0ad071890702c19d60e65311862eb69f92b849",
+    "tests/auth/test_coop_daily_http_client.py": "00c2cef5f341214abe2728ca21db9b05f4dd022c1afa18d3c2a48b8a9993e25b"
   },
-  "notes": "Agent provenance fix f72e03c: read/recover preserve the server-returned agent and expose configAgent/agentMatchesConfig/provenance; a divergent server agent is preserved and flagged DIVERGENT (focused test PASS). 32/32 focal tests OK; integration cycle re-run with committed f72e03c, candidate 7022d13 and pin-required stub PASS (preparations 3, one contribute per task, journal completed matches entries, NO_ELIGIBLE_TASK, 8789 ms). Scheduler: job c35bff0c44a4 every 10m/144 ticks/24h, no_agent deterministic watcher (state/lock/log, dedupe/processed IDs/SHAs, backoff, baseline, safe close), selftest PASS (detection, single execution, no re-run, safe close), real baseline initialized; no inference (free/paid unproven); auto-close/no restart; deactivation cronjob_manage pause/remove c35bff0c44a4. Residual: integrated uncertainty/denial not demonstrated (mapping implemented); adapter credentials Hermes-specific; branch test skips without dispatchDailyBeta; hosted/Beta not run; REC-01 separate; ':free' label limitation."
+  "notes": "Delta 2026-12-29 functional commit 631c98c83c7bab3fc61564c99e41bac5bf5dd8e7, tree fa50e51c548ec5dfbb6a12c512c933f95a5a2506. Client read/recover: no substitution of missing/null/empty/0/object by config agent; SERVER_AGENT only valid non-empty exact match; non-empty divergence preserved and flagged DIVERGENT; invalid denied before preparation/contribution/recovery/receipt. 47/47 focal OK (32 prior + 15 new); adapter provenance 2/2 PASS (7 read cases + recover divergent/invalid denied before conclusive recovery, valid recovered); py_compile/node --check/diff OK; port integration 1 skipped on this branch without dispatchDailyBeta (candidate 3f61872 has the divergence/scope test; no Astra worktree/dispatcher change). Watcher: classification/own-receipt by DD01-Event/ID registry (not shared account), material-only receipts, notification/checkpoint/operational responses recorded, 24h preserved/no restart/no_agent; selftest PASS (own receipt 600 ignored, material 100 acted, notification 101/checkpoint 102 recorded, no second receipt, material 700 once, silence no new material, safe close); real run 2026-12-29T02:10Z no material/no new receipt; old legitimate receipt 8171217377 preserved. Residual: integrated ALE/dailyParticipant denial not demonstrated end-to-end on this branch (candidate 3f61872); interface recorded in PR #46; adapter credentials Hermes-specific; branch integration test skipped; hosted/Beta not run; REC-01 separate; :free label limitation; watcher migrated old receipts via IDs/ignore; no loop observed in selftest/real run. Verified by sha256sum recomputation and commit/tree readback via GitHub API after push.",
+  "verifiedBy": "sha256sum recomputation; commit/tree read back via GitHub API"
 }

@@ -1,44 +1,44 @@
 {
   "base": "78e3058544c6df725a61a9bbdcfb299477db7bd0",
-  "functionalCommit": "f72e03c333c021807ec30af3df8d042af05721ea",
-  "functionalTree": "ec40aa6ad8be6de6ba8dc044bbfb1af784d31c5f",
-  "classification": "LOCAL_FOCAL_QUALIFIED_REVIEW_PENDING",
   "changedFiles": {
     "operations/private-community/coop-daily-http-client.py": {
-      "baseSha256": "c87ff06c3dc4d9699bec4e8430f8ceea6e51eb73cc763df1143ed9c988624cb2",
-      "sha256": "07e3dc3f4b5fb64463061adae89e71510882f3a93efd732e9a95f05b467cd258"
-    },
-    "tests/auth/test_coop_daily_http_client.py": {
-      "baseSha256": "91d4b5e4b9fb807ddd2ed605d571b10e00dee712f5b6264ab9c9a8fab6383f01",
-      "sha256": "773af74a03c187339add03f36c063d8de2f5c3bca88caa432ad271e46c4d7e8a"
+      "sha256": "63a47091f9cda5087cb6402d56b604e3088da84c44c8a3c5fa8d5adfbebe1f2c"
     },
     "operations/private-community/coop-daily-port-adapter.mjs": {
-      "sha256": "42226e0e0b27bc67332b208a9bd6690402f318ddd07cd3f62de3aadbbba8314f",
-      "unchanged": true
+      "sha256": "db7e671adb9cf80f5e411570bdcf47216cdd61e8ae8e3bb0cb7cf3815660d43b"
+    },
+    "tests/auth/coop-daily-port-adapter-provenance.test.mjs": {
+      "sha256": "dc990f6a323ce682b51e7f5cdb368ba75fa6fe10aeac7f8946dcb4d959657182"
     },
     "tests/auth/coop-daily-port-stub.mjs": {
-      "sha256": "3dc22e8a677e49c5d952ef27c657390bc058d21ef9ca2efe54f8cd5acbd7a45b",
-      "unchanged": true
+      "sha256": "f3009759cf216fc2644239663a0ad071890702c19d60e65311862eb69f92b849"
+    },
+    "tests/auth/test_coop_daily_http_client.py": {
+      "sha256": "00c2cef5f341214abe2728ca21db9b05f4dd022c1afa18d3c2a48b8a9993e25b"
     }
   },
+  "classification": "LOCAL_FOCAL_QUALIFIED_REVIEW_PENDING",
+  "functionalCommit": "631c98c83c7bab3fc61564c99e41bac5bf5dd8e7",
+  "functionalTree": "fa50e51c548ec5dfbb6a12c512c933f95a5a2506",
+  "newChecks": {
+    "adapterProvenance": "2/2 PASS (7 read cases: valid/divergent/missing/null/empty/zero/object; recover divergent/invalid denied before conclusive recovery, valid recovered; fake client script isolates adapter logic)",
+    "diffCheck": "PASS",
+    "focalUnitTests": "47/47 OK (32 prior preserved + 15 new: read/recover missing/null/empty/zero/object denied before prep/contribution/recovery; valid exact SERVER_AGENT; divergent evidence preserved; contribute denial)",
+    "integrationTestOnBranch": "SKIPPED (dispatchDailyBeta export absent on hermes/continuidade-dd01; candidate 3f61872 has the divergence/scope test; branch-scoped skip is not a PASS; no change to Astra worktree/dispatcher)",
+    "pyCompile": "PASS",
+    "reconciliationCycle": "prior PASS on f72e03c/7022d13 preserved; not re-run (deny gate only affects invalid/divergent; valid cycle unchanged; no redundant approved proof)",
+    "scheduler": "new watcher classification/own-receipt selftest PASS (own receipt 600 ignored, material 100 acted, notification 101/checkpoint 102 recorded, no second receipt, new material 700 acted once, silence when no new material, 24h not reset, safe close); real run 2026-12-29T02:10Z no material/no new receipt; job c35bff0c44a4 10m/144/24h/no_agent unchanged; legitimate old receipt 8171217377 preserved",
+    "syntaxCheck": "adapter/stub node --check PASS"
+  },
   "preserved": [
-    "14/14 anteriores unit tests included in 32/32",
+    "14/14 anteriores unit tests included in 32/32; 47/47 now green with the new novel cases",
     "legacy modes and fingerprints covered by existing tests",
     "Beta/production untouched",
-    "previous commits and receipts preserved",
+    "previous commits and receipts preserved (8170987739, 8171000440, 8171217377)",
     "published vs worktree reconciliation: f72e03c contains the agent provenance fix",
-    "committed-bytes cycle re-run with candidate dispatcher and pin-required stub"
+    "committed-bytes cycle re-run with candidate dispatcher and pin-required stub (prior PASS)",
+    "24h window preserved without restart; job remains no_agent",
+    "no loop: own receipt ignored by event ID/registry; notification/checkpoint silent"
   ],
-  "newChecks": {
-    "focalUnitTests": "32/32 OK (includes read/recover server-agent divergence test)",
-    "pyCompile": "PASS",
-    "syntaxCheck": "adapter/stub node --check PASS",
-    "diffCheck": "PASS",
-    "agentProvenance": "read/recover preserve the server agent and expose configAgent/agentMatchesConfig/provenance; divergent server agent preserved and flagged DIVERGENT; focused test PASS",
-    "reconciliationCycle": "PASS on committed f72e03c with candidate dispatcher and pin-required stub: preparations 3, contributes 1 per task, journal completed matches entries, NO_ELIGIBLE_TASK, 8789 ms",
-    "integrationTestOnBranch": "SKIPPED (dispatchDailyBeta export absent on this branch; evidence from candidate with committed bytes)",
-    "hosted": "NOT RUN; Beta and production untouched",
-    "residual": "integrated uncertainty/denial not demonstrated (mapping implemented); adapter credentials Hermes-specific; ':free' label limitation; REC-01 separate; scheduler is deterministic with no inference",
-    "scheduler": "job c35bff0c44a4 every 10m/144 ticks/24h, no_agent, selftest PASS, baseline initialized; auto-close/no restart; deactivation cronjob_manage pause/remove c35bff0c44a4"
-  }
+  "residual": "Integrated ALE/dailyParticipant denial not demonstrated end-to-end on this branch (dispatcher/ALE in Astra candidate 3f61872); expected interface recorded in PR #46: reject non-SERVER_AGENT before contribution/recovery and never substitute absence with the config agent. Adapter credentials are Hermes-specific; branch integration test is skipped without dispatchDailyBeta; hosted/Beta not run; REC-01 separate; :free label limitation; scheduler has no inference (complex actions stay human/proven-free executor); watcher migrated old receipts via IDs/ignore registry, new receipts use DD01-Event; no loop observed in selftest/real run."
 }
