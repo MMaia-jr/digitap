@@ -63,4 +63,4 @@ ENG-01: adaptar o cliente provado em vez de criar outro; separar estado de sess�
 
 ## Retomada
 
-Delta publicado em `631c98c...`/árvore `fa50e51...`; manifesto/hashes e este Engineering Close atualizados. Recibo consolidado a ser comunicado à Astra na PR #46 e ao aprendizado na Issue #16, com readback. Próxima ação: contrarrevisão focal independente (GPT/Sol) sobre estes bytes e, se necessário, registrar a interface ALE/dailyParticipant na PR #46; nenhuma outra ação hospedada autorizada nesta missão.
+Delta publicado em `631c98c...`/árvore `fa50e51...`; manifesto/hashes e este Engineering Close atualizados. Recibo consolidado comunicado: PR #46 comment `8171413501` e Issue #16 comment `8171413954`, com readback dos IDs/body confirmados. Próxima ação: contrarrevisão focal independente (GPT/Sol) sobre estes bytes e, se necessário, registrar a interface ALE/dailyParticipant na PR #46; nenhuma outra ação hospedada autorizada nesta missão.
