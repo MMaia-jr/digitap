@@ -1,6 +1,6 @@
-# DD-01 full cycle improvement — generated 2026-12-29T04:22:28.836Z
+# DD-01 full cycle improvement — generated 2026-12-29T04:34:52.901Z
 
-Parent commit: `37f1884af2b11abd0d3460ce307931bb9e715642`
+Parent commit: `4a4d5a86a6dfafa573ae7190327d5ce18159918b`
 
 ## Tests
 - Agent absence: PASS — 7 cases, clean AUTHORITY_DENIED/exit 0, zero prepare/contribution/journal.
@@ -8,7 +8,7 @@ Parent commit: `37f1884af2b11abd0d3460ce307931bb9e715642`
 - Integration: PASS — 13 tick lines, 2 entries, 0 model/human/rework; statuses 7/2/1/1/1/1.
 - Cycle 2 scheduler: PASS LOCAL NEW — job a0465286d4ae 3/3, 3 ticks, 1 contribution/2 silence, cleanup/original only.
 - Cycle 3 evidence: PASS LOCAL + GAP — budget/lock/no duplicate; gap concurrent-loser reason(s): REQUEST_UNCERTAIN, CLAIM_UNCONFIRMED.
-- Cycle 4 runner: RUN; jobs=true, clean=false, receipts=POSTED_READBACK.
+- Cycle 4 runner: PASS; jobs=true, clean=true, receipts=POSTED_READBACK.
 
 ## Layers
 - despertar_agendador: PASS_LOCAL (Cycle 2, new job a0465286d4ae; prior 9329fbb4917f reused as fallback)
@@ -21,7 +21,7 @@ Parent commit: `37f1884af2b11abd0d3460ce307931bb9e715642`
 - operacao_hospedada: OUT_OF_SCOPE_NOT_DEMONSTRATED
 
 ## Cleanup/jobs
-- Original `c35bff0c44a4` only; temporary jobs/proofs/wrappers/processes removed; worktree dirty at interim run; receipts POSTED_READBACK.
+- Original `c35bff0c44a4` only; temporary jobs/proofs/wrappers/processes removed; worktree clean; receipts POSTED_READBACK.
 
 ## Gaps/not examined
 - Concurrent loser returned ERROR: CLAIM_UNCONFIRMED; no duplicate, but clean-denial/uncertain handling is not proven.

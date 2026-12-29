@@ -831,3 +831,12 @@ Novo teste integrado `coop-dd01-wake-integration` 1/1 PASS, wall 24.309 s, 13 li
 - Recibos/aprendizado postados e lidos de volta: PR #46 #8174077315 e Issue #16 #8174077785. Final runner ok=true com jobs finais (só c35bff0c44a4, repeat 15/144, last 01:15:53, next 01:25:53, ok), receipts POSTED_READBACK, parent 37f1884; full-cycle/manifest/log/regenerados.
 - Verificação: commit pequeno pendente (não pode conter seu próprio SHA); registrar parent 37f1884, IDs/URLs dos recibos, hashes de full-cycle/manifest/card/jobs/receipts; depois commit/push e leitura do SHA/remoto final.
 - Classificação: PASS LOCAL C1–C5 no recorte autorizado; not DD-01 integral; real config/mandate/executor/budget, hosted/Beta/prod, real AI/hosted autonomy OUT OF SCOPE/NOT DEMONSTRATED; gap clean-denial/uncertain do perdedor concorrente; contrarrevisão GPT/Sol não obtida neste ambiente; R$0 incremental; sem Beta/prod/deploy/merge/credentials/Astra/Codex/subagents. Próximo: config/mandato autoritativo, contrarrevisão final GPT/Sol, teste real/hospedado autorizado.
+
+
+## DD-01 — Consolidação única / PR #50 / fechamento final (29/12)
+
+- Candidata `candidate/dd01-consolidated-20261229-v2` (PR #50 draft) com DD-01 final `7b030d2` + PR #46 head; commits `a5bb5f3`/`4a4d5a8`; branches originais/PR #46 preservadas; sem merge em main/deploy/Beta/prod/migration/cron.
+- Recibos/aprendizado consolidados postados e lidos: PR #46 `#8174380206`, Issue #16 `#8174380545`. Package/sitrep/validacao com preservação/conflitos; runner ok=true (parent 4a4d5a8, receipts POSTED_READBACK, clean=true na geração); limpeza.
+- Emancipação #37 incorporada: GitHub é integração externa/substituível, não autoridade; preservar nativas; lacunas reais sem antecipar implementação/repetir trabalho; critério com GitHub indisponível.
+- Classificação: PASS LOCAL no recorte autorizado; não DD-01 integral; emancipação nativa/GitHub indisponível INCONCLUSIVE; contrarrevisão GPT/Sol preparada/pendente; sem aprovação declarada; R$0; sem prod/Beta/merge/deploy/migration/credenciais/subagentes/Astra/Codex/cronjob novo. Próximo: GPT/Sol; emancipação nativa com evidência; usar o próprio DigItap para melhorar o DigItap.
+- Verificação: commit pequeno pendente (não pode conter seu próprio SHA); registrar parent 4a4d5a8, IDs/URLs dos recibos, hashes de manifest/receipts; depois commit/push e leitura do SHA/remoto final.
