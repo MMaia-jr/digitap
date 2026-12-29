@@ -42,6 +42,11 @@ const conflict = () => new ActivityError(409, 'O pedido j√° recebeu outra decis√
 /** Temporary closed-Beta perimeter; no agent or bearer is configured here. */
 export function browserAdmissionScope(): Scope | undefined {
   if (!cooperationMcpEnabled()) return;
+  return activityResumeScope();
+}
+
+/** Read-only human continuity uses the already configured activity binding even while agent ingress is closed. */
+export function activityResumeScope(): Scope | undefined {
   const raw = process.env.DIGITAP_COOP_BROWSER_SCOPE;
   if (!raw) return;
   try {

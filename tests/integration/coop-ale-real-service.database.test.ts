@@ -143,13 +143,18 @@ it.runIf(Boolean(socket))('ALE descobre, realiza e reconcilia Cartão Vivo no se
     });
     const text='Cartão Vivo DD-01: serviço e políticas SQL locais comprovados; Beta fechada. Próxima mão: recuperar recibo e Journal antes de agir. Homologação hospedada, IA autônoma e Fogueira coletiva permanecem pendentes.';
     const prepare=async()=>{preparations++;return {text,commit:'b'.repeat(40)};};
+    // @ts-expect-error The JavaScript dispatcher infers an empty optional port without a declaration.
     const first=await dispatchDailyBeta(journalDir,{client:makeClient(),prepare});
     expect(first.status).toBe('AWAITING_CONTRIBUTION_RECEIPT');
+    // @ts-expect-error Journal extensions are persisted at runtime but absent from the base JS inference.
     const observed=new StateStore(join(journalDir,'journal')).read().nativeCooperation[task.entryId].claims.contributor.observedEntryId;
     expect(observed).toBeTruthy();
+    // @ts-expect-error The fixture supplies the qualified daily port at runtime.
     const resumed=await dispatchDailyBeta(journalDir,{client:makeClient(),prepare});
     expect(resumed.status).toBe('RESULT_RECORDED');
+    // @ts-expect-error The discriminated JavaScript result has a contribution on RESULT_RECORDED.
     expect(resumed.contribution).toBe(observed);
+    // @ts-expect-error The fixture supplies the qualified daily port at runtime.
     expect((await dispatchDailyBeta(journalDir,{client:makeClient(),prepare})).status).toBe('NO_ELIGIBLE_TASK');
     expect(preparations).toBe(1);expect(contributions).toBe(1);
     const recovered=await ask(task.entryId,{action:'recover'}) as any;
