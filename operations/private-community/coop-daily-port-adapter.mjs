@@ -1,8 +1,9 @@
 import { spawnSync } from 'node:child_process';
 import { lstatSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DEFAULT_CLIENT = 'operations/private-community/coop-daily-http-client.py';
+const DEFAULT_CLIENT = fileURLToPath(new URL('./coop-daily-http-client.py', import.meta.url));
 
 function privateDirectory(path) {
   mkdirSync(path, { recursive: true, mode: 0o700 });
@@ -19,6 +20,7 @@ function privateDirectory(path) {
  */
 export function createHermesClient({
   clientOrigin,
+  agent = 'declarado',
   declaration,
   purpose = 'responder',
   workdir,
@@ -31,18 +33,20 @@ export function createHermesClient({
   const state = join(workdir, 'state.json');
   const configPath = join(workdir, 'config.json');
 
-  function run(payload, mandateId) {
+  function run(payload, mandateId, source) {
     const config = {
       origin: clientOrigin,
-      agent: 'declarado',
+      agent,
       declaration,
       purpose,
+      expectedPurpose: purpose,
       cookies,
       state,
       deadlineEpoch: Math.floor(Date.now() / 1000) + deadlineSeconds,
       payload,
     };
     if (mandateId) config.mandateId = mandateId;
+    if (source) config.source = source;
     writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
     const result = spawnSync(python, [clientScript, configPath], { encoding: 'utf8', timeout: 20000 });
     if (result.error) throw Error('TRANSPORT_UNAVAILABLE');
@@ -71,19 +75,29 @@ export function createHermesClient({
     },
     async operate(action, source, mandate) {
       const kind = action?.action;
-      if (kind === 'read') return run({ action: 'read', source }, mandate);
+      if (kind === 'read') return run({ action: 'read' }, mandate, source);
       if (kind === 'contribute') {
-        const out = confirm(run({ action: 'contribute', source, request: action.request,
-          text: action.text, commit: action.commit }, mandate));
-        return { entryId: out.receipt, repeated: false };
+        const out = run({ action: 'contribute', request: action.request,
+          text: action.text, commit: action.commit }, mandate, source);
+        // The ALE must persist the observed ID before any confirmation call.
+        if (out?.status !== 'SENT' || typeof out.entryId !== 'string') {
+          throw Error('OBSERVATION_BEFORE_CONFIRM_REQUIRED');
+        }
+        return { entryId: out.entryId, repeated: out.repeated === true };
       }
       if (kind === 'confirm') {
-        const out = confirm(run({ action: 'confirm', source, request: action.request,
-          text: action.text, commit: action.commit }, mandate));
-        return { status: 'CONFIRMADA', entryId: out.receipt };
+        try {
+          const out = confirm(run({ action: 'confirm', request: action.request,
+            text: action.text, commit: action.commit }, mandate, source));
+          return { status: 'CONFIRMADA', entryId: out.receipt };
+        } catch (error) {
+          const status = /^CONFIRM_(AUSENTE|DIVERGENTE|INDETERMINADA)$/.exec(error?.message)?.[1];
+          if (status) return { status };
+          throw error;
+        }
       }
       if (kind === 'recover') {
-        const out = run({ action: 'recover', source }, mandate);
+        const out = run({ action: 'recover' }, mandate, source);
         if (out?.status !== 'RECOVERED') throw Error(out?.reason || 'CLIENT_OUTPUT_INVALID');
         return { agent: out.agent, mandateId: out.mandateId, entries: out.entries };
       }
