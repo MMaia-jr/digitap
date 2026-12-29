@@ -7,7 +7,7 @@ import { dispatchBeta, dispatchDailyBeta } from '../../operations/private-commun
 import { advanceNativeCooperation, dailyCooperationPort }
   from '../../operations/connect-01/ale-001/cooperation-native.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
-import { prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
+import { inferenceSandbox, prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
 
 const origin = 'https://beta-homolog.digitap.com.br';
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
@@ -230,6 +230,15 @@ test('daily transport definitive authority denial reaches ALE and stops the next
   assert.equal(preparations, 0);
   assert.equal(calls.contribute, 0);
 });
+
+test('daily inference sandbox cannot read the dispatch configuration',
+  { skip: process.platform !== 'darwin' }, () => {
+    const { dir } = dailySetup();
+    const safe = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-safe-'));
+    dirs.push(safe);
+    const profile = inferenceSandbox(dir, safe);
+    assert.match(profile, /deny file-read/);
+  });
 
 function setup() {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-dispatch-beta-'));
