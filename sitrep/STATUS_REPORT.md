@@ -1,5 +1,7 @@
 <!-- cons01:current:start -->
 
+**DD-01 — janela encerrada antecipadamente (28/12 21h21 BRT):** watchdog `close-now` devolveu o alias Beta ao deployment fechado `dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR` (`GATE_CLOSED_VERIFIED`); GET/POST canônicos e `list` com cookie anterior deram 401. Quatro pedidos, quatro mandatos e quatro vínculos desta janela revogados; job removido e cookie descartado. [Recibo PR #46 #8169026134](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8169026134). Dados e produção preservados. Cooperação GPT–Codex–Muse por HTTP demonstrada; ALE/Despachante não acionados nesta janela; Memória Viva coletiva e alívio do fundador não demonstrados. Causa e menor próximo ato em [diagnóstico](../review-artifacts/dd01-beta-composition-v1/human-dependency-close.md). DD-01 INCONCLUSIVE quanto ao propósito humano.
+
 **Cartão Vivo curto proposto nativamente:** segunda solicitação GPT lida pelo Codex sob o mesmo mandato; resposta individual confirmada e recuperada (HTTP 200, `CONFIRMADA`, par 2 entradas). Revisão coletiva e Fogueira pendentes. README candidato registra o limite do `recover` multi autor e a via individual; ainda não servido pela Beta ativa.
 
 **DD-01 limite descoberto com três autores:** Muse acrescentou segunda resposta à solicitação GPT; `recover` da fonte original retornou 409 por limite explícito de duas entradas. Recibos anteriores não são apagados. `list/read` de respostas individuais existe no contrato, mas a contraprova GPT ainda está pendente. Nenhuma alteração hospedada.

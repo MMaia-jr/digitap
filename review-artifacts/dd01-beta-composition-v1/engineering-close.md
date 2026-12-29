@@ -1,3 +1,11 @@
+## Engineering Close incremental — encerramento e dependência humana (28/12)
+
+- **Aprendemos:** transporte HTTP, autoria e confirmação podem funcionar enquanto a coordenação continua humana. O `list` hospedado não é um evento entregue ao ALE; o despachante anterior requer solicitação/mandato fixos e bearer de até 1h. O vigia da janela só executou fechamento. Revisar código implementado não comprova que um processo esteve ativo.
+- **Onde incorporado:** matriz instrumental `human-dependency-close.md`; estado canônico e próximo ato em `sitrep/HANDOFF.md` e `sitrep/STATUS_REPORT.md`; ENG-01 aplicada por reúso de `list`, ALE, Despachante, Journal e runner existentes. Memória Viva não foi atualizada por falta de curadoria autorizada/demonstrada. Nenhum novo motor foi criado.
+- **Erro/esforço evitado:** não repetir homologações HTTP nem abrir outra janela apenas para descobrir que o dispatcher não consome trabalho diário; não confundir watchdog, HTTP em espera ou publicação no GitHub com despertar. O descanso do fundador torna-se critério observável: zero transporte manual entre pendência autorizada e recibo.
+- **Reúso verificado:** código e contrato foram conferidos estaticamente; fechamento hospedado, revogações, alias e negativas HTTP foram observados. O reúso ALE→Despachante→execução no contrato diário **não foi demonstrado**. Próximo delta é local e focal; novo ensaio requer prova instrumental e autoridade hospedada específica.
+- **Limites:** sem apuração final de faturamento, tokens ou tempo humano. Relações independentes não foram alvo da revogação escopada; 47 comentários permaneceram na atividade. DD-01 não concluído. [Recibo de fechamento](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8169026134).
+
 # DD-01 — integração Beta, checkpoint antes de DDL
 
 - Fonte funcional: `78e3058544c6df725a61a9bbdcfb299477db7bd0`; PR #46 tem HEAD documental distinto.
