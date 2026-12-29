@@ -1,3 +1,15 @@
+## DD-01 — LocalRuntime e decisão real, 29/12/2026 10h49 BRT
+
+Branch isolada `candidate/astra-card-vivo-integration-20261229`, código `356f1c0` + `e40b3b2`. A Praça e `/cuidar-de-nos` servem HTTP 200 em `127.0.0.1:3215`; foi ligado um formulário de decisão privada ao histórico existente `ideias_privadas`/`ideia_decisoes_revisoes`, sem SQL novo. Contraprovas focais 2/2 PASS, ESLint focal PASS, GET/POST sem sessão 401 e origem cruzada 403. Typecheck global ainda encontra cinco erros preexistentes em `tests/integration/coop-ale-real-service.database.test.ts`, nenhum nos arquivos novos.
+
+**Persistência humana INCONCLUSIVE:** Marcos relatou não conseguir entrar no LocalRuntime; usava a Beta. A opção pré-selecionada foi inicialmente confundida com decisão salva. Consulta direta e agregada ao PostgreSQL local comprovou 0 ideias/0 revisões para a realização. A UI agora exige seleção explícita e distingue a sessão de outro ambiente. Nenhuma decisão foi atribuída a Marcos. O login/recovery pessoal continua um portão humano legítimo; não transportar senha nem aproveitar a sessão da Beta.
+
+**Infraestrutura:** perfil existente `LocalRuntime/digitap-dev` com hash pinado; seis contêineres locais íntegros, API/DB/Inbucket em loopback, migrações 24/24 da worktree canônica. `start-local` terminou com bloqueio porque a sonda negativa retornou `TIMEOUT` em endereços não loopback da própria máquina, embora `boundary`, `volumeSafety` e os três listeners `127.0.0.1` passem. Há 10 contas sintéticas legadas e 2 contas não sintéticas ativas; não foram alteradas. A candidata tem quatro migrations além do catálogo local, inclusive cooperação. Isto não é homologação `beta-local`.
+
+**Acionamento cognitivo BLOCKED localmente:** o job Hermes `c35bff0c44a4` está ativo em `no_agent`, detecta GitHub e publica recibos; não lê pendências nativas nem inicia inferência. `coop-dd01-tick.mjs` exige configuração de mandato diário, cliente HTTP e orçamento; não foi encontrada configuração operacional legítima para esta instância local. `hermes sessions list --all` mostrou apenas sessão importada do Codex, não uma sessão Hermes própria retomável. Modelo padrão Hermes usa `anthropic/claude-opus-4.6`/auto sem franquia comprovada; Ollama local existe, mas não substitui identidade/mandato. Nenhuma chamada cognitiva nem ciclo Astra→Hermes→Astra foram executados ou alegados.
+
+Próximo ato: ingresso pessoal legítimo no ambiente local e decisão real; depois, para o ciclo nativo, reconciliar esquema/mandato de cooperação local sob autoridade e orçamento comprovados, ligando o vigia existente à descoberta nativa. Não alterar o cron privado de Hermes, criar credencial ou usar fallback pago para contornar o bloqueio.
+
 ## DD-01 — candidato técnico integrado, 29/12/2026
 
 O Cartão Vivo Hermes está integrado localmente em branch Astra isolada. Três páginas servidas HTTP 200; decisão humana e persistência ainda NÃO DEMONSTRADAS. [Evidência](../review-artifacts/dd01-vivo/astra-kit-consumption.md); retomada no [HANDOFF](HANDOFF.md).

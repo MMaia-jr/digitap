@@ -1,3 +1,9 @@
+## DD-01 — checkpoint Astra: decisão local e acionamento, 29/12 10h49 BRT
+
+Branch `candidate/astra-card-vivo-integration-20261229`, commits funcionais `356f1c0` e `e40b3b2`; servidor local Next em `127.0.0.1:3215` e LocalRuntime Supabase em loopback. [Estado e evidências focais](STATUS_REPORT.md#dd-01--localruntime-e-decisão-real-29122026-10h49-brt). Não há decisão humana persistida: Marcos não conseguiu autenticar-se no ambiente local, separado da Beta; consulta agregada ao DB confirmou zero ideias/revisões. A opção inicial foi corrigida para não aparentar decisão salva. Não utilizar identidade sintética, sessão Beta ou senha do titular como atalho.
+
+O vigia Hermes `c35bff0c44a4` roda `no_agent` e observa GitHub; não aciona Hermes cognitivamente nem recebe trabalho nativo. `coop-dd01-tick` tem caminho de orçamento/mandato, mas não há configuração operacional legítima local e o esquema local 24/24 não contém as quatro migrations adicionais da candidata. Modelo padrão Hermes tem custo não comprovado; Ollama local não constitui identidade/mandato. **Ciclo Astra→Hermes→Astra não demonstrado.** Próximo ato legítimo: Marcos entra pelo fluxo pessoal local se desejar decidir; a integração nativa exige mandato e orçamento reais antes de despertar, sem mexer no cron privado ou em Beta. Ver Engineering Close incremental em `sitrep/CARD_VIVO_CLOSE.md`.
+
 ## DD-01 — retomada pelo kit Hermes, 29/12/2026
 
 Oito commits `11925c1..b3b9844` foram integrados por cherry-pick à candidata técnica isolada; PR #51 documental intocada. Páginas Praça/Cartão Vivo/Cuidar de Nós servidas localmente com HTTP 200; decisão continua não registrada. Evidência e limites em [consumo do kit](../review-artifacts/dd01-vivo/astra-kit-consumption.md). Próxima ação: verificar perfil local de auth/Supabase e, quando legitimamente disponível, confirmar persistência pelo fluxo existente. A página não substitui esse fluxo. Sem Beta/produção/merge/deploy.
