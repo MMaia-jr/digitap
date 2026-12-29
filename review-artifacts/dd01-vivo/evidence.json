@@ -1,7 +1,7 @@
 {
   "schema": "dd01-card-vivo-evidence/1",
   "createdAt": "2026-12-29T06:00:00Z",
-  "lastVerifiedAt": "2026-12-29T05:58:30Z",
+  "lastVerifiedAt": "2026-12-29T06:25:58Z",
   "status": "LOCAL_DELIVERY_PARTIAL",
   "scope": "primeiro ciclo local do Cartão Vivo; autorização exclusiva; DD-01 integral não declarado",
   "base": {
@@ -61,17 +61,25 @@
     "note": "teste novo usa o ensaio real qualificado como patrimônio; não é reexecução para confirmação"
   },
   "appLocal": {
-    "server": "next dev 127.0.0.1:3215 (loopback, porta não privilegiada)",
+    "server": "npm run dev (Next 16.5.3, Webpack) em 127.0.0.1:3215, loopback, porta não privilegiada",
     "routes": {
-      "/": 500,
-      "/atividades": 500,
-      "/cartao-vivo": 500
+      "/": 200,
+      "/cartao-vivo": 200,
+      "/encontros": 200,
+      "/biblioteca-acoes": 200,
+      "/atividades": 200
     },
-    "cause": "ambiente Supabase ausente; sem credenciais nem serviços hospedados",
-    "fallback": "review-artifacts/dd01-vivo/cartao-vivo.html (representação estática legível/recuperável)",
+    "cause": "HTTP 500 anterior era o resolvedor Turbopack falhar em next/package.json com node_modules symlink fora do workspace; corrigido com o perfil Webpack existente. Não era falha de autenticação/RLS; sem desabilitação de autenticação ou alteração de RLS.",
+    "fallback": "review-artifacts/dd01-vivo/cartao-vivo.html (representação estática legível/recuperável da nova experiência)",
     "pageSource": "src/app/cartao-vivo/page.tsx",
-    "serverStopped": true,
-    "uiServedProof": false
+    "homeSource": "src/app/page.tsx",
+    "serverRunning": true,
+    "serverUrl": "http://127.0.0.1:3215",
+    "uiServedProof": false,
+    "browserUsed": false,
+    "visualAssessment": false,
+    "accessibilityAssessment": false,
+    "note": "HTTP/content/navigation validados com curl; sem navegador automatizado; avaliação visual/a11y manual pendente."
   },
   "metrics": {
     "startedAtLocal": "2026-12-29T05:53:00Z",
@@ -90,7 +98,46 @@
     "recovery": "mesmo identificador recuperado; sem nova tarefa/duplicação na prova",
     "autonomy": "execução determinística/estática; sem IA autônoma; ativação manual; cron não alterado",
     "verificationAt": "2026-12-29T05:58:30Z",
-    "finalTestDurationSeconds": 3.74
+    "finalTestDurationSeconds": 3.74,
+    "validation": {
+      "checkedAt": "2026-12-29T06:25:58Z",
+      "routes": {
+        "/": 200,
+        "/cartao-vivo": 200,
+        "/encontros": 200,
+        "/biblioteca-acoes": 200,
+        "/atividades": 200
+      },
+      "contentChecks": {
+        "/": [
+          "O que você gostaria de realizar?",
+          "Conhecer o DigItap",
+          "Pedir ajuda",
+          "Encontrar um caminho",
+          "Exemplo ilustrativo"
+        ],
+        "/cartao-vivo": [
+          "Você chegou à Praça.",
+          "Conhecer a comunidade",
+          "Aprofundar: versões, proveniência, evidências e limites",
+          "id=cartao-limites",
+          "aria-labelledby=cartao-limites"
+        ],
+        "/encontros": [
+          "indisponíveis"
+        ],
+        "/biblioteca-acoes": [
+          "modelos sugeridos"
+        ],
+        "/atividades": [
+          "consulta indisponível"
+        ]
+      },
+      "visualAssessment": false,
+      "browserUsed": false,
+      "humanTime": "not measured (no telemetry); no human observation in this validation",
+      "additionalCost": "R$0 additional contracted/observed; tokens/billing not measured"
+    }
   },
   "limitations": [
     "IA autônoma/despertar, hospedagem, Memória Viva curada e Fogueira coletiva não demonstradas",
@@ -100,11 +147,11 @@
     "cron privado não alterado; Astra/Codex não acionados por inferência/CLI; subagentes não usados",
     "identidade/titular/gate/autenticação/dados sintéticos; Request/Response em processo; sem HTTP/TLS/IA real",
     "conteúdo do cartão estático/determinístico, não saída de modelo",
-    "UI Next não servida por falta de ambiente Supabase; representação estática é a entrega local",
+    "UI servida em loopback HTTP, mas sem navegador/automação; avaliação visual/a11y manual pendente",
     "tempo humano/token/faturamento não medidos; ausência de telemetria não é custo zero medido",
     "contrarrevisão GPT/Sol pendente; sem autoprova do próprio código"
   ],
-  "nextStep": "Revisar o cartão com uma pessoa ou inteligência que não participou da construção e registrar o que ficou claro/confuso/inexistente; depois decidir com a autoridade competente se iniciar a Experiência 2 — O DigItap pensa — com modelo local já instalado, só com autorização explícita, escopo delimitado e custo zero comprovado. Contrarrevisão GPT/Sol e verificação do SHA/árvore final antes de qualquer segundo ciclo.",
+  "nextStep": "Contrarcrevisão GPT/Sol e leitura do recibo/aprendizado; depois, revisar com uma pessoa comum sem conhecimento de programação/IA e registrar os marcos 5 s/15 s/30 s de compreensão, intenção e primeira ação, se houver. Só então decidir com autoridade competente sobre a Experiência 2 — O DigItap pensa — com modelo local já instalado, autorização explícita, escopo delimitado e custo zero comprovado. Não abrir segundo ciclo/Beta/produção/cron sem autorização nova.",
   "roles": {
     "astraReviewer": "Hermes, esta rodada",
     "executorIncrement": "Hermes",
@@ -119,11 +166,16 @@
     "clean-denial/exactly-once/custo real",
     "integração PR #50/produção/Beta",
     "assinatura individual de terceiros",
-    "exatamente-once"
+    "exatamente-once",
+    "avaliação visual/a11y manual",
+    "prova de UI servida por navegador"
   ],
   "artifacts": {
     "page": "src/app/cartao-vivo/page.tsx",
+    "homePage": "src/app/page.tsx",
     "content": "src/lib/card-vivo-content.ts",
+    "styles": "src/components/HomeMultimedia.module.css",
+    "packageJson": "package.json",
     "newTest": "tests/integration/coop-vivo-card.database.test.ts",
     "staticRepresentation": "review-artifacts/dd01-vivo/cartao-vivo.html",
     "evidence": "review-artifacts/dd01-vivo/evidence.json",
@@ -134,5 +186,5 @@
     "prReceipt": "review-artifacts/dd01-vivo/pr50-receipt.md",
     "issueLearning": "review-artifacts/dd01-vivo/issue16-learning.md"
   },
-  "deliveryCommit": "0c7cba5f25e279978258b88f8ecc72ee319fd763 / tree da8edf4de1c6db778ebc07042e9df019c7a7a79d (commit de implementação); este registro é docs após a entrega"
+  "deliveryCommit": "394899ceb707ae55316b364e5942478fa0d51810 / tree b6e9222cd022cd81d8e9ebf04db42cf505e8714a (commit de implementação); este registro é docs após a entrega"
 }

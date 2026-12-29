@@ -1,9 +1,9 @@
 {
   "schema": "dd01-card-vivo-manifest/1",
-  "createdAt": "2026-12-29T06:00:00Z",
-  "implementationCommit": "0c7cba5f25e279978258b88f8ecc72ee319fd763",
-  "implementationTree": "da8edf4de1c6db778ebc07042e9df019c7a7a79d",
-  "deliveryCommit": "0c7cba5f25e279978258b88f8ecc72ee319fd763 / tree da8edf4de1c6db778ebc07042e9df019c7a7a79d (commit de implementação); este registro é docs após a entrega",
+  "createdAt": "2026-12-29T06:25:58Z",
+  "implementationCommit": "394899ceb707ae55316b364e5942478fa0d51810",
+  "implementationTree": "b6e9222cd022cd81d8e9ebf04db42cf505e8714a",
+  "deliveryCommit": "394899ceb707ae55316b364e5942478fa0d51810 / tree b6e9222cd022cd81d8e9ebf04db42cf505e8714a (commit de implementação); este registro é docs após a entrega",
   "base": {
     "astraHead": "11925c1ea572e8d4ded640d5035dbf216b59fffc",
     "astraFunctional": "c71e260ab3e87123bd0ff1f18c9a44349730b9b9",
@@ -37,14 +37,25 @@
     "recovery": "same identifier, no new task/duplication, revocation denied"
   },
   "appLocal": {
+    "server": "npm run dev (Next 16.5.3, Webpack) em 127.0.0.1:3215, loopback, porta não privilegiada",
     "routes": {
-      "/": 500,
-      "/atividades": 500,
-      "/cartao-vivo": 500
+      "/": 200,
+      "/cartao-vivo": 200,
+      "/encontros": 200,
+      "/biblioteca-acoes": 200,
+      "/atividades": 200
     },
-    "cause": "missing Supabase environment; no credentials/hosted services",
-    "fallback": "review-artifacts/dd01-vivo/cartao-vivo.html",
-    "uiServedProof": false
+    "cause": "HTTP 500 anterior era o resolvedor Turbopack falhar em next/package.json com node_modules symlink fora do workspace; corrigido com o perfil Webpack existente. Não era falha de autenticação/RLS; sem desabilitação de autenticação ou alteração de RLS.",
+    "fallback": "review-artifacts/dd01-vivo/cartao-vivo.html (representação estática legível/recuperável da nova experiência)",
+    "pageSource": "src/app/cartao-vivo/page.tsx",
+    "homeSource": "src/app/page.tsx",
+    "serverRunning": true,
+    "serverUrl": "http://127.0.0.1:3215",
+    "uiServedProof": false,
+    "browserUsed": false,
+    "visualAssessment": false,
+    "accessibilityAssessment": false,
+    "note": "HTTP/content/navigation validados com curl; sem navegador automatizado; avaliação visual/a11y manual pendente."
   },
   "metrics": {
     "startedAtLocal": "2026-12-29T05:53:00Z",
@@ -59,38 +70,92 @@
     "githubOperationalDependency": "none; GitHub only publication/receipt/review",
     "astraDependency": 0,
     "recovery": "same identifier; no new task/duplication",
-    "autonomy": "deterministic/static; manual activation; cron unchanged"
+    "autonomy": "deterministic/static; manual activation; cron unchanged",
+    "validation": {
+      "checkedAt": "2026-12-29T06:25:58Z",
+      "routes": {
+        "/": 200,
+        "/cartao-vivo": 200,
+        "/encontros": 200,
+        "/biblioteca-acoes": 200,
+        "/atividades": 200
+      },
+      "contentChecks": {
+        "/": [
+          "O que você gostaria de realizar?",
+          "Conhecer o DigItap",
+          "Pedir ajuda",
+          "Encontrar um caminho",
+          "Exemplo ilustrativo"
+        ],
+        "/cartao-vivo": [
+          "Você chegou à Praça.",
+          "Conhecer a comunidade",
+          "Aprofundar: versões, proveniência, evidências e limites",
+          "id=cartao-limites",
+          "aria-labelledby=cartao-limites"
+        ],
+        "/encontros": [
+          "indisponíveis"
+        ],
+        "/biblioteca-acoes": [
+          "modelos sugeridos"
+        ],
+        "/atividades": [
+          "consulta indisponível"
+        ]
+      },
+      "visualAssessment": false,
+      "browserUsed": false,
+      "humanTime": "not measured (no telemetry); no human observation in this validation",
+      "additionalCost": "R$0 additional contracted/observed; tokens/billing not measured"
+    }
   },
   "limitations": [
-    "no real AI autonomy/hosting/Memory Viva/Fogueira",
-    "no clean-denial/exactly-once/real provider cost",
-    "no PR #50 integration/production/Beta",
-    "synthetic identity/owner/gate/auth/data; in-process Request/Response",
-    "no UI served proof due missing Supabase env; static fallback",
-    "human time/tokens/billing not measured",
-    "GPT/Sol contrarreview pending; no self-approval"
+    "IA autônoma/despertar, hospedagem, Memória Viva curada e Fogueira coletiva não demonstradas",
+    "clean-denial/exactly-once/custo real de fornecedor não provados",
+    "integração preservadora na PR #50 não decidida/implementada",
+    "produção/Beta não reabertas; deploy/migration/merge/force-push/nova PR não ocorridos",
+    "cron privado não alterado; Astra/Codex não acionados por inferência/CLI; subagentes não usados",
+    "identidade/titular/gate/autenticação/dados sintéticos; Request/Response em processo; sem HTTP/TLS/IA real",
+    "conteúdo do cartão estático/determinístico, não saída de modelo",
+    "UI servida em loopback HTTP, mas sem navegador/automação; avaliação visual/a11y manual pendente",
+    "tempo humano/token/faturamento não medidos; ausência de telemetria não é custo zero medido",
+    "contrarrevisão GPT/Sol pendente; sem autoprova do próprio código"
   ],
-  "nextStep": "GPT/Sol contrarreview; readback; review by a newcomer; decide Experience 2 only with explicit authorization, scoped scope and proven zero cost; no second cycle/Beta/prod/cron without new authorization.",
+  "nextStep": "Contrarcrevisão GPT/Sol e leitura do recibo/aprendizado; depois, revisar com uma pessoa comum sem conhecimento de programação/IA e registrar os marcos 5 s/15 s/30 s de compreensão, intenção e primeira ação, se houver. Só então decidir com autoridade competente sobre a Experiência 2 — O DigItap pensa — com modelo local já instalado, autorização explícita, escopo delimitado e custo zero comprovado. Não abrir segundo ciclo/Beta/produção/cron sem autorização nova.",
   "files": {
-    "src/lib/card-vivo-content.ts": {
-      "sha256": "02359b578bc177df7b076dad15e66dd33570b25ac618783e9944ced2b9854543",
-      "bytes": 17137
+    "package.json": {
+      "sha256": "eef8fb7558c7219d5f4f8c46389a4c23e58fde7da62ba6eaa88c4985b15d90d5",
+      "bytes": 1792
+    },
+    "src/app/page.tsx": {
+      "sha256": "c4f0957163610520412dbb25a3a4f8cc811eb3fed59bbeb70bbd22530eae34a7",
+      "bytes": 13274
     },
     "src/app/cartao-vivo/page.tsx": {
-      "sha256": "38774dad0fb6da42b900bb51a440146a5acc21a3d307c2cc6c683853d633dfff",
-      "bytes": 5256
+      "sha256": "fc99afb3efdeb444f4dd2e870f66a9c26f9695228e6e6e599ce992ffdd582021",
+      "bytes": 6061
+    },
+    "src/lib/card-vivo-content.ts": {
+      "sha256": "4400c88187d8e06252bf82646f639679ac7a548447d5d0aa8a99dd1bdbd19f1f",
+      "bytes": 17189
+    },
+    "src/components/HomeMultimedia.module.css": {
+      "sha256": "719f3ee604ce0a52c097fe1e871e8e32634875fc5bb2a42db23629a9216e58da",
+      "bytes": 14652
     },
     "tests/integration/coop-vivo-card.database.test.ts": {
       "sha256": "f5a6d9b0080b9f561314bea8012cfcea7869338322977a8d636f7f11773c7a8e",
       "bytes": 13581
     },
     "review-artifacts/dd01-vivo/cartao-vivo.html": {
-      "sha256": "bf5dbb6d4195660ac9ebc8058db6bad5e1404fa679238118b37485974f7257b7",
-      "bytes": 13709
+      "sha256": "e8cbb75811568807fb8537ce2707d230b4d1282860f31ad6eeb5ab15b62ab00d",
+      "bytes": 22314
     },
     "review-artifacts/dd01-vivo/evidence.json": {
-      "sha256": "58b63b326d79572942ebccb624df8394cfcec3ff69296ab1aa8dce0d4ce6c653",
-      "bytes": 6951
+      "sha256": "6284d74e9303e5966e7dadcd4647fe2b28297cf6e6d7c48048bbf5f04c8edff9",
+      "bytes": 8977
     },
     "review-artifacts/dd01-vivo/pr50-receipt.md": {
       "sha256": "c66d08e10596430d1f6004c5e84d8f76349e18685937cef9148f6374a94200e3",
@@ -101,8 +166,8 @@
       "bytes": 3290
     },
     "sitrep/CARD_VIVO_CLOSE.md": {
-      "sha256": "b193bd1f90158cd3c7944b61766a5f5ad108c0bb8b474fc470bea7d4a71f32bb",
-      "bytes": 6524
+      "sha256": "0b1882dee78cce6420efe93b0ac968cbf4de5dc460dd62e499b41c0207431fac",
+      "bytes": 10923
     },
     "sitrep/HANDOFF.md": {
       "sha256": "89332880d02b90be3a89d76b52490a982ce68025348f62cb3bd4d4b58e5ba91c",
