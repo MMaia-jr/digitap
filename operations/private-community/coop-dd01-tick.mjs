@@ -1,5 +1,5 @@
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join } from 'node:path';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -33,9 +33,9 @@ function appendLog(file, value) {
 export function preparationFingerprint(command) {
   if (!Array.isArray(command) || !command.length || command.some(x => typeof x !== 'string'))
     throw Error('ECONOMIC_AUTHORITY_REQUIRED');
-  const files = command.filter(x => isAbsolute(x) && existsSync(x));
+  const files = command.map(x => resolve(x)).filter(x => existsSync(x));
   if (!isAbsolute(command[0]) || !files.includes(command[0])) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
-  return createHash('sha256').update(JSON.stringify({ command,
+  return createHash('sha256').update(JSON.stringify({ command, cwd: process.cwd(),
     files: files.map(path => [path, createHash('sha256').update(readFileSync(path)).digest('hex')]),
   })).digest('hex');
 }
@@ -45,10 +45,15 @@ export function assertPreparationBudget(config, daily, now = Date.now()) {
   let budget;
   try { budget = readJson(config.budgetFile); } catch { throw Error('ECONOMIC_AUTHORITY_REQUIRED'); }
   const a = budget?.authorization;
-  if (!a || a.additionalCostBRL !== 0 || typeof a.evidence !== 'string' || !a.evidence.trim() ||
+  const dailyEnd = Date.parse(daily.expiresAt);
+  if (!Number.isFinite(dailyEnd) || dailyEnd <= now ||
+      !Number.isSafeInteger(budget?.limit) || !Number.isSafeInteger(budget?.used) ||
+      budget.limit < 0 || budget.used < 0 || budget.used > budget.limit ||
+      budget.remaining !== budget.limit - budget.used ||
+      !a || a.additionalCostBRL !== 0 || typeof a.evidence !== 'string' || !a.evidence.trim() ||
       a.mandateId !== daily.mandateId || a.participantId !== daily.participantId ||
       !Number.isFinite(Date.parse(a.expiresAt)) || Date.parse(a.expiresAt) <= now ||
-      Date.parse(a.expiresAt) > Date.parse(daily.expiresAt) ||
+      Date.parse(a.expiresAt) > dailyEnd ||
       a.commandFingerprint !== preparationFingerprint(config.prepareCommand) ||
       typeof budget.remaining !== 'number' || !Number.isFinite(budget.remaining) ||
       budget.remaining <= 0 || budget.exhausted !== false) throw Error('ECONOMIC_AUTHORITY_REQUIRED');

@@ -30,7 +30,7 @@ console.log(JSON.stringify({ text: 'Resposta local determinística do ciclo 3.',
 const budgetSourceScript = `import { readFileSync, writeFileSync } from 'node:fs';
 const ledger = JSON.parse(readFileSync(process.argv[2], 'utf8'));
 const remaining = Math.max(0, ledger.limit - ledger.used);
-writeFileSync(process.argv[3], JSON.stringify({ exhausted: ledger.used >= ledger.limit, remaining, authorization: ledger.authorization }, null, 2));
+writeFileSync(process.argv[3], JSON.stringify({ limit: ledger.limit, used: ledger.used, exhausted: ledger.used >= ledger.limit, remaining, authorization: ledger.authorization }, null, 2));
 `;
 
 function privateDir(prefix) {
@@ -225,7 +225,7 @@ test('DD-01 local budget ledger and concurrent lock/overlap without duplicate wo
   assert.equal(loser.code, 1);
   assert.equal(loser.result?.status, 'ERROR');
   assert.ok(
-    ['REQUEST_UNCERTAIN', 'CLAIM_UNCONFIRMED'].includes(loser.result?.reason),
+    ['REQUEST_UNCERTAIN', 'CLAIM_UNCONFIRMED', 'SESSION_BUSY'].includes(loser.result?.reason),
     `concurrent loser must remain uncertainty, not a clean denial or a deterministic negative: ${JSON.stringify(loser.result?.reason)}`
   );
 

@@ -18,6 +18,19 @@ export function evidenceStages(localExecutionOk, receipts = null) {
   };
 }
 
+export const requiredTestFiles = [
+  'tests/auth/coop-dd01-economic-evidence.test.mjs',
+  'tests/auth/test_coop_session_custody.py',
+  'tests/auth/test_dd01_checkpoint.py',
+  'tests/auth/coop-dd01-agent-absence.test.mjs',
+  'tests/auth/coop-dd01-budget-lock.test.mjs',
+  'tests/auth/coop-dd01-wake-integration.test.mjs',
+];
+
+export function testCommand(file) {
+  return file.endsWith('.py') ? ['python3', file] : [process.execPath, '--test', file];
+}
+
 function main() {
 const args = process.argv.slice(2);
 const arg = (name, fallback) => {
@@ -34,11 +47,7 @@ const sourceC = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
 const sourceL = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';
 mkdirSync(outDir, { recursive: true });
 
-const testFiles = [
-  'tests/auth/coop-dd01-agent-absence.test.mjs',
-  'tests/auth/coop-dd01-budget-lock.test.mjs',
-  'tests/auth/coop-dd01-wake-integration.test.mjs',
-];
+const testFiles = requiredTestFiles;
 
 const extractJson = text => {
   const start = text.indexOf('{');
@@ -63,7 +72,8 @@ const extractJson = text => {
 };
 
 const runTest = file => {
-  const run = spawnSync(process.execPath, ['--test', file], { encoding: 'utf8', timeout: 120000 });
+  const [command, ...argv] = testCommand(file);
+  const run = spawnSync(command, argv, { encoding: 'utf8', timeout: 120000 });
   return {
     file,
     exit: run.status,
@@ -97,7 +107,7 @@ const budgetOk = Boolean(budget?.summary) &&
   budget.summary.lock.recorded === 1 && budget.summary.lock.contributed === 1 &&
   budget.summary.lock.contributions[sourceL] === 1 && budget.summary.lock.entries === 1 &&
   budget.summary.lock.preparations === 1 && budget.summary.lock.completedJournal === 1 &&
-  (budget.summary.lock.reasons.includes('REQUEST_UNCERTAIN') || budget.summary.lock.reasons.includes('CLAIM_UNCONFIRMED'));
+  (budget.summary.lock.reasons.includes('REQUEST_UNCERTAIN') || budget.summary.lock.reasons.includes('CLAIM_UNCONFIRMED') || budget.summary.lock.reasons.includes('SESSION_BUSY'));
 const integrationOk = Boolean(integration?.summary) &&
   integration.summary.tick_lines === 13 &&
   integration.summary.entries === 2 &&
@@ -127,7 +137,7 @@ const cycle3Ok = budget.summary.budget.ticks.length === 3 &&
   budget.summary.lock.recorded === 1 && budget.summary.lock.contributed === 1 &&
   budget.summary.lock.contributions[sourceL] === 1 && budget.summary.lock.entries === 1 &&
   budget.summary.lock.preparations === 1 && budget.summary.lock.completedJournal === 1 &&
-  (budget.summary.lock.reasons.includes('REQUEST_UNCERTAIN') || budget.summary.lock.reasons.includes('CLAIM_UNCONFIRMED')) &&
+  (budget.summary.lock.reasons.includes('REQUEST_UNCERTAIN') || budget.summary.lock.reasons.includes('CLAIM_UNCONFIRMED') || budget.summary.lock.reasons.includes('SESSION_BUSY')) &&
   budget.summary.lock.statuses.includes('RESULT_RECORDED') && budget.summary.lock.statuses.includes('ERROR') &&
   budget.summary.lock.exits.includes(0) && budget.summary.lock.exits.includes(1) &&
   cycle3.cleanup.temporary_job_removed === true && cycle3.cleanup.processes_remaining.length === 0;
@@ -152,6 +162,8 @@ writeFileSync(join(outDir, 'full-cycle-improvement.log'), log, { mode: 0o600 });
 const cycle5Path = join(outDir, 'cycle5-evaluation-card.json');
 const cycle5 = existsSync(cycle5Path) ? JSON.parse(readFileSync(cycle5Path, 'utf8')) : { status: 'pending_cycle_5' };
 const lockReasons = [...new Set(budget?.summary?.lock?.reasons ?? [])].filter(Boolean);
+const uncertaintyReasons = lockReasons.filter(reason => ['REQUEST_UNCERTAIN','CLAIM_UNCONFIRMED'].includes(reason));
+const sessionContention = lockReasons.includes('SESSION_BUSY');
 const historicalLockReasons = [...new Set(cycle3.summary?.lock?.reasons ?? [])].filter(Boolean);
 
 const localExecutionOk = Boolean(tests.every(test => test.exit === 0) && agentOk && budgetOk && integrationOk && cycle2Ok && cycle3Ok && jobsOk && (!expectClean || clean));
@@ -165,7 +177,7 @@ const full = {
   cycles: {
     1: { status: agentOk ? 'PASS_LOCAL' : 'FAIL', summary: agent?.summary, code: 'tick catch denial mapping + tests/auth/coop-dd01-agent-absence.test.mjs' },
     2: { status: cycle2Ok ? 'PASS_LOCAL_NEW_SCHEDULER_PASSAGE' : 'FAIL', summary: cycle2.conclusion, evidence: cycle2, note: 'new job a0465286d4ae; prior 9329fbb4917f remains valid' },
-    3: { status: cycle3Ok ? 'PASS_LOCAL_BUDGET_NO_DUPLICATE_WITH_UNCERTAIN_GAP' : 'FAIL', summary: budget.summary, evidence: cycle3, note: 'current test summary used for validation; concurrent loser uncertainty is not a clean denial; historical evidence may differ; adapter/config/state temp race fixed' },
+    3: { status: cycle3Ok ? 'PASS_LOCAL_BUDGET_NO_DUPLICATE' : 'FAIL', summary: budget.summary, evidence: cycle3, note: 'Current result distinguishes SESSION_BUSY contention from REQUEST_UNCERTAIN/CLAIM_UNCONFIRMED. Neither is an authority denial; no exactly-once claim.' },
     4: { status: localExecutionOk ? 'PASS_LOCAL_RUNNER' : 'FAIL', summary: { tests, jobsOk, clean, receipts } },
     5: cycle5,
   },
@@ -188,7 +200,7 @@ const full = {
     original_job: 'c35bff0c44a4 untouched/not renewed/duplicated; temporary jobs removed',
   },
   gaps: [
-    'Concurrent loser returned ERROR with REQUEST_UNCERTAIN (current) or CLAIM_UNCONFIRMED (prior evidence); no duplicate/entry leak, but clean-denial/uncertain handling is not proven.',
+    'Concurrent result is classified per current evidence; SESSION_BUSY is contention, REQUEST_UNCERTAIN/CLAIM_UNCONFIRMED remain uncertainty. No exactly-once guarantee.',
         'Synthetic/fixture client/stub; local budget/executor/config; no hosted/Beta/prod, real AI autonomy, or production budget/mandate/executor.',
         'tokens/CPU/memory/billing null; not measured.',
         'No new engine/service/queue/client; Cycle 3 fix reuses existing adapter/client components.',
@@ -196,11 +208,11 @@ const full = {
       evidence_reconciliation: {
         current: { source: 'tests/auth/coop-dd01-budget-lock.test.mjs run', reasons: lockReasons },
         historical: { source: 'review-artifacts/dd01-improvement-v1/cycle3-budget-lock.json', reasons: historicalLockReasons },
-        note: 'Current test reports REQUEST_UNCERTAIN; prior evidence reported CLAIM_UNCONFIRMED. Both are uncertainty markers, not deterministic negatives. The runner previously accepted the historical evidence; it now validates the current test summary and allows either uncertainty marker. No duplicate/entry leak was observed.'
+        note: 'Use current reasons, not the historical receipt: SESSION_BUSY is proven lock contention, not denial or an uncertain write; REQUEST_UNCERTAIN and CLAIM_UNCONFIRMED retain their separate meanings.'
       },
       not_examined: [
         'Real production config/mandate/executor/budget, hosted/Beta/prod, real AI autonomy, production economics.',
-        'Clean-denial/uncertain handling for the concurrent loser: the current output is REQUEST_UNCERTAIN; the prior evidence was CLAIM_UNCONFIRMED. Neither is a proven clean denial.'
+        'Real-world interrupted session recovery; the local owner-death case does not prove all crash intervals or exactly-once.'
       ],
       receipts,
   classification: (localExecutionOk ? 'PASS LOCAL' : 'FAIL LOCAL') + ' no recorte autorizado (Cycle 1/2/3/4); not DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; concurrent-loser clean-denial gap recorded.',
@@ -213,7 +225,7 @@ Parent commit: \`${commit}\`
 
 ## Tests
 - Agent absence: ${agentOk ? 'PASS' : 'FAIL'} — 7 cases, clean AUTHORITY_DENIED/exit 0, zero prepare/contribution/journal.
-- Budget/lock: ${budgetOk ? 'PASS' : 'FAIL'} — budget 2/2 then BUDGET_EXHAUSTED; lock 1/1 no duplicate; loser ERROR with uncertainty reason (${lockReasons.join(', ') || 'unknown'}) recorded as a clean-denial/uncertain gap; no deterministic negative.
+- Budget/lock: ${budgetOk ? 'PASS' : 'FAIL'} — budget 2/2 then BUDGET_EXHAUSTED; lock 1/1 no duplicate; loser ERROR with contention/uncertainty reason (${lockReasons.join(', ') || 'unknown'}) recorded as a clean-denial/uncertain gap; no deterministic negative.
 - Integration: ${integrationOk ? 'PASS' : 'FAIL'} — 13 tick lines, 2 entries, 0 model/human/rework; statuses 7/2/1/1/1/1.
 - Cycle 2 scheduler: ${cycle2Ok ? 'PASS LOCAL NEW' : 'FAIL'} — job a0465286d4ae 3/3, 3 ticks, 1 contribution/2 silence, cleanup/original only.
 - Cycle 3 evidence: ${cycle3Ok ? 'PASS LOCAL + GAP' : 'FAIL'} — budget/lock/no duplicate; current gap reason(s): ${lockReasons.join(', ') || 'unknown'}; historical evidence reason(s): ${historicalLockReasons.join(', ') || 'unknown'}.
@@ -267,7 +279,8 @@ console.log(JSON.stringify({
   parent_commit: commit,
   agent_ok: agentOk, budget_ok: budgetOk, integration_ok: integrationOk, cycle2_ok: cycle2Ok, cycle3_ok: cycle3Ok, jobs_ok: jobsOk, clean,
   receipts: receipts.status,
-  lock_gap: lockReasons,
+  lock_gap: uncertaintyReasons,
+  session_contention: sessionContention,
   artifacts: ['full-cycle-improvement.json', 'full-cycle-improvement.md', 'manifest.json', 'full-cycle-improvement.log'],
 }, null, 2));
 

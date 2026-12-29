@@ -11,6 +11,9 @@ share one admission. Enumerated agents keep the legacy single-work state;
 locally and never normalized.
 """
 from html.parser import HTMLParser
+import fcntl
+from contextlib import contextmanager
+import stat
 import hashlib
 import http.cookiejar
 import json
@@ -293,9 +296,37 @@ def ensure_read_provenance(client, source, agent, mandate_id):
     return pre
 
 
+@contextmanager
+def session_custody(config):
+    # Same stdlib advisory lock as the watcher, held by the actual writer.
+    # Never unlink lock files: process death releases the kernel lock safely.
+    handles = []
+    try:
+        for value in sorted({str(Path(config[key]).absolute()) for key in ('state', 'cookies')}):
+            path = private(value + '.session.lock', False)
+            fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+            handles.append(fd)
+            info = os.fstat(fd)
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077:
+                fail('SESSION_LOCK_INVALID', stage='session')
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                fail('SESSION_BUSY', stage='session')
+        yield
+    finally:
+        for fd in reversed(handles):
+            os.close(fd)
+
+
 def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
     os.umask(0o077)
     config = json.loads(private(config_path).read_text())
+    with session_custody(config):
+        return run_locked(config, config_path, sleep, now, monotonic)
+
+
+def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
     agent = config.get('agent')
     declaration = config.get('declaration')
     purpose = config.get('purpose')

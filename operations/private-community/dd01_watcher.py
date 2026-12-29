@@ -201,11 +201,9 @@ def prepare_receipt(cur, events, state):
         "unproven free/paid inference, no Beta/prod/deploy/merge/new "
         "browser/credentials/infra), the next legitimate action requires a human or "
         "an executor with proven free access. "
-        f"Checkpoint: branch hermes/continuidade-dd01 @ {cur.get('branch','')[:12]}, "
-        "functional f72e03c333c021807ec30af3df8d042af05721ea, "
-        "docs 2fb7720641ca708db9fc17a3ccf9f2c312ff2a03, "
-        "sitrep f70dfb5bb2a5f0db9fc76868bee34d4385f35d6b; "
-        "see HANDOFF/STATUS and the Engineering Close.\n"
+        f"Historical engineering observation: hermes/continuidade-dd01 @ {cur.get('branch','')[:12]}. "
+        "This branch observation is not an operational checkpoint or resume authority. "
+        "A tick requires an explicitly pinned checkpointCommit matching its local repository.\n"
     )
     return event_id, body, material, recorded
 
@@ -318,6 +316,22 @@ def run_tick(config_path, state):
     ))
     if not tick_script.exists():
         log(f'tick script not found: {tick_script}')
+        return 2
+    # Engineering notifications never select the execution revision.
+    try:
+        config = json.loads(Path(config_path).read_text())
+        if not isinstance(config, dict):
+            raise ValueError('CHECKPOINT_REQUIRED')
+        expected = config.get('checkpointCommit')
+        if not isinstance(expected, str) or not re.fullmatch(r'[0-9a-f]{40}', expected):
+            raise ValueError('CHECKPOINT_REQUIRED')
+        repo = tick_script.resolve().parents[2]
+        head = subprocess.run(['git', '-C', str(repo), 'rev-parse', 'HEAD'], capture_output=True, text=True)
+        dirty = subprocess.run(['git', '-C', str(repo), 'status', '--porcelain'], capture_output=True, text=True)
+        if head.returncode or dirty.returncode or head.stdout.strip() != expected or dirty.stdout.strip():
+            raise ValueError('CHECKPOINT_MISMATCH')
+    except (OSError, ValueError, TypeError) as error:
+        log(f'checkpoint refused: {error}')
         return 2
     p = subprocess.run(['node', str(tick_script), '--config', config_path],
                        capture_output=True, text=True)
