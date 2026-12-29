@@ -387,6 +387,10 @@ O aditivo estratégico de consultoria foi registrado somente no Roadmap/backlog 
 
 **Atualização de bytes:** `de61a97` substitui `9614826` para contrarrevisão; separa segredo do pedido de token operacional, preserva o prazo do convite e evita falso conflito de recuperação causado por mandatos sem contribuição. Manifesto v2 e evidências no HANDOFF. Beta sem alteração.
 
+## DD-01 — passagem agendador -> vigia -> tick (29/12)
+
+Cronjob temporário isolado `9329fbb4917f` (every 1m, repeat 3, no_agent, deliver local) chamou o vigia real com base isolada/`--tick-only`/cycle ID; o vigia carregou janela/orçamento/mandato e chamou o tick existente; o tick usou cliente HTTP/ALE/Despachante/executor determinístico/confirmation/Journal. Três execuções: primeira `RESULT_RECORDED` com contribution/entryId `22222222-2222-4222-8222-303617b97302`, janela 03:01:22.064Z–03:11:23.065Z, orçamento remaining 100/exhausted false; seguintes `NO_ELIGIBLE_TASK` sem contribuição/duplicação. Stub counts admissions 1, claims 1, contribute 1, confirm 2, recover 1, entries 1; Journal completed/nativeCooperation; writeUncertain false. 0 modelo/0 humano durante os ticks; rework 0; tokens/CPU/memória/faturamento null; R$0 incremental. Job temporário 3/3 completed, removido; wrapper/proof removidos; ps limpo; lista final só com `c35bff0c44a4`, intacto/legítimo. Classificação: seis camadas locais PASS LOCAL; autonomia de IA real/operação hospedada OUT OF SCOPE/NÃO DEMONSTRADO; PASS LOCAL DO DESPERTAR DETERMINÍSTICO INTEGRADO no recorte, não DD-01 integral. Artefatos: `review-artifacts/dd01-wake-scheduler-v1/` e harness `tests/auth/coop-dd01-scheduler-passage-harness.mjs`; parent/code commit `b226f4b`; commit/recibo final lidos remotamente após push/post. Próximo ato: config/mandato/executor/orçamento reais e contrarrevisão final GPT/Sol; só então teste hospedado/externo autorizado.
+
 
 
 
