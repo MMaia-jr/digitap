@@ -824,3 +824,10 @@ Novo teste integrado `coop-dd01-wake-integration` 1/1 PASS, wall 24.309 s, 13 li
 - Ciclo 5 final: runner/full-cycle/receipts/verification/commit de verificação pendentes de leitura remota; contrarrevisão GPT/Sol solicitada, sem resposta externa observada neste ambiente.
 - Classificação: PASS LOCAL Cycles 1–4; not DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; concurrent-loser clean-denial gap recorded; R$0 incremental; sem Beta/prod/deploy/merge/credenciais/Astra/Codex/subagentes.
 - Próximo ato: postar no máximo um recibo na PR #46 e um aprendizado na Issue #16; ler de volta; criar commit pequeno de verificação com SHA do pai/IDs dos recibos; ler SHA/remoto final; final report/classificação.
+
+
+## DD-01 — Fechamento final / verificação (29/12)
+
+- Recibos/aprendizado postados e lidos de volta: PR #46 #8174077315 e Issue #16 #8174077785. Final runner ok=true com jobs finais (só c35bff0c44a4, repeat 15/144, last 01:15:53, next 01:25:53, ok), receipts POSTED_READBACK, parent 37f1884; full-cycle/manifest/log/regenerados.
+- Verificação: commit pequeno pendente (não pode conter seu próprio SHA); registrar parent 37f1884, IDs/URLs dos recibos, hashes de full-cycle/manifest/card/jobs/receipts; depois commit/push e leitura do SHA/remoto final.
+- Classificação: PASS LOCAL C1–C5 no recorte autorizado; not DD-01 integral; real config/mandate/executor/budget, hosted/Beta/prod, real AI/hosted autonomy OUT OF SCOPE/NOT DEMONSTRATED; gap clean-denial/uncertain do perdedor concorrente; contrarrevisão GPT/Sol não obtida neste ambiente; R$0 incremental; sem Beta/prod/deploy/merge/credentials/Astra/Codex/subagents. Próximo: config/mandato autoritativo, contrarrevisão final GPT/Sol, teste real/hospedado autorizado.
