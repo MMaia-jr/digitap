@@ -1,9 +1,9 @@
 {
   "schema": "dd01-card-vivo-manifest/1",
-  "createdAt": "2026-12-29T06:25:58Z",
-  "implementationCommit": "394899ceb707ae55316b364e5942478fa0d51810",
-  "implementationTree": "b6e9222cd022cd81d8e9ebf04db42cf505e8714a",
-  "deliveryCommit": "394899ceb707ae55316b364e5942478fa0d51810 / tree b6e9222cd022cd81d8e9ebf04db42cf505e8714a (commit de implementação); este registro é docs após a entrega",
+  "createdAt": "2026-12-29T06:45:41Z",
+  "implementationCommit": "1926319194c13d2c2ba4995decbade336144e144",
+  "implementationTree": "f6e8c532be70ae4ea4c9c5ff63b17e6b9a9836d3",
+  "deliveryCommit": "1926319194c13d2c2ba4995decbade336144e144 / tree f6e8c532be70ae4ea4c9c5ff63b17e6b9a9836d3 (commit de implementação); este registro é docs após a entrega",
   "base": {
     "astraHead": "11925c1ea572e8d4ded640d5035dbf216b59fffc",
     "astraFunctional": "c71e260ab3e87123bd0ff1f18c9a44349730b9b9",
@@ -41,6 +41,7 @@
     "routes": {
       "/": 200,
       "/cartao-vivo": 200,
+      "/cuidar-de-nos": 200,
       "/encontros": 200,
       "/biblioteca-acoes": 200,
       "/atividades": 200
@@ -48,6 +49,8 @@
     "cause": "HTTP 500 anterior era o resolvedor Turbopack falhar em next/package.json com node_modules symlink fora do workspace; corrigido com o perfil Webpack existente. Não era falha de autenticação/RLS; sem desabilitação de autenticação ou alteração de RLS.",
     "fallback": "review-artifacts/dd01-vivo/cartao-vivo.html (representação estática legível/recuperável da nova experiência)",
     "pageSource": "src/app/cartao-vivo/page.tsx",
+    "realizationPage": "src/app/cuidar-de-nos/page.tsx",
+    "realizationContent": "src/lib/cuidar-de-nos-content.ts",
     "homeSource": "src/app/page.tsx",
     "serverRunning": true,
     "serverUrl": "http://127.0.0.1:3215",
@@ -55,7 +58,7 @@
     "browserUsed": false,
     "visualAssessment": false,
     "accessibilityAssessment": false,
-    "note": "HTTP/content/navigation validados com curl; sem navegador automatizado; avaliação visual/a11y manual pendente."
+    "note": "HTTP/content/navigation validados com curl; sem navegador automatizado; avaliação visual/a11y manual pendente. Decisão persistida não demonstrada: sem Supabase/auth/banco local; /meu-espaco/ideia exige login/banco; página não cria botão operacional nem segundo mecanismo."
   },
   "metrics": {
     "startedAtLocal": "2026-12-29T05:53:00Z",
@@ -72,10 +75,11 @@
     "recovery": "same identifier; no new task/duplication",
     "autonomy": "deterministic/static; manual activation; cron unchanged",
     "validation": {
-      "checkedAt": "2026-12-29T06:25:58Z",
+      "checkedAt": "2026-12-29T06:45:41Z",
       "routes": {
         "/": 200,
         "/cartao-vivo": 200,
+        "/cuidar-de-nos": 200,
         "/encontros": 200,
         "/biblioteca-acoes": 200,
         "/atividades": 200
@@ -86,14 +90,28 @@
           "Conhecer o DigItap",
           "Pedir ajuda",
           "Encontrar um caminho",
-          "Exemplo ilustrativo"
+          "Realização atual",
+          "Cuidar de Nós"
         ],
         "/cartao-vivo": [
           "Você chegou à Praça.",
           "Conhecer a comunidade",
           "Aprofundar: versões, proveniência, evidências e limites",
           "id=cartao-limites",
-          "aria-labelledby=cartao-limites"
+          "aria-labelledby=cartao-limites",
+          "Ver a realização Cuidar de Nós",
+          "Realização local de desenvolvimento"
+        ],
+        "/cuidar-de-nos": [
+          "Cuidar de Nós",
+          "Melhorar a chegada",
+          "Nenhuma decisão registrada",
+          "fluxo existente de decisões",
+          "Detalhes técnicos",
+          "Leitura para inteligências",
+          "pronto_para_conferir",
+          "6726c22d1ed51ec34cc122a03f782aed4d07738f75b9411c5fdf1a5d2faa57ae",
+          "8176756253"
         ],
         "/encontros": [
           "indisponíveis"
@@ -109,6 +127,17 @@
       "browserUsed": false,
       "humanTime": "not measured (no telemetry); no human observation in this validation",
       "additionalCost": "R$0 additional contracted/observed; tokens/billing not measured"
+    },
+    "ciclo2": {
+      "implementationCommit": "1926319194c13d2c2ba4995decbade336144e144",
+      "implementationTree": "f6e8c532be70ae4ea4c9c5ff63b17e6b9a9836d3",
+      "page": "/cuidar-de-nos",
+      "decisionPersistence": "not demonstrated: no local Supabase/auth/banco; dd01-pg17 is generic PostgreSQL 17.11, not the app profile; /meu-espaco/ideia requires login/banco; page has no operational decision button and creates no second mechanism",
+      "browser": false,
+      "visualAssessment": false,
+      "newAutomatedTest": false,
+      "typecheck": "only preexisting fixture errors in coop-ale-real-service.database.test.ts",
+      "classification": "LOCAL_DELIVERY_PARTIAL"
     }
   },
   "limitations": [
@@ -121,25 +150,36 @@
     "conteúdo do cartão estático/determinístico, não saída de modelo",
     "UI servida em loopback HTTP, mas sem navegador/automação; avaliação visual/a11y manual pendente",
     "tempo humano/token/faturamento não medidos; ausência de telemetria não é custo zero medido",
-    "contrarrevisão GPT/Sol pendente; sem autoprova do próprio código"
+    "contrarrevisão GPT/Sol pendente; sem autoprova do próprio código",
+    "persistência/reaparecimento de decisão não demonstrada: sem Supabase/auth/banco local; dd01-pg17 é Postgres genérico 17.11, não perfil do app; /meu-espaco/ideia exige login/banco; página não cria botão operacional nem segundo mecanismo",
+    "página nova/alterada sem teste automatizado; validação HTTP/content/links; sem navegador/visual/a11y/observação humana",
+    "Muse pode julgar a experiência humana, mas a observação/julgamento humano está pendente"
   ],
-  "nextStep": "Contrarcrevisão GPT/Sol e leitura do recibo/aprendizado; depois, revisar com uma pessoa comum sem conhecimento de programação/IA e registrar os marcos 5 s/15 s/30 s de compreensão, intenção e primeira ação, se houver. Só então decidir com autoridade competente sobre a Experiência 2 — O DigItap pensa — com modelo local já instalado, autorização explícita, escopo delimitado e custo zero comprovado. Não abrir segundo ciclo/Beta/produção/cron sem autorização nova.",
+  "nextStep": "Contrarcrevisão focal GPT/Sol e leitura do recibo/aprendizado; Muse/Marcos podem julgar a experiência humana; depois, revisar com uma pessoa comum sem conhecimento de programação/IA e registrar os marcos 5 s/15 s/30 s/180 s de compreensão, intenção e primeira ação, se houver. Só então decidir com autoridade competente sobre a Experiência 2 — O DigItap pensa — com modelo local já instalado, autorização explícita, escopo delimitado e custo zero comprovado. A persistência de decisão só seria validada com Supabase/auth/banco local autorizado; não abrir segundo ciclo/Beta/produção/cron sem autorização nova.",
   "files": {
     "package.json": {
       "sha256": "eef8fb7558c7219d5f4f8c46389a4c23e58fde7da62ba6eaa88c4985b15d90d5",
       "bytes": 1792
     },
     "src/app/page.tsx": {
-      "sha256": "c4f0957163610520412dbb25a3a4f8cc811eb3fed59bbeb70bbd22530eae34a7",
-      "bytes": 13274
+      "sha256": "d83a21bda6e95bee1d450edb5e9d461c7f4c4c983ed42ae7e0446cc133264e2a",
+      "bytes": 13636
     },
     "src/app/cartao-vivo/page.tsx": {
-      "sha256": "fc99afb3efdeb444f4dd2e870f66a9c26f9695228e6e6e599ce992ffdd582021",
-      "bytes": 6061
+      "sha256": "6b997c6ae78c525a40e058942b0585ea8a892673fdee263d761569fa6b2f2d42",
+      "bytes": 6160
+    },
+    "src/app/cuidar-de-nos/page.tsx": {
+      "sha256": "105650ab9022986959ed6ff029e580b5ac85a4943be9dd0ad17753581a6f10eb",
+      "bytes": 8017
     },
     "src/lib/card-vivo-content.ts": {
       "sha256": "4400c88187d8e06252bf82646f639679ac7a548447d5d0aa8a99dd1bdbd19f1f",
       "bytes": 17189
+    },
+    "src/lib/cuidar-de-nos-content.ts": {
+      "sha256": "cb2f1a6cfdd7f1330936e276ea03d324cb98d164f996ec19a04838b1617e409a",
+      "bytes": 6849
     },
     "src/components/HomeMultimedia.module.css": {
       "sha256": "719f3ee604ce0a52c097fe1e871e8e32634875fc5bb2a42db23629a9216e58da",
@@ -150,12 +190,16 @@
       "bytes": 13581
     },
     "review-artifacts/dd01-vivo/cartao-vivo.html": {
-      "sha256": "e8cbb75811568807fb8537ce2707d230b4d1282860f31ad6eeb5ab15b62ab00d",
-      "bytes": 22314
+      "sha256": "c3e71db27181aa719a3e2e670bcc905556daf428cd52516cba54215a1bc738e5",
+      "bytes": 22461
+    },
+    "review-artifacts/dd01-vivo/cartao-vivo-muse.png": {
+      "sha256": "6726c22d1ed51ec34cc122a03f782aed4d07738f75b9411c5fdf1a5d2faa57ae",
+      "bytes": 58748
     },
     "review-artifacts/dd01-vivo/evidence.json": {
-      "sha256": "6284d74e9303e5966e7dadcd4647fe2b28297cf6e6d7c48048bbf5f04c8edff9",
-      "bytes": 8977
+      "sha256": "209c8618bfef4f0a047655aea995db6f324987c000ccfa48c89aa2812147f643",
+      "bytes": 12145
     },
     "review-artifacts/dd01-vivo/pr50-receipt.md": {
       "sha256": "c66d08e10596430d1f6004c5e84d8f76349e18685937cef9148f6374a94200e3",
@@ -166,16 +210,16 @@
       "bytes": 3290
     },
     "sitrep/CARD_VIVO_CLOSE.md": {
-      "sha256": "0b1882dee78cce6420efe93b0ac968cbf4de5dc460dd62e499b41c0207431fac",
-      "bytes": 10923
+      "sha256": "ebc54f3278af19801205ea97b96d87579b79ac0965e7a05c162d864e111341f2",
+      "bytes": 15083
     },
     "sitrep/HANDOFF.md": {
-      "sha256": "89332880d02b90be3a89d76b52490a982ce68025348f62cb3bd4d4b58e5ba91c",
-      "bytes": 283344
+      "sha256": "e5a537d90ffe36377110f781e69a6afb5f5043525e1b3c09587922a9f747f769",
+      "bytes": 284301
     },
     "sitrep/STATUS_REPORT.md": {
-      "sha256": "532f7ec9be3d14e564c091911bef1d27ba3a15b9fd47625540cab32f29ad56ca",
-      "bytes": 82601
+      "sha256": "36a1014b759d2b0c8f657558f9f7d085786f8425b43f61000333129d4df69d7a",
+      "bytes": 83503
     }
   }
 }

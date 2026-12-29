@@ -483,3 +483,9 @@ Novo teste integrado `coop-dd01-wake-integration` 1/1 PASS, wall 24.309 s, 13 li
 - Métricas: 153 s local; tempo humano não medido; 1 prompt/0 intermediárias/1 decisão/0 inferências pagas; R$0 adicional contratado/observado, tokens/faturamento não medidos; GitHub sem dependência operacional; Astra 0; recuperação mesmo ID/sem duplicação.
 - Artefatos: `review-artifacts/dd01-vivo/`, `sitrep/CARD_VIVO_CLOSE.md`; SHA/tree final no commit/PR #50/relatório.
 - Próximo: GPT/Sol, leitura do recibo/aprendizado, revisão por quem não participou da construção e decisão sobre a Experiência 2; sem segundo ciclo/Beta/produção/cron sem autorização nova.
+
+## Ciclo 2 — Cuidar de Nós (29/12)
+
+- Page/content `src/app/cuidar-de-nos/*`; links na Chegada/Cartão; estática regerada 22.461 B; imagem Muse preservada (`cartao-vivo-muse.png`, SHA `6726c22d…57ae`). Commit `1926319194c13d2c2ba4995decbade336144e144` / árvore `f6e8c532be70ae4ea4c9c5ff63b17e6b9a9836d3`.
+- `/`, `/cartao-vivo`, `/cuidar-de-nos` 200; links/conteúdo/“Realização local de desenvolvimento” validados; typecheck só erros preexistentes do fixture antigo; página compila; sem navegador/visual/a11y/teste automatizado/observação humana.
+- Impedimento: sem Supabase/auth/banco local; `dd01-pg17` é Postgres genérico 17.11, não perfil do app; `/meu-espaco/ideia` exige login/banco. Persistência de decisão **não demonstrada**; página não cria botão operacional nem segundo mecanismo. `LOCAL_DELIVERY_PARTIAL`; não DD-01 integral; GPT/Sol pendente; Muse pode julgar.
