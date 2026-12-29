@@ -1,3 +1,9 @@
+## Retomada vigente — assimilação Hermes · 29/12/2026
+
+Base `9953a21`; funcional `c71e260`. Entrada única: [Engineering Close da assimilação](../review-artifacts/dd01-reconciliation/reconciliation-report.md#assimilação-da-contrarrevisão-hermes--29122026), `assimilation-evidence.json` e manifesto adjacente. Economia/runner corrigidos, lock de kernel no escritor Python, checkpoint do vigia pinado na cópia versionada. Rota real + serviço/SQL/PostgreSQL17 + ALE/Journal qualificados localmente; autenticação/mandatos sintéticos e Request/Response em processo, sem servidor HTTP/IA real.
+
+Próximo ato: Hermes contrarrevisa os bytes publicados; preserve parecer de autoria como declaração sem corroboração individual, não falsidade demonstrada. Não aplicar a cópia do vigia ao cron privado sem autorização específica. #50 segue no HEAD antigo; integrar história exige decisão de merge. Perfil local completo/autenticação e operação hospedada não foram habilitados. Sem repetir baterias, Beta, mandatos históricos ou inferência para aguardar. Fronteiras e erros corrigidos estão no Close; registros abaixo são históricos.
+
 ## Retomada vigente — Astra sobre composição Hermes · 29/12/2026
 
 Candidata `candidate/astra-dd01-native-20261229`, base Hermes `3797da1`, ENG `85d5f20` preservada como `6b45961`. [Engineering Close incremental](../review-artifacts/dd01-reconciliation/reconciliation-report.md#retomada-astra--incremento-nativo-local-29122026) e `native-increment-evidence.json` são a entrada desta rodada. Guards econômicas e estágios de recibo corrigidos; 4 contraprovas locais PASS, incluindo Cartão Vivo com retomada em outro processo. Hermes contrarrevisa, GPT/Sol homologa. Sem operação hospedada/IA real.

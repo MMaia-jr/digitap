@@ -1,3 +1,7 @@
+## Estado vigente — assimilação Hermes · 29/12/2026
+
+PARTIAL global; correções locais qualificadas e rota POST/serviço/SQL reais ligados ao ALE/Journal em PostgreSQL descartável. Contenção de sessão separada de incerteza; morte do escritor libera lock de kernel. Vigia versionado corrigido, cron privado intocado. Autoria declarada e conta técnica distinguidas, sem assinatura fabricada. [Evidência e residuais](../review-artifacts/dd01-reconciliation/reconciliation-report.md#assimilação-da-contrarrevisão-hermes--29122026). Contrarrevisão pendente; DD-01, IA autônoma e curadoria coletiva não declarados concluídos. Beta/produção intocadas.
+
 ## Estado vigente — incremento nativo local · 29/12/2026
 
 PASS LOCAL focal: orçamento explícito antes de comandos, separação execução/publicação/aceite e Cartão Vivo sintético recuperado após reinício sem duplicação. Evidências e riscos: [fechamento incremental](../review-artifacts/dd01-reconciliation/reconciliation-report.md#retomada-astra--incremento-nativo-local-29122026). Contrarrevisão Hermes pendente; #50 permanece no HEAD antigo; Beta/produção intocadas. DD-01 coletivo e despertar de IA NÃO DEMONSTRADOS nesta rodada. Retomada pelo [HANDOFF](HANDOFF.md).

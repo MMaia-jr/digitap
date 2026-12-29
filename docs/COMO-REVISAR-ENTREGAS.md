@@ -131,6 +131,7 @@ Sem erro relevante, registre só o limite ou aprendizado útil. Não há novo po
   autorizada, releia no destino e compare o conteúdo com o emitido. Vincule
   URL, versão e, quando pertinente, árvore ou hash. Se a escrita for incerta,
   reconcilie antes de reenviar. Um teste aprovado não certifica publicação.
+- **Quem está atestado?** Separe conta técnica Git/GitHub, executor declarado, autoria intelectual, integração e revisão. Metadado de conta não é assinatura individual da inteligência; ausência de corroboração não comprova falsidade. Preserve a declaração, sua fonte e o limite, sem reescrever histórico.
 - **O que outra pessoa consegue reaplicar?** Preserve autoria, ressalvas e um
   exemplo que ensine a reconhecer o caso em outra entrega. Na celebração do
   ciclo, leve à Fogueira o que ajudou, o que falhou e o que segue desconhecido.

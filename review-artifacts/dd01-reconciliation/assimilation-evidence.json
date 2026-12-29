@@ -1,0 +1,120 @@
+{
+  "schema": "dd01-assimilation-v1",
+  "base": "9953a2137b405d00a2a79902ca2036f157ca9e71",
+  "functionalCommit": "c71e260ab3e87123bd0ff1f18c9a44349730b9b9",
+  "tree": "aa854982e9b5abe0b274f8c4088c40bfee1e11d4",
+  "provenance": {
+    "technicalGitIdentity": "D.Morpheus",
+    "technicalGithubAccount": "MMaia-jr",
+    "executorDeclared": "Astra/Codex",
+    "intellectualAuthorship": "declared for this delta; inherited Hermes bytes preserved",
+    "integrationResponsibility": "Astra/Codex under founder mandate",
+    "independentReviewer": "Hermes; this delta pending review",
+    "individualCryptographicCorroboration": null,
+    "claim": "declaration is not a digital signature; no evidence of falsity inferred from absent corroboration"
+  },
+  "environment": {
+    "node": "22.23.2",
+    "python": "3.14.7",
+    "postgres": "17.12",
+    "subagents": 0,
+    "newInfrastructure": false,
+    "quota": null,
+    "tokens": null,
+    "billing": null
+  },
+  "checks": [
+    {
+      "command": "node --test tests/auth/coop-dd01-economic-evidence.test.mjs",
+      "passed": 3,
+      "failed": 0,
+      "note": "new daily expiry/ledger/relative path cases; aggregation subsequently extended and its one case retested"
+    },
+    {
+      "command": "node --test --test-name-pattern='aggregate includes' tests/auth/coop-dd01-economic-evidence.test.mjs",
+      "passed": 1,
+      "failed": 0,
+      "note": "subset; not an additional unique case; full runner NOT executed"
+    },
+    {
+      "command": "python3 tests/auth/test_coop_session_custody.py",
+      "passed": 3,
+      "failed": 0,
+      "scope": "actual kernel locks; live holder, writer death, symlink denial, no work on contention"
+    },
+    {
+      "command": "python3 tests/auth/test_dd01_checkpoint.py",
+      "passed": 2,
+      "failed": 0,
+      "scope": "versioned watcher; Git/node subprocess simulated; no live cron alteration"
+    },
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 python3 tests/auth/test_coop_daily_http_client.py DailyClientTest.test_approved_claim_and_one_action",
+      "passed": 1,
+      "failed": 0,
+      "red": "NameError config_path after wrapper change; corrected before commit"
+    },
+    {
+      "command": "node --test tests/auth/coop-dd01-budget-lock.test.mjs",
+      "passed": 1,
+      "failed": 0,
+      "durationMs": 9104.476316,
+      "lock": {
+        "concurrentTicks": 2,
+        "recorded": 1,
+        "contributed": 1,
+        "contributions": {
+          "dddddddd-dddd-4ddd-8ddd-dddddddddddd": 1
+        },
+        "entries": 1,
+        "preparations": 1,
+        "completedJournal": 1,
+        "statuses": [
+          "RESULT_RECORDED",
+          "ERROR"
+        ],
+        "reasons": [
+          null,
+          "SESSION_BUSY"
+        ],
+        "exits": [
+          0,
+          1
+        ],
+        "stderr": [
+          "",
+          "ERROR: SESSION_BUSY"
+        ]
+      }
+    },
+    {
+      "command": "DIGITAP_EXISTING_NODE_MODULES=<existing dependency directory> sh operations/private-community/run-continuity-db.sh \"$PWD\" tests/integration/coop-ale-real-service.database.test.ts",
+      "passed": 1,
+      "failed": 0,
+      "durationSeconds": 4.05,
+      "scope": "real POST route + daily service + runtime SQL role/RLS + PostgreSQL17 + ALE/Journal; Request/Response in-process; synthetic owner/auth/gate and grants; one preparation/contribution, recovery same ID, no-task, isolation/revocation assertions"
+    }
+  ],
+  "discardedPrototype": "Node-owner session lock rejected during self-review: parent death does not prove Python writer death. Replaced before publication by kernel flock in actual writer.",
+  "modelInventory": "ollama list available; no inference/model download performed",
+  "watcherInstalledHashObserved": "6c304926f28d0ebf78efbf1fc4634c968ccb30f1c22f6c5163c82d319ba3e71c",
+  "watcherRuntimeModified": false,
+  "hosted": "NOT_EXECUTED",
+  "independentAcceptance": "PENDING",
+  "baselineHashes": {
+    "operations/private-community/coop-daily-http-client.py": "25d30863bdf28a82a97fa2ab6b2d3d2061839f6a8673d055ba17f07131fdffab",
+    "operations/private-community/coop-dd01-tick.mjs": "755aed5f8eb319f08d9f62f9f4585d2154b7ef20279a45cad666b75aa9a1bf7b",
+    "operations/private-community/dd01_watcher.py": "5dd970a34d47b76eacb463fd0f3fee102d1166db0571cd36a911cdbc06bfc999",
+    "tests/auth/coop-dd01-budget-lock.test.mjs": "6077a2f45b8603edf6944851bf52cdf3a90c0dcfe8afb86cbfb549d68722bec3",
+    "tests/auth/coop-dd01-economic-evidence.test.mjs": "4bd597fad43c83688a2661608b2c29b373da6d7e4bfad4da5527177107dcda67",
+    "tools/dd01-full-cycle-runner.mjs": "ee36c1af9393797c45b2edec07679cfdf975536d204bc2665c014ae1433c7390",
+    "docs/COMO-REVISAR-ENTREGAS.md": "1c90b1b2bf1f474b28c932b841004fe35dd522e823de28b903150999657e100e",
+    "sitrep/HANDOFF.md": "219fbe8e9d2cbebe5bde13597e8090fc50e9e4c298cc5aa644e698c176c29d23",
+    "sitrep/STATUS_REPORT.md": "6c1aa152fc4ad221d279b025b0221f74b586d185bccc6afea5253ed0f26c8c9d",
+    "review-artifacts/dd01-reconciliation/reconciliation-report.md": "6756d8edf8e4ecdb5e83a41b1c94af923095ea847fdc601fbac1f18856926019",
+    "operations/private-community/run-continuity-db.sh": "51f633db5949d0d1ceb80feb59061966abf87fbf9c0075b4a8126fc039fbd731",
+    "src/app/api/beta/codex/route.ts": "0ceb96d8563c63ca9bc2abf3d77f02ebbc86d4e41f53b6e93e099000f4224cd9",
+    "src/lib/discussions/codex.server.ts": "7d2aeeff1c92f67e8b118ac535e4c124bc4bf8a38cf621a519608891dab4ded1",
+    "src/lib/discussions/coop-browser-admission.server.ts": "94a3ae11158e67d8c654a45637c49aa53d48bd5a2aabbf2cf737fa78a4cc39d3"
+  }
+}

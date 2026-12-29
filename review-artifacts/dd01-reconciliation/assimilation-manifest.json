@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "operations/private-community/coop-daily-http-client.py",
+      "sha256": "e9a223a20ef3b600b4aa77c77c31b2e7ed33de8e74b7c030890fc02f7a9ceab4"
+    },
+    {
+      "path": "operations/private-community/coop-dd01-tick.mjs",
+      "sha256": "b576df0f6d2a5c21828da2ab96ff3c84a66d93835477f563a950ffc995a8685e"
+    },
+    {
+      "path": "operations/private-community/dd01_watcher.py",
+      "sha256": "447215a32529ad50af070a359a2bceb0774da86f80b1b22fb7599c1a412ae0df"
+    },
+    {
+      "path": "tests/auth/coop-dd01-budget-lock.test.mjs",
+      "sha256": "f5831d346af47cccd938d72fa680e84253fcd87f4cb27421039f72038c857693"
+    },
+    {
+      "path": "tests/auth/coop-dd01-economic-evidence.test.mjs",
+      "sha256": "1458bd05837682ea69ccd7b1008268adebb0c40ad3bae86e6e32d30fd28d2151"
+    },
+    {
+      "path": "tests/auth/test_coop_session_custody.py",
+      "sha256": "66ef38cd07bfa1dd9710a6506b41b5912b5ecee91e8a6149d4c776bab4ce9bfd"
+    },
+    {
+      "path": "tests/auth/test_dd01_checkpoint.py",
+      "sha256": "ee9b501b897541dc2da1a5ffbb29110e5f6921303b3bf9b8e824e58d0428b3f5"
+    },
+    {
+      "path": "tests/integration/coop-ale-real-service.database.test.ts",
+      "sha256": "60dbbad81eb1a0f45bbac242f2ef1d190ca90d491382f4030c594488fa3f8689"
+    },
+    {
+      "path": "tools/dd01-full-cycle-runner.mjs",
+      "sha256": "c1eb64bbe61a7dc7cccecfa194f42acf405d828d8fd0ae5abb98eac1c395d655"
+    },
+    {
+      "path": "docs/COMO-REVISAR-ENTREGAS.md",
+      "sha256": "e9b918912f2bfa162fa1de2cda6cbc6e98d8eb7b6b582f49b8af0e6bd13692ae"
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "a2c4ca3c496efb0f2fcc7d55d280d5c4d4eab24c9f6781c3b5b70b405141dd92"
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "cdab027e4d83dbbc4da3724b6af1e4f9beb70641810324530f7937e7c4bd3a5e"
+    },
+    {
+      "path": "review-artifacts/dd01-reconciliation/assimilation-evidence.json",
+      "sha256": "c9c4f9ff96662693b7cfe890d6f07b32e2c807db37c4508cc2a45be026cb7f47",
+      "json": true
+    },
+    {
+      "path": "review-artifacts/dd01-reconciliation/reconciliation-report.md",
+      "sha256": "212a7446b7b23bae3065470529ff44f4e0ed254961b61e6ab491c7466e196346"
+    },
+    {
+      "path": "operations/private-community/run-continuity-db.sh",
+      "sha256": "51f633db5949d0d1ceb80feb59061966abf87fbf9c0075b4a8126fc039fbd731"
+    },
+    {
+      "path": "src/app/api/beta/codex/route.ts",
+      "sha256": "0ceb96d8563c63ca9bc2abf3d77f02ebbc86d4e41f53b6e93e099000f4224cd9"
+    },
+    {
+      "path": "src/lib/discussions/codex.server.ts",
+      "sha256": "7d2aeeff1c92f67e8b118ac535e4c124bc4bf8a38cf621a519608891dab4ded1"
+    },
+    {
+      "path": "src/lib/discussions/coop-browser-admission.server.ts",
+      "sha256": "94a3ae11158e67d8c654a45637c49aa53d48bd5a2aabbf2cf737fa78a4cc39d3"
+    }
+  ]
+}
