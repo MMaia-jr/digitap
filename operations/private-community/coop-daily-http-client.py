@@ -15,6 +15,7 @@ import hashlib
 import http.cookiejar
 import json
 import os
+import uuid
 from pathlib import Path
 import re
 import sys
@@ -71,13 +72,17 @@ def private(path, existing=True):
 
 def save(path, data):
     path = private(path, False)
-    temporary = path.with_suffix(path.suffix + '.tmp')
-    fd = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    with os.fdopen(fd, 'w') as output:
-        json.dump(data, output, sort_keys=True)
-        output.flush()
-        os.fsync(output.fileno())
-    os.replace(temporary, path)
+    temporary = path.with_name(f"{path.name}.{os.getpid()}.{uuid.uuid4().hex}.tmp")
+    try:
+        fd = os.open(temporary, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        with os.fdopen(fd, 'w') as output:
+            json.dump(data, output, sort_keys=True)
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 def cookie_digest(client, name):

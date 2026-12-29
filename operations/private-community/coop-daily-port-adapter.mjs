@@ -1,5 +1,6 @@
 import { spawnSync } from 'node:child_process';
-import { lstatSync, mkdirSync, writeFileSync } from 'node:fs';
+import { lstatSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -31,9 +32,9 @@ export function createHermesClient({
   privateDirectory(workdir);
   const cookies = join(workdir, 'cookies.txt');
   const state = join(workdir, 'state.json');
-  const configPath = join(workdir, 'config.json');
 
   function run(payload, mandateId, source) {
+    const runConfigPath = join(workdir, `config-${randomUUID()}.json`);
     const config = {
       origin: clientOrigin,
       agent,
@@ -47,17 +48,21 @@ export function createHermesClient({
     };
     if (mandateId) config.mandateId = mandateId;
     if (source) config.source = source;
-    writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
-    const result = spawnSync(python, [clientScript, configPath], { encoding: 'utf8', timeout: 20000 });
-    if (result.error) throw Error('TRANSPORT_UNAVAILABLE');
-    if (result.status !== 0) {
-      let out = null;
-      try { out = JSON.parse(result.stdout); } catch { throw Error('CLIENT_OUTPUT_INVALID'); }
-      if (out?.status !== 'BLOCKED') throw Error('CLIENT_OUTPUT_INVALID');
-      if (out.reason === 'ADMISSION_DENIED' || out.reason === 'ADMISSION_REVOKED') throw Error('AUTHORITY_DENIED');
-      throw Error(out.reason || 'CLIENT_BLOCKED');
+    writeFileSync(runConfigPath, JSON.stringify(config), { mode: 0o600 });
+    try {
+      const result = spawnSync(python, [clientScript, runConfigPath], { encoding: 'utf8', timeout: 20000 });
+      if (result.error) throw Error('TRANSPORT_UNAVAILABLE');
+      if (result.status !== 0) {
+        let out = null;
+        try { out = JSON.parse(result.stdout); } catch { throw Error('CLIENT_OUTPUT_INVALID'); }
+        if (out?.status !== 'BLOCKED') throw Error('CLIENT_OUTPUT_INVALID');
+        if (out.reason === 'ADMISSION_DENIED' || out.reason === 'ADMISSION_REVOKED') throw Error('AUTHORITY_DENIED');
+        throw Error(out.reason || 'CLIENT_BLOCKED');
+      }
+      try { return JSON.parse(result.stdout); } catch { throw Error('CLIENT_OUTPUT_INVALID'); }
+    } finally {
+      rmSync(runConfigPath, { force: true });
     }
-    try { return JSON.parse(result.stdout); } catch { throw Error('CLIENT_OUTPUT_INVALID'); }
   }
 
   function confirm(result) {
