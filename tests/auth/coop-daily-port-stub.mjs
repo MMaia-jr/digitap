@@ -58,7 +58,13 @@ const server = http.createServer((req, res) => {
   }
   if (url.pathname === '/__admin/tasks' && req.method === 'POST') {
     readBody().then(body => {
-      const source = JSON.parse(body).source;
+      const data = JSON.parse(body);
+      if (data.clear === true) {
+        tasks.length = 0;
+        json(200, { tasks });
+        return;
+      }
+      const source = data.source;
       if (!tasks.includes(source)) tasks.push(source);
       json(200, { tasks });
     });
