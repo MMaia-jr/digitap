@@ -54,8 +54,8 @@ function executeLocal(config, prompt, timeout) {
   if (config.executor === 'Hermes') {
     env.HERMES_HOME = config.profileDir;
     const result = cliResult(config.cli, ['chat', '--cli', '--provider', 'ollama', '-m', config.model,
-      '--ignore-rules', '--oneshot', '--max-turns', '1', '--run-budget',
-      String(Math.floor(timeout / 1000)), '--query-file', '-', '-Q', '--source', 'tool'],
+      '--ignore-rules', '--oneshot', '--max-turns', '1', '--in', config.profileDir,
+      '--query-file', '-', '-Q', '--source', 'tool'],
     prompt, env, config.profileDir, timeout, config.diagnosticFile);
     return { text: result.stdout.trim(),
       sessionId: /session_id:\s*([0-9a-f-]{36})/i.exec(result.stderr)?.[1] || null,
@@ -105,7 +105,8 @@ export function prepareCognitiveLocal(config, input, execute = executeLocal, now
   if (config.executor === 'Hermes') {
     const profileConfig = join(config.profileDir, 'config.yaml');
     const expected = 'model:\n  default: qwen2.5-coder:3b\n  provider: ollama\n' +
-      '  base_url: http://127.0.0.1:11434/v1\nplatform_toolsets:\n  cli: []\n' +
+      '  base_url: http://127.0.0.1:11434/v1\nagent:\n  run_budget_seconds: 90\n' +
+      'platform_toolsets:\n  cli: []\n' +
       'fallback_providers: []\n';
     if (!existsSync(profileConfig)) saveRawOnce(profileConfig, expected);
     const stat = lstatSync(profileConfig);
@@ -113,6 +114,11 @@ export function prepareCognitiveLocal(config, input, execute = executeLocal, now
       !(stat.mode & 0o077) && readFileSync(profileConfig, 'utf8') === expected &&
       !existsSync(join(config.profileDir, '.env')), 'COGNITIVE_PROFILE_SCOPE');
   }
+  // The installed shared gateway currently routes this isolated profile into
+  // the default conversation. Do not claim work or invoke inference until the
+  // owner demonstrates a corrected route with a distinct session receipt.
+  need(config.executor !== 'Hermes' || execute !== executeLocal,
+    'HERMES_PROFILE_ROUTING_UNVERIFIED');
   privateDir(dirname(config.resultDir));
   privateDir(config.resultDir);
   const binding = sha(JSON.stringify([config.executor, config.model, config.agent,

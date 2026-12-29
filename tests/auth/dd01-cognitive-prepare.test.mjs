@@ -62,3 +62,13 @@ test('resultado incerto e escopo divergente não autorizam nova chamada', () => 
     assert.equal(readdirSync(join(dir, 'results')).length, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('perfil Hermes sem rota comprovada não reivindica trabalho nem executa modelo', () => {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'dd01-cognitive-')); chmodSync(dir, 0o700);
+  try {
+    const { config, input } = fixture(dir, 'Hermes', id(1), id(2), id(7));
+    assert.throws(() => prepareCognitiveLocal(config, input),
+      /HERMES_PROFILE_ROUTING_UNVERIFIED/);
+    assert.equal(new StateStore(config.journalDir).read().seq, 0);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
