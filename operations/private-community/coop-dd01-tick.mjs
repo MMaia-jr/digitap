@@ -33,13 +33,27 @@ if (!configPath || !isAbsolute(configPath)) {
 
 const config = readJson(configPath);
 const at = new Date().toISOString();
-const noveltySeen = Boolean(config.noveltyFile && existsSync(config.noveltyFile));
+const cycleId = process.env.DD01_CYCLE_ID || null;
+const daily = readJson(config.dailyDispatchPath);
+const window = {
+  startsAt: daily.startsAt ?? null,
+  expiresAt: daily.expiresAt ?? null,
+  mandateId: daily.mandateId ?? null,
+};
 const budget = config.budgetFile && existsSync(config.budgetFile) ? readJson(config.budgetFile) : null;
 const budgetExhausted = Boolean(budget && (budget.exhausted === true || Number(budget.remaining) <= 0));
 const revoked = Boolean(config.revokeFile && existsSync(config.revokeFile));
+const noveltySeen = Boolean(config.noveltyFile && existsSync(config.noveltyFile));
+const budgetInfo = budget ? {
+  exhausted: budget.exhausted === true,
+  remaining: budget.remaining ?? null,
+} : null;
 const base = {
   at,
   tick: 'dd01-wake',
+  cycleId,
+  window,
+  budget: budgetInfo,
   dailyDispatchPath: config.dailyDispatchPath,
   noveltySeen,
   budgetExhausted,

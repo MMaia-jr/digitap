@@ -20,7 +20,7 @@ import sys
 import time
 from pathlib import Path
 
-BASE = Path('/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-cron')
+BASE = Path(os.environ.get('DD01_BASE', '/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-cron'))
 REPO = Path('/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-work/repo')
 STATE = BASE / 'state.json'
 LOCK = BASE / 'watcher.lock'
@@ -326,7 +326,7 @@ def run_tick(config_path, state):
     if p.returncode != 0:
         log(f'tick failed exit={p.returncode}: {p.stderr.strip()[:500]}')
         return p.returncode
-    log(f'tick completed: {config_path}')
+    log(f"tick completed: {config_path} cycle={os.environ.get('DD01_CYCLE_ID') or '-'} exit={p.returncode}")
     return 0
 
 
@@ -342,6 +342,7 @@ def main():
     except BlockingIOError:
         log('another run holds the lock; skipping')
         return 0
+    tick_only = '--tick-only' in args
     try:
         tick_arg = None
         if '--tick' in args:
@@ -355,9 +356,13 @@ def main():
             rc = run_tick(tick_arg, state)
             if rc != 0:
                 return rc
+            if tick_only:
+                return 0
             # The operational tick is local. Continue only with engineering
             # coordination (no automatic receipt for the tick itself).
             return run_once(state)
+        if tick_only:
+            return 0
         return run_once(state)
     finally:
         fcntl.flock(lock_f, fcntl.LOCK_UN)
