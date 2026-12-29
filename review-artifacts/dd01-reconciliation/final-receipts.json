@@ -1,0 +1,98 @@
+{
+  "schema": "dd01-reconciliation-final-receipts-v1",
+  "status": "PREPARED_FOR_VERIFICATION",
+  "scope": "Reconciliar a PR #50 com a main vigente, preservar ENGs/patrimônio, corrigir a ressalva técnica local e publicar candidata única em branch de revisão, sem merge/deploy/operação hospedada.",
+  "generated_at": "2026-12-29T04:55:00.000Z",
+  "remote_readback": {
+    "main": "95be1f733daf6660ba2252ef209ba7d0f9d06f69",
+    "original_candidate_branch": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+    "pr50_head": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+    "pr46_head": "e13dd8376df403985fff63c875b81207e5e22366",
+    "pr46_merge": "4fcf6c1517ad6eb9079950793feed4fe23eced76",
+    "base_dd01": "7b030d2d294bfffc2d0441c95a33260bb446057f",
+    "merge_base_main_original_candidate": "bfafa4cdce4bed76989c3683dfeb9af2ad72b438",
+    "reconciliation_branch": "candidate/reconciled-20261229",
+    "reconciliation_commit": "b8ef048d3f5558eae39b59ce1a7f79d69fbfcaf7",
+    "reconciliation_tree": "1ee5789c565e9f96e73c05a9d495437b2a84e03a"
+  },
+  "candidate_net": {
+    "files_changed": 614,
+    "insertions": 70515,
+    "deletions": 679,
+    "original_candidate_commits_after_merge_base": 306,
+    "main_commits_after_merge_base": 35,
+    "merge_base": "bfafa4cdce4bed76989c3683dfeb9af2ad72b438",
+    "base_dd01_ancestor_of_main": false,
+    "base_dd01_ancestor_of_original_candidate": true
+  },
+  "preservation": {
+    "ENG_01_12": "preservadas/normalizadas; nenhuma ENG reescrita automaticamente",
+    "AGENTS_MD": "unificado com o texto principal da main e o princípio de continuidade da candidata",
+    "norte_do_produto_e_contexto_maestro": "preservados; aplicados sem substituição indiscriminada",
+    "sitrep_handoff_status": "unificados com o fechamento 29/12 da candidata e a documentação da main; duplicatas removidas",
+    "dragon_dreaming_fogueira_memoria_viva": "preservados",
+    "REL_01_PoWth_REC_01_MCTC_01": "preservados",
+    "complementaridade_automacao_cognicao_autorizacao_humana": "incluídas da main 0368f75/95be1f7",
+    "economia_por_resultado_aceito": "incluídas da main 95be1f7/03e44ef",
+    "aprendizagem_transmissao_executores": "preservados",
+    "protocolos_continuidade_parada_retomada": "preservados",
+    "ALE_Despachante_Journal_cliente_http_universal_vigia_agendamento": "preservados",
+    "seguranca_dependencias_configuracoes": "preservadas; sem alteração de produção/Beta"
+  },
+  "cycles": {
+    "1": "PASS_LOCAL — agent absence 7/7 AUTHORITY_DENIED/exit 0; zero prepare/contribution/journal.",
+    "2": "PASS_LOCAL_NEW_SCHEDULER — job a0465286d4ae 3/3, 3 ticks, 1 contribution/2 silence, cleanup/original only.",
+    "3": "PASS_LOCAL_BUDGET_NO_DUPLICATE_WITH_UNCERTAIN_GAP — budget 2/2 then BUDGET_EXHAUSTED; lock 1/1 no duplicate; loser ERROR with uncertainty; no clean denial proven.",
+    "4": "PASS_LOCAL_RUNNER — runner reads current tests/evidence/jobs/cleanup and regenerates full-cycle/manifest/log.",
+    "5": "Cartão #16 preservado; avaliação humana final; sem gate obrigatório de Hermes."
+  },
+  "technical_residual": {
+    "current_reason": "REQUEST_UNCERTAIN",
+    "prior_reason": "CLAIM_UNCONFIRMED",
+    "classification": "Incerteza legítima do executor concorrente, não negativa determinística; sem duplicata/entry leak; clean-denial/uncertain handling não provado. Houve defeito de verificação/receita: o runner aceitava evidência histórica CLAIM_UNCONFIRMED e não validava a saída atual REQUEST_UNCERTAIN. Corrigido o menor delta no runner e no teste; a semântica de incerteza permanece.",
+    "minimal_delta": [
+      "tools/dd01-full-cycle-runner.mjs",
+      "tests/auth/coop-dd01-budget-lock.test.mjs"
+    ],
+    "counterproof": "tests/auth/coop-dd01-budget-lock.test.mjs (exit 0) + full-cycle runner (current reasons REQUEST_UNCERTAIN; historical CLAIM_UNCONFIRMED; no duplicate/entry leak).",
+    "not_converted": "Incerteza não foi convertida em negativa definitiva nem em PASS limpo."
+  },
+  "evidence_reconciliation": {
+    "current": {
+      "source": "tests/auth/coop-dd01-budget-lock.test.mjs",
+      "reason": "REQUEST_UNCERTAIN",
+      "status": "ERROR",
+      "exit": 1,
+      "duplicate": false
+    },
+    "historical": {
+      "source": "review-artifacts/dd01-improvement-v1/cycle3-budget-lock.json",
+      "reason": "CLAIM_UNCONFIRMED",
+      "status": "ERROR",
+      "exit": 1,
+      "duplicate": false
+    },
+    "note": "Ambos são marcadores de incerteza; não são negativa determinística. O runner anterior usava a evidência histórica; agora valida o resumo atual e aceita qualquer um dos dois marcadores. Nenhuma duplicata/entry leak observada."
+  },
+  "constraints": {
+    "additional_cost": "R$ 0",
+    "astra": "não acionado",
+    "codex": "não acionado",
+    "subagents": "não acionados",
+    "merge": false,
+    "rebase_destructive": false,
+    "force_push": false,
+    "history_rewrite": false,
+    "deploy": false,
+    "hosted_operation": false,
+    "beta_change": false,
+    "production_change": false
+  },
+  "next": [
+    "Ler e aceitar o recebimento de publicação na PR #50.",
+    "Registrar método/assinatura das quatro executores na Issue #16, se desejado.",
+    "Avaliação humana final; sem gate obrigatório de Hermes.",
+    "Contrarirevision GPT/Sol independente, quando autorizado."
+  ],
+  "classification": "PASS LOCAL na reconciliação autorizada; não DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; incerteza concorrente registrada; sem merge/deploy/operação hospedada; R$ 0."
+}
