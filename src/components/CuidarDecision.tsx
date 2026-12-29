@@ -13,7 +13,7 @@ const endpoint = '/api/cuidar-de-nos/decisao';
 
 export function CuidarDecision() {
   const [decision, setDecision] = useState<CaringDecision | null>(null);
-  const [choice, setChoice] = useState<CaringChoice>('aceitar');
+  const [choice, setChoice] = useState<CaringChoice | ''>('');
   const [note, setNote] = useState('');
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
@@ -26,6 +26,7 @@ export function CuidarDecision() {
     if (!response.ok) throw Error('READ_UNAVAILABLE');
     const body = await response.json() as { decision: CaringDecision };
     setDecision(body.decision);
+    setChoice(body.decision.choice ?? '');
     return body.decision;
   }
   useEffect(() => {
@@ -34,13 +35,14 @@ export function CuidarDecision() {
       if (!response.ok) throw Error('READ_UNAVAILABLE');
       const body = await response.json() as { decision: CaringDecision };
       setDecision(body.decision);
+      setChoice(body.decision.choice ?? '');
     }).catch(() => setMessage('Não foi possível consultar sua decisão. Tente recarregar.'))
       .finally(() => setLoading(false));
   }, []);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!decision || working) return;
+    if (!decision || !choice || working) return;
     setWorking(true); setMessage('');
     try {
       const response = await fetch(endpoint, { method: 'POST', credentials: 'same-origin',
@@ -49,6 +51,7 @@ export function CuidarDecision() {
       if (response.ok) {
         const body = await response.json() as { decision: CaringDecision };
         setDecision(body.decision);
+        setChoice(body.decision.choice ?? '');
         setMessage('Sua decisão privada foi registrada. Ela permanecerá após recarregar.');
       } else if (response.status === 409) {
         await read();
@@ -64,7 +67,11 @@ export function CuidarDecision() {
   }
 
   if (loading) return <p role="status">Consultando sua decisão…</p>;
-  if (login) return <p><Link href="/login">Entre na sua conta</Link> para registrar uma decisão privada.</p>;
+  if (login) return <p>
+    Cada ambiente tem sua própria sessão; o acesso a outro ambiente não entra aqui.{' '}
+    <Link href="/login">Entre na conta deste ambiente</Link> ou{' '}
+    <Link href="/recuperar-acesso">recupere o acesso</Link> para registrar sua decisão privada.
+  </p>;
   if (!decision) return <p role="alert">{message || 'Decisão indisponível.'}</p>;
   return <div>
     {decision.choice ? <p role="status"><strong>Sua decisão:</strong> {labels[decision.choice]}.
@@ -75,7 +82,8 @@ export function CuidarDecision() {
       <fieldset disabled={working}>
         <legend>{decision.choice ? 'Revisar minha decisão' : 'Tomar uma decisão'}</legend>
         <label htmlFor="cuidar-choice">O que você decide?</label>
-        <select id="cuidar-choice" value={choice} onChange={event => setChoice(event.target.value as CaringChoice)}>
+        <select id="cuidar-choice" required value={choice} onChange={event => setChoice(event.target.value as CaringChoice | '')}>
+          <option value="">Escolha sua decisão</option>
           {Object.entries(labels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select>
         <label htmlFor="cuidar-note">Motivo ou correção necessária (opcional)</label>
