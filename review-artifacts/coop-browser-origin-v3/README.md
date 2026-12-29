@@ -1,0 +1,1 @@
+Último delta focal: transação de pedido fixa READ COMMITTED antes da consulta; retry da mesma sessão com participante divergente recebe conflito, sem novo pedido. Revisar junto ao pacote origin-v2. O schema hospedado existente tem UNIQUE(session_digest); nenhum DDL novo.

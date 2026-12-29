@@ -108,3 +108,12 @@ it('encontra a iniciativa comum pela Praça sem duplicar a atividade',async()=>{
  expect(screen.getByRole('link',{name:'Fórum demonstrativo'}).getAttribute('href')).toBe('/iniciativa/project');
  expect(mocks.initiatives).toHaveBeenCalledWith([snapshot.id]);
 });
+
+it('integra a paisagem ASCII sem substituir a entrada e a descoberta existentes', async () => {
+ mocks.list.mockResolvedValue([snapshot]); render(await Home());
+ expect(screen.getByRole('region', {name:'Território, memória e possibilidades'})).toBeTruthy();
+ expect(screen.getByRole('link', {name:'Explorar'}).getAttribute('href')).toBe('#explorar');
+ expect(screen.getByRole('link',{name:'Continuar meu trabalho'}).getAttribute('href')).toBe('/meu-espaco');
+ expect(screen.getByRole('link', {name:snapshot.titulo}).getAttribute('href')).toBe('/atividade/'+snapshot.id);
+ expect(screen.getByRole('heading', {level:1})).toBeTruthy();
+});

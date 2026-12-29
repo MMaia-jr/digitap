@@ -1,0 +1,518 @@
+{
+  "schemaVersion": 1,
+  "scope": "MVP-01",
+  "asOf": "2026-12-11T11:43:02.456690+00:00",
+  "manualUpdate": true,
+  "objective": {
+    "text": "Conhecimento → decisão → ação → realização → aprendizagem → nova ação, na candidata existente do DigItap.",
+    "sources": [
+      "plan"
+    ]
+  },
+  "decision": {
+    "text": "Implementar primeiro a visão read-only de realização; depois a entrada por intenção, preservando a candidata, o ASCII e as decisões humanas.",
+    "sources": [
+      "human"
+    ],
+    "authorRole": "Fundador; autoria nominal não confirmada",
+    "date": "11/12/2026 (referência declarada)",
+    "scope": "Incremento A local; não confirma a última decisão global das demais frentes."
+  },
+  "fronts": [
+    {
+      "id": "branding",
+      "title": "Branding",
+      "summary": "Identidade ASCII compartilhada; composição ainda aguarda avaliação humana.",
+      "sources": [
+        "branding",
+        "remote"
+      ],
+      "states": [
+        {
+          "dimension": "prepared",
+          "status": "verificado",
+          "detail": "Composição e tokens presentes na candidata.",
+          "sources": [
+            "branding"
+          ]
+        },
+        {
+          "dimension": "executed",
+          "status": "verificado",
+          "detail": "Incremento visual executado localmente.",
+          "sources": [
+            "branding"
+          ]
+        },
+        {
+          "dimension": "technical",
+          "status": "verificado",
+          "detail": "448 testes de componentes e build PASS no checkpoint visual; não é prova de usabilidade.",
+          "sources": [
+            "branding"
+          ]
+        },
+        {
+          "dimension": "main",
+          "status": "pendente",
+          "detail": "PRs #19 e #20 Draft; não comprovam integração na main.",
+          "sources": [
+            "remote"
+          ]
+        },
+        {
+          "dimension": "human",
+          "status": "pendente",
+          "detail": "Nenhum aceite humano comprovado para este recorte.",
+          "sources": [
+            "branding",
+            "human"
+          ]
+        },
+        {
+          "dimension": "usage",
+          "status": "pendente",
+          "detail": "Utilidade em uma jornada real ainda não demonstrada.",
+          "sources": [
+            "cycle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend e experiência",
+      "summary": "Página e navegação preservadas; HTTP não comprova uso autenticado.",
+      "sources": [
+        "branding"
+      ],
+      "states": [
+        {
+          "dimension": "prepared",
+          "status": "verificado",
+          "detail": "Superfícies visuais preparadas no frontend existente.",
+          "sources": [
+            "branding"
+          ]
+        },
+        {
+          "dimension": "executed",
+          "status": "parcial",
+          "detail": "26 rotas verificadas por HTTP; 11 dinâmicas não instanciadas.",
+          "sources": [
+            "branding"
+          ]
+        },
+        {
+          "dimension": "technical",
+          "status": "verificado",
+          "detail": "Typecheck, lint e build PASS do incremento visual anterior.",
+          "sources": [
+            "branding"
+          ]
+        },
+        {
+          "dimension": "main",
+          "status": "pendente",
+          "detail": "Candidata local difere da main; o recibo não comprova integração compartilhada.",
+          "sources": [
+            "branding"
+          ]
+        },
+        {
+          "dimension": "human",
+          "status": "pendente",
+          "detail": "Nenhum aceite humano comprovado para este recorte.",
+          "sources": [
+            "branding",
+            "human"
+          ]
+        },
+        {
+          "dimension": "usage",
+          "status": "pendente",
+          "detail": "Utilidade em uma jornada real ainda não demonstrada.",
+          "sources": [
+            "cycle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memory",
+      "title": "Memória e continuidade",
+      "summary": "PR #8 e Connect são patrimônio da candidata, não jornada privada homologada.",
+      "sources": [
+        "cycle",
+        "remote"
+      ],
+      "states": [
+        {
+          "dimension": "prepared",
+          "status": "verificado",
+          "detail": "Contratos e cenário de ciclo preparados.",
+          "sources": [
+            "cycle"
+          ]
+        },
+        {
+          "dimension": "executed",
+          "status": "parcial",
+          "detail": "Ciclo coberto por contratos locais; cenário físico não executado.",
+          "sources": [
+            "cycle"
+          ]
+        },
+        {
+          "dimension": "technical",
+          "status": "parcial",
+          "detail": "47 testes locais no ciclo registrado; não comprovam persistência real.",
+          "sources": [
+            "cycle"
+          ]
+        },
+        {
+          "dimension": "main",
+          "status": "pendente",
+          "detail": "PR #8 permanece Draft.",
+          "sources": [
+            "remote"
+          ]
+        },
+        {
+          "dimension": "human",
+          "status": "pendente",
+          "detail": "Sem homologação humana de memória → atividade → nova sessão.",
+          "sources": [
+            "cycle"
+          ]
+        },
+        {
+          "dimension": "usage",
+          "status": "pendente",
+          "detail": "Utilidade em uma jornada real ainda não demonstrada.",
+          "sources": [
+            "cycle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cooperation",
+      "title": "Cooperação",
+      "summary": "Negociação é patrimônio separado; não inferir cooperação real.",
+      "sources": [
+        "remote",
+        "cycle"
+      ],
+      "states": [
+        {
+          "dimension": "prepared",
+          "status": "parcial",
+          "detail": "PR #10 disponível como fonte de código de cooperação.",
+          "sources": [
+            "remote"
+          ]
+        },
+        {
+          "dimension": "executed",
+          "status": "nao-confirmado",
+          "detail": "Execução integral da cooperação nesta candidata não confirmada neste recorte.",
+          "sources": [
+            "remote"
+          ]
+        },
+        {
+          "dimension": "technical",
+          "status": "nao-confirmado",
+          "detail": "Consulta de PR não é prova de Auth, frontend ou segurança física.",
+          "sources": [
+            "remote"
+          ]
+        },
+        {
+          "dimension": "main",
+          "status": "pendente",
+          "detail": "PR #10 permanece Draft.",
+          "sources": [
+            "remote"
+          ]
+        },
+        {
+          "dimension": "human",
+          "status": "pendente",
+          "detail": "Aceite humano de cooperação não demonstrado.",
+          "sources": [
+            "cycle"
+          ]
+        },
+        {
+          "dimension": "usage",
+          "status": "pendente",
+          "detail": "Utilidade em uma jornada real ainda não demonstrada.",
+          "sources": [
+            "cycle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Segurança e autoridade",
+      "summary": "DOG-E02 permanece bloqueado; não impede preparar interfaces sem delegação.",
+      "sources": [
+        "human",
+        "native",
+        "prep"
+      ],
+      "states": [
+        {
+          "dimension": "prepared",
+          "status": "verificado",
+          "detail": "Diagnóstico individual e continuação nativa preparados localmente.",
+          "sources": [
+            "prep"
+          ]
+        },
+        {
+          "dimension": "executed",
+          "status": "parcial",
+          "detail": "Resultado físico anterior preservado; prova do consumidor permanece bloqueada.",
+          "sources": [
+            "native"
+          ]
+        },
+        {
+          "dimension": "technical",
+          "status": "parcial",
+          "detail": "Regressões locais da preparação PASS; falta prova física do consumidor.",
+          "sources": [
+            "prep"
+          ]
+        },
+        {
+          "dimension": "main",
+          "status": "nao-confirmado",
+          "detail": "Não há evidência de integração desse recorte de segurança na main.",
+          "sources": [
+            "prep"
+          ]
+        },
+        {
+          "dimension": "human",
+          "status": "bloqueado",
+          "detail": "DOG-E02 permanece bloqueado; nenhuma execução privada por agentes foi habilitada.",
+          "sources": [
+            "human"
+          ]
+        },
+        {
+          "dimension": "usage",
+          "status": "pendente",
+          "detail": "Jornada privada autorizada ainda não homologada.",
+          "sources": [
+            "cycle"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evidence",
+      "title": "Evidências e homologação",
+      "summary": "Recibos técnicos preservados com limites de ambiente e versão.",
+      "sources": [
+        "branding",
+        "prep",
+        "remote"
+      ],
+      "states": [
+        {
+          "dimension": "prepared",
+          "status": "verificado",
+          "detail": "Recibos e hashes selecionados disponíveis.",
+          "sources": [
+            "branding",
+            "prep"
+          ]
+        },
+        {
+          "dimension": "executed",
+          "status": "parcial",
+          "detail": "Verificações locais realizadas; navegador continua sem homologação.",
+          "sources": [
+            "branding"
+          ]
+        },
+        {
+          "dimension": "technical",
+          "status": "verificado",
+          "detail": "Recibo diferencia compilação, HTTP, navegador e persistência.",
+          "sources": [
+            "branding"
+          ]
+        },
+        {
+          "dimension": "main",
+          "status": "pendente",
+          "detail": "PRs #18, #19 e #20 Draft nesta consulta.",
+          "sources": [
+            "remote"
+          ]
+        },
+        {
+          "dimension": "human",
+          "status": "pendente",
+          "detail": "Nenhum aceite humano comprovado para este recorte.",
+          "sources": [
+            "branding",
+            "human"
+          ]
+        },
+        {
+          "dimension": "usage",
+          "status": "pendente",
+          "detail": "Utilidade em uma jornada real ainda não demonstrada.",
+          "sources": [
+            "cycle"
+          ]
+        }
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "id": "dog",
+      "title": "DOG-E02 permanece bloqueado",
+      "consequence": "Leitura privada delegada e execução privada por agentes não estão habilitadas. Preparar interfaces e revisar documentos continua possível.",
+      "sources": [
+        "human"
+      ]
+    },
+    {
+      "id": "physical",
+      "title": "Jornada privada sem homologação física",
+      "consequence": "A prova do consumidor nativo permanece bloqueada; Auth, migrations descartáveis e persistência após nova autenticação não são demonstradas por testes de componentes.",
+      "sources": [
+        "native",
+        "cycle"
+      ]
+    },
+    {
+      "id": "visual",
+      "title": "Navegador e aceite visual pendentes",
+      "consequence": "HTTP e build não demonstram teclado, mobile, leitor de tela nem utilidade humana.",
+      "sources": [
+        "branding"
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "id": "private-gate",
+      "from": "memory",
+      "to": "security",
+      "reason": "Demonstrar o ciclo privado depende de sessão autorizada e continuação física própria; nenhuma delegação é necessária ao fluxo manual.",
+      "sources": [
+        "cycle",
+        "prep"
+      ]
+    },
+    {
+      "id": "visual-gate",
+      "from": "frontend",
+      "to": "evidence",
+      "reason": "Aceite visual depende de navegação observada e avaliação humana; testes técnicos não o substituem.",
+      "sources": [
+        "branding",
+        "human"
+      ]
+    }
+  ],
+  "nextActions": [
+    {
+      "id": "review",
+      "title": "Revisar esta projeção e suas fontes",
+      "permission": "Leitura permitida à sessão editorial",
+      "detail": "Conferir objetivo, estados e limites deste recorte. A consulta não grava nem executa ações.",
+      "sources": [
+        "human"
+      ]
+    },
+    {
+      "id": "physical-next",
+      "title": "Preparar a prova nativa ainda pendente",
+      "permission": "Autorização humana necessária para execução física",
+      "detail": "Reutilizar a preparação existente e os recursos preservados. Não repetir ingresso, correção de chave ou bootstrap já encerrados. Esta tela não executa a operação.",
+      "sources": [
+        "prep",
+        "native",
+        "human"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "plan",
+      "label": "Roadmap Mestre — precedência MVP-01",
+      "path": "sitrep/PROJECT_PLAN.md",
+      "kind": "documental",
+      "locator": "Precedência vigente — MVP-01; 10/12/2026",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "sha256": "64956dacd9e1bac796bd95976d12dee48ab816b7fc20a3390c54cfa7455438c9"
+    },
+    {
+      "id": "human",
+      "label": "Instrução humana selecionada",
+      "path": "operations/megazord-01/beta-integrada-01-20261209/work/operations/productive-memory/mvp-01/ux-realization-01/sources/human-decision.md",
+      "kind": "decisao-humana",
+      "locator": "Trechos e escopo da autorização local A",
+      "version": "sessão de 11/12/2026; trecho selecionado",
+      "sha256": "a12114e283e35c03559d157f0d8c235f9d4e30428d461a7d2f275a8af58e1917"
+    },
+    {
+      "id": "remote",
+      "label": "Consulta compartilhada das PRs",
+      "path": "operations/megazord-01/beta-integrada-01-20261209/work/operations/productive-memory/mvp-01/ux-realization-01/sources/remote-check.json",
+      "kind": "remoto",
+      "locator": "pullRequests: state/draft/mergedAt; observedOn",
+      "version": "consulta 11/12/2026; main f051df0",
+      "sha256": "97f1369ba543ad29e2897a7f1706e3248c5e185a0204375369937c80eeb7497b"
+    },
+    {
+      "id": "branding",
+      "label": "Branding compartilhado — recibo",
+      "path": "operations/megazord-01/beta-integrada-01-20261209/work/operations/productive-memory/mvp-01/branding-system-01/receipt.json",
+      "kind": "tecnica",
+      "locator": "status, tests.regressions, levels, preservation",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "sha256": "3cc61ac76e449e4129aeb15ff3f61a0127405bd41c53c72d0781974c29741c3e"
+    },
+    {
+      "id": "cycle",
+      "label": "Ciclo produtivo — preparação e limites",
+      "path": "operations/productive-memory/mvp-01/receipt.json",
+      "kind": "documental",
+      "locator": "tests.cycle, nativeProofResult, status",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "sha256": "52e2a2a78116a653125068b680124f95c468808991e503feb4da5479e3654acf"
+    },
+    {
+      "id": "native",
+      "label": "Prova nativa — resultado físico preservado",
+      "path": "operations/megazord-01/beta-integrada-01-20261209/work/operations/productive-memory/mvp-01/physical/remaining/resume/key-fix/native-proof/receipt.json",
+      "kind": "tecnica",
+      "locator": "status, asOf, tests",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "sha256": "f6b44da3e32da72d29ab6970207ef7519bd322ea31dece091c4a278d1cc5f733"
+    },
+    {
+      "id": "prep",
+      "label": "Continuação nativa — preparação local",
+      "path": "operations/megazord-01/beta-integrada-01-20261209/work/operations/productive-memory/mvp-01/physical/remaining/resume/key-fix/native-proof/preparation-receipt.json",
+      "kind": "tecnica",
+      "locator": "status, tests; preparação não executa operação",
+      "version": "f90ad06eb22240f1c58187021898c7c2d4324ad2",
+      "sha256": "0a3be42237364e05c5dcddd7d27b6c07da578536c9ad70f7bc4bc9929161901a"
+    }
+  ]
+}

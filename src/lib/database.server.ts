@@ -1,23 +1,35 @@
 import 'server-only';
-import { Pool,type PoolClient,type PoolConfig } from 'pg';
+import { qualificationIngress, qualifyDetailTransaction } from './sql-tls-observation.mjs';import { Pool,type PoolClient,type PoolConfig } from 'pg';
 import { isIP } from 'node:net';
 import { X509Certificate } from 'node:crypto';
+import { userClient } from './supabase/server';
 export type Sql=Pick<PoolClient,'query'>;
 export type Transaction=<T>(operation:(client:Sql)=>Promise<T>)=>Promise<T>;
 let pool:Pool|undefined;
+let cooperationPool:Pool|undefined;
 function invalidConfig():never{throw new Error('Configuração PostgreSQL indisponível ou não autorizada.');}
-function databaseConfig():PoolConfig{
+function databaseConfig(cooperation=false):PoolConfig{
  // Never retain URL parser errors: their input property can contain credentials.
  try{
-  const raw=process.env.SUPABASE_DB_URL;
+  const raw=cooperation?process.env.DIGITAP_COOP_DB_URL:process.env.SUPABASE_DB_URL;
   if(!raw||raw!==raw.trim()||/[\s?#]/.test(raw))return invalidConfig();
   const url=new URL(raw);
   if(!['postgres:','postgresql:'].includes(url.protocol)||!url.username||!url.password||!url.hostname||!url.port||url.pathname==='/'||!url.pathname||url.search||url.hash)return invalidConfig();
+  if(cooperation){
+   const login=decodeURIComponent(url.username);
+   if(process.env.NODE_ENV==='production'&&url.hostname.toLowerCase().endsWith('.pooler.supabase.com')){
+    const publicUrl=new URL(process.env.NEXT_PUBLIC_SUPABASE_URL??'');
+    const reference=/^([a-z0-9]{20})\.supabase\.co$/.exec(publicUrl.hostname)?.[1];
+    if(publicUrl.protocol!=='https:'||publicUrl.username||publicUrl.password||publicUrl.port||
+       publicUrl.pathname!=='/'||publicUrl.search||publicUrl.hash||!reference||
+       login!==`digitap_beta_coop.${reference}`)return invalidConfig();
+   }else if(login!=='digitap_beta_coop')return invalidConfig();
+  }
   // pg decodes these values after parsing. Validate encoding before constructing Pool.
   for(const value of [url.username,url.password,url.pathname])decodeURIComponent(value);
   const options:PoolConfig={connectionString:raw,max:4,idleTimeoutMillis:5000,connectionTimeoutMillis:3000};
   if(process.env.NODE_ENV!=='production'){
-   if(url.hostname!=='127.0.0.1'||url.port!==(process.env.DIGITAP_LOCAL_PROFILE==='com01'?'56252':'57652')||url.pathname!=='/postgres'||url.username!=='postgres')return invalidConfig();
+   if(url.hostname!=='127.0.0.1'||url.port!==(process.env.DIGITAP_LOCAL_PROFILE==='mvp01'?'59652':process.env.DIGITAP_LOCAL_PROFILE==='convergencia01'?'58652':process.env.DIGITAP_LOCAL_PROFILE==='com01'?'56252':'57652')||url.pathname!=='/postgres'||(!cooperation&&url.username!=='postgres'))return invalidConfig();
   }else{
    const allowed=process.env.SUPABASE_DB_ALLOWED_ENDPOINT;
    if(!allowed||allowed!==allowed.trim()||/[\s?#]/.test(allowed))return invalidConfig();
@@ -44,6 +56,14 @@ function databasePool(){
  }
  return pool;
 }
+function agentDatabasePool(){
+ const options=databaseConfig(true);
+ if(!cooperationPool){
+  try{cooperationPool=new Pool(options);}catch{return invalidConfig();}
+  cooperationPool.on('error',()=>{/* Requests fail safely; never log connection credentials. */});
+ }
+ return cooperationPool;
+}
 
 export const withTransaction:Transaction=async operation=>{
  const client=await databasePool().connect();let discard=false;
@@ -53,4 +73,75 @@ export const withTransaction:Transaction=async operation=>{
  }catch(error){try{await client.query('rollback');}catch{discard=true;}throw error;}
  finally{client.release(discard);}
 };
-export async function closeDatabasePool(){if(pool){const closing=pool;pool=undefined;await closing.end();}}
+export const withCooperationTransaction:Transaction=async operation=>{
+ const client=await agentDatabasePool().connect();let discard=false;
+ try{
+  await client.query('begin');await client.query("set local statement_timeout='5s'");await client.query("set local lock_timeout='3s'");
+  const {rows:[role]}=await client.query<{
+   session_user:string;current_user:string;rolsuper:boolean;rolbypassrls:boolean;
+  }>(`select session_user,current_user,r.rolsuper,r.rolbypassrls
+      from pg_catalog.pg_roles r where r.rolname=current_user`);
+  if(role?.session_user!=='digitap_beta_coop'||role.current_user!=='digitap_beta_coop'||
+     role.rolsuper||role.rolbypassrls)throw invalidConfig();
+  const result=await operation(client);await client.query('commit');return result;
+ }catch(error){try{await client.query('rollback');}catch{discard=true;}throw error;}
+ finally{client.release(discard);}
+};
+export async function closeDatabasePool(){
+ if(pool){const closing=pool;pool=undefined;await closing.end();}
+ if(cooperationPool){const closing=cooperationPool;cooperationPool=undefined;await closing.end();}
+}
+
+// Used only by the protected deployment's one synthetic activity-detail probe.
+export function protectedDetailTransaction(request: Request, id: string, confirmRaw:()=>void, confirmCommit:()=>void): Transaction | undefined {
+ const env = process.env;
+ const ingress = qualificationIngress(request,env);
+ if (env.VERCEL !== '1' || env.VERCEL_PROJECT_ID !== 'prj_4VYoWBzr1DrF52gD67qTxzL1Lcma' ||
+     !ingress ||
+     !env.DIGITAP_QUALIFICATION_DETAIL_ID || id !== env.DIGITAP_QUALIFICATION_DETAIL_ID) return;
+ const expected = {
+  hostname:env.DIGITAP_QUALIFICATION_SQL_HOST,
+  routingUser:env.DIGITAP_QUALIFICATION_SQL_ROUTING_USER,
+  database:env.DIGITAP_QUALIFICATION_SQL_DATABASE,
+  sessionRole:env.DIGITAP_QUALIFICATION_SQL_SESSION_ROLE,
+  currentRole:env.DIGITAP_QUALIFICATION_SQL_CURRENT_ROLE,
+  marker:env.DIGITAP_QUALIFICATION_SQL_MARKER,
+ };
+ return async operation => {
+  let participant: string | null = null;
+  if (ingress === 'closed') {
+   const {data,error} = await (await userClient()).auth.getUser();
+   const allowed = (env.DIGITAP_BETA_PARTICIPANT_IDS ?? '').split(',').filter(Boolean);
+   if (error || !data.user?.email_confirmed_at || !allowed.includes(data.user.id)) {
+    throw new Error('Beta SQL/TLS qualification refused');
+   }
+   participant = data.user.id;
+  }
+  const client = await databasePool().connect();
+  let confirmed = false;
+  try {
+   const { result } = await qualifyDetailTransaction({
+    client, expected, branch:'detail',
+    detail:async (sql:Sql) => {
+     const detail = await operation(sql);
+     confirmRaw();
+     return detail;
+    },
+    readMarker:async (sql:Sql) => {
+     const {rows} = await sql.query<{ marker:string }>(
+      `select system_identifier::text as marker from pg_catalog.pg_control_system()
+       where $1::uuid is null or exists (
+        select 1 from public.contas_acesso c join public.pessoas_fisicas p on p.conta_id=c.id
+        where c.auth_user_id=$1 and c.situacao='ativa' and c.papel='publicador' and c.organizacao_id is null
+       )`,[participant]);
+     return rows[0]?.marker;
+    },
+   });
+   confirmed = true;
+   confirmCommit();
+   return result;
+  } finally {
+   client.release(!confirmed);
+  }
+ };
+}

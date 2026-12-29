@@ -38,8 +38,7 @@ export async function GET(request: Request, { params }: Context) {
 
 async function mutate(request: Request, method: 'create' | 'update', { params }: Context) {
   const { id } = await params;
-  const postRequest = request.method === 'PATCH' ? new Request(request, { method: 'POST' }) : request;
-  return handleMutation(postRequest, appOrigin(), async input => {
+  return handleMutation(request, appOrigin(), async input => {
     try {
       const plano = method === 'create'
         ? await activities.createExecutionPlan(id, input)
@@ -48,7 +47,7 @@ async function mutate(request: Request, method: 'create' | 'update', { params }:
     } catch (error) {
       translate(error);
     }
-  }, 131072);
+  }, 131072, method === 'update' ? 'PATCH' : 'POST');
 }
 
 export async function POST(request: Request, context: Context) {

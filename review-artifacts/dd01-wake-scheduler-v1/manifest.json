@@ -1,0 +1,75 @@
+{
+  "scope": "DD-01 scheduler passage local",
+  "base": "aa5c6f7",
+  "functional": "4d7db96",
+  "close": "7d3d8f4",
+  "priorVerification": "09b9772",
+  "codePatch": "b226f4b",
+  "mainUpdatedENG": "95be1f7",
+  "priorReceipt": "8172145915",
+  "priorIssueLearning": "8172146226",
+  "temporaryJob": "9329fbb4917f",
+  "originalJob": "c35bff0c44a4",
+  "cleanup": "temporary job/wrapper/proof removed; final cronjob list only original; ps clean",
+  "classification": {
+    "despertar_agendador": "PASS LOCAL",
+    "passagem_vigia": "PASS LOCAL",
+    "integrac_ale_despachante": "PASS LOCAL",
+    "execucao_deterministic_autorizada": "PASS LOCAL",
+    "confirmacao_persistencia": "PASS LOCAL",
+    "retorno_repouso": "PASS LOCAL",
+    "autonomia_ia_real": "OUT OF SCOPE / NÃO DEMONSTRADO",
+    "operacao_hospedada": "OUT OF SCOPE / NÃO DEMONSTRADO",
+    "final": "PASS LOCAL DO DESPERTAR DETERMINÍSTICO INTEGRADO (recorte autorizado); não DD-01 integralmente concluído"
+  },
+  "learning": {
+    "mutirao": "Mutirão de Excelência (Issue #16 comment 8172148801), five questions; no personal ranking; no economic conclusion without measurement",
+    "q1_heritage": "Reuso da composição Astra: tick/cliente/ALE/Despachante/Journal/fixtures/stub/dispatcher, o vigia com run_tick/--tick, e a integração local anterior; sem novo motor.",
+    "q2_sem_ai": "O ciclo agendado -> vigia -> tick -> cliente -> ALE -> Despachante -> executor -> contribuição -> confirmação -> Journal -> repouso foi executado por código determinístico; 0 chamadas de modelo e 0 intervenções humanas durante os ticks.",
+    "q3_humano": "A intervenção humana deixou de ser necessária para o disparo/execução local: o agendamento temporário disparou o vigia/tick sem intervenção humana na janela; a autoridade/mandato sintético e a preparação do fixture/config permaneceram humanas/externas antes do disparo.",
+    "q4_reuse": "Outra inteligência pode reutilizar o harness/repro, o patch do watcher/tick (base isolada, --tick-only, cycle_id, janela/orçamento), a evidência/manifesto, a classificação por camada e a proposta ENG-12/economia por resultado aceito (95be1f7), com um mandato/config reais quando autorizados.",
+    "q5_limitation": "Prova local com mandato sintético, fixture e cliente real; config/mandato/executor/orçamento reais, operação hospedada/Beta/prod e autonomia de IA real não demonstradas; o agendamento temporário foi removido e o original intacto; DD-01 não integralmente concluído."
+  },
+  "files": [
+    {
+      "path": "review-artifacts/dd01-wake-scheduler-v1/cronjob-meta.json",
+      "sha256": "5737b37cb9a9c87fe1f09d7a1c6d64fc26a3602a6b2c171dda00cfd31ee15c06",
+      "bytes": 1319
+    },
+    {
+      "path": "review-artifacts/dd01-wake-scheduler-v1/evidence.json",
+      "sha256": "27419963a64e6f5c8c7ad8c76d51d4186c1c24463cb0ff4f9aeef5a529d00ba1",
+      "bytes": 28430
+    },
+    {
+      "path": "review-artifacts/dd01-wake-scheduler-v1/scheduler-evidence.json",
+      "sha256": "d83578a1c2c221d0b1be2f6ae1e8443a6c91dd1f9efb0968a38e1ee9c6df3cea",
+      "bytes": 34963
+    },
+    {
+      "path": "review-artifacts/dd01-wake-scheduler-v1/scheduler-evidence.md",
+      "sha256": "6b876e0397686fd866461c23af36615379c0968c424eb94a7ae1fa9c2f9f27ef",
+      "bytes": 6441
+    },
+    {
+      "path": "review-artifacts/dd01-wake-scheduler-v1/inputs/tick.json",
+      "sha256": "55b839691d4adc6d7e46f54146fc10fac2190c868c129284a677556a721f69a1",
+      "bytes": 976
+    },
+    {
+      "path": "review-artifacts/dd01-wake-scheduler-v1/inputs/wrapper.sh",
+      "sha256": "2fe7e20219011ccec98e9174fb4a95cd42e0aab7c0f4bdefdd89ca100581b714",
+      "bytes": 892
+    }
+  ],
+  "finalCommitSha": "read back after push",
+  "receiptIds": "posted after commit/push; read back",
+  "finalEvidenceCommit": "61a2f956d7461b160b06764abdb97d83754a82cb",
+  "receipts": {
+    "pr46": 8172654987,
+    "issue16": 8172655262,
+    "pr46Url": "https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8172654987",
+    "issue16Url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8172655262"
+  },
+  "verificationCommit": "3a13089621d628e1af251df89584aa5b321b2e6d (verification commit; final readback after push)"
+}

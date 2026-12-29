@@ -104,7 +104,8 @@ export function createPrivateFileService(deps: Dependencies) {
         let upload: { url: string; token: string };
         try {
           upload = await deps.storage.signedUpload(objectKey);
-        } catch {
+          if (process.env.DIGITAP_BETA_PERIMETER === 'closed') await authorize(actorId, registroId, 'upload');
+        } catch (error) {
           // Compensação apenas do registro pendente recém-criado, jamais do objeto no Storage.
           // Se falhar ou não existir no adaptador, é necessária reconciliação posterior.
           try {
@@ -112,6 +113,7 @@ export function createPrivateFileService(deps: Dependencies) {
           } catch {
             // Não expor detalhes do adaptador nem alegar que a limpeza ocorreu.
           }
+          if (error instanceof PrivateFileError && error.status === 403) throw error;
           throw new PrivateFileError(503, 'Serviço indisponível. Tente novamente.');
         }
         return { arquivoId: file.id, objectKey, uploadUrl: upload.url, uploadToken: upload.token };
@@ -149,6 +151,8 @@ export function createPrivateFileService(deps: Dependencies) {
         if (file.estado !== 'confirmado') throw new PrivateFileError(409, 'Arquivo ainda não confirmado.');
         const expiresIn = 300;
         const signed = await deps.storage.signedRead(file.objectKey, expiresIn);
+        // Revogação durante a chamada externa impede a entrega de uma nova URL.
+        if (process.env.DIGITAP_BETA_PERIMETER === 'closed') await authorize(actorId, file.registroId, 'read');
         return { url: signed.url, expiresIn };
       });
     },

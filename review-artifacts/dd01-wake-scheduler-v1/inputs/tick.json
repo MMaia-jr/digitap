@@ -1,0 +1,17 @@
+{
+  "dailyDispatchPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/daily/daily-dispatch.json",
+  "clientOrigin": "http://127.0.0.1:55165",
+  "declaration": {
+    "provider": "Hermes",
+    "model": "solar-mini-4-5",
+    "version": "current",
+    "environment": "local-cli-macos"
+  },
+  "workdir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/hermes",
+  "purpose": "responder",
+  "prepareText": "Resposta local determinística do despertar agendado.",
+  "prepareCommit": "dddddddddddddddddddddddddddddddddddddddd",
+  "budgetFile": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/budget.json",
+  "resultFile": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/tick-result.json",
+  "logFile": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/tick-log.jsonl"
+}

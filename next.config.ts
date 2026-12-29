@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 const config:NextConfig={
+ distDir:process.env.DIGITAP_MVP01==='1'?'.next-mvp01':'.next',
  poweredByHeader:false,
  logging:{incomingRequests:false,fetches:{fullUrl:false}},
  async headers(){return [{source:'/:path*',headers:[

@@ -4,12 +4,14 @@ import {afterEach, beforeEach, expect, it, vi} from 'vitest';
 import ActivityDetail from '../../src/app/dashboard/atividade/[id]/page';
 import {ActivityError} from '../../src/lib/activities/domain';
 
-const mocks = vi.hoisted(() => ({activity: vi.fn(), profile: vi.fn(), record: vi.fn()}));
+const mocks = vi.hoisted(() => ({activity: vi.fn(), profile: vi.fn(), record: vi.fn(), viewer: vi.fn(), group: vi.fn(), scope: vi.fn()}));
 vi.mock('../../src/lib/activities/service.server', () => ({
   activities: {get: mocks.activity, getRecord: mocks.record},
 }));
 vi.mock('../../src/lib/queries/projects.server', () => ({managedProfile: mocks.profile}));
-vi.mock('../../src/components/Viewer.server', () => ({getViewer: async () => ({kind:'unavailable'})}));
+vi.mock('../../src/components/Viewer.server', () => ({getViewer: mocks.viewer}));
+vi.mock('../../src/lib/discussions/service.server', () => ({projectDiscussion: {availableGroup: mocks.group}}));
+vi.mock('../../src/lib/discussions/coop-browser-admission.server', () => ({browserAdmissionScope: mocks.scope}));
 
 const id = '10000000-0000-4000-8000-000000000001';
 const project = {id: '10000000-0000-4000-8000-000000000002', titulo: 'Projeto fictício'};
@@ -22,6 +24,9 @@ const activity = {
 };
 
 beforeEach(() => {
+  mocks.viewer.mockResolvedValue({kind:'unavailable'});
+  mocks.group.mockResolvedValue(null);
+  mocks.scope.mockReturnValue(undefined);
   mocks.activity.mockResolvedValue(activity);
   mocks.record.mockResolvedValue(null);
   mocks.profile.mockResolvedValue({
@@ -62,4 +67,17 @@ it('opens the private record for an authorised reader without access to the orga
   expect(screen.getByRole('heading',{name:'Registro privado'})).toBeTruthy();
   expect(screen.getByText('Declaração restrita do exercício.')).toBeTruthy();
   expect(screen.queryByRole('link',link)).toBeNull();
+});
+
+it('shows the activity conversation and owner admission links to the editorial owner without private-record flag', async () => {
+  const groupId='10000000-0000-4000-8000-000000000003';
+  mocks.activity.mockResolvedValue({...activity,pode_ler_privado:false,acesso_editorial:true,pode_editar:false});
+  mocks.viewer.mockResolvedValue({kind:'ready',dashboard:'/dashboard/pessoa-fisica',betaOwner:true});
+  mocks.group.mockResolvedValue({id:groupId,nome:'Grupo privado'});
+  mocks.scope.mockReturnValue({activityId:id,projectId:project.id,groupId});
+  await openActivity();
+  expect(screen.getByRole('link',{name:'Ver conversa desta atividade'}).getAttribute('href'))
+    .toBe(`/dashboard/projetos/${project.id}/conversa?grupo=${groupId}&atividade=${id}`);
+  expect(screen.getByRole('link',{name:'Ver pedidos de participação'}).getAttribute('href'))
+    .toBe('/meu-espaco/beta/coop');
 });

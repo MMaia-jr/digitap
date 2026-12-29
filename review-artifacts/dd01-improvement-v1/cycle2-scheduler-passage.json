@@ -1,0 +1,249 @@
+{
+  "scope": "DD-01 cycle 2/5 — new end-to-end scheduler passage (temporary isolated job)",
+  "cycle": "2/5",
+  "status": "PASS LOCAL NEW SCHEDULER PASSAGE",
+  "ready": null,
+  "created_at": "2026-12-29T03:43:57.765Z",
+  "finished_at": "2026-12-29T03:49:36.255Z",
+  "tick_lines": [
+    {
+      "at": "2026-12-29T03:45:35.891Z",
+      "tick": "dd01-wake",
+      "cycleId": "54b5e0ab-c623-4aad-8374-2be9e0a4d0fd",
+      "window": {
+        "startsAt": "2026-12-29T03:43:56.480Z",
+        "expiresAt": "2026-12-29T03:53:57.481Z",
+        "mandateId": "44444444-4444-4444-8444-444444444444"
+      },
+      "budget": {
+        "exhausted": false,
+        "remaining": 100
+      },
+      "dailyDispatchPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-integrated/review-artifacts/dd01-improvement-v1/cycle2-proof/base/daily/daily-dispatch.json",
+      "noveltySeen": false,
+      "budgetExhausted": false,
+      "revoked": false,
+      "status": "RESULT_RECORDED",
+      "contribution": "22222222-2222-4222-8222-303617b97302",
+      "entryId": "22222222-2222-4222-8222-303617b97302",
+      "repeated": null,
+      "observedEntryId": null,
+      "writeUncertain": null,
+      "reason": null
+    },
+    {
+      "at": "2026-12-29T03:47:35.787Z",
+      "tick": "dd01-wake",
+      "cycleId": "aab616bf-147b-4732-835b-e004b2948235",
+      "window": {
+        "startsAt": "2026-12-29T03:43:56.480Z",
+        "expiresAt": "2026-12-29T03:53:57.481Z",
+        "mandateId": "44444444-4444-4444-8444-444444444444"
+      },
+      "budget": {
+        "exhausted": false,
+        "remaining": 100
+      },
+      "dailyDispatchPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-integrated/review-artifacts/dd01-improvement-v1/cycle2-proof/base/daily/daily-dispatch.json",
+      "noveltySeen": false,
+      "budgetExhausted": false,
+      "revoked": false,
+      "status": "NO_ELIGIBLE_TASK",
+      "contribution": null,
+      "entryId": null,
+      "repeated": null,
+      "observedEntryId": null,
+      "writeUncertain": null,
+      "reason": null
+    },
+    {
+      "at": "2026-12-29T03:49:35.864Z",
+      "tick": "dd01-wake",
+      "cycleId": "f0e09377-da07-4a15-905e-265ea2cc3509",
+      "window": {
+        "startsAt": "2026-12-29T03:43:56.480Z",
+        "expiresAt": "2026-12-29T03:53:57.481Z",
+        "mandateId": "44444444-4444-4444-8444-444444444444"
+      },
+      "budget": {
+        "exhausted": false,
+        "remaining": 100
+      },
+      "dailyDispatchPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-integrated/review-artifacts/dd01-improvement-v1/cycle2-proof/base/daily/daily-dispatch.json",
+      "noveltySeen": false,
+      "budgetExhausted": false,
+      "revoked": false,
+      "status": "NO_ELIGIBLE_TASK",
+      "contribution": null,
+      "entryId": null,
+      "repeated": null,
+      "observedEntryId": null,
+      "writeUncertain": null,
+      "reason": null
+    }
+  ],
+  "last_result": {
+    "at": "2026-12-29T03:49:35.864Z",
+    "tick": "dd01-wake",
+    "cycleId": "f0e09377-da07-4a15-905e-265ea2cc3509",
+    "window": {
+      "startsAt": "2026-12-29T03:43:56.480Z",
+      "expiresAt": "2026-12-29T03:53:57.481Z",
+      "mandateId": "44444444-4444-4444-8444-444444444444"
+    },
+    "budget": {
+      "exhausted": false,
+      "remaining": 100
+    },
+    "dailyDispatchPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-integrated/review-artifacts/dd01-improvement-v1/cycle2-proof/base/daily/daily-dispatch.json",
+    "noveltySeen": false,
+    "budgetExhausted": false,
+    "revoked": false,
+    "status": "NO_ELIGIBLE_TASK",
+    "contribution": null,
+    "entryId": null,
+    "repeated": null,
+    "observedEntryId": null,
+    "writeUncertain": null,
+    "reason": null
+  },
+  "conclusion": {
+    "tickExecutions": 3,
+    "contributions": 1,
+    "silenceTicks": 2,
+    "stubContributions": 1,
+    "modelCalls": 0,
+    "humanInterventionsDuringTicks": 0,
+    "rework": 0,
+    "tokensBilling": null,
+    "cpuMemory": null
+  },
+  "final_stub_stats": {
+    "counts": {
+      "admissions": 1,
+      "claims": 1,
+      "contribute": {
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1
+      },
+      "confirm": 2,
+      "recover": 1
+    },
+    "entries": [
+      {
+        "id": "22222222-2222-4222-8222-303617b97302",
+        "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "activityId": "77777777-7777-4777-8777-777777777777",
+        "mandateId": "44444444-4444-4444-8444-444444444444",
+        "author": "declarado",
+        "participant": {
+          "id": "33333333-3333-4333-8333-333333333333",
+          "client": "declarado"
+        },
+        "text": "Resposta local determinística do despertar agendado.",
+        "commit": "dddddddddddddddddddddddddddddddddddddddd"
+      }
+    ]
+  },
+  "final_journal": {
+    "completed": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": "22222222-2222-4222-8222-303617b97302"
+    },
+    "nativeCooperation": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+        "windowKey": "8d512045c39d3d769bc3090b585a815ab160cf079ffe69679cc3e24e3d13ae27",
+        "claims": {
+          "contributor": {
+            "key": "dca3211ee3b8f6b9e8351f27ce5232004a311310bc73e2e746464d74c69dfee2",
+            "deliveryHash": "0fc70da26e6aad7fc2824f3510273979650efdb982605cce256be3d9fd9ea040",
+            "participant": "33333333-3333-4333-8333-333333333333",
+            "mandateId": "44444444-4444-4444-8444-444444444444",
+            "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "observedEntryId": "22222222-2222-4222-8222-303617b97302",
+            "observed": {
+              "entryId": "22222222-2222-4222-8222-303617b97302",
+              "operationKey": "dca3211ee3b8f6b9e8351f27ce5232004a311310bc73e2e746464d74c69dfee2",
+              "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "activityId": "77777777-7777-4777-8777-777777777777",
+              "projectId": "88888888-8888-4888-8888-888888888888",
+              "groupId": "99999999-9999-4999-9999-999999999999",
+              "agent": "declarado",
+              "issuer": "digitap-activity-participant-v1",
+              "subject": "33333333-3333-4333-8333-333333333333",
+              "mandateId": "44444444-4444-4444-8444-444444444444"
+            },
+            "writeUncertain": false,
+            "entryId": "22222222-2222-4222-8222-303617b97302"
+          }
+        }
+      }
+    },
+    "authorityDenied": null
+  },
+  "job_readback": {
+    "job_id": "a0465286d4ae",
+    "name": "DD-01 cycle 2/5 scheduler passage (temporary isolated)",
+    "schedule": "every 1m",
+    "repeat": "3/3",
+    "deliver": "local",
+    "next_run_at": null,
+    "last_run_at": "2026-12-29T00:49:36.173987-03:00",
+    "last_status": "ok",
+    "last_delivery_error": null,
+    "last_delivery_unverified": null,
+    "last_fire_error": null,
+    "last_error": null,
+    "enabled": false,
+    "state": "completed",
+    "script": "dd01-cycle2-wrapper.sh",
+    "no_agent": true,
+    "workdir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-integrated/review-artifacts/dd01-improvement-v1/cycle2-proof"
+  },
+  "cleanup": {
+    "temporary_job_removed": true,
+    "proof_dir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-integrated/review-artifacts/dd01-improvement-v1/cycle2-proof",
+    "wrapper_copy_removed": true,
+    "processes_remaining": [],
+    "job_list_after_removal": {
+      "jobs_after_removal": [
+        {
+          "job_id": "c35bff0c44a4",
+          "name": "DD-01 autonomous executor (10m/24h)",
+          "schedule": "every 10m",
+          "repeat": "12/144",
+          "last_run_at": "2026-12-29T00:42:55.058979-03:00",
+          "next_run_at": "2026-12-29T00:52:55.058979-03:00",
+          "last_status": "ok",
+          "enabled": true,
+          "state": "scheduled",
+          "script": "dd01_watcher.py",
+          "no_agent": true
+        }
+      ],
+      "temporary_job_removed": true,
+      "note": "Only the original c35bff0c44a4 remains; it was not modified, renewed, duplicated, or replaced."
+    },
+    "original_job": {
+      "job_id": "c35bff0c44a4",
+      "state": "scheduled",
+      "repeat": "12/144",
+      "last_run_at": "2026-12-29T00:42:55.058979-03:00",
+      "next_run_at": "2026-12-29T00:52:55.058979-03:00",
+      "last_status": "ok",
+      "modified": false,
+      "renewed": false,
+      "duplicated": false
+    },
+    "proof_dir_present": false,
+    "wrapper_copy_present": false,
+    "cleanup_pending": false,
+    "commit_push_pending": true,
+    "note": "Temporary job removed; proof dir and wrapper copy removed; no processes remaining; commit/push of Cycle 2 pending."
+  },
+  "limitations": [
+    "Synthetic/fixture client and stub; real local config/mandate/executor/budget are Cycle 3.",
+    "No hosted/Beta/prod operation, no real AI autonomy, no production budget/mandate/executor.",
+    "The tick mapping clean denial from Cycle 1 is included; the full cycle is still local/simulated."
+  ],
+  "classification": "PASS LOCAL NEW SCHEDULER PASSAGE; not DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED.",
+  "next": "Cycle 3: local config/mandate/executor/budget accounting and lock/overlap; then Cycle 4 runner/receipt and Cycle 5 #16 card."
+}

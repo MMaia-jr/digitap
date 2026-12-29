@@ -32,6 +32,10 @@ export default async function ManagePresence({params, searchParams}:Props) {
     <section className="workspace-panel" aria-labelledby="presence-activities"><h2 id="presence-activities">Atividades desta presença</h2><p>Em nome de {profile.subject.nome_publico}. Os rascunhos continuam sujeitos à autorização da conta que os criou.</p>{drafts===null?<p>O acesso às atividades usa autorizações próprias. Seu acesso à apresentação e às memórias não concede automaticamente esse acesso.</p>:<><p><Link className="button button-outline" href={profile.subject.tipo==='pessoa_fisica'?'/dashboard/pessoa-fisica/nova':'/dashboard/nova-atividade?presenca='+profile.subject.id}>Preparar atividade nesta presença</Link></p>{drafts.length?<ul>{drafts.map(activity=><li key={activity.id}><Link href={'/dashboard/atividade/'+activity.id}>{activity.titulo}</Link> · {activity.estado_editorial}</li>)}</ul>:<p>Nenhuma atividade acessível a esta conta nesta presença.</p>}</>}</section>
     <MemoryWorkspace subjectId={id} entries={entries} projects={profile.projects}/>
     <SubjectAuthorRecords subjectId={profile.subject.id} privateView/>
-    <Link href={'/perfil/'+profile.subject.id}>Ver portfólio</Link>
+    <section className="workspace-panel" aria-labelledby="presence-portfolio">
+     <h2 id="presence-portfolio">Portfólio e território</h2>
+     <p><Link href={'/perfil/'+profile.subject.id+'#perfil-compartilhar'}>Abrir portfólio para imprimir ou salvar em PDF</Link></p>
+     <p><Link href="/#territorio-digital">Explorar o território de Itaperuna</Link></p>
+    </section>
   </section>;
 }

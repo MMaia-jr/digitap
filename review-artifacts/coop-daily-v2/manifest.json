@@ -1,0 +1,33 @@
+{
+  "functional_commit": "715b693d18baa4ba670c2871c1ed6aa8b2683433",
+  "functional_tree": "52f86b75306081d8ad120ec6cc24444fe295307a",
+  "base": "0d78361",
+  "supersedes": "1788112 and 391609f (not deployable)",
+  "scope": "closed Beta only; gate remains off; no hosted authorization inferred",
+  "contract": "2h one-use invitation; 24h owner decision and server-revocable scoped session; separate remembered proof cannot extend 24h; one result per exact source",
+  "diff_sha256": "58c2edffefc671e87f1c6e47e33f729f43945691f8c5530b604555820499a743",
+  "files": {
+    "src/lib/discussions/coop-browser-admission.server.ts": "ab58654983330e67435587163e9d641e78e5de6ebc0e04aa94c870be4ba7d8e3",
+    "src/lib/discussions/codex.server.ts": "c2b0647e892198107e0491137931c778b258f084794eebba7cdb1dec76882493",
+    "src/lib/discussions/coop-web.server.ts": "df19b9705a102327c352119144a10403cc0002c933ecce8ebcc47ec100f9ea6a",
+    "src/app/api/beta/coop-ingress/route.ts": "f253c7e2f2e13b586ea201c28c07464d886da4f4046fec925852bd043bd597a8",
+    "src/app/meu-espaco/beta/coop/route.ts": "6047ae50ed3a81d2c614f49bc2ce56cdd6c0c69c62a6f5b55ba4cef8ca88e63f",
+    "operations/private-community/schema-coop-browser-daily-review.sql": "eb3355b0a7fb2c3d241cbd1fefcfd94db2000f2523d49bab8a330ed37de57cad",
+    "operations/private-community/schema-coop-browser-daily-rollback.sql": "3b7d1d6ae1947bc1ff0c0fd7a6228f0e63c8a3db28f1c6508cf06632108ba9f0",
+    "tests/auth/coop-browser-admission.test.ts": "7e9a3144456ecc95efc4a5186b4d46d86abfba2c2670bf02aa0fd29c0c864c0e",
+    "tests/integration/coop-browser-admission.database.test.ts": "7b7fa79ae364852eb96d3f7eb12857c072e4b125c8b7823dae0efe1a982e1be7"
+  },
+  "qualification": {
+    "postgresql_17_12": "PASS isolated 1/1, rollback clean/refusal, GPT and Codex renewal and revocation",
+    "http": "PASS 50/50 affected",
+    "typecheck": "PASS",
+    "focal_lint": "PASS",
+    "webpack_build": "PASS"
+  },
+  "limitations": [
+    "GPT Sol Instant HTTP in this conversation not yet demonstrated",
+    "24h server session fallback is not a short token with automatic rotation",
+    "one approved source permits one contribution per agent",
+    "hosted migration/deployment/gate not performed"
+  ]
+}

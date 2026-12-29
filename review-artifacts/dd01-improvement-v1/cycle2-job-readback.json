@@ -1,0 +1,78 @@
+{
+  "temporary_job": {
+    "job_id": "a0465286d4ae",
+    "name": "DD-01 cycle 2/5 scheduler passage (temporary isolated)",
+    "schedule": "every 1m",
+    "repeat": "3/3",
+    "deliver": "local",
+    "next_run_at": null,
+    "last_run_at": "2026-12-29T00:49:36.173987-03:00",
+    "last_status": "ok",
+    "last_delivery_error": null,
+    "last_delivery_unverified": null,
+    "last_fire_error": null,
+    "last_error": null,
+    "enabled": false,
+    "state": "completed",
+    "script": "dd01-cycle2-wrapper.sh",
+    "no_agent": true,
+    "workdir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-integrated/review-artifacts/dd01-improvement-v1/cycle2-proof"
+  },
+  "job_list_after_removal": [
+    {
+      "job_id": "c35bff0c44a4",
+      "name": "DD-01 autonomous executor (10m/24h)",
+      "schedule": "every 10m",
+      "repeat": "12/144",
+      "last_run_at": "2026-12-29T00:42:55.058979-03:00",
+      "next_run_at": "2026-12-29T00:52:55.058979-03:00",
+      "last_status": "ok",
+      "enabled": true,
+      "state": "scheduled",
+      "script": "dd01_watcher.py",
+      "no_agent": true
+    }
+  ],
+  "cleanup": {
+    "temporary_job_removed": true,
+    "proof_dir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-integrated/review-artifacts/dd01-improvement-v1/cycle2-proof",
+    "wrapper_copy_removed": true,
+    "processes_remaining": [],
+    "job_list_after_removal": {
+      "jobs_after_removal": [
+        {
+          "job_id": "c35bff0c44a4",
+          "name": "DD-01 autonomous executor (10m/24h)",
+          "schedule": "every 10m",
+          "repeat": "12/144",
+          "last_run_at": "2026-12-29T00:42:55.058979-03:00",
+          "next_run_at": "2026-12-29T00:52:55.058979-03:00",
+          "last_status": "ok",
+          "enabled": true,
+          "state": "scheduled",
+          "script": "dd01_watcher.py",
+          "no_agent": true
+        }
+      ],
+      "temporary_job_removed": true,
+      "note": "Only the original c35bff0c44a4 remains; it was not modified, renewed, duplicated, or replaced."
+    },
+    "original_job": {
+      "job_id": "c35bff0c44a4",
+      "state": "scheduled",
+      "repeat": "12/144",
+      "last_run_at": "2026-12-29T00:42:55.058979-03:00",
+      "next_run_at": "2026-12-29T00:52:55.058979-03:00",
+      "last_status": "ok",
+      "modified": false,
+      "renewed": false,
+      "duplicated": false
+    },
+    "proof_dir_present": false,
+    "wrapper_copy_present": false,
+    "cleanup_pending": false,
+    "commit_push_pending": true,
+    "note": "Temporary job removed; proof dir and wrapper copy removed; no processes remaining; commit/push of Cycle 2 pending."
+  },
+  "classification": "PASS LOCAL NEW SCHEDULER PASSAGE; not DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED."
+}

@@ -1,0 +1,16 @@
+{
+  "base": "358f46d8b2b831ad77ae7b6fdb9a56bf989432e6",
+  "functionalCommit": "2bcc409d81dd608e1d6656931df781bc2f83a856",
+  "tree": "72cf30e79ea8a80aa61e372872711216a6bc40db",
+  "classification": "LOCAL_QUALIFIED_REVIEW_PENDING",
+  "files": {
+    "operations/private-community/schema-coop-activity-admission-review.sql": "a8ad5c5e9267b83693c4db6ddc3ab8dbf70d626cc0943553f8d9d0c2c1a7917b",
+    "operations/private-community/schema-coop-activity-admission-rollback.sql": "53fa41323026595aec0f6e3d78b3ae51fd2c2b5d8656a40b636cb4407d0fd356",
+    "src/app/meu-espaco/beta/coop/route.ts": "ffac817283ea284f15bfac27c5775f034fca645632181c60b3b4ca6ffc67b4d7",
+    "src/lib/discussions/codex.server.ts": "369d2feb1d148d751519efe7093865e9aa574ecdea7c83aea3ced3779c91c984",
+    "src/lib/discussions/coop-browser-admission.server.ts": "d9da69d5d5a96d8d7fc087a05a759d541438943f55aa08a1884ae1b8a1343af3",
+    "tests/auth/coop-browser-admission.test.ts": "3f3bad50e05dcdc2c906fcee0e7df5ee429f526b7460cc6c216dd4c0185c3fef",
+    "tests/integration/coop-activity-admission.database.test.ts": "d4f886eb2ce9f6296f897d5a659ca938aeb7b587e03bb9b03e3e21dbe8009285",
+    "tests/integration/coop-activity-purpose.database.test.ts": "8995314c2e75c3f60ec020e0a4c79ed3d076b88ee60725d6f80997e374151c13"
+  }
+}

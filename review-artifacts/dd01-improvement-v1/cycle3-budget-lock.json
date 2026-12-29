@@ -1,0 +1,113 @@
+{
+  "scope": "DD-01 cycle 3/5 — local budget ledger, lock/overlap and adapter/config state race",
+  "cycle": "3/5",
+  "status": "PASS LOCAL BUDGET + NO-DUPLICATE LOCK; CLEAN-DENIAL GAP IN CONCURRENT LOSER",
+  "test": "tests/auth/coop-dd01-budget-lock.test.mjs",
+  "summary": {
+    "test": "dd01-budget-lock",
+    "budget": {
+      "limit": 2,
+      "used": 2,
+      "exhausted": true,
+      "remaining": 0,
+      "ticks": [
+        {
+          "iteration": 1,
+          "exit": 0,
+          "status": "RESULT_RECORDED",
+          "contribution": "22222222-2222-4222-8222-303617b97302",
+          "reason": null
+        },
+        {
+          "iteration": 2,
+          "exit": 0,
+          "status": "RESULT_RECORDED",
+          "contribution": "22222222-2222-4222-8222-00f765af1c54",
+          "reason": null
+        },
+        {
+          "iteration": 3,
+          "exit": 0,
+          "status": "BUDGET_EXHAUSTED",
+          "contribution": null,
+          "reason": null
+        }
+      ],
+      "contributions": {
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1,
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb": 1,
+        "cccccccc-cccc-4ccc-8ccc-cccccccccccc": 0
+      },
+      "preparations": 2,
+      "completedJournal": 2,
+      "thirdTaskBlocked": true
+    },
+    "lock": {
+      "concurrentTicks": 2,
+      "recorded": 1,
+      "contributed": 1,
+      "contributions": {
+        "dddddddd-dddd-4ddd-8ddd-dddddddddddd": 1
+      },
+      "entries": 1,
+      "preparations": 1,
+      "completedJournal": 1,
+      "statuses": [
+        "ERROR",
+        "RESULT_RECORDED"
+      ],
+      "reasons": [
+        "CLAIM_UNCONFIRMED",
+        null
+      ],
+      "exits": [
+        1,
+        0
+      ],
+      "stderr": [
+        "ERROR: CLAIM_UNCONFIRMED",
+        ""
+      ]
+    },
+    "stub_counts": {
+      "admissions": 1,
+      "claims": 2,
+      "contribute": {
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1,
+        "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb": 1,
+        "dddddddd-dddd-4ddd-8ddd-dddddddddddd": 1
+      },
+      "confirm": 6,
+      "recover": 3
+    },
+    "entries_total": 3,
+    "model_calls": 0,
+    "human_interventions_during_ticks": 0,
+    "rework": 0,
+    "tokens_billing": null,
+    "cpu_memory": null,
+    "cleanup": "temp dirs removed by t.after; no cronjobs created; original c35bff0c44a4 untouched"
+  },
+  "code_fixes": [
+    "coop-daily-port-adapter.mjs: per-run config file with randomUUID and cleanup, removing shared config.json write race",
+    "coop-daily-http-client.py: save() uses pid+uuid temp file and os.replace, removing shared state.json.tmp EEXIST race"
+  ],
+  "limitations": [
+    "Concurrent loser still returned ERROR: CLAIM_UNCONFIRMED; no duplicate, but clean-denial/uncertain handling is a gap, not a clean PASS.",
+    "Synthetic/fixture client/stub and local budget/executor; no hosted/Beta/prod, real AI autonomy, or production budget/mandate/executor.",
+    "Direct tick-level test; the scheduler passage is Cycle 2 evidence (new job a0465286d4ae); no new cronjob in Cycle 3.",
+    "tokens/CPU/memory/billing null; not measured.",
+    "No new engine/service/queue/client; the adapter/client fix reuses existing components."
+  ],
+  "classification": "PASS LOCAL for budget exhaustion and no duplicate contribution; lock/overlap safe (1 contribution/1 entry) but the loser ERROR CLAIM_UNCONFIRMED is recorded as a clean-denial/uncertain gap. Not DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED.",
+  "cleanup": {
+    "temporary_job_removed": true,
+    "processes_remaining": [],
+    "cronjobs_created": 0,
+    "original_job": "c35bff0c44a4 untouched/not renewed/duplicated",
+    "note": "Temp dirs removed by t.after; no cronjob/process from Cycle 3; original untouched."
+  },
+  "parent_commit": "e2f2af2",
+  "log": "review-artifacts/dd01-improvement-v1/cycle3-budget-lock.log",
+  "note": "The test passes; the ERROR is part of the recorded result, not hidden. The final classification keeps the gap explicit."
+}

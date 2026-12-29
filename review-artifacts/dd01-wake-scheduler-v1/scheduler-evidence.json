@@ -1,0 +1,824 @@
+{
+  "scope": "DD-01 scheduler -> watcher -> tick local contraprova",
+  "reconciliation": {
+    "base": "aa5c6f7",
+    "functional": "4d7db96",
+    "close": "7d3d8f4",
+    "priorVerification": "09b9772",
+    "codePatch": "b226f4b",
+    "mainUpdatedENG": "95be1f7",
+    "priorReceipt": "8172145915",
+    "priorIssueLearning": "8172146226",
+    "finalEvidenceCommit": "61a2f956d7461b160b06764abdb97d83754a82cb"
+  },
+  "temporaryJob": {
+    "job_id": "9329fbb4917f",
+    "name": "DD-01 scheduler passage (temporary isolated)",
+    "schedule": "every 1m",
+    "repeat": "3 times",
+    "script": "dd01-scheduler-passage-wrapper.sh",
+    "workdir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run",
+    "no_agent": true,
+    "deliver": "local",
+    "next_run_at": "2026-12-29T00:02:54.466258-03:00",
+    "finalList": {
+      "last_run_at": "2026-12-29T00:07:37.088472-03:00",
+      "repeat": "3/3",
+      "last_status": "ok",
+      "enabled": false,
+      "state": "completed",
+      "next_run_at": null
+    },
+    "removal": "removed"
+  },
+  "originalJob": {
+    "job_id": "c35bff0c44a4",
+    "name": "DD-01 autonomous executor (10m/24h)",
+    "schedule": "every 10m",
+    "repeat": "8/144",
+    "last_run_at": "2026-12-28T23:58:55.116406-03:00",
+    "next_run_at": "2026-12-29T00:08:55.116406-03:00",
+    "last_status": "ok",
+    "enabled": true,
+    "state": "scheduled",
+    "note": "intact; not modified, renewed or duplicated; normal runs continued"
+  },
+  "cleanup": {
+    "temporaryJob": {
+      "job_id": "9329fbb4917f",
+      "name": "DD-01 scheduler passage (temporary isolated)",
+      "schedule": "every 1m",
+      "repeat": "3/3",
+      "last_run_at": "2026-12-29T00:07:37.088472-03:00",
+      "last_status": "ok",
+      "enabled": false,
+      "state": "completed",
+      "next_run_at": null,
+      "removal": "cronjob_manage remove 9329fbb4917f -> removed"
+    },
+    "finalCronjobList": {
+      "count": 1,
+      "jobs": [
+        {
+          "job_id": "c35bff0c44a4",
+          "name": "DD-01 autonomous executor (10m/24h)",
+          "schedule": "every 10m",
+          "repeat": "8/144",
+          "last_run_at": "2026-12-28T23:58:55.116406-03:00",
+          "next_run_at": "2026-12-29T00:08:55.116406-03:00",
+          "last_status": "ok",
+          "enabled": true,
+          "state": "scheduled",
+          "script": "dd01_watcher.py",
+          "workdir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-work/repo",
+          "note": "operational job intact; not modified, renewed or duplicated by the temporary passage; normal scheduled runs continued"
+        }
+      ]
+    },
+    "tempWrapperAndProofRemoved": true,
+    "processes": "ps check after harness exit: no dd01-scheduler-passage, coop-dd01-tick, dd01_watcher or coop-daily-port-stub process; harness killed its stub child and exited; temp proof dir removed after evidence copy",
+    "originalJobUntouched": true
+  },
+  "classification": {
+    "despertar_agendador": "PASS LOCAL",
+    "passagem_vigia": "PASS LOCAL",
+    "integrac_ale_despachante": "PASS LOCAL",
+    "execucao_deterministic_autorizada": "PASS LOCAL",
+    "confirmacao_persistencia": "PASS LOCAL",
+    "retorno_repouso": "PASS LOCAL",
+    "autonomia_ia_real": "OUT OF SCOPE / NÃO DEMONSTRADO",
+    "operacao_hospedada": "OUT OF SCOPE / NÃO DEMONSTRADO",
+    "final": "PASS LOCAL DO DESPERTAR DETERMINÍSTICO INTEGRADO (recorte autorizado); não DD-01 integralmente concluído"
+  },
+  "learning": {
+    "mutirao": "Mutirão de Excelência (Issue #16 comment 8172148801), five questions; no personal ranking; no economic conclusion without measurement",
+    "q1_heritage": "Reuso da composição Astra: tick/cliente/ALE/Despachante/Journal/fixtures/stub/dispatcher, o vigia com run_tick/--tick, e a integração local anterior; sem novo motor.",
+    "q2_sem_ai": "O ciclo agendado -> vigia -> tick -> cliente -> ALE -> Despachante -> executor -> contribuição -> confirmação -> Journal -> repouso foi executado por código determinístico; 0 chamadas de modelo e 0 intervenções humanas durante os ticks.",
+    "q3_humano": "A intervenção humana deixou de ser necessária para o disparo/execução local: o agendamento temporário disparou o vigia/tick sem intervenção humana na janela; a autoridade/mandato sintético e a preparação do fixture/config permaneceram humanas/externas antes do disparo.",
+    "q4_reuse": "Outra inteligência pode reutilizar o harness/repro, o patch do watcher/tick (base isolada, --tick-only, cycle_id, janela/orçamento), a evidência/manifesto, a classificação por camada e a proposta ENG-12/economia por resultado aceito (95be1f7), com um mandato/config reais quando autorizados.",
+    "q5_limitation": "Prova local com mandato sintético, fixture e cliente real; config/mandato/executor/orçamento reais, operação hospedada/Beta/prod e autonomia de IA real não demonstradas; o agendamento temporário foi removido e o original intacto; DD-01 não integralmente concluído."
+  },
+  "harnessEvidence": {
+    "proofDir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run",
+    "base": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base",
+    "dailyDir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/daily",
+    "workdir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/hermes",
+    "tickConfigPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/tick.json",
+    "wrapperPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/wrapper.sh",
+    "origin": "http://127.0.0.1:55165",
+    "task": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "startsAt": "2026-12-29T03:01:22.064Z",
+    "expiresAt": "2026-12-29T03:11:23.065Z",
+    "budget": {
+      "exhausted": false,
+      "remaining": 100
+    },
+    "createdAt": "2026-12-29T03:01:23.335Z",
+    "hashes": {
+      "watcher": "5dd970a34d47b76eacb463fd0f3fee102d1166db0571cd36a911cdbc06bfc999",
+      "tick": "6f9db715c987aae447bf9bc8f9dec9df497f229caff751f1b1922712aea9af4a",
+      "stub": "1be11ada9f15a06df969bb5e542edcaeca7ff5c1c210668712f3028775643d53",
+      "daily": "393bfdcb9585ecd0e629d32634f80f82a66814a6bc56cd7950c164fce2d5f34c",
+      "tickConfig": "55b839691d4adc6d7e46f54146fc10fac2190c868c129284a677556a721f69a1",
+      "wrapper": "2fe7e20219011ccec98e9174fb4a95cd42e0aab7c0f4bdefdd89ca100581b714"
+    },
+    "finishedAt": "2026-12-29T03:07:37.431Z",
+    "cronjob": {
+      "temporaryJob": {
+        "job_id": "9329fbb4917f",
+        "name": "DD-01 scheduler passage (temporary isolated)",
+        "schedule": "every 1m",
+        "repeat": "3 times",
+        "script": "dd01-scheduler-passage-wrapper.sh",
+        "workdir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run",
+        "no_agent": true,
+        "deliver": "local",
+        "next_run_at": "2026-12-29T00:02:54.466258-03:00",
+        "last_run_at": null,
+        "last_status": null,
+        "enabled": true,
+        "state": "scheduled",
+        "purpose": "temporary isolated scheduler -> watcher -> tick proof; one prepared task; following scheduled cycles silence; removed after evidence"
+      },
+      "originalJob": {
+        "job_id": "c35bff0c44a4",
+        "name": "DD-01 autonomous executor (10m/24h)",
+        "schedule": "every 10m",
+        "repeat": "8/144",
+        "last_run_at": "2026-12-28T23:58:55.116406-03:00",
+        "next_run_at": "2026-12-29T00:08:55.116406-03:00",
+        "last_status": "ok",
+        "enabled": true,
+        "state": "scheduled",
+        "note": "intact; not modified, renewed or duplicated by this temporary passage"
+      },
+      "note": "Temporary isolated schedule created for the undemonstrated scheduler -> watcher -> tick passage; the operational cronjob c35bff0c44a4 remains intact. The temporary job is removed after the evidence and cleanup."
+    },
+    "tickLog": [
+      {
+        "at": "2026-12-29T03:03:36.590Z",
+        "tick": "dd01-wake",
+        "cycleId": "9454b9ec-fa97-40e9-9ce7-672db917d37d",
+        "window": {
+          "startsAt": "2026-12-29T03:01:22.064Z",
+          "expiresAt": "2026-12-29T03:11:23.065Z",
+          "mandateId": "44444444-4444-4444-8444-444444444444"
+        },
+        "budget": {
+          "exhausted": false,
+          "remaining": 100
+        },
+        "dailyDispatchPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/daily/daily-dispatch.json",
+        "noveltySeen": false,
+        "budgetExhausted": false,
+        "revoked": false,
+        "status": "RESULT_RECORDED",
+        "contribution": "22222222-2222-4222-8222-303617b97302",
+        "entryId": "22222222-2222-4222-8222-303617b97302",
+        "repeated": null,
+        "observedEntryId": null,
+        "writeUncertain": null,
+        "reason": null
+      },
+      {
+        "at": "2026-12-29T03:05:36.442Z",
+        "tick": "dd01-wake",
+        "cycleId": "52bbb603-43c6-4a63-9f48-f56b00526a30",
+        "window": {
+          "startsAt": "2026-12-29T03:01:22.064Z",
+          "expiresAt": "2026-12-29T03:11:23.065Z",
+          "mandateId": "44444444-4444-4444-8444-444444444444"
+        },
+        "budget": {
+          "exhausted": false,
+          "remaining": 100
+        },
+        "dailyDispatchPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/daily/daily-dispatch.json",
+        "noveltySeen": false,
+        "budgetExhausted": false,
+        "revoked": false,
+        "status": "NO_ELIGIBLE_TASK",
+        "contribution": null,
+        "entryId": null,
+        "repeated": null,
+        "observedEntryId": null,
+        "writeUncertain": null,
+        "reason": null
+      },
+      {
+        "at": "2026-12-29T03:07:36.801Z",
+        "tick": "dd01-wake",
+        "cycleId": "b174d301-4d9d-48bd-aa8b-bf5268c13b3b",
+        "window": {
+          "startsAt": "2026-12-29T03:01:22.064Z",
+          "expiresAt": "2026-12-29T03:11:23.065Z",
+          "mandateId": "44444444-4444-4444-8444-444444444444"
+        },
+        "budget": {
+          "exhausted": false,
+          "remaining": 100
+        },
+        "dailyDispatchPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/daily/daily-dispatch.json",
+        "noveltySeen": false,
+        "budgetExhausted": false,
+        "revoked": false,
+        "status": "NO_ELIGIBLE_TASK",
+        "contribution": null,
+        "entryId": null,
+        "repeated": null,
+        "observedEntryId": null,
+        "writeUncertain": null,
+        "reason": null
+      }
+    ],
+    "lastResult": {
+      "at": "2026-12-29T03:07:36.801Z",
+      "tick": "dd01-wake",
+      "cycleId": "b174d301-4d9d-48bd-aa8b-bf5268c13b3b",
+      "window": {
+        "startsAt": "2026-12-29T03:01:22.064Z",
+        "expiresAt": "2026-12-29T03:11:23.065Z",
+        "mandateId": "44444444-4444-4444-8444-444444444444"
+      },
+      "budget": {
+        "exhausted": false,
+        "remaining": 100
+      },
+      "dailyDispatchPath": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/daily/daily-dispatch.json",
+      "noveltySeen": false,
+      "budgetExhausted": false,
+      "revoked": false,
+      "status": "NO_ELIGIBLE_TASK",
+      "contribution": null,
+      "entryId": null,
+      "repeated": null,
+      "observedEntryId": null,
+      "writeUncertain": null,
+      "reason": null
+    },
+    "watcherLog": [
+      "2026-12-29T03:03:40Z tick completed: /Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/tick.json cycle=9454b9ec-fa97-40e9-9ce7-672db917d37d exit=0",
+      "2026-12-29T03:05:36Z tick completed: /Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/tick.json cycle=52bbb603-43c6-4a63-9f48-f56b00526a30 exit=0",
+      "2026-12-29T03:07:37Z tick completed: /Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/tick.json cycle=b174d301-4d9d-48bd-aa8b-bf5268c13b3b exit=0"
+    ],
+    "wrapperLog": [
+      "2026-12-29T03:03:35Z pid=38893 cycle=9454b9ec-fa97-40e9-9ce7-672db917d37d start=2026-12-29T03:03:35Z",
+      "2026-12-29T03:03:40Z pid=38893 cycle=9454b9ec-fa97-40e9-9ce7-672db917d37d end=2026-12-29T03:03:40Z rc=0",
+      "2026-12-29T03:05:35Z pid=38979 cycle=52bbb603-43c6-4a63-9f48-f56b00526a30 start=2026-12-29T03:05:35Z",
+      "2026-12-29T03:05:36Z pid=38979 cycle=52bbb603-43c6-4a63-9f48-f56b00526a30 end=2026-12-29T03:05:36Z rc=0",
+      "2026-12-29T03:07:35Z pid=39056 cycle=b174d301-4d9d-48bd-aa8b-bf5268c13b3b start=2026-12-29T03:07:35Z",
+      "2026-12-29T03:07:37Z pid=39056 cycle=b174d301-4d9d-48bd-aa8b-bf5268c13b3b end=2026-12-29T03:07:37Z rc=0"
+    ],
+    "wrapperStdout": "2026-12-29T03:03:40Z tick completed: /Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/tick.json cycle=9454b9ec-fa97-40e9-9ce7-672db917d37d exit=0\n{\"at\":\"2026-12-29T03:03:36.590Z\",\"tick\":\"dd01-wake\",\"cycleId\":\"9454b9ec-fa97-40e9-9ce7-672db917d37d\",\"window\":{\"startsAt\":\"2026-12-29T03:01:22.064Z\",\"expiresAt\":\"2026-12-29T03:11:23.065Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":{\"exhausted\":false,\"remaining\":100},\"dailyDispatchPath\":\"/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/base/daily/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"RESULT_RECORDED\",\"contribution\":\"22222222-2222-4222-8222-303617b97302\",\"entryId\":\"22222222-2222-4222-8222-303617b97302\",\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null,\"reason\":null}\n2026-12-29T03:05:36Z tick completed: /Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/tick.json cycle=52bbb603-43c6-4a63-9f48-f56b00526a30 exit=0\n2026-12-29T03:07:37Z tick completed: /Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-scheduler-passage-run/tick.json cycle=b174d301-4d9d-48bd-aa8b-bf5268c13b3b exit=0",
+    "stubSnapshots": [
+      {
+        "at": "2026-12-29T03:01:23.344Z",
+        "reason": "poll",
+        "tickLines": [],
+        "lastResult": null,
+        "stubCounts": {
+          "admissions": 0,
+          "claims": 0,
+          "contribute": {},
+          "confirm": 0,
+          "recover": 0
+        },
+        "stubEntries": [],
+        "journalCompleted": {},
+        "journalNative": {}
+      },
+      {
+        "at": "2026-12-29T03:03:37.283Z",
+        "reason": "poll",
+        "tickLines": [],
+        "lastResult": null,
+        "stubCounts": {
+          "admissions": 1,
+          "claims": 0,
+          "contribute": {},
+          "confirm": 0,
+          "recover": 0
+        },
+        "stubEntries": [],
+        "journalCompleted": {},
+        "journalNative": {}
+      },
+      {
+        "at": "2026-12-29T03:03:39.297Z",
+        "reason": "poll",
+        "tickLines": [],
+        "lastResult": null,
+        "stubCounts": {
+          "admissions": 1,
+          "claims": 1,
+          "contribute": {},
+          "confirm": 0,
+          "recover": 0
+        },
+        "stubEntries": [],
+        "journalCompleted": {},
+        "journalNative": {}
+      },
+      {
+        "at": "2026-12-29T03:03:39.802Z",
+        "reason": "poll",
+        "tickLines": [],
+        "lastResult": null,
+        "stubCounts": {
+          "admissions": 1,
+          "claims": 1,
+          "contribute": {
+            "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1
+          },
+          "confirm": 1,
+          "recover": 0
+        },
+        "stubEntries": [
+          {
+            "id": "22222222-2222-4222-8222-303617b97302",
+            "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "activityId": "77777777-7777-4777-8777-777777777777",
+            "mandateId": "44444444-4444-4444-8444-444444444444",
+            "author": "declarado",
+            "participant": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "client": "declarado"
+            },
+            "text": "Resposta local determinística do despertar agendado.",
+            "commit": "dddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "journalCompleted": {},
+        "journalNative": {
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+            "windowKey": "82eb79e0208140387902480d674a924ee27f96caead71af3ed164c100ef4c918",
+            "claims": {
+              "contributor": {
+                "key": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+                "deliveryHash": "bc412ecf6274f544a497adc23aa00724ec5c7372761cdf8c567f67c48d162553",
+                "participant": "33333333-3333-4333-8333-333333333333",
+                "mandateId": "44444444-4444-4444-8444-444444444444",
+                "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "observedEntryId": "22222222-2222-4222-8222-303617b97302",
+                "observed": {
+                  "entryId": "22222222-2222-4222-8222-303617b97302",
+                  "operationKey": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+                  "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                  "activityId": "77777777-7777-4777-8777-777777777777",
+                  "projectId": "88888888-8888-4888-8888-888888888888",
+                  "groupId": "99999999-9999-4999-9999-999999999999",
+                  "agent": "declarado",
+                  "issuer": "digitap-activity-participant-v1",
+                  "subject": "33333333-3333-4333-8333-333333333333",
+                  "mandateId": "44444444-4444-4444-8444-444444444444"
+                },
+                "writeUncertain": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "at": "2026-12-29T03:03:40.313Z",
+        "reason": "poll",
+        "tickLines": [
+          {
+            "at": "2026-12-29T03:03:36.590Z",
+            "cycleId": "9454b9ec-fa97-40e9-9ce7-672db917d37d",
+            "status": "RESULT_RECORDED",
+            "contribution": "22222222-2222-4222-8222-303617b97302",
+            "entryId": "22222222-2222-4222-8222-303617b97302",
+            "repeated": null,
+            "observedEntryId": null,
+            "writeUncertain": null,
+            "reason": null,
+            "window": {
+              "startsAt": "2026-12-29T03:01:22.064Z",
+              "expiresAt": "2026-12-29T03:11:23.065Z",
+              "mandateId": "44444444-4444-4444-8444-444444444444"
+            },
+            "budget": {
+              "exhausted": false,
+              "remaining": 100
+            }
+          }
+        ],
+        "lastResult": {
+          "at": "2026-12-29T03:03:36.590Z",
+          "cycleId": "9454b9ec-fa97-40e9-9ce7-672db917d37d",
+          "status": "RESULT_RECORDED",
+          "contribution": "22222222-2222-4222-8222-303617b97302",
+          "entryId": "22222222-2222-4222-8222-303617b97302",
+          "window": {
+            "startsAt": "2026-12-29T03:01:22.064Z",
+            "expiresAt": "2026-12-29T03:11:23.065Z",
+            "mandateId": "44444444-4444-4444-8444-444444444444"
+          },
+          "budget": {
+            "exhausted": false,
+            "remaining": 100
+          }
+        },
+        "stubCounts": {
+          "admissions": 1,
+          "claims": 1,
+          "contribute": {
+            "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1
+          },
+          "confirm": 2,
+          "recover": 1
+        },
+        "stubEntries": [
+          {
+            "id": "22222222-2222-4222-8222-303617b97302",
+            "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "activityId": "77777777-7777-4777-8777-777777777777",
+            "mandateId": "44444444-4444-4444-8444-444444444444",
+            "author": "declarado",
+            "participant": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "client": "declarado"
+            },
+            "text": "Resposta local determinística do despertar agendado.",
+            "commit": "dddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "journalCompleted": {
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": "22222222-2222-4222-8222-303617b97302"
+        },
+        "journalNative": {
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+            "windowKey": "82eb79e0208140387902480d674a924ee27f96caead71af3ed164c100ef4c918",
+            "claims": {
+              "contributor": {
+                "key": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+                "deliveryHash": "bc412ecf6274f544a497adc23aa00724ec5c7372761cdf8c567f67c48d162553",
+                "participant": "33333333-3333-4333-8333-333333333333",
+                "mandateId": "44444444-4444-4444-8444-444444444444",
+                "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "observedEntryId": "22222222-2222-4222-8222-303617b97302",
+                "observed": {
+                  "entryId": "22222222-2222-4222-8222-303617b97302",
+                  "operationKey": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+                  "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                  "activityId": "77777777-7777-4777-8777-777777777777",
+                  "projectId": "88888888-8888-4888-8888-888888888888",
+                  "groupId": "99999999-9999-4999-9999-999999999999",
+                  "agent": "declarado",
+                  "issuer": "digitap-activity-participant-v1",
+                  "subject": "33333333-3333-4333-8333-333333333333",
+                  "mandateId": "44444444-4444-4444-8444-444444444444"
+                },
+                "writeUncertain": false,
+                "entryId": "22222222-2222-4222-8222-303617b97302"
+              }
+            }
+          }
+        }
+      },
+      {
+        "at": "2026-12-29T03:05:37.120Z",
+        "reason": "poll",
+        "tickLines": [
+          {
+            "at": "2026-12-29T03:03:36.590Z",
+            "cycleId": "9454b9ec-fa97-40e9-9ce7-672db917d37d",
+            "status": "RESULT_RECORDED",
+            "contribution": "22222222-2222-4222-8222-303617b97302",
+            "entryId": "22222222-2222-4222-8222-303617b97302",
+            "repeated": null,
+            "observedEntryId": null,
+            "writeUncertain": null,
+            "reason": null,
+            "window": {
+              "startsAt": "2026-12-29T03:01:22.064Z",
+              "expiresAt": "2026-12-29T03:11:23.065Z",
+              "mandateId": "44444444-4444-4444-8444-444444444444"
+            },
+            "budget": {
+              "exhausted": false,
+              "remaining": 100
+            }
+          },
+          {
+            "at": "2026-12-29T03:05:36.442Z",
+            "cycleId": "52bbb603-43c6-4a63-9f48-f56b00526a30",
+            "status": "NO_ELIGIBLE_TASK",
+            "contribution": null,
+            "entryId": null,
+            "repeated": null,
+            "observedEntryId": null,
+            "writeUncertain": null,
+            "reason": null,
+            "window": {
+              "startsAt": "2026-12-29T03:01:22.064Z",
+              "expiresAt": "2026-12-29T03:11:23.065Z",
+              "mandateId": "44444444-4444-4444-8444-444444444444"
+            },
+            "budget": {
+              "exhausted": false,
+              "remaining": 100
+            }
+          }
+        ],
+        "lastResult": {
+          "at": "2026-12-29T03:05:36.442Z",
+          "cycleId": "52bbb603-43c6-4a63-9f48-f56b00526a30",
+          "status": "NO_ELIGIBLE_TASK",
+          "contribution": null,
+          "entryId": null,
+          "window": {
+            "startsAt": "2026-12-29T03:01:22.064Z",
+            "expiresAt": "2026-12-29T03:11:23.065Z",
+            "mandateId": "44444444-4444-4444-8444-444444444444"
+          },
+          "budget": {
+            "exhausted": false,
+            "remaining": 100
+          }
+        },
+        "stubCounts": {
+          "admissions": 1,
+          "claims": 1,
+          "contribute": {
+            "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1
+          },
+          "confirm": 2,
+          "recover": 1
+        },
+        "stubEntries": [
+          {
+            "id": "22222222-2222-4222-8222-303617b97302",
+            "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "activityId": "77777777-7777-4777-8777-777777777777",
+            "mandateId": "44444444-4444-4444-8444-444444444444",
+            "author": "declarado",
+            "participant": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "client": "declarado"
+            },
+            "text": "Resposta local determinística do despertar agendado.",
+            "commit": "dddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "journalCompleted": {
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": "22222222-2222-4222-8222-303617b97302"
+        },
+        "journalNative": {
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+            "windowKey": "82eb79e0208140387902480d674a924ee27f96caead71af3ed164c100ef4c918",
+            "claims": {
+              "contributor": {
+                "key": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+                "deliveryHash": "bc412ecf6274f544a497adc23aa00724ec5c7372761cdf8c567f67c48d162553",
+                "participant": "33333333-3333-4333-8333-333333333333",
+                "mandateId": "44444444-4444-4444-8444-444444444444",
+                "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "observedEntryId": "22222222-2222-4222-8222-303617b97302",
+                "observed": {
+                  "entryId": "22222222-2222-4222-8222-303617b97302",
+                  "operationKey": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+                  "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                  "activityId": "77777777-7777-4777-8777-777777777777",
+                  "projectId": "88888888-8888-4888-8888-888888888888",
+                  "groupId": "99999999-9999-4999-9999-999999999999",
+                  "agent": "declarado",
+                  "issuer": "digitap-activity-participant-v1",
+                  "subject": "33333333-3333-4333-8333-333333333333",
+                  "mandateId": "44444444-4444-4444-8444-444444444444"
+                },
+                "writeUncertain": false,
+                "entryId": "22222222-2222-4222-8222-303617b97302"
+              }
+            }
+          }
+        }
+      },
+      {
+        "at": "2026-12-29T03:07:37.423Z",
+        "reason": "poll",
+        "tickLines": [
+          {
+            "at": "2026-12-29T03:03:36.590Z",
+            "cycleId": "9454b9ec-fa97-40e9-9ce7-672db917d37d",
+            "status": "RESULT_RECORDED",
+            "contribution": "22222222-2222-4222-8222-303617b97302",
+            "entryId": "22222222-2222-4222-8222-303617b97302",
+            "repeated": null,
+            "observedEntryId": null,
+            "writeUncertain": null,
+            "reason": null,
+            "window": {
+              "startsAt": "2026-12-29T03:01:22.064Z",
+              "expiresAt": "2026-12-29T03:11:23.065Z",
+              "mandateId": "44444444-4444-4444-8444-444444444444"
+            },
+            "budget": {
+              "exhausted": false,
+              "remaining": 100
+            }
+          },
+          {
+            "at": "2026-12-29T03:05:36.442Z",
+            "cycleId": "52bbb603-43c6-4a63-9f48-f56b00526a30",
+            "status": "NO_ELIGIBLE_TASK",
+            "contribution": null,
+            "entryId": null,
+            "repeated": null,
+            "observedEntryId": null,
+            "writeUncertain": null,
+            "reason": null,
+            "window": {
+              "startsAt": "2026-12-29T03:01:22.064Z",
+              "expiresAt": "2026-12-29T03:11:23.065Z",
+              "mandateId": "44444444-4444-4444-8444-444444444444"
+            },
+            "budget": {
+              "exhausted": false,
+              "remaining": 100
+            }
+          },
+          {
+            "at": "2026-12-29T03:07:36.801Z",
+            "cycleId": "b174d301-4d9d-48bd-aa8b-bf5268c13b3b",
+            "status": "NO_ELIGIBLE_TASK",
+            "contribution": null,
+            "entryId": null,
+            "repeated": null,
+            "observedEntryId": null,
+            "writeUncertain": null,
+            "reason": null,
+            "window": {
+              "startsAt": "2026-12-29T03:01:22.064Z",
+              "expiresAt": "2026-12-29T03:11:23.065Z",
+              "mandateId": "44444444-4444-4444-8444-444444444444"
+            },
+            "budget": {
+              "exhausted": false,
+              "remaining": 100
+            }
+          }
+        ],
+        "lastResult": {
+          "at": "2026-12-29T03:07:36.801Z",
+          "cycleId": "b174d301-4d9d-48bd-aa8b-bf5268c13b3b",
+          "status": "NO_ELIGIBLE_TASK",
+          "contribution": null,
+          "entryId": null,
+          "window": {
+            "startsAt": "2026-12-29T03:01:22.064Z",
+            "expiresAt": "2026-12-29T03:11:23.065Z",
+            "mandateId": "44444444-4444-4444-8444-444444444444"
+          },
+          "budget": {
+            "exhausted": false,
+            "remaining": 100
+          }
+        },
+        "stubCounts": {
+          "admissions": 1,
+          "claims": 1,
+          "contribute": {
+            "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1
+          },
+          "confirm": 2,
+          "recover": 1
+        },
+        "stubEntries": [
+          {
+            "id": "22222222-2222-4222-8222-303617b97302",
+            "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "activityId": "77777777-7777-4777-8777-777777777777",
+            "mandateId": "44444444-4444-4444-8444-444444444444",
+            "author": "declarado",
+            "participant": {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "client": "declarado"
+            },
+            "text": "Resposta local determinística do despertar agendado.",
+            "commit": "dddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "journalCompleted": {
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": "22222222-2222-4222-8222-303617b97302"
+        },
+        "journalNative": {
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+            "windowKey": "82eb79e0208140387902480d674a924ee27f96caead71af3ed164c100ef4c918",
+            "claims": {
+              "contributor": {
+                "key": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+                "deliveryHash": "bc412ecf6274f544a497adc23aa00724ec5c7372761cdf8c567f67c48d162553",
+                "participant": "33333333-3333-4333-8333-333333333333",
+                "mandateId": "44444444-4444-4444-8444-444444444444",
+                "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "observedEntryId": "22222222-2222-4222-8222-303617b97302",
+                "observed": {
+                  "entryId": "22222222-2222-4222-8222-303617b97302",
+                  "operationKey": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+                  "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                  "activityId": "77777777-7777-4777-8777-777777777777",
+                  "projectId": "88888888-8888-4888-8888-888888888888",
+                  "groupId": "99999999-9999-4999-9999-999999999999",
+                  "agent": "declarado",
+                  "issuer": "digitap-activity-participant-v1",
+                  "subject": "33333333-3333-4333-8333-333333333333",
+                  "mandateId": "44444444-4444-4444-8444-444444444444"
+                },
+                "writeUncertain": false,
+                "entryId": "22222222-2222-4222-8222-303617b97302"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "finalStubStats": {
+      "counts": {
+        "admissions": 1,
+        "claims": 1,
+        "contribute": {
+          "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1
+        },
+        "confirm": 2,
+        "recover": 1
+      },
+      "entries": [
+        {
+          "id": "22222222-2222-4222-8222-303617b97302",
+          "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+          "activityId": "77777777-7777-4777-8777-777777777777",
+          "mandateId": "44444444-4444-4444-8444-444444444444",
+          "author": "declarado",
+          "participant": {
+            "id": "33333333-3333-4333-8333-333333333333",
+            "client": "declarado"
+          },
+          "text": "Resposta local determinística do despertar agendado.",
+          "commit": "dddddddddddddddddddddddddddddddddddddddd"
+        }
+      ]
+    },
+    "finalJournal": {
+      "completed": {
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": "22222222-2222-4222-8222-303617b97302"
+      },
+      "nativeCooperation": {
+        "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": {
+          "windowKey": "82eb79e0208140387902480d674a924ee27f96caead71af3ed164c100ef4c918",
+          "claims": {
+            "contributor": {
+              "key": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+              "deliveryHash": "bc412ecf6274f544a497adc23aa00724ec5c7372761cdf8c567f67c48d162553",
+              "participant": "33333333-3333-4333-8333-333333333333",
+              "mandateId": "44444444-4444-4444-8444-444444444444",
+              "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "observedEntryId": "22222222-2222-4222-8222-303617b97302",
+              "observed": {
+                "entryId": "22222222-2222-4222-8222-303617b97302",
+                "operationKey": "4210c0b6ad59c0e6e2d6447f60d667da23f51f649b8a405378951c4896313baf",
+                "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+                "activityId": "77777777-7777-4777-8777-777777777777",
+                "projectId": "88888888-8888-4888-8888-888888888888",
+                "groupId": "99999999-9999-4999-9999-999999999999",
+                "agent": "declarado",
+                "issuer": "digitap-activity-participant-v1",
+                "subject": "33333333-3333-4333-8333-333333333333",
+                "mandateId": "44444444-4444-4444-8444-444444444444"
+              },
+              "writeUncertain": false,
+              "entryId": "22222222-2222-4222-8222-303617b97302"
+            }
+          }
+        }
+      },
+      "authorityDenied": null
+    },
+    "conclusion": {
+      "tickExecutions": 3,
+      "contributions": 1,
+      "silenceTicks": 2,
+      "stubContributions": 1,
+      "modelCalls": 0,
+      "humanInterventionsDuringTicks": 0,
+      "rework": 0,
+      "tokensBilling": null,
+      "cpuMemory": null
+    }
+  },
+  "finalCommitSha": "read back after push (this commit cannot contain its own SHA)",
+  "receiptIds": "posted after commit/push; read back",
+  "receipts": {
+    "pr46": {
+      "id": 8172654987,
+      "created_at": "2026-12-29T03:11:47Z",
+      "url": "https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8172654987"
+    },
+    "issue16": {
+      "id": 8172655262,
+      "created_at": "2026-12-29T03:11:48Z",
+      "url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8172655262"
+    },
+    "verificationCommit": "3a13089621d628e1af251df89584aa5b321b2e6d (verification commit; final readback after push)"
+  }
+}

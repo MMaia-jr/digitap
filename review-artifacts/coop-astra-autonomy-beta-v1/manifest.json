@@ -1,0 +1,23 @@
+{
+  "scope": "ASTRA: ALE native pull, existing launchd vigia, one Codex dispatch, private Journal",
+  "base": "071c9aba3a0a628799a9e89cc37a70c4330087d5",
+  "functionalCommit": "779841250e888d8e54697d70bbda78688b30265f",
+  "functionalTree": "4cb37d29f9272be9c8dfca59b2c6458c8f4bc646",
+  "transportPrerequisite": "4966fbd0bda406d3364e35b1146e691a58cc27d5",
+  "files": {
+    "operations/connect-01/ale-001/formation-state.mjs": "d73693d0c0cd2a3e5fdd058473e4be451f8dd325211bba6faba4ad47c5758c0b",
+    "operations/connect-01/ale-001/cooperation-native.mjs": "7532fc31c6b05fe0cd3d533113e575ea54d77f3edc8c468adc4470795b3f6c05",
+    "operations/private-community/coop46-dispatch-beta.mjs": "631b8de8ff7399477d4d01b3ca607a4bfb8903306633ed3a8efaa80481a6eb21",
+    "tests/auth/coop-dispatch-beta.test.mjs": "18a5815c865f787940238331a312d2301c94baf6f1aed5e3aee45a4e0c833eac",
+    "tests/auth/coop-dispatch-launchd.test.mjs": "5da1639b8e283c4b429ef44e141fc62703403a4655f0acdc4d58a6913fe74c93"
+  },
+  "focusedQualification": {
+    "command": "node --test tests/auth/coop-dispatch-beta.test.mjs tests/auth/coop-dispatch-launchd.test.mjs",
+    "passed": 10,
+    "total": 10,
+    "fixtureOnly": true,
+    "hostedAutonomyProven": false
+  },
+  "hostedChanges": "none",
+  "nextGate": "independent focal review, then specific authorization for one monitored Beta window"
+}

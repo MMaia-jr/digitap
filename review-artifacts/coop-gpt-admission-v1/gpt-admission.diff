@@ -1,0 +1,578 @@
+diff --git a/operations/private-community/schema-coop-browser-gpt-review.sql b/operations/private-community/schema-coop-browser-gpt-review.sql
+new file mode 100644
+index 0000000..5b29701
+--- /dev/null
++++ b/operations/private-community/schema-coop-browser-gpt-review.sql
+@@ -0,0 +1,12 @@
++-- Focal Beta migration: add GPT to the existing browser-admission request contract.
++-- Apply only after backup/catalog qualification and approval of this exact delta.
++begin;
++alter table digitap_beta.coop_browser_requests
++  drop constraint coop_browser_requests_agent_check,
++  add constraint coop_browser_requests_agent_check
++    check (agent in ('Muse/TxAI','Codex','GPT')),
++  drop constraint coop_browser_continuation_muse_only,
++  add constraint coop_browser_continuation_requester_only
++    check (continuation_id is null or
++      (agent in ('Muse/TxAI','GPT') and status in ('approved','revoked')));
++commit;
+diff --git a/operations/private-community/schema-coop-browser-gpt-rollback.sql b/operations/private-community/schema-coop-browser-gpt-rollback.sql
+new file mode 100644
+index 0000000..b85fdc0
+--- /dev/null
++++ b/operations/private-community/schema-coop-browser-gpt-rollback.sql
+@@ -0,0 +1,16 @@
++-- Safe only before any GPT request is recorded; preserve all provenance otherwise.
++begin;
++do $$ begin
++  if exists(select 1 from digitap_beta.coop_browser_requests where agent='GPT') then
++    raise exception 'GPT admission history exists; rollback would invalidate evidence.' using errcode='23514';
++  end if;
++end $$;
++alter table digitap_beta.coop_browser_requests
++  drop constraint coop_browser_requests_agent_check,
++  add constraint coop_browser_requests_agent_check
++    check (agent in ('Muse/TxAI','Codex')),
++  drop constraint coop_browser_continuation_requester_only,
++  add constraint coop_browser_continuation_muse_only
++    check (continuation_id is null or
++      (agent='Muse/TxAI' and status in ('approved','revoked')));
++commit;
+diff --git a/src/app/api/beta/coop-ingress/route.ts b/src/app/api/beta/coop-ingress/route.ts
+index 001f2b1..3e3264b 100644
+--- a/src/app/api/beta/coop-ingress/route.ts
++++ b/src/app/api/beta/coop-ingress/route.ts
+@@ -23,7 +23,7 @@ const renew = (response:Response,secret:string) => {
+   response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
+   return response;
+ };
+-const entry = (secret:string) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
++const entry = (secret:string) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>GPT</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
+ function freshEntry(message='') {
+   const secret=randomBytes(32).toString('hex');
+   const response=page(`${message}${entry(secret)}`);
+@@ -110,7 +110,7 @@ export async function POST(request:Request) {
+     }
+     if(action==='request'){
+       const agent=form.get('agent');
+-      if(agent!=='Muse/TxAI'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
++      if(agent!=='Muse/TxAI'&&agent!=='GPT'&&agent!=='Codex')return page('<p>Participante indisponível.</p>',422);
+       const previous=await browserAdmissionStatus(scope,cookies[0]);
+       if(previous.status==='pending'&&previous.agent===agent)return renew(page(`<p>Pedido ${escape(previous.id)} continua pendente. Confira a decisão nesta sessão.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="status">Conferir decisão</button></form>`,202),cookies[0]);
+       if(previous.status==='approved')return page(`<p>Há uma concessão aprovada nesta sessão. Reivindique-a antes de iniciar outro pedido.</p><form method="post">${tokenField(cookies[0])}<button name="action" value="claim">Reivindicar concessão</button></form>`,409);
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+index 98fcd73..50af42d 100644
+--- a/src/app/meu-espaco/beta/coop/route.ts
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -38,12 +38,12 @@ export async function GET(request:Request){
+       const info=`<p class="state">Aguardando sua aprovação</p><h3>${escape(item.agent)} quer participar</h3><p>Onde: <strong>${escape(activityTitle)}</strong>. Confira no aplicativo do participante se foi ele quem pediu acesso.</p><details><summary>Dados para conferência, se precisar</summary><code>${escape(item.id)}</code></details>`;
+       const denial=`<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button class="secondary" name="action" value="deny">Negar pedido</button></form>`;
+       {
+-        if(item.agent==='Muse/TxAI'){
+-          const history=continuations.map(answer=>`<article><h4>Continuar este trabalho</h4><p>Resposta do Codex:</p>${workText(answer.text)}<p>O Muse poderá ler só essa resposta e a mensagem dele que a originou, e escrever uma avaliação aqui. O acesso começa com 15 minutos. Ele não poderá publicar nem ver outras conversas.</p><p>Se você permitir que este navegador seja lembrado, o Muse poderá voltar a este mesmo trabalho sem pedir nova aprovação a cada vez. Cada acesso dura 15 minutos. A lembrança termina se você revogar ou após 30 dias sem uso. Em outro navegador, será preciso aprovar de novo.</p>${approvalForm(item.id,'inline',answer.id,true,'Permitir voltar a este trabalho')}${approvalForm(item.id,'inline',answer.id,false,'Permitir apenas por 15 minutos')}</article>`).join('');
+-          return `<section class="card">${info}<p>Sua aprovação fica registrada aqui automaticamente. Você não precisa escrever uma mensagem.</p>${history}<article><h4>Começar um trabalho novo</h4><p>O Muse poderá escrever uma solicitação nesta atividade por 15 minutos. Não poderá ler conversas anteriores nem voltar sem nova aprovação.</p>${approvalForm(item.id,'inline','new',false,'Permitir nova solicitação')}</article>${denial}</section>`;
++        if(item.agent==='Muse/TxAI'||item.agent==='GPT'){
++          const history=continuations.filter(answer=>answer.requester===item.agent).map(answer=>`<article><h4>Continuar este trabalho</h4><p>Resposta do Codex:</p>${workText(answer.text)}<p>${escape(item.agent)} poderá ler só essa resposta e a mensagem própria que a originou, e escrever uma avaliação aqui. O acesso começa com 15 minutos. Não poderá publicar nem ver outras conversas.</p><p>Se você permitir que este navegador seja lembrado, ${escape(item.agent)} poderá voltar a este mesmo trabalho sem pedir nova aprovação a cada vez. Cada acesso dura 15 minutos. A lembrança termina se você revogar ou após 30 dias sem uso. Em outro navegador, será preciso aprovar de novo.</p>${approvalForm(item.id,'inline',answer.id,true,'Permitir voltar a este trabalho')}${approvalForm(item.id,'inline',answer.id,false,'Permitir apenas por 15 minutos')}</article>`).join('');
++          return `<section class="card">${info}<p>Sua aprovação fica registrada aqui automaticamente. Você não precisa escrever uma mensagem.</p>${history}<article><h4>Começar um trabalho novo</h4><p>${escape(item.agent)} poderá escrever uma solicitação nesta atividade por 15 minutos. Não poderá ler conversas anteriores nem voltar sem nova aprovação.</p>${approvalForm(item.id,'inline','new',false,'Permitir nova solicitação')}</article>${denial}</section>`;
+         }
+-        const proposals=sources.filter(source=>source.author==='Muse/TxAI').map(source=>`<article><h4>Responder ao Muse</h4><p>Mensagem do Muse:</p>${workText(source.text)}<p>O Codex poderá ler só esta mensagem e responder aqui por até 5 minutos. Não poderá ver outras conversas nem publicar.</p><form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><input type="hidden" name="source" value="${escape(source.id)}"><input type="hidden" name="minutes" value="5"><button name="action" value="approve">Permitir esta resposta</button></form></article>`).join('');
+-        return `<section class="card">${info}${proposals||'<p>Nenhuma contribuição Muse elegível foi encontrada. Nenhuma ação necessária neste pedido.</p>'}${denial}</section>`;
++        const proposals=sources.filter(source=>source.author==='Muse/TxAI'||source.author==='GPT').map(source=>`<article><h4>Responder a ${escape(source.author)}</h4><p>Mensagem:</p>${workText(source.text)}<p>O Codex poderá ler só esta mensagem e responder aqui por até 5 minutos. Não poderá ver outras conversas nem publicar.</p><form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><input type="hidden" name="source" value="${escape(source.id)}"><input type="hidden" name="minutes" value="5"><button name="action" value="approve">Permitir esta resposta</button></form></article>`).join('');
++        return `<section class="card">${info}${proposals||'<p>Nenhuma contribuição elegível foi encontrada. Nenhuma ação necessária neste pedido.</p>'}${denial}</section>`;
+       }
+     }).join('');
+     const relationRows=relations.map(relation=>`<li><strong>${escape(relation.agent)}</strong>: ${relation.remembered_eligible?'Existe uma autorização lembrada. Se o mesmo navegador ainda tiver a comprovação, ele poderá pedir novo acesso ao trabalho aprovado sem outra decisão sua. Isso não prova que está conectado agora.':relation.active_mandate?'Existe um acesso curto em vigor. O vínculo sozinho não permite voltar depois que ele terminar.':'Vínculo registrado, sem acesso vigente ou retorno automático confirmado.'} Você pode cancelar este vínculo a qualquer momento.
+diff --git a/src/lib/discussions/codex.server.ts b/src/lib/discussions/codex.server.ts
+index 6956f1c..b5339a6 100644
+--- a/src/lib/discussions/codex.server.ts
++++ b/src/lib/discussions/codex.server.ts
+@@ -48,13 +48,13 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+   if (memoryScope && !requireClientBinding) throw new Error('CLIENT_BINDING_REQUIRED');
+   const sourcePolicy = cooperation ? `and (
+     (m.finalidade='responder' and (s.autor_sujeito_id=g.titular_id or
+-      (s.autor_nome='Muse/TxAI' and exists (
++      (s.autor_nome in ('Muse/TxAI','GPT') and exists (
+         select 1 from public.mandatos_codex_grupo origin
+         where origin.id=s.mandato_codex_id and origin.grupo_id=m.grupo_id
+-          and origin.agente='Muse/TxAI' and (origin.finalidade='solicitar' or
++          and origin.agente=s.autor_nome and (origin.finalidade='solicitar' or
+             (origin.finalidade='revisar' and origin.vinculo_cliente is not null))
+       ))))
+-    or (m.finalidade='solicitar' and m.agente='Muse/TxAI' and s.autor_sujeito_id=g.titular_id)
++    or (m.finalidade='solicitar' and m.agente in ('Muse/TxAI','GPT') and s.autor_sujeito_id=g.titular_id)
+     or (m.finalidade='revisar' and s.mandato_codex_id is not null and s.autor_nome<>m.agente)
+   )` : 'and s.autor_sujeito_id=g.titular_id';
+   const regrantPolicy = allowMuseRegrant ? `or (
+@@ -128,7 +128,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+       if (operation.action === 'recover') {
+         if (!requireClientBinding) throw denied();
+         if (mandate.issuer === 'digitap-owner-attested-relation-v1' && !firstSlot) {
+-          if (agent === 'Muse/TxAI' && mandate.purpose === 'revisar') {
++          if ((agent === 'Muse/TxAI' || agent === 'GPT') && mandate.purpose === 'revisar') {
+             // The owner approved a fresh human source and selected one exact Codex
+             // response. Recover only that response and its Muse source.
+             const {rows} = await db.query(`
+@@ -140,15 +140,15 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+                 join public.mandatos_codex_grupo cm on cm.id=codex.mandato_codex_id
+                   and cm.grupo_id=current.grupo_id and cm.agente='Codex' and cm.finalidade='responder'
+                 join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id
+-                  and muse.grupo_id=current.grupo_id and muse.autor_nome='Muse/TxAI'
++                  and muse.grupo_id=current.grupo_id and muse.autor_nome=$3
+                   and muse.atividade_id=codex.atividade_id
+                 join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id
+-                  and mm.grupo_id=current.grupo_id and mm.agente='Muse/TxAI'
++                  and mm.grupo_id=current.grupo_id and mm.agente=$3
+                   and mm.finalidade in ('solicitar','revisar')
+                 join public.grupos_privados g on g.id=current.grupo_id
+                 left join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id
+                   and human.grupo_id=current.grupo_id
+-                where current.id=$2 and current.grupo_id=$1 and current.agente='Muse/TxAI'
++                where current.id=$2 and current.grupo_id=$1 and current.agente=$3
+                   and current.finalidade='revisar' and codex.atividade_id is not null
+                   and ((mm.finalidade='solicitar' and human.autor_sujeito_id=g.titular_id
+                     and human.atividade_id=codex.atividade_id and human.tipo='comentario')
+@@ -160,7 +160,7 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+               join public.mandatos_codex_grupo m on m.id=c.mandato_codex_id and m.grupo_id=c.grupo_id
+               where c.grupo_id=$1 and c.id in (
+                 (select muse_id from pair),(select codex_id from pair))
+-              order by c.criado_em,c.id`,[mandate.group_id,mandate.id]);
++              order by c.criado_em,c.id`,[mandate.group_id,mandate.id,agent]);
+             if (rows.length < 2) throw denied();
+             return {agent,entries:rows};
+           }
+@@ -168,29 +168,30 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+           // A current grant may read its counterpart's immutable prior contribution
+           // after the counterpart has expired; revocation still denies its own calls.
+           const {rows} = await db.query(`
+-            with muse as (
+-              select m.id,m.grupo_id,m.solicitacao_id from public.mandatos_codex_grupo m
+-              where m.id=$2 and m.grupo_id=$1 and m.agente='Muse/TxAI' and m.finalidade='solicitar'
++            with requester as (
++              select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
++              where m.id=$2 and m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT') and m.finalidade='solicitar'
+               union all
+-              select m.id,m.grupo_id,m.solicitacao_id from public.mandatos_codex_grupo m
++              select m.id,m.grupo_id,m.solicitacao_id,m.agente from public.mandatos_codex_grupo m
+               join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id and e.grupo_id=m.grupo_id
+               join public.mandatos_codex_grupo counterpart on counterpart.solicitacao_id=e.id
+                 and counterpart.grupo_id=m.grupo_id and counterpart.agente='Codex'
+                 and counterpart.finalidade='responder'
+-              where counterpart.id=$2 and m.grupo_id=$1 and m.agente='Muse/TxAI' and m.finalidade='solicitar'
++              where counterpart.id=$2 and m.grupo_id=$1 and m.agente in ('Muse/TxAI','GPT')
++                and m.finalidade='solicitar'
+             ), request as (
+-              select e.id,e.grupo_id from muse m
++              select e.id,e.grupo_id from requester m
+               join public.grupos_privados g on g.id=m.grupo_id
+               join public.comentarios_grupo_privado human on human.id=m.solicitacao_id
+                 and human.grupo_id=m.grupo_id and human.autor_sujeito_id=g.titular_id
+               join public.comentarios_grupo_privado e on e.mandato_codex_id=m.id
+-                and e.grupo_id=m.grupo_id and e.autor_nome='Muse/TxAI'
++                and e.grupo_id=m.grupo_id and e.autor_nome=m.agente
+                 and e.atividade_id is not distinct from human.atividade_id
+             ), responses as (
+               select m.id from public.mandatos_codex_grupo m
+               join request r on r.id=m.solicitacao_id and r.grupo_id=m.grupo_id
+               where m.agente='Codex' and m.finalidade='responder'
+-                and ($3='Muse/TxAI' or m.id=$2)
++                and ($3 in ('Muse/TxAI','GPT') or m.id=$2)
+             )
+             select c.id,c.texto as text,c.autor_nome as author,c.evidencia_commit as commit,
+               c.atividade_id as "activityId",m.solicitacao_id as source,m.id as "mandateId"
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+index dd435c5..b4fa399 100644
+--- a/src/lib/discussions/coop-browser-admission.server.ts
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -9,7 +9,9 @@ import { cooperationMcpEnabled } from './codex-config';
+ 
+ const uuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+ const digest = (secret: string) => createHash('sha256').update(secret).digest('hex');
+-export type BrowserAgent = 'Muse/TxAI' | 'Codex';
++export type BrowserAgent = 'Muse/TxAI' | 'GPT' | 'Codex';
++const requester = (agent: BrowserAgent): agent is 'Muse/TxAI' | 'GPT' =>
++  agent === 'Muse/TxAI' || agent === 'GPT';
+ type Scope = { ownerId: string; projectId: string; groupId: string; activityId: string };
+ type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_id: string;
+   activity_id: string; status: 'pending'|'approved'|'denied'|'revoked'; claim_deadline: Date;
+@@ -77,7 +79,7 @@ async function rememberedBySecret(sql:Sql,scope:Scope,secret:string,lock=false):
+ }
+ 
+ export async function requestBrowserAdmission(scope: Scope, agent: BrowserAgent, secret: string) {
+-  if (!['Muse/TxAI','Codex'].includes(agent) || !/^[a-f0-9]{64}$/.test(secret)) throw unavailable();
++  if (!['Muse/TxAI','GPT','Codex'].includes(agent) || !/^[a-f0-9]{64}$/.test(secret)) throw unavailable();
+   return withTransaction(async sql => {
+     await sql.query('set transaction isolation level read committed');
+     // Serialize retries from the same browser session before checking its row.
+@@ -145,7 +147,7 @@ export async function rememberedBrowserStatus(scope: Scope, secret: string) {
+   if (!/^[a-f0-9]{64}$/.test(secret)) return false;
+   return withTransaction(async sql => {
+     const row=await rememberedBySecret(sql,scope,secret);
+-    if (!row || row.status!=='approved' || row.agent!=='Muse/TxAI' || !row.remembered ||
++    if (!row || row.status!=='approved' || !requester(row.agent) || !row.remembered ||
+         !row.remembered_last_used || row.remembered_last_used.getTime()<=Date.now()-30*24*60*60*1000 ||
+         !row.binding_id || !row.mandate_id) return false;
+     const {rowCount}=await sql.query(`select 1 from public.vinculos_clientes_coop v
+@@ -169,7 +171,7 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+       from public.vinculos_clientes_coop where id=$1 for update`,[observed.binding_id]);
+     if(!relation||relation.revoked)throw unavailable();
+     const row = await rememberedBySecret(sql,scope,rememberedSecret,true);
+-    if (!row || row.status !== 'approved' || row.agent !== 'Muse/TxAI' || !row.remembered ||
++    if (!row || row.status !== 'approved' || !requester(row.agent) || !row.remembered ||
+         !row.continuation_id || !row.binding_id || !row.mandate_id || !row.remembered_last_used ||
+         row.remembered_last_used.getTime() <= Date.now()-30*24*60*60*1000) throw unavailable();
+     if(row.binding_id!==observed.binding_id)throw unavailable();
+@@ -178,10 +180,10 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+       m.expira_em as expires,m.revogado_em as revoked,v.revogado_em as relation_revoked
+       from public.mandatos_codex_grupo m join public.vinculos_clientes_coop v
+         on v.id=m.vinculo_cliente and v.agente=m.agente
+-      where m.id=$1 and m.grupo_id=$2 and m.agente='Muse/TxAI'
++      where m.id=$1 and m.grupo_id=$2 and m.agente=$5
+         and m.finalidade='revisar' and m.solicitacao_id=$3 and v.id=$4
+         and v.emissor='digitap-owner-attested-relation-v1' for share of m`,
+-      [row.mandate_id,scope.groupId,row.continuation_id,row.binding_id]);
++      [row.mandate_id,scope.groupId,row.continuation_id,row.binding_id,row.agent]);
+     if (!current || current.revoked || current.relation_revoked) throw unavailable();
+     if (current.digest === digest(sessionSecret)) {
+       if (current.expires.getTime() <= Date.now()) throw unavailable();
+@@ -191,9 +193,9 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+       set revogado_em=clock_timestamp() where id=$1 and revogado_em is null`,[current.id]);
+     const {rows:[next]} = await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
+       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
+-      values($1,$2,$3,clock_timestamp()+interval '15 minutes','Muse/TxAI','revisar',$4)
++      values($1,$2,$3,clock_timestamp()+interval '15 minutes',$5,'revisar',$4)
+       returning id,expira_em as expires`,
+-      [scope.groupId,row.continuation_id,digest(sessionSecret),row.binding_id]);
++      [scope.groupId,row.continuation_id,digest(sessionSecret),row.binding_id,row.agent]);
+     await sql.query(`update digitap_beta.coop_browser_requests
+       set mandate_id=$2,remembered_last_used=clock_timestamp() where id=$1`,[row.id,next.id]);
+     return {agent:row.agent,expiresAt:next.expires.toISOString(),remembered:true};
+@@ -216,11 +218,12 @@ export async function listBrowserAdmissions(scope: Scope) {
+           join public.mandatos_codex_grupo current on current.id=remembered.mandate_id
+             and current.vinculo_cliente=v.id and current.grupo_id=$1
+           where remembered.binding_id=v.id and remembered.group_id=$1 and remembered.activity_id=$2
+-            and remembered.agent='Muse/TxAI' and remembered.status='approved'
++            and remembered.agent=v.agente and remembered.agent in ('Muse/TxAI','GPT')
++            and remembered.status='approved'
+             and remembered.remembered and remembered.remembered_digest is not null
+             and remembered.claimed_at is not null and remembered.remembered_last_used>clock_timestamp()-interval '30 days'
+             and v.emissor='digitap-owner-attested-relation-v1'
+-            and current.agente='Muse/TxAI' and current.finalidade='revisar'
++            and current.agente=v.agente and current.finalidade='revisar'
+             and current.solicitacao_id=remembered.continuation_id
+             and current.revogado_em is null) as remembered_eligible,
+         exists(select 1 from digitap_beta.coop_browser_requests active_request
+@@ -247,14 +250,14 @@ export async function listBrowserAdmissions(scope: Scope) {
+       left join public.comentarios_grupo_privado original on original.id=m.solicitacao_id
+         and original.grupo_id=m.grupo_id
+       left join digitap_beta.coop_browser_requests admission on admission.mandate_id=m.id
+-        and admission.agent='Muse/TxAI' and admission.status='approved'
++        and admission.agent=m.agente and admission.status='approved'
+         and admission.claimed_at is not null and admission.group_id=c.grupo_id
+         and admission.activity_id=c.atividade_id and admission.continuation_id=m.solicitacao_id
+       left join public.comentarios_grupo_privado fresh_human on fresh_human.id=admission.source_id
+         and fresh_human.grupo_id=c.grupo_id and fresh_human.atividade_id=c.atividade_id
+         and fresh_human.tipo='comentario' and fresh_human.mandato_codex_id is null
+       where c.grupo_id=$1 and c.atividade_id=$2 and c.tipo='comentario'
+-        and c.autor_nome='Muse/TxAI' and m.agente='Muse/TxAI'
++        and c.autor_nome=m.agente and m.agente in ('Muse/TxAI','GPT')
+         and m.revogado_em is null and m.expira_em>clock_timestamp()+interval '5 seconds'
+         and v.revogado_em is null and (
+           (m.finalidade='solicitar' and original.autor_conta_id=$3
+@@ -263,14 +266,14 @@ export async function listBrowserAdmissions(scope: Scope) {
+           (m.finalidade='revisar' and fresh_human.autor_conta_id=$3
+             and fresh_human.autor_sujeito_id=$4 and fresh_human.atividade_id=$2))
+       order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id]);
+-    const {rows:continuations}=await sql.query<{id:string;text:string}>(`
+-      select c.id,c.texto as text from public.comentarios_grupo_privado c
++    const {rows:continuations}=await sql.query<{id:string;text:string;requester:BrowserAgent}>(`
++      select c.id,c.texto as text,mm.agente as requester from public.comentarios_grupo_privado c
+       join public.mandatos_codex_grupo cm on cm.id=c.mandato_codex_id and cm.grupo_id=c.grupo_id
+       join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id and muse.grupo_id=c.grupo_id
+       join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id and mm.grupo_id=c.grupo_id
+       left join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
+       left join digitap_beta.coop_browser_requests review on review.binding_id=mm.vinculo_cliente
+-        and review.agent='Muse/TxAI' and review.status in ('approved','revoked')
++        and review.agent=mm.agente and review.status in ('approved','revoked')
+         and review.claimed_at is not null and review.group_id=c.grupo_id
+         and review.activity_id=$2 and review.continuation_id=mm.solicitacao_id
+         and (review.mandate_id=mm.id or review.remembered)
+@@ -278,8 +281,8 @@ export async function listBrowserAdmissions(scope: Scope) {
+         and fresh_human.grupo_id=c.grupo_id
+       where c.grupo_id=$1 and c.atividade_id=$2 and c.autor_nome='Codex' and c.tipo='comentario'
+         and cm.agente='Codex' and cm.finalidade='responder'
+-        and muse.autor_nome='Muse/TxAI' and muse.atividade_id=$2
+-        and mm.agente='Muse/TxAI' and (
++        and muse.autor_nome=mm.agente and muse.atividade_id=$2
++        and mm.agente in ('Muse/TxAI','GPT') and (
+           (mm.finalidade='solicitar' and human.autor_conta_id=$3 and human.autor_sujeito_id=$4
+             and human.atividade_id=$2 and human.tipo='comentario') or
+           (mm.finalidade='revisar' and fresh_human.autor_conta_id=$3
+@@ -366,10 +369,11 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+     }
+     if (row.status !== 'pending' || row.claim_deadline.getTime() <= Date.now()) throw conflict();
+     if (sourceId === 'inline') {
+-      if (row.agent !== 'Muse/TxAI') throw unavailable();
++      if (!requester(row.agent)) throw unavailable();
++      const agent=row.agent;
+       const text=continuationId
+-        ? `Autorizo Muse/TxAI, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. Mandato inicial de até ${minutes} minutos. ${remembered?'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 15 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
+-        : `Autorizo Muse/TxAI a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), com mandato de até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. Sem recuperação do histórico e sem relação lembrada.`;
++        ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. Mandato inicial de até ${minutes} minutos. ${remembered?'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 15 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
++        : `Autorizo ${agent} a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), com mandato de até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. Sem recuperação do histórico e sem relação lembrada.`;
+       const {rows:[created]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
+         (grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
+         values($1,$2,$3,$4,$5,'comentario',$6,$7) returning id`,
+@@ -396,7 +400,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+       left join public.comentarios_grupo_privado original on original.id=m.solicitacao_id
+         and original.grupo_id=m.grupo_id
+       left join digitap_beta.coop_browser_requests admission on admission.mandate_id=m.id
+-        and admission.agent='Muse/TxAI' and admission.status='approved'
++        and admission.agent=m.agente and admission.status='approved'
+         and admission.claimed_at is not null and admission.group_id=c.grupo_id
+         and admission.activity_id=c.atividade_id and admission.continuation_id=m.solicitacao_id
+       left join public.comentarios_grupo_privado fresh_human on fresh_human.id=admission.source_id
+@@ -405,7 +409,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+       where c.id=$1 and c.grupo_id=$2 and c.atividade_id=$3 and c.tipo='comentario' for share of c`,
+       [sourceId,scope.groupId,scope.activityId]);
+     if (!source) throw unavailable();
+-    if (row.agent === 'Muse/TxAI') {
++    if (requester(row.agent)) {
+       if (source.account_id !== viewer.conta_id || source.subject_id !== viewer.sujeito_id || source.mandate_id) throw unavailable();
+       if (continuationId) {
+         // The owner selects an exact historical pair. Neither the declared agent
+@@ -417,7 +421,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+           join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id and mm.grupo_id=c.grupo_id
+           left join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
+           left join digitap_beta.coop_browser_requests review on review.binding_id=mm.vinculo_cliente
+-            and review.agent='Muse/TxAI' and review.status in ('approved','revoked')
++            and review.agent=mm.agente and review.status in ('approved','revoked')
+             and review.claimed_at is not null and review.group_id=c.grupo_id
+             and review.activity_id=$3 and review.continuation_id=mm.solicitacao_id
+             and (review.mandate_id=mm.id or review.remembered)
+@@ -425,23 +429,24 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+             and fresh_human.grupo_id=c.grupo_id
+           where c.id=$1 and c.grupo_id=$2 and c.atividade_id=$3 and c.autor_nome='Codex'
+             and cm.agente='Codex' and cm.finalidade='responder'
+-            and muse.autor_nome='Muse/TxAI' and muse.atividade_id=$3
+-            and mm.agente='Muse/TxAI' and (
++            and muse.autor_nome=$7 and muse.atividade_id=$3
++            and mm.agente=$7 and (
+               (mm.finalidade='solicitar' and human.autor_conta_id=$4 and human.autor_sujeito_id=$5
+                 and human.atividade_id=$3 and human.tipo='comentario' and human.id<>$6) or
+               (mm.finalidade='revisar' and fresh_human.autor_conta_id=$4
+                 and fresh_human.autor_sujeito_id=$5 and fresh_human.atividade_id=$3
+                 and fresh_human.tipo='comentario' and fresh_human.mandato_codex_id is null
+                 and fresh_human.id<>$6))`,
+-          [continuationId,scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id,sourceId]);
++          [continuationId,scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id,sourceId,row.agent]);
+         if (!prior) throw unavailable();
+       }
+-    } else if (source.author !== 'Muse/TxAI' || !source.mandate_id || source.agent !== 'Muse/TxAI' ||
++    } else if (!['Muse/TxAI','GPT'].includes(source.author) || !source.mandate_id ||
++      source.agent !== source.author ||
+       source.revoked || !source.binding_id || source.binding_revoked || source.origin_subject !== viewer.sujeito_id ||
+       source.origin_activity !== scope.activityId || source.origin_type !== 'comentario' ||
+       source.origin_mandate !== null || !source.expires ||
+       source.expires.getTime() <= Date.now()+5_000) throw unavailable();
+-    if (row.agent !== 'Muse/TxAI' && (continuationId || remembered)) throw unavailable();
++    if (!requester(row.agent) && (continuationId || remembered)) throw unavailable();
+     if(relationId&&lockedBinding!==relationId)throw unavailable();
+     let bindingId=relationId;
+     if(bindingId){
+@@ -463,7 +468,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+       values($1,$2,$3,least(clock_timestamp()+($4::int*interval '1 minute'),$5::timestamptz),$6,$7,$8)
+       returning id`,[scope.groupId,continuationId??sourceId,row.session_digest,minutes,
+         row.agent === 'Codex' ? source.expires : new Date(Date.now()+3_600_000),
+-        row.agent,row.agent === 'Muse/TxAI' ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);
++        row.agent,requester(row.agent) ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);
+     await sql.query(`update digitap_beta.coop_browser_requests set status='approved',source_id=$2,
+       continuation_id=$8,binding_id=$3,reused_binding=$7,mandate_id=$4,
+       decided_by=$5,decided_at=clock_timestamp(),approved_minutes=$6,remembered=$9 where id=$1`,
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+index 1fc6c72..6076db9 100644
+--- a/tests/auth/coop-browser-admission.test.ts
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -38,6 +38,7 @@ beforeEach(()=>{vi.clearAllMocks();calls.request.mockResolvedValue({id:'aaaaaaaa
+ it('GET de ingresso não solicita nem concede autoridade',async()=>{
+   const session=await entrySession();
+   expect(session.body).toContain('Solicitar ingresso');
++  expect(session.body).toContain('<option>GPT</option>');
+   expect(session.cookie).toMatch(/^__Host-digitap-coop-pending=[a-f0-9]{64}$/);
+   const response=await ingress.GET(request('/api/beta/coop-ingress'));
+   expect(response.headers.get('set-cookie')).toContain('Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
+@@ -45,6 +46,24 @@ it('GET de ingresso não solicita nem concede autoridade',async()=>{
+   expect(calls.request).not.toHaveBeenCalled();expect(calls.claim).not.toHaveBeenCalled();
+ });
+ 
++it('GPT solicita pela própria sessão e o titular vê o escopo sem misturar fontes Muse',async()=>{
++  const session=await entrySession();
++  const pending=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
++    body:new URLSearchParams({action:'request',agent:'GPT',csrf:session.csrf})}));
++  expect(pending.status).toBe(202);
++  expect(calls.request).toHaveBeenCalledWith(expect.anything(),'GPT',session.cookie.split('=')[1]);
++  calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
++    agent:'GPT',status:'pending',claim_deadline:new Date(Date.now()+60_000)}],sources:[],relations:[],
++    continuations:[{id:'77777777-7777-4777-8777-777777777777',text:'Par Muse antigo',requester:'Muse/TxAI'}]});
++  const view=await owner.GET(request('/meu-espaco/beta/coop'));
++  const html=await view.text();
++  expect(html).toContain('GPT quer participar');
++  expect(html).toContain('GPT poderá escrever uma solicitação');
++  expect(html).not.toContain('Par Muse antigo');
++  expect(html).not.toContain('Permitir voltar a este trabalho');
++});
++
+ it('POST de ingresso exige cookie e token de formulário, sem bearer no corpo',async()=>{
+   const session=await entrySession();
+   const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
+@@ -188,7 +207,7 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
+   const answer='77777777-7777-4777-8777-777777777777';
+   calls.list.mockResolvedValue({activityTitle:'Cooperação para desenvolver o DigItap',requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',
+     created_at:new Date(),claim_deadline:new Date(Date.now()+60_000),continuation_id:null,remembered:false}],
+-    sources:[],relations:[],continuations:[{id:answer,text:'Resposta Codex autorizável'}]});
++    sources:[],relations:[],continuations:[{id:answer,text:'Resposta Codex autorizável',requester:'Muse/TxAI'}]});
+   const view=await owner.GET(request('/meu-espaco/beta/coop'));
+   const html=await view.text();
+   expect(html).toContain('Sua aprovação fica registrada aqui automaticamente');
+@@ -249,7 +268,7 @@ it('mostra texto completo antes do clique e reconcilia aprovação de retorno in
+   const id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',answer='77777777-7777-4777-8777-777777777777';
+   const full='Resposta Codex '+ 'texto autorizado '.repeat(20);
+   calls.list.mockResolvedValue({activityTitle:'Desenvolvimento',requests:[{id,agent:'Muse/TxAI',status:'pending',claim_deadline:new Date(Date.now()+60_000)}],
+-    sources:[],relations:[],continuations:[{id:answer,text:full}]});
++    sources:[],relations:[],continuations:[{id:answer,text:full,requester:'Muse/TxAI'}]});
+   const view=await owner.GET(request('/meu-espaco/beta/coop'));
+   const html=await view.text();
+   expect(html).toContain('Ler a mensagem completa antes de decidir');
+diff --git a/tests/auth/coop-continuation-owner-route.test.ts b/tests/auth/coop-continuation-owner-route.test.ts
+index edea04e..618ed81 100644
+--- a/tests/auth/coop-continuation-owner-route.test.ts
++++ b/tests/auth/coop-continuation-owner-route.test.ts
+@@ -14,7 +14,8 @@ vi.mock('../../src/lib/discussions/coop-browser-admission.server',()=>({
+       text:'Autorizo esta continuação'},
+       {id:'77777777-7777-4777-8777-777777777777',author:'Codex',
+         text:'Resposta anterior preservada'}],
+-    relations:[],
++    relations:[],activityTitle:'Cooperação para desenvolver o DigItap',
++    continuations:[{id:'77777777-7777-4777-8777-777777777777',text:'Resposta anterior preservada',requester:'Muse/TxAI'}],
+   }),
+   decideBrowserAdmission:calls.decide,
+ }));
+@@ -30,8 +31,8 @@ it('titular seleciona fonte humana e resposta anterior separadamente',async()=>{
+   calls.decide.mockResolvedValue({status:'approved'});
+   const view=await GET(request());
+   const html=await view.text();
+-  expect(html).toContain('Continuar trabalho anterior nesta atividade');
+-  expect(html).toContain('Resposta Codex: Resposta anterior preservada');
++  expect(html).toContain('Continuar este trabalho');
++  expect(html).toContain('Resposta anterior preservada');
+   const cookie=view.headers.get('set-cookie')!.split(';')[0];
+   const csrf=cookie.split('=')[1];
+   const response=await POST(request({method:'POST',headers:{
+@@ -45,5 +46,5 @@ it('titular seleciona fonte humana e resposta anterior separadamente',async()=>{
+   expect(calls.decide).toHaveBeenCalledWith(expect.anything(),
+     '55555555-5555-4555-8555-555555555555','approve',
+     '66666666-6666-4666-8666-666666666666',5,undefined,
+-    '77777777-7777-4777-8777-777777777777');
++    '77777777-7777-4777-8777-777777777777',false);
+ });
+diff --git a/tests/auth/coop-web-recovery.test.ts b/tests/auth/coop-web-recovery.test.ts
+index eaf83be..6e50045 100644
+--- a/tests/auth/coop-web-recovery.test.ts
++++ b/tests/auth/coop-web-recovery.test.ts
+@@ -9,23 +9,23 @@ const expiry=new Date(Date.now()+60_000);
+ const mandate={id,group_id:id,project_id:id,request_id:id,read:true,expires:expiry,agent_name:'Codex'};
+ const review={codexMandateId:id,museMandateId:peer,groupId:id,requestId:id,codexContributionId:peer,museBindingId:peer,credentialDigest:'d'.repeat(64),expiresAt:expiry.toISOString(),museRegrant:false};
+ it('nega recuperação sem autorização explícita do par',async()=>{
+- const query=vi.fn().mockResolvedValue({rows:[mandate]});
++ const query=vi.fn().mockResolvedValueOnce({rows:[]}).mockResolvedValue({rows:[mandate]});
+  const run=createCodexGroupOperation(work=>work({query} as Sql),{cooperation:true,requireClientBinding:true});
+  await expect(run('Bearer '+'a'.repeat(64),{action:'recover'})).rejects.toMatchObject({status:404});
+- expect(query).toHaveBeenCalledTimes(1);
++ expect(query).toHaveBeenCalledTimes(2);
+ });
+ it('restringe recuperação ao par e grupo explicitamente autorizados',async()=>{
+  const entries=[{id:peer,text:'revisão',author:'Muse/TxAI'}];
+- const query=vi.fn().mockResolvedValueOnce({rows:[mandate]}).mockResolvedValueOnce({rows:entries});
++ const query=vi.fn().mockResolvedValueOnce({rows:[]}).mockResolvedValueOnce({rows:[mandate]}).mockResolvedValueOnce({rows:entries});
+  const run=createCodexGroupOperation(work=>work({query} as Sql),{cooperation:true,requireClientBinding:true,reviews:()=>[review]});
+  expect(await run('Bearer '+'a'.repeat(64),{action:'recover'})).toEqual({agent:'Codex',entries});
+- expect(query.mock.calls[1][1]).toEqual([id,id,peer,peer,id,null]);
+- expect(query.mock.calls[1][0]).toContain("m.agente='Muse/TxAI'");
++ expect(query.mock.calls[2][1]).toEqual([id,id,peer,peer,id,null]);
++ expect(query.mock.calls[2][0]).toContain("m.agente='Muse/TxAI'");
+ });
+ it('nega autorização de outro grupo ou vencida antes de ler contribuições',async()=>{
+  for(const wrong of [{...review,groupId:peer},{...review,expiresAt:'2020-01-01T00:00:00.000Z'}]){
+- const query=vi.fn().mockResolvedValue({rows:[mandate]});
++ const query=vi.fn().mockResolvedValueOnce({rows:[]}).mockResolvedValue({rows:[mandate]});
+  const run=createCodexGroupOperation(work=>work({query} as Sql),{cooperation:true,requireClientBinding:true,reviews:()=>[wrong]});
+- await expect(run('Bearer '+'a'.repeat(64),{action:'recover'})).rejects.toMatchObject({status:404});expect(query).toHaveBeenCalledTimes(1);
++ await expect(run('Bearer '+'a'.repeat(64),{action:'recover'})).rejects.toMatchObject({status:404});expect(query).toHaveBeenCalledTimes(2);
+  }
+ });
+diff --git a/tests/integration/coop-browser-admission.database.test.ts b/tests/integration/coop-browser-admission.database.test.ts
+index 654a7fd..037ec2a 100644
+--- a/tests/integration/coop-browser-admission.database.test.ts
++++ b/tests/integration/coop-browser-admission.database.test.ts
+@@ -328,5 +328,61 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+     await expect(db.query(fixture('schema-coop-browser-admission-rollback.sql'))).rejects.toMatchObject({code:'23514'});
+     await db.query('rollback');
+     expect((await db.query("select to_regclass('digitap_beta.coop_browser_requests') is not null as kept")).rows[0].kept).toBe(true);
++    // GPT uses its own browser relation and a new human source. Codex responds
++    // only to that exact contribution; no Muse credential or mandate is reused.
++    await db.query(fixture('schema-coop-browser-gpt-review.sql'));
++    await db.query(fixture('schema-coop-browser-gpt-rollback.sql'));
++    await db.query(fixture('schema-coop-browser-gpt-review.sql'));
++    const gptSecret=randomBytes(32).toString('hex');
++    const gptPending=await requestBrowserAdmission(scope,'GPT',gptSecret);
++    await expect(claimBrowserAdmission(scope,gptSecret)).rejects.toMatchObject({status:404});
++    expect(await decideBrowserAdmission(scope,gptPending.id,'approve','inline',15,undefined,'new'))
++      .toEqual({status:'approved'});
++    expect((await claimBrowserAdmission(scope,gptSecret)).agent).toBe('GPT');
++    const gptRead=await operate('Bearer '+gptSecret,{action:'read'}) as {request:{id:string;activityId:string}};
++    expect(gptRead.request.activityId).toBe(activity);
++    const gptWrite=await operate('Bearer '+gptSecret,{action:'contribute',request:{id:gptRead.request.id,version:1},
++      text:'Proposta GPT própria',commit:'c'.repeat(40)}) as {entryId:string;repeated:boolean};
++    expect(gptWrite.repeated).toBe(false);
++    expect(await operate('Bearer '+gptSecret,{action:'confirm',request:{id:gptRead.request.id,version:1},
++      text:'Proposta GPT própria',commit:'c'.repeat(40)})).toEqual({status:'CONFIRMADA',entryId:gptWrite.entryId});
++    expect((await listBrowserAdmissions(scope)).sources.some(source=>
++      source.id===gptWrite.entryId&&source.author==='GPT')).toBe(true);
++    await expect(operate('Bearer '+gptSecret,{action:'contribute',request:{id:human,version:1},
++      text:'Fora do escopo',commit:'c'.repeat(40)})).rejects.toMatchObject({status:409});
++    const gptCodexSecret=randomBytes(32).toString('hex');
++    const gptCodex=await requestBrowserAdmission(scope,'Codex',gptCodexSecret);
++    expect(await decideBrowserAdmission(scope,gptCodex.id,'approve',gptWrite.entryId,5))
++      .toEqual({status:'approved'});
++    expect((await claimBrowserAdmission(scope,gptCodexSecret)).agent).toBe('Codex');
++    const gptCodexRead=await operate('Bearer '+gptCodexSecret,{action:'read'}) as {request:{id:string}};
++    expect(gptCodexRead.request.id).toBe(gptWrite.entryId);
++    const gptCodexWrite=await operate('Bearer '+gptCodexSecret,{action:'contribute',
++      request:{id:gptWrite.entryId,version:1},text:'Resposta Codex ao GPT',commit:'d'.repeat(40)}) as {entryId:string};
++    expect((await listBrowserAdmissions(scope)).continuations.some(answer=>
++      answer.id===gptCodexWrite.entryId&&answer.requester==='GPT')).toBe(true);
++    expect(((await operate('Bearer '+gptSecret,{action:'recover'})) as {entries:{author:string}[]})
++      .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
++    expect(((await operate('Bearer '+gptCodexSecret,{action:'recover'})) as {entries:{author:string}[]})
++      .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
++    const gptContinuationSecret=randomBytes(32).toString('hex');
++    const gptContinuation=await requestBrowserAdmission(scope,'GPT',gptContinuationSecret);
++    expect(await decideBrowserAdmission(scope,gptContinuation.id,'approve','inline',15,undefined,gptCodexWrite.entryId,true))
++      .toEqual({status:'approved'});
++    const gptRemembered=(await claimBrowserAdmission(scope,gptContinuationSecret)).rememberedSecret!;
++    expect(gptRemembered).toMatch(/^[a-f0-9]{64}$/);
++    await expect(operate('Bearer '+gptRemembered,{action:'read'})).rejects.toMatchObject({status:404});
++    expect(((await operate('Bearer '+gptContinuationSecret,{action:'recover'})) as {entries:{author:string}[]})
++      .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
++    const gptNextSecret=randomBytes(32).toString('hex');
++    expect((await renewBrowserAdmission(scope,gptRemembered,gptNextSecret)).agent).toBe('GPT');
++    expect(((await operate('Bearer '+gptNextSecret,{action:'recover'})) as {entries:{author:string}[]})
++      .entries.map(entry=>entry.author)).toEqual(['GPT','Codex']);
++    expect(await decideBrowserAdmission(scope,gptContinuation.id,'revokeRelation')).toEqual({status:'revoked'});
++    await expect(operate('Bearer '+gptNextSecret,{action:'recover'})).rejects.toMatchObject({status:404});
++    await expect(renewBrowserAdmission(scope,gptRemembered,randomBytes(32).toString('hex')))
++      .rejects.toMatchObject({status:404});
++    await expect(db.query(fixture('schema-coop-browser-gpt-rollback.sql'))).rejects.toMatchObject({code:'23514'});
++    await db.query('rollback');
+   }finally{if(agent)await agent.end();await db.end();}
+ });

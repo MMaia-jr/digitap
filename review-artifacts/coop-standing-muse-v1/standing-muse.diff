@@ -1,0 +1,412 @@
+diff --git a/operations/private-community/schema-coop-browser-remembered-review.sql b/operations/private-community/schema-coop-browser-remembered-review.sql
+new file mode 100644
+index 0000000..011188c
+--- /dev/null
++++ b/operations/private-community/schema-coop-browser-remembered-review.sql
+@@ -0,0 +1,10 @@
++-- Closed Beta candidate. A remembered relationship never extends a mandate.
++-- The existing request digest is the proof of possession; no new identity store.
++begin;
++alter table digitap_beta.coop_browser_requests
++ add column remembered boolean not null default false,
++ add column remembered_last_used timestamptz,
++ add constraint coop_browser_remembered_scope check (
++   not remembered or (status in ('approved','revoked') and continuation_id is not null)
++ );
++commit;
+diff --git a/operations/private-community/schema-coop-browser-remembered-rollback.sql b/operations/private-community/schema-coop-browser-remembered-rollback.sql
+new file mode 100644
+index 0000000..5fa586b
+--- /dev/null
++++ b/operations/private-community/schema-coop-browser-remembered-rollback.sql
+@@ -0,0 +1,13 @@
++-- Only before any remembered client has used the feature; preserve provenance.
++begin;
++do $$ begin
++ if exists (select 1 from digitap_beta.coop_browser_requests where remembered) then
++  raise exception 'Remembered relationships exist; revoke them and retain the schema/history.'
++    using errcode='23514';
++ end if;
++end $$;
++alter table digitap_beta.coop_browser_requests
++ drop constraint coop_browser_remembered_scope,
++ drop column remembered_last_used,
++ drop column remembered;
++commit;
+diff --git a/src/app/api/beta/coop-ingress/route.ts b/src/app/api/beta/coop-ingress/route.ts
+index 64f30d3..4da7b53 100644
+--- a/src/app/api/beta/coop-ingress/route.ts
++++ b/src/app/api/beta/coop-ingress/route.ts
+@@ -6 +6,2 @@ import { browserAdmissionScope, browserAdmissionStatus, claimBrowserAdmission,
+-  requestBrowserAdmission, type BrowserAgent } from '../../../../lib/discussions/coop-browser-admission.server';
++  rememberedBrowserStatus, renewBrowserAdmission, requestBrowserAdmission,
++  type BrowserAgent } from '../../../../lib/discussions/coop-browser-admission.server';
+@@ -10,0 +12 @@ const coopCookie = '__Secure-digitap-coop';
++const rememberedCookie = '__Host-digitap-coop-remember';
+@@ -30,0 +33,5 @@ function freshEntry(message='') {
++function freshRenewal() {
++  const secret=randomBytes(32).toString('hex');
++  const response=page(`<p>Este cliente tem uma relação autorizada. Confirme para receber um mandato curto na mesma atividade, sem novo pedido ao titular.</p><form method="post">${tokenField(secret)}<button name="action" value="renew">Continuar trabalho</button></form>`);
++  return renew(response,secret);
++}
+@@ -44,0 +52,11 @@ export async function GET(request:Request) {
++  const remembered=values(request,rememberedCookie);
++  if(remembered.length>1)return page('<p>Sessão inválida.</p>',401);
++  if(remembered.length===1) {
++    if(!/^[a-f0-9]{64}$/.test(remembered[0]))return page('<p>Sessão inválida.</p>',401);
++    try {
++      if(await rememberedBrowserStatus(scope,remembered[0]))return freshRenewal();
++      const response=freshEntry('<p>A relação deste cliente terminou. É necessário novo ingresso.</p>');
++      response.headers.append('Set-Cookie',`${rememberedCookie}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`);
++      return response;
++    }catch{return page('<p>Não foi possível conferir a relação.</p>',503);}
++  }
+@@ -80,0 +99,12 @@ export async function POST(request:Request) {
++    if(action==='renew'){
++      if(form.has('agent'))return page('<p>Pedido inválido.</p>',422);
++      const remembered=values(request,rememberedCookie);
++      if(remembered.length!==1)return page('<p>Relação indisponível.</p>',401);
++      const grant=await renewBrowserAdmission(scope,remembered[0],cookies[0]);
++      const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
++      if(remaining<1)return page('<p>Concessão expirada.</p>',404);
++      const response=page(`<p>Mandato curto ativo para ${escape(grant.agent)} nesta atividade.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
++      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(900,remaining)}`);
++      response.headers.append('Set-Cookie',`${rememberedCookie}=${remembered[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
++      return response;
++    }
+@@ -100,0 +131 @@ export async function POST(request:Request) {
++      if(grant.remembered)response.headers.append('Set-Cookie',`${rememberedCookie}=${cookies[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
+diff --git a/src/app/dashboard/atividade/[id]/page.tsx b/src/app/dashboard/atividade/[id]/page.tsx
+index ffb39e4..f266241 100644
+--- a/src/app/dashboard/atividade/[id]/page.tsx
++++ b/src/app/dashboard/atividade/[id]/page.tsx
+@@ -26,0 +27 @@ import { projectDiscussion } from '../../../../lib/discussions/service.server';
++import { browserAdmissionScope } from '../../../../lib/discussions/coop-browser-admission.server';
+@@ -83,0 +85,3 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
++ const admissionScope=browserAdmissionScope();
++ const canManageCooperation=Boolean(canPlan&&admissionScope&&admissionScope.activityId===activity.id&&
++  admissionScope.projectId===activity.projeto_id&&admissionScope.groupId===cooperationGroup?.id);
+@@ -101,0 +106 @@ export default async function ActivityDetail({params,searchParams}:{params:Promi
++    {canManageCooperation&&<p><Link href="/meu-espaco/beta/coop">Gerenciar participação de inteligências nesta atividade</Link></p>}
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+index 061c3e5..f2fd81b 100644
+--- a/src/app/meu-espaco/beta/coop/route.ts
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -31 +31 @@ export async function GET(request:Request){
+-    const {requests,sources,relations}=await listBrowserAdmissions(scope);
++    const {requests,sources,relations,continuations}=await listBrowserAdmissions(scope);
+@@ -37 +37 @@ export async function GET(request:Request){
+-    const continuationOptions=sources.filter(source=>source.author==='Codex')
++    const continuationOptions=continuations
+@@ -41 +41 @@ export async function GET(request:Request){
+-      const info=`<p>Participante declarado: ${escape(item.agent)}. Pedido ${escape(item.id)}. Estado ${escape(item.status)}. Ações: ${actions}. ${item.continuation_id?'Continuação autorizada da resposta '+escape(item.continuation_id)+'. ':''}Sem publicação ou acesso à Memória Viva. Criado ${escape(item.created_at.toISOString())}; reivindicação até ${escape(item.claim_deadline.toISOString())}.</p>`;
++      const info=`<p>Participante declarado: ${escape(item.agent)}. Pedido ${escape(item.id)}. Estado ${escape(item.status)}. Ações: ${actions}. ${item.continuation_id?'Continuação autorizada da resposta '+escape(item.continuation_id)+'. ':''}${item.remembered?'Este cliente pode renovar mandatos curtos até a revogação ou 30 dias sem uso. ':''}Sem publicação ou acesso à Memória Viva. Criado ${escape(item.created_at.toISOString())}; reivindicação até ${escape(item.claim_deadline.toISOString())}.</p>`;
+@@ -44,2 +44,2 @@ export async function GET(request:Request){
+-      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now())return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><label>${item.agent==='Muse/TxAI'?'Fonte humana desta decisão':'Solicitação Muse autorizada'} <select name="source" required>${sourceOptions(item.agent)}</select></label>${item.agent==='Muse/TxAI'?'<label>Continuar trabalho anterior nesta atividade (opcional) <select name="continuation"><option value="">Nova solicitação</option>'+continuationOptions+'</select></label><p>Ao escolher uma resposta anterior, autoriza recuperar o par Muse–Codex exato e sua última continuação; não concede acesso ao histórico inteiro.</p>':''}<label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração máxima <select name="minutes"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="60">60 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
+-      if(item.status==='approved'||(item.status==='revoked'&&item.binding_id&&relations.some(relation=>relation.id===item.binding_id)))return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.status==='approved'?'<button name="action" value="revoke">Encerrar só este mandato</button>':''}<button name="action" value="revokeRelation">Revogar a relação e todos os seus mandatos</button></form></section>`;
++      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now())return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.agent==='Muse/TxAI'?'<input type="hidden" name="source" value="inline"><p>Sua aprovação registra automaticamente um Comentário de autorização nesta atividade, com o trabalho e o pedido escolhidos.</p>':'<label>Solicitação Muse autorizada <select name="source" required>'+sourceOptions(item.agent)+'</select></label>'}${item.agent==='Muse/TxAI'?'<label>Trabalho autorizado <select name="continuation" required><option value="" selected>Escolha explicitamente o trabalho</option><option value="new">Nova solicitação sem acesso ao histórico</option>'+continuationOptions+'</select></label><p>A retomada libera somente o par Muse–Codex escolhido; uma nova solicitação não libera o histórico.</p><label><input type="checkbox" name="remembered" value="yes"> Lembrar este cliente nesta atividade: renovar mandatos de 15 minutos após prova da credencial guardada neste navegador. Revogável; expira após 30 dias sem uso. Outro cliente exige nova admissão.</label>':''}<label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração inicial <select name="minutes"><option value="15" selected>15 minutos</option><option value="5">5 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
++      if(item.status==='approved'||(item.status==='revoked'&&item.binding_id&&relations.some(relation=>relation.id===item.binding_id)))return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.status==='approved'&&!item.remembered?'<button name="action" value="revoke">Encerrar só este mandato</button>':''}<button name="action" value="revokeRelation">Revogar a relação e todos os seus mandatos</button></form></section>`;
+@@ -69 +69 @@ export async function POST(request:Request){
+-    [...form.keys()].some(key=>form.getAll(key).length!==1||!['csrf','id','source','continuation','minutes','relation','action'].includes(key)))return page('<p>Confirmação inválida.</p>',403);
++    [...form.keys()].some(key=>form.getAll(key).length!==1||!['csrf','id','source','continuation','minutes','relation','remembered','action'].includes(key)))return page('<p>Confirmação inválida.</p>',403);
+@@ -71,0 +72,2 @@ export async function POST(request:Request){
++  if(form.has('remembered')&&form.get('remembered')!=='yes')return page('<p>Decisão inválida.</p>',422);
++  if(action==='approve'&&form.get('continuation')==='')return page('<p>Escolha o trabalho autorizado.</p>',422);
+@@ -75 +77 @@ export async function POST(request:Request){
+-      form.get('continuation')||undefined);
++      form.get('continuation')==='new'?undefined:form.get('continuation')||undefined,form.get('remembered')==='yes');
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+index 9e02816..888111b 100644
+--- a/src/lib/discussions/coop-browser-admission.server.ts
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -17 +17 @@ type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_
+-  binding_id: string|null; reused_binding: boolean };
++  binding_id: string|null; reused_binding: boolean; remembered: boolean; remembered_last_used: Date|null };
+@@ -59 +59,2 @@ async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=fals
+-    status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding
++    status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
++    remembered,remembered_last_used
+@@ -113,2 +114,57 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
+-      set claimed_at=coalesce(claimed_at,clock_timestamp()) where id=$1`,[row.id]);
+-    return { agent:row.agent,expiresAt:grant.expires.toISOString() };
++      set claimed_at=coalesce(claimed_at,clock_timestamp()),
++          remembered_last_used=case when remembered then coalesce(remembered_last_used,clock_timestamp()) else null end
++      where id=$1`,[row.id]);
++    return { agent:row.agent,expiresAt:grant.expires.toISOString(),remembered:row.remembered };
++  });
++}
++
++export async function rememberedBrowserStatus(scope: Scope, secret: string) {
++  if (!/^[a-f0-9]{64}$/.test(secret)) return false;
++  return withTransaction(async sql => {
++    const row=await pendingBySecret(sql,scope,secret);
++    if (!row || row.status!=='approved' || row.agent!=='Muse/TxAI' || !row.remembered ||
++        !row.remembered_last_used || row.remembered_last_used.getTime()<=Date.now()-30*24*60*60*1000 ||
++        !row.binding_id || !row.mandate_id) return false;
++    const {rowCount}=await sql.query(`select 1 from public.vinculos_clientes_coop v
++      join public.mandatos_codex_grupo m on m.vinculo_cliente=v.id and m.agente=v.agente
++      where v.id=$1 and m.id=$2 and v.revogado_em is null and m.revogado_em is null
++        and v.emissor='digitap-owner-attested-relation-v1'`,[row.binding_id,row.mandate_id]);
++    return rowCount===1;
++  });
++}
++
++/** Reuse the owner's exact, revocable relation after proving possession of the
++ * same browser credential. Each renewal gets a new, short mandate. */
++export async function renewBrowserAdmission(scope: Scope, rememberedSecret: string, sessionSecret: string) {
++  if (!/^[a-f0-9]{64}$/.test(rememberedSecret) || !/^[a-f0-9]{64}$/.test(sessionSecret) ||
++      rememberedSecret === sessionSecret) throw unavailable();
++  return withTransaction(async sql => {
++    await sql.query('set transaction isolation level read committed');
++    const row = await pendingBySecret(sql,scope,rememberedSecret,true);
++    if (!row || row.status !== 'approved' || row.agent !== 'Muse/TxAI' || !row.remembered ||
++        !row.continuation_id || !row.binding_id || !row.mandate_id || !row.remembered_last_used ||
++        row.remembered_last_used.getTime() <= Date.now()-30*24*60*60*1000) throw unavailable();
++    const {rows:[current]} = await sql.query<{id:string;digest:string;expires:Date;
++      revoked:Date|null;relation_revoked:Date|null}>(`select m.id,m.credencial_sha256 as digest,
++      m.expira_em as expires,m.revogado_em as revoked,v.revogado_em as relation_revoked
++      from public.mandatos_codex_grupo m join public.vinculos_clientes_coop v
++        on v.id=m.vinculo_cliente and v.agente=m.agente
++      where m.id=$1 and m.grupo_id=$2 and m.agente='Muse/TxAI'
++        and m.finalidade='revisar' and m.solicitacao_id=$3 and v.id=$4
++        and v.emissor='digitap-owner-attested-relation-v1' for share of m,v`,
++      [row.mandate_id,scope.groupId,row.continuation_id,row.binding_id]);
++    if (!current || current.revoked || current.relation_revoked) throw unavailable();
++    if (current.digest === digest(sessionSecret)) {
++      if (current.expires.getTime() <= Date.now()) throw unavailable();
++      return {agent:row.agent,expiresAt:current.expires.toISOString(),remembered:true};
++    }
++    if (current.expires.getTime() > Date.now()) await sql.query(`update public.mandatos_codex_grupo
++      set revogado_em=clock_timestamp() where id=$1 and revogado_em is null`,[current.id]);
++    const {rows:[next]} = await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
++      (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
++      values($1,$2,$3,clock_timestamp()+interval '15 minutes','Muse/TxAI','revisar',$4)
++      returning id,expira_em as expires`,
++      [scope.groupId,row.continuation_id,digest(sessionSecret),row.binding_id]);
++    await sql.query(`update digitap_beta.coop_browser_requests
++      set mandate_id=$2,remembered_last_used=clock_timestamp() where id=$1`,[row.id,next.id]);
++    return {agent:row.agent,expiresAt:next.expires.toISOString(),remembered:true};
+@@ -121 +177 @@ export async function listBrowserAdmissions(scope: Scope) {
+-    await checkedOwner(sql,scope,actor);
++    const viewer=await checkedOwner(sql,scope,actor);
+@@ -123 +179 @@ export async function listBrowserAdmissions(scope: Scope) {
+-      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null}>(`select id,agent,status,created_at,claim_deadline,source_id,continuation_id,mandate_id,binding_id
++      claim_deadline:Date;source_id:string|null;continuation_id:string|null;mandate_id:string|null;binding_id:string|null;remembered:boolean}>(`select id,agent,status,created_at,claim_deadline,source_id,continuation_id,mandate_id,binding_id,remembered
+@@ -136 +192,14 @@ export async function listBrowserAdmissions(scope: Scope) {
+-    return {requests,sources,relations};
++    const {rows:continuations}=await sql.query<{id:string;text:string}>(`
++      select c.id,left(c.texto,180) as text from public.comentarios_grupo_privado c
++      join public.mandatos_codex_grupo cm on cm.id=c.mandato_codex_id and cm.grupo_id=c.grupo_id
++      join public.comentarios_grupo_privado muse on muse.id=cm.solicitacao_id and muse.grupo_id=c.grupo_id
++      join public.mandatos_codex_grupo mm on mm.id=muse.mandato_codex_id and mm.grupo_id=c.grupo_id
++      join public.comentarios_grupo_privado human on human.id=mm.solicitacao_id and human.grupo_id=c.grupo_id
++      where c.grupo_id=$1 and c.atividade_id=$2 and c.autor_nome='Codex' and c.tipo='comentario'
++        and cm.agente='Codex' and cm.finalidade='responder'
++        and muse.autor_nome='Muse/TxAI' and muse.atividade_id=$2
++        and mm.agente='Muse/TxAI' and mm.finalidade='solicitar'
++        and human.autor_conta_id=$3 and human.autor_sujeito_id=$4
++        and human.atividade_id=$2 and human.tipo='comentario'
++      order by c.criado_em desc limit 20`,[scope.groupId,scope.activityId,viewer.conta_id,viewer.sujeito_id]);
++    return {requests,sources,relations,continuations};
+@@ -142,2 +211,2 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-  relationId?: string, continuationId?: string) {
+-  if (!uuid(requestId) || (action === 'approve' && (!sourceId || !uuid(sourceId) ||
++  relationId?: string, continuationId?: string, remembered=false) {
++  if (!uuid(requestId) || (action === 'approve' && (!sourceId || (sourceId !== 'inline' && !uuid(sourceId)) ||
+@@ -146 +215,2 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-    (continuationId!==undefined&&(!uuid(continuationId)||continuationId===sourceId))))) throw unavailable();
++    (continuationId!==undefined&&(!uuid(continuationId)||continuationId===sourceId)) ||
++    (remembered&&!continuationId)))) throw unavailable();
+@@ -151 +221,2 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-      status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding
++      status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
++      remembered,remembered_last_used
+@@ -180 +251 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-    if (row.status === 'approved' && row.source_id === sourceId &&
++    if (row.status === 'approved' && sourceId !== 'inline' && row.source_id === sourceId &&
+@@ -181,0 +253 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
++      row.remembered === remembered &&
+@@ -185,0 +258,11 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
++    if (sourceId === 'inline') {
++      if (row.agent !== 'Muse/TxAI') throw unavailable();
++      const text=continuationId
++        ? `Autorizo a relação revogável de Muse/TxAI somente nesta atividade para recuperar o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho, com mandatos curtos e autoria própria. Pedido ${requestId}.`
++        : `Autorizo Muse/TxAI a solicitar trabalho somente nesta atividade, com mandato curto, autoria própria e revogação. Pedido ${requestId}.`;
++      const {rows:[created]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
++        (grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
++        values($1,$2,$3,$4,$5,'comentario',$6,$7) returning id`,
++        [scope.groupId,viewer.conta_id,viewer.sujeito_id,viewer.nome_publico,randomUUID(),text,scope.activityId]);
++      sourceId=created.id;
++    }
+@@ -225 +308 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-    if (row.agent !== 'Muse/TxAI' && continuationId) throw unavailable();
++    if (row.agent !== 'Muse/TxAI' && (continuationId || remembered)) throw unavailable();
+@@ -249,2 +332,2 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-      decided_by=$5,decided_at=clock_timestamp(),approved_minutes=$6 where id=$1`,
+-      [requestId,sourceId,bindingId,mandate.id,actor,minutes,Boolean(relationId),continuationId??null]);
++      decided_by=$5,decided_at=clock_timestamp(),approved_minutes=$6,remembered=$9 where id=$1`,
++      [requestId,sourceId,bindingId,mandate.id,actor,minutes,Boolean(relationId),continuationId??null,remembered]);
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+index bdf0e05..1eceb89 100644
+--- a/tests/auth/coop-browser-admission.test.ts
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -1,0 +2 @@ import { beforeEach, expect, it, vi } from 'vitest';
++import { ActivityError } from '../../src/lib/activities/domain';
+@@ -4 +5 @@ const calls=vi.hoisted(()=>({
+-  request:vi.fn(),status:vi.fn(),claim:vi.fn(),list:vi.fn(),decide:vi.fn(),
++  request:vi.fn(),status:vi.fn(),claim:vi.fn(),rememberedStatus:vi.fn(),renew:vi.fn(),list:vi.fn(),decide:vi.fn(),
+@@ -11 +12,3 @@ vi.mock('../../src/lib/discussions/coop-browser-admission.server',()=>({
+-  claimBrowserAdmission:calls.claim,listBrowserAdmissions:calls.list,decideBrowserAdmission:calls.decide,
++  claimBrowserAdmission:calls.claim,rememberedBrowserStatus:calls.rememberedStatus,
++  renewBrowserAdmission:calls.renew,
++  listBrowserAdmissions:calls.list,decideBrowserAdmission:calls.decide,
+@@ -31 +34,3 @@ beforeEach(()=>{vi.clearAllMocks();calls.request.mockResolvedValue({id:'aaaaaaaa
+-  calls.list.mockResolvedValue({requests:[],sources:[],relations:[]});calls.decide.mockResolvedValue({status:'approved'});});
++  calls.renew.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+900_000).toISOString(),remembered:true});
++  calls.rememberedStatus.mockResolvedValue(true);
++  calls.list.mockResolvedValue({requests:[],sources:[],relations:[],continuations:[]});calls.decide.mockResolvedValue({status:'approved'});});
+@@ -127,0 +133,72 @@ it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
++
++it('Codex exercita a renovação HTTP completa do mesmo cliente sem novo pedido ao titular',async()=>{
++  const original=await entrySession();
++  calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'approved'});
++  calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString(),remembered:true});
++  const claimed=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:original.cookie},
++    body:new URLSearchParams({action:'claim',csrf:original.csrf})}));
++  expect(claimed.status).toBe(200);
++  const remembered=claimed.headers.getSetCookie().find(value=>value.startsWith('__Host-digitap-coop-remember='))!.split(';')[0];
++  expect(remembered.split('=')[1]).toBe(original.cookie.split('=')[1]);
++  const next=await ingress.GET(request('/api/beta/coop-ingress',{headers:{cookie:remembered}}));
++  expect(await next.clone().text()).toContain('Continuar trabalho');
++  const pending=next.headers.get('set-cookie')!.split(';')[0];
++  const nextCsrf=(await next.text()).match(/name="csrf" value="([a-f0-9]{64})"/)![1];
++  expect(pending).not.toBe(original.cookie);
++  const renewed=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:`${remembered}; ${pending}`},
++    body:new URLSearchParams({action:'renew',csrf:nextCsrf})}));
++  expect(renewed.status).toBe(200);
++  expect(calls.renew).toHaveBeenCalledWith(expect.anything(),remembered.split('=')[1],pending.split('=')[1]);
++  expect(calls.request).not.toHaveBeenCalled();
++  expect(calls.decide).not.toHaveBeenCalled();
++});
++
++it('a renovação recusa outra sessão, CSRF errado e relação revogada',async()=>{
++  const original=await entrySession();
++  const remembered=`__Host-digitap-coop-remember=${'a'.repeat(64)}`;
++  const noClient=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:original.cookie},
++    body:new URLSearchParams({action:'renew',csrf:original.csrf})}));
++  expect(noClient.status).toBe(401);
++  const wrongCsrf=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:`${original.cookie}; ${remembered}`},
++    body:new URLSearchParams({action:'renew',csrf:'0'.repeat(64)})}));
++  expect(wrongCsrf.status).toBe(403);
++  calls.renew.mockRejectedValue(new ActivityError(404,'Admissão indisponível.'));
++  const revoked=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:`${original.cookie}; ${remembered}`},
++    body:new URLSearchParams({action:'renew',csrf:original.csrf})}));
++  expect(revoked.status).toBe(404);
++  expect(calls.renew).toHaveBeenCalledTimes(1);
++  calls.rememberedStatus.mockResolvedValue(false);
++  const ended=await ingress.GET(request('/api/beta/coop-ingress',{headers:{cookie:remembered}}));
++  expect(await ended.text()).toContain('A relação deste cliente terminou');
++  expect(ended.headers.getSetCookie()).toContainEqual(expect.stringContaining('__Host-digitap-coop-remember=;'));
++});
++
++it('titular aprova em um ato com fonte vinculada e escolha explícita do par',async()=>{
++  const answer='77777777-7777-4777-8777-777777777777';
++  calls.list.mockResolvedValue({requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',
++    created_at:new Date(),claim_deadline:new Date(Date.now()+60_000),continuation_id:null,remembered:false}],
++    sources:[],relations:[],continuations:[{id:answer,text:'Resposta Codex autorizável'}]});
++  const view=await owner.GET(request('/meu-espaco/beta/coop'));
++  const html=await view.text();
++  expect(html).toContain('registra automaticamente um Comentário de autorização');
++  expect(html).toContain('name="source" value="inline"');
++  expect(html).toContain('value="" selected>Escolha explicitamente o trabalho');
++  expect(html).toContain(`value="${answer}"`);
++  expect(html).toContain('name="remembered"');
++  const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
++  const headers={origin,'content-type':'application/x-www-form-urlencoded',cookie:view.headers.get('set-cookie')!.split(';')[0]};
++  const incomplete=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
++    body:new URLSearchParams({action:'approve',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf,source:'inline',continuation:'',minutes:'15',remembered:'yes'})}));
++  expect(incomplete.status).toBe(422);
++  expect(calls.decide).not.toHaveBeenCalled();
++  const accepted=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',headers,
++    body:new URLSearchParams({action:'approve',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf,source:'inline',continuation:answer,minutes:'15',remembered:'yes'})}));
++  expect(accepted.status).toBe(303);
++  expect(calls.decide).toHaveBeenCalledWith(expect.anything(),'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
++    'approve','inline',15,undefined,answer,true);
++});
+diff --git a/tests/auth/coop-browser-continuation.test.ts b/tests/auth/coop-browser-continuation.test.ts
+index 0d25787..96f30a7 100644
+--- a/tests/auth/coop-browser-continuation.test.ts
++++ b/tests/auth/coop-browser-continuation.test.ts
+@@ -60 +60 @@ it('vincula nova fonte humana e resposta histórica exata em mandato Muse de rev
+-  expect(update?.[1]).toEqual([ids.request,ids.human,ids.binding,ids.mandate,ids.owner,5,false,ids.codex]);
++  expect(update?.[1]).toEqual([ids.request,ids.human,ids.binding,ids.mandate,ids.owner,5,false,ids.codex,false]);
+diff --git a/tests/integration/coop-browser-admission.database.test.ts b/tests/integration/coop-browser-admission.database.test.ts
+index c73a930..8d8d398 100644
+--- a/tests/integration/coop-browser-admission.database.test.ts
++++ b/tests/integration/coop-browser-admission.database.test.ts
+@@ -6 +6 @@ vi.mock('server-only',()=>({}));
+-const state=vi.hoisted(()=>({client:null as Client|null,owner:'',viewer:{conta_id:'',sujeito_id:'',titular_projeto:true}}));
++const state=vi.hoisted(()=>({client:null as Client|null,owner:'',viewer:{conta_id:'',sujeito_id:'',nome_publico:'Titular',titular_projeto:true}}));
+@@ -17 +17,2 @@ import { requestBrowserAdmission,claimBrowserAdmission,decideBrowserAdmission,
+-  browserAdmissionStatus,listBrowserAdmissions } from '../../src/lib/discussions/coop-browser-admission.server';
++  browserAdmissionStatus,listBrowserAdmissions,rememberedBrowserStatus,
++  renewBrowserAdmission } from '../../src/lib/discussions/coop-browser-admission.server';
+@@ -31 +32 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-  state.owner=owner;state.viewer={conta_id:account,sujeito_id:subject,titular_projeto:true};
++  state.owner=owner;state.viewer={conta_id:account,sujeito_id:subject,nome_publico:'Titular',titular_projeto:true};
+@@ -61,0 +63 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
++    await db.query(fixture('schema-coop-browser-remembered-review.sql'));
+@@ -147,5 +149 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    const nextHuman=randomUUID(),nextMuseSecret=randomBytes(32).toString('hex');
+-    await db.query(`insert into public.comentarios_grupo_privado
+-      (id,grupo_id,atividade_id,tipo,autor_nome,autor_conta_id,autor_sujeito_id,pedido_id,texto)
+-      values($1,$2,$3,'comentario','Titular',$4,$5,$6,'Continuidade autorizada')`,
+-      [nextHuman,group,activity,account,subject,randomUUID()]);
++    const nextMuseSecret=randomBytes(32).toString('hex');
+@@ -156,2 +154,6 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect(await decideBrowserAdmission(scope,resumed.id,'approve',nextHuman,5,oldBinding,codexWrite.entryId)).toEqual({status:'approved'});
+-    await expect(decideBrowserAdmission(scope,resumed.id,'approve',nextHuman,5,oldBinding,museContribution))
++    expect(await decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,codexWrite.entryId,true)).toEqual({status:'approved'});
++    const freshSource=(await db.query(`select c.id,c.tipo,c.atividade_id as activity from public.comentarios_grupo_privado c
++      join digitap_beta.coop_browser_requests r on r.source_id=c.id where r.id=$1`,[resumed.id])).rows[0];
++    expect(freshSource).toMatchObject({tipo:'comentario',activity});
++    expect(freshSource.id).not.toBe(human);
++    await expect(decideBrowserAdmission(scope,resumed.id,'approve','inline',5,oldBinding,museContribution))
+@@ -159 +161,12 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    const newIdentity=await operate('Bearer '+nextMuseSecret,null,'authorize') as {issuer:string;subject:string};
++    expect((await claimBrowserAdmission(scope,nextMuseSecret)).remembered).toBe(true);
++    expect(await rememberedBrowserStatus(scope,nextMuseSecret)).toBe(true);
++    await db.query(`update digitap_beta.coop_browser_requests
++      set remembered_last_used=clock_timestamp()-interval '31 days' where id=$1`,[resumed.id]);
++    expect(await rememberedBrowserStatus(scope,nextMuseSecret)).toBe(false);
++    await expect(renewBrowserAdmission(scope,nextMuseSecret,randomBytes(32).toString('hex'))).rejects.toMatchObject({status:404});
++    await db.query(`update digitap_beta.coop_browser_requests
++      set remembered_last_used=clock_timestamp() where id=$1`,[resumed.id]);
++    const nextSessionSecret=randomBytes(32).toString('hex');
++    expect((await renewBrowserAdmission(scope,nextMuseSecret,nextSessionSecret)).remembered).toBe(true);
++    await expect(operate('Bearer '+nextMuseSecret,{action:'recover'})).rejects.toMatchObject({status:404});
++    const newIdentity=await operate('Bearer '+nextSessionSecret,null,'authorize') as {issuer:string;subject:string};
+@@ -162,2 +175,2 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect((await operate('Bearer '+nextMuseSecret,{action:'read'}) as {request:{id:string}}).request.id).toBe(codexWrite.entryId);
+-    const recoveredPair=(await operate('Bearer '+nextMuseSecret,{action:'recover'})) as {entries:{id:string;author:string}[]};
++    expect((await operate('Bearer '+nextSessionSecret,{action:'read'}) as {request:{id:string}}).request.id).toBe(codexWrite.entryId);
++    const recoveredPair=(await operate('Bearer '+nextSessionSecret,{action:'recover'})) as {entries:{id:string;author:string}[]};
+@@ -166 +179 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    await operate('Bearer '+nextMuseSecret,{action:'contribute',request:{id:codexWrite.entryId,version:1},
++    await operate('Bearer '+nextSessionSecret,{action:'contribute',request:{id:codexWrite.entryId,version:1},
+@@ -168 +181 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect(((await operate('Bearer '+nextMuseSecret,{action:'recover'})) as {entries:{author:string}[]})
++    expect(((await operate('Bearer '+nextSessionSecret,{action:'recover'})) as {entries:{author:string}[]})
+@@ -171 +184,3 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    await expect(operate('Bearer '+nextMuseSecret,{action:'recover'})).rejects.toMatchObject({status:404});
++    expect(await rememberedBrowserStatus(scope,nextMuseSecret)).toBe(false);
++    await expect(renewBrowserAdmission(scope,nextMuseSecret,randomBytes(32).toString('hex'))).rejects.toMatchObject({status:404});
++    await expect(operate('Bearer '+nextSessionSecret,{action:'recover'})).rejects.toMatchObject({status:404});
+@@ -182,0 +198,2 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
++    await expect(db.query(fixture('schema-coop-browser-remembered-rollback.sql'))).rejects.toMatchObject({code:'23514'});
++    await db.query('rollback');

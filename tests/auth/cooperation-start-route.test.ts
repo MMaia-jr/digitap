@@ -1,0 +1,17 @@
+import {beforeEach,expect,it,vi} from 'vitest';
+const mocks=vi.hoisted(()=>({start:vi.fn(),act:vi.fn()}));
+vi.mock('server-only',()=>({}));
+vi.mock('../../src/lib/supabase/config.server',()=>({appOrigin:()=> 'http://127.0.0.1:3215',mutationOrigins:(x:string)=>[x]}));
+vi.mock('../../src/lib/cooperation/service.server',()=>({cooperation:{startNegotiation:mocks.start,act:mocks.act}}));
+import {POST} from '../../src/app/api/atividades/[id]/cooperacao/route';
+import {ActivityError} from '../../src/lib/activities/domain';
+const uuid=(n:number)=>`a1100000-0000-4000-8000-${String(n).padStart(12,'0')}`;
+const activity=uuid(1),selection={activityId:activity,needId:uuid(2),interestId:uuid(3),providerId:uuid(4),subjectId:uuid(4)};
+const command={action:'start',selection,requestId:uuid(5)};
+const send=(body:unknown,origin='http://127.0.0.1:3215')=>POST(new Request('http://127.0.0.1:3215/api/atividades/'+activity+'/cooperacao',{method:'POST',headers:{origin,host:'127.0.0.1:3215','content-type':'application/json'},body:JSON.stringify(body)}),{params:Promise.resolve({id:activity})});
+beforeEach(()=>{vi.clearAllMocks();mocks.start.mockResolvedValue({negotiationId:uuid(6)});});
+it('início explícito revalida seleção no serviço nativo e retorna somente URL interna vinculada',async()=>{const r=await send(command);expect(r.status).toBe(200);expect(mocks.start).toHaveBeenCalledExactlyOnceWith(selection,command.requestId);expect(mocks.act).not.toHaveBeenCalled();expect(await r.json()).toMatchObject({next:`/atividade/${activity}/cooperacao?negotiation=${uuid(6)}&subject=${selection.subjectId}`});expect(r.headers.get('cache-control')).toContain('no-store');});
+it.each([{...command,selection:{...selection,activityId:uuid(9)}},{...command,selection:{...selection,url:'https://evil.invalid'}},{...command,extra:'write'}, {...command,action:'unknown'}])('recusa contexto divergente ou campos indevidos sem chamar serviço',async body=>{expect((await send(body)).status).toBe(400);expect(mocks.start).not.toHaveBeenCalled();expect(mocks.act).not.toHaveBeenCalled();});
+it('preserva proteção de origem e negativa de autoridade do serviço',async()=>{expect((await send(command,'https://evil.invalid')).status).toBe(403);expect(mocks.start).not.toHaveBeenCalled();mocks.start.mockRejectedValueOnce(new ActivityError(404,'Cooperação indisponível para esta presença.'));const r=await send(command);expect(r.status).toBe(404);expect(await r.json()).toEqual({message:'Cooperação indisponível para esta presença.'});});
+it('preserva comando histórico de manifestação',async()=>{const body={subject:uuid(4),provider:uuid(4),requestId:uuid(5),kind:'proposta',expected:0};expect((await send(body)).status).toBe(200);expect(mocks.act).toHaveBeenCalledExactlyOnceWith(activity,body);expect(mocks.start).not.toHaveBeenCalled();});
+it('erro interno não divulga detalhes privados',async()=>{mocks.start.mockRejectedValueOnce(Error('SECRET_PRIVATE'));const r=await send(command);expect(r.status).toBe(503);expect(JSON.stringify(await r.json())).not.toContain('SECRET_PRIVATE');});

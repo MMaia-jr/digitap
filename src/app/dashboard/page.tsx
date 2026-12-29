@@ -11,10 +11,12 @@ import {publicPortfolio} from '../../lib/queries/portfolio.server';
 import { createActivityService } from '../../lib/activities/service.server';
 import {ParticipationTaps} from '../../components/ParticipationTaps';
 import {getViewer} from '../../components/Viewer.server';
+import {personState} from '../../lib/auth/person-access.server';
 export const dynamic='force-dynamic';
 export default async function Dashboard({searchParams}:{searchParams:Promise<{salvo?:string;erro?:string}>}){
  const state=await institutionalState();
  if(state.kind==='login')redirect('/login');if(state.kind==='onboarding')redirect('/dashboard/organizacao');
+ if(state.kind==='forbidden'&&(await personState()).kind==='ready')redirect('/dashboard/pessoa-fisica');
  if(state.kind!=='ready')return <section className="card"><h1>{state.kind==='forbidden'?'Acesso indisponível':'Serviço indisponível'}</h1><p>{state.kind==='forbidden'?'Esta conta não pode acessar a área da organização.':'Não foi possível verificar seu acesso agora. Tente novamente mais tarde.'}</p><AuthForm mode="signout"/></section>;
  const collective=state.organization.estado_validacao==='coletivo';
  const presentation=await managedProfile(state.organization.id);

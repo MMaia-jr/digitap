@@ -1,0 +1,151 @@
+{
+  "package": "coop-http-v3",
+  "source_candidate": "local worktree snapshot at 2026-12-25 America/Sao_Paulo",
+  "files": [
+    {
+      "path": "source/operations/private-community/schema-codex-review.sql",
+      "sha256": "1210d4184be5546eeda8a5dfa99dc34554dc287165650b2853b88e93c9ef02aa",
+      "bytes": 2810
+    },
+    {
+      "path": "source/operations/private-community/schema-coop-review.sql",
+      "sha256": "70990a0304ed5f1f781ff8ca9afd9d711ed6fc86cea1777173a107d55e0d9fcf",
+      "bytes": 3954
+    },
+    {
+      "path": "source/operations/private-community/schema-muse-regrant-review.sql",
+      "sha256": "c4034c5c19209628ce8fb55f3c1d3cfdb286804e6d916684de652961e00b4817",
+      "bytes": 3845
+    },
+    {
+      "path": "source/operations/private-community/schema-review.sql",
+      "sha256": "5e106fc84525fee167a6a22921a723ba043cea0d3688c8349cd85c3f506941b6",
+      "bytes": 4634
+    },
+    {
+      "path": "source/src/app/api/beta/codex/route.ts",
+      "sha256": "ff8cba786013f1e7497d88a9928911f489bc4574106ae6958094a10975f7bcb7",
+      "bytes": 4454
+    },
+    {
+      "path": "source/src/lib/activities/domain.ts",
+      "sha256": "6f9c1f14a263fb6a664f3287795ae2d768b8bed4f9427422476e6b86f1e562d5",
+      "bytes": 16461
+    },
+    {
+      "path": "source/src/lib/activities/publication.ts",
+      "sha256": "f0a96f363771b2050f78b2a6b50bff88f1948f57f5b6118ce9307412c3e52bf0",
+      "bytes": 4725
+    },
+    {
+      "path": "source/src/lib/auth/flow.server.ts",
+      "sha256": "b45fabda2c9a32cbf68123e026bc1265d2b65a179a9d0e25be50f199879aa629",
+      "bytes": 13171
+    },
+    {
+      "path": "source/src/lib/auth/http.server.ts",
+      "sha256": "faa2caea313a20494dc8ca7c52c82ff30f675057bd9e93eddcf0df88aec5a0d5",
+      "bytes": 2075
+    },
+    {
+      "path": "source/src/lib/database.server.ts",
+      "sha256": "0db5cbc0759f1d99d73e737033a86c4dad15407c242acaa58c836ab19e0975a1",
+      "bytes": 6033
+    },
+    {
+      "path": "source/src/lib/discussions/codex-config.ts",
+      "sha256": "44f384de2d059e64977585cd33da2f8047882b06d13957e42a3a728691a46084",
+      "bytes": 2007
+    },
+    {
+      "path": "source/src/lib/discussions/codex.server.ts",
+      "sha256": "d6c282c5dfe237e8f16ed5a7f7a0f7334e0cf7e8109a14a1ed467229632c2106",
+      "bytes": 15769
+    },
+    {
+      "path": "source/src/lib/discussions/coop-admission.server.ts",
+      "sha256": "1587ea7f849942bad214b3ccff03c09bc324caa1a700445309f14cff2abe0bac",
+      "bytes": 10251
+    },
+    {
+      "path": "source/src/lib/discussions/coop-handoff.server.ts",
+      "sha256": "e52929b13131e2362895423d30f112642eb4ef22df4e824a438928e90fd3146b",
+      "bytes": 3725
+    },
+    {
+      "path": "source/src/lib/discussions/coop-mcp.server.ts",
+      "sha256": "68acc56d87f58597bd63c70097d23e0dca3b7e2c380f646f78f64588aeb612df",
+      "bytes": 7430
+    },
+    {
+      "path": "source/src/lib/discussions/coop-memory.server.ts",
+      "sha256": "d70f873a3f78818224a661a6f976ff5a254fbadd886984f1c2b1b8b039f40678",
+      "bytes": 4647
+    },
+    {
+      "path": "source/src/lib/discussions/coop-web.server.ts",
+      "sha256": "ef1eeadd7a733987946761e0839ec9f189bab6ba1c452e2db620ffd401654337",
+      "bytes": 9179
+    },
+    {
+      "path": "source/src/lib/memory/domain.ts",
+      "sha256": "d95b53071c9450152fbefd4c8608b4d60b5dbf9e3eb574d47b9dfdbe13e53822",
+      "bytes": 4048
+    },
+    {
+      "path": "source/src/lib/memory/read.server.ts",
+      "sha256": "1e2395830fee18a121f9b3d50f8bb708472db03988343bdfa5fc3450395fc7bf",
+      "bytes": 5342
+    },
+    {
+      "path": "source/src/lib/sql-tls-observation.mjs",
+      "sha256": "37a19b9370e4440eead7b52cb2009e59b2d535f84a5afab778b30dc184a37f85",
+      "bytes": 4185
+    },
+    {
+      "path": "source/src/lib/supabase/config.server.ts",
+      "sha256": "551cc526cc46accb440682dcd0b3391ed403821d920f29cdc757a1f5b7c9c2d3",
+      "bytes": 3328
+    },
+    {
+      "path": "source/src/lib/supabase/server.ts",
+      "sha256": "8cd137a3e592827a56c8a4f45ad6d0de8fb556b54e913768cf5e18bbf12e6c98",
+      "bytes": 1873
+    },
+    {
+      "path": "source/tests/auth/coop-handoff.test.ts",
+      "sha256": "1b78bea96084c1c9d6a39bfb8693d4f587eb719676888b435d10a66c8ce34889",
+      "bytes": 7062
+    },
+    {
+      "path": "source/tests/auth/coop-muse-first.test.ts",
+      "sha256": "b756a24814eff55bd4d1991ce0b530b4b9c26c5547c74382028414e89a1bbfcb",
+      "bytes": 8963
+    },
+    {
+      "path": "source/tests/auth/coop-private-mcp.test.ts",
+      "sha256": "0dc33f73dbe8b7db34b102c525247a889222fcb5dd72a38c164b1e1f9fab97a0",
+      "bytes": 7510
+    },
+    {
+      "path": "source/tests/auth/coop-web-recovery.test.ts",
+      "sha256": "09b259a914c96e5d36c067e6f42e2a95bcef4c605f2f886f09b37386b061485e",
+      "bytes": 2254
+    },
+    {
+      "path": "source/tests/auth/coop-web.test.ts",
+      "sha256": "df9037bdf80b853e6819f508f9bf2610127d11d6ddd617fe2ac892f27b4f4adb",
+      "bytes": 6636
+    },
+    {
+      "path": "source/tests/auth/cooperation-config.test.ts",
+      "sha256": "88f9cd7803de198c25d29cacef7da33c5d5d35f9231413f24e2d52e06a8b5b11",
+      "bytes": 1817
+    },
+    {
+      "path": "source/tests/integration/coop-http-v2.database.test.ts",
+      "sha256": "f3e8005026288bf56aeaf1bbd2ca14633cf65f836c8e4f38489f78afb26bdd00",
+      "bytes": 14436
+    }
+  ]
+}

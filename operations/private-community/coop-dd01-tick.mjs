@@ -1,0 +1,169 @@
+import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { createHermesClient } from './coop-daily-port-adapter.mjs';
+import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
+
+function arg(name, fallback = null) {
+  const index = process.argv.indexOf(`--${name}`);
+  return index >= 0 ? process.argv[index + 1] : fallback;
+}
+
+function readJson(path) {
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+function writeAtomic(file, value) {
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  const tmp = `${file}.tmp`;
+  writeFileSync(tmp, JSON.stringify(value, null, 2), { mode: 0o600 });
+  renameSync(tmp, file);
+}
+
+function appendLog(file, value) {
+  mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+  appendFileSync(file, `${JSON.stringify(value)}\n`, { mode: 0o600 });
+}
+
+const configPath = arg('config');
+if (!configPath || !isAbsolute(configPath)) {
+  console.error('TICK_CONFIG_REQUIRED');
+  process.exit(2);
+}
+
+const config = readJson(configPath);
+const at = new Date().toISOString();
+const cycleId = process.env.DD01_CYCLE_ID || null;
+const daily = readJson(config.dailyDispatchPath);
+const window = {
+  startsAt: daily.startsAt ?? null,
+  expiresAt: daily.expiresAt ?? null,
+  mandateId: daily.mandateId ?? null,
+};
+const budget = config.budgetFile && existsSync(config.budgetFile) ? readJson(config.budgetFile) : null;
+const budgetExhausted = Boolean(budget && (budget.exhausted === true || Number(budget.remaining) <= 0));
+const revoked = Boolean(config.revokeFile && existsSync(config.revokeFile));
+const noveltySeen = Boolean(config.noveltyFile && existsSync(config.noveltyFile));
+const budgetInfo = budget ? {
+  exhausted: budget.exhausted === true,
+  remaining: budget.remaining ?? null,
+} : null;
+const base = {
+  at,
+  tick: 'dd01-wake',
+  cycleId,
+  window,
+  budget: budgetInfo,
+  dailyDispatchPath: config.dailyDispatchPath,
+  noveltySeen,
+  budgetExhausted,
+  revoked,
+};
+
+const finish = (result) => {
+  writeAtomic(config.resultFile, result);
+  appendLog(config.logFile, result);
+  if (result.status === 'RESULT_RECORDED' || result.status === 'RECEIPT_COLLISION') {
+    console.log(JSON.stringify(result));
+  }
+  process.exit(0);
+};
+
+if (budgetExhausted) {
+  finish({
+    ...base,
+    status: 'BUDGET_EXHAUSTED',
+    contribution: null,
+    entryId: null,
+    repeated: null,
+    observedEntryId: null,
+    writeUncertain: null,
+    reason: null,
+  });
+}
+
+mkdirSync(config.workdir, { recursive: true, mode: 0o700 });
+chmodSync(config.workdir, 0o700);
+
+// The Journal is part of the private dispatch directory; create it with the
+// same restrictive mode before the dispatcher reads it.
+const dailyDir = dirname(config.dailyDispatchPath);
+const journalDir = join(dailyDir, 'journal');
+mkdirSync(journalDir, { recursive: true, mode: 0o700 });
+chmodSync(journalDir, 0o700);
+
+const hermes = createHermesClient({
+  clientOrigin: config.clientOrigin,
+  declaration: config.declaration,
+  purpose: config.purpose || 'responder',
+  workdir: config.workdir,
+  clientScript: config.clientScript,
+  python: config.python,
+  deadlineSeconds: config.deadlineSeconds || 3600,
+});
+
+// The tick never treats a GitHub novelty as authority. The only eligibility
+// source is client.list() under the daily mandate; a revoke file makes the
+// same list surface return AUTHORITY_DENIED so the dispatcher records it.
+const client = {
+  ...hermes,
+  async list() {
+    if (revoked) return { status: 'AUTHORITY_DENIED' };
+    return hermes.list();
+  },
+};
+
+const prepare = (receipt, intent) => {
+  if (config.prepareCommand) {
+    const invoked = spawnSync(config.prepareCommand[0], [
+      ...config.prepareCommand.slice(1),
+      JSON.stringify({ receipt, intent }),
+    ], { encoding: 'utf8', timeout: 120000 });
+    if (invoked.error || invoked.status !== 0) {
+      throw Error(invoked.error?.message || invoked.stderr?.trim() || 'PREPARE_FAILED');
+    }
+    const out = JSON.parse(invoked.stdout);
+    if (!out?.text || !out?.commit) throw Error('PREPARE_OUTPUT_INVALID');
+    return { text: out.text, commit: out.commit };
+  }
+  if (config.prepareText && config.prepareCommit) {
+    return { text: config.prepareText, commit: config.prepareCommit };
+  }
+  throw Error('PREPARE_NOT_CONFIGURED');
+};
+
+let result;
+try {
+  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now() });
+} catch (error) {
+  const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
+  const failed = {
+    ...base,
+    status: denied ? 'AUTHORITY_DENIED' : 'ERROR',
+    reason: error?.message || String(error),
+    contribution: null,
+    entryId: null,
+    repeated: null,
+    observedEntryId: null,
+    writeUncertain: null,
+  };
+  writeAtomic(config.resultFile, failed);
+  appendLog(config.logFile, failed);
+  if (denied) {
+    console.log(JSON.stringify(failed));
+    process.exit(0);
+  }
+  console.error(`${failed.status}: ${failed.reason}`);
+  process.exit(1);
+}
+
+finish({
+  ...base,
+  status: result.status,
+  contribution: result.contribution ?? null,
+  entryId: result.entryId ?? result.contribution ?? null,
+  repeated: result.repeated ?? null,
+  observedEntryId: result.observedEntryId ?? null,
+  writeUncertain: result.writeUncertain ?? null,
+  reason: result.reason ?? null,
+});

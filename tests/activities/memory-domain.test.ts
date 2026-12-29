@@ -21,3 +21,11 @@ it('divulgação começa por escolha explícita; fontes não viram comandos ou c
 it('QA-MV-URL recusa aliases pessoais e segredos em query ou fragmento',()=>{
  for(const url of ['https://chatgpt.com./c/qa-private-synthetic','https://chat.openai.com/c/qa-private-synthetic','https://example.org/?password=qa-private-synthetic','https://example.org/#access_token=qa-private-synthetic'])expect(()=>parseMemory({...input,sources:[{...input.sources[0],url}]})).toThrow();
 });
+
+it('preserva a volta ao registro de realização privado e impede sua divulgação pública',()=>{
+ const url='/dashboard/atividade/10000000-0000-4000-8000-000000000001#realizacao-atividade';
+ const record={...input,sources:[{...input.sources[0],url}]};
+ expect(parseMemory(record).sources[0].url).toBe(url);
+ expect(()=>parseMemory({...record,public:true})).toThrow();
+ expect(()=>parseMemory({...record,sources:[{...record.sources[0],url:url+'?token=extra'}]})).toThrow();
+});

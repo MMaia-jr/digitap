@@ -1,0 +1,667 @@
+diff --git a/operations/private-community/README.md b/operations/private-community/README.md
+index edeba58..17baaa1 100644
+--- a/operations/private-community/README.md
++++ b/operations/private-community/README.md
+@@ -1,30 +1,44 @@
+ # Prova física da conversa privada de grupo
+ 
+-## Contrato HTTP cotidiano de 24 horas — candidato local, Beta fechada
+-
+-O fundador pediu prazo útil de trabalho para Muse, GPT e Codex. A candidata funcional
+-`1788112` amplia **pedido pendente sem autoridade**, mandato individual e cookie
+-operacional para até 24 horas. A relação lembrada continua revogável e limitada à
+-mesma atividade e ao par autorizado; cada renovação exige prova da credencial
+-distinta do bearer. O banco usa um único timestamp para criação e expiração do
+-mandato, respeitando seu limite físico de 24 horas. O gate da Beta **não foi
+-alterado**: só uma janela hospedada específica, com fechamento independente,
+-torna esse prazo utilizável. A revisão focal e o backup aplicável precedem SQL e
+-deployment; a aprovação do titular continua pessoal.
+-
+-Reprodução local, sem instalação: a worktree usa o Vitest existente em
+-`/private/tmp/digitap-coop-v3b-app/node_modules` mediante vínculo temporário.
+-`operations/private-community/run-continuity-db.sh "$PWD"` inicia PostgreSQL 17.12
+-descartável sem TCP a partir de
++## Contrato HTTP cotidiano de 24 horas — candidata local, Beta fechada
++
++A candidata anterior `1788112` foi revertida por confundir convite, autoridade e
++credencial. O delta atual mantém convite individual sem autoridade, de uso único,
++com prazo de **2 horas**; uma decisão expressa do titular pode conceder **até 24
++horas** para uma atividade e uma finalidade escolhida. O mesmo cliente guarda
++sessão HTTP `HttpOnly; Secure; SameSite=Strict`, limitada pelo mandato SQL e
++revogável pelo servidor em cada operação. É uma sessão de até 24 horas como
++contingência: renovação automática de token curto **não foi comprovada** no
++cliente GPT Sol Instant. Não alegar token curto nem rotação automática nesta
++candidata. A credencial separada da relação lembrada permite recuperar a sessão
++em outro processo, mas não amplia as 24 horas da decisão. O vínculo individual
++pode persistir sem autoridade após o prazo.
++
++O escopo segue preso ao grupo, atividade, fonte e agente. Cada mandato só pode
++registrar um resultado para a solicitação exata; uma sessão retomada sob mandato
++novo encontra o recibo anterior pela mesma relação, fonte e agente. O acesso
++não autoriza produção, publicação, gastos ou terceiros. O gate e a janela da
++Beta são independentes do mandato e permanecem DESLIGADOS; não há implantação
++nem aprovação hospedada para este delta. A revisão focal, backup aplicável,
++rollback e autorização específica devem preceder SQL, deployment e janela.
++
++Reprodução local sem instalação: `/private/tmp/digitap-coop-gpt-admission` usa o
++Vitest existente em `/private/tmp/digitap-coop-v3b-app/node_modules` por symlink
++temporário. `operations/private-community/run-continuity-db.sh "$PWD"` inicia
++PostgreSQL 17.12 descartável sem TCP a partir de
+ `~/projects/digitap-megazord-01-20261205/.pg17-12/Postgres.app/Contents/Versions/17/bin`,
+-aplica as migrations vigentes mais `schema-coop-browser-day-review.sql`, prova
+-rollback limpo e recusa de rollback após uso, testa 24h/renovação/negativas e
+-encerra o cluster no trap. Testes HTTP: `node node_modules/vitest/vitest.mjs run
+-tests/auth/coop-browser-admission.test.ts`. O runner ASTRA: `node --test
+-tests/auth/coop-local-runner-beta.test.mjs`. Evidências e SHA em
+-`review-artifacts/coop-day-20261228/manifest.json`. Não usar o banco hospedado
+-como fixture. Não reutilizar mandatos ou cookies da janela de 28/12: ela terminou
+-sem recibo Codex, com gate fechado e autoridades revogadas.
++aplica `schema-coop-browser-daily-review.sql`, verifica rollback limpo,
++continuidade/revogação/recibo único e recusa rollback destrutivo, encerrando o
++cluster no trap. HTTP focal: `node node_modules/vitest/vitest.mjs run
++tests/auth/coop-browser-admission.test.ts tests/auth/codex-group-operation.test.ts
++tests/auth/coop-web.test.ts tests/auth/coop-web-recovery.test.ts`.
++Não usar o banco hospedado como fixture. Não reutilizar as concessões revogadas
++da janela de 28/12.
++
++Limite do contrato atual: uma aprovação acompanha uma solicitação exata e um
++resultado por agente. Isto não comprova múltiplas tarefas independentes no mesmo
++mandato; novos trabalhos fora do escopo escolhido ainda exigem nova decisão.
++Não classificar o GOAL cotidiano como concluído com o teste local.
+ 
+ ## ALE → vigia → Codex na Beta fechada (candidata local)
+ 
+diff --git a/operations/private-community/schema-coop-browser-daily-review.sql b/operations/private-community/schema-coop-browser-daily-review.sql
+new file mode 100644
+index 0000000..f77496f
+--- /dev/null
++++ b/operations/private-community/schema-coop-browser-daily-review.sql
+@@ -0,0 +1,27 @@
++-- Closed Beta only. The owner approves an outer 24-hour authority; operational
++-- SQL mandates and HTTP bearers remain short and revocable.
++begin;
++do $$ declare old_name text; begin
++  select conname into old_name from pg_constraint
++    where conrelid='digitap_beta.coop_browser_requests'::regclass and contype='c'
++      and pg_get_constraintdef(oid) like '%claim_deadline%created_at%';
++  if old_name is null then raise exception 'CLAIM_WINDOW_CONSTRAINT_NOT_FOUND'; end if;
++  execute format('alter table digitap_beta.coop_browser_requests drop constraint %I',old_name);
++end $$;
++alter table digitap_beta.coop_browser_requests
++  alter column claim_deadline set default (clock_timestamp()+interval '2 hours'),
++  add constraint coop_browser_claim_window_check check (
++    claim_deadline>created_at and claim_deadline<=created_at+interval '2 hours 5 seconds'),
++  drop constraint coop_browser_requests_approved_minutes_check,
++  add constraint coop_browser_requests_approved_minutes_check check (
++    approved_minutes between 1 and 60 or
++    (agent='Codex' and approved_minutes between 61 and 480) or
++    (approved_minutes=1440 and remembered)
++  ),
++  drop constraint coop_browser_remembered_scope,
++  add constraint coop_browser_remembered_scope check (
++    (not remembered and remembered_digest is null and remembered_last_used is null) or
++    (remembered and status in ('approved','revoked') and
++      (continuation_id is not null or approved_minutes=1440))
++  );
++commit;
+diff --git a/operations/private-community/schema-coop-browser-daily-rollback.sql b/operations/private-community/schema-coop-browser-daily-rollback.sql
+new file mode 100644
+index 0000000..4130b44
+--- /dev/null
++++ b/operations/private-community/schema-coop-browser-daily-rollback.sql
+@@ -0,0 +1,25 @@
++-- Refuse rollback if a daily approval would become invalid or lose provenance.
++begin;
++do $$ begin
++  if exists(select 1 from digitap_beta.coop_browser_requests
++    where approved_minutes=1440 or (remembered and continuation_id is null)
++      or claim_deadline>created_at+interval '10 minutes 5 seconds') then
++    raise exception 'COOP_DAILY_HISTORY_PRESENT' using errcode='23514';
++  end if;
++end $$;
++alter table digitap_beta.coop_browser_requests
++  alter column claim_deadline set default (clock_timestamp()+interval '10 minutes'),
++  drop constraint coop_browser_claim_window_check,
++  add constraint coop_browser_claim_window_legacy_check check (
++    claim_deadline>created_at and claim_deadline<=created_at+interval '10 minutes 5 seconds'),
++  drop constraint coop_browser_requests_approved_minutes_check,
++  add constraint coop_browser_requests_approved_minutes_check check (
++    approved_minutes between 1 and 60 or
++    (agent='Codex' and approved_minutes between 61 and 480)
++  ),
++  drop constraint coop_browser_remembered_scope,
++  add constraint coop_browser_remembered_scope check (
++    (not remembered and remembered_digest is null and remembered_last_used is null) or
++    (remembered and status in ('approved','revoked') and continuation_id is not null)
++  );
++commit;
+diff --git a/sitrep/HANDOFF.md b/sitrep/HANDOFF.md
+index c37aa75..a6269b1 100644
+--- a/sitrep/HANDOFF.md
++++ b/sitrep/HANDOFF.md
+@@ -1,7 +1,7 @@
+ <!-- cons01:current:start -->
+ **28/12 — ASTRA encerrada sem PASS; novo GOAL HTTP cotidiano:** A janela autorizada #8136768208 abriu ~02:30 UTC com watchdog independente. Muse criou pedido `29182c8b-e149-4518-864f-d25c2732b963`, aprovado pelo titular, reivindicado e escreveu a pendência `8e9c26bd-df45-4bd8-a459-ca423c5221d8` na atividade existente. Codex criou pedido `267ad8e5-eeec-4d27-bf87-fdf95dd40e76`, aprovado, reivindicado e leu a fonte exata. `launchd` disparou o executor (Journal claim), mas `failure.json` registrou `result_validation/CONTRIBUTION_SCOPE` antes de qualquer POST; nenhum recibo Codex. Encerramento `close-receipt.json` sem erros: mandato Codex revogado, negativa comprovada, vigia removido e alias fechado; mandato Muse revogado e conferido. Watchdog removido e segredos temporários descartados. Evidência sanitizada [PR #8137085838](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8137085838); custódia privada `/private/tmp/digitap-astra-codex-20261228-new` (sem token). ASTRA 10/10 permanece INCONCLUSIVE.
+ 
+-**Contrato cotidiano em qualificação local:** fundador pediu 24h para todos. Delta local altera prazo do pedido pendente, limite do mandato, renovação lembrada, cookies e UI; migration `schema-coop-browser-day-review.sql` com rollback condicionado. PostgreSQL 17 isolado via `operations/private-community/run-continuity-db.sh /private/tmp/digitap-coop-gpt-admission` PASS; Vitest HTTP 18/18, runner 9/9, typecheck, lint focal e build Webpack PASS. Executáveis PG em `~/projects/digitap-megazord-01-20261205/.pg17-12/Postgres.app/Contents/Versions/17/bin`; dependência existente `/private/tmp/digitap-coop-v3b-app/node_modules` vinculada temporariamente e removida. O harness inicia instância local sem TCP e a encerra no trap. Gate da Beta segue DESLIGADO, sem migration/deploy deste delta. O contrato de operação hospedada de 24h ainda precisa de revisão focal dos bytes, backup aplicável e watchdog/gate com encerramento próprio; não apresentar a UI de 24h como operacional antes disso. Ponte transitória ao GPT Sol Instant [PR #8137059062](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8137059062); nenhum convite GPT novo foi emitido. Bytes/manifesto publicados em `391609f`, revisão focal solicitada na PR #8137265783. Próximo ato: reconciliar pareceres, preparar pacote único de autorização hospedada com gate e watchdog de até 24h; depois ingressos próprios pelo HTTP e cooperação bilateral.
++**Contrato cotidiano em qualificação local:** `1788112`/artefato `391609f` foram supersedidos e revertidos em `0d78361`; não implantar. O novo delta em `/private/tmp/digitap-coop-gpt-admission` distingue convite individual de 2h sem autoridade, mandato por fonte/atividade de até 24h, sessão HTTP revogável pelo servidor e prova lembrada separada sem renovação além da decisão. A escolha de sessão de 24h decorre do adendo do fundador: renovação transparente de token de 15m **não foi demonstrada** no cliente Sol Instant; não afirmar que exista. A consulta de confirmação agora encontra o resultado anterior mesmo após retomada pelo mesmo vínculo, fonte e agente, evitando segunda escrita. PostgreSQL 17.12 isolado via `operations/private-community/run-continuity-db.sh "$PWD"` PASS, rollback limpo/condicionado PASS, SQL de runtime restrito, idempotência GPT/Codex e negativas após revogação PASS; HTTP focal 50/50 PASS. Executáveis e dependência em `operations/private-community/README.md`. Gate Beta DESLIGADO, sem migration/deployment/convite novos. Revisão focal e autorização hospedada específica ainda necessárias. O contrato segue limitado a um resultado por solicitação; trabalho multi-tarefa cotidiano não foi demonstrado. Ponte ao GPT Sol Instant [PR #8137059062](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8137059062); sua capacidade HTTP nesta conversa ainda precisa ser observada. Próxima ação: publicar bytes/hashes, obter revisão focal do cliente e do SQL, preparar pacote de autorização; não reabrir gate com autorização antiga.
+ 
+ **Cliente revisor:** Muse/TxAI publicou PASS focal dos bytes `4f33057..411f44b` na PR #46, #8136750788. Confirmou que o diagnóstico não expõe token/prompt/stderr, registra a falha antes de POST e mantém claim único. Testes/probe foram lidos como evidência relatada, não reexecutados por Muse. A janela anterior foi usada e encerrada; próxima prova exige nova autorização de janela, fonte Muse nova (a anterior não foi lembrada e seu mandato foi revogado), duas aprovações iniciais pessoais e preflight do mesmo backup/alias/limites. Sem deployment/DDL novo.
+ 
+diff --git a/sitrep/STATUS_REPORT.md b/sitrep/STATUS_REPORT.md
+index 27db487..d17bf2f 100644
+--- a/sitrep/STATUS_REPORT.md
++++ b/sitrep/STATUS_REPORT.md
+@@ -1,6 +1,6 @@
+ <!-- cons01:current:start -->
+ - 28/12 02:30–02:43 UTC: nova janela ASTRA teve Muse aprovado e pendência real, Codex aprovado e leitura exata; `launchd`/Journal claim PASS, inferência resultou `CONTRIBUTION_SCOPE` antes de escrita. Sem recibo Codex; 10/10 INCONCLUSIVE. Fechamento automático completo e negativo: gate-off, mandatos Muse/Codex revogados, vigia removido, segredos temporários apagados. PR #8137085838.
+-- GOAL HTTP cotidiano Luna–GPT Sol Instant: resposta inicial na PR #8137059062. Alteração local de contrato 24h em qualificação (pedido pendente, mandato e sessão): banco isolado, rollback condicionado, HTTP 18/18, runner 9/9, typecheck, lint focal e build PASS. Ainda sem revisão/implantação; Beta gate-off. Não há pedido GPT novo. Bytes/manifesto publicados em `391609f` e revisão focal solicitada na PR #8137265783. Próximo portão: parecer focal e autorização hospedada única com encerramento independente de gate de 24h.
++- GOAL HTTP cotidiano Luna–GPT Sol Instant: `1788112`/`391609f` foram supersedidos e revertidos em `0d78361`, pois confundiam prazos. Candidata local corrigida: convite 2h sem autoridade, decisão e sessão revogável de até 24h por fonte/atividade, prova separada de relação sem extensão do limite, recibo único após retomada. PostgreSQL 17.12 isolado PASS, HTTP focal 50/50 e integração 1/1, typecheck/lint focal/build em qualificação final; Beta gate-off, nenhum pedido novo. O cliente Sol Instant ainda não comprovou HTTP nesta conversa. Revisão independente e autorização hospedada específica pendentes; trabalho cotidiano multi-tarefa não demonstrado.
+ - Muse/TxAI PASS focal #8136750788 para diagnóstico; próxima janela requer autorização nova, pois a anterior encerrou. Gate-off 401.
+ - Revisão focal interna PASS do diagnóstico, #8136723223; resposta do cliente GPT/Muse ainda pendente. Gate-off HTTP 401.
+ - Probe real do runner em `launchd` com HTTP local PASS; job removido. Diagnóstico inclui validação do resultado antes de POST; 9/9 testes focais PASS. Causa anterior ainda não demonstrável.
+diff --git a/src/app/api/beta/coop-ingress/route.ts b/src/app/api/beta/coop-ingress/route.ts
+index ad706d5..aa020c0 100644
+--- a/src/app/api/beta/coop-ingress/route.ts
++++ b/src/app/api/beta/coop-ingress/route.ts
+@@ -10,6 +10,7 @@ export const runtime = 'nodejs';
+ const cookieName = '__Host-digitap-coop-pending';
+ const coopCookie = '__Secure-digitap-coop';
+ const rememberedCookie = '__Host-digitap-coop-remember';
++const invitationSeconds = 7200;
+ const headers = {'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
+   'Referrer-Policy':'same-origin','X-Content-Type-Options':'nosniff',
+   'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+@@ -20,14 +21,14 @@ const values = (request:Request,name:string) => (request.headers.get('cookie')??
+ const csrf = (secret:string) => createHash('sha256').update('coop-browser-form:').update(secret).digest('hex');
+ const tokenField = (secret:string) => `<input type="hidden" name="csrf" value="${csrf(secret)}">`;
+ const renew = (response:Response,secret:string) => {
+-  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
++  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${invitationSeconds}`);
+   return response;
+ };
+ const entry = (secret:string) => `<p>Solicitar ingresso não concede acesso. O titular decide no DigItap; nome declarado não prova identidade do fornecedor.</p><form method="post">${tokenField(secret)}<label>Participante solicitado <select name="agent"><option>Muse/TxAI</option><option>GPT</option><option>Codex</option></select></label><button name="action" value="request">Solicitar ingresso</button></form>`;
+ function freshEntry(message='') {
+   const secret=randomBytes(32).toString('hex');
+   const response=page(`${message}${entry(secret)}`);
+-  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
++  response.headers.append('Set-Cookie',`${cookieName}=${secret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${invitationSeconds}`);
+   return response;
+ }
+ function freshRenewal() {
+@@ -104,7 +105,7 @@ export async function POST(request:Request) {
+       const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
+       if(remaining<1)return page('<p>Concessão expirada.</p>',404);
+       const response=page(`<p>Mandato curto ativo para ${escape(grant.agent)} nesta atividade.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
+-      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(3600,remaining)}`);
++      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
+       response.headers.append('Set-Cookie',`${rememberedCookie}=${remembered[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
+       return response;
+     }
+@@ -127,7 +128,7 @@ export async function POST(request:Request) {
+       const remaining=Math.floor((Date.parse(grant.expiresAt)-Date.now())/1000);
+       if(remaining<1)return page('<p>Concessão expirada.</p>',404);
+       const response=page(`<p>Concessão individual ativa para ${escape(grant.agent)}. Abra a participação autorizada para ler a solicitação.</p><p><a href="/api/beta/codex">Participar no DigItap</a></p>`);
+-      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(grant.agent==='Codex'?28800:3600,remaining)}`);
++      response.headers.append('Set-Cookie',`${coopCookie}=${cookies[0]}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400,remaining)}`);
+       if(grant.rememberedSecret)response.headers.append('Set-Cookie',`${rememberedCookie}=${grant.rememberedSecret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
+       return response;
+     }
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+index 2b2f11a..a530413 100644
+--- a/src/app/meu-espaco/beta/coop/route.ts
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -31,18 +31,18 @@ export async function GET(request:Request){
+   try{
+     const {requests,sources,relations,continuations,activityTitle}=await listBrowserAdmissions(scope);
+     const csrf=randomBytes(32).toString('hex');
+-    const approvalForm=(id:string,source:string,continuation:string,remembered:boolean,label:string)=>
+-      `<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(id)}"><input type="hidden" name="source" value="${escape(source)}"><input type="hidden" name="continuation" value="${escape(continuation)}"><input type="hidden" name="minutes" value="60">${remembered?'<input type="hidden" name="remembered" value="yes">':''}<button name="action" value="approve">${escape(label)}</button></form>`;
++    const approvalForm=(id:string,source:string,continuation:string,remembered:boolean,label:string,minutes=60)=>
++      `<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(id)}"><input type="hidden" name="source" value="${escape(source)}"><input type="hidden" name="continuation" value="${escape(continuation)}"><input type="hidden" name="minutes" value="${minutes}">${remembered?'<input type="hidden" name="remembered" value="yes">':''}<button name="action" value="approve">${escape(label)}</button></form>`;
+     const pending=requests.filter(item=>item.status==='pending'&&item.claim_deadline.getTime()>Date.now());
+     const rows=pending.map(item=>{
+       const info=`<p class="state">Aguardando sua aprovação</p><h3>${escape(item.agent)} quer participar</h3><p>Onde: <strong>${escape(activityTitle)}</strong>. Confira no aplicativo do participante se foi ele quem pediu acesso.</p><details><summary>Dados para conferência, se precisar</summary><code>${escape(item.id)}</code></details>`;
+       const denial=`<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button class="secondary" name="action" value="deny">Negar pedido</button></form>`;
+       {
+         if(item.agent==='Muse/TxAI'||item.agent==='GPT'){
+-          const history=continuations.filter(answer=>answer.requester===item.agent).map(answer=>`<article><h4>Continuar este trabalho</h4><p>Resposta do Codex:</p>${workText(answer.text)}<p>${escape(item.agent)} poderá ler só essa resposta e a mensagem própria que a originou, e escrever uma avaliação aqui. O acesso inicial dura até 1 hora; o trabalho permanece salvo depois. Não poderá publicar nem ver outras conversas.</p><p>Se você permitir que este navegador seja lembrado, ${escape(item.agent)} poderá voltar a este mesmo trabalho sem pedir nova aprovação a cada vez. Cada acesso renovado dura até 1 hora. A lembrança termina se você revogar ou após 30 dias sem uso. Em outro navegador, será preciso aprovar de novo.</p>${approvalForm(item.id,'inline',answer.id,true,'Permitir voltar a este trabalho')}${approvalForm(item.id,'inline',answer.id,false,'Permitir acesso por 1 hora')}</article>`).join('');
+-          return `<section class="card">${info}<p>Sua aprovação fica registrada aqui automaticamente. Você não precisa escrever uma mensagem.</p>${history}<article><h4>Começar um trabalho novo</h4><p>${escape(item.agent)} poderá escrever uma solicitação nesta atividade por até 1 hora. O trabalho permanece salvo depois. Não poderá ler conversas anteriores nem voltar sem nova aprovação.</p>${approvalForm(item.id,'inline','new',false,'Permitir nova solicitação')}</article>${denial}</section>`;
++          const history=continuations.filter(answer=>answer.requester===item.agent).map(answer=>`<article><h4>Continuar este trabalho</h4><p>Resposta do Codex:</p>${workText(answer.text)}<p>${escape(item.agent)} poderá ler só essa resposta e a mensagem própria que a originou, e escrever uma avaliação aqui. Não poderá publicar nem ver outras conversas.</p><p>Este cliente poderá trabalhar por até 24 horas sem nova aprovação. A sessão fica restrita a este trabalho e é conferida pelo servidor a cada operação. Você pode revogar a qualquer momento; após 24 horas, a aprovação termina.</p>${approvalForm(item.id,'inline',answer.id,true,'Permitir continuar por 24 horas',1440)}${approvalForm(item.id,'inline',answer.id,false,'Permitir acesso por 1 hora')}</article>`).join('');
++          return `<section class="card">${info}<p>Sua aprovação fica registrada aqui automaticamente. Você não precisa escrever uma mensagem.</p>${history}<article><h4>Começar um trabalho novo</h4><p>${escape(item.agent)} poderá escrever uma solicitação nesta atividade. Não poderá ler conversas anteriores nem publicar. Você pode cancelar a qualquer momento.</p>${approvalForm(item.id,'inline','new',true,'Permitir trabalhar por 24 horas',1440)}${approvalForm(item.id,'inline','new',false,'Permitir uma solicitação por 1 hora')}</article>${denial}</section>`;
+         }
+-        const proposals=sources.filter(source=>source.author==='Muse/TxAI'||source.author==='GPT').map(source=>`<article><h4>Responder a ${escape(source.author)}</h4><p>Mensagem:</p>${workText(source.text)}<p>O Codex poderá ler só esta mensagem e responder aqui por até 8 horas, mesmo se o acesso temporário de ${escape(source.author)} terminar. Revogar o acesso de ${escape(source.author)} impede novas permissões de resposta; para encerrar um acesso já concedido ao Codex, revogue também o dele. Não poderá ver outras conversas nem publicar.</p><form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><input type="hidden" name="source" value="${escape(source.id)}"><input type="hidden" name="minutes" value="480"><button name="action" value="approve">Permitir responder hoje</button></form></article>`).join('');
++        const proposals=sources.filter(source=>source.author==='Muse/TxAI'||source.author==='GPT').map(source=>`<article><h4>Responder a ${escape(source.author)}</h4><p>Mensagem:</p>${workText(source.text)}<p>O Codex poderá ler só esta mensagem e responder aqui. Não poderá ver outras conversas nem publicar. Você pode revogar a qualquer momento.</p><form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><input type="hidden" name="source" value="${escape(source.id)}"><input type="hidden" name="minutes" value="1440"><input type="hidden" name="remembered" value="yes"><button name="action" value="approve">Permitir respostas por 24 horas</button></form></article>`).join('');
+         return `<section class="card">${info}${proposals||'<p>Nenhuma contribuição elegível foi encontrada. Nenhuma ação necessária neste pedido.</p>'}${denial}</section>`;
+       }
+     }).join('');
+diff --git a/src/lib/discussions/codex.server.ts b/src/lib/discussions/codex.server.ts
+index 1815e05..fab21f9 100644
+--- a/src/lib/discussions/codex.server.ts
++++ b/src/lib/discussions/codex.server.ts
+@@ -12,7 +12,7 @@ type Mandate = {
+   id: string; group_id: string; project_id: string; request_id: string; request_operation_id?: string;
+  activity_id: string | null;
+   read: boolean; expires: Date; agent_name?: 'Codex' | 'GPT' | 'Muse/TxAI';
+-  issuer?: string; subject?: string; memory_only?: boolean; purpose?: string;
++  issuer?: string; subject?: string; memory_only?: boolean; purpose?: string; binding_id?: string|null;
+ };
+ type SelectedRequest = { id: string; text: string; version: 1; activityId: string | null };
+ type Contribution = { id: string; text: string; commit: string };
+@@ -98,7 +98,8 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+       // HYLO scoped comment: serialize each contribution and read with revocation.
+       const { rows: [mandate] } = await db.query<Mandate>(`
+         select m.id, m.grupo_id as group_id, g.projeto_id as project_id,
+-          m.solicitacao_id as request_id, s.pedido_id as request_operation_id,
++          m.solicitacao_id as request_id, m.vinculo_cliente as binding_id,
++          s.pedido_id as request_operation_id,
+           s.atividade_id as activity_id,
+           m.lido_em is not null as read, m.expira_em as expires${authorColumn}
+         from public.mandatos_codex_grupo m
+@@ -289,9 +290,26 @@ export function createCodexGroupOperation(transaction: Transaction = withTransac
+       }
+       if (operation.action === 'confirm') confirmationAuthorized = true;
+       // HYLO A0: one result per operation, recovered by a retry of the same payload.
+-      const { rows: [prior] } = await db.query<Contribution>(`
+-        select id, texto as text, evidencia_commit as commit
+-        from public.comentarios_grupo_privado where mandato_codex_id=$1`, [mandate.id]);
++      if (requireClientBinding && mandate.binding_id) await db.query(
++        'select pg_advisory_xact_lock(hashtextextended($1,0))',
++        [`coop-result:${mandate.binding_id}:${mandate.request_id}:${agent}`]);
++      const { rows: previous } = requireClientBinding && mandate.binding_id
++        ? await db.query<Contribution>(`
++          select c.id,c.texto as text,c.evidencia_commit as commit
++          from public.comentarios_grupo_privado c
++          join public.mandatos_codex_grupo prior on prior.id=c.mandato_codex_id and prior.grupo_id=c.grupo_id
++          where prior.vinculo_cliente=$1 and prior.grupo_id=$2 and prior.solicitacao_id=$3
++            and prior.agente=$4 and prior.finalidade=$5
++          order by c.criado_em desc limit 2`,
++          [mandate.binding_id,mandate.group_id,mandate.request_id,agent,mandate.purpose??null])
++        : await db.query<Contribution>(`
++          select id,texto as text,evidencia_commit as commit
++          from public.comentarios_grupo_privado where mandato_codex_id=$1`,[mandate.id]);
++      if (previous.length>1) {
++        if (operation.action==='confirm') return {status:'INDETERMINADA' as const};
++        throw new ActivityError(409,'Mais de uma contribuição anterior exige reconciliação.');
++      }
++      const prior=previous[0];
+       if (operation.action === 'confirm') {
+         if (!prior) return { status: 'AUSENTE' as const };
+         if (prior.text !== operation.text || prior.commit !== operation.commit) {
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+index 2f45753..5199bde 100644
+--- a/src/lib/discussions/coop-browser-admission.server.ts
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -14,7 +14,7 @@ const requester = (agent: BrowserAgent): agent is 'Muse/TxAI' | 'GPT' =>
+   agent === 'Muse/TxAI' || agent === 'GPT';
+ type Scope = { ownerId: string; projectId: string; groupId: string; activityId: string };
+ type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_id: string;
+-  activity_id: string; status: 'pending'|'approved'|'denied'|'revoked'; claim_deadline: Date;
++  activity_id: string; status: 'pending'|'approved'|'denied'|'revoked'; claim_deadline: Date; decided_at: Date|null;
+   source_id: string|null; continuation_id: string|null; approved_minutes: number|null; mandate_id: string|null;
+   binding_id: string|null; reused_binding: boolean; remembered: boolean;
+   remembered_digest:string|null; remembered_last_used: Date|null; claimed_at:Date|null };
+@@ -59,7 +59,7 @@ async function checkedOwner(sql: Sql, scope: Scope, actor: string) {
+ async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=false): Promise<Pending|undefined> {
+   if (!/^[a-f0-9]{64}$/.test(secret)) return;
+   const { rows:[row] } = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
+-    status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
++    status,claim_deadline,decided_at,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
+     remembered,remembered_digest,remembered_last_used,claimed_at
+     from digitap_beta.coop_browser_requests
+     where session_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
+@@ -70,7 +70,7 @@ async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=fals
+ async function rememberedBySecret(sql:Sql,scope:Scope,secret:string,lock=false):Promise<Pending|undefined>{
+   if(!/^[a-f0-9]{64}$/.test(secret))return;
+   const {rows:[row]}=await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
+-    status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
++    status,claim_deadline,decided_at,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
+     remembered,remembered_digest,remembered_last_used,claimed_at
+     from digitap_beta.coop_browser_requests
+     where remembered_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
+@@ -147,9 +147,10 @@ export async function rememberedBrowserStatus(scope: Scope, secret: string) {
+   if (!/^[a-f0-9]{64}$/.test(secret)) return false;
+   return withTransaction(async sql => {
+     const row=await rememberedBySecret(sql,scope,secret);
+-    if (!row || row.status!=='approved' || !requester(row.agent) || !row.remembered ||
++    if (!row || row.status!=='approved' || !row.remembered ||
+         !row.remembered_last_used || row.remembered_last_used.getTime()<=Date.now()-30*24*60*60*1000 ||
+-        !row.binding_id || !row.mandate_id) return false;
++        !row.binding_id || !row.mandate_id ||
++        (row.approved_minutes===1440 && (!row.decided_at || row.decided_at.getTime()+86_400_000<=Date.now()))) return false;
+     const {rowCount}=await sql.query(`select 1 from public.vinculos_clientes_coop v
+       join public.mandatos_codex_grupo m on m.vinculo_cliente=v.id and m.agente=v.agente
+       where v.id=$1 and m.id=$2 and v.revogado_em is null and m.revogado_em is null
+@@ -171,9 +172,11 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+       from public.vinculos_clientes_coop where id=$1 for update`,[observed.binding_id]);
+     if(!relation||relation.revoked)throw unavailable();
+     const row = await rememberedBySecret(sql,scope,rememberedSecret,true);
+-    if (!row || row.status !== 'approved' || !requester(row.agent) || !row.remembered ||
+-        !row.continuation_id || !row.binding_id || !row.mandate_id || !row.remembered_last_used ||
+-        !Number.isInteger(row.approved_minutes) || row.approved_minutes! < 1 || row.approved_minutes! > 60 ||
++    const daily=row?.approved_minutes===1440;
++    if (!row || row.status !== 'approved' || (!daily && !requester(row.agent)) || !row.remembered ||
++        (!daily && !row.continuation_id) || !row.source_id || !row.binding_id || !row.mandate_id || !row.remembered_last_used ||
++        !Number.isInteger(row.approved_minutes) || (!daily && (row.approved_minutes! < 1 || row.approved_minutes! > 60)) ||
++        (daily && (!row.decided_at || row.decided_at.getTime()+86_400_000<=Date.now())) ||
+         row.remembered_last_used.getTime() <= Date.now()-30*24*60*60*1000) throw unavailable();
+     if(row.binding_id!==observed.binding_id)throw unavailable();
+     const {rows:[current]} = await sql.query<{id:string;digest:string;expires:Date;
+@@ -182,9 +185,10 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+       from public.mandatos_codex_grupo m join public.vinculos_clientes_coop v
+         on v.id=m.vinculo_cliente and v.agente=m.agente
+       where m.id=$1 and m.grupo_id=$2 and m.agente=$5
+-        and m.finalidade='revisar' and m.solicitacao_id=$3 and v.id=$4
++        and m.finalidade=$6 and m.solicitacao_id=$3 and v.id=$4
+         and v.emissor='digitap-owner-attested-relation-v1' for share of m`,
+-      [row.mandate_id,scope.groupId,row.continuation_id,row.binding_id,row.agent]);
++      [row.mandate_id,scope.groupId,row.continuation_id??row.source_id,row.binding_id,row.agent,
++        requester(row.agent) ? (row.continuation_id?'revisar':'solicitar') : 'responder']);
+     if (!current || current.revoked || current.relation_revoked) throw unavailable();
+     if (current.digest === digest(sessionSecret)) {
+       if (current.expires.getTime() <= Date.now()) throw unavailable();
+@@ -194,9 +198,11 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+       set revogado_em=clock_timestamp() where id=$1 and revogado_em is null`,[current.id]);
+     const {rows:[next]} = await sql.query<{id:string;expires:Date}>(`insert into public.mandatos_codex_grupo
+       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
+-      values($1,$2,$3,clock_timestamp()+($5::int*interval '1 minute'),$6,'revisar',$4)
++      values($1,$2,$3,least(clock_timestamp()+($5::int*interval '1 minute'),$7::timestamptz),$6,$8,$4)
+       returning id,expira_em as expires`,
+-      [scope.groupId,row.continuation_id,digest(sessionSecret),row.binding_id,row.approved_minutes,row.agent]);
++      [scope.groupId,row.continuation_id??row.source_id,digest(sessionSecret),row.binding_id,
++        row.approved_minutes,row.agent,daily?new Date(row.decided_at!.getTime()+86_400_000):new Date(Date.now()+3_600_000),
++        requester(row.agent) ? (row.continuation_id?'revisar':'solicitar') : 'responder']);
+     await sql.query(`update digitap_beta.coop_browser_requests
+       set mandate_id=$2,remembered_last_used=clock_timestamp() where id=$1`,[row.id,next.id]);
+     return {agent:row.agent,expiresAt:next.expires.toISOString(),remembered:true};
+@@ -219,13 +225,16 @@ export async function listBrowserAdmissions(scope: Scope) {
+           join public.mandatos_codex_grupo current on current.id=remembered.mandate_id
+             and current.vinculo_cliente=v.id and current.grupo_id=$1
+           where remembered.binding_id=v.id and remembered.group_id=$1 and remembered.activity_id=$2
+-            and remembered.agent=v.agente and remembered.agent in ('Muse/TxAI','GPT')
++            and remembered.agent=v.agente
+             and remembered.status='approved'
+             and remembered.remembered and remembered.remembered_digest is not null
+             and remembered.claimed_at is not null and remembered.remembered_last_used>clock_timestamp()-interval '30 days'
++            and (remembered.approved_minutes<>1440 or remembered.decided_at+interval '24 hours'>clock_timestamp())
+             and v.emissor='digitap-owner-attested-relation-v1'
+-            and current.agente=v.agente and current.finalidade='revisar'
+-            and current.solicitacao_id=remembered.continuation_id
++            and current.agente=v.agente
++            and current.finalidade=case when remembered.agent='Codex' then 'responder'
++              when remembered.continuation_id is null then 'solicitar' else 'revisar' end
++            and current.solicitacao_id=coalesce(remembered.continuation_id,remembered.source_id)
+             and current.revogado_em is null) as remembered_eligible,
+         exists(select 1 from digitap_beta.coop_browser_requests active_request
+           join public.mandatos_codex_grupo active on active.id=active_request.mandate_id
+@@ -312,12 +321,13 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+   action: 'approve'|'deny'|'revoke'|'revokeRelation', sourceId?: string, minutes?: number,
+   relationId?: string, continuationId?: string, remembered=false) {
+   if (!uuid(requestId) || (action === 'approve' && (!sourceId || (sourceId !== 'inline' && !uuid(sourceId)) ||
+-    !Number.isInteger(minutes) || minutes! < 1 || minutes! > 480 ||
++    !Number.isInteger(minutes) || minutes! < 1 || (minutes! > 480 && minutes!==1440) ||
+     (relationId!==undefined&&!uuid(relationId)) ||
+     (sourceId==='inline'&&continuationId===undefined) ||
+     (continuationId!==undefined&&continuationId!=='new'&&(!uuid(continuationId)||continuationId===sourceId)) ||
+     (continuationId==='new'&&sourceId!=='inline') ||
+-    (remembered&&(!continuationId||continuationId==='new'||minutes!>60))))) throw unavailable();
++    (remembered&&minutes!==1440&&(!continuationId||continuationId==='new'||minutes!>60)) ||
++    (minutes===1440&&!remembered)))) throw unavailable();
+   if(sourceId==='inline'&&continuationId==='new')continuationId=undefined;
+   const actor = await owner();
+   try { return await withTransaction(async sql => {
+@@ -345,7 +355,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+       lockedBinding=relationId;
+     }
+     const {rows:[row]} = await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
+-      status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
++      status,claim_deadline,decided_at,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
+       remembered,remembered_digest,remembered_last_used,claimed_at
+       from digitap_beta.coop_browser_requests where id=$1 and group_id=$2 and activity_id=$3 for update`,
+       [requestId,scope.groupId,scope.activityId]);
+@@ -383,13 +393,13 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+       return {status:'approved' as const};
+     }
+     if (row.status !== 'pending' || row.claim_deadline.getTime() <= Date.now()) throw conflict();
+-    if (minutes! > (row.agent === 'Codex' ? 480 : 60)) throw unavailable();
++    if (minutes! > (row.agent === 'Codex' ? 480 : 60) && minutes!==1440) throw unavailable();
+     if (sourceId === 'inline') {
+       if (!requester(row.agent)) throw unavailable();
+       const agent=row.agent;
+       const text=continuationId
+-        ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. Mandato inicial de até ${minutes} minutos. ${remembered?'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 60 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
+-        : `Autorizo ${agent} a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), com mandato de até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. Sem recuperação do histórico e sem relação lembrada.`;
++        ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. ${minutes===1440?'Mandato de até 24 horas':'Mandato inicial de até '+minutes+' minutos'}. ${remembered?minutes===1440?'Autorizo lembrar este cliente com credencial distinta da operacional e novos mandatos somente dentro destas 24 horas; posso revogar a relação e todos os mandatos no DigItap.':'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 60 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
++        : `Autorizo ${agent} a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), por até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. Sem recuperação do histórico. ${remembered?'Este cliente poderá retomar a sessão somente dentro destas 24 horas; posso revogar a relação e todos os mandatos.':'Sem relação lembrada.'}`;
+       const {rows:[created]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
+         (grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
+         values($1,$2,$3,$4,$5,'comentario',$6,$7) returning id`,
+@@ -404,7 +414,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+         v.id as binding_id,v.revogado_em as binding_revoked,
+         (m.finalidade<>'revisar' or (admission.status='approved'
+           and (admission.mandate_id=m.id or admission.candidate_count=1))) as review_provenance,
+-        (m.finalidade='revisar' and admission.remembered and admission.status='approved'
++        (m.finalidade in ('revisar','solicitar') and admission.remembered and admission.status='approved'
+           and (admission.mandate_id=m.id or admission.candidate_count=1)
+           and current_review.id is not null
+           and current_review.revogado_em is null) as rotated_review,
+@@ -426,12 +436,14 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+         from digitap_beta.coop_browser_requests r
+         where r.binding_id=m.vinculo_cliente and r.agent=m.agente and r.status in ('approved','revoked')
+           and r.claimed_at is not null and r.group_id=c.grupo_id
+-          and r.activity_id=c.atividade_id and r.continuation_id=m.solicitacao_id
++          and r.activity_id=c.atividade_id
++          and (r.continuation_id=m.solicitacao_id or
++            (m.finalidade='solicitar' and r.source_id=m.solicitacao_id))
+           and r.created_at<=m.criado_em and (r.mandate_id=m.id or r.remembered)
+         order by (r.mandate_id=m.id) desc,r.created_at desc limit 1) admission on true
+       left join public.mandatos_codex_grupo current_review on current_review.id=admission.mandate_id
+         and current_review.vinculo_cliente=m.vinculo_cliente and current_review.agente=m.agente
+-        and current_review.grupo_id=m.grupo_id and current_review.finalidade='revisar'
++        and current_review.grupo_id=m.grupo_id and current_review.finalidade=m.finalidade
+         and current_review.solicitacao_id=m.solicitacao_id
+       left join public.comentarios_grupo_privado fresh_human on fresh_human.id=admission.source_id
+         and fresh_human.grupo_id=c.grupo_id and fresh_human.atividade_id=c.atividade_id
+@@ -475,7 +487,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+       (source.revoked && !source.rotated_review) || !source.binding_id || source.binding_revoked || source.origin_subject !== viewer.sujeito_id ||
+       source.origin_activity !== scope.activityId || source.origin_type !== 'comentario' ||
+       source.origin_mandate !== null) throw unavailable();
+-    if (!requester(row.agent) && (continuationId || remembered)) throw unavailable();
++    if (!requester(row.agent) && (continuationId || (remembered && minutes!==1440))) throw unavailable();
+     if(relationId&&lockedBinding!==relationId)throw unavailable();
+     let bindingId=relationId;
+     if(bindingId){
+@@ -496,7 +508,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+       (grupo_id,solicitacao_id,credencial_sha256,expira_em,agente,finalidade,vinculo_cliente)
+       values($1,$2,$3,least(clock_timestamp()+($4::int*interval '1 minute'),$5::timestamptz),$6,$7,$8)
+       returning id`,[scope.groupId,continuationId??sourceId,row.session_digest,minutes,
+-        row.agent === 'Codex' ? new Date(Date.now()+28_800_000) : new Date(Date.now()+3_600_000),
++        row.agent === 'Codex' ? new Date(Date.now()+(minutes===1440?86_400_000:28_800_000)) : new Date(Date.now()+(minutes===1440?86_400_000:3_600_000)),
+         row.agent,requester(row.agent) ? (continuationId ? 'revisar':'solicitar'):'responder',bindingId]);
+     await sql.query(`update digitap_beta.coop_browser_requests set status='approved',source_id=$2,
+       continuation_id=$8,binding_id=$3,reused_binding=$7,mandate_id=$4,
+diff --git a/src/lib/discussions/coop-web.server.ts b/src/lib/discussions/coop-web.server.ts
+index 14eabf4..475ef4c 100644
+--- a/src/lib/discussions/coop-web.server.ts
++++ b/src/lib/discussions/coop-web.server.ts
+@@ -111,7 +111,7 @@ export function createCooperationWeb(operate: Operate, origin: string) {
+       const response = page(`<p>Identidade conferida: ${escape(grant.agent)}</p>${receipt}<form method="post"><input type="hidden" name="csrf" value="${csrf(credential, origin)}"><label>Contribuição <textarea name="text" maxlength="3800" required>${escape(form.get('text') ?? '')}</textarea></label><label>Referência da versão utilizada <input name="commit" pattern="[a-f0-9]{40}" required value="${escape(form.get('commit') ?? '')}"></label><button name="action" value="contribute">Registrar contribuição</button><button name="action" value="confirm">Confirmar gravação sem reenviar</button><button name="action" value="read" formnovalidate>Recuperar solicitação</button><button name="action" value="recover" formnovalidate>Recuperar par autorizado</button></form><p>Se a resposta for incerta, confirme a gravação antes de repetir o envio. A sessão exige cookies; se este cliente não os mantiver, interrompa e preserve o recibo.</p>`, confirmation?.status === 'INDETERMINADA' ? 503 : 200);
+       const remaining = grant.expiresAt ? Math.floor((Date.parse(grant.expiresAt) - Date.now()) / 1000) : 0;
+       if (remaining > 0 && Number.isFinite(remaining) && origin.startsWith('https://')) {
+-        response.headers.append('Set-Cookie', `${cookieName}=${credential}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(grant.agent === 'Codex' ? 28800 : 3600, remaining)}`);
++        response.headers.append('Set-Cookie', `${cookieName}=${credential}; Path=/api/beta/codex; HttpOnly; Secure; SameSite=Strict; Max-Age=${Math.min(86400, remaining)}`);
+       }
+       return response;
+     } catch (error) {
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+index b251b66..9a183c9 100644
+--- a/tests/auth/coop-browser-admission.test.ts
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -41,7 +41,7 @@ it('GET de ingresso não solicita nem concede autoridade',async()=>{
+   expect(session.body).toContain('<option>GPT</option>');
+   expect(session.cookie).toMatch(/^__Host-digitap-coop-pending=[a-f0-9]{64}$/);
+   const response=await ingress.GET(request('/api/beta/coop-ingress'));
+-  expect(response.headers.get('set-cookie')).toContain('Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
++  expect(response.headers.get('set-cookie')).toContain('Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=7200');
+   expect(session.body).not.toContain(session.cookie.split('=')[1]);
+   expect(calls.request).not.toHaveBeenCalled();expect(calls.claim).not.toHaveBeenCalled();
+ });
+@@ -70,7 +70,7 @@ it('POST de ingresso exige cookie e token de formulário, sem bearer no corpo',a
+     headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
+     body:new URLSearchParams({action:'request',agent:'Muse/TxAI',csrf:session.csrf})}));
+   expect(response.status).toBe(202);
+-  expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
++  expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=7200');
+   expect(await response.text()).not.toContain(session.cookie.split('=')[1]);
+   expect(calls.request).toHaveBeenCalledTimes(1);
+   expect(calls.claim).not.toHaveBeenCalled();
+@@ -83,7 +83,7 @@ it('POST repetido da mesma sessão não reserva outro pedido',async()=>{
+     headers:{origin,'content-type':'application/x-www-form-urlencoded',
+       cookie:session.cookie},
+     body:new URLSearchParams({action:'request',agent:'Muse/TxAI',csrf:session.csrf})}));
+-  expect(response.status).toBe(202);expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600');
++  expect(response.status).toBe(202);expect(response.headers.get('set-cookie')).toContain(session.cookie+'; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=7200');
+   expect(calls.request).not.toHaveBeenCalled();
+ });
+ 
+@@ -142,17 +142,17 @@ it('resposta Codex tem um turno de trabalho, sem herdar o prazo da mensagem salv
+     created_at:new Date(Date.now()-86_400_000)}],relations:[],continuations:[]});
+   const view=await owner.GET(request('/meu-espaco/beta/coop'));
+   const html=await view.text();
+-  expect(html).toContain('Permitir responder hoje');
+-  expect(html).toContain('mesmo se o acesso temporário de GPT terminar');
+-  expect(html).toContain('name="minutes" value="480"');
++  expect(html).toContain('Permitir respostas por 24 horas');
++  expect(html).toContain('Você pode revogar a qualquer momento');
++  expect(html).toContain('name="minutes" value="1440"');
+   const csrf=view.headers.get('set-cookie')!.match(/csrf=([a-f0-9]{64})/)![1];
+   const response=await owner.POST(request('/meu-espaco/beta/coop',{method:'POST',
+     headers:{origin,'content-type':'application/x-www-form-urlencoded',
+       cookie:view.headers.get('set-cookie')!.split(';')[0]},
+-    body:new URLSearchParams({action:'approve',id,source,minutes:'480',csrf})}));
++    body:new URLSearchParams({action:'approve',id,source,minutes:'1440',remembered:'yes',csrf})}));
+   expect(response.status).toBe(303);
+-  expect(calls.decide).toHaveBeenCalledWith(expect.anything(),id,'approve',source,480,
+-    undefined,undefined,false);
++  expect(calls.decide).toHaveBeenCalledWith(expect.anything(),id,'approve',source,1440,
++    undefined,undefined,true);
+ });
+ 
+ it('cookie Codex acompanha o mandato de resposta sem ampliar o do participante',async()=>{
+@@ -168,6 +168,21 @@ it('cookie Codex acompanha o mandato de resposta sem ampliar o do participante',
+   expect(age).toBeLessThanOrEqual(28800);
+ });
+ 
++it('sessão aprovada por 24 horas permanece restrita ao vencimento do servidor',async()=>{
++  const session=await entrySession();
++  calls.status.mockResolvedValue({id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'GPT',status:'approved'});
++  calls.claim.mockResolvedValue({agent:'GPT',expiresAt:new Date(Date.now()+86_400_000).toISOString(),rememberedSecret:'b'.repeat(64)});
++  const response=await ingress.POST(request('/api/beta/coop-ingress',{method:'POST',
++    headers:{origin,'content-type':'application/x-www-form-urlencoded',cookie:session.cookie},
++    body:new URLSearchParams({action:'claim',csrf:session.csrf})}));
++  expect(response.status).toBe(200);
++  const operational=response.headers.getSetCookie().find(value=>value.startsWith('__Secure-digitap-coop='))!;
++  expect(operational).toContain('HttpOnly; Secure; SameSite=Strict');
++  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeGreaterThan(23*3600);
++  expect(Number(operational.match(/Max-Age=(\d+)/)![1])).toBeLessThanOrEqual(86400);
++  expect(response.headers.getSetCookie().some(value=>value.startsWith('__Host-digitap-coop-remember='))).toBe(true);
++});
++
+ it('titular precisa de sessão e confirmação CSRF para decidir',async()=>{
+   const view=await owner.GET(request('/meu-espaco/beta/coop'));
+   expect(view.status).toBe(200);
+@@ -247,7 +262,7 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
+   expect(html).toContain('Sua aprovação fica registrada aqui automaticamente');
+   expect(html).toContain('name="source" value="inline"');
+   expect(html).toContain('Você não precisa escrever uma mensagem');
+-  expect(html).toContain('Permitir voltar a este trabalho');
++  expect(html).toContain('Permitir continuar por 24 horas');
+   expect(html).not.toContain('name="continuation" required');
+   expect(html).toContain(`value="${answer}"`);
+   expect(html).toContain('name="remembered"');
+diff --git a/tests/integration/coop-browser-admission.database.test.ts b/tests/integration/coop-browser-admission.database.test.ts
+index 80b39ec..0e05f5b 100644
+--- a/tests/integration/coop-browser-admission.database.test.ts
++++ b/tests/integration/coop-browser-admission.database.test.ts
+@@ -66,6 +66,9 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+     await db.query(fixture('schema-coop-browser-workday-review.sql'));
+     await db.query(fixture('schema-coop-browser-workday-rollback.sql'));
+     await db.query(fixture('schema-coop-browser-workday-review.sql'));
++    await db.query(fixture('schema-coop-browser-daily-review.sql'));
++    await db.query(fixture('schema-coop-browser-daily-rollback.sql'));
++    await db.query(fixture('schema-coop-browser-daily-review.sql'));
+     await db.query('insert into auth.users(id) values($1)',[owner]);
+     await db.query('insert into public.sujeitos_publicadores(id) values($1)',[subject]);
+     await db.query('insert into public.contas_acesso(id,auth_user_id) values($1,$2)',[account,owner]);
+@@ -493,5 +496,71 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+     await expect(db.query(fixture('schema-coop-browser-workday-rollback.sql')))
+       .rejects.toMatchObject({code:'23514'});
+     await db.query('rollback');
++    // A single owner decision grants a bounded day. The one-use invitation is
++    // longer than the old ten-minute window but never grants authority itself.
++    const dailySecret=randomBytes(32).toString('hex');
++    const daily=await requestBrowserAdmission(scope,'GPT',dailySecret);
++    const invitation=(await db.query<{seconds:number}>(`select extract(epoch from claim_deadline-created_at)::int as seconds
++      from digitap_beta.coop_browser_requests where id=$1`,[daily.id])).rows[0];
++    expect(invitation.seconds).toBeGreaterThanOrEqual(7199);
++    expect(await decideBrowserAdmission(scope,daily.id,'approve','inline',1440,undefined,'new',true))
++      .toEqual({status:'approved'});
++    const firstGrant=await claimBrowserAdmission(scope,dailySecret);
++    expect(firstGrant.rememberedSecret).toMatch(/^[a-f0-9]{64}$/);
++    expect(Date.parse(firstGrant.expiresAt)-Date.now()).toBeGreaterThan(23*3_600_000);
++    const dailySource=(await operate('Bearer '+dailySecret,{action:'read'})) as {request:{id:string}};
++    const dailyPayload={request:{id:dailySource.request.id,version:1},text:'Trabalho GPT desta janela',commit:'a'.repeat(40)};
++    const dailyReceipt=await operate('Bearer '+dailySecret,{action:'contribute',...dailyPayload}) as {entryId:string};
++    const nextSecret=randomBytes(32).toString('hex');
++    const renewedDaily=await renewBrowserAdmission(scope,firstGrant.rememberedSecret!,nextSecret);
++    expect(Date.parse(renewedDaily.expiresAt)-Date.now()).toBeGreaterThan(23*3_600_000);
++    await expect(operate('Bearer '+dailySecret,{action:'read'})).rejects.toMatchObject({status:404});
++    expect((await operate('Bearer '+nextSecret,{action:'read'})) as object).toHaveProperty('request');
++    expect(await operate('Bearer '+nextSecret,{action:'confirm',...dailyPayload}))
++      .toEqual({status:'CONFIRMADA',entryId:dailyReceipt.entryId});
++    expect(await operate('Bearer '+nextSecret,{action:'contribute',...dailyPayload}))
++      .toEqual({entryId:dailyReceipt.entryId,repeated:true});
++    await expect(operate('Bearer '+nextSecret,{action:'contribute',...dailyPayload,text:'Outro texto'}))
++      .rejects.toMatchObject({status:409});
++    expect((await db.query<{n:number}>(`select count(*)::int as n from public.comentarios_grupo_privado
++      where id=$1`,[dailyReceipt.entryId])).rows[0].n).toBe(1);
++    // Earlier negative fixtures left pending Codex requests. Advance only
++    // their disposable clock so the longer invitation does not hide this proof.
++    await db.query(`update digitap_beta.coop_browser_requests
++      set created_at=clock_timestamp()-interval '3 hours',
++        claim_deadline=clock_timestamp()-interval '1 hour'
++      where agent='Codex' and status='pending'`);
++    const dailyCodexSecret=randomBytes(32).toString('hex');
++    const dailyCodex=await requestBrowserAdmission(scope,'Codex',dailyCodexSecret);
++    expect(await decideBrowserAdmission(scope,dailyCodex.id,'approve',dailyReceipt.entryId,1440,
++      undefined,undefined,true)).toEqual({status:'approved'});
++    const codexGrant=await claimBrowserAdmission(scope,dailyCodexSecret);
++    expect(Date.parse(codexGrant.expiresAt)-Date.now()).toBeGreaterThan(23*3_600_000);
++    expect(((await operate('Bearer '+dailyCodexSecret,{action:'read'})) as {request:{id:string}})
++      .request.id).toBe(dailyReceipt.entryId);
++    const codexPayload={request:{id:dailyReceipt.entryId,version:1},text:'Resposta Codex de trabalho real',commit:'b'.repeat(40)};
++    const codexReceipt=await operate('Bearer '+dailyCodexSecret,{action:'contribute',...codexPayload}) as {entryId:string};
++    const codexNextSecret=randomBytes(32).toString('hex');
++    await renewBrowserAdmission(scope,codexGrant.rememberedSecret!,codexNextSecret);
++    await expect(operate('Bearer '+dailyCodexSecret,{action:'read'})).rejects.toMatchObject({status:404});
++    await operate('Bearer '+codexNextSecret,{action:'read'});
++    expect(await operate('Bearer '+codexNextSecret,{action:'confirm',...codexPayload}))
++      .toEqual({status:'CONFIRMADA',entryId:codexReceipt.entryId});
++    expect(await decideBrowserAdmission(scope,dailyCodex.id,'revokeRelation')).toEqual({status:'revoked'});
++    await expect(operate('Bearer '+codexNextSecret,{action:'read'})).rejects.toMatchObject({status:404});
++    await db.query(`update digitap_beta.coop_browser_requests set decided_at=clock_timestamp()-interval '25 hours'
++      where id=$1`,[daily.id]);
++    expect(await rememberedBrowserStatus(scope,firstGrant.rememberedSecret!)).toBe(false);
++    await expect(renewBrowserAdmission(scope,firstGrant.rememberedSecret!,randomBytes(32).toString('hex')))
++      .rejects.toMatchObject({status:404});
++    await db.query(`update digitap_beta.coop_browser_requests set decided_at=clock_timestamp()
++      where id=$1`,[daily.id]);
++    expect(await decideBrowserAdmission(scope,daily.id,'revokeRelation')).toEqual({status:'revoked'});
++    await expect(operate('Bearer '+nextSecret,{action:'read'})).rejects.toMatchObject({status:404});
++    await expect(renewBrowserAdmission(scope,firstGrant.rememberedSecret!,randomBytes(32).toString('hex')))
++      .rejects.toMatchObject({status:404});
++    await expect(db.query(fixture('schema-coop-browser-daily-rollback.sql')))
++      .rejects.toMatchObject({code:'23514'});
++    await db.query('rollback');
+   }finally{if(agent)await agent.end();await db.end();}
+ });

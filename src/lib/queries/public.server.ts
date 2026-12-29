@@ -9,7 +9,7 @@ function safeErrorCode(error:unknown):string{
  if(error instanceof Error&&/^[A-Za-z][A-Za-z0-9]{0,31}$/.test(error.name))return error.name;
  return 'unknown';
 }
-export function createPublicQueries(deps:{transaction?:Transaction}={}){
+export function createPublicQueries(deps:{transaction?:Transaction; observeDetailRows?:(parameters:unknown[],rowCount:number)=>void}={}){
  const transaction=deps.transaction??withTransaction;
  async function visible(sql:Sql,row:PublicRow,batch?:{events:PublicationEvent[];authorizations:Map<string,VersionAuthorization>}):Promise<PublicActivity|null>{
   try{
@@ -24,7 +24,9 @@ export function createPublicQueries(deps:{transaction?:Transaction}={}){
  }
  async function read(id:string|null,publisherId?:string,projectId?:string,activityIds?:string[]){
   try{return await transaction(async sql=>{
-   const rows=(await sql.query<PublicRow>(`select a.id,a.organizacao_id,a.sujeito_id,s.tipo as sujeito_tipo,a.numero_versao_publicada,a.versao_publicada,a.estado_programacao from public.atividades a left join public.organizacoes o on o.id=a.organizacao_id left join public.sujeitos_publicadores s on s.id=a.sujeito_id where a.estado_editorial in ('publicada','rascunho','enviada','em_revisao','aprovada','devolvida','rejeitada') and a.versao_publicada is not null and ((o.estado_validacao='validada' and (a.sujeito_id is null or (s.tipo='organizacao' and s.organizacao_legada_id=a.organizacao_id))) or (a.organizacao_id is null and s.tipo in ('pessoa_fisica','coletivo_informal') and s.estado='ativo' and s.risco<>'alto' and a.politica_publicacao='i4')) and ${activityIds?"a.id=any($1::uuid[])":"($1::uuid is null or a.id=$1)"}${publisherId?" and (a.sujeito_id=$2 or exists(select 1 from public.projetos p join public.sujeitos_publicadores ps on ps.id=p.sujeito_id where p.id=a.projeto_id and p.sujeito_id=$2 and ps.estado in ('pendente','ativo') and a.projeto_aprovacao='aprovada' and a.projeto_versao_aprovada=a.numero_versao_publicada))":""}${projectId?" and a.projeto_id=$3":""} order by a.publicada_em desc${publisherId||activityIds?"":" limit 100"}`,activityIds?[activityIds]:projectId?[id,publisherId,projectId]:publisherId?[id,publisherId]:[id])).rows;
+   const parameters=activityIds?[activityIds]:projectId?[id,publisherId,projectId]:publisherId?[id,publisherId]:[id];
+   const rows=(await sql.query<PublicRow>(`select a.id,a.organizacao_id,a.sujeito_id,s.tipo as sujeito_tipo,a.numero_versao_publicada,a.versao_publicada,a.estado_programacao from public.atividades a left join public.organizacoes o on o.id=a.organizacao_id left join public.sujeitos_publicadores s on s.id=a.sujeito_id where a.estado_editorial in ('publicada','rascunho','enviada','em_revisao','aprovada','devolvida','rejeitada') and a.versao_publicada is not null and ((o.estado_validacao='validada' and (a.sujeito_id is null or (s.tipo='organizacao' and s.organizacao_legada_id=a.organizacao_id))) or (a.organizacao_id is null and s.tipo in ('pessoa_fisica','coletivo_informal') and s.estado='ativo' and s.risco<>'alto' and a.politica_publicacao='i4')) and ${activityIds?"a.id=any($1::uuid[])":"($1::uuid is null or a.id=$1)"}${publisherId?" and (a.sujeito_id=$2 or exists(select 1 from public.projetos p join public.sujeitos_publicadores ps on ps.id=p.sujeito_id where p.id=a.projeto_id and p.sujeito_id=$2 and ps.estado in ('pendente','ativo') and a.projeto_aprovacao='aprovada' and a.projeto_versao_aprovada=a.numero_versao_publicada))":""}${projectId?" and a.projeto_id=$3":""} order by a.publicada_em desc${publisherId||activityIds?"":" limit 100"}`,parameters)).rows;
+   if(id!==null)deps.observeDetailRows?.(parameters,rows.length);
    // Lists and portfolios need the same batched authorization as E4 discovery.
    // Keep all validation in this transaction; never cache a withdrawn grant.
    const batch=(activityIds||rows.length>1)&&rows.length?await publicationSources(sql,rows.map(row=>row.id)):null;

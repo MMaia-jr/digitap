@@ -1,0 +1,89 @@
+{
+  "schema": "dd01-wake-verification-v1",
+  "generated_at": "2026-12-29T02:48:21.454173+00:00",
+  "base_commit": "aa5c6f7e66c60fbc174f1f676f1a8dcd356bd1af",
+  "branch": "hermes/dd01-integrated-wake",
+  "commits": {
+    "code": "4d7db96",
+    "close_manifest": "7d3d8f49a33093c8f1af1052afd9fc8e752610b3",
+    "verification": "this commit (3); final SHA read back from remote after push"
+  },
+  "remote_sha_at_close": "7d3d8f49a33093c8f1af1052afd9fc8e752610b3",
+  "manifest_sha256": "03150b0b8304d0067137beca1181ac78eb1aec815d3c1aa84288066f31806aa8",
+  "test": {
+    "command": "/usr/local/opt/node@24/bin/node --test tests/auth/coop-dd01-wake-integration.test.mjs",
+    "exit_code": 0,
+    "pass": 1,
+    "fail": 0,
+    "wall_ms": 26745,
+    "runner_duration_ms": 27131,
+    "tick_lines": 13,
+    "status_counts": {
+      "NO_ELIGIBLE_TASK": 7,
+      "RESULT_RECORDED": 2,
+      "AWAITING_CONTRIBUTION_RECEIPT": 1,
+      "AUTHORITY_DENIED": 1,
+      "WINDOW_CLOSED": 1,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "stub_counts": {
+      "admissions": 1,
+      "claims": 1,
+      "contribute": {
+        "11111111-1111-4111-8111-111111111111": 1,
+        "55555555-5555-4555-8555-555555555555": 1
+      },
+      "confirm": 5,
+      "recover": 3
+    },
+    "entries": 2,
+    "model_calls": 0,
+    "human_interventions_during_ticks": 0,
+    "rework": 0,
+    "tokens_billing": null,
+    "cpu_memory": null
+  },
+  "watcher": {
+    "py_compile": "OK",
+    "selftest": "SELFTEST PASS"
+  },
+  "trigger_verification": {
+    "workflow": ".github/workflows/digitap-online-readonly.yml",
+    "triggers": "push: main, test/digitap-gate-online-readonly-20261121; pull_request: main; workflow_dispatch",
+    "branch_runs": 0,
+    "paid_or_astra_model_in_workflow": false,
+    "note": "The only workflow is read-only and does not match this branch or a PR #46 issue comment. Webhooks/Apps outside the workflow tree were not enumerable with the available token."
+  },
+  "receipts": {
+    "pr46": {
+      "comment_id": 8172145915,
+      "url": "https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8172145915",
+      "author": "MMaia-jr",
+      "created_at": "2026-12-29T02:47:44Z",
+      "readback": "body head present: DD-01 wake integration — realização local e recibo consolidado"
+    },
+    "issue16": {
+      "comment_id": 8172146226,
+      "url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8172146226",
+      "author": "MMaia-jr",
+      "created_at": "2026-12-29T02:47:45Z",
+      "readback": "body head present: Aprendizado consolidado — DD-01 wake"
+    }
+  },
+  "publication": {
+    "pushed_branch": "hermes/dd01-integrated-wake",
+    "remote": "github",
+    "merge": false,
+    "deploy": false,
+    "migration": false,
+    "astra_summoned": false,
+    "astas_resting": true
+  },
+  "limits": "Local fixtures/real CLI only; no real production mandate/executor/budget, no hosted/Beta/prod, no live GitHub novelty, no hosted autonomy; tokens/billing/CPU/memory null where not measured.",
+  "next_actions": [
+    "Provide/validate production tick config, mandate, executor and authoritative budget source",
+    "Run existing c35bff0c44a4 with --tick/default and verify its 24h/10m/repeat unchanged",
+    "Independent GPT/Sol contrarreview before any real/hosted test",
+    "Hosted/external test only with explicit authorization"
+  ]
+}

@@ -1,4 +1,5 @@
 import 'server-only';
+import { requireBetaParticipant } from '../beta-admissions/admission.server';
 import {publicMemory} from '../memory/read.server';
 import {hasPublicIdentity} from '../portfolio-media/identity-publication.server';
 import {withTransaction,type Sql} from '../database.server';
@@ -36,6 +37,7 @@ export async function editablePresences(){
  });
 }
 export async function ownedProfile(sql:Sql,userId:string,subjectId:string,write=false){
+ await requireBetaParticipant(sql,userId);
  const query=ownerSelection+' and s.id=$2 limit 1'+(write?' for update of s,c,v':'');
  return (await sql.query<Owner>(query,[userId,subjectId])).rows[0]??null;
 }

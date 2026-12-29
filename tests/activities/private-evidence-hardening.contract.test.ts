@@ -247,3 +247,34 @@ describe('OSS-01A / RED-1 — limites e consistência de evidências privadas', 
     expect(f.file?.estado).toBe('pendente');
   });
 });
+
+describe('entrega de URL assinada na Beta fechada', () => {
+  it('não entrega URL de download se a revogação acontece durante a assinatura', async () => {
+    const f = fixture();
+    const {arquivoId} = await f.service.iniciarUpload(uploadInput());
+    await f.service.confirmarUpload({arquivoId});
+    vi.stubEnv('DIGITAP_BETA_PERIMETER', 'closed');
+    try {
+      f.storage.signedRead.mockImplementationOnce(async () => {
+        f.revoke();
+        return {url: 'https://storage.example.invalid/signed-read'};
+      });
+      await expect(f.service.obterUrlLeitura({arquivoId})).rejects.toMatchObject({status: 403});
+      expect(f.file?.estado).toBe('confirmado');
+    } finally { vi.unstubAllEnvs(); }
+  });
+
+  it('não entrega credenciais de upload e compensa somente a nova reserva se houve revogação', async () => {
+    const f = fixture();
+    vi.stubEnv('DIGITAP_BETA_PERIMETER', 'closed');
+    try {
+      f.storage.signedUpload.mockImplementationOnce(async () => {
+        f.revoke();
+        return {url: 'https://storage.example.invalid/signed-upload', token: 'synthetic'};
+      });
+      await expect(f.service.iniciarUpload(uploadInput())).rejects.toMatchObject({status: 403});
+      expect(f.repository.deletePending).toHaveBeenCalledExactlyOnceWith(FILE);
+      expect(f.file).toBeNull();
+    } finally { vi.unstubAllEnvs(); }
+  });
+});

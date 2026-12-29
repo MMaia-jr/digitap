@@ -1,0 +1,36 @@
+{
+  "schema": "dd01-final-receipts-v1",
+  "status": "POSTED_READBACK",
+  "parent_commit": "37f1884af2b11abd0d3460ce307931bb9e715642",
+  "pr46": {
+    "comment_id": 8174077315,
+    "url": "https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8174077315",
+    "body_sha256": "e66eb30d1f925470f708fe419748a36bc977f2c2aafc0a2b825f246ab0c2f2b8"
+  },
+  "issue16": {
+    "comment_id": 8174077785,
+    "url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8174077785",
+    "body_sha256": "9ea74a91b777a865caa64f239ff67a6b951efaa2a19b5dc5f98d17db1f9c9167"
+  },
+  "artifacts": {
+    "full_cycle": "review-artifacts/dd01-improvement-v1/full-cycle-improvement.json",
+    "manifest": "review-artifacts/dd01-improvement-v1/manifest.json",
+    "card": "review-artifacts/dd01-improvement-v1/cycle5-evaluation-card.json",
+    "jobs": "review-artifacts/dd01-improvement-v1/cronjobs-final.json"
+  },
+  "verification": {
+    "status": "pending_commit",
+    "note": "Verification commit cannot contain its own SHA; record parent 37f1884, comment IDs/URLs and manifest/receipt hashes, then read back final SHA/remote.",
+    "parent_commit": "37f1884af2b11abd0d3460ce307931bb9e715642",
+    "comment_ids": [
+      8174077315,
+      8174077785
+    ]
+  },
+  "classification": "PASS LOCAL Cycles 1-5 in the authorized scope; not DD-01 integral; real config/mandate/executor/budget, hosted/Beta/prod, real AI/hosted autonomy OUT OF SCOPE/NOT DEMONSTRATED; concurrent-loser clean-denial/uncertain gap recorded; contrarrevisão GPT/Sol not obtained in this environment; R$0 incremental; no Beta/prod/deploy/merge/credentials/Astra/Codex/subagents.",
+  "next": [
+    "authorized real config/mandate/executor/budget",
+    "final GPT/Sol contrarreview",
+    "authorized real/hosted test with explicit scope"
+  ]
+}

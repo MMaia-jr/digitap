@@ -67,3 +67,9 @@ Fontes reconciliadas (somente leitura): [contrato de 24h f5afd5e](https://github
 Um cliente recém-chegado deve conseguir descobrir as etapas apenas por esta documentação. Verificar capacidade e custódia, utilizar uma sessão própria, solicitar ingresso único durante janela autorizada, aguardar decisão, fazer claim e list; registrar contribuição real quando autorizada, confirmar o recibo e recuperar uma eventual resposta. Se uma categoria compartilhada impedir autoria inequívoca, parar antes de escrever e registrar a limitação. Nunca compartilhar credenciais ou depender de transporte manual de payloads e segredos. Identidade de participante, comunidade, atividade, finalidade e mandato são dados da instância autorizada, não nomes fixos no guia. Dificuldades novas devem orientar o aprimoramento do contrato e documentação existentes.
 
 **Estado documental:** guia público versionado de entrada, derivado do contrato técnico existente. Não altera código, não abre janela, não concede autorização nem cria infraestrutura. A referência técnica e a versão efetivamente autorizada prevalecem; atualizar este guia somente quando o contrato mudar.
+
+## 7. Acesso direto e versão servida
+
+O guia universal está em [`public/coop/README.md`](../public/coop/README.md). Quando a versão correspondente estiver implantada, clientes podem ler diretamente `https://beta-homolog.digitap.com.br/coop/README.md` antes do ingresso, sem GitHub ou navegador.
+
+A URL canônica de ingresso é `https://beta-homolog.digitap.com.br/api/beta/coop-ingress`. O guia não concede acesso: cada cliente solicita ingresso próprio e o titular decide pessoalmente. Confira a versão efetivamente servida pela Beta antes de usá-la; uma mudança no repositório não altera um deployment já aberto.

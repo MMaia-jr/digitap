@@ -4,7 +4,7 @@ import {withTransaction,type Transaction} from '../database.server';
 import {profileUser,ownedProfile} from '../queries/profiles.server';
 import {ActivityError} from '../activities/domain';
 import {uuid} from '../activities/publication';
-import {parseMemory} from './domain';
+import {parseMemory,privateActivitySourceId} from './domain';
 import {latestMemory,memoryView,memoryViews,type MemoryRow} from './read.server';
 type User={id:string;email_confirmed_at?:string|null};
 export function createMemoryService(options:{transaction?:Transaction;actor?:()=>Promise<User|null>}={}){
@@ -35,6 +35,16 @@ export function createMemoryService(options:{transaction?:Transaction;actor?:()=
     if(repeated){if(repeated.sujeito_id!==owner.id||repeated.conteudo_sha256!==hash||repeated.versao!==input.expectedVersion+1||(input.id!==undefined&&repeated.id!==input.id))throw new ActivityError(409,'Pedido já utilizado com outro conteúdo.');return {...await memoryView(sql,repeated),repeated:true};}
     const current=(await sql.query<MemoryRow>('select * from public.registros_memoria where id=$1 order by versao desc limit 1',[id])).rows[0];
     if(current&&current.sujeito_id!==owner.id)throw new ActivityError(404,'Memória não encontrada.');
+    const activityIds=[...new Set(content.sources.map(item=>privateActivitySourceId(item.url)).filter(id=>id!==null))];
+    const previousActivityIds=current?.fontes.map(item=>privateActivitySourceId(item.url)).filter(id=>id!==null)??[];
+    if(previousActivityIds.some(id=>!activityIds.includes(id)))throw new ActivityError(422,'Preserve a referência ao registro de origem ao editar esta memória.');
+    if(activityIds.length){
+     const records=await sql.query<{id:string}>(`select a.id from public.atividades a
+      join public.registros_realizacao r on r.atividade_id=a.id
+      where a.id=any($1::uuid[]) and a.sujeito_id=$2 and a.criada_por_conta_id=$3
+      and a.organizacao_id is null for share of a,r`,[activityIds,owner.id,owner.conta_id]);
+     if(records.rows.length!==activityIds.length)throw new ActivityError(404,'Registro de origem indisponível.');
+    }
     if((current?.versao??0)!==input.expectedVersion)throw new ActivityError(409,'A memória mudou. Reabra a versão atual antes de corrigir.');
     if(content.projectIds.length){
      const projects=(await sql.query<{id:string}>('select id from public.projetos where id=any($1::uuid[]) and sujeito_id=$2 for share',[content.projectIds,owner.id])).rows;

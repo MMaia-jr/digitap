@@ -1,0 +1,71 @@
+{
+  "candidate": "7fcf644c82aae850339dc264b0c1b37620264a31",
+  "tree": "59aa1ffa6ab842ff9d8efa43c99ce6d1a2d3cc51",
+  "baseline": "e8b9befeb1f1440d5f3e9c67dbb5888f362ba443",
+  "hosted_beta": "843ac9d04de8a1086739f515668501cc0e49b54b",
+  "deployment_state": "NOT_DEPLOYED",
+  "migration_state": "NOT_APPLIED",
+  "diff": {
+    "path": "review-artifacts/coop-gpt-admission-v2/gpt-admission.diff",
+    "sha256": "0f52205535e3c96ef0bdb538f38bf47579a1d332c9ac93234c3b1ef207e9335a"
+  },
+  "files": [
+    {
+      "path": "src/app/api/beta/coop-ingress/route.ts",
+      "sha256": "9c824437ed28ec439d48c12b713d0bdc722afce435274b946f5d1f1f6579d072"
+    },
+    {
+      "path": "src/app/meu-espaco/beta/coop/route.ts",
+      "sha256": "8c24447813e905cbc2316b69efe9b677340829a173da881ebee3f3498be7eca0"
+    },
+    {
+      "path": "src/lib/discussions/codex.server.ts",
+      "sha256": "6b2bb07f30c08571f325d99b76e5c8fde1a47712d027885c8eb3bf7621a50112"
+    },
+    {
+      "path": "src/lib/discussions/coop-browser-admission.server.ts",
+      "sha256": "6e13406d99c14ecf802c35e6403d396acaa70186ce87c2f87d09795bd0341819"
+    },
+    {
+      "path": "operations/private-community/schema-coop-browser-gpt-review.sql",
+      "sha256": "34907336c717a1999c3e46ffcced347d8bd16d42c1b5fad1c9e74bb9dfc5a04c"
+    },
+    {
+      "path": "operations/private-community/schema-coop-browser-gpt-rollback.sql",
+      "sha256": "d875bef975978ce42bd2ee8ab525e80af1f913ba2242f422889d11ef704a2ca9"
+    },
+    {
+      "path": "tests/auth/coop-browser-admission.test.ts",
+      "sha256": "a4b5038d537ed8d08c99798e3ddef2767061614b7a954641684faf408668369d"
+    },
+    {
+      "path": "tests/auth/coop-continuation-owner-route.test.ts",
+      "sha256": "8bfb3ce7071199c76feaef35dd2678efd181fe3227cb16b528e6628187416bfe"
+    },
+    {
+      "path": "tests/auth/coop-web-recovery.test.ts",
+      "sha256": "ad8e2f2b377d202fe4f5b082ac0f0c21dba705391651ab06baf8bd5be25a6b29"
+    },
+    {
+      "path": "tests/integration/coop-browser-admission.database.test.ts",
+      "sha256": "2ee83909fbb59fd78db923eaf113464c67c97a136e3fd1bed176913f4343cb35"
+    }
+  ],
+  "qualification": {
+    "postgresql": "17.12 disposable, one affected integration file PASS incl. ambiguous counterpart denial, clean/historical rollback; auto-shutdown",
+    "http": "4 affected files, 33/33 PASS",
+    "typecheck": "PASS",
+    "eslint_focal": "PASS",
+    "webpack_build": "PASS on 7fcf644"
+  },
+  "limitations": [
+    "No hosted GPT admission, mandate, authorship or continuity demonstrated",
+    "Owner action in DigItap remains required by current contract",
+    "Client-specific GPT review pending; independent static focal PASS"
+  ],
+  "focal_fix": {
+    "path": "review-artifacts/coop-gpt-admission-v2/focal-fix.diff",
+    "sha256": "c207e8f31a66fb61966317d591303c32c76550130f3c086db5e6dd6dbdb1a2a5"
+  },
+  "review": "Independent static focal PASS on 7fcf644; hosted client/identity not verified"
+}

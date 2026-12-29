@@ -1,0 +1,283 @@
+diff --git a/operations/private-community/schema-coop-browser-remembered-review.sql b/operations/private-community/schema-coop-browser-remembered-review.sql
+index 011188c..1f76c60 100644
+--- a/operations/private-community/schema-coop-browser-remembered-review.sql
++++ b/operations/private-community/schema-coop-browser-remembered-review.sql
+@@ -2 +2 @@
+--- The existing request digest is the proof of possession; no new identity store.
++-- A separate digest proves the remembered relation; it is never a mandate bearer.
+@@ -5,0 +6 @@ alter table digitap_beta.coop_browser_requests
++ add column remembered_digest text unique check (remembered_digest ~ '^[0-9a-f]{64}$'),
+@@ -8 +9,2 @@ alter table digitap_beta.coop_browser_requests
+-   not remembered or (status in ('approved','revoked') and continuation_id is not null)
++   (not remembered and remembered_digest is null and remembered_last_used is null)
++   or (remembered and status in ('approved','revoked') and continuation_id is not null)
+diff --git a/operations/private-community/schema-coop-browser-remembered-rollback.sql b/operations/private-community/schema-coop-browser-remembered-rollback.sql
+index 5fa586b..a0c6c69 100644
+--- a/operations/private-community/schema-coop-browser-remembered-rollback.sql
++++ b/operations/private-community/schema-coop-browser-remembered-rollback.sql
+@@ -11,0 +12 @@ alter table digitap_beta.coop_browser_requests
++ drop column remembered_digest,
+diff --git a/src/app/api/beta/coop-ingress/route.ts b/src/app/api/beta/coop-ingress/route.ts
+index 4da7b53..001f2b1 100644
+--- a/src/app/api/beta/coop-ingress/route.ts
++++ b/src/app/api/beta/coop-ingress/route.ts
+@@ -131 +131 @@ export async function POST(request:Request) {
+-      if(grant.remembered)response.headers.append('Set-Cookie',`${rememberedCookie}=${cookies[0]}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
++      if(grant.rememberedSecret)response.headers.append('Set-Cookie',`${rememberedCookie}=${grant.rememberedSecret}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=2592000`);
+diff --git a/src/app/meu-espaco/beta/coop/route.ts b/src/app/meu-espaco/beta/coop/route.ts
+index f2fd81b..892ba47 100644
+--- a/src/app/meu-espaco/beta/coop/route.ts
++++ b/src/app/meu-espaco/beta/coop/route.ts
+@@ -31 +31 @@ export async function GET(request:Request){
+-    const {requests,sources,relations,continuations}=await listBrowserAdmissions(scope);
++    const {requests,sources,relations,continuations,activityTitle}=await listBrowserAdmissions(scope);
+@@ -45 +45 @@ export async function GET(request:Request){
+-      if(item.status==='approved'||(item.status==='revoked'&&item.binding_id&&relations.some(relation=>relation.id===item.binding_id)))return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.status==='approved'&&!item.remembered?'<button name="action" value="revoke">Encerrar só este mandato</button>':''}<button name="action" value="revokeRelation">Revogar a relação e todos os seus mandatos</button></form></section>`;
++      if(item.status==='approved'&&!item.remembered)return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button name="action" value="revoke">Encerrar só este mandato</button></form></section>`;
+@@ -47,0 +48,2 @@ export async function GET(request:Request){
++    const relationRows=relations.map(relation=>`<li>Participante ${escape(relation.agent)}. Relação ${escape(relation.subject)}.
++      <form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(relation.request_id)}"><button name="action" value="revokeRelation">Revogar esta relação e todos os mandatos</button></form></li>`).join('');
+@@ -49 +51 @@ export async function GET(request:Request){
+-    const response=page(`<p>Nome declarado não comprova fornecedor. Confira o identificador do pedido no cliente real que o iniciou e confira sua fonte antes de conceder acesso. O identificador é apenas correlação, nunca credencial. A aprovação vale apenas para a atividade indicada; o participante deve reivindicar na mesma sessão.</p><p><a href="${escape(thread)}">Registrar a fonte humana no fio privado desta atividade</a></p>${rows||'<p>Sem pedidos.</p>'}`);
++    const response=page(`<p>Atividade: <strong>${escape(activityTitle)}</strong>. Nome declarado não comprova fornecedor. Confira o identificador do pedido no cliente real que o iniciou e confira sua fonte antes de conceder acesso. O identificador é apenas correlação, nunca credencial. A aprovação vale apenas para esta atividade; o participante deve reivindicar na mesma sessão.</p><h2>Relações ativas</h2>${relationRows?`<ul>${relationRows}</ul>`:'<p>Sem relações ativas.</p>'}<h2>Pedidos recentes</h2><p><a href="${escape(thread)}">Abrir o fio privado desta atividade</a></p>${rows||'<p>Sem pedidos recentes.</p>'}`);
+diff --git a/src/lib/discussions/coop-browser-admission.server.ts b/src/lib/discussions/coop-browser-admission.server.ts
+index 888111b..680ee2c 100644
+--- a/src/lib/discussions/coop-browser-admission.server.ts
++++ b/src/lib/discussions/coop-browser-admission.server.ts
+@@ -2 +2 @@ import 'server-only';
+-import { createHash, randomUUID } from 'node:crypto';
++import { createHash, randomBytes, randomUUID } from 'node:crypto';
+@@ -17 +17,2 @@ type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_
+-  binding_id: string|null; reused_binding: boolean; remembered: boolean; remembered_last_used: Date|null };
++  binding_id: string|null; reused_binding: boolean; remembered: boolean;
++  remembered_digest:string|null; remembered_last_used: Date|null };
+@@ -49 +50 @@ async function checkedOwner(sql: Sql, scope: Scope, actor: string) {
+-  const { rowCount } = await sql.query(`select 1 from public.atividades a
++  const { rows:[activity] } = await sql.query<{title:string}>(`select a.titulo as title from public.atividades a
+@@ -52,2 +53,2 @@ async function checkedOwner(sql: Sql, scope: Scope, actor: string) {
+-  if (rowCount !== 1) throw unavailable();
+-  return viewer;
++  if (!activity) throw unavailable();
++  return {...viewer,activityTitle:activity.title};
+@@ -60 +61 @@ async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=fals
+-    remembered,remembered_last_used
++    remembered,remembered_digest,remembered_last_used
+@@ -66,0 +68,11 @@ async function pendingBySecret(sql: Sql, scope: Scope, secret: string, lock=fals
++async function rememberedBySecret(sql:Sql,scope:Scope,secret:string,lock=false):Promise<Pending|undefined>{
++  if(!/^[a-f0-9]{64}$/.test(secret))return;
++  const {rows:[row]}=await sql.query<Pending>(`select id,session_digest,agent,group_id,activity_id,
++    status,claim_deadline,source_id,continuation_id,approved_minutes,mandate_id,binding_id,reused_binding,
++    remembered,remembered_digest,remembered_last_used
++    from digitap_beta.coop_browser_requests
++    where remembered_digest=$1 and group_id=$2 and activity_id=$3 ${lock?'for update':''}`,
++    [digest(secret),scope.groupId,scope.activityId]);
++  return row;
++}
++
+@@ -102,0 +115,5 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
++    const observed=await pendingBySecret(sql,scope,secret);
++    if(!observed?.binding_id)throw unavailable();
++    const {rows:[relation]}=await sql.query<{revoked:Date|null}>(`select revogado_em as revoked
++      from public.vinculos_clientes_coop where id=$1 for share`,[observed.binding_id]);
++    if(!relation||relation.revoked)throw unavailable();
+@@ -104,0 +122 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
++    if(row.binding_id!==observed.binding_id)throw unavailable();
+@@ -110 +128 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
+-        and m.expira_em>clock_timestamp() for share of m,v`,
++        and m.expira_em>clock_timestamp() for share of m`,
+@@ -112,0 +131 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
++    const rememberedSecret=row.remembered?randomBytes(32).toString('hex'):undefined;
+@@ -115,3 +134,4 @@ export async function claimBrowserAdmission(scope: Scope, secret: string) {
+-          remembered_last_used=case when remembered then coalesce(remembered_last_used,clock_timestamp()) else null end
+-      where id=$1`,[row.id]);
+-    return { agent:row.agent,expiresAt:grant.expires.toISOString(),remembered:row.remembered };
++          remembered_digest=case when remembered then $2 else null end,
++          remembered_last_used=case when remembered then clock_timestamp() else null end
++      where id=$1`,[row.id,rememberedSecret?digest(rememberedSecret):null]);
++    return { agent:row.agent,expiresAt:grant.expires.toISOString(),rememberedSecret };
+@@ -124 +144 @@ export async function rememberedBrowserStatus(scope: Scope, secret: string) {
+-    const row=await pendingBySecret(sql,scope,secret);
++    const row=await rememberedBySecret(sql,scope,secret);
+@@ -143 +163,6 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+-    const row = await pendingBySecret(sql,scope,rememberedSecret,true);
++    const observed=await rememberedBySecret(sql,scope,rememberedSecret);
++    if(!observed?.binding_id)throw unavailable();
++    const {rows:[relation]}=await sql.query<{revoked:Date|null}>(`select revogado_em as revoked
++      from public.vinculos_clientes_coop where id=$1 for update`,[observed.binding_id]);
++    if(!relation||relation.revoked)throw unavailable();
++    const row = await rememberedBySecret(sql,scope,rememberedSecret,true);
+@@ -146,0 +172 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
++    if(row.binding_id!==observed.binding_id)throw unavailable();
+@@ -154 +180 @@ export async function renewBrowserAdmission(scope: Scope, rememberedSecret: stri
+-        and v.emissor='digitap-owner-attested-relation-v1' for share of m,v`,
++        and v.emissor='digitap-owner-attested-relation-v1' for share of m`,
+@@ -182,5 +208,10 @@ export async function listBrowserAdmissions(scope: Scope) {
+-    const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string}>(`
+-      select distinct v.id,v.agente as agent,v.sujeito_externo as subject
+-      from digitap_beta.coop_browser_requests r
+-      join public.vinculos_clientes_coop v on v.id=r.binding_id and v.agente=r.agent
+-      where r.group_id=$1 and r.activity_id=$2 and v.revogado_em is null
++    const {rows:relations} = await sql.query<{id:string;agent:BrowserAgent;subject:string;request_id:string}>(`
++      select v.id,v.agente as agent,v.sujeito_externo as subject,r.id as request_id
++      from public.vinculos_clientes_coop v
++      join lateral (
++        select id from digitap_beta.coop_browser_requests
++        where binding_id=v.id and group_id=$1 and activity_id=$2
++          and status in ('approved','revoked')
++        order by created_at desc limit 1
++      ) r on true
++      where v.revogado_em is null
+@@ -205 +236 @@ export async function listBrowserAdmissions(scope: Scope) {
+-    return {requests,sources,relations,continuations};
++    return {requests,sources,relations,continuations,activityTitle:viewer.activityTitle};
+@@ -216 +247 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-    (remembered&&!continuationId)))) throw unavailable();
++    (remembered&&(!continuationId||minutes!>15))))) throw unavailable();
+@@ -219,0 +251,11 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
++    let lockedBinding:string|undefined;
++    if(action==='revokeRelation'){
++      const {rows:[candidate]}=await sql.query<{binding_id:string|null}>(`select binding_id
++        from digitap_beta.coop_browser_requests where id=$1 and group_id=$2 and activity_id=$3`,
++        [requestId,scope.groupId,scope.activityId]);
++      if(!candidate?.binding_id)throw unavailable();
++      const {rowCount}=await sql.query(`select 1 from public.vinculos_clientes_coop
++        where id=$1 for update`,[candidate.binding_id]);
++      if(rowCount!==1)throw unavailable();
++      lockedBinding=candidate.binding_id;
++    }
+@@ -222 +264 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-      remembered,remembered_last_used
++      remembered,remembered_digest,remembered_last_used
+@@ -234 +276 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-      if (!row.binding_id || row.status==='pending' || row.status==='denied') throw conflict();
++      if (!row.binding_id || row.binding_id!==lockedBinding || row.status==='pending' || row.status==='denied') throw conflict();
+@@ -261,2 +303,2 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
+-        ? `Autorizo a relação revogável de Muse/TxAI somente nesta atividade para recuperar o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho, com mandatos curtos e autoria própria. Pedido ${requestId}.`
+-        : `Autorizo Muse/TxAI a solicitar trabalho somente nesta atividade, com mandato curto, autoria própria e revogação. Pedido ${requestId}.`;
++        ? `Autorizo Muse/TxAI, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId} e continuar o trabalho com autoria própria. Pedido ${requestId}. Mandato inicial de até ${minutes} minutos. ${remembered?'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 15 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
++        : `Autorizo Muse/TxAI a solicitar trabalho somente nesta atividade ${scope.activityId} (${viewer.activityTitle}), com mandato de até ${minutes} minutos, autoria própria e revogação. Pedido ${requestId}. Sem recuperação do histórico e sem relação lembrada.`;
+diff --git a/tests/auth/coop-browser-admission.test.ts b/tests/auth/coop-browser-admission.test.ts
+index 1eceb89..71139b8 100644
+--- a/tests/auth/coop-browser-admission.test.ts
++++ b/tests/auth/coop-browser-admission.test.ts
+@@ -36 +36 @@ beforeEach(()=>{vi.clearAllMocks();calls.request.mockResolvedValue({id:'aaaaaaaa
+-  calls.list.mockResolvedValue({requests:[],sources:[],relations:[],continuations:[]});calls.decide.mockResolvedValue({status:'approved'});});
++  calls.list.mockResolvedValue({activityTitle:'Cooperação para desenvolver o DigItap',requests:[],sources:[],relations:[],continuations:[]});calls.decide.mockResolvedValue({status:'approved'});});
+@@ -137 +137 @@ it('Codex exercita a renovação HTTP completa do mesmo cliente sem novo pedido
+-  calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString(),remembered:true});
++  calls.claim.mockResolvedValue({agent:'Muse/TxAI',expiresAt:new Date(Date.now()+300_000).toISOString(),rememberedSecret:'b'.repeat(64)});
+@@ -143 +143 @@ it('Codex exercita a renovação HTTP completa do mesmo cliente sem novo pedido
+-  expect(remembered.split('=')[1]).toBe(original.cookie.split('=')[1]);
++  expect(remembered.split('=')[1]).not.toBe(original.cookie.split('=')[1]);
+@@ -183 +183 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
+-  calls.list.mockResolvedValue({requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',
++  calls.list.mockResolvedValue({activityTitle:'Cooperação para desenvolver o DigItap',requests:[{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',agent:'Muse/TxAI',status:'pending',
+@@ -204,0 +205,11 @@ it('titular aprova em um ato com fonte vinculada e escolha explícita do par',as
++
++it('relação ativa permanece revogável quando seu pedido não consta entre os recentes',async()=>{
++  const requestId='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
++  calls.list.mockResolvedValue({activityTitle:'Cooperação para desenvolver o DigItap',requests:[],sources:[],continuations:[],
++    relations:[{id:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',agent:'Muse/TxAI',subject:'cliente autorizado',request_id:requestId}]});
++  const response=await owner.GET(request('/meu-espaco/beta/coop'));
++  const html=await response.text();
++  expect(html).toContain('Relações ativas');
++  expect(html).toContain(`name="id" value="${requestId}"`);
++  expect(html).toContain('value="revokeRelation"');
++});
+diff --git a/tests/integration/coop-browser-admission.database.test.ts b/tests/integration/coop-browser-admission.database.test.ts
+index 8d8d398..3eb70ca 100644
+--- a/tests/integration/coop-browser-admission.database.test.ts
++++ b/tests/integration/coop-browser-admission.database.test.ts
+@@ -6 +6 @@ vi.mock('server-only',()=>({}));
+-const state=vi.hoisted(()=>({client:null as Client|null,owner:'',viewer:{conta_id:'',sujeito_id:'',nome_publico:'Titular',titular_projeto:true}}));
++const state=vi.hoisted(()=>({owner:'',viewer:{conta_id:'',sujeito_id:'',nome_publico:'Titular',titular_projeto:true}}));
+@@ -8 +8,2 @@ vi.mock('../../src/lib/database.server',()=>({withTransaction:async <T>(fn:(sql:
+-  const db=state.client!;await db.query('begin');
++  const db=new Client({host:process.env.DIGITAP_CODEX_FIXTURE_SOCKET,port:5432,user:'postgres',database:'digitap_codex_fixture'});
++  await db.connect();await db.query('begin');
+@@ -10,0 +12 @@ vi.mock('../../src/lib/database.server',()=>({withTransaction:async <T>(fn:(sql:
++  finally{await db.end();}
+@@ -29 +31 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-  await db.connect();state.client=db;
++  await db.connect();
+@@ -48 +50 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-      create table public.atividades(id uuid primary key,projeto_id uuid not null,
++      create table public.atividades(id uuid primary key,titulo text not null,projeto_id uuid not null,
+@@ -72 +74 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    await db.query('insert into public.atividades(id,projeto_id,criada_por_conta_id,criado_por_sujeito_id) values($1,$2,$3,$4)',
++    await db.query("insert into public.atividades(id,titulo,projeto_id,criada_por_conta_id,criado_por_sujeito_id) values($1,'Cooperação para desenvolver o DigItap',$2,$3,$4)",
+@@ -155 +157 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    const freshSource=(await db.query(`select c.id,c.tipo,c.atividade_id as activity from public.comentarios_grupo_privado c
++    const freshSource=(await db.query(`select c.id,c.tipo,c.atividade_id as activity,c.texto as text from public.comentarios_grupo_privado c
+@@ -158,0 +161,5 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
++    expect(freshSource.text).toContain(codexWrite.entryId);
++    expect(freshSource.text).toContain('Mandato inicial de até 5 minutos');
++    expect(freshSource.text).toContain('30 dias sem uso');
++    expect(freshSource.text).toContain('novos mandatos de 15 minutos');
++    expect(freshSource.text).toContain('revogar a relação');
+@@ -161,2 +168,5 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect((await claimBrowserAdmission(scope,nextMuseSecret)).remembered).toBe(true);
+-    expect(await rememberedBrowserStatus(scope,nextMuseSecret)).toBe(true);
++    const rememberedSecret=(await claimBrowserAdmission(scope,nextMuseSecret)).rememberedSecret!;
++    expect(rememberedSecret).toMatch(/^[a-f0-9]{64}$/);
++    expect(rememberedSecret).not.toBe(nextMuseSecret);
++    await expect(operate('Bearer '+rememberedSecret,{action:'recover'})).rejects.toMatchObject({status:404});
++    expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(true);
+@@ -165,2 +175,2 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect(await rememberedBrowserStatus(scope,nextMuseSecret)).toBe(false);
+-    await expect(renewBrowserAdmission(scope,nextMuseSecret,randomBytes(32).toString('hex'))).rejects.toMatchObject({status:404});
++    expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(false);
++    await expect(renewBrowserAdmission(scope,rememberedSecret,randomBytes(32).toString('hex'))).rejects.toMatchObject({status:404});
+@@ -168,0 +179,13 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
++    // Normal expiry differs from an explicit owner revocation. Repoint only this
++    // disposable fixture to a valid but expired mandate with the same scope.
++    const firstResumedMandate=(await db.query(`select mandate_id from digitap_beta.coop_browser_requests
++      where id=$1`,[resumed.id])).rows[0].mandate_id;
++    await db.query(`update public.mandatos_codex_grupo set revogado_em=clock_timestamp()
++      where id=$1`,[firstResumedMandate]);
++    const {rows:[expired]}=await db.query<{id:string}>(`insert into public.mandatos_codex_grupo
++      (grupo_id,solicitacao_id,credencial_sha256,criado_em,expira_em,agente,finalidade,vinculo_cliente)
++      values($1,$2,$3,clock_timestamp()-interval '2 minutes',clock_timestamp()-interval '1 minute',
++        'Muse/TxAI','revisar',$4) returning id`,
++      [group,codexWrite.entryId,digest(randomBytes(32).toString('hex')),oldBinding]);
++    await db.query(`update digitap_beta.coop_browser_requests set mandate_id=$2 where id=$1`,[resumed.id,expired.id]);
++    expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(true);
+@@ -170 +193 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect((await renewBrowserAdmission(scope,nextMuseSecret,nextSessionSecret)).remembered).toBe(true);
++    expect((await renewBrowserAdmission(scope,rememberedSecret,nextSessionSecret)).remembered).toBe(true);
+@@ -183,3 +206,26 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect(await decideBrowserAdmission(scope,pending.id,'revokeRelation')).toEqual({status:'revoked'});
+-    expect(await rememberedBrowserStatus(scope,nextMuseSecret)).toBe(false);
+-    await expect(renewBrowserAdmission(scope,nextMuseSecret,randomBytes(32).toString('hex'))).rejects.toMatchObject({status:404});
++    const individualSecret=randomBytes(32).toString('hex');
++    const individual=await requestBrowserAdmission(scope,'Muse/TxAI',individualSecret);
++    expect(await decideBrowserAdmission(scope,individual.id,'approve','inline',5,undefined,codexWrite.entryId,true))
++      .toEqual({status:'approved'});
++    const individualRemembered=(await claimBrowserAdmission(scope,individualSecret)).rememberedSecret!;
++    expect(await decideBrowserAdmission(scope,individual.id,'revoke')).toEqual({status:'revoked'});
++    await expect(renewBrowserAdmission(scope,individualRemembered,randomBytes(32).toString('hex')))
++      .rejects.toMatchObject({status:404});
++    expect(await decideBrowserAdmission(scope,individual.id,'revokeRelation')).toEqual({status:'revoked'});
++    for(let n=0;n<21;n++){
++      const extra=await requestBrowserAdmission(scope,'Codex',randomBytes(32).toString('hex'));
++      expect(await decideBrowserAdmission(scope,extra.id,'deny')).toEqual({status:'denied'});
++    }
++    const longList=await listBrowserAdmissions(scope);
++    expect(longList.requests.some(request=>request.id===resumed.id)).toBe(false);
++    expect(longList.relations.some(relation=>relation.id===oldBinding&&relation.request_id===resumed.id)).toBe(true);
++    const concurrentSecret=randomBytes(32).toString('hex');
++    const concurrent=await Promise.allSettled([
++      renewBrowserAdmission(scope,rememberedSecret,concurrentSecret),
++      decideBrowserAdmission(scope,pending.id,'revokeRelation'),
++    ]);
++    expect(concurrent[1]).toMatchObject({status:'fulfilled',value:{status:'revoked'}});
++    if(concurrent[0].status==='rejected')expect(concurrent[0].reason).toMatchObject({status:404});
++    await expect(operate('Bearer '+concurrentSecret,{action:'recover'})).rejects.toMatchObject({status:404});
++    expect(await rememberedBrowserStatus(scope,rememberedSecret)).toBe(false);
++    await expect(renewBrowserAdmission(scope,rememberedSecret,randomBytes(32).toString('hex'))).rejects.toMatchObject({status:404});
+@@ -196 +242 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-    expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(7);
++    expect((await db.query('select count(*)::int n from public.comentarios_grupo_privado')).rows[0].n).toBe(8);
+@@ -206 +252 @@ it.runIf(Boolean(socket))('qualifica o delta de pedido, decisão, claim, negativ
+-  }finally{state.client=null;if(agent)await agent.end();await db.end();}
++  }finally{if(agent)await agent.end();await db.end();}

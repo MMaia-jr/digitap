@@ -1,0 +1,46 @@
+{
+  "source_commit": "a0b085d",
+  "base_commit": "ce334a6",
+  "supersedes_review_commits": [
+    "84aadaf",
+    "568ab26"
+  ],
+  "scope": "local candidate only; no hosted DDL, deployment, grants or gate",
+  "files": {
+    "operations/private-community/schema-coop-browser-admission-review.sql": "6d7a60ef2afa82f38214d0ff69fa6ab78d608c6004d51b669d29723579e87d9f",
+    "operations/private-community/schema-coop-browser-admission-rollback.sql": "ba2005ea5efc7a8a5b8151aa27c493306c83627340d6dd4a3bb658bf19febd34",
+    "src/app/api/beta/coop-ingress/route.ts": "e560590b56a1b4e1741610e3489df9748606dcb902bcfd01f115ee1a12a564fb",
+    "src/app/meu-espaco/beta/coop/route.ts": "efe2a90429dc06bb3f52100c767b0e1c9a23a985fea0a65eb9a325a52c535660",
+    "src/lib/discussions/coop-browser-admission.server.ts": "fa0ec303b09bef682458f1e48784e57a3577ad9e494b62d4275e39652862c312",
+    "src/lib/discussions/codex.server.ts": "e9f6e0da4642ac2e2fc40ead82e8a356dbc7b854ab4f951c24f124bd5427243e",
+    "src/lib/discussions/coop-web.server.ts": "c3fdc3874197d8e417cb211c71340182c86c553d08106dba37f24d7443f8d0ba",
+    "src/lib/discussions/service.server.ts": "e26bc67b5785fb53a827644def62ef3f36e6321649a09720e383710cff6aed99",
+    "src/proxy.ts": "9684fb4e182f47fa7a2b706a6a2f5c7a402c9b5e31ce90029137e5e450f10d60",
+    "tests/auth/coop-browser-admission.test.ts": "405b4094fe7c72078d98494d711fc21784a3615d28fa475f7d879e7abdc52420",
+    "tests/auth/native-beta-perimeter.test.ts": "a19e89a8ed1622a6862c86bed4403833a94c4e8086e83fa806d8252122c5a896",
+    "tests/integration/coop-browser-admission.database.test.ts": "23b1511d48bad04e56d4fce05b666f64f8c66170f9f275d8c6090beb07e4b5ce",
+    "admission-delta.diff": "203d7beaa5b7e203afb8486540be247760bcf8f0289ab020d7d878aeb330f943"
+  },
+  "verification": {
+    "postgresql17_isolated": "1 focal integration PASS after schema correction",
+    "http": "17 PASS before owner thread-link adjustment; owner link focal 1 PASS after",
+    "proxy": "1 PASS; 42 skipped",
+    "typecheck": "PASS after owner thread-link adjustment",
+    "eslint_focal": "PASS after owner thread-link adjustment",
+    "build": "PASS before owner thread-link adjustment",
+    "diff_check": "PASS"
+  },
+  "hosted_read_only": [
+    "Beta project active, PostgreSQL 17.11",
+    "v3 group, activity, binding, mandate and comment tables present",
+    "dedicated agent SQL role present without BYPASSRLS",
+    "digitap_beta schema absent; v3 migration creates it and rollback drops only if empty",
+    "target activity exists and has one eligible private group but zero activity comments; owner must record human source"
+  ],
+  "client_evidence": "Muse #8094497613 reports first-party cookie persistence between POSTs in current profile; not yet demonstrated on Beta",
+  "limitations": [
+    "Origin behavior and full flow on Beta not verified",
+    "provider identity is owner-attested session, not provider-issued identity",
+    "independent review and founder authorization pending"
+  ]
+}

@@ -196,3 +196,102 @@ describe('AF-P0-02-G — regressão transacional sem PostgreSQL', () => {
     expect(operation).not.toHaveBeenCalled(); expect(mock.query).not.toHaveBeenCalled(); expect(mock.release).not.toHaveBeenCalled();
   });
 });
+
+describe('beta cooperation SQL identity', () => {
+  it('accepts only the dedicated role qualified by the configured Supabase project on the pooler', async () => {
+    const reference='abcdefghijklmnopqrst';
+    const host='aws-1-sa-east-1.pooler.supabase.com';
+    const endpoint=`postgresql://${host}:6543/postgres`;
+    const url=`postgresql://digitap_beta_coop.${reference}:fixture-password@${host}:6543/postgres`;
+    production(undefined,endpoint);
+    vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL',`https://${reference}.supabase.co`);
+    vi.stubEnv('DIGITAP_COOP_DB_URL',url);
+    mock.query.mockImplementation(async sql => sql.includes('from pg_catalog.pg_roles')
+      ? { rows: [{ session_user: 'digitap_beta_coop', current_user: 'digitap_beta_coop', rolsuper: false, rolbypassrls: false }] }
+      : { rows: [] });
+    let db=await adapter();
+    expect(await db.withCooperationTransaction(operation)).toBe('resultado');
+    expect(mock.Pool).toHaveBeenCalledWith(expect.objectContaining({connectionString:url}));
+    await db.closeDatabasePool();
+    vi.resetModules();mock.Pool.mockClear();operation.mockClear();
+    vi.stubEnv('DIGITAP_COOP_DB_URL',url.replace(reference,'wrongreferencewrongx'));
+    db=await adapter();
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    expect(mock.Pool).not.toHaveBeenCalled();
+    vi.resetModules();
+    vi.stubEnv('DIGITAP_COOP_DB_URL',url.replace(`.${reference}`,''));
+    db=await adapter();
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    expect(mock.Pool).not.toHaveBeenCalled();
+  });
+  it('fails closed when the agent connection is missing or uses the human SQL role', async () => {
+    production();
+    const db = await adapter();
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    vi.stubEnv('DIGITAP_COOP_DB_URL', 'postgresql://postgres:fixture-password@db.pilot.example:5432/postgres');
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    expect(mock.Pool).not.toHaveBeenCalled();
+    expect(operation).not.toHaveBeenCalled();
+  });
+
+  it('uses a separate restricted SQL connection with the same endpoint and TLS guard', async () => {
+    production();
+    const coop = 'postgresql://digitap_beta_coop:fixture-password@db.pilot.example:5432/postgres';
+    vi.stubEnv('DIGITAP_COOP_DB_URL', coop);
+    mock.query.mockImplementation(async sql => sql.includes('from pg_catalog.pg_roles')
+      ? { rows: [{ session_user: 'digitap_beta_coop', current_user: 'digitap_beta_coop', rolsuper: false, rolbypassrls: false }] }
+      : { rows: [] });
+    const db = await adapter();
+    expect(await db.withCooperationTransaction(operation)).toBe('resultado');
+    expect(mock.Pool).toHaveBeenCalledWith(expect.objectContaining({
+      connectionString: coop, ssl: expect.objectContaining({ rejectUnauthorized: true }),
+    }));
+    expect(mock.query.mock.calls.map(([sql]) => sql)).toEqual([
+      'begin', "set local statement_timeout='5s'", "set local lock_timeout='3s'",
+      expect.stringContaining('from pg_catalog.pg_roles'), 'commit',
+    ]);
+    await db.withTransaction(operation);
+    expect(mock.Pool).toHaveBeenCalledTimes(2);
+    await db.closeDatabasePool();
+    expect(mock.end).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects a role that the database reports as bypassing RLS', async () => {
+    production();
+    vi.stubEnv('DIGITAP_COOP_DB_URL', 'postgresql://digitap_beta_coop:fixture-password@db.pilot.example:5432/postgres');
+    mock.query.mockImplementation(async sql => sql.includes('from pg_catalog.pg_roles')
+      ? { rows: [{ session_user: 'digitap_beta_coop', current_user: 'digitap_beta_coop', rolsuper: false, rolbypassrls: true }] }
+      : { rows: [] });
+    const db = await adapter();
+    await expect(db.withCooperationTransaction(operation)).rejects.toBeInstanceOf(Error);
+    expect(operation).not.toHaveBeenCalled();
+    expect(mock.query).toHaveBeenLastCalledWith('rollback');
+  });
+});
+
+describe('CONVERGENCIA conexão isolada',()=>{
+ it('perfil explícito admite somente postgres loopback58652 e não usa banco vigente',async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE','convergencia01');
+  vi.stubEnv('SUPABASE_DB_URL','postgresql://postgres:fixture-password@127.0.0.1:58652/postgres');
+  const db=await adapter();expect(await db.withTransaction(operation)).toBe('resultado');
+  await db.closeDatabasePool();mock.Pool.mockClear();mock.connect.mockClear();operation.mockClear();
+  vi.stubEnv('SUPABASE_DB_URL',local);await denied();
+ });
+});
+
+describe('MVP-01 fixed native database profile',()=>{
+ it('accepts port59652 only with explicit mvp01 profile',async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE','mvp01');vi.stubEnv('SUPABASE_DB_URL',local.replace('57652','59652'));
+  const db=await adapter();expect(await db.withTransaction(operation)).toBe('resultado');
+  expect(mock.Pool).toHaveBeenCalledWith(expect.objectContaining({connectionString:local.replace('57652','59652')}));
+ });
+ for(const profile of [undefined,'unknown','com01','convergencia01'])it('rejects MVP port with profile '+profile,async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE',profile);vi.stubEnv('SUPABASE_DB_URL',local.replace('57652','59652'));await denied();
+ });
+ for(const port of ['57652','58652','56252'])it('rejects old port '+port+' under MVP profile',async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE','mvp01');vi.stubEnv('SUPABASE_DB_URL',local.replace('57652',port));await denied();
+ });
+ it('does not admit native loopback in production',async()=>{
+  vi.stubEnv('DIGITAP_LOCAL_PROFILE','mvp01');production(local.replace('57652','59652'),'postgresql://127.0.0.1:59652/postgres');await denied();
+ });
+});

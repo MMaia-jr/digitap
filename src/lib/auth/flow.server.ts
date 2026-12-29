@@ -1,24 +1,29 @@
 import 'server-only';
 import type { AccessAccount, VerifiedUser } from './permissions.server';
 import { normalizePublicHttpUrl } from '../public-links';
+import { newPasswordError } from './password-policy';
 
 export class FlowError extends Error {
   constructor(public readonly status: number, message: string, public readonly fields?: Record<string, string>) {
     super(message); this.name = 'FlowError';
   }
 }
-export type AuthAction = 'complete_pf' | 'signup' | 'signup_pf' | 'signin' | 'signout' | 'recover' | 'confirm' | 'reset' | 'organization';
+export type AuthAction = 'complete_pf' | 'signup' | 'signup_pf' | 'signin' | 'signout' | 'recover' | 'confirm' | 'reset' | 'invite' | 'organization';
 interface ProviderResult { user?: VerifiedUser | null; session?: boolean; error?: { status?: number; code?: string } | null }
 export interface AuthGateway {
   signUp(email: string, password: string): Promise<ProviderResult>;
   signUpPF?(email: string, password: string, name?: string): Promise<ProviderResult>;
   signIn(email: string, password: string): Promise<ProviderResult>;
   recover(email: string): Promise<ProviderResult>;
-  verify(token: string, type: 'signup' | 'recovery'): Promise<ProviderResult>;
+  verify(token: string, type: 'signup' | 'recovery' | 'invite'): Promise<ProviderResult>;
   changePassword(password: string): Promise<ProviderResult>;
   logout(): Promise<ProviderResult>;
   currentUser(): Promise<VerifiedUser | null>;
   account(userId: string): Promise<AccessAccount | null>;
+  admitLogin?(user: VerifiedUser): Promise<void>;
+  validateBetaInvite?(user: VerifiedUser): Promise<void>;
+  recordBetaInvite?(user: VerifiedUser): Promise<void>;
+  validateBetaReset?(user: VerifiedUser): Promise<void>;
   registerOrganization(userId: string, name: string, channel?: string): Promise<{ organizacao_id: string }>;
   registerPerson?(userId: string, name: string): Promise<{ sujeito_id: string }>;
 }
@@ -39,9 +44,12 @@ function email(value: unknown) {
   if (result.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(result)) throw new FlowError(422, 'Confira os campos indicados.', { email: 'Informe um e-mail válido.' });
   return result;
 }
-function password(value: unknown) {
+function password(value: unknown, existing = false) {
   const result = text(value);
-  if (result.length < 12 || result.length > 128) throw new FlowError(422, 'Confira os campos indicados.', { password: 'Use de 12 a 128 caracteres.' });
+  const error = existing
+    ? (result.length < 12 || result.length > 128 ? 'Use de 12 a 128 caracteres.' : undefined)
+    : newPasswordError(result);
+  if (error) throw new FlowError(422, 'Confira os campos indicados.', { password: error });
   return result;
 }
 function token(value: unknown) {
@@ -83,13 +91,13 @@ async function clearOnFailure(gateway: AuthGateway, operation: () => Promise<Flo
 
 /** Validate before initializing any provider; reused at the HTTP boundary. */
 export function validateAuthInput(action:AuthAction,input:unknown):void {
- const keys:Record<AuthAction,string[]>={complete_pf:['nome_publico'],signup:['email','password'],signup_pf:['email','password','nome_publico'],signin:['email','password'],recover:['email'],confirm:['token_hash'],reset:['token_hash','password'],signout:[],organization:['nome_publico','canal_publico']};
+ const keys:Record<AuthAction,string[]>={complete_pf:['nome_publico'],signup:['email','password'],signup_pf:['email','password','nome_publico'],signin:['email','password'],recover:['email'],confirm:['token_hash'],reset:['token_hash','password'],invite:['token_hash','password'],signout:[],organization:['nome_publico','canal_publico']};
  if(!Object.hasOwn(keys,action))throw new FlowError(404,'Página não encontrada.');
  const body=payload(input,keys[action]);
  if(['signup','signup_pf','signin','recover'].includes(action))email(body.email);
- if(['signup','signup_pf','signin','reset'].includes(action))password(body.password);
+ if(['signup','signup_pf','signin','reset','invite'].includes(action))password(body.password, action === 'signin');
  if(action==='complete_pf'||(action==='signup_pf'&&body.nome_publico!==undefined))personName(body.nome_publico);
- if(['confirm','reset'].includes(action))token(body.token_hash);
+ if(['confirm','reset','invite'].includes(action))token(body.token_hash);
  if(action==='organization'){
    channel(body.canal_publico);
    const name=text(body.nome_publico).trim().normalize('NFC');
@@ -134,12 +142,13 @@ export async function executeAuth(action: AuthAction, input: unknown, gateway: A
     if (action === 'signin') {
       const body=payload(input,['email','password']);
       return await clearOnFailure(gateway, async () => {
-        const result=await gateway.signIn(email(body.email), password(body.password)); provider(result);
+        const result=await gateway.signIn(email(body.email), password(body.password, true)); provider(result);
         if (result.error || !result.session || !hasConfirmedIdentity(result.user)) {
           throw new FlowError(401,loginMessage);
         }
+        await gateway.admitLogin?.(result.user);
         const account=await gateway.account(result.user.id); activeLoginAccount(account,result.user);
-        return {message:'Acesso confirmado.',next:'/'};
+        return {message:'Acesso confirmado.',next:!account&&gateway.admitLogin?'/cadastro/pessoa-fisica/completar':'/'};
       });
     }
     if (action === 'recover') {
@@ -157,15 +166,20 @@ export async function executeAuth(action: AuthAction, input: unknown, gateway: A
         const ended=await gateway.logout(); provider(ended); if(ended.error)throw unavailable();
       }
     }
-    if (action === 'reset') {
+    if (action === 'reset' || action === 'invite') {
       const body=payload(input,['token_hash','password']); const pass=password(body.password); const hash=token(body.token_hash);
       try {
-        const verified=await gateway.verify(hash,'recovery'); provider(verified);
+        const verified=await gateway.verify(hash,action==='invite'?'invite':'recovery'); provider(verified);
         if (verified.error || !verified.session || !hasConfirmedIdentity(verified.user)) throw new FlowError(422,'Link inválido ou expirado. Solicite um novo link.');
+        if(action==='invite')await gateway.validateBetaInvite?.(verified.user);
+        else await gateway.validateBetaReset?.(verified.user);
         const changed=await gateway.changePassword(pass); provider(changed);
         if (changed.error) throw new FlowError(422,'Não foi possível alterar a senha. Solicite um novo link.');
+        if(action==='invite')await gateway.recordBetaInvite?.(verified.user);
       } finally { const ended=await gateway.logout(); provider(ended); if(ended.error) throw unavailable(); }
-      return {message:'Senha atualizada. Entre novamente.',next:'/login?status=senha-atualizada'};
+      return action==='invite'
+        ? {message:'Convite aceito. Entre para continuar.',next:'/login'}
+        : {message:'Senha atualizada. Entre novamente.',next:'/login?status=senha-atualizada'};
     }
     if (action === 'signout') {
       payload(input,[]); const result=await gateway.logout(); provider(result); if(result.error) throw unavailable();

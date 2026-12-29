@@ -1,0 +1,94 @@
+{
+  "test": "dd01-budget-lock",
+  "budget": {
+    "limit": 2,
+    "used": 2,
+    "exhausted": true,
+    "remaining": 0,
+    "ticks": [
+      {
+        "iteration": 1,
+        "exit": 0,
+        "status": "RESULT_RECORDED",
+        "contribution": "22222222-2222-4222-8222-303617b97302",
+        "reason": null
+      },
+      {
+        "iteration": 2,
+        "exit": 0,
+        "status": "RESULT_RECORDED",
+        "contribution": "22222222-2222-4222-8222-00f765af1c54",
+        "reason": null
+      },
+      {
+        "iteration": 3,
+        "exit": 0,
+        "status": "BUDGET_EXHAUSTED",
+        "contribution": null,
+        "reason": null
+      }
+    ],
+    "contributions": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1,
+      "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb": 1,
+      "cccccccc-cccc-4ccc-8ccc-cccccccccccc": 0
+    },
+    "preparations": 2,
+    "completedJournal": 2,
+    "thirdTaskBlocked": true
+  },
+  "lock": {
+    "concurrentTicks": 2,
+    "recorded": 1,
+    "contributed": 1,
+    "contributions": {
+      "dddddddd-dddd-4ddd-8ddd-dddddddddddd": 1
+    },
+    "entries": 1,
+    "preparations": 1,
+    "completedJournal": 1,
+    "statuses": [
+      "ERROR",
+      "RESULT_RECORDED"
+    ],
+    "reasons": [
+      "CLAIM_UNCONFIRMED",
+      null
+    ],
+    "exits": [
+      1,
+      0
+    ],
+    "stderr": [
+      "ERROR: CLAIM_UNCONFIRMED",
+      ""
+    ]
+  },
+  "stub_counts": {
+    "admissions": 1,
+    "claims": 2,
+    "contribute": {
+      "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa": 1,
+      "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb": 1,
+      "dddddddd-dddd-4ddd-8ddd-dddddddddddd": 1
+    },
+    "confirm": 6,
+    "recover": 3
+  },
+  "entries_total": 3,
+  "model_calls": 0,
+  "human_interventions_during_ticks": 0,
+  "rework": 0,
+  "tokens_billing": null,
+  "cpu_memory": null,
+  "cleanup": "temp dirs removed by t.after; no cronjobs created; original c35bff0c44a4 untouched"
+}
+✔ DD-01 local budget ledger and concurrent lock/overlap without duplicate work (9522.843801ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9729.856317

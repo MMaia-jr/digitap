@@ -1,0 +1,18 @@
+{
+  "candidate": "8a0b303272ba8d1bf50243ab2667a724f4914746",
+  "base": "136b4bc2db4c429d6462d92e1f760f030b408b73",
+  "scope": "focal followup to Claude review of coop-browser-origin-v2",
+  "prior_manifest": "https://raw.githubusercontent.com/MMaia-jr/digitap/c3a179b/review-artifacts/coop-browser-origin-v2/manifest.json",
+  "files": {
+    "src/lib/discussions/coop-browser-admission.server.ts": "42635dba04ae95d904712a2118de4b6bed6cd980287c10df038d8267491a2a07",
+    "session-serialization.diff": "90697e30ecbc0a0fc2cc84580a5aaf3b1fbf69629ecbb96c2dfcc1fe0174c2ad"
+  },
+  "verification": {
+    "vitest_focal": "8/8 PASS",
+    "typecheck": "PASS",
+    "eslint_service": "PASS",
+    "build": "PASS",
+    "new_sql": "none",
+    "hosted": "NOT_APPLIED"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "dd01-consolidated-receipts-v1",
+  "status": "POSTED_READBACK",
+  "parent_commit": "4a4d5a86a6dfafa573ae7190327d5ce18159918b",
+  "candidate_pr": 50,
+  "candidate_branch": "candidate/dd01-consolidated-20261229-v2",
+  "base_dd01": "7b030d2",
+  "mctc_head": "github/docs/mctc-01-reconciliacao",
+  "pr46_comment": {
+    "id": 8174380206,
+    "url": "https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8174380206",
+    "body_sha256": "bcb63345e47fe02dd154b338b27f89aa6cc00b2da452b8773df89094c6952b49"
+  },
+  "issue16_comment": {
+    "id": 8174380545,
+    "url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8174380545",
+    "body_sha256": "e51ad3280e15f0ceeed75cc249c5dcd43c95c262bfcf09b7f6dd3d1866198a14"
+  },
+  "artifacts": {
+    "candidate": "review-artifacts/dd01-improvement-v1/CANDIDATURA-UNICA.md",
+    "metaprompt": "review-artifacts/dd01-improvement-v1/final-consolidation-metaprompt.md",
+    "gpt_packet": "review-artifacts/dd01-improvement-v1/gpt-sol-contrarrevisao-packet.md",
+    "pr_body": "review-artifacts/dd01-improvement-v1/pr46-consolidated-body.md",
+    "full_cycle": "review-artifacts/dd01-improvement-v1/full-cycle-improvement.json",
+    "manifest": "review-artifacts/dd01-improvement-v1/manifest.json"
+  },
+  "verification": {
+    "status": "pending_commit",
+    "note": "Verification commit cannot contain its own SHA; record parent 4a4d5a8, comment IDs/URLs, manifest/receipt hashes, then read back final SHA/remote.",
+    "parent_commit": "4a4d5a86a6dfafa573ae7190327d5ce18159918b",
+    "comment_ids": [
+      8174380206,
+      8174380545
+    ]
+  },
+  "classification": "PASS LOCAL in authorized scope; not DD-01 integral; native/GitHub-unavailable emancipation is INCONCLUSIVE gap; GPT/Sol contrarreview prepared/not obtained; R$0; no prod/Beta/merge/deploy/migration/credentials/subagents/Astra/Codex/new cron.",
+  "next": [
+    "GPT/Sol independent contrarreview",
+    "native emancipation with evidence/limits",
+    "use DigItap itself to improve DigItap"
+  ]
+}

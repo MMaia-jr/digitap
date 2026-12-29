@@ -1,0 +1,26 @@
+{
+  "functionalCommit": "17881126b6c5fef754a0f1ad68b324fd4416b8f4",
+  "functionalTree": "e90fc969c739d0fc522e6afa408adb60629b3abd",
+  "baseCommit": "03e6c90e88eea4de3633d1c72a6edcc99f9c749b",
+  "diffSha256": "dedefe0c7ee7acdfb318a0021f597c8bb9b22646b517d1e1f69bbf803850300a",
+  "files": {
+    "operations/private-community/run-local-codex.mjs": "b49e2a02972574541da8388846298f16b8a82ac40c97af8f8d219d839444af5d",
+    "operations/private-community/schema-coop-browser-day-review.sql": "b879c362455da8a1118c3deef54d5c6410f5a0d0fb852110990dac709515fa08",
+    "operations/private-community/schema-coop-browser-day-rollback.sql": "c9713f75ba87179429a20a8f1be00847f179fb824ce713ceaba5bd15a96e127a",
+    "src/app/api/beta/coop-ingress/route.ts": "34070b48b62e6f6c26a258a9ea06e389d9592789fa454859eb39a20f2819de63",
+    "src/app/meu-espaco/beta/coop/route.ts": "843d721eaa055202bcf9317167d15e5172609931b509c65371efbce3b3fab228",
+    "src/lib/discussions/coop-browser-admission.server.ts": "41103f0509aa2e252e454c6aad35ddd610089f086789f50d008c1aec2ed91d2c",
+    "src/lib/discussions/coop-web.server.ts": "df19b9705a102327c352119144a10403cc0002c933ecce8ebcc47ec100f9ea6a",
+    "tests/auth/coop-browser-admission.test.ts": "3ceb5030046bd8316c2028aeb5e01938a5cfa85bd4ed2cb2fa96f3f9c00d0f57",
+    "tests/integration/coop-browser-admission.database.test.ts": "2dea9de8907d04688073d04dd638c3024e0de05b50474d6941795290a52b1505"
+  },
+  "hostedState": "not deployed; gate off",
+  "validation": [
+    "PostgreSQL 17 isolated integration 1/1",
+    "HTTP focal 18/18",
+    "runner focal 9/9",
+    "typecheck",
+    "focal lint",
+    "Webpack build"
+  ]
+}

@@ -1,0 +1,168 @@
+# Prova física da conversa privada de grupo
+
+## Cliente HTTP diário, espera limitada (28/12)
+
+`python3 -B operations/private-community/coop-daily-http-client.py CAMINHO_PRIVADO/config.json` executa um pedido de ingresso, espera com backoff até `deadlineEpoch` (no máximo 2h), reivindica pela mesma sessão e executa uma ação previamente preparada. O diretório de configuração deve ser 0700, os arquivos 0600; `cookies` e `state` são caminhos privados distintos. A configuração JSON contém `origin` canônica, `agent`, `cookies`, `state`, `deadlineEpoch`, `payload` e, para `contribute`, `source` UUID. `payload` segue o contrato JSON diário existente: `request` com UUID `id` estável, texto e commit, ou `contribute` com `request:{id,version:1}`, texto e commit. O cliente não recebe segredos por argumento nem imprime cookies. Ele persiste a sessão e a intenção antes do POST de ingresso; resposta perdida é reconciliada apenas no mesmo cookie e com ID correlacionado. Claim exige cookie diário e listagem autorizada, além da página 200. Orçamento monotônico limita cada requisição e retry. Depois de resposta incerta da ação, `contribute` usa `confirm`; `request` repete somente a mesma chave idempotente. `denied`, `revoked`, expiração e timeout encerram a espera. A fixture focal é `python3 -B -m unittest tests/auth/test_coop_daily_http_client.py -v`. A espera funciona enquanto este processo está vivo; não demonstra gatilho para acordar IA após fim do processo.
+
+## Contrato HTTP cotidiano de 24 horas — candidata local por atividade
+
+Um mandato existente de `mandatos_codex_grupo` autoriza o cliente na atividade
+por no máximo 24 horas desde a decisão. Não existem mandatos filhos nem tabela
+paralela de autoridade. A âncora `solicitacao_id` preserva a proveniência do
+consentimento; `coop_source_id` identifica a tarefa de cada resposta. A tabela
+`coop_daily_reads` registra a leitura por mandato/tarefa, pois o antigo `lido_em`
+único não distingue várias tarefas. Ela não concede autoridade.
+
+Convite: 2 horas, sem acesso antes da decisão e do claim. A mesma sessão originadora
+pode repetir um claim de resultado incerto durante esse prazo: recebe exatamente
+a mesma credencial e não cria outro vínculo/mandato. Outra sessão não consegue.
+A sessão diária usa somente cookie `__Host-digitap-coop-remember`, HttpOnly,
+Secure, SameSite=Strict, com prazo restante do mandato. Não é um Bearer irrestrito
+nem uma autorização permanente. A escolha da sessão revogável até 24h é o fallback
+expressamente permitido pelo fundador; não alegar rotação de 15 minutos ou sua
+comprovação no Sol Instant. Cada operação revalida mandato, vínculo, atividade,
+finalidade, expiração absoluta e revogação no servidor. Nova sessão/processo pode
+reutilizar a custódia legítima já qualificada; não copiar segredo para chat.
+
+### Contrato mínimo do cliente
+
+Após GET/formulário de `/api/beta/coop-ingress`, decisão pessoal no painel e claim
+na sessão originadora, conservar privadamente o cookie jar. POST no endpoint
+existente `/api/beta/codex`, com Origin canônica, Content-Type application/json,
+`x-digitap-coop-daily: 1` e o cookie. Não enviar Authorization.
+
+- `{"action":"list"}` encontra fontes permitidas; não exige selecionar tarefa.
+- GPT/Muse podem criar solicitações próprias com `{"action":"request","id":"UUID de idempotência","text":"trabalho real","commit":"SHA de evidência"}`.
+- Para tarefa existente, header `x-digitap-coop-source: UUID` e `{"action":"read"}`.
+- `contribute` e `confirm` mantêm `{action,request:{id,version:1},text,commit}`.
+  Ler antes de contribuir; manter a mesma chave e payload em repetição incerta.
+- `{"action":"recover"}` recupera o par exato selecionado, não o histórico geral.
+- Codex mantém finalidade responder; GPT/Muse mantêm solicitar/revisar. A seleção
+  de tarefa não emite autoridade. Todos os resultados usam o mesmo mandato.
+
+Idempotência é por mandato e tarefa/chave de criação. Confirmação devolve o recibo
+existente sem escrita; contagem de respostas usa comentários persistidos, não
+mandatos ou credenciais. Leituras e recibos sobrevivem à retomada. O consentimento
+abrange somente âncora/par escolhido e fontes elegíveis posteriores à decisão,
+na atividade autorizada. RLS também nega leitura direta de histórico não concedido.
+Revogação usa a ordem vínculo → pedido → mandato, compartilhada com a operação.
+
+### Qualificação e implantação pendente
+
+`operations/private-community/run-continuity-db.sh "$PWD"` reaproveita PostgreSQL
+17.12 descartável por socket Unix e encerra automaticamente o cluster no trap.
+Executável: `~/projects/digitap-megazord-01-20261205/.pg17-12/Postgres.app/Contents/Versions/17/bin`.
+Dependências existentes: `/private/tmp/digitap-coop-v3b-app/node_modules`; Node
+`/usr/local/opt/node@24/bin/node`. A worktree usa symlink temporário removido no
+trap, sem instalar pacotes. HTTP focal: Vitest com
+`tests/auth/coop-browser-admission.test.ts tests/auth/coop-daily-http.test.ts`.
+SQL: após os pré-requisitos ASTRA vigentes, aplicar na ordem
+`schema-coop-browser-daily-review.sql`, `schema-coop-daily-activity-review.sql`.
+As migrations parent antigas **nunca foram implantadas** e foram retiradas da
+candidata; não aplicá-las. Rollback em ordem inversa, somente antes de uso; havendo
+leituras/resultados, recusa destruição de evidência. Preservar backup e snapshot.
+
+Gate e janela hospedada são independentes das 24h: esta candidata não autoriza
+abrir gate, migration ou deployment. Exige contrarrevisão e autorização hospedada
+específica. Testes locais não demonstram transporte do Sol Instant, cooperação
+cotidiana real nem autonomia ALE. Nenhuma credencial revogada pode ser reutilizada.
+
+## ALE → vigia → Codex na Beta fechada (candidata local)
+
+`coop46-dispatch-beta.mjs` adapta o despacho de execução única ao contrato HTTP atual da Beta. Reutiliza o `StateStore`/Journal e `cooperation-native.mjs` recuperados seletivamente do ALE original, o runner Codex já qualificado e o vigia `launchd` do ensaio anterior. Não cria serviço, fila, endpoint ou concessão. O ALE faz um pull **somente do pedido exato de um mandato vigente**; não descobre atividades gerais. O despachante só inicia Codex depois de conferir agente, titularidade do mandato, projeto, grupo, atividade e solicitação no recibo nativo. Uma resposta incerta usa o payload salvo e a idempotência do servidor, sem repetir a inferência.
+
+Cada ensaio autorizado usa diretório privado novo (0700) e `connect.json` (0600) custodiado localmente. O arquivo reúne os campos já exigidos pelo runner (`scope=private-connect-beta`, `endpoint`, `approvedOrigin`, `token`, `commit`, `mandateId`, `projectId`, `groupId`, `requestId`, `expiresAt`, `externalInferenceAuthorized=true`) e acrescenta `activityId`, `issuer`, `subject`, `startsAt`. A janela tem no máximo uma hora; não reutilizar diretório, token, mandato ou recibo de outra janela. O token nunca entra no Journal nem no prompt. O resultado do CLI é somente `RESULT_RECORDED` com o ID da contribuição, ou um estado de espera/negação; confira o recibo do servidor antes de declarar realização.
+
+O teste focal reproduz o vigia por `launchctl` em outro processo e o remove em `finally`: `node --test tests/auth/coop-dispatch-beta.test.mjs tests/auth/coop-dispatch-launchd.test.mjs`. O plist sintético do segundo teste é o modelo para uma janela real; somente depois de autorização hospedada, gate e mandato ativos, vincular seu `ProgramArguments` a `node operations/private-community/coop46-dispatch-beta.mjs DIRETORIO_PRIVADO`. Registrar o label e executar `launchctl bootout gui/$(id -u)/LABEL` no encerramento, inclusive em falha. A retomada consulta o Journal e `receipt.json` antes de qualquer reenvio. A prova local usa fixture e não estabelece PASS hospedado de autonomia. A Memória Viva já permite ao titular guardar diretamente a contribuição da conversa após o recibo; curadoria e recuperação exigem autorização própria e não estão implícitas no mandato de contribuição.
+
+**Custódia e tempo do executor Beta:** `run-local-codex.mjs` copia somente a autenticação existente do CLI para um `CODEX_HOME` temporário 0700, com arquivo 0600, e remove o diretório em `finally`. A inferência roda em outro cwd, com `sandbox-exec` negando leitura do HOME original e do diretório privado da concessão. As famílias conhecidas de ferramentas, navegador e plugins ficam desabilitadas. O processo controlador conserva o bearer; ele nunca entra no prompt ou no ambiente do subprocesso. Antes de inferir e antes de cada POST, o runner exige `startsAt <= agora < expiresAt`; o timeout da inferência é limitado ao tempo restante. Mudança de versão/flags do Codex exige contraprova focal de isolamento e ausência de ferramentas. Qualificação local: `node --test tests/auth/coop-local-runner-beta.test.mjs`.
+
+**Encerramento da janela:** preparar o vigia de restauração do alias antes de abrir o gate. Após emitir o mandato, preparar `connect.json` com os IDs exatos, token e deployments esperados; `python3 -B operations/private-community/coop46-window-close.py --preflight DIRETORIO_PRIVADO` deve passar antes de iniciar o vigia Codex. Executar `--watch` como processo independente. Ele retira o job `launchd`, revoga o mandato exato, testa uma leitura HTTP negativa com o bearer revogado e restaura o alias fechado, mesmo se a revogação falhar. `close-now` permite encerrar antes do TTL; a curadoria humana posterior ao recibo deve ser concluída antes do fechamento, quando aplicável. Resultado `CLOSURE_INCOMPLETE` não é PASS e exige reconciliação; nunca reabrir o gate para completar uma contraprova. Qualificação offline: `python3 -B -m unittest discover -s tests/auth -p 'test_coop46_window_close.py' -v`.
+
+**Preflight aprendido na janela de 28/12:** antes do gate, conferir que existe uma contribuição Muse/GPT ainda elegível e uma sessão real de origem capaz de criar a pendência; comentários de agentes cujos vínculos foram revogados não aparecem como fontes Codex no painel. Um pedido Codex pendente sem fonte elegível não concede autoridade nem constitui tarefa disponível ao ALE. O watchdog `launchd` precisa de `EnvironmentVariables.PATH=/usr/local/bin:/usr/bin:/bin` para encontrar o CLI Vercel; conferir `launchctl print` com `state = running` e esse PATH antes de abrir. No ensaio real, a ausência de fonte bloqueou a cadeia, então o gate foi fechado, o watchdog removido e o cookie privado descartado sem emitir mandato. O próximo ingresso de origem exige seu próprio perímetro autorizado; não fabricar fonte ou reutilizar vínculo revogado. O Journal transporta claims e recibos determinísticos, enquanto pareceres independentes e contribuições úteis preservam julgamento próprio.
+
+O fluxo usa o mesmo serviço, compositor e importador da conversa de projeto. A versão anterior lê `comentarios_projeto`. As contribuições de grupo ficam em `comentarios_grupo_privado`, sem copiar o histórico do projeto. A versão anterior tampouco consegue publicar uma síntese privada já vinculada ao grupo quando a proteção de proveniência do esquema estiver aplicada.
+
+Use o PostgreSQL descartável da fixture de `project-discussion.database.test.ts`. O próprio teste confirma o endereço de loopback, o nome descartável e o papel de teste sem superusuário. Na preparação, o proprietário **desse banco descartável** aplica `schema-review.sql` e concede somente à identidade da fixture acesso às tabelas novas e sua sequência, apenas nesse banco. O teste em si não executa DDL. Não use DSN da Beta nem aplique o rascunho pelo runner de migrations.
+
+```sh
+DIGITAP_GROUP_DISCUSSION_FIXTURE=1 ./node_modules/.bin/vitest run \
+  --config vitest.database.config.ts \
+  tests/integration/project-discussion.database.test.ts -t 'isola a audiência de grupo'
+```
+
+Com `DIGITAP_IDEAS_PILOT_TEST_SQL` já configurado para o banco descartável, esse recorte cobre a nova sessão, a perda de resposta e o replay, as duas ordens de revogação e a invisibilidade na leitura por projeto após a remoção somente do grupo. Também cobre a negativa de publicação de uma síntese derivada do grupo. O roteiro antigo PROD-06 v2 continua separado.
+
+## Qualificação do Connect privado com Muse
+
+Para diagnosticar o host nativo da CLI Muse 1.4.28, exporte o esquema do próprio binário com `muse schema generate-json-schema --experimental`. No MSP por stdio, use `initialize` com `clientInfo.name` no formato `^[a-z0-9_]+$`. Aguarde a resposta de inicialização e envie a notificação `initialized`, sem parâmetros. Somente então use `session/start` ou `mcpServer/list`. O erro `-32600` com `kind: notInitialized` ocorre antes de qualquer conexão com o MCP.
+
+Ao testar a configuração de MCP por sessão, solicite `sessionMcp` no handshake e confirme que foi concedida. Evite duplicar o nome de uma instalação já configurada no host. A abertura da sessão e a entrada em `muse mcp list` não substituem a evidência de descoberta no runtime e de chamadas autenticadas. No perfil descartável testado, o provedor `echo` abriu a sessão e aceitou um turno sem enviar chamadas MCP. A opção experimental `admitSessionMcpServers` retornou `session_mcp_admission_unserved` nesse host. O provedor local informou que o experimento `local_models` estava desativado. Registre esses resultados como diagnóstico de compatibilidade, sem contabilizar leitura ou contribuição.
+
+## Admissão dos clientes existentes
+
+- **ChatGPT Work de A Praça.** O perfil `digitap-work-read` usa o Secure MCP Tunnel instalado. O upstream registrado é o leitor histórico em loopback, separado de `/api/beta/codex`. `doctor` aponta falta de `control_plane_api_key` nesta sessão. A credencial de runtime com `Tunnels Read + Use` autentica o transporte e não concede um mandato DigItap. A rota cooperativa atual exige um bearer individual já vinculado e não anuncia descoberta OAuth para esse recurso. Antes de iniciar polling, confirmar a associação do túnel ao workspace e um modo de autenticação individual suportado pelo plugin para a rota cooperativa. Se o plugin exigir OAuth, qualificar o mapeamento da sessão ao mandato privado antes da ativação. Uma credencial de leitura G3 ou W1 não autoriza a operação cooperativa.
+- **Muse/TxAI remoto.** A leitura histórica foi realizada pelo conector HTTPS/MagicDNS do cliente remoto, com credencial individual aplicada somente ao host admitido pela Tailnet. O `muse serve` local não é esse cliente. Antes de publicar a rota privada no Serve, confirmar o cliente, o dispositivo e o host já autorizados, o consentimento no conector remoto e um mandato cooperativo individual por tarefa. Não reativar a credencial histórica.
+- **Prova local com clientes remotos.** Pelo mesmo túnel e pelo Serve privado existentes, manter uma única janela supervisionada de até 30 minutos e uma tarefa sintética em banco descartável. Primeiro confirmar identidade e inventário no próprio cliente. Só chamar leitura e contribuição quando ambas estiverem admitidas para o mandato específico. Limitar a uma contribuição por agente, com confirmação de autoria, reentrega e recusa pós-revogação. Se a conta não puder ser isolada, se o perfil antigo precisar ser substituído ou se o cliente não aplicar a identidade individual, encerrar antes de expor a operação. No encerramento, revogar os mandatos, parar apenas os processos da janela e retirar somente a rota temporária. O perfil de leitura existente e seu inventário permanecem preservados.
+
+O diagnóstico com a credencial de runtime recuperada pelo mecanismo W1 confirmou a leitura dos metadados do túnel exato e a associação à organização esperada e ao workspace A Praça. `doctor` passou na configuração da chave e parou em `mcp_server_reachable` e `oauth_metadata`. Nenhum polling foi iniciado, então `Tunnels Use` segue sem confirmação operacional. Os limites estão no emissor W1 e no recurso cooperativo. O emissor W1 retorna somente o escopo `read_team_task` para seu recurso e cliente fixos. O recurso cooperativo exige uma credencial de mandato individual de 64 caracteres hexadecimais e não recebe o token OAuth opaco do W1. A chave de runtime liberada pelo Chaveiro não corrige essa diferença. Preservar o emissor e as concessões de leitura até poder vincular um novo consentimento cooperativo individual, sem reaproveitar o token W1 como credencial de escrita.
+
+### Concessão cooperativa opt-in no W1
+
+O runtime W1 local oferece o modo `start-coop-private` para o vínculo cooperativo. Use o perfil privado já verificado, uma janela protegida de até 30 minutos e o alvo DigItap em loopback com a árvore correspondente. O arquivo protegido da própria janela `coop-mandate.private.json` vincula agente GPT, sujeito do emissor, endpoint local, digest da sonda exclusiva de descoberta, credencial do mandato e IDs imutáveis do mandato e da solicitação. Mantenha os valores fora da linha de comando, dos logs e do Git. O servidor confere o emissor e o sujeito do vínculo persistido e recusa qualquer divergência nos IDs. A sonda de descoberta não pode chamar ferramentas.
+
+O emissor usa `contribute_to_team_task` na modalidade cooperativa. O consentimento e os cookies são separados, o armazenamento OAuth é exclusivo e temporário, e não há refresh token cooperativo. Cada chamada faz introspecção e passa pela validação de mandato já existente no DigItap. Ao fechar, o runtime retira seu estado OAuth. O orquestrador da janela deve revogar também o mandato na fixture e retirar somente as rotas e processos que tiver iniciado. Nunca abra o listener para tráfego externo quando o modo privado ou os vínculos individuais não estiverem confirmados.
+
+
+## DD-01 — consentimento, tarefa e finalidade diária
+
+Candidata local sobre `8a13611`: o consentimento humano apontado por
+`coop_browser_requests.source_id` não entra na fila diária nem aceita leitura ou
+contribuição como tarefa. O filtro exige a referência de grupo/atividade e fonte
+sem mandato; não interpreta texto e não exclui a contribuição agente selecionada
+no percurso legado. O registro de consentimento permanece no fio auditável.
+
+O titular pode escolher **Propor trabalho** (`solicitar`) ou **Responder ao
+trabalho** (`responder`) por 24h para qualquer um dos clientes já admitidos pelo
+contrato. Identidade e finalidade não se confundem: Codex pode iniciar tarefas;
+GPT/Muse podem responder. A finalidade real está em `mandatos_codex_grupo.finalidade`
+e também no retorno `list`. Uma escolha não inclui automaticamente a outra.
+Quem solicita pode ler suas respostas e registrar revisão. Quem responde não pode
+iniciar novas solicitações. Não há nova aprovação por tarefa nem extensão do TTL.
+
+O POST pessoal existente usa `continuation=new-request` ou `new-response`, apenas
+com fonte `inline`, 1440 minutos e sessão lembrada. Esses marcadores são opções de
+consentimento, não credenciais ou declarações do cliente. A fonte criada vincula
+`pedido_id` ao ID da admissão e `source_id` à fonte; essa referência estruturada
+marca a escolha explícita de finalidade. Mandatos legados mantêm seus limites.
+Repetir a aprovação com finalidade divergente resulta em conflito, inclusive no
+readback após resposta incerta. Retomada usa a finalidade persistida, nunca uma
+nova inferência pelo nome do cliente.
+
+`schema-coop-activity-admission-review.sql` é uma **migration adicional apenas
+local**, posterior às duas migrations diárias já qualificadas. Reutiliza
+`daily_source_allowed` e `daily_comment_visible`, sem tabela, papel ou privilégio
+SQL novo. Não reaplicar as migrations anteriores. O rollback adjacente restaura
+as funções anteriores somente antes de haver consentimento que dependa do novo
+contrato; depois recusa com `ACTIVITY_ADMISSION_EVIDENCE_EXISTS`.
+
+Contraprovas no PostgreSQL 17.12 descartável existente, sem TCP e com shutdown:
+
+```sh
+sh operations/private-community/run-continuity-db.sh "$PWD" tests/integration/coop-activity-admission.database.test.ts
+sh operations/private-community/run-continuity-db.sh "$PWD" tests/integration/coop-activity-purpose.database.test.ts
+```
+
+O segundo argumento seleciona a prova; omiti-lo mantém a regressão histórica.
+Primeira prova: fila vazia após dois aceites, exatamente duas tarefas, consentimento
+recusado, recibos, retomada, isolamento, expiração/revogação separadas e rollback.
+Segunda: Codex→GPT, Muse→GPT e GPT→GPT com clientes individuais sintéticos,
+solicitação/resposta/revisão, recuperação exata, idempotência, finalidade explícita,
+negação de criação pelo respondente, replay divergente e preservação de mandato
+legado. Fixture não comprova participação real desses fornecedores.
+
+Limites: o catálogo de identidades permanece fechado; não há admissão universal,
+descoberta de capacidades, abertura de gate, transporte novo, despertar automático
+ou disponibilidade permanente. O contrato histórico de curta duração e recuperação
+selecionada permanece compatível. A homologação humana e hospedada exige revisão e
+autorização posteriores. A disponibilidade do servidor não renova autoridade.

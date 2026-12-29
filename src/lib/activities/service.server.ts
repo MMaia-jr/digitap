@@ -1,4 +1,5 @@
 import 'server-only';
+import { requireBetaParticipant } from '../beta-admissions/admission.server';
 import {createHash,randomUUID} from 'node:crypto';
 import {recordDraftTiming,draftTimingDeclaration,draftValidationClock,recordPersonConsent,versionAuthorization,initialPersonCuration,activePersonPublisher} from './editorial-pf.server';
 import { ActivityError,draftFields,validateDraft,validateVersion,validateReview,validateWithdrawal,validateScheduling,validateRecord,activityLocalDay,validateEvidence,validateExecutionPlan,assertExecutionPlanVersion,objectInput,type PrivateActivity,type ReviewAction,type ExecutionPlanResource } from './domain';
@@ -21,12 +22,16 @@ import type { DecisionSnapshot } from '../ideas/decisions';
 import { currentDecisions } from '../ideas/decisions.server';
 const columns='criado_por_sujeito_id,projeto_aprovacao,projeto_versao_aprovada,projeto_parecer,projeto_id,id,titulo,descricao,inicio_previsto,orientacao_acesso,referencia_oficial,estado_editorial,versao_submetida,numero_versao_publicada,estado_programacao';
 const privateStates="('rascunho','enviada','em_revisao','aprovada','devolvida','rejeitada','publicada','retirada')";
-type Row=Omit<PrivateActivity,'inicio_previsto'> & {inicio_previsto:Date|string};
+export type IdeaOriginSnapshot={ideaId:string;version:number;title:string;text:string};
+type Row=Omit<PrivateActivity,'inicio_previsto'|'criada_em'> & {inicio_previsto:Date|string;criada_em?:Date|string};
 type Actor=AccessAccount & {id:string;sujeito_id?:string;sujeito_tipo?:string};
 type ExecutionPlanRow={id:string;atividade_id:string;sujeito_id:string;criado_por_conta_id:string;versao:number;total_previsto_centavos:string|number};
 type ExecutionPlanItemRow={categoria:string|null;descricao:string|null;quantidade:string|number|null;unidade:string|null;valor_previsto_centavos:string|number|null};
 type ExecutionPlanView={id:string;activity_id:string;subject_id:string;version:number;estado:'privado';total_previsto_centavos:number;recursos:ExecutionPlanResource[]};
-const dto=(row:Row):PrivateActivity=>({...row,inicio_previsto:row.inicio_previsto instanceof Date?row.inicio_previsto.toISOString():row.inicio_previsto});
+const dto=({criada_em,...row}:Row):PrivateActivity=>({
+ ...row,inicio_previsto:row.inicio_previsto instanceof Date?row.inicio_previsto.toISOString():row.inicio_previsto,
+ ...(criada_em?{criada_em:criada_em instanceof Date?criada_em.toISOString():criada_em}:{}),
+});
 const unavailable=()=>new ActivityError(503,'Serviço indisponível. Tente novamente.');
 function assertPrivateRecordActivity(actor:Actor,activity:PrivateActivity,clock:Date,date?:string){
  if(!actor.sujeito_id)return;
@@ -36,6 +41,36 @@ function assertPrivateRecordActivity(actor:Actor,activity:PrivateActivity,clock:
  if(privateDraft&&date&&date<activityLocalDay(new Date(activity.inicio_previsto))){
   throw new ActivityError(422,'Confira a data efetiva.',{data_realizacao:'Informe a data de início ou uma data posterior.'});
  }
+}
+const draftReceiptActions={direct:'atividade_criada_direta',idea:'atividade_criada_de_ideia'} as const;
+const draftReceiptTypes={direct:'criacao-direta.v1',idea:'conversao-ideia.v1'} as const;
+type DraftOrigin=keyof typeof draftReceiptActions;
+function draftRequestId(value:unknown){
+ if(typeof value!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value))throw new ActivityError(422,'Identificador de pedido inválido.');
+ return value.toLowerCase();
+}
+function draftHash(value:ReturnType<typeof validateDraft>,input:Record<string,unknown>,scope:Record<string,unknown>){
+ return createHash('sha256').update(JSON.stringify({...scope,value,
+  ...(input.acontecendo_agora===true&&{acontecendo_agora:true}),
+  ...(input.retrospectiva===true&&{retrospectiva:true}),
+ })).digest('hex');
+}
+function replayDraft(input:Record<string,unknown>){
+ // A receipt proves a previous submission. Normalize the original date even
+ // after it has passed, while new creations still use the actual clock.
+ const start=typeof input.inicio_previsto==='string'?Date.parse(input.inicio_previsto):NaN;
+ const clock=new Date(start-(input.acontecendo_agora===true||input.retrospectiva===true?0:1));
+ return validateDraft(input,clock);
+}
+async function draftReceipt(sql:Sql,actor:Actor,origin:DraftOrigin,request:string){
+ const history=(await sql.query<{objeto_id:string;justificativa_restrita:string}>(
+  "select objeto_id,justificativa_restrita from public.eventos_editoriais where objeto_tipo='atividade' and acao=$1 and executada_por_conta_id=$2",
+  [draftReceiptActions[origin],actor.id])).rows;
+ for(const event of history){
+  let meta:Record<string,unknown>;try{meta=JSON.parse(event.justificativa_restrita);}catch{continue;}
+  if(meta?.tipo===draftReceiptTypes[origin]&&meta.pedido_id===request)return {id:event.objeto_id,meta};
+ }
+ return null;
 }
 function identifier(value:string){if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value))throw new ActivityError(404,'Atividade não encontrada.');return value;}
 async function personalActivitySubject(sql:Sql,accountId:string,scope:'editar'|'enviar'|'ler_privado'){
@@ -55,8 +90,9 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
   try{
    const user=await verifyUser();if(!user?.id)throw new ActivityError(401,'Autenticação necessária.');if(!user.email_confirmed_at)throw new ActivityError(403,'Confirme seu e-mail.');
    return await transaction(async sql=>{
+    await requireBetaParticipant(sql,user.id);
     let selectedSubject=deps.subjectId;if(selectedSubject)identifier(selectedSubject);
-    const actor=(await sql.query<Actor>(`select id,auth_user_id,organizacao_id,papel,situacao from public.contas_acesso where auth_user_id=$1 ${mode==='converter_ideia'?'for update':'for share'}`,[user.id])).rows[0];
+    const actor=(await sql.query<Actor>(`select id,auth_user_id,organizacao_id,papel,situacao from public.contas_acesso where auth_user_id=$1 ${mode==='converter_ideia'||mode==='criar_rascunho'?'for update':'for share'}`,[user.id])).rows[0];
     if(actor?.papel==='publicador'&&actor.situacao==='ativa'&&actor.organizacao_id===null&&['listar_rascunhos','criar_rascunho','converter_ideia','enviar_rascunho','leitura','organizacao','plano_privado_leitura','plano_privado_escrita'].includes(mode)){
      const collectives=(await sql.query<{id:string}>(`select s.id from public.sujeitos_publicadores s join public.vinculos_publicadores v on v.sujeito_id=s.id where s.tipo='coletivo_informal' and s.estado in ('pendente','ativo') and v.conta_id=$1 and v.atual and v.situacao='ativo' and v.papel_vinculo='titular' and $2=any(v.escopos) for share of s,v`,[actor.id,['criar_rascunho','converter_ideia','organizacao','plano_privado_escrita'].includes(mode)?'editar':mode==='enviar_rascunho'?'enviar':'ler_privado'])).rows;
      if(!selectedSubject&&activityId&&collectives.length){
@@ -369,8 +405,30 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
    }, id);
   },
   async create(input:unknown){
-   const value=validateDraft(input,now());
-   return run('criar_rascunho',(sql,actor)=>createDraft(sql,actor,value,input));
+   const {pedido_id,...draft}=objectInput(input,['pedido_id',...draftFields]);
+   const request=pedido_id===undefined?null:draftRequestId(pedido_id);
+   return run('criar_rascunho',async(sql,actor)=>{
+    const scope={subjectId:actor.sujeito_id??null,organizationId:actor.organizacao_id};
+    const receipt=request?await draftReceipt(sql,actor,'direct',request):null;
+    if(receipt){
+     const value=replayDraft(draft);
+     if(receipt.meta.payload_sha256!==draftHash({...value,projeto_id:value.projeto_id??null},draft,scope))throw new ActivityError(409,'Identificador de pedido já utilizado.');
+     return {...await load(sql,actor,receipt.id),repetida:true};
+    }
+    const value=validateDraft(draft,now()),created=await createDraft(sql,actor,value,draft);
+    if(request)await sql.query(
+     "insert into public.eventos_editoriais(objeto_tipo,objeto_id,acao,executada_por_conta_id,estado_novo,justificativa_restrita) values('atividade',$1,$2,$3,'rascunho',$4)",
+     [created.id,draftReceiptActions.direct,actor.id,JSON.stringify({tipo:draftReceiptTypes.direct,pedido_id:request,payload_sha256:draftHash({...value,projeto_id:value.projeto_id??null},draft,scope)})]);
+    return created;
+   });
+  },
+  async findCreatedDraft(requestId:unknown,origin:DraftOrigin){
+   const request=draftRequestId(requestId);
+   return run('criar_rascunho',async(sql,actor)=>{
+    const receipt=await draftReceipt(sql,actor,origin,request);
+    if(!receipt)throw new ActivityError(404,'Rascunho ainda não confirmado para este pedido.');
+    return load(sql,actor,receipt.id);
+   });
   },
   async createExecutionPlan(activityId:string,input:unknown):Promise<ExecutionPlanView>{
    const id=identifier(activityId),body=objectInput(input,['versao_esperada','recursos']);
@@ -422,24 +480,17 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
    if(typeof ideaId!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(ideaId))throw new ActivityError(404,'Rascunho não encontrado.');
    const body=objectInput(input,['versao_esperada','pedido_id',...draftFields]);
    const version=validateVersion(body.versao_esperada);
-   if(typeof body.pedido_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(body.pedido_id))throw new ActivityError(422,'Identificador de pedido inválido.');
    const {versao_esperada:ignoredVersion,pedido_id:requestId,...draftInput}=body;void ignoredVersion;
-   const value=validateDraft(draftInput,now()),request=requestId.toLowerCase();
-   // Keep existing scheduled fingerprints and distinguish explicit timing declarations.
-   const payloadHash=createHash('sha256').update(JSON.stringify({ideaId,version,value,
-    ...(draftInput.acontecendo_agora===true&&{acontecendo_agora:true}),
-    ...(draftInput.retrospectiva===true&&{retrospectiva:true}),
-   })).digest('hex');
+   const request=draftRequestId(requestId),scope={ideaId,version};
    return run('converter_ideia',async(sql,actor)=>{
-    // The account row lock serializes this actor's idempotency keys across ideas.
-    const history=(await sql.query<{objeto_id:string;justificativa_restrita:string}>(`select objeto_id,justificativa_restrita from public.eventos_editoriais where objeto_tipo='atividade' and acao='atividade_criada_de_ideia' and executada_por_conta_id=$1`,[actor.id])).rows;
-    for(const event of history){
-     let metadata:Record<string,unknown>;try{metadata=JSON.parse(event.justificativa_restrita);}catch{continue;}
-     if(metadata.tipo!=='conversao-ideia.v1'||metadata.pedido_id!==request)continue;
-     if(metadata.idea_id!==ideaId||metadata.payload_sha256!==payloadHash)throw new ActivityError(409,'Identificador de pedido já utilizado.');
-     return {...await load(sql,actor,event.objeto_id),repetida:true};
+    // The account lock serializes this actor's idempotency keys.
+    const receipt=await draftReceipt(sql,actor,'idea',request);
+    if(receipt){
+     if(receipt.meta.idea_id!==ideaId||receipt.meta.payload_sha256!==draftHash(replayDraft(draftInput),draftInput,scope))throw new ActivityError(409,'Identificador de pedido já utilizado.');
+     return {...await load(sql,actor,receipt.id),repetida:true};
     }
-    const idea=(await sql.query<{version:number}>(`select version from public.ideias_privadas where id=$1 and owner_id=$2 for update`,[ideaId,actor.auth_user_id])).rows[0];
+    const value=validateDraft(draftInput,now()),payloadHash=draftHash(value,draftInput,scope);
+    const idea=(await sql.query<{version:number;title:string;original_text:string;revised_text:string|null}>(`select version,title,original_text,revised_text from public.ideias_privadas where id=$1 and owner_id=$2 for update`,[ideaId,actor.auth_user_id])).rows[0];
     if(!idea)throw new ActivityError(404,'Rascunho não encontrado.');
     if(idea.version!==version)throw new ActivityError(409,'A ideia mudou. Reabra a versão atual antes de criar a atividade.');
     const created=await createDraft(sql,actor,value,input);
@@ -448,9 +499,25 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
      await sql.query(`insert into public.atividade_decisoes_origem(atividade_id,sujeito_id,ideia_id,versao_ideia,decisoes)
       values($1,$2,$3,$4,$5::jsonb)`,[created.id,created.criado_por_sujeito_id,ideaId,version,JSON.stringify(decisions)]);
     }
-    await sql.query(`insert into public.eventos_editoriais(objeto_tipo,objeto_id,acao,executada_por_conta_id,estado_novo,justificativa_restrita) values('atividade',$1,'atividade_criada_de_ideia',$2,'rascunho',$3)`,[created.id,actor.id,JSON.stringify({tipo:'conversao-ideia.v1',idea_id:ideaId,idea_version:version,pedido_id:request,payload_sha256:payloadHash})]);
+    await sql.query(`insert into public.eventos_editoriais(objeto_tipo,objeto_id,acao,executada_por_conta_id,estado_novo,justificativa_restrita) values('atividade',$1,'atividade_criada_de_ideia',$2,'rascunho',$3)`,[created.id,actor.id,JSON.stringify({tipo:'conversao-ideia.v1',idea_id:ideaId,idea_version:version,pedido_id:request,payload_sha256:payloadHash,origin_snapshot:{title:idea.title,text:idea.revised_text??idea.original_text}})]);
     return {...created,repetida:false};
    });
+  },
+  async getIdeaOriginSnapshot(id:string):Promise<IdeaOriginSnapshot|null>{
+   return run('plano_privado_leitura',async(sql,actor)=>{
+    const activity=await load(sql,actor,id);
+    if(!actor.sujeito_id)return null;
+    const events=(await sql.query<{justificativa_restrita:string}>(`select justificativa_restrita from public.eventos_editoriais
+     where objeto_tipo='atividade' and objeto_id=$1 and acao='atividade_criada_de_ideia' and executada_por_conta_id=$2`,[activity.id,actor.id])).rows;
+    if(events.length!==1)return null;
+    let metadata;try{metadata=JSON.parse(events[0].justificativa_restrita);}catch{return null;}
+    const snapshot=metadata?.origin_snapshot;
+    if(metadata?.tipo!=='conversao-ideia.v1'||typeof metadata.idea_id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(metadata.idea_id)||!Number.isSafeInteger(metadata.idea_version)||metadata.idea_version<1||typeof snapshot?.title!=='string'||typeof snapshot?.text!=='string')return null;
+    // Never disclose an origin whose idea was deleted or is no longer owned.
+    const idea=(await sql.query(`select id from public.ideias_privadas where id=$1 and owner_id=$2 for share`,[metadata.idea_id,actor.auth_user_id])).rows[0];
+    if(!idea)return null;
+    return {ideaId:metadata.idea_id,version:metadata.idea_version,title:snapshot.title,text:snapshot.text};
+   },id);
   },
   async getIdeaDecisionSnapshot(id:string):Promise<DecisionSnapshot|null>{
    return run('plano_privado_leitura',async(sql,actor)=>{
@@ -464,9 +531,10 @@ export function createActivityService(deps:{verifyUser?:()=>Promise<VerifiedUser
     return result.rows[0]??null;
    }, id);
   },
-  async list(){return run('listar_rascunhos',async(sql,actor)=>{
-    if(actor.sujeito_id)return (await sql.query<Row>(`select ${columns},(select estado_editorial from public.registros_realizacao r where r.atividade_id=atividades.id) as registro_estado,(select justificativa_restrita::jsonb->>'motivo' from public.eventos_editoriais e where e.objeto_tipo='atividade' and e.objeto_id=atividades.id and e.acao in ('atividade_revisao_rejeitada','atividade_revisao_devolvida') order by e.ocorrida_em desc,e.id desc limit 1) as motivo_editorial from public.atividades where sujeito_id=$1 and organizacao_id is null and criada_por_conta_id=$2 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.sujeito_id,actor.id])).rows.map(dto);
-    return (await sql.query<Row>(`select ${columns} from public.atividades where organizacao_id=$1 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.organizacao_id])).rows.map(dto);
+  async list({includeCreatedAt=false}:{includeCreatedAt?:boolean}={}){return run('listar_rascunhos',async(sql,actor)=>{
+    const listColumns=includeCreatedAt?columns+',criada_em':columns;
+    if(actor.sujeito_id)return (await sql.query<Row>(`select ${listColumns},(select estado_editorial from public.registros_realizacao r where r.atividade_id=atividades.id) as registro_estado,(select justificativa_restrita::jsonb->>'motivo' from public.eventos_editoriais e where e.objeto_tipo='atividade' and e.objeto_id=atividades.id and e.acao in ('atividade_revisao_rejeitada','atividade_revisao_devolvida') order by e.ocorrida_em desc,e.id desc limit 1) as motivo_editorial from public.atividades where sujeito_id=$1 and organizacao_id is null and criada_por_conta_id=$2 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.sujeito_id,actor.id])).rows.map(dto);
+    return (await sql.query<Row>(`select ${listColumns} from public.atividades where organizacao_id=$1 and estado_editorial in ${privateStates} order by criada_em desc limit 100`,[actor.organizacao_id])).rows.map(dto);
   });},
   async reviewQueue(){return run('editorial',async sql=>(await sql.query<Row&{nome_publicador:string}>(`select ${columns},(select nome_publico from public.sujeitos_publicadores where id=atividades.sujeito_id) as nome_publicador from public.atividades where estado_editorial in ('enviada','em_revisao','aprovada') and (projeto_aprovacao is null or (projeto_aprovacao='aprovada' and projeto_versao_aprovada=versao_submetida)) order by criada_em limit 100`)).rows.map(row=>({...dto(row),nome_publicador:row.nome_publicador})));},
   async get(id:string){return run('leitura',async(sql,actor)=>{
@@ -608,9 +676,7 @@ export async function activityResponse(operation:()=>Promise<unknown>){
  try{return Response.json(await operation(),{headers:privateHeaders});}catch(error){return Response.json({message:error instanceof ActivityError?error.message:'Serviço indisponível. Tente novamente.'},{status:error instanceof ActivityError?error.status:503,headers:privateHeaders});}
 }
 export async function activityMutation(request:Request,action:'create'|'convertIdea'|'update'|'submit'|'review'|'publish'|'withdraw'|'schedule'|'createRecord'|'addEvidence'|'recordSend'|'recordReview'|'revokeAuthorization'|'contestRecord'|'editorialDecision'|'registerRealization'|'decideRealization',id?:string){
- // Route exports limit methods. Normalize PATCH only for reuse of the existing
- // JSON/origin/payload boundary; the original method is still PATCH over HTTP.
- return handleMutation(request.method==='PATCH'?new Request(request,{method:'POST'}):request,appOrigin(),async input=>{
+ return handleMutation(request,appOrigin(),async input=>{
   try{
    let service=activities;
    if((action==='create'||action==='convertIdea')&&input&&typeof input==='object'&&!Array.isArray(input)&&Object.hasOwn(input,'presenca')){
@@ -618,7 +684,7 @@ export async function activityMutation(request:Request,action:'create'|'convertI
     service=createActivityService({subjectId:presenca});input=content;
    }
    if(action==='registerRealization'){const registro=await service.registerRealization(id!,input);return {message:'Evidência registrada e enviada para revisão editorial.',registro,next:'/dashboard/pessoa-fisica?registro=enviado'};}
-   if(action==='convertIdea'){const atividade=await service.convertIdea(id!,input);return {message:'Rascunho privado criado a partir da ideia.',atividade,next:'/dashboard/atividade/'+atividade.id};}
+   if(action==='convertIdea'){const atividade=await service.convertIdea(id!,input);return {message:atividade.repetida?'Rascunho recuperado.':'Rascunho privado criado a partir da ideia.',atividade,next:'/dashboard/atividade/'+atividade.id};}
    if(action==='decideRealization'){const registro=await service.decideRealization(id!,input);return {message:'Decisão sobre o relato registrada.',registro,next:'/admin/atividades'};}
    if(action==='editorialDecision'){const atividade=await service.editorialDecision(id!,input);return {message:atividade.estado_editorial==='publicada'?'Atividade aprovada e publicada.':'Atividade rejeitada.',atividade,next:'/admin/atividades'};}
    if(action==='contestRecord'){const contestacao=await service.contestRecord(id!,input);return {message:'Divergência registrada, sem conclusão consensual.',contestacao,next:'/dashboard/atividade/'+id};}
@@ -631,7 +697,7 @@ export async function activityMutation(request:Request,action:'create'|'convertI
    if(action==='addEvidence'){const evidencia=await service.addEvidence(id!,input);return {message:'Referência privada registrada.',evidencia,next:'/dashboard/atividade/'+id};}
    if(action==='createRecord'){const registro=await service.createRecord(id!,input);return {message:'Declaração privada registrada.',registro,next:'/dashboard/atividade/'+id};}
    const activity=action==='schedule'?await service.schedule(id!,input):action==='create'?await service.create(input):action==='update'?await service.update(id!,input):action==='review'?await service.review(id!,input):action==='publish'?await service.publish(id!,input):action==='withdraw'?await service.withdraw(id!,input):await service.submit(id!,input);
-   return {message:action==='schedule'?'Programação atualizada.':action==='withdraw'?'Publicação retirada.':action==='publish'?'Snapshot da versão aprovada publicado.':action==='review'?'Decisão editorial registrada.':action==='submit'?'Atividade enviada. Ela continua privada.':'Rascunho salvo.',atividade:activity,next:'/dashboard/atividade/'+activity.id};
+   return {message:action==='schedule'?'Programação atualizada.':action==='withdraw'?'Publicação retirada.':action==='publish'?'Snapshot da versão aprovada publicado.':action==='review'?'Decisão editorial registrada.':action==='submit'?'Atividade enviada. Ela continua privada.':('repetida' in activity&&activity.repetida?'Rascunho recuperado.':'Rascunho salvo.'),atividade:activity,next:'/dashboard/atividade/'+activity.id};
   }catch(error){if(error instanceof ActivityError)throw new FlowError(error.status,error.message,error.fields);throw error;}
- });
+ },8192,action==='update'?'PATCH':'POST');
 }
