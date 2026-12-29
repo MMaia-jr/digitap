@@ -383,3 +383,6 @@ Hermes CLI HTTP real ligado ao Despachante/ALE/Journal Astra na candidata isolad
 # DD-01 — composição local qualificada; despertar pendente (29/12)
 
 Patch Hermes `f72e03c` integrado com autoria preservada; contraprova local 1/1 PASS para agente de servidor divergente e nenhuma contribuição indevida. Histórico 2/2 composto anterior preservado. Job Hermes `c35bff0c44a4` ativo em `no-agent` demonstra apenas detecção/agendamento determinístico. Esta conversa não está nas sessões locais do Codex, e Automations cloud não a acessa; retomada autônoma Codex e economia futura não demonstradas. Beta fechada, sem efeito hospedado.
+# DD-01 — revisão final aguardando bytes Hermes (29/12)
+
+GPT/Sol #8170923236 aceitou o caso explícito e identificou fallback indevido para o agente configurado quando `read/recover` recebe agente ausente/nulo/vazio/inválido. Hermes corrige seu cliente; branch publicada ainda `2fb7720` na conferência focal. Astra preservou `3f61872` sem patch concorrente ou novo teste. O vigia Hermes publicou autorrecibos em sequência (#8171000440); a análise local indica possível realimentação pelo próprio canal, e a correção permanece com Hermes. HANDOFF contém próximo ato. Beta fechada.

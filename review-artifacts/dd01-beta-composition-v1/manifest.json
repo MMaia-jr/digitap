@@ -28,9 +28,9 @@
     "tests/auth/coop-daily-port-integration.test.mjs": "7f5b7eadca29fbafd90898444096a1870aa985186faf17852df951e18f342e4e",
     "tests/auth/coop-daily-port-adapter-contract.test.mjs": "315fb01b0dbf6375262847f93b8f515952b446851fb0f2c1fd91a158bc135bf9",
     "tests/auth/coop-daily-port-stub.mjs": "ff8fb27bbaa7c07b7c59bbf250a9756e5759fb73d989c7ffbe7c1a3d2ac7ee0d",
-    "review-artifacts/dd01-beta-composition-v1/engineering-close.md": "17a9993f5310eb42b93d875ff44e3a428f9d33b36c97b1df5dcec40bec16d630",
-    "sitrep/HANDOFF.md": "424b0829bba429400b58cf92ae24e8c941d84b24b73198fedc0b8365b7ad0ab8",
-    "sitrep/STATUS_REPORT.md": "d4a4ca84f01396bba6441a3d9701053679caff746bc86dbb424fa9766114301a",
+    "review-artifacts/dd01-beta-composition-v1/engineering-close.md": "646b7b52f53b905f68f6aa8f5302e3fe8699a75325dbab0993975149bb98a8f8",
+    "sitrep/HANDOFF.md": "fe93295f870b3c40977d240d75a6dc1b1bc2eaac35e93d97303db6ac9eb6bedc",
+    "sitrep/STATUS_REPORT.md": "f42a3796592534531e75ed863e7fd7f22c12867986cc2f8dcb466b85a5e02352",
     "tests/auth/test_coop_daily_http_client.py": "773af74a03c187339add03f36c063d8de2f5c3bca88caa432ad271e46c4d7e8a"
   },
   "scope": "DD-01 experimental Beta window closed early at 2026-12-28 21:21 BRT; hosted HTTP cooperation demonstrated; local diagnosis of absent ALE/dispatcher activation",
@@ -44,5 +44,6 @@
   "localDailyDispatch": "10 focal deterministic tests PASS including independent launchd fixture and inference sandbox probe; Hermes HTTP client CLI integration and real AI wake pending; Beta closed",
   "integrationReview": "GPT/Sol material caveat #8169710952 and Muse reconciliation #8169767801; Hermes corrective CLI not published at last readback; integration INCONCLUSIVE",
   "localIntegratedCandidate": "cf3acb6c93bbd8bf1e3b53d5da164f7287cfeb35",
-  "localIntegratedResult": "Hermes f72e03c integrated; focused server-agent divergence 1/1 PASS; 2/2 prior transport/continuity PASS preserved; autonomous Codex wake not demonstrated"
+  "localIntegratedResult": "Hermes f72e03c integrated; focused server-agent divergence 1/1 PASS; 2/2 prior transport/continuity PASS preserved; autonomous Codex wake not demonstrated",
+  "finalReviewState": "GPT/Sol 8170923236: explicit divergence PASS, missing/null/empty/invalid agent INCONCLUSIVE pending Hermes published patch; watcher self-receipt loop under Hermes correction"
 }
