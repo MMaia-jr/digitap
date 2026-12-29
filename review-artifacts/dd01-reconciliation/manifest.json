@@ -1,0 +1,148 @@
+{
+  "schema": "dd01-reconciliation-manifest-v1",
+  "generated_at": "2026-12-29T04:54:27.540832+00:00",
+  "scope": "Reconciliação PR #50 sem merge/deploy/operação hospedada; candidata única em branch de revisão.",
+  "remote_readback": {
+    "main": "95be1f733daf6660ba2252ef209ba7d0f9d06f69",
+    "original_candidate_branch": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+    "pr50_head": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+    "pr46_head": "e13dd8376df403985fff63c875b81207e5e22366",
+    "pr46_merge": "4fcf6c1517ad6eb9079950793feed4fe23eced76",
+    "base_dd01": "7b030d2d294bfffc2d0441c95a33260bb446057f",
+    "merge_base_main_original_candidate": "bfafa4cdce4bed76989c3683dfeb9af2ad72b438",
+    "reconciliation_branch": "candidate/reconciled-20261229",
+    "reconciliation_commit": "b8ef048d3f5558eae39b59ce1a7f79d69fbfcaf7",
+    "reconciliation_tree": "1ee5789c565e9f96e73c05a9d495437b2a84e03a",
+    "final_receipts_commit": "d05e9fed9a7cdbad800996c046fd53b02425b1cb",
+    "final_receipts_tree": "b3309aef58b37719dfcc9960d3ce007010082721",
+    "full_cycle_commit": "6d57443d2a4cc9fc6ca9f948dbc8bb9e877789b7",
+    "full_cycle_tree": "98b7e386f156e32dde4e18f44269a3958c079650"
+  },
+  "candidate_net": {
+    "files_changed": 614,
+    "insertions": 70515,
+    "deletions": 679,
+    "original_candidate_commits_after_merge_base": 306,
+    "main_commits_after_merge_base": 35,
+    "merge_base": "bfafa4cdce4bed76989c3683dfeb9af2ad72b438",
+    "base_dd01_ancestor_of_main": false,
+    "base_dd01_ancestor_of_original_candidate": true
+  },
+  "preservation": {
+    "ENG_01_12": "preservadas/normalizadas; nenhuma ENG reescrita automaticamente",
+    "AGENTS_MD": "unificado",
+    "norte_do_produto_e_contexto_maestro": "preservados",
+    "sitrep_handoff_status": "unificados; duplicatas removidas",
+    "dragon_dreaming_fogueira_memoria_viva": "preservados",
+    "REL_01_PoWth_REC_01_MCTC_01": "preservados",
+    "complementaridade_automacao_cognicao_autoridade_humana": "incluída em docs/COMO-SELECIONAR-EXECUTORES.md linha 28; commit 0368f75 ancestral",
+    "economia_por_resultado_aceito": "incluída em docs/COMO-SELECIONAR-EXECUTORES.md linha 105; commit 95be1f7 ancestral",
+    "aprendizagem_transmissao_executores": "preservados",
+    "protocolos_continuidade_parada_retomada": "preservados",
+    "ALE_Despachante_Journal_cliente_http_universal_vigia_agendamento": "preservados",
+    "seguranca_dependencias_configuracoes": "preservadas; sem alteração de produção/Beta/produção hospedada"
+  },
+  "conflicts_resolved": [
+    "AGENTS.md: união de regras de continuidade e regras novas da main; sem duplicidade de títulos.",
+    "docs/COOPERACAO-HTTP.md: união do guia técnico com o adendo de acesso direto/versão servida; removido título duplicado; incorporado como seção 7.",
+    "sitrep/HANDOFF.md: união do fechamento 29/12 com o histórico de sitrep; sem duplicar o fechamento.",
+    "sitrep/STATUS_REPORT.md: mesmo tratamento; sem duplicidade.",
+    "sitrep/proposals/validacao-30-dias.md: removidos cabeçalho/D7/D45 duplicados; seções 5/6 da candidata renumeradas para 5A/6A; conteúdo substantivo mantido."
+  ],
+  "technical_residual": {
+    "current_reason": "REQUEST_UNCERTAIN",
+    "prior_reason": "CLAIM_UNCONFIRMED",
+    "classification": "Incerteza legítima do executor concorrente, não negativa determinística; sem duplicata/entry leak; clean-denial/uncertain handling não provado. Defeito de verificação/receita: o runner aceitava evidência histórica e não validava a saída atual; corrigido no menor delta (runner e teste). Semântica de incerteza permanece.",
+    "minimal_delta": [
+      "tools/dd01-full-cycle-runner.mjs",
+      "tests/auth/coop-dd01-budget-lock.test.mjs"
+    ],
+    "counterproof": "tests/auth/coop-dd01-budget-lock.test.mjs (exit 0) + full-cycle runner (current REQUEST_UNCERTAIN; historical CLAIM_UNCONFIRMED; no duplicate/entry leak).",
+    "not_converted": "Incerteza não foi convertida em negativa definitiva nem em PASS limpo."
+  },
+  "verification": {
+    "full_cycle_parent_commit": "d05e9fed9a7cdbad800996c046fd53b02425b1cb",
+    "full_cycle_ok": true,
+    "full_cycle_lock_gap_current": [
+      "REQUEST_UNCERTAIN"
+    ],
+    "full_cycle_lock_gap_historical": [
+      "CLAIM_UNCONFIRMED"
+    ],
+    "full_cycle_clean_worktree": true,
+    "full_cycle_jobs_original_only": true,
+    "full_cycle_receipts_status": "PREPARED_FOR_VERIFICATION",
+    "focused_tests": {
+      "agent_absence": {
+        "cases": 7,
+        "exit": 0,
+        "clean_authority_denied": true
+      },
+      "budget_lock": {
+        "exit": 0,
+        "current_reason": "REQUEST_UNCERTAIN",
+        "historical_reason": "CLAIM_UNCONFIRMED",
+        "duplicate": false
+      },
+      "integration": {
+        "tick_lines": 13,
+        "entries": 2,
+        "model_calls": 0,
+        "human_interventions_during_ticks": 0,
+        "rework": 0
+      }
+    },
+    "artifact_hashes": {
+      "reconciliation-report.md": {
+        "sha256": "db52b7b4afea78888ff587c52a25468ef2a05d0c1f3e316d338c9eacd9c37325",
+        "bytes": 10073
+      },
+      "final-receipts.json": {
+        "sha256": "a8514e2dae160a438dd046cf0736a568932b1c0f6bc6bd0d2ab3e82e18855588",
+        "bytes": 5545
+      },
+      "full-cycle-improvement.json": {
+        "sha256": "b1b950915cfa14047ba91188a39098d7f516f006dfdd68a77fa9d037784f9228",
+        "bytes": 68915
+      },
+      "full-cycle-improvement.md": {
+        "sha256": "04de18aae1e056fcc9267e9ecf6a077777b885736e6fa3716c87b806320a5a27",
+        "bytes": 2590
+      },
+      "full-cycle-improvement.log": {
+        "sha256": "af1f32d3497211091d9cf3e5b6d968f37b5939836865debef9ec6f5fbca67d2b",
+        "bytes": 9778
+      },
+      "full-cycle-manifest.json": {
+        "sha256": "46da4e3d7ae90312c076a738b5cc33da4ab9b12b9f6c782d84536a3e8f8914f5",
+        "bytes": 79261
+      }
+    }
+  },
+  "not_examined": [
+    "Real production config/mandate/executor/budget, hosted/Beta/prod, real AI autonomy, production economics.",
+    "Clean-denial/uncertain handling for the concurrent loser: current REQUEST_UNCERTAIN; prior CLAIM_UNCONFIRMED; neither is a proven clean denial.",
+    "Tokens/CPU/memory/billing measurement; no hosted/real AI autonomy."
+  ],
+  "constraints": {
+    "additional_cost": "R$ 0",
+    "astra": "not activated",
+    "codex": "not activated",
+    "subagents": "not activated",
+    "merge": false,
+    "rebase_destructive": false,
+    "force_push": false,
+    "history_rewrite": false,
+    "deploy": false,
+    "hosted_operation": false,
+    "beta_change": false,
+    "production_change": false
+  },
+  "next": [
+    "Publicar recebimento de reconciliação na PR #50.",
+    "Registrar método/opinião na Issue #16, se desejado; assinaturas das quatro executores somente nos canais próprios.",
+    "Avaliação humana final; sem gate obrigatório de Hermes.",
+    "Contrarrevisão GPT/Sol independente, quando autorizada."
+  ],
+  "classification": "PASS LOCAL na reconciliação autorizada; não DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; incerteza concorrente registrada; sem merge/deploy/operação hospedada; R$ 0."
+}
