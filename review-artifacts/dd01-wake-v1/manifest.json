@@ -1,0 +1,113 @@
+{
+  "schema": "dd01-wake-manifest-v1",
+  "generated_at": "2026-12-29T02:45:39.022012+00:00",
+  "base_commit": "aa5c6f7e66c60fbc174f1f676f1a8dcd356bd1af",
+  "branch": "hermes/dd01-integrated-wake",
+  "worktree": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-integrated",
+  "commits": {
+    "code": "4d7db96",
+    "docs": "pending in this commit; final/remote/receipt in artifact-verification.json"
+  },
+  "files": [
+    {
+      "path": "operations/private-community/coop-dd01-tick.mjs",
+      "sha256": "c2547dd26b38ed0151eafac22064538c35372b2152926b901e189415fa6ef8d2",
+      "bytes": 4717,
+      "note": "new tick connector; no GitHub/model by default"
+    },
+    {
+      "path": "tests/auth/coop-dd01-wake-integration.test.mjs",
+      "sha256": "07a17647df0f89069d02e6f2dd6f5d16faa164bcff97c6c5d1937fa88552d835",
+      "bytes": 15529,
+      "note": "new integrated test 1/1 PASS; local fixture"
+    },
+    {
+      "path": "tests/auth/coop-daily-port-stub.mjs",
+      "sha256": "1be11ada9f15a06df969bb5e542edcaeca7ff5c1c210668712f3028775643d53",
+      "bytes": 8031,
+      "note": "additive /__admin/tasks clear fixture; default preserved"
+    },
+    {
+      "path": "operations/private-community/dd01_watcher.py",
+      "sha256": "b6041bc369198a44857ef67f4f95eb14f0e45a7715761a9f98a1eb3f7d229afe",
+      "bytes": 19735,
+      "note": "watcher copy with --tick/default; original GitHub behavior preserved"
+    },
+    {
+      "path": "review-artifacts/dd01-wake-v1/engineering-close.md",
+      "sha256": "d17e4be243f185700456e8d593dcfe5316c7324b92c19b4932ae69828da2f562",
+      "bytes": 12647,
+      "note": "close: base/reuse/diff/commands/limits/handoff"
+    },
+    {
+      "path": "review-artifacts/dd01-wake-v1/fogueira.md",
+      "sha256": "517515f5716c459c5e1e7f7db5a201081cd755eeed95f474e86eb955ff56dd54",
+      "bytes": 1907,
+      "note": "Fogueira metrics; null unknown; no ranking"
+    },
+    {
+      "path": "review-artifacts/dd01-wake-v1/proposal-eng-01-wake.md",
+      "sha256": "8c4567491bd32787e47557fa8e128e3c9649fb9911c660c35b9c678b01fc8e46",
+      "bytes": 2958,
+      "note": "ENG-01/ENGs proposal for review; no normative rewrite"
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "c1b6aabe44272db48a907d45e72440e2b92aec794bd2501e5f3f127f710f047b",
+      "bytes": 257248,
+      "note": "handoff delta"
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "73418c568541837716321e4a478a1886c05516832a0cbd3b9b386e0a165afcc4",
+      "bytes": 69774,
+      "note": "status delta"
+    }
+  ],
+  "test": {
+    "command": "/usr/local/opt/node@24/bin/node --test tests/auth/coop-dd01-wake-integration.test.mjs",
+    "exit_code": 0,
+    "pass": 1,
+    "fail": 0,
+    "wall_ms": 26745,
+    "runner_duration_ms": 27131,
+    "tick_lines": 13,
+    "status_counts": {
+      "NO_ELIGIBLE_TASK": 7,
+      "RESULT_RECORDED": 2,
+      "AWAITING_CONTRIBUTION_RECEIPT": 1,
+      "AUTHORITY_DENIED": 1,
+      "WINDOW_CLOSED": 1,
+      "BUDGET_EXHAUSTED": 1
+    },
+    "stub_counts": {
+      "admissions": 1,
+      "claims": 1,
+      "contribute": {
+        "11111111-1111-4111-8111-111111111111": 1,
+        "55555555-5555-4555-8555-555555555555": 1
+      },
+      "confirm": 5,
+      "recover": 3
+    },
+    "entries": 2,
+    "model_calls": 0,
+    "human_interventions_during_ticks": 0,
+    "rework": 0,
+    "tokens_billing": null,
+    "cpu_memory": null
+  },
+  "commands": {
+    "test": "/usr/local/opt/node@24/bin/node --test tests/auth/coop-dd01-wake-integration.test.mjs (exit 0)",
+    "py_compile": "python3 -m py_compile operations/private-community/dd01_watcher.py (OK)",
+    "watcher_selftest": "python3 operations/private-community/dd01_watcher.py --selftest (SELFTEST PASS)"
+  },
+  "eng01": {
+    "classification": "REUTILIZAR/ADAPTAR/CONECTAR; no CONSTRUIR; no second engine",
+    "proposal": "review-artifacts/dd01-wake-v1/proposal-eng-01-wake.md"
+  },
+  "limits": "Local fixtures/real CLI only; no real production mandate/executor/budget, no hosted/Beta/prod, no live GitHub novelty, no hosted autonomy; tokens/billing/CPU/memory null where not measured.",
+  "publication": "pending; artifact-verification.json records the final commit/remote SHA and PR #46/Issue #16 receipt IDs after remote readback.",
+  "no_new_engine": true,
+  "hosted_autonomy_claim": false
+}

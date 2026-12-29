@@ -2,6 +2,15 @@
 
 Hermes `631c98c` integrado com autoria como `9811375`; Astra `02d7940` qualifica CLI Python real + HTTP local + ALE/Despachante. Contraprova nova `node --test tests/auth/coop-daily-port-real-provenance.test.mjs`: 1/1 PASS (10,16 s), sete casos em read/recover: ausente, null, vazio, whitespace, zero, objeto e divergente; nenhuma preparação, escrita ou confirmação conclusiva. Provas anteriores preservadas.
 
+## DD-01 wake integration — delta 29/12 (hermes/dd01-integrated-wake)
+
+- Implementado: tick direto `coop-dd01-tick.mjs` (cliente/Journal/despachante existentes; guardas de orçamento/revogação; nenhum GitHub/modelo por padrão), teste integrado 1/1 PASS (real CLI + stub + despachante/Journal; 13 linhas de tick; 2 contribuições/2 entradas; sem duplicata; await/resume; no-work/novelty/revoked/expiry/budget), fixture additive de clear no stub, watcher com `--tick`/default (job c35bff0c44a4 não duplicado/renovado; 24h/10m/repeat inalterados).
+- Demonstrado localmente: 26,745 ms; 0 chamadas de modelo; 0 intervenções humanas durante os ticks; 0 retrabalho; tokens/faturamento/CPU/memória null; R$0 incremental observado.
+- Não demonstrado/bloqueado: config/mandato/executor/orçamento reais, hospedado/Beta/prod, live GitHub novelty, autonomia hospedada; a próxima entrada é a config/mandato autorizada e a contrarrevisão GPT/Sol.
+- Artefato: `review-artifacts/dd01-wake-v1/` (engineering-close, manifest, fogueira, proposal, verification); a publicação/IDs/SHA remoto estão no `artifact-verification.json` após a leitura remota.
+- ENG-01: tabela de reuso/adaptação/conexão no close; proposta de subsection wake/tick (não reescreve a norma); deliberação humana preservada.
+- Próximo ato: validar a config real/mandato/executor/orçamento, rodar o job existente com `--tick`/default, verificar o gatilho da PR #46, pedir contrarrevisão independente do GPT/Sol; sem segundo motor e sem acionar Astra.
+
 Revisão independente por subagentes proveniencia, vigia e revisao_integracao, modelo herdado (identificador exato e consumo null), sem recursão. Vigia local Hermes corrigido distingue autorrecibos, mas termina em post_status; seu código não integra o commit funcional. SHA observado 8d0086e01b43d86f0761634d3e41e16476b20ca773df65727df4bd8a52f6dc4c. Classificação textual de novidade não concede mandato. O dispatcher diário exige list autenticado e tarefa elegível; CLI ainda inicia o caminho legado. Beta fechada e concessões históricas revogadas impedem demonstração nativa agora. Não converter comentário em tarefa/autoridade nem duplicar cron.
 
 Próximo ato: contrarrevisão focal desta composição; para prova nativa posterior, cliente/mandato legítimos e ligação do vigia ao tick diário existente, com list como fonte de elegibilidade. Integração local PASS focal; despertar real, cooperação hospedada nesta rodada e conclusão DD-01 NÃO DEMONSTRADOS. Nenhum repasse de mensagens de Marcos nesta integração; tempo humano total, tokens e faturamento null. Sem despesas contratadas, Beta, deploy, merge ou migration.
