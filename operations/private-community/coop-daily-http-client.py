@@ -373,10 +373,15 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
         if code != 200:
             fail('READ_DENIED', http=code, stage='read')
         body = body.get('result') or {}
-        out = {'status': 'READ', 'agent': agent, 'mandateId': mandate_id, 'request': body.get('request')}
+        server_agent = body.get('agent')
+        agent_matches = server_agent is None or server_agent == agent
+        out = {'status': 'READ', 'agent': server_agent or agent,
+               'configAgent': agent, 'agentMatchesConfig': agent_matches,
+               'mandateId': mandate_id, 'request': body.get('request')}
         for key in ('participant', 'projectId', 'groupId', 'activityId'):
             if key in body:
                 out[key] = body[key]
+        out['provenance'] = 'SERVER_AGENT' if agent_matches else 'DIVERGENT'
         return out
     if action == 'recover':
         code, body = client.call('/api/beta/codex', {'action': 'recover'}, True, source)
@@ -385,8 +390,13 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
         if code != 200:
             fail('RECOVER_UNAVAILABLE', http=code, stage='recover')
         body = body.get('result') or {}
-        return {'status': 'RECOVERED', 'agent': agent, 'mandateId': mandate_id,
-                'entries': body.get('entries'), 'responseCount': body.get('responseCount')}
+        server_agent = body.get('agent')
+        agent_matches = server_agent is None or server_agent == agent
+        return {'status': 'RECOVERED', 'agent': server_agent or agent,
+                'configAgent': agent, 'agentMatchesConfig': agent_matches,
+                'provenance': 'SERVER_AGENT' if agent_matches else 'DIVERGENT',
+                'mandateId': mandate_id, 'entries': body.get('entries'),
+                'responseCount': body.get('responseCount')}
     if works is None:
         # Legacy: one work bound to the exact payload; on-disk format kept.
         if state['stage'] == 'claimed' and action == 'contribute':
