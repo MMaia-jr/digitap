@@ -1,0 +1,19 @@
+{
+  "candidate": "136b4bc2db4c429d6462d92e1f760f030b408b73",
+  "base": "b678360d626ebae9434e58970641573f713a1bee",
+  "scope": "focal review conditions after independent Claude verdict",
+  "files": {
+    "src/app/api/beta/coop-ingress/route.ts": "9e5bdbee923af294061c00395db3c72bcccc139bde59b8a691b7b5317b27f909",
+    "src/app/meu-espaco/beta/coop/route.ts": "8d3bfe12e34dff65a4b42d42c3a72ac788370acd97051d8837935ed5a2bc4a45",
+    "src/lib/discussions/coop-browser-admission.server.ts": "a21015048b0fb43794a5a75e07586dfa0b40a9da41c4f936bd1073243577128c",
+    "tests/auth/coop-browser-admission.test.ts": "a6c1b65806931d06563abd15cb36533427a733a4726db418897f7c1f83bd06a9",
+    "review-conditions.diff": "d7c11d91e15605ae2f7291860cab09caf372405ae08cffa070745b9ad459e90e"
+  },
+  "verification": {
+    "vitest": "8/8 PASS",
+    "typecheck": "PASS",
+    "eslint focal": "PASS",
+    "build": "PASS",
+    "postgresql_concurrency": "NOT_VERIFIED (no disposable socket active)"
+  }
+}

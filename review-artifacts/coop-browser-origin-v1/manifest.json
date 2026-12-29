@@ -1,0 +1,31 @@
+{
+  "candidate": "b678360d626ebae9434e58970641573f713a1bee",
+  "base": "a0b085d",
+  "previous_review_commit": "5015318",
+  "scope": "HTTP ingress Origin incompatibility only; no SQL, gate, identity or mandate change",
+  "diff": {
+    "path": "origin-delta.diff",
+    "bytes": 17346,
+    "sha256": "2fc4e41c1a6621a3a94e8c63fd14711ac4519ab701beff4e47112cda33e1fca6"
+  },
+  "files": [
+    {
+      "path": "src/app/api/beta/coop-ingress/route.ts",
+      "bytes": 8501,
+      "sha256": "d296f7d143423c40e66fee502dfecc451a36a9089bcf01627b015c28f5c54d49"
+    },
+    {
+      "path": "tests/auth/coop-browser-admission.test.ts",
+      "bytes": 7917,
+      "sha256": "d89674a127d9c33e40fa8102d49f228fb189370981580f0193cadd85c01a2e9a"
+    }
+  ],
+  "local_checks": [
+    "vitest focal 8/8 PASS",
+    "typecheck PASS",
+    "eslint focal PASS",
+    "Next 16.5.3 build PASS",
+    "git diff --check PASS"
+  ],
+  "hosted_status": "not deployed; gate off; no requests or mandates"
+}

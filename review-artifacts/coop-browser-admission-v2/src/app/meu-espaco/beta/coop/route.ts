@@ -1,0 +1,78 @@
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { ActivityError } from '../../../../lib/activities/domain';
+import { BetaAdmissionError } from '../../../../lib/beta-admissions/issue';
+import { appOrigin } from '../../../../lib/supabase/config.server';
+import { boundedBody } from '../../../../lib/discussions/coop-mcp.server';
+import { browserAdmissionScope, decideBrowserAdmission, listBrowserAdmissions } from '../../../../lib/discussions/coop-browser-admission.server';
+
+export const runtime='nodejs';
+const path='/meu-espaco/beta/coop';
+const csrfCookie='__Host-digitap-coop-owner-csrf';
+const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store',
+  'Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff',
+  'Content-Security-Policy':"default-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"};
+const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
+const page=(body:string,status=200)=>new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admissão cooperativa — DigItap</title><main><h1>Admissão cooperativa</h1>${body}</main></html>`,{status,headers});
+const cookie=(request:Request)=>((request.headers.get('cookie')??'').split(';').map(x=>x.trim())
+  .filter(x=>x.startsWith(csrfCookie+'=')).map(x=>x.slice(csrfCookie.length+1)));
+const equal=(a:string,b:string)=>/^[a-f0-9]{64}$/.test(a)&&/^[a-f0-9]{64}$/.test(b)&&
+  timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'));
+function canonical(request:Request,origin:string){
+  const url=new URL(request.url),expected=new URL(origin);
+  return url.origin===expected.origin&&!url.search&&request.headers.get('host')?.toLowerCase()===expected.host.toLowerCase()&&
+    (request.headers.get('x-forwarded-host')===null||request.headers.get('x-forwarded-host')?.toLowerCase()===expected.host.toLowerCase());
+}
+
+export async function GET(request:Request){
+  const scope=browserAdmissionScope();
+  if(!scope)return page('<p>Administração indisponível.</p>',404);
+  if(!canonical(request,appOrigin()))return page('<p>Destino indisponível.</p>',404);
+  try{
+    const {requests,sources,relations}=await listBrowserAdmissions(scope);
+    const csrf=randomBytes(32).toString('hex');
+    const sourceOptions=(agent:string)=>sources.filter(source=>agent==='Muse/TxAI'
+      ? source.author!=='Muse/TxAI'&&source.author!=='Codex'
+      : source.author==='Muse/TxAI')
+      .map(source=>`<option value="${escape(source.id)}">${escape(source.author)}: ${escape(source.text)} (${escape(source.id)})</option>`).join('');
+    const rows=requests.map(item=>{
+      const actions=item.agent==='Muse/TxAI'?'ler a fonte, solicitar e recuperar o par':'ler a solicitação Muse, responder e recuperar o par';
+      const info=`<p>Participante declarado: ${escape(item.agent)}. Pedido ${escape(item.id)}. Estado ${escape(item.status)}. Ações: ${actions}. Sem publicação ou acesso à Memória Viva. Criado ${escape(item.created_at.toISOString())}; reivindicação até ${escape(item.claim_deadline.toISOString())}.</p>`;
+      const relationOptions=relations.filter(relation=>relation.agent===item.agent)
+        .map(relation=>`<option value="${escape(relation.id)}">Relação ${escape(relation.subject)}</option>`).join('');
+      if(item.status==='pending'&&item.claim_deadline.getTime()>Date.now())return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><label>Fonte autorizada na atividade <select name="source" required>${sourceOptions(item.agent)}</select></label><label>Relação <select name="relation"><option value="">Nova relação</option>${relationOptions}</select></label><label>Duração máxima <select name="minutes"><option value="5">5 minutos</option><option value="15">15 minutos</option><option value="60">60 minutos</option></select></label><button name="action" value="approve">Aprovar este escopo</button><button name="action" value="deny" formnovalidate>Negar</button></form></section>`;
+      if(item.status==='approved'||(item.status==='revoked'&&item.binding_id&&relations.some(relation=>relation.id===item.binding_id)))return `<section>${info}<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}">${item.status==='approved'?'<button name="action" value="revoke">Encerrar só este mandato</button>':''}<button name="action" value="revokeRelation">Revogar a relação e todos os seus mandatos</button></form></section>`;
+      return `<section>${info}</section>`;
+    }).join('');
+    const response=page(`<p>Nome declarado não comprova fornecedor. Confira o identificador do pedido no cliente real que o iniciou e confira sua fonte antes de conceder acesso. O identificador é apenas correlação, nunca credencial. A aprovação vale apenas para a atividade indicada; o participante deve reivindicar na mesma sessão.</p><p><a href="/dashboard/atividade/${escape(scope.activityId)}#acompanhamento">Abrir atividade e registrar a fonte humana</a></p>${rows||'<p>Sem pedidos.</p>'}`);
+    response.headers.append('Set-Cookie',`${csrfCookie}=${csrf}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
+    return response;
+  }catch(error){return page('<p>Não foi possível conferir os pedidos. Nenhuma decisão foi tomada.</p>',
+    error instanceof ActivityError||error instanceof BetaAdmissionError?404:503);}
+}
+
+export async function POST(request:Request){
+  const scope=browserAdmissionScope();
+  if(!scope)return page('<p>Administração indisponível.</p>',404);
+  const origin=appOrigin();
+  if(!canonical(request,origin)||request.headers.get('origin')!==origin||
+    request.headers.get('sec-fetch-site')==='cross-site')return page('<p>Origem não autorizada.</p>',403);
+  if(request.headers.get('content-type')?.split(';')[0]!=='application/x-www-form-urlencoded')return page('<p>Formato indisponível.</p>',415);
+  let raw:string|null;
+  try{raw=await boundedBody(request.body,AbortSignal.any([request.signal,AbortSignal.timeout(8000)]),2048);}
+  catch{return page('<p>Pedido incompleto.</p>',422);}
+  if(raw===null)return page('<p>Pedido excessivo.</p>',413);
+  const form=new URLSearchParams(raw),cookies=cookie(request);
+  if(cookies.length!==1||!equal(cookies[0],form.get('csrf')??'')||
+    [...form.keys()].some(key=>form.getAll(key).length!==1||!['csrf','id','source','minutes','relation','action'].includes(key)))return page('<p>Confirmação inválida.</p>',403);
+  const action=form.get('action');
+  if(action!=='approve'&&action!=='deny'&&action!=='revoke'&&action!=='revokeRelation')return page('<p>Decisão inválida.</p>',422);
+  try{
+    await decideBrowserAdmission(scope,form.get('id')??'',action,form.get('source')??undefined,
+      form.has('minutes')?Number(form.get('minutes')):undefined,form.get('relation')||undefined);
+    return new Response(null,{status:303,headers:{Location:path,'Cache-Control':'private, no-store'}});
+  }catch(error){
+    const status=error instanceof ActivityError&&[403,404,409,422].includes(error.status)?error.status:
+      error instanceof BetaAdmissionError?404:503;
+    return page('<p>Não foi possível confirmar a decisão. Confira o estado antes de repetir.</p><p><a href="'+path+'">Voltar</a></p>',status);
+  }
+}
