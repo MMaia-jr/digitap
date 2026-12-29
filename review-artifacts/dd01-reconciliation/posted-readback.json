@@ -1,0 +1,68 @@
+{
+  "schema": "dd01-reconciliation-posted-readback-v1",
+  "status": "POSTED_READBACK",
+  "posted_at": "2026-12-29T04:57:00.000Z",
+  "comments": {
+    "pr50": {
+      "id": 8174800912,
+      "url": "https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8174800912",
+      "local_file": "review-artifacts/dd01-reconciliation/pr50-receipt.md",
+      "local_sha256": "7f71213d3464535eb39cea5bb758d4ac398c5b35c0a28de12f815f6990b8f117",
+      "github_body_sha256": "a2aff81793b36344395355feda85296bb664ddb7aa30e68e190db1da2c34d41b",
+      "content_match": true,
+      "difference": "only the final trailing newline; no content difference"
+    },
+    "issue16": {
+      "id": 8174801282,
+      "url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8174801282",
+      "local_file": "review-artifacts/dd01-reconciliation/issue16-opinion-method.md",
+      "local_sha256": "5cd3475f2591ef4f0b678ce85baf4274544b0e3bfb1cfc5be241187c16b9447d",
+      "github_body_sha256": "678339075973f502e6774e53f595f17e635048d608c3a755629f450958878aa5",
+      "content_match": true,
+      "difference": "only the final trailing newline; no content difference"
+    }
+  },
+  "commits": {
+    "functional_reconcile": "b8ef048d3f5558eae39b59ce1a7f79d69fbfcaf7",
+    "functional_tree": "1ee5789c565e9f96e73c05a9d495437b2a84e03a",
+    "final_receipts_prepared": "d05e9fed9a7cdbad800996c046fd53b02425b1cb",
+    "final_receipts_tree": "b3309aef58b37719dfcc9960d3ce007010082721",
+    "full_cycle_evidence": "6d57443d2a4cc9fc6ca9f948dbc8bb9e877789b7",
+    "full_cycle_tree": "98b7e386f156e32dde4e18f44269a3958c079650",
+    "report_and_manifest": "6d684b0e4d7a0a11f7af37074a87051575f1f0c3",
+    "report_and_manifest_tree": "d43f81a18540fd7b39561b4b343810862e86bc15",
+    "readback_final": "this commit",
+    "readback_final_note": "no commit can contain its own SHA; remote readback confirms this commit after push"
+  },
+  "hashes": {
+    "reconciliation-report.md": "db52b7b4afea78888ff587c52a25468ef2a05d0c1f3e316d338c9eacd9c37325",
+    "manifest.json": "4a7b670f53cebb7b140281d5aa354de90803c72837cf80ee10352681d429358e",
+    "final-receipts.json": "a8514e2dae160a438dd046cf0736a568932b1c0f6bc6bd0d2ab3e82e18855588",
+    "full-cycle-improvement.json": "b1b950915cfa14047ba91188a39098d7f516f006dfdd68a77fa9d037784f9228",
+    "full-cycle-improvement.md": "04de18aae1e056fcc9267e9ecf6a077777b885736e6fa3716c87b806320a5a27",
+    "full-cycle-improvement.log": "af1f32d3497211091d9cf3e5b6d968f37b5939836865debef9ec6f5fbca67d2b",
+    "full-cycle-manifest.json": "46da4e3d7ae90312c076a738b5cc33da4ab9b12b9f6c782d84536a3e8f8914f5"
+  },
+  "remote_readback": {
+    "main": "95be1f733daf6660ba2252ef209ba7d0f9d06f69",
+    "original_candidate_branch": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+    "pr50_head": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+    "pr46_head": "e13dd8376df403985fff63c875b81207e5e22366",
+    "pr46_merge": "4fcf6c1517ad6eb9079950793feed4fe23eced76",
+    "base_dd01": "7b030d2d294bfffc2d0441c95a33260bb446057f",
+    "merge_base_main_original_candidate": "bfafa4cdce4bed76989c3683dfeb9af2ad72b438"
+  },
+  "verification": {
+    "full_cycle_ok": true,
+    "full_cycle_lock_gap_current": ["REQUEST_UNCERTAIN"],
+    "full_cycle_lock_gap_historical": ["CLAIM_UNCONFIRMED"],
+    "clean_worktree": true,
+    "jobs_original_only": true,
+    "focused_tests": {
+      "agent_absence": {"cases": 7, "exit": 0},
+      "budget_lock": {"exit": 0},
+      "integration": {"exit": 0}
+    }
+  },
+  "classification": "PASS LOCAL na reconciliação autorizada; não DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; incerteza concorrente registrada; sem merge/deploy/operação hospedada; R$ 0."
+}
