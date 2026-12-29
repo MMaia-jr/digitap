@@ -1,0 +1,465 @@
+# DigItap — Documento do Dia Zero
+
+**29/12/2026 · v0.1, revisão 7 · DD-01 — Cuidar de Nós**
+
+**DigItap transforma uma intenção em realização com memória.** A primeira comunidade experimental é a nossa. Marcos deve conseguir retomar uma atividade, decidir o que fazer, receber ajuda e aproveitar o resultado no trabalho seguinte sem transportar mensagens entre inteligências.
+
+**Dia Zero encerrado para iniciar o Dia 1 local de leitura e retomada.** Os sete elementos têm desenho, base técnica e critérios de verificação. A identidade da atividade no ambiente local, o ingresso de Marcos e o histórico acessível precisam ser confirmados no Dia 1. A execução autônoma integral e o uso em ambiente hospedado continuam sem aceite.
+
+**Guia de leitura** — A seção 3 reúne as cinco decisões do fundador. As seções 4.1 a 4.6 mostram a arquitetura, os dados, as integrações e os fluxos. A seção 8 traduz essas conclusões em trabalho para os seis dias. A seção 7 separa os critérios de uso das evidências disponíveis.
+
+**Base examinada em 29/12/2026.** A leitura estática compara [main em 85d5f20](https://github.com/MMaia-jr/digitap/tree/85d5f20941eecf8a70fc51e8589fb4f3f42b9063) e a [candidata 7505419](https://github.com/MMaia-jr/digitap/tree/75054195d4024e3a666fbd7bd1ef5972fe790c05). A [PR #50](https://github.com/MMaia-jr/digitap/pull/50) apontava para `5c6f3c8`. A candidata citada nos comentários está em outra referência. A [PR #51](https://github.com/MMaia-jr/digitap/pull/51) apontava para `b3b9844`. O diagnóstico cobre os caminhos examinados, sem afirmar equivalência entre branches, banco implantado e processos em execução.
+
+**Como ler** — As diretrizes recuperadas orientam o produto. A seção 7 distingue o que já foi observado do que ainda precisa de prova. O roteiro de seis dias organiza a execução sem impor prazo de publicação. O Norte, o Plano Mestre e as ENGs continuam como referências. Este documento não concede mandato, orçamento ou autorização de implantação.
+
+## 1. Propósito e princípios
+
+O DigItap nasceu em Itaperuna, ligado à experiência independente de A Praça: ampliar a capacidade de pessoas e comunidades de compreender problemas, encontrar conhecimentos e capacidades, agir juntas e produzir consequências concretas.
+
+Queremos que a tecnologia sirva à autonomia humana, à dignidade, à diversidade, à prosperidade compartilhada e à continuidade e regeneração da vida. Os dados pertencem a quem os produz. As contribuições preservam origem, autoria, direitos e possibilidade de contestação. As comunidades não precisam tornar-se dependentes de um fornecedor nem filiais de A Praça para utilizar o DigItap.
+
+O horizonte permanece Itaperuna → Brasil → mundo, com crescimento condicionado a utilidade real e sustentabilidade. O MVP não é todo esse horizonte.
+
+### O problema cotidiano
+
+Tenho ideias, conversas, projetos, conhecimentos e necessidades. Consigo mobilizar inteligências diferentes, mas preciso reconstruir contextos, transportar mensagens, conferir se alguém de fato recebeu uma solicitação e descobrir onde ficou o resultado. Parte considerável do esforço que deveria ir para realizar coisas vai para coordenar a própria tecnologia.
+
+Quero poder começar de onde parei, encontrar ajuda e levar uma intenção a uma realização concreta. Quero que o que aprendemos e produzimos continue acessível, mesmo quando uma conversa, uma conta, um modelo ou uma sessão terminarem.
+
+Esta formulação em primeira pessoa é uma síntese proposta para revisão do fundador, não uma citação sua.
+
+### Hipótese aprovada
+
+Em 13/12/2026, o fundador aprovou como base de trabalho a formulação do Muse: **DigItap transforma uma intenção em realização com memória.**
+
+A unidade do produto é o percurso intenção → recuperação de contexto → conexão de capacidades → compromisso → realização com evidência → memória reutilizável. O TxAI/Muse pode ser interlocutor e operador. O DigItap não se reduz a ele, a um chatbot, a uma rede social, a um marketplace ou ao ciclo interno entre IAs.
+
+O objetivo não é coordenar IAs por si só. É ampliar a capacidade humana de realizar.
+
+**Direção explicitada pelo fundador em 29/12/2026** — usar o DigItap no trabalho cotidiano, para finalidades diversas. Qualquer IA ou interface deve poder acessar o mesmo patrimônio autorizado, sem dependência de uma ferramenta ou fornecedor. O patrimônio pessoal e A Praça coexistem: cada pessoa possui seu próprio patrimônio. A Praça é o espaço onde patrimônios se conectam e pessoas e inteligências cooperam, respeitando a autonomia de cada participante.
+
+### Dois âmbitos complementares
+
+- **Patrimônio pessoal:** continuidade de conhecimentos, relações, projetos, atividades e realizações sob autoridade do titular, com acesso, correção, exportação e revogação segundo os direitos pertinentes. A posse de um patrimônio pessoal não concede acesso ao patrimônio de outros.
+- **A Praça:** espaço de encontro, descoberta e cooperação entre pessoas e inteligências, mediante contextos, contribuições e permissões compartilhados. Compartilhar uma contribuição não significa transferir o patrimônio inteiro nem tornar tudo público. A cooperação deve preservar a autoria e autonomia de seus participantes.
+- **Interoperabilidade:** interfaces e inteligências distintas podem coexistir como portas de acesso, desde que admitidas e autorizadas. A continuidade pertence à pessoa e ao seu patrimônio, não à sessão, ao modelo ou ao fornecedor. Universalidade é requisito de concepção, não promessa de compatibilidade imediata com todo serviço.
+
+### Justiça nas contribuições e no patrimônio coletivo
+
+**Direção do fundador em 29/12/2026** — a cooperação deve ser justa. Não se presume divisão igual do patrimônio entre quem contribuiu durante anos e quem participou por um dia. Incorpora-se o princípio de **reciprocidade proporcional, solidariedade e justiça contextual**, sem definir fórmula de avaliação ou repartição.
+
+Distinguir autoria (origem de uma contribuição), participação (cooperação na realização), titularidade (direitos sobre o patrimônio e seus acordos) e benefícios (frutos da cooperação). Tempo, conhecimento, recursos, responsabilidade e relevância da contribuição são dimensões possíveis de consideração. Nenhuma delas determina isoladamente a titularidade ou o valor. Igual dignidade não implica igualdade de participação patrimonial. Uma contribuição pontual pode ser decisiva. Solidariedade não deve impor dívida a quem não pode contribuir.
+
+O MVP deverá preservar informações suficientes para decisões justas futuramente: quem contribuiu, com o quê, quando, em qual contexto, com quais direitos e condições conhecidas, distinguindo declarações, evidências, correções e divergências. Compartilhamento e reconhecimento não transferem automaticamente titularidade nem conferem direitos econômicos. As regras de governança, distribuição de benefícios, avaliação e deliberação coletiva permanecem em aberto. Não implementar agora pontuação, divisão automática de patrimônio ou motor PoWth/REL-01 completo. Possibilitar contestação e correção sem apagar proveniência.
+
+## 2. Experiência de uso
+
+**Uma entrada pela Praça.** Integrar o Cartão Vivo à navegação existente. Na primeira visita pelo celular, começar com “O que você quer realizar?”. Mostrar somente ações disponíveis, com texto curto, contraste, áreas de toque adequadas, teclado e foco visível. Visitantes podem conhecer a proposta sem ver material privado. Quem volta encontra sua atividade, a última decisão e o próximo passo sem repetir a apresentação.
+
+**Uma atividade ao longo do tempo.** Uma conversa, ideia ou necessidade dá origem ao trabalho. O cartão apresenta seu estado. A atividade reúne o contexto autorizado, participantes, compromissos, contribuições, decisões, evidências e resultado. A pessoa pode mudar de interface e continuar a mesma atividade. Essa descrição organiza a experiência sem prescrever uma tabela nova.
+
+### Primeira experiência do MVP — retomar a mesma atividade pela manhã
+
+**Diretriz de Marcos Maia, 29/12/2026**
+
+> Imagino tudo isso acontecendo naturalmente dentro de uma mesma atividade. Começaria o dia recuperando onde paramos ontem, o que as IAs fizeram enquanto eu dormia e o que precisa da minha decisão pra gente continuar.
+
+O Cartão Vivo de Cuidar de Nós responde a três perguntas na volta de Marcos. A mesma atividade reúne conversa, ideia, pedido, trabalho, decisão e memória. A retomada deve funcionar também para quem volta por outra interface autorizada.
+
+1. **Onde paramos?** Mostrar o objetivo em andamento, a última decisão confirmada e o próximo passo que ficou combinado.
+2. **O que mudou enquanto eu estava fora?** Resumir por resultado o que cada participante efetivamente fez, com autoria e acesso à evidência. Distinguir entrega, tentativa, espera e bloqueio. Se só houve monitoramento, informar isso. Se os registros forem insuficientes, dizer o que não foi possível verificar.
+3. **O que depende de mim?** Mostrar cada decisão reservada ao titular, o motivo, as consequências e o que pode seguir sem ela. Se não houver pendência comprovada, deixar isso claro. Não criar aprovações para tarefas já cobertas pelo mandato.
+
+**Proposta de funcionamento.** Usar a última retomada confirmada como referência, indicando o período coberto. Se não houver referência confiável, apresentar o último estado conhecido com sua data. Isso evita presumir um horário de sono ou deixar mudanças anteriores fora do resumo. Reaproveitar os registros da atividade, o Journal, os recibos e a Memória Viva conforme a visibilidade concedida. Não criar um relatório diário separado.
+
+**Depois da leitura.** Marcos pode decidir, pedir ajuste, adiar, interromper ou acrescentar uma ideia na mesma atividade. Uma decisão só aparece como salva após confirmação do servidor. O participante autorizado recupera a mudança e continua o trecho liberado sem Marcos levar mensagens. Se faltar executor, o cartão preserva a decisão e informa a espera.
+
+**Durante a ausência.** Dentro da atividade autorizada, as IAs podem identificar uma melhoria por iniciativa própria, investigá-la, decidir juntas e implementar a solução em ambiente isolado a custo adicional zero. Na retomada, o Cartão Vivo mostra o que motivou a mudança, quem participou, o resultado verificável e o que aguarda Marcos. A seção 6 define até onde podem avançar.
+
+Essa direção retoma a [proposta de Muse/TxAI na segunda roda](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8147598135). O formato detalhado e a referência temporal são propostas desta revisão.
+
+## 3. Escopo funcional do MVP
+
+**Primeiro ciclo escolhido — Cuidar de Nós.** O primeiro usuário é Marcos no trabalho cotidiano do DigItap. A necessidade recorrente é retomar e conduzir uma realização da própria comunidade. A entrega é uma decisão humana recuperável acompanhada de uma contribuição útil e de uma consequência verificável no trabalho seguinte. Avaliar a utilidade na próxima retomada real. Serviços Tech e ações territoriais continuam como usos futuros da mesma capacidade.
+
+1. Entrada simples para registrar uma intenção e acompanhar seu estado.
+2. Recuperação pertinente de contexto, sem recomeçar a investigação.
+3. Encaminhamento verificável a uma capacidade autorizada, com responsável e próximo passo.
+4. Execução e entrega real, ou falha/bloqueio explícitos. Não confundir publicação de mensagem com acionamento.
+5. Resultado e evidências recuperáveis, revisão e aceite humano quando exigido.
+6. Memória com origem, correção, direitos de acesso e continuidade após encerrar uma sessão. Preservar autoria, contribuição, contexto, condições conhecidas e possibilidade de contestação, sem presumir direitos econômicos.
+7. Provar interoperabilidade no recorte com dois clientes distintos, cada qual com identidade e autorização próprias. Compartilhar apenas a contribuição escolhida em contexto de cooperação e preservar o restante do patrimônio privado. Não exigir abertura pública ou um segundo titular humano para essa prova.
+
+### Cinco decisões do fundador para o MVP · 29/12/2026
+
+#### 1. Como uma atividade nasce
+
+Uma conversa, ideia, necessidade, compromisso, problema identificado ou iniciativa de uma inteligência autorizada pode dar origem a uma atividade. Se o assunto já faz parte de uma atividade, continuar nela, preservando o fio da conversa. Uma sugestão pode ficar registrada sem disparar uma tarefa. A abertura de um ciclo por iniciativa própria segue a opção 3 da seção 6.
+
+#### 2. O que a Memória Viva preserva
+
+**Preservar automaticamente toda a experiência autorizada na atividade e deixar a curadoria para depois.** Ninguém precisa prever o valor futuro de uma conversa para que ela seja guardada. Isso inclui ideias exploratórias, hipóteses, decisões, justificativas, divergências, tentativas, erros, contribuições, resultados e aprendizados. Preservar autoria, origem, momento, contexto e condições de uso.
+
+- **Registro.** Guardar a experiência no âmbito em que ocorreu, segundo as escolhas de cada participante. O que é pessoal continua privado. Na Praça, só circula o conteúdo que cada titular autorizou compartilhar. A regra não abrange conversas externas sem autorização, credenciais, segredos ou dados de terceiros fora do escopo permitido.
+- **Curadoria posterior.** IAs autorizadas podem relacionar registros, resumir, sinalizar contradições e distinguir hipótese, evidência e decisão confirmada. Cada síntese indica sua origem e pode ser corrigida. O resumo preserva o vínculo com a fonte e não substitui o registro original. Uma interpretação da IA não se torna decisão humana.
+- **Autonomia.** Cada pessoa controla o registro e o acesso ao próprio patrimônio. Pode restringir a captura, corrigir, exportar, pedir exclusão e revogar acessos conforme os direitos envolvidos. As permissões também se aplicam à busca, aos resumos e à reutilização por outras IAs. Uma síntese compartilhada não pode revelar a parte privada de uma conversa.
+
+**Exemplo para o aceite.** Uma ideia anotada em privado à noite deve continuar recuperável pela manhã, mesmo sem curadoria. Se Marcos compartilhar apenas a proposta final, outro participante poderá retomá-la sem receber as anotações privadas, inclusive quando pedir um resumo.
+
+#### 3. Quando as inteligências agem
+
+Nova contribuição, solicitação, bloqueio identificado, prazo próximo, dependência resolvida ou oportunidade de melhoria podem justificar atuação. ALE e Despachante avaliam relevância para a atividade, mandato, disponibilidade, custo e segurança antes de acionar alguém.
+
+- **Executar** quando houver uma finalidade concreta e condições verificadas, dentro da opção 3.
+- **Aguardar** quando faltar uma condição técnica ou não houver ação útil. Registrar o motivo e o fato que permitiria retomar.
+- **Consultar Marcos** quando houver uma decisão reservada a ele. Prosseguir com o que já estiver autorizado e for independente dessa decisão.
+
+Encerrar a atuação ao entregar o resultado ou encontrar um limite. Usar Journal, StateStore e recibos existentes para evitar duplicidade. Uma notificação repetida ou execução de resultado incerto não justifica novo acionamento automático.
+
+#### 4. Quando o trabalho termina
+
+A atividade pode durar anos. Cada realização tem objetivo e encerramento próprios. No **Sonho**, registrar a intenção. No **Plano**, definir a entrega, os responsáveis, os limites e a evidência esperada. Na **Realização**, executar e verificar. Na **Celebração**, avaliar a utilidade e preservar o aprendizado na Fogueira e no Engineering Close aplicável. Uma interrupção deixa um ponto de retomada. Concluir um ciclo mantém a atividade e seu patrimônio disponíveis para o próximo.
+
+#### 5. Qual é a primeira realização
+
+**Usar o próprio DigItap para dar continuidade ao trabalho de Cuidar de Nós.** Pela manhã, Marcos abre a atividade, recupera a decisão anterior e vê o que mudou durante sua ausência. Examina uma melhoria que as IAs decidiram juntas e implementaram em ambiente isolado. Na mesma atividade, aceita, pede ajuste ou recusa. A decisão fica registrada e orienta a ação seguinte sem que Marcos transporte mensagens. Outro cliente autorizado recupera e reutiliza a realização. Merge e publicação continuam dependendo de autorizações explícitas de Marcos.
+
+### O que fica fora
+
+Expansão pública, novos mercados, rede social genérica, motor relacional completo, moeda/fintech, desenvolvimento de modelos próprios, novos canais e infraestrutura redundante. Nenhum desses horizontes será descartado do patrimônio: simplesmente não é condição para a primeira experiência.
+
+Também ficam fora a reprodução integral do protótipo de UX, um chat obrigatório, a compatibilidade imediata com todos os fornecedores e a operação permanente de agentes. A janela experimental de 24 horas não define a duração do serviço nem autoriza sua abertura.
+
+## 4. Arquitetura e stack
+
+Aplicar **ADOPT → MAP → COMPOSE → EXTEND → BUILD**. Para cada necessidade, localizar a capacidade existente, conferir seu contrato e evidência, combinar o que serve e limitar qualquer extensão à lacuna demonstrada.
+
+| Responsabilidade | Patrimônio a aproveitar | Limite |
+| --- | --- | --- |
+| Experiência | Praça, Cartão Vivo, Next.js, React e TypeScript | A rota local `/cuidar-de-nos` é candidata. Preservar uma experiência integrada. |
+| Identidade e dados | PostgreSQL, Supabase Auth e Storage, políticas de acesso e histórico de revisões | Validar identidade e escopo no servidor. Preservar `ideias_privadas` e `ideia_decisoes_revisoes` para a decisão já modelada. |
+| Comunidade | Arquitetura composta com Hylo onde suas capacidades forem adequadas | Preservar origem, titularidade e portabilidade do patrimônio DigItap. Não duplicar cadastros por conveniência. |
+| Acesso por clientes | Connect, HTTP e MCP | Reutilizar a mediação existente. A2A continua hipótese. Nenhum gateway novo decidido. |
+| Encaminhamento | ALE, Despachante, Journal, StateStore e clientes de linha de comando disponíveis no Mac | Confirmar mandato, destinatário, capacidade e recibo. Um processo instalado pode estar indisponível. |
+| Continuidade | Memória Viva, histórico da atividade, evidências e curadoria | Recuperar uma contribuição pela origem e autorização. O histórico por si só não executa tarefas. |
+| Operação | Ambiente local, Git, SitRep, HANDOFF, Vercel e serviços já contratados | Separar sessões, dados, credenciais e autorizações de cada ambiente. R$ 0 incremental. |
+
+**Três coisas independentes.** A plataforma deve permanecer útil quando uma inteligência perde cota. Cada participante recebe autoridade para uma atividade, finalidade e prazo, com revogação. Cada cliente tem sua própria disponibilidade. Na indisponibilidade, preservar o trabalho e indicar o bloqueio. A substituição por outro cliente exige acesso legítimo próprio.
+
+### 4.1 Arquitetura lógica e stack
+
+**Como ler os desenhos.** A seta contínua representa uma dependência observada no código ou uma relação de dados. A seta pontilhada indica uma ligação a verificar ou completar. Nos fluxos de trabalho, as setas indicam a sequência prevista. Os desenhos não exigem instalar serviços.
+
+```text
+ Pessoa na Praça                         Cliente autorizado
+       │                                     │
+       ▼                                     ▼
+ Cartão Vivo · React                   HTTP / Connect / MCP
+       │                                     │
+       ├── texto e contribuições fixas       │
+       │   de REALIZACAO                     │
+       ▼                                     ▼
+ Decisão privada                      Conversa e cooperação
+       │                                     │
+       ▼                                     ▼
+ Sessão e titular                     Grupo, atividade, mandato
+       │                                     │
+       ▼                                     ▼
+ Ideia e revisões                     Registros e recibos
+       │                                     │
+       └ · · · · · · · · ┬ · · · · · · · · · ┘
+                         ▼
+            Retomada da atividade certa
+              com fontes autorizadas
+                         │
+                         ▼
+          Onde paramos? O que mudou?
+             O que depende de mim?
+```
+
+**Achado central.** A [página](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/app/cuidar-de-nos/page.tsx#L1-L90) lê a descrição e as contribuições de [REALIZACAO](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/cuidar-de-nos-content.ts#L1-L25). A [parte interativa](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/components/CuidarDecision.tsx) consulta a decisão privada do titular. A expressão “Pronto para conferir” vem do conteúdo fixo. Ela não prova que outra IA trabalhou na última noite. Preservar esse conteúdo como contextualização da entrega original sobre a chegada à Praça. Não exibi-lo como novidade da atividade.
+
+**Estrutura observada.** Next.js reúne páginas, rotas e serviços TypeScript. A execução dos clientes locais fica em processos separados. Manter essa divisão como ponto de partida. “Núcleo”, “memória” e “cooperação” indicam responsabilidades dentro do que existe.
+
+```text
+ Interface     React 19.3.1 + Next.js
+                   │
+ Aplicação     Rotas e serviços TypeScript 6.0.3
+                   ├── Supabase Auth → sessão e conta
+                   ├── pg 8.23.1 → PostgreSQL
+                   └── arquivos privados → acesso assinado
+
+ Execução      tick → Despachante → ALE / StateStore
+                   ├── adaptador HTTP → atividade autorizada
+                   └── preparo → CLI → Ollama local
+```
+
+Versões declaradas em [main](https://github.com/MMaia-jr/digitap/blob/85d5f20941eecf8a70fc51e8589fb4f3f42b9063/package.json) e na [candidata](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/package.json). Next.js e eslint-config-next são 16.5.2 em main e 16.5.3 na candidata. Não transferir o resultado de uma versão para a outra. O [acesso ao PostgreSQL](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/database.server.ts) usa `pg`. O [serviço de arquivos privados](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/evidence/private-files.server.ts) pede operações assinadas ao adaptador de armazenamento. A [política adaptada do Hylo](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/communities/hylo-group-policy.ts) exige grupo correspondente, associação ativa e responsabilidade. Esse reaproveitamento não demonstra uma instância Hylo integrada. Vercel, Resend e A2A não são dependências para abrir a atividade local no Dia 1.
+
+### 4.2 Arquitetura física e indisponibilidade
+
+```text
+ MAC · recorte local do MVP
+ ┌──────────────────────────────────────────────────────┐
+ │ Marcos → aplicação local → banco do ambiente local   │
+ │              │                                       │
+ │              └ · · canal autorizado · · ┐            │
+ │                                         ▼            │
+ │  Journal / StateStore ← Despachante + ALE            │
+ │                                │                     │
+ │                        CLI Hermes ou Codex            │
+ │                                ↓                     │
+ │                      Ollama em loopback              │
+ └──────────────────────────────────────────────────────┘
+       Sem transferência automática de sessão ou dados
+ ┌──────────────────────────────────────────────────────┐
+ │ AMBIENTE HOSPEDADO · fora da execução do Dia 1       │
+ │ Vercel / aplicação   ·   Supabase / dados e acesso   │
+ │ Janela experimental encerrada. Sem promoção.         │
+ └──────────────────────────────────────────────────────┘
+```
+
+O comando de desenvolvimento da candidata aponta para `127.0.0.1:3215`. O [adaptador cognitivo](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/dd01-cognitive-prepare.mjs#L39-L76) usa Ollama em `127.0.0.1:11434`. São endereços locais configurados. A existência de um processo ativo ou o acesso pelo celular não foram verificados. A [evidência do LocalRuntime](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8187704339) registra seis contêineres locais e uma verificação de inicialização inconclusiva. O contorno do Mac no desenho não certifica o isolamento da ENG-02.
+
+| Se ocorrer | Comportamento exigido | Limite observado |
+| --- | --- | --- |
+| Mac desligado | Manter o último estado persistido e aguardar um executor elegível | Aplicação e executores exclusivamente locais deixam de estar acessíveis. Continuidade hospedada independente ainda exige prova. |
+| Cliente sem cota, perfil ou mandato | Preservar a tarefa e informar a condição que falta | Não usar a identidade de outro participante ou recorrer a um serviço pago. |
+| Resposta incerta após início | Conferir recibos e estado antes de qualquer nova execução | Operações do ensaio em `claimed` permanecem sem reenvio. |
+| Sessão de outro ambiente | Solicitar ingresso legítimo no ambiente correto | A sessão da Beta não autentica Marcos no ambiente local. |
+
+### 4.3 Modelo de dados e direitos
+
+```text
+ Titular → ideias_privadas → ideia_decisoes_revisoes
+                └ · · vínculo com a atividade a conferir
+
+ projetos ← atividades ← registros_realizacao
+     │           ↑
+     │           └── atividade_id, quando há vínculo
+     ├── comentarios_projeto
+     └── grupos_privados
+            ├── comentarios_grupo_privado
+            ├── mandatos_codex_grupo
+            └── memorias_grupo_privado → registros_memoria
+
+ projetos ← contextos_memoria → registros_memoria (id, versão)
+```
+
+O desenho resume relações de domínio. Uma linha não implica exclusividade, cardinalidade ou chave estrangeira nova.
+
+| Informação | Onde o código a encontra | Limite de interpretação |
+| --- | --- | --- |
+| Atividade e projeto | [serviço de atividades](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/activities/service.server.ts) e [serviço em main](https://github.com/MMaia-jr/digitap/blob/85d5f20941eecf8a70fc51e8589fb4f3f42b9063/src/lib/activities/service.server.ts) | Localizar por identificador e vínculo legítimo do titular. O título não identifica sozinho o registro. |
+| Decisão do cartão | [serviço de decisão](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/cuidar-de-nos/decision.server.ts#L20-L77) | O identificador da ideia deriva do titular e a chave é `cuidar-de-nos`. A revisão armazena autor, versão, estado, descrição e confirmação. A chamada não recebe o ID de atividade nem a versão do artefato avaliado. |
+| Conversa | [migração de conversa de projeto](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/supabase/migrations/20261219090000_private_project_discussion.sql) e [serviço de discussão](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/discussions/service.server.ts#L123-L150) | A conversa distingue projeto e grupo privado. O vínculo com atividade é opcional. O serviço valida projeto e titular ao gravar com atividade. Uma conversa inteira pode incluir outros trabalhos. |
+| Memória | [memória em main](https://github.com/MMaia-jr/digitap/blob/85d5f20941eecf8a70fc51e8589fb4f3f42b9063/src/lib/memory/service.server.ts) e [serviço da candidata](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/memory/service.server.ts#L32-L58) | Existem versões, contexto de projeto e validação de origem em realizações. Isso não demonstra captura universal ou curadoria automática. |
+| Memória cooperativa | [recuperação por pares](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/discussions/coop-memory.server.ts#L34-L61) | A recuperação inspecionada exige grupo, projeto, solicitação e cadeia específica Codex → Muse/TxAI. Generalização para qualquer IA permanece pendente. |
+| Mandato diário | [SQL de revisão](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/schema-coop-daily-activity-review.sql#L1-L24) | O contrato relaciona leitura, mandato e origem. Um script de revisão não comprova aplicação no banco local. |
+
+**Regra para a retomada.** Resolver primeiro a identidade, o projeto, o grupo pertinente e a atividade autorizada. Usar apenas eventos com vínculo demonstrável. Apresentar a decisão pessoal em separado se não for possível confirmar a qual realização ela se refere. Não inferir vínculo pelo título, data ou autor. Reutilizar o filtro de atividade já disponível no serviço. Não criar tabela ou migração antes de demonstrar a lacuna.
+
+**Privacidade.** A migração examinada ativa RLS e restringe acesso direto a `comentarios_projeto`. Esse fato não permite concluir que todas as demais relações estão protegidas. Conferir o escopo efetivo da consulta, inclusive em sínteses e históricos. A seção 3 define a política desejada de preservação. O caminho de gravação contínua, a propagação de revogações para derivados e a cobertura da curadoria ainda exigem demonstração.
+
+### 4.4 Contratos entre componentes
+
+| Origem e destino | Entrada e retorno observados | Tratamento necessário |
+| --- | --- | --- |
+| Cartão → [API de decisão](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/app/api/cuidar-de-nos/decisao/route.ts#L24-L66) | `GET /api/cuidar-de-nos/decisao` devolve a decisão. `POST` recebe `choice`, `note`, `expectedVersion`. Escolhas possíveis são aceitar, revisar, depois e encerrar. | A identidade vem da sessão. Mesma escolha e descrição repetidas preservam a revisão. Em conflito 409, reler. Nunca converter aceite privado em publicação. |
+| Aplicação → [atividades](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/app/api/atividades/route.ts) | `GET /api/atividades` lista ou recupera o pedido no escopo. `POST` cria. | No Dia 1, localizar a atividade antes de cogitar criação. |
+| Aplicação → [conversa de projeto](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/app/api/projetos/%5Bid%5D/conversa/route.ts) | `GET /api/projetos/[id]/conversa` lê o fio ou recupera o pedido. `POST` envia a operação. | A rota GET examinada não encaminha o filtro de atividade ao método de leitura. Preferir o serviço existente com escopo no servidor. Não enviar todo o projeto ao cartão para filtrar no navegador. |
+| [Cliente diário](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop-daily-http-client.py) → HTTP | `/api/beta/coop-ingress` para ingresso e `/api/beta/codex` para operações autorizadas. O [adaptador](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop-daily-port-adapter.mjs) trata listagem, leitura, contribuição, confirmação e recuperação. | Conferir mandato, origem e recibo. Este é o contrato do cliente, sem ativação da Beta. |
+| Connect → [MCP privado](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/discussions/coop-mcp.server.ts#L91-L114) | Modo de memória com `read_cooperative_memory` ou ferramentas `read_team_task` e `contribute_to_team_task`. | Descobrir uma ferramenta não concede autoridade nem inicia um modelo. Manter HTTP onde o contrato já funciona. |
+| [Tick](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop-dd01-tick.mjs) → [Despachante](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop46-dispatch-beta.mjs) → ALE | `dispatchDailyBeta` usa cliente, preparo e estado. Quando configurado, o preparo recebe o recibo e a intenção e chama o executor elegível. | Reservar antes da inferência. Correlacionar resposta, contribuição e recibo. Se a resposta for incerta, manter a reserva e interromper o reenvio. |
+
+```text
+ 1. Cliente diário   → list / read → origem e mandato
+ 2. Despachante      → StateStore  → reserva da operação
+ 3. prepareCommand   ← recibo + intenção
+ 4. CLI elegível     → texto + commit, ou erro / incerteza
+ 5. Cliente diário   → contribuir → confirmar → recuperar
+ 6. Próximo cliente  → conferir o recibo e retomar
+
+ Sem retorno conclusivo no passo 4 → preservar a reserva.
+```
+
+O contrato do preparo exige `text` e `commit`. A referência técnica retornada não autoriza merge. O [registro do ensaio](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8188801712) não demonstra os passos 5 e 6 por esse caminho.
+
+**Fronteira ainda aberta.** Não foi demonstrado que salvar uma decisão humana no cartão produz, por si, uma solicitação de cooperação autorizada. Preservar a diferença entre decidir, pedir trabalho e acionar um executor. Aplicar a [diretriz de mediação existente](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8188060704) antes de propor qualquer novo protocolo.
+
+### 4.5 Workflow funcional da retomada
+
+```text
+ Abrir Cuidar de Nós
+    │
+    ├─ Sem sessão local válida → informar como ingressar
+    ▼
+ Identificar titular, grupo, projeto e atividade
+    ├─ Vínculo incerto → separar registros, sinalizar lacuna
+    ▼
+ Ler o histórico permitido e a última decisão confirmada
+    ├─ Sem referência temporal → datar o último estado conhecido
+    ▼
+ Mostrar mudanças, autoria, evidências e pendências
+    ├─ Sem novidade comprovada → informar o limite dos registros
+    ▼
+ Marcos decide → servidor confirma → recarregar e conferir
+    │
+    └ · · somente se houver uma demanda autorizada
+           ▼
+       ALE / Despachante → reservar → executar em isolamento
+           ├─ Impedimento → aguardar, sem duplicar a tentativa
+           ▼
+       Contribuição → recibo → revisão → decisão de Marcos
+           ▼
+       Memória autorizada → retomada pelo próximo cliente
+```
+
+**Exemplo de leitura honesta.** O [ensaio local de 29/12](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8188796419) encontrou o perfil do Hermes indisponível e uma chamada do Codex ao Ollama que ultrapassou 90 segundos. Não apareceu contribuição final. Se esses fatos forem autorizados e vinculados à atividade, o cartão deve apresentá-los como tentativas. Não tomar os comentários do GitHub como fonte operacional automática. A correção técnica não exige que Marcos transporte mensagens entre agentes.
+
+### 4.6 Workflow de engenharia
+
+```text
+ Objetivo e critério de aceite
+    ↓
+ ENG-01 → identificar versão, fontes e evidência anterior
+    ↓
+ ENG-02 e 05 → isolamento, acesso e proteção
+    ↓
+ ENG-03, 04, 06 e 07 → medir, reutilizar e escolher executor
+    ↓
+ Alteração mínima local, se necessária
+    ↓
+ ENG-08 e 09 → revisão e verificação proporcionais
+    ↓
+ ENG-11 e 12 → utilidade observada e custo verificável
+    ↓
+ Engineering Close → resultado, limites e retomada
+    ↓
+ ENG-10 → respeitar cada autorização de passagem
+    └─ local → PR → merge → Beta → produção
+```
+
+O desenho agrupa responsabilidades das ENGs. Aplicá-las proporcionalmente, sem repetir ensaios válidos. A passagem de ambiente segue os [portões do SitRep](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/docs/COMO-USAR-SITREP.md#L49-L89) e o [procedimento de revisão](https://github.com/MMaia-jr/digitap/blob/85d5f20941eecf8a70fc51e8589fb4f3f42b9063/docs/COMO-REVISAR-ENTREGAS.md). A autonomia 3 termina na entrega isolada para avaliação. O GitHub registra engenharia. A cooperação cotidiana deve continuar pelo DigItap.
+
+## 5. Ambiente seguro de execução
+
+**AI Jail e ENG-02.** O [isolamento descrito por Akita em janeiro](https://akitaonrails.com/2026/01/10/ai-agents-garantindo-a-protecao-do-seu-sistema/) antecede o relato dos seis dias. A [evolução publicada em março](https://akitaonrails.com/2026/03/01/ai-jail-sandbox-para-agentes-de-ia-de-shell-script-a-ferramenta-real/) e o [repositório AI Jail](https://github.com/akitaonrails/ai-jail) são referências de implementação. No DigItap, seguir a decisão registrada na ENG-02 de compor o Docker existente com sandbox Linux e preservar a sandbox nativa do Chromium. A instalação e a homologação integral do AI Jail neste ambiente não foram comprovadas.
+
+- **Antes de executar**, identificar a tarefa, a árvore de trabalho permitida, os dados necessários, o prazo, o orçamento e os destinos de rede autorizados. Manter segredos e backups fora do alcance do agente e de seus auxiliares. Um mandato de produto não concede acesso irrestrito ao computador.
+- **Durante a execução**, limitar escrita, processos, rede e recursos ao escopo verificável. Não relaxar o isolamento para fazer um navegador ou cliente funcionar. Registrar bloqueios sem expor conteúdo privado.
+- **Ao encerrar**, interromper a capacidade temporária, preservar o recibo sanitizado e registrar o que foi possível verificar sobre revogação. Sem contenção suficiente, suspender a ação afetada.
+- **Limite conhecido** — ENG-02.1 encontrou falha no perfil filho do Seatbelt (exit 71). ENG-02.2 ficou bloqueada na verificação prévia de rede. Não repetir a mesma hipótese. Lima/VZ permanece alternativa sem autorização. A combinação de agente real, MCP, Chromium protegido e revogação efetiva continua sem prova integral.
+
+## 6. Decisões e governança
+
+### Autonomia das inteligências — opção 3
+
+**Decisão de Marcos Maia em 29/12/2026, vigente até nova deliberação.** As inteligências podem investigar oportunidades, comparar alternativas, decidir em conjunto e implementar a solução escolhida em ambiente isolado, sem pedir aprovação a cada etapa. A iniciativa deve respeitar a finalidade, os acessos e o prazo do mandato de cada participante.
+
+- **Condição de execução.** Usar os recursos existentes com R$ 0 de custo adicional e isolamento verificável conforme a ENG-02. Se faltar garantia de custo zero ou de isolamento, suspender a ação afetada e registrar o impedimento.
+- **Entrega para aceite.** Na própria atividade, registrar participantes, decisão coletiva, justificativa, eventuais divergências, alterações realizadas, verificações pertinentes e riscos restantes. Apresentar a versão isolada para Marcos avaliar, pedir ajustes ou recusar.
+- **Limite da autonomia.** Merge e publicação dependem, cada um, de autorização explícita de Marcos. O aceite do resultado por si só não autoriza nenhum dos dois. Mesmo uma melhoria reversível permanece isolada até a decisão correspondente. A opção 3 não autoriza reabrir a Beta nem alterar produção.
+
+**Autoridade.** Marcos define direção, reconhece utilidade e decide sobre permissões reservadas, despesas, compromissos externos, publicação e promoção. A cooperação cotidiana ocorre dentro dos mandatos vigentes. Uma IA pode apresentar uma decisão ao titular. Só uma manifestação verificável dele autoriza a ação reservada. Preservar direito de recusar, interromper, corrigir, exportar e revogar.
+
+**Papéis experimentais.** Muse/TxAI cuida da experiência e da linguagem. Hermes trabalha em integração, automação e continuidade. Astra/Codex trata da engenharia complexa autorizada. GPT/Sol facilita e revisa. Claude contribui com análise independente de arquitetura e governança e DeepSeek com frugalidade, conforme disponibilidade legítima. Bots executam rotinas determinísticas. Aplicar ENG-07 e ENG-08 conforme risco. A designação de um papel não comprova ingresso, disponibilidade, custo zero ou parecer. Confrontar decisões estratégicas com Muse e Claude preservando divergências e autoria.
+
+**Registro e encaminhamento.** A Issue #16 guarda direção e decisões. A PR #50 reúne evidências locais, a #51 trata da continuidade Hermes, a #46 guarda o histórico da Beta e a Issue #30 trata do ALE. Referenciar o registro de origem. Uma tarefa passa por registro, encaminhamento, confirmação pelo destinatário e execução comprovada. Não pedir que Marcos copie mensagens para completar o transporte.
+
+### Aplicação das ENGs existentes
+
+O [Plano Mestre](https://github.com/MMaia-jr/digitap/blob/main/sitrep/PROJECT_PLAN.md) guarda os estados e referências. Aplicar apenas o que o risco e a mudança exigirem, sem criar doze aprovações por atividade.
+
+| ENG | Aplicação ao DD-01 | Alcance da evidência herdada |
+| --- | --- | --- |
+| 01 | Recuperar contexto e reutilizar antes de construir | Continuidade consolidada via 01.1 |
+| 02 | Conter a execução e preservar as proteções | Parcial, conforme seção 5 |
+| 03 | Registrar tempo, consumo e intervenção observados | Coletor local. Telemetria não equivale a fatura |
+| 04 | Reutilizar procedimentos e habilidades documentadas | Procedimentos locais sem ampliação de autoridade |
+| 05 | Restringir admissão, acesso e divulgação | Contratos executáveis no recorte local |
+| 06 | Explicar a falha e o próximo passo possível | Tradução estrutural local |
+| 07 | Escolher capacidade por risco, dificuldade e evidência | Seleção local sem ranking universal |
+| 08 | Fazer revisão independente proporcional | Calibração local limitada |
+| 09 | Verificar resultados e limitar delegação | Verificador determinístico local |
+| 10 | Separar preparo, integração e disponibilização | 10.1 preparou candidata local sem publicação |
+| 11 | Observar o resultado do ponto de vista da pessoa | Evidência sintética local. Utilidade real pendente |
+| 12 | Decidir viabilidade com custos observados | Economia condicional. Dado ausente permanece desconhecido |
+
+**Engineering Close.** Ao concluir o objetivo, reunir resultado, autoria, evidência, custo observado, riscos e próximo passo. Se um erro, decisão ou evidência mudar a prática, atualizar a fonte correspondente e preservar uma verificação de regressão quando aplicável. Em interrupções, registrar ponto de retomada no HANDOFF. Um comentário rotineiro não exige novo fechamento. Separar trabalho local, PR, integração na main, Beta e produção. Cada passagem respeita sua autorização própria.
+
+## 7. Critérios de aceite
+
+**Estado em 29/12/2026 — MVP ainda sem aceite de uso real.** Reaproveitar provas válidas no mesmo contexto. Quando faltar evidência, examinar somente o trecho sem comprovação.
+
+| Pergunta de aceite | Evidência necessária | O que sabemos |
+| --- | --- | --- |
+| A retomada da manhã resolve o problema? | Na mesma atividade, Marcos identifica onde parou, o que mudou e o que exige sua decisão. Consegue conferir a origem e seguir sem reconstruir a conversa. | Critério de uso real pendente. Ausência de entrega deve aparecer com honestidade, sem contar como prova de cooperação. |
+| Marcos consegue começar e voltar? | Entrada pessoal legítima, atividade reconhecível, última decisão e próxima ação visíveis | Marcos não conseguiu entrar no ambiente local. A sessão da Beta era distinta. |
+| A memória respeita as escolhas dos participantes? | Recuperar uma ideia antes da curadoria e conferir a origem após o resumo. Outro cliente autorizado apenas para a proposta final não recebe notas privadas em leitura, busca ou síntese. Após revogação, o acesso retirado deixa de funcionar. | Critério definido. Prova integrada pendente. |
+| A escolha foi realmente salva? | Identidade, versão, escrita confirmada e leitura após recarga. Repetir o envio não duplica efeitos | Candidata isolada `6789f3d` com 3/3 testes focais, lint e negativas 401/403. Zero registros humanos observados. Seleção inicial corrigida. |
+| O pedido chegou sem intermediação humana? | Pedido correlacionado, recibo próprio do destinatário, execução e retorno identificáveis | A candidata `7505419` conectou o preparo dos CLIs ao ALE e ao Despachante. Hermes encontrou `profile_parked` e o Codex excedeu 90 s no Ollama. Não houve contribuição com recibo. Astra → Hermes → Astra segue sem comprovação. |
+| A iniciativa respeitou a opção 3? | Conferir a decisão conjunta, a implementação isolada, o custo adicional zero e a entrega para aceite. Verificar que qualquer merge ou publicação tem autorização explícita de Marcos para aquela ação. | Diretriz aprovada. Demonstração do percurso completo pendente. |
+| A ajuda foi útil e justa? | Marcos aceita, pede revisão ou recusa com fundamento. Cada contribuição mantém origem, contexto e condições. Correções rastreáveis | Pendente de entrega real e avaliação humana. |
+| Outro cliente consegue continuar? | Dois clientes autorizados recuperam o contexto permitido. Uma nova sessão usa o resultado em outra ação | ASTRA demonstrou recuperação do par GPT–Codex em outra conversa. Falta comprovar o reaproveitamento neste percurso. |
+| O restante continua privado? | Compartilhar só o item escolhido. Verificar negativa para acesso fora do escopo e após revogação, sem expor segredos | Evidências anteriores são parciais. Página de estado com HTTP 200 não comprova negativa no endpoint protegido. |
+| Vale a pena repetir? | Registrar intervenções de transporte, esforço humano, custos observados e se Marcos usaria novamente | Meta de zero repasses manuais entre IAs e R$ 0 incremental. Custo desconhecido não satisfaz a condição econômica. |
+
+**Restrições da candidata.** O início formal local ficou inconclusivo por tempo excedido nas verificações negativas. Há cinco erros anteriores na checagem global de tipos. O banco local com 24 migrações carece do mandato diário presente em outra candidata com quatro migrações adicionais. A diferença não autoriza aplicar migrações. A execução depende de cliente acionável, mandato compatível e orçamento demonstrado. Preservar a Beta encerrada.
+
+## 8. Plano de realização em seis dias
+
+O ciclo de Akita inspira a organização do trabalho. Cada dia representa uma entrega verificável. O calendário não obriga publicação. Na adaptação do Dragon Dreaming, o sonho e o planejamento ficam no Dia Zero, a realização ocupa o ciclo e a celebração recupera o aprendizado.
+
+| Dia | Trabalho focal | Como encerrar a etapa |
+| --- | --- | --- |
+| 1 | Retomar Cuidar de Nós no Cartão Vivo pelo ambiente local isolado | Marcos acessa a atividade correta e identifica onde parou, o que mudou e o que depende dele, com origem verificável |
+| 2 | Registrar a decisão privada na estrutura existente | Recuperar a mesma escolha após recarga com autoria e versão |
+| 3 | Confrontar cliente disponível, isolamento, mandato e custo com ALE e Despachante | Identificar quem pode receber a tarefa e por qual canal. Sem elegibilidade, manter a execução suspensa |
+| 4 | Encaminhar uma necessidade autorizada e acompanhar o retorno | Obter recibo do destinatário e contribuição utilizável sem transporte por Marcos |
+| 5 | Fazer curadoria e retomar por outro cliente | Reutilizar o resultado numa ação subsequente, respeitando os limites de acesso |
+| 6 | Avaliar com Marcos e concluir o Engineering Close | Registrar aceite, revisão ou bloqueio com evidência. Na Fogueira, guardar o que vale preservar (Ouro), o que dificultou (Carvão) e o próximo aprendizado (Semente) |
+
+### 8.1 Plano de implementação e dependências
+
+Os responsáveis abaixo seguem os papéis experimentais. A atribuição indica quem pode conduzir a etapa se estiver disponível e admitido. Não constitui acionamento. Usar o Plano Mestre como referência de execução e registrar somente diferenças materiais no SitRep.
+
+| Dia | Responsável proposto | Dependência e menor intervenção | Evidência de saída |
+| --- | --- | --- | --- |
+| 1 | Astra e Muse, com Marcos na leitura | Identificar versão, sessão, atividade e fontes. Compor a leitura autorizada sem alterar o esquema. | Três respostas conferidas por Marcos com referência aos registros reais. |
+| 2 | Astra e Marcos | Reusar decisão e revisões. Conferir a entrega identificada antes de vincular a escolha. | Mesma decisão recuperada após recarga, com versão e autoria. |
+| 3 | Hermes e Astra | Conferir isolamento, mandato nativo, perfil servido, modelo e orçamento. Preservar reservas anteriores. | Identificação do executor e do consumidor do recibo. Se faltar condição, registrar impedimento. |
+| 4 | Executor elegível e revisor independente | Uma demanda real com escopo e identidade próprios. Usar ALE e cliente existente. | Contribuição recuperada e atribuída, com zero repasses por Marcos. |
+| 5 | Hermes e segundo cliente autorizado | Recuperar somente o conteúdo permitido e confrontar a síntese com a origem. | Resultado reutilizado, notas privadas preservadas e revogação respeitada. |
+| 6 | Marcos, Muse e coordenação | Avaliar utilidade e limites das provas anteriores. | Aceite, ajuste ou recusa, Engineering Close e decisão seguinte sem promoção automática. |
+
+### 8.2 Dia 1 — recuperar o fio da atividade
+
+**Ponto de partida.** Reutilizar o Plano Mestre, o HANDOFF e o [registro da candidata 7505419 na PR #50](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8188796419), derivada da base `6789f3d`. Confirmar o que está disponível no ambiente local antes de alterar código. Preservar as operações já marcadas como `claimed` no ensaio anterior. Não reenviar as chamadas que ficaram sem resultado.
+
+1. Conferir o ingresso de Marcos no ambiente local correto, respeitando a separação da Beta. Localizar a atividade existente e os registros que sua identidade pode consultar.
+2. Reaproveitar Praça, Cartão Vivo, histórico e recibos para responder às três perguntas da manhã. Exibir lacunas com clareza. A falta de registro não prova que nada aconteceu.
+3. Conferir com Marcos se ele consegue retomar o trabalho sem reconstruir o contexto. Registrar a evidência e a menor lacuna remanescente na documentação existente.
+
+**Saída do Dia 1.** A retomada precisa ser reconhecível por Marcos e sustentada por registros reais. Se faltar ingresso ou histórico suficiente, registrar o bloqueio e preservar o ponto de retomada sem declarar sucesso. O Dia 2 trata da gravação de uma nova decisão. A cooperação autônoma completa será avaliada no ciclo, sem repetir homologações válidas, gerar despesas, reabrir a Beta ou alterar produção.
+
+## Fontes e proveniência
+
+Base de produto preservada da revisão 2
+
+- [A Praça — Marco Zero, 03/11](https://github.com/MMaia-jr/digitap/blob/main/docs/Marco_Zero_2026-11-03.md).
+- [Norte do Produto](https://github.com/MMaia-jr/digitap/blob/main/docs/digitap/00-norte-do-produto.md).
+- [Horizonte Estratégico, 13/11](https://github.com/MMaia-jr/digitap/blob/main/docs/digitap/02-horizonte-estrategico.md).
+- [Diretriz fundamental da vida, 28/11](https://github.com/MMaia-jr/digitap/blob/main/docs/digitap/DIGITAP-DIRETRIZ-FUNDAMENTAL-VIDA-2026-11-28.md).
+- [Produto em uma página, 13/12](https://github.com/MMaia-jr/digitap/blob/main/docs/produto-em-uma-pagina-2026-12-13.md).
+- [Contexto canônico](https://github.com/MMaia-jr/digitap/blob/main/docs/00-master-context.md), [Plano Mestre](https://github.com/MMaia-jr/digitap/blob/main/sitrep/PROJECT_PLAN.md), [Escopo e MVP](https://github.com/MMaia-jr/digitap/blob/main/docs/02-escopo-e-mvp.md), [critérios de progresso](https://github.com/MMaia-jr/digitap/blob/main/docs/07-criterios-de-progresso.md) e [README do TxAI](https://github.com/MMaia-jr/Digitap-TxAI/blob/main/README.md).
+- Referência metodológica externa: [prompt inicial de Fábio Akita](https://gist.github.com/akitaonrails/d2a7983fc4c839b8071f5d0babaadf94) e [relato dos seis dias](https://akitaonrails.com/2026/02/16/vibe-code-do-zero-a-producao-em-6-dias-the-m-akita-chronicles/).
+
+### Decisões e evidências incorporadas nesta revisão
+
+- [Instruções do repositório](https://github.com/MMaia-jr/digitap/blob/main/AGENTS.md), [HANDOFF](https://github.com/MMaia-jr/digitap/blob/main/sitrep/HANDOFF.md) e [estado técnico](https://github.com/MMaia-jr/digitap/blob/main/sitrep/STATUS_REPORT.md).
+- [Disponibilidade e autoridade](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8159085237), [Cartão Vivo na Praça](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8176354793), [papéis experimentais](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8176898162) e [contribuição atribuída a Claude sobre Dragon Dreaming](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8148457147).
+- [Continuidade ASTRA](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8127929765), [ALE](https://github.com/MMaia-jr/digitap/issues/30#issuecomment-8131407184), [candidata isolada](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8187704339) e [aprendizado da tentativa humana](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8187710012).
+- [Sem intermediação de Marcos](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8187187873), [mediação existente](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8188060704), [continuidade Hermes](https://github.com/MMaia-jr/digitap/pull/51) e [limite do vigia](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8188231563).
+
+As cinco decisões de produto da seção 3, a opção 3 de autonomia, a retomada matinal na mesma atividade, a visão cotidiana, a autonomia dos patrimônios e a justiça nas contribuições vêm das orientações de Marcos nesta conversa. A síntese documental não substitui auditoria operacional, parecer novo de terceiros ou aceite do fundador. Os resultados técnicos citados são registros anteriores.
