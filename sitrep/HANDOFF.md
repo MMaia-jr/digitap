@@ -1,3 +1,7 @@
+## DD-01 — retomada pelo kit Hermes, 29/12/2026
+
+Oito commits `11925c1..b3b9844` foram integrados por cherry-pick à candidata técnica isolada; PR #51 documental intocada. Páginas Praça/Cartão Vivo/Cuidar de Nós servidas localmente com HTTP 200; decisão continua não registrada. Evidência e limites em [consumo do kit](../review-artifacts/dd01-vivo/astra-kit-consumption.md). Próxima ação: verificar perfil local de auth/Supabase e, quando legitimamente disponível, confirmar persistência pelo fluxo existente. A página não substitui esse fluxo. Sem Beta/produção/merge/deploy.
+
 ## Retomada vigente — Fio da Meada (29/12/2026)
 
 Kit e exemplo de retomada adicionados em `f5138b2` (árvore `7c541ac33345a2e72846bb146f723b81011d122c`). O kit é view/prompt, não segundo Journal/motor; usa Status/Handoff/Project Plan/PRODUCT_STATUS, Journal/ALE/Despachante e patrimônio existentes. O exemplo registra o estado local do DD-01/Cartão Vivo: entrega parcial, sem Supabase/auth/banco local, sem prova de persistência, servidor desligado, sem navegador/visual/a11y; teste focal 1/1 PASS 3,74 s preservado, não repetido. Classificação `LOCAL_DELIVERY_PARTIAL`; DD-01 integral, IA autônoma, persistência no app e utilidade humana não declaradas. A próxima ação é usar o kit no início da próxima sessão com Marcos/AI, uma rodada, sem código/pessoas de fora; não é implementação. Close e manifesto seguem em `review-artifacts/dd01-vivo/fio-da-meada/`.

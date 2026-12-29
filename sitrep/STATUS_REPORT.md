@@ -1,3 +1,7 @@
+## DD-01 — candidato técnico integrado, 29/12/2026
+
+O Cartão Vivo Hermes está integrado localmente em branch Astra isolada. Três páginas servidas HTTP 200; decisão humana e persistência ainda NÃO DEMONSTRADAS. [Evidência](../review-artifacts/dd01-vivo/astra-kit-consumption.md); retomada no [HANDOFF](HANDOFF.md).
+
 ## Estado vigente — Fio da Meada (29/12/2026)
 
 Kit, exemplo e metaprompt de retomada adicionados em `f5138b2` (árvore `7c541ac33345a2e72846bb146f723b81011d122c`). Artefatos de estudo/protocolo, não app/motor/segundo Journal. O exemplo registra o estado local do DD-01/Cartão Vivo: entrega parcial, sem Supabase/auth/banco local, sem prova de persistência, servidor desligado, sem navegador/visual/a11y; teste focal 1/1 PASS 3,74 s preservado, não repetido. `LOCAL_DELIVERY_PARTIAL`; DD-01 integral, IA autônoma, persistência no app e utilidade humana não declaradas. Próxima ação: usar o kit no início da próxima sessão com Marcos/AI, uma rodada, sem código/pessoas de fora; não é implementação. Close/manifesto/verification em `review-artifacts/dd01-vivo/fio-da-meada/`.
