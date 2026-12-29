@@ -102,6 +102,28 @@ credencial ou fronteira depende da autorização correspondente.
 - Não escalar só pela confiança declarada, duração ou quantidade de tokens.
   Reutilizar resultado aceito, não executar de novo com modelo maior por rotina.
 
+## Economia por resultado aceito (ENG-01/07/09)
+
+**Qual é a menor capacidade computacional que entrega este resultado com
+qualidade verificável?** Considere o ciclo inteiro, inclusive contexto,
+coordenação, revisão e retrabalho. Preserve os critérios de aceite, a segurança
+e a revisão independente exigida pelo risco.
+
+- Comece pelo instrumento determinístico existente. Quando for preciso julgamento,
+  prefira um executor com contexto focal. Antes de delegar trabalho adicional,
+  indique no contrato existente a dúvida ou o risco distinto, a evidência esperada
+  e por que o ganho justifica consumir mais recursos. Evite duplicar leituras.
+- Prazo de execução e orçamento de uso são limites distintos. Mesmo sem despesa
+  adicional, a franquia é finita. Combine o limite de esforço e a condição de
+  parada antes de ampliar o trabalho. Sem telemetria, limite o escopo e as
+  delegações opcionais. Se faltar capacidade para uma verificação obrigatória,
+  preserve o checkpoint e registre a pendência sem declarar aceite.
+- Na Fogueira, compare entregas equivalentes com o mesmo critério de qualidade.
+  Use o Engineering Close existente para distinguir trabalho determinístico,
+  inferência, intervenção humana, retrabalho e consumo atribuível. Uma queda
+  no saldo compartilhado não permite atribuir consumo a um agente específico.
+  Mantenha desconhecidos como `null`. Reavalie a escolha no próximo reúso.
+
 ## Medir resultado aceito
 
 Registrar consumo de todas as tentativas e revisão/correção/escalonamento quando
