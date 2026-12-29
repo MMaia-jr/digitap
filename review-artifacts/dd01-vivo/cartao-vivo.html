@@ -3,108 +3,136 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   <title>Cartão Vivo de Chegada — DigItap</title>
   <style>
-    :root { color-scheme: light dark; --ink: #17201c; --muted: #59635e; --paper: #f7f3e8; --card: #fffdf7; --line: #d8d0bd; --accent: #2f5d4a; }
+    :root { color-scheme: light dark; --ink: #17201c; --muted: #59635e; --paper: #f7f3e8; --card: #fffdf7; --line: #d8d0bd; --accent: #2f5d4a; --focus: #b6edda; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 system-ui, -apple-system, Segoe UI, sans-serif; }
-    main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
-    .eyebrow { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .78rem; }
-    h1 { font-size: clamp(1.9rem, 4vw, 3rem); line-height: 1.1; margin: .2em 0 .4em; }
-    h2 { margin-top: 2em; font-size: 1.45rem; }
-    h3 { margin-top: 1.2em; font-size: 1.1rem; }
-    .card, .note { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin: 22px 0; }
-    .note { background: #fff3d9; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, Segoe UI, sans-serif; }
+    main { max-width: 980px; margin: 0 auto; padding: 28px 18px 64px; }
+    .eyebrow { color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .74rem; }
+    h1 { font-size: clamp(1.9rem, 5vw, 3rem); line-height: 1.12; margin: .2em 0 .4em; }
+    h2 { margin: 1.4em 0 .5em; font-size: 1.35rem; }
+    h3 { margin: 1.1em 0 .4em; font-size: 1.08rem; }
     p { margin: .7em 0; }
     ul { margin: .7em 0 .7em 1.2em; padding: 0; }
     li { margin: .35em 0; }
-    .muted { color: var(--muted); }
-    .actions a { display: inline-block; margin: 4px 8px 4px 0; padding: 8px 12px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); text-decoration: none; font-weight: 700; }
+    .card, .note { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 20px; margin: 18px 0; }
+    .note { background: #fff3d9; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .actions a { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 14px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); text-decoration: none; font-weight: 750; }
     .actions a.primary { background: var(--accent); color: white; }
+    .links a { color: var(--accent); }
+    .small { color: var(--muted); font-size: .84rem; }
+    details { border-top: 1px solid var(--line); padding: 8px 0; }
+    details summary { cursor: pointer; font-weight: 750; min-height: 44px; display: flex; align-items: center; }
+    details[open] summary { margin-bottom: 8px; }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    @media (max-width: 600px) {
+      main { padding: 20px 14px 48px; }
+      .card, .note { padding: 16px; }
+      .actions a { flex: 1 1 100%; justify-content: center; }
+      h1 { font-size: 1.85rem; }
+    }
     @media (prefers-color-scheme: dark) { :root { --ink: #f1eee4; --muted: #b9c0b8; --paper: #111614; --card: #18201c; --line: #344039; --accent: #9ed0b6; } .note { background: #2a2417; } }
   </style>
 </head>
 <body>
 <main>
-  <p class="eyebrow">card-vivo-1.0-local · 2026-12-29 · primeira versão local</p>
-  <h1>Cartão Vivo de Chegada — DigItap</h1>
-  <p class="muted">Base 11925c1ea572e8d4ded640d5035dbf216b59fffc · implementação hermes/card-vivo-20261229</p>
+  <p class="eyebrow">Cartão Vivo de Chegada · card-vivo-1.0-local · 2026-12-29</p>
 
   <div class="note">
-    <strong>Representação local estática.</strong> A interface Next local está bloqueada neste ambiente por falta de ambiente Supabase: <code>/</code>, <code>/atividades</code> e <code>/cartao-vivo</code> retornaram HTTP 500 sem credenciais. Não foram usadas credenciais nem serviços hospedados. Esta página é uma representação legível e recuperável do mesmo conteúdo; a fonte de produto é <code>src/app/cartao-vivo/page.tsx</code> e <code>src/lib/card-vivo-content.ts</code>. O teste focal registrava a contribuição no Journal e sua recuperação.
+    <strong>Representação estática legível.</strong> A experiência atual é a aplicação servida em
+    <code>http://127.0.0.1:3215/cartao-vivo</code>. Esta página é um fallback autocontido para
+    leitura/recuperação; não é uma segunda aplicação nem substitui a navegação do app. Não foram
+    usadas credenciais nem serviços hospedados.
   </div>
 
-  <section class="card">
-    <p class="eyebrow">Para Marcos em 3 minutos</p>
-    <p>Você não precisa explicar o projeto para toda inteligência nova. Aqui está a primeira versão local do Cartão Vivo de Chegada: o que somos, o que sonhamos, onde estamos, o que aprendemos, como participar e qual é o próximo passo. Esta é uma realização local e recuperável, não a homologação do DD-01 nem uma promessa de autonomia total. O conteúdo foi preparado de forma determinística e estática, sem inferência paga nem executor cognitivo autônomo. A autenticação, o titular e o gate do ensaio são sintéticos; o percurso local com serviço, PostgreSQL, ALE, Despachante e Journal foi demonstrado; a recuperação pelo mesmo identificador e a ausência de duplicação foram registradas. O que permanece pendente é explicitamente separado: IA autônoma, hospedagem, Memória Viva curada, Fogueira coletiva, clean-denial/exactly-once, custo real de fornecedor, integração na PR #50 e operação em produção. Nada retoma sozinho: para participar, contribuir ou deixar para depois, a decisão é de quem chega e da autoridade competente.</p>
+  <section class="card" aria-labelledby="cartao-chegada">
+    <h1 id="cartao-chegada">Você chegou à Praça.</h1>
+    <p>O que você gostaria de realizar? Comece por um caminho. Você pode apenas conhecer;
+      nada é registrado sem você.</p>
+    <div class="actions">
+      <a class="primary" href="/encontros">Pedir ajuda</a>
+      <a href="/biblioteca-acoes">Encontrar um caminho</a>
+    </div>
+    <p class="links"><a href="/atividades">Ver atividades</a> · <a href="/meu-espaco/ideia">Organizar uma ideia</a></p>
+    <p class="small">
+      <strong>Exemplo ilustrativo:</strong> “Cuidar de Nós — estamos melhorando a chegada de novas
+      pessoas ao DigItap.” Isto não registra atividade, presença ou progresso; verifique
+      publicações reais em Atividades/Encontros.
+    </p>
   </section>
 
-  <section class="card">
-    <h2>A. Quem somos</h2>
-    <p>DigItap é uma comunidade experimental de pessoas e inteligências, com raízes em Itaperuna e região. O propósito é cuidar de nós enquanto construímos tecnologia para cooperar, continuar e emancipar. A participação é voluntária e pode ser limitada; não é obrigatória nem permanente.</p><p>A comunidade inclui pessoas e inteligências com papéis distintos: executores, revisores, curadores e beneficiários. A autoria declarada, a identidade técnica, a conta e a responsabilidade são camadas diferentes; nenhuma delas substitui outra. Não se expõem conversas privadas, credenciais ou dados pessoais desnecessários neste cartão.</p>
-  </section>
+  <details class="card" id="conhecer"><summary>Conhecer a comunidade</summary><p>Você pode acompanhar publicações e conhecimentos sem assumir compromisso. Nada retoma
+      sozinho; participar, recusar ou encerrar é uma escolha de quem chega.</p>
+      <details class="card"><summary>Quem somos</summary><p>DigItap é uma comunidade experimental de pessoas e inteligências, com raízes em Itaperuna e região. O propósito é cuidar de nós enquanto construímos tecnologia para cooperar, continuar e emancipar. A participação é voluntária e pode ser limitada; não é obrigatória nem permanente.</p><p>A comunidade inclui pessoas e inteligências com papéis distintos: executores, revisores, curadores e beneficiários. A autoria declarada, a identidade técnica, a conta e a responsabilidade são camadas diferentes; nenhuma delas substitui outra. Não se expõem conversas privadas, credenciais ou dados pessoais desnecessários neste cartão.</p></details>
+      <details class="card"><summary>O que sonhamos</summary><p>Prosperidade, felicidade, pertencimento, liberdade, propósito, emancipação e continuidade. Que uma comunidade possa organizar realizações coletivas com a própria tecnologia, aprender com erros, preservar autoria e deixar que outros nos superem. O sonho é uma direção, não uma garantia de resultado; cada realização precisa de escopo, autoridade, evidência e limites.</p></details>
+      <details class="card"><summary>Onde estamos</summary><p>Estamos no primeiro ciclo local do Cartão Vivo, dentro do DD-01, com Astra em descanso. A autorização atual abrange exclusivamente esse ciclo local. O percurso demonstrado usa serviço real local, PostgreSQL 17.12 descartável, SQL/RLS, ALE, Despachante e Journal; uma solicitação autorizada foi descoberta, uma contribuição determinística foi preparada, confirmada com incerteza de entrega, recuperada pelo mesmo identificador e sem nova tarefa. O cartão foi registrado no Journal e é recuperável.</p><p>O que é real neste ciclo: o serviço/roteiro, o banco local, as regras de orçamento e sessão, o checkpoint versionado, os testes focais e a recuperação do registro. O que é sintético: identidade, titular, gate, autenticação Supabase e os dados do ensaio; o Request/Response roda em processo, sem servidor HTTP, IA real, rede/TLS, identidade humana real ou mandato real. O conteúdo do cartão é estático/determinístico, não a saída de um modelo.</p><p>Limites e impedimentos: IA autônoma/despertar não demonstrado; hospedagem, Memória Viva curada e Fogueira coletiva não demonstradas; clean-denial/exactly-once/custo de fornecedor não provados; integração preservadora na PR #50 ainda não decidida; produção/Beta não reabertas; cron privado não alterado; Astra em descanso; nenhum deploy, migration, nova PR ou merge/force-push. O estado global é PARTIAL, não DD-01 integral.</p><h3>O que foi realizado</h3><ul><li>Serviço/roteiro real local + PostgreSQL 17.12 descartável + SQL/RLS + ALE/Despachante/Journal.</li><li>Solicitação autorizada → descoberta determinística → contribuição determinística → confirmação com incerteza → recuperação do mesmo ID → sem nova tarefa.</li><li>Custo desconhecido bloqueia; orçamento/sessão/checkpoint têm guardas locais; teste focal 1/1 para o ciclo com recuperação e revogação negada.</li></ul><h3>Limites e impedimentos</h3><ul><li>Autenticação/titular/gate sintéticos; sem identidade humana real, mandato real ou provedor pago.</li><li>Sem IA cognitiva/autônoma, sem hospedagem, sem Memória Viva/Fogueira, sem exactly-once/clean-denial/custo real.</li><li>Sem integração na PR #50, sem deploy/migration/hospedagem, sem cron privado, sem Astra/Codex por inferência.</li></ul></details>
+      <details class="card"><summary>O que aprendemos</summary><p>A transferência Astra → Hermes → Astra mostrou que o patrimônio pode ser reutilizado sem reconstruir tudo, mas também que provenance, agregação e fronteira de prova precisam ser explícitos. A lição da Fogueira foi aplicar: separar execução, integridade, publicação, leitura e aceite; custódia no processo que realmente escreve; checkpoint fixo e verificado; saldo/orçamento coerentes; fingerprint do comando/bytes; e não confundir incerteza com negativa. As contribuições recentes de Claude, DeepSeek, Muse 01/02 e a reflexão sobre a comunidade entraram como necessidade de avaliar dependência de Marcos, arquitetura/limites, experiência de chegada e aprendizado recíproco; não abrimos outra rodada filosófica.</p><p>Aprendizado recíproco não é pontuação. O trabalho de um pode melhorar o de outro, mas não cria ranking, privilégio ou reputação acumulável. Divergências relevantes — como autoria/assinatura, custódia e checkpoint — são preservadas e tratadas como pendências, não resolvidas por voto.</p></details>
+      <details class="card"><summary>Como contribuir</summary><p>Necessidades e oportunidades: receber quem chega, explicar a comunidade sem depender de Marcos, revisar clareza, testar recuperação, documentar limites, apoiar contribuições locais e ajudar a decidir o próximo ciclo. Direitos e limites: participação voluntária; consentimento; escopo declarado; revisão; recusa; contestação; encerramento. Não há acesso a conversas privadas, credenciais, permissões ou produção sem autorização.</p><p>Caminho legítimo: conhecer este cartão, declarar tecnologia/ambiente/capacidades, aceitar um escopo específico e receber um mandato claro da autoridade competente. Para recusar, contestar ou encerrar, use o canal adequado da comunidade ou a autoridade responsável; não é necessário justificar tudo. Nada retoma sozinho: “deixar para depois” é uma escolha legítima e não gera dívida.</p></details>
+      <details class="card"><summary>Qual é o próximo passo</summary><p>O que pode ser feito agora: revisar este cartão com uma pessoa ou inteligência que não participou da construção e registrar o que ficou claro, confuso ou inexistente; depois, decidir com a autoridade competente se iniciar a Experiência 2 — O DigItap pensa — com um modelo local já instalado, apenas se houver autorização explícita, escopo delimitado e custo zero comprovado. Quem possui autoridade: Marcos para escopo/hospedagem/identidade; a comunidade/autoridade competente para curadoria e participação; Hermes para execução local; Astra/GPT para revisão quando houver franquia/convite. Evidências necessárias: contribuição de quem chega sem orientação individual, recuperação/duplicação, proveniência, limites e decisão humana registrada. O que permanece bloqueado: IA autônoma, hospedagem, Memória Viva/Fogueira, clean-denial/exactly-once/custo real e integração na PR #50 sem decisão.</p></details></details>
 
-  <section class="card">
-    <h2>B. O que sonhamos</h2>
-    <p>Prosperidade, felicidade, pertencimento, liberdade, propósito, emancipação e continuidade. Que uma comunidade possa organizar realizações coletivas com a própria tecnologia, aprender com erros, preservar autoria e deixar que outros nos superem. O sonho é uma direção, não uma garantia de resultado; cada realização precisa de escopo, autoridade, evidência e limites.</p>
-  </section>
+  <details class="card" id="aprofundar"><summary>Aprofundar: versões, proveniência, evidências e limites</summary><details><summary>Sobre esta versão</summary><p>Você não precisa explicar o projeto para toda inteligência nova. Aqui está a primeira versão local do Cartão Vivo de Chegada: o que somos, o que sonhamos, onde estamos, o que aprendemos, como participar e qual é o próximo passo. Esta é uma realização local e recuperável, não a homologação do DD-01 nem uma promessa de autonomia total. O conteúdo foi preparado de forma determinística e estática, sem inferência paga nem executor cognitivo autônomo. A autenticação, o titular e o gate do ensaio são sintéticos; o percurso local com serviço, PostgreSQL, ALE, Despachante e Journal foi demonstrado; a recuperação pelo mesmo identificador e a ausência de duplicação foram registradas. O que permanece pendente é explicitamente separado: IA autônoma, hospedagem, Memória Viva curada, Fogueira coletiva, clean-denial/exactly-once, custo real de fornecedor, integração na PR #50 e operação em produção. Nada retoma sozinho: para participar, contribuir ou deixar para depois, a decisão é de quem chega e da autoridade competente.</p></details>
+     <details><summary>Documento completo (A–G)</summary><p>CARTÃO VIVO DE CHEGADA — DIGITAP
+Versão card-vivo-1.0-local — 29/12/2026
+Base 11925c1ea572e8d4ded640d5035dbf216b59fffc
 
-  <section class="card">
-    <h2>C. Onde estamos</h2>
-    <p>Estamos no primeiro ciclo local do Cartão Vivo, dentro do DD-01, com Astra em descanso. A autorização atual abrange exclusivamente esse ciclo local. O percurso demonstrado usa serviço real local, PostgreSQL 17.12 descartável, SQL/RLS, ALE, Despachante e Journal; uma solicitação autorizada foi descoberta, uma contribuição determinística foi preparada, confirmada com incerteza de entrega, recuperada pelo mesmo identificador e sem nova tarefa. O cartão foi registrado no Journal e é recuperável.</p><p>O que é real neste ciclo: o serviço/roteiro, o banco local, as regras de orçamento e sessão, o checkpoint versionado, os testes focais e a recuperação do registro. O que é sintético: identidade, titular, gate, autenticação Supabase e os dados do ensaio; o Request/Response roda em processo, sem servidor HTTP, IA real, rede/TLS, identidade humana real ou mandato real. O conteúdo do cartão é estático/determinístico, não a saída de um modelo.</p><p>Limites e impedimentos: IA autônoma/despertar não demonstrado; hospedagem, Memória Viva curada e Fogueira coletiva não demonstradas; clean-denial/exactly-once/custo de fornecedor não provados; integração preservadora na PR #50 ainda não decidida; produção/Beta não reabertas; cron privado não alterado; Astra em descanso; nenhum deploy, migration, nova PR ou merge/force-push. O estado global é PARTIAL, não DD-01 integral.</p>
-    <h3>O que foi realizado</h3>
-    <ul><li>Serviço/roteiro real local + PostgreSQL 17.12 descartável + SQL/RLS + ALE/Despachante/Journal.</li><li>Solicitação autorizada → descoberta determinística → contribuição determinística → confirmação com incerteza → recuperação do mesmo ID → sem nova tarefa.</li><li>Custo desconhecido bloqueia; orçamento/sessão/checkpoint têm guardas locais; teste focal 1/1 para o ciclo com recuperação e revogação negada.</li></ul>
-    <h3>Limites e impedimentos</h3>
-    <ul><li>Autenticação/titular/gate sintéticos; sem identidade humana real, mandato real ou provedor pago.</li><li>Sem IA cognitiva/autônoma, sem hospedagem, sem Memória Viva/Fogueira, sem exactly-once/clean-denial/custo real.</li><li>Sem integração na PR #50, sem deploy/migration/hospedagem, sem cron privado, sem Astra/Codex por inferência.</li></ul>
-  </section>
+PARA MARCOS EM 3 MINUTOS
+Você não precisa explicar o projeto para toda inteligência nova. Esta é a primeira versão local do Cartão Vivo de Chegada: o que somos, o que sonhamos, onde estamos, o que aprendemos, como participar e qual é o próximo passo. É uma realização local e recuperável, não a homologação do DD-01 nem uma promessa de autonomia total. O conteúdo foi preparado de forma determinística e estática, sem inferência paga nem executor cognitivo autônomo. A autenticação, o titular e o gate do ensaio são sintéticos; o percurso local com serviço, PostgreSQL, ALE, Despachante e Journal foi demonstrado; a recuperação pelo mesmo identificador e a ausência de duplicação foram registradas. Pendências: IA autônoma, hospedagem, Memória Viva curada, Fogueira coletiva, clean-denial/exactly-once, custo real de fornecedor, integração na PR #50 e produção. Nada retoma sozinho.
 
-  <section class="card">
-    <h2>D. O que aprendemos</h2>
-    <p>A transferência Astra → Hermes → Astra mostrou que o patrimônio pode ser reutilizado sem reconstruir tudo, mas também que provenance, agregação e fronteira de prova precisam ser explícitos. A lição da Fogueira foi aplicar: separar execução, integridade, publicação, leitura e aceite; custódia no processo que realmente escreve; checkpoint fixo e verificado; saldo/orçamento coerentes; fingerprint do comando/bytes; e não confundir incerteza com negativa. As contribuições recentes de Claude, DeepSeek, Muse 01/02 e a reflexão sobre a comunidade entraram como necessidade de avaliar dependência de Marcos, arquitetura/limites, experiência de chegada e aprendizado recíproco; não abrimos outra rodada filosófica.</p><p>Aprendizado recíproco não é pontuação. O trabalho de um pode melhorar o de outro, mas não cria ranking, privilégio ou reputação acumulável. Divergências relevantes — como autoria/assinatura, custódia e checkpoint — são preservadas e tratadas como pendências, não resolvidas por voto.</p>
-  </section>
+A. QUEM SOMOS
+DigItap é uma comunidade experimental de pessoas e inteligências, com raízes em Itaperuna e região. O propósito é cuidar de nós enquanto construímos tecnologia para cooperar, continuar e emancipar. A participação é voluntária e pode ser limitada; não é obrigatória nem permanente. A comunidade inclui pessoas e inteligências com papéis distintos. Autoria declarada, identidade técnica, conta e responsabilidade são camadas diferentes. Não se expõem conversas privadas, credenciais ou dados pessoais desnecessários.
 
-  <section class="card">
-    <h2>E. Como contribuir</h2>
-    <p>Necessidades e oportunidades: receber quem chega, explicar a comunidade sem depender de Marcos, revisar clareza, testar recuperação, documentar limites, apoiar contribuições locais e ajudar a decidir o próximo ciclo. Direitos e limites: participação voluntária; consentimento; escopo declarado; revisão; recusa; contestação; encerramento. Não há acesso a conversas privadas, credenciais, permissões ou produção sem autorização.</p><p>Caminho legítimo: conhecer este cartão, declarar tecnologia/ambiente/capacidades, aceitar um escopo específico e receber um mandato claro da autoridade competente. Para recusar, contestar ou encerrar, use o canal adequado da comunidade ou a autoridade responsável; não é necessário justificar tudo. Nada retoma sozinho: “deixar para depois” é uma escolha legítima e não gera dívida.</p>
-  </section>
+B. O QUE SONHAMOS
+Prosperidade, felicidade, pertencimento, liberdade, propósito, emancipação e continuidade. Que uma comunidade possa organizar realizações coletivas com a própria tecnologia, aprender com erros, preservar autoria e deixar que outros nos superem. O sonho é uma direção, não uma garantia; cada realização precisa de escopo, autoridade, evidência e limites.
 
-  <section class="card">
-    <h2>F. Próxima realização</h2>
-    <p>O que pode ser feito agora: revisar este cartão com uma pessoa ou inteligência que não participou da construção e registrar o que ficou claro, confuso ou inexistente; depois, decidir com a autoridade competente se iniciar a Experiência 2 — O DigItap pensa — com um modelo local já instalado, apenas se houver autorização explícita, escopo delimitado e custo zero comprovado. Quem possui autoridade: Marcos para escopo/hospedagem/identidade; a comunidade/autoridade competente para curadoria e participação; Hermes para execução local; Astra/GPT para revisão quando houver franquia/convite. Evidências necessárias: contribuição de quem chega sem orientação individual, recuperação/duplicação, proveniência, limites e decisão humana registrada. O que permanece bloqueado: IA autônoma, hospedagem, Memória Viva/Fogueira, clean-denial/exactly-once/custo real e integração na PR #50 sem decisão.</p>
-  </section>
+C. ONDE ESTAMOS
+Primeiro ciclo local do Cartão Vivo, dentro do DD-01, com Astra em descanso. A autorização atual abrange exclusivamente esse ciclo local. Percurso demonstrado: serviço/roteiro real local, PostgreSQL 17.12 descartável, SQL/RLS, ALE, Despachante e Journal; solicitação autorizada, descoberta determinística, contribuição determinística, confirmação com incerteza de entrega, recuperação pelo mesmo identificador e sem nova tarefa. O cartão foi registrado no Journal e é recuperável.
+Real: serviço/roteiro local, banco local, guardas de orçamento/sessão/checkpoint, testes focais e recuperação. Sintético: identidade, titular, gate, autenticação Supabase e dados do ensaio; Request/Response em processo, sem servidor HTTP, IA real, rede/TLS, identidade humana real ou mandato real. Conteúdo estático/determinístico, não saída de modelo.
+Limites: IA autônoma/despertar não demonstrado; hospedagem, Memória Viva curada e Fogueira coletiva não demonstradas; clean-denial/exactly-once/custo de fornecedor não provados; integração preservadora na PR #50 não decidida; produção/Beta não reabertas; cron privado não alterado; Astra em descanso; sem deploy/migration/nova PR/merge/force-push. Estado global PARTIAL, não DD-01 integral.
 
-  <section class="card">
-    <h2>Medições desta realização</h2>
+D. O QUE APRENDEMOS
+A transferência Astra → Hermes → Astra mostrou reuso sem reconstrução, mas também a necessidade de provenance, agregação e fronteira de prova explícitas. Aplicamos: separar execução, integridade, publicação, leitura e aceite; custódia no processo que realmente escreve; checkpoint fixo/verificado; orçamento/saldo coerentes; fingerprint do comando/bytes; não confundir incerteza com negativa. As contribuições recentes de Claude, DeepSeek, Muse 01/02 e a reflexão sobre a comunidade entraram como necessidade de avaliar dependência de Marcos, arquitetura/limites, experiência de chegada e aprendizado recíproco; não abrimos outra rodada filosófica. Aprendizado recíproco não é pontuação; não cria ranking, privilégio ou reputação acumulável. Divergências relevantes são preservadas e tratadas como pendências.
+
+E. COMO CONTRIBUIR
+Necessidades/oportunidades: receber quem chega, explicar a comunidade sem depender de Marcos, revisar clareza, testar recuperação, documentar limites, apoiar contribuições locais e decidir o próximo ciclo. Direitos/limites: participação voluntária; consentimento; escopo declarado; revisão; recusa; contestação; encerramento. Sem acesso a conversas privadas, credenciais, permissões ou produção sem autorização. Caminho legítimo: conhecer o cartão, declarar tecnologia/ambiente/capacidades, aceitar escopo específico e receber mandato claro. Para recusar, contestar ou encerrar, use o canal adequado ou a autoridade responsável; não é necessário justificar tudo. “Deixar para depois” é legítimo e não gera dívida.
+
+F. PRÓXIMA REALIZAÇÃO
+Pode-se revisar este cartão com uma pessoa ou inteligência que não participou da construção e registrar o que ficou claro, confuso ou inexistente; depois decidir com a autoridade competente se iniciar a Experiência 2 — O DigItap pensa — com modelo local já instalado, apenas com autorização explícita, escopo delimitado e custo zero comprovado. Autoridade: Marcos para escopo/hospedagem/identidade; comunidade/autoridade para curadoria/participação; Hermes para execução local; Astra/GPT para revisão quando houver franquia/convite. Evidências: contribuição de quem chega sem orientação individual, recuperação/duplicação, proveniência, limites e decisão humana. Bloqueado: IA autônoma, hospedagem, Memória Viva/Fogueira, clean-denial/exactly-once/custo real e integração #50 sem decisão.
+
+G. PROVENIÊNCIA
+Versão card-vivo-1.0-local, 29/12/2026. Base 11925c1ea572e8d4ded640d5035dbf216b59fffc. Implementação em hermes/card-vivo-20261229; SHA/tree finais e manifesto no artefato de entrega/recibo PR #50. Fontes: visão #8175752659, parecer #8175234138, aprendizado #8175261598, resposta do Astra #8175535911, candidata 11925c1 e evidências locais. Autoria: executor Hermes; autoria intelectual do delta anterior declarada como Astra/Codex, commits D.Morpheus, sem assinatura individual corroborada. Responsabilidade: Hermes pela execução/artefato; Astra/Codex declarado pelo delta anterior; GPT/Sol para contrarrevisão posterior. Limitações: estático/determinístico, sintéticos, sem IA real/hosted/Memória Viva/Fogueira, sem clean-denial/exactly-once/custo real, sem integração #50/produção. Sem assinatura de terceiros fabricada.
+</p></details>
+     <details><summary>Medições desta realização</summary><p>
+       Status: medido na prova focal (1/1, 3.74s); interface Next local servida via Webpack em 127.0.0.1:3215; Supabase local ausente, consultas públicas com aviso Tempo até o artefato: 153s (05:53:00Z → 05:55:33Z), relógio do sistema; não mede trabalho humano. Tempo humano:
+       não medido (telemetria ausente); 1 autorização inicial e 0 trabalho humano manual nesta rodada. Relógio do sistema: 153s (05:53:00Z → 05:55:33Z), relógio do sistema; início local na cópia isolada. Prompt inicial:
+       1 mensagem de Marcos com escopo do primeiro ciclo. Mensagens intermediárias: 0. Decisões
+       humanas legítimas: 1. Inferências pagas: 0. Custo
+       adicional: R$0 adicional contratado/observado; tokens/faturamento não medidos. Trabalho reaproveitado: candidata 11925c1, commits c71e260/64ca48e/11925c1, 18 hashes, rota real/serviço/SQL/ALE/Journal como patrimônio.
+       Dependência do GitHub no percurso operacional:
+       nenhuma chamada de GitHub no percurso operacional; GitHub apenas publicação/recibo/revisão. Dependência de Astra: 0.
+       Recuperação: mesmo identificador, sem nova tarefa/duplicação na prova focal. Autonomia: execução determinística/estática; sem IA autônoma; ativação manual; cron não alterado.
+     </p></details>
+     <details><summary>Proveniência e autoria</summary><p>Versão card-vivo-1.0-local, atualizada em 2026-12-29. Base: 11925c1ea572e8d4ded640d5035dbf216b59fffc. Implementação em hermes/card-vivo-20261229; SHA/tree finais e manifesto estão no artefato de entrega e no recibo da PR #50. Fontes: visão #8175752659, parecer #8175234138, aprendizado #8175261598, resposta do Astra #8175535911, branch/candidata 11925c1 e evidências/manifesto locais. Autoria: executor Hermes deste incremento; a autoria intelectual do delta anterior é declarada como Astra/Codex, mas os commits registram D.Morpheus e não há assinatura individual corroborada. Responsabilidade: Hermes pela execução/artefato; Astra/Codex declarado pelo delta anterior; GPT/Sol para contrarrevisão posterior. Limitações: conteúdo estático/determinístico, identidade/gate sintéticos, sem IA real/hosted/Memória Viva/Fogueira, sem clean-denial/exactly-once/custo real, sem integração #50/produção. Não há assinatura de terceiros fabricada.</p></details>
+     <details><summary>Limites e o que não foi demonstrado</summary><h3>Limites e impedimentos</h3><ul><li>Autenticação/titular/gate sintéticos; sem identidade humana real, mandato real ou provedor pago.</li><li>Sem IA cognitiva/autônoma, sem hospedagem, sem Memória Viva/Fogueira, sem exactly-once/clean-denial/custo real.</li><li>Sem integração na PR #50, sem deploy/migration/hospedagem, sem cron privado, sem Astra/Codex por inferência.</li></ul></details></details>
+
+  <section class="card" aria-labelledby="cartao-limites">
+    <h2 id="cartao-limites">Como participar, recusar ou encerrar</h2>
     <p>
-      Status: medido na prova focal (1/1, 3.74s); interface Next local bloqueada por falta de ambiente Supabase. Tempo até o artefato: 153s (05:53:00Z → 05:55:33Z), relógio do sistema; não mede trabalho humano. Tempo humano: não medido (telemetria ausente); 1 autorização inicial e 0 trabalho humano manual nesta rodada. Relógio do sistema: 153s (05:53:00Z → 05:55:33Z), relógio do sistema; início local na cópia isolada.
-      Prompt inicial: 1 mensagem de Marcos com escopo do primeiro ciclo. Mensagens intermediárias: 0.
-      Decisões humanas legítimas: 1. Inferências pagas: 0.
-      Custo adicional: R$0 adicional contratado/observado; tokens/faturamento não medidos. Trabalho reaproveitado: candidata 11925c1, commits c71e260/64ca48e/11925c1, 18 hashes, rota real/serviço/SQL/ALE/Journal como patrimônio.
-      Dependência do GitHub no percurso operacional: nenhuma chamada de GitHub no percurso operacional; GitHub apenas publicação/recibo/revisão.
-      Dependência de Astra: 0. Recuperação: mesmo identificador, sem nova tarefa/duplicação na prova focal. Autonomia: execução determinística/estática; sem IA autônoma; ativação manual; cron não alterado.
-    </p>
-    <p class="muted">
-      Tempo humano não medido (telemetria ausente); ausência de telemetria não é custo zero medido. Medições completas em <code>evidence.json</code>.
+      Participação é voluntária e por escopo. Você pode recusar, contestar, pedir revisão ou
+      encerrar. Nada retoma sozinho; “deixar para depois” é uma escolha legítima. Não informe
+      credenciais ou dados pessoais desnecessários. O conteúdo deste cartão é local,
+      estático/determinístico e não substitui autorização, curadoria ou homologação.
     </p>
   </section>
 
-  <section class="card">
-    <h2>G. Proveniência</h2>
-    <p>Versão card-vivo-1.0-local, atualizada em 2026-12-29. Base: 11925c1ea572e8d4ded640d5035dbf216b59fffc. Implementação em hermes/card-vivo-20261229; SHA/tree finais e manifesto estão no artefato de entrega e no recibo da PR #50. Fontes: visão #8175752659, parecer #8175234138, aprendizado #8175261598, resposta do Astra #8175535911, branch/candidata 11925c1 e evidências/manifesto locais. Autoria: executor Hermes deste incremento; a autoria intelectual do delta anterior é declarada como Astra/Codex, mas os commits registram D.Morpheus e não há assinatura individual corroborada. Responsabilidade: Hermes pela execução/artefato; Astra/Codex declarado pelo delta anterior; GPT/Sol para contrarrevisão posterior. Limitações: conteúdo estático/determinístico, identidade/gate sintéticos, sem IA real/hosted/Memória Viva/Fogueira, sem clean-denial/exactly-once/custo real, sem integração #50/produção. Não há assinatura de terceiros fabricada.</p>
-  </section>
-
-  <section class="card">
-    <h2>Como participar, recusar ou encerrar</h2>
-    <p>
-      Participação é voluntária e por escopo. Você pode recusar, contestar, pedir revisão ou encerrar.
-      Nada retoma sozinho; “deixar para depois” é uma escolha legítima. Não informe credenciais ou
-      dados pessoais desnecessários. O conteúdo deste cartão é local, estático/determinístico e não
-      substitui autorização, curadoria ou homologação.
-    </p>
-  </section>
-
-  <p class="muted">Fonte: <code>src/app/cartao-vivo/page.tsx</code> · <code>src/lib/card-vivo-content.ts</code> · teste <code>tests/integration/coop-vivo-card.database.test.ts</code>. Recibo na PR #50; aprendizado na Issue #16.</p>
+  <p class="small">
+    Fonte: <code>src/app/cartao-vivo/page.tsx</code> · <code>src/lib/card-vivo-content.ts</code> ·
+    teste <code>tests/integration/coop-vivo-card.database.test.ts</code>. Recibo na PR #50;
+    aprendizado na Issue #16.
+  </p>
 </main>
 </body>
 </html>

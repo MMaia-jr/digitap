@@ -59,6 +59,17 @@ export default async function Home(){
      <ol><li>Explore conhecimentos e possibilidades públicas.</li><li>Entre para organizar seu trabalho e escolher uma próxima ação.</li><li>Registre o que realizou e retome o aprendizado depois.</li></ol>
      <p>Você decide o que preservar e compartilhar. Esta introdução é opcional e não cria registros.</p>
     </details>
+    <div className={styles.chegada} data-home-chegada>
+      <p className={styles.eyebrow}>Chegada</p>
+      <h2>O que você gostaria de realizar?</h2>
+      <p>Comece por um caminho. Você pode apenas conhecer; nada é registrado sem você.</p>
+      <ul className={styles.chegadaLinks}>
+        <li><Link href="/cartao-vivo">Conhecer o DigItap</Link></li>
+        <li><Link href="/encontros">Pedir ajuda</Link></li>
+        <li><Link href="/biblioteca-acoes">Encontrar um caminho</Link></li>
+      </ul>
+      <p className={styles.small}>“Quero ajudar” e “Tenho uma ideia” estão em Contribuir abaixo. <strong>Exemplo ilustrativo:</strong> “Cuidar de Nós — estamos melhorando a chegada de novas pessoas ao DigItap.” Isto não registra atividade, presença ou progresso; verifique publicações reais em Atividades/Encontros.</p>
+    </div>
    </div>
   </section>
   <section id="contribuir" tabIndex={-1} className={styles.contribution} aria-labelledby="contribuir-titulo">

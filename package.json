@@ -13,7 +13,7 @@
     "test:db": "vitest run --config vitest.database.config.ts tests/security/database.test.ts",
     "typecheck": "tsc --noEmit",
     "build": "NEXT_TELEMETRY_DISABLED=1 next build",
-    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev --hostname 127.0.0.1 --port 3215",
+    "dev": "NEXT_TELEMETRY_DISABLED=1 next dev --webpack --hostname 127.0.0.1 --port 3215",
     "local:start": "node scripts/start-local.mjs",
     "beta:check": "node scripts/beta-local.mjs check",
     "beta:demo": "node scripts/beta-local.mjs demo",
