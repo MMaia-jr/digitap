@@ -17,8 +17,16 @@
     "files": 16,
     "insertions": 629,
     "deletions": 28,
-    "commits": ["c71e260ab3e87123bd0ff1f18c9a44349730b9b9", "64ca48e014a28ec5ac5beb8645b2d85d42011f45", "11925c1ea572e8d4ded640d5035dbf216b59fffc"],
-    "manifestHashes": {"expected": 18, "verified": 18, "result": "OK"},
+    "commits": [
+      "c71e260ab3e87123bd0ff1f18c9a44349730b9b9",
+      "64ca48e014a28ec5ac5beb8645b2d85d42011f45",
+      "11925c1ea572e8d4ded640d5035dbf216b59fffc"
+    ],
+    "manifestHashes": {
+      "expected": 18,
+      "verified": 18,
+      "result": "OK"
+    },
     "correctionsReviewed": [
       "guarda econômica",
       "validade/coerência do orçamento",
@@ -54,7 +62,11 @@
   },
   "appLocal": {
     "server": "next dev 127.0.0.1:3215 (loopback, porta não privilegiada)",
-    "routes": {"/": 500, "/atividades": 500, "/cartao-vivo": 500},
+    "routes": {
+      "/": 500,
+      "/atividades": 500,
+      "/cartao-vivo": 500
+    },
     "cause": "ambiente Supabase ausente; sem credenciais nem serviços hospedados",
     "fallback": "review-artifacts/dd01-vivo/cartao-vivo.html (representação estática legível/recuperável)",
     "pageSource": "src/app/cartao-vivo/page.tsx",
@@ -122,5 +134,5 @@
     "prReceipt": "review-artifacts/dd01-vivo/pr50-receipt.md",
     "issueLearning": "review-artifacts/dd01-vivo/issue16-learning.md"
   },
-  "deliveryCommit": "registrar no commit de entrega e na leitura remota; SHA/tree no PR #50/recibo e relatório final"
+  "deliveryCommit": "0c7cba5f25e279978258b88f8ecc72ee319fd763 / tree da8edf4de1c6db778ebc07042e9df019c7a7a79d (commit de implementação); este registro é docs após a entrega"
 }
