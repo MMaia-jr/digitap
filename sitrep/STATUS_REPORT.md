@@ -1,3 +1,7 @@
+## DD-01 — Dia 1, ordenação e clareza na Beta (29/12/2026 13h05 BRT)
+
+**DEPLOYMENT READY / NOVA AVALIAÇÃO PENDENTE.** `7f806ef` corrigiu a ordenação numérica de `discussion.read` antes do LIMIT e reorganizou a retomada conforme TxAI 02, sem mudar dados/autoridade. Contraprova RED→PASS 1/1, UI 3/3, PostgreSQL 17 local 9/10 e fronteira 50, TypeScript, lint focal e build PASS. Deployment `dpl_GTaL5XxHKF1RujAurW4a3sPdopvJ` servido no alias Beta; login 200, página privada 307 e APIs sem sessão 401. Gate de agentes fechado, produção e banco intocados. Revisão Hermes/TxAI 02 e avaliação humana da nova versão pendentes. [Engineering Close](CARD_VIVO_CLOSE.md#dia-1--ordenação-numérica-e-clareza-beta-29-dez-2026-13h05-brt).
+
 ## DD-01 — Dia 1, Beta focal ativa (29/12/2026 12h31 BRT)
 
 **Readback humano:** Marcos confirmou que a atividade, o último registro e fontes com IDs apareceram após login. A experiência ainda lhe parece confusa; Muse assumirá contribuição de UI/UX. Não houve identificação de decisão concreta vinculada. Resultado humano **PARTIAL**, não aceite integral do Dia 1.

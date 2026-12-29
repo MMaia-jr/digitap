@@ -1,3 +1,7 @@
+## DD-01 · Dia 1 — ordenação e clareza, checkpoint 29/12/2026 13h05 BRT
+
+Candidata funcional `7f806ef98a7a211e88b80d53509910cc75e613e4` na branch `candidate/astra-card-vivo-integration-20261229`; deployment Beta `dpl_GTaL5XxHKF1RujAurW4a3sPdopvJ` READY e alias canônico ativo. `discussion.read` ordena pela coluna numérica qualificada antes da paginação; interface apresenta atividade/último registro, decisão não confirmada, conversa e fontes recolhidas. RED→PASS 1/1, UI 3/3, TypeScript/lint/build PASS, PostgreSQL 17 local validou 9/10 e limite 50. Sem DDL, escrita de dados ou gate de agentes. Reversão por alias ao `dpl_BkQjH647Sf7of2bzfurwQQLAthdk`. Próximos atos: contrarrevisão focal Hermes e exame da nova experiência por TxAI 02/Marcos; não declarar Dia 1 aceito antes dos recibos. [Engineering Close](CARD_VIVO_CLOSE.md#dia-1--ordenação-numérica-e-clareza-beta-29-dez-2026-13h05-brt).
+
 ## DD-01 · Dia 1 — Beta focal, checkpoint 29/12/2026 12h31 BRT
 
 Readback posterior de Marcos: atividade, último registro e IDs das fontes apareceram com login na Beta; a apresentação ainda é confusa. Muse contribuirá na UI/UX; não sobrescrever seu trabalho. Não há confirmação de decisão concreta vinculada, portanto Dia 1 permanece **PARTIAL**. Preserve a configuração e o alias enquanto houver avaliação autorizada; nenhuma permissão de agente foi aberta.

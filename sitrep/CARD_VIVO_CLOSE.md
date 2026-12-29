@@ -1,5 +1,19 @@
 # Engineering Close — DD-01 Cartão Vivo de Chegada (29/12/2026)
 
+## Dia 1 — ordenação numérica e clareza Beta, 29 dez 2026 13h05 BRT
+
+**Estado:** candidata funcional `7f806ef98a7a211e88b80d53509910cc75e613e4` publicada e deployment Beta `dpl_GTaL5XxHKF1RujAurW4a3sPdopvJ` READY no alias canônico. Avaliação humana desta versão e contrarrevisões Hermes/TxAI 02 **PENDENTES**; não é aceite do Dia 1.
+
+**Ressalva e RED:** `discussion.read` fazia `ordem::text as ordem` e `order by ordem desc`, de modo que o alias textual podia determinar a janela de 51 linhas. A contraprova nova de qualificação de SQL/paginação falhou no estado anterior pela ausência de ordenação na coluna numérica. Não reexecutei o lote anterior de discussão. O ajuste único usa `order by ${table}.ordem desc limit 51`, mantendo a representação textual, o filtro numérico do cursor e a fronteira existente. Contraprova PASS 1/1; PostgreSQL 17 descartável confirmou 12,11,10,9 e página 11..60 para LIMIT 50, sem escrever dados reais.
+
+**Clareza:** aproveitei a crítica TxAI 02 da Issue #16 #8191134887 e a autorização #8191161030. A retomada dinâmica precede o registro histórico; título/estado legível, último registro em frase curta, cartão de decisão honestamente não confirmada, registros em cartões de conversa, fontes/IDs/versão sob detalhes fechados. A avaliação privada da entrega local foi rotulada como separada e recolhida; nenhuma decisão ou vínculo foi inventado. Acesso, dados e rota HTTP permanecem os anteriores. Testes focais de interface 3/3 PASS, TypeScript e ESLint focal PASS, build Webpack PASS.
+
+**Integridade:** tree funcional `6e499816e1639409c79a28a6713750bfe210db3e`. SHA-256: `service.server.ts` `fd0ebcb76081d289413cfcdc65a6d03fcadbeab9fe09f9173316d306015765f9`; `CuidarActivityThread.tsx` `3fddcf951ce026ee1979fa05e24ac42ceb86a88daed65ade618df8294310b22c`; módulo CSS `bd16ae08249b04a94d64bd82f4e79eefd88eaa7d7fdfe4c48e76d2288479b71e`; página `d36bd6789303afede35d2bbe2377164d602b1937dc2a1f21f8d3ac85a960f481`; testes `6d7d9a53414690477b37d8e794539de993edca504dcd260a3fdbfa06b9b8650a` e `64a5b0a525d593f94feae27497b7730e3cc586a6b1e986c0c226e05f393f108d`.
+
+**Hospedagem e segurança:** alias antigo `dpl_BkQjH647Sf7of2bzfurwQQLAthdk` preservado para retorno; nenhum DDL, migration, escrita de dados, mudança de produção ou gate de agente. Smoke novo: `/login` 200, `/cuidar-de-nos` 307 para login, `/api/cuidar-de-nos/fio` e `/api/beta/coop-ingress` 401 sem sessão; `private, no-store`, `nosniff`, frame DENY. Fonte/atividade e 47 registros já existentes preservados. Mesmos planos Hobby/Free, R$0 de serviço novo; faturamento final, consumo e utilidade humana desta versão `null` até observação.
+
+**Aprendizado e próximo ato:** `ORDER BY` em nome igual ao alias de saída deve qualificar a coluna numérica antes de `LIMIT`; caso contrário, a UI pode chamar de último um registro errado. Proveniência auditável fica acessível sem dominar a primeira leitura; decisão não vinculada aparece como incerta, sem botão de aceite artificial. Solicitar revisão focal dos bytes ao Hermes e exame humano de 10 segundos ao TxAI 02/Marcos. Se surgir regressão material, retornar alias ao deployment anterior sem restaurar banco.
+
 ## Dia 1 — homologação Beta focal, 29 dez 2026 12h31 BRT
 
 **Avaliação posterior do titular:** Marcos entrou na Beta e confirmou que viu a atividade, o último registro e as fontes com IDs. Relatou que a experiência continua confusa e que Muse contribuirá para melhorar UI/UX. A resposta não individualizou uma decisão concreta; não há evidência suficiente para declarar esse terceiro quesito resolvido. Classificação: leitura autenticada e origem observadas pelo titular; utilidade e clareza **PARCIAIS**. DD-01/Dia 1 ainda não aceitos integralmente.
