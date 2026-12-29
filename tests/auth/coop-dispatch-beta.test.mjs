@@ -3,10 +3,11 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
-import { dispatchBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
+import { dispatchBeta, dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { advanceNativeCooperation, dailyCooperationPort }
   from '../../operations/connect-01/ale-001/cooperation-native.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
+import { prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
 
 const origin = 'https://beta-homolog.digitap.com.br';
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
@@ -14,6 +15,221 @@ const [requestId, activityId, projectId, groupId, mandateId] = ids;
 const entryId = '22222222-2222-4222-8222-222222222222';
 const dirs = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+
+function dailySetup() {
+  const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-dispatch-'));
+  dirs.push(dir);
+  const expiresAt = new Date(Date.now() + 86_000_000).toISOString();
+  const config = { version: 1, origin, activityId, projectId, groupId, mandateId,
+    participantId: '33333333-3333-4333-8333-333333333333', agent: 'Codex',
+    purpose: 'responder', commit: 'b'.repeat(40), externalInferenceAuthorized: true,
+    startsAt: new Date(Date.now() - 1000).toISOString(), expiresAt };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  return { dir, config };
+}
+
+function dailyClient(config, sources = [requestId]) {
+  const entries = new Map(), calls = { list: 0, read: 0, contribute: 0, confirm: 0, recover: 0 };
+  const participant = { id: config.participantId, client: config.agent };
+  const client = {
+    async list() {
+      calls.list++;
+      return { agent: config.agent, participant, mandateId: config.mandateId,
+        projectId, groupId, activityId, purpose: 'responder', expiresAt: config.expiresAt,
+        tasks: sources.map((id, index) => ({ id, createdAt: new Date(index * 1000).toISOString() })) };
+    },
+    async operate(action, source, mandate) {
+      assert.equal(mandate, config.mandateId);
+      assert.ok(sources.includes(source));
+      calls[action.action]++;
+      if (action.action === 'read') return { agent: config.agent, participant, mandateId,
+        projectId, groupId, activityId,
+        request: { id: source, version: 1, activityId, text: 'Trabalho útil autorizado.' } };
+      if (action.action === 'contribute') {
+        assert.equal(action.request.id, source);
+        const id = source === requestId ? entryId : '44444444-4444-4444-8444-444444444444';
+        entries.set(source, { id, source, activityId, mandateId, author: config.agent,
+          participant, text: action.text, commit: action.commit });
+        return { entryId: id, repeated: false };
+      }
+      if (action.action === 'recover') return { agent: config.agent, mandateId, entries:
+        entries.has(source) ? [entries.get(source)] : [] };
+      if (action.action === 'confirm') return { status: entries.has(source) ? 'CONFIRMADA' : 'AUSENTE',
+        entryId: entries.get(source)?.id };
+      assert.fail('unexpected action');
+    },
+  };
+  return { client, calls, entries };
+}
+
+test('daily dispatcher selects two authorized tasks once and journals each server receipt', async () => {
+  const { dir, config } = dailySetup();
+  const second = '55555555-5555-4555-8555-555555555555';
+  const { client, calls } = dailyClient(config, [requestId, second]);
+  let preparations = 0;
+  const prepare = async (_receipt, intent) => {
+    preparations++;
+    assert.equal(intent.mandateId, mandateId);
+    return { text: 'Resposta verificada à solicitação autorizada.', commit: config.commit };
+  };
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'RESULT_RECORDED');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'RESULT_RECORDED');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'NO_ELIGIBLE_TASK');
+  assert.equal(preparations, 2);
+  assert.equal(calls.contribute, 2);
+  assert.equal(calls.confirm, 2);
+  const state = new StateStore(join(dir, 'journal')).read();
+  assert.equal(state.dailyDispatch.completed[requestId], entryId);
+  assert.equal(state.dailyDispatch.completed[second], '44444444-4444-4444-8444-444444444444');
+  assert.equal(JSON.stringify(state).includes('Resposta verificada'), false);
+});
+
+test('daily dispatcher resumes uncertain delivery without another preparation or write', async () => {
+  const { dir, config } = dailySetup();
+  const { client, calls } = dailyClient(config);
+  let preparations = 0;
+  const prepare = async () => { preparations++; return { text: 'Resultado útil.', commit: config.commit }; };
+  const original = client.operate;
+  let uncertain = true;
+  client.operate = async (action, source, mandate) => {
+    if (action.action === 'confirm' && uncertain) { uncertain = false; throw Error('TRANSIENT'); }
+    return original(action, source, mandate);
+  };
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status,
+    'AWAITING_CONTRIBUTION_RECEIPT');
+  const uncertainState = new StateStore(join(dir, 'journal')).read();
+  assert.equal(uncertainState.nativeCooperation[requestId].claims.contributor.observedEntryId, entryId);
+  assert.equal(uncertainState.nativeCooperation[requestId].claims.contributor.writeUncertain, true);
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'RESULT_RECORDED');
+  assert.equal(preparations, 1);
+  assert.equal(calls.contribute, 1);
+  assert.equal(new StateStore(join(dir, 'journal')).read().dailyDispatch.completed[requestId], entryId);
+});
+
+test('daily dispatcher refuses revoked authority, changed mandate and duplicate list sources', async () => {
+  const { dir, config } = dailySetup();
+  const { client, calls } = dailyClient(config);
+  let preparations = 0;
+  const prepare = async () => { preparations++; return { text: 'Resultado.', commit: config.commit }; };
+  client.list = async () => ({ status: 'AUTHORITY_DENIED' });
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'AUTHORITY_DENIED');
+  client.list = async () => assert.fail('terminal denial must not call transport');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'AUTHORITY_DENIED');
+  assert.equal(new StateStore(join(dir, 'journal')).read().dailyDispatch.authorityDenied, true);
+  const other = dailySetup();
+  const checked = dailyClient(other.config);
+  const otherListing = checked.client.list;
+  checked.client.list = async () => ({ ...(await otherListing()),
+    groupId: '77777777-7777-4777-8777-777777777777' });
+  await assert.rejects(dispatchDailyBeta(other.dir, { client: checked.client, prepare }),
+    /DAILY_AUTHORITY_SCOPE/);
+  checked.client.list = async () => ({ ...(await otherListing()),
+    mandateId: '66666666-6666-4666-8666-666666666666' });
+  await assert.rejects(dispatchDailyBeta(other.dir, { client: checked.client, prepare }),
+    /DAILY_AUTHORITY_SCOPE/);
+  checked.client.list = async () => ({ ...(await otherListing()), tasks: [
+    { id: requestId, createdAt: new Date(0).toISOString() },
+    { id: requestId, createdAt: new Date(0).toISOString() }] });
+  await assert.rejects(dispatchDailyBeta(other.dir, { client: checked.client, prepare }),
+    /DAILY_TASK_AMBIGUOUS/);
+  assert.equal(preparations, 0);
+  assert.equal(calls.contribute, 0);
+});
+
+test('daily runner prepares once and refuses reinference after an interrupted preparation', async () => {
+  const { dir, config } = dailySetup();
+  const receipt = { agent: 'Codex', mandateId, participant: { id: config.participantId },
+    projectId, groupId, activityId,
+    request: { id: requestId, activityId, version: 1, text: 'Analise o próximo trabalho útil.' } };
+  const intent = { source: requestId, mandateId, commit: config.commit,
+    expiresAt: Date.now() + 60000 };
+  let inferences = 0;
+  const execute = async () => { inferences++; return 'Resultado determinado pelo executor.'; };
+  assert.equal((await prepareLocalCodexDaily(dir, receipt, intent, execute)).text,
+    'Resultado determinado pelo executor.');
+  assert.equal((await prepareLocalCodexDaily(dir, receipt, intent, execute)).text,
+    'Resultado determinado pelo executor.');
+  assert.equal(inferences, 1);
+  const slot = join(dir, 'slots', requestId);
+  rmSync(join(slot, 'prepared.json'));
+  await assert.rejects(prepareLocalCodexDaily(dir, receipt, intent, execute), /EXECUTION_UNCERTAIN/);
+  assert.equal(inferences, 1);
+  await assert.rejects(prepareLocalCodexDaily(dir,
+    { ...receipt, request: { ...receipt.request, text: 'Outra tarefa.' } }, intent, execute),
+  /EXECUTION_BINDING_CHANGED/);
+});
+
+test('daily coordinator accepts one 24h mandate while legacy windows remain one hour', async () => {
+  const { dir, config } = dailySetup();
+  const role = { agent: 'Codex', issuer: 'digitap-activity-participant-v1',
+    subject: config.participantId, mandateId };
+  const start = Date.now() - 1000;
+  const scope = { contract: 'daily-activity-v1', request: requestId, activity: activityId,
+    project: projectId, group: groupId, startsAt: start, expiresAt: start + 86400000,
+    contributor: role };
+  const store = new StateStore(join(dir, 'duration-journal'));
+  assert.equal((await advanceNativeCooperation(store, scope,
+    { contributor: { read: async () => null } })).status, 'CONTRIBUTOR_UNAVAILABLE');
+  await assert.rejects(advanceNativeCooperation(store, { ...scope, contract: undefined },
+    { contributor: { read: async () => null } }), /WINDOW_SCOPE/);
+});
+
+test('daily dispatcher treats one receipt reused for distinct sources as terminal conflict', async () => {
+  const { dir, config } = dailySetup();
+  const second = '55555555-5555-4555-8555-555555555555';
+  const { client, entries, calls } = dailyClient(config, [requestId, second]);
+  const original = client.operate;
+  client.operate = async (action, source, mandate) => {
+    const result = await original(action, source, mandate);
+    if (source === second && action.action === 'contribute') {
+      entries.get(second).id = entryId;
+      return { ...result, entryId };
+    }
+    return result;
+  };
+  const prepare = async () => ({ text: 'Contribuição individual.', commit: config.commit });
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'RESULT_RECORDED');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'RECEIPT_COLLISION');
+  assert.equal(new StateStore(join(dir, 'journal')).read().dailyDispatch.terminalStatus,
+    'RECEIPT_COLLISION');
+  const writes = calls.contribute;
+  client.list = async () => assert.fail('terminal state must not call the client');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'RECEIPT_COLLISION');
+  assert.equal(calls.contribute, writes);
+});
+
+test('daily terminal divergence survives restart without another HTTP operation', async () => {
+  const { dir, config } = dailySetup();
+  const { client, calls } = dailyClient(config);
+  const original = client.operate;
+  client.operate = async (action, source, mandate) => action.action === 'confirm'
+    ? { status: 'DIVERGENTE' } : original(action, source, mandate);
+  const prepare = async () => ({ text: 'Resultado com recibo contestado.', commit: config.commit });
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status,
+    'CONTRIBUTION_RECEIPT_DIVERGENT');
+  assert.equal(new StateStore(join(dir, 'journal')).read()
+    .nativeCooperation[requestId].claims.contributor.writeUncertain, true);
+  const snapshot = { ...calls };
+  client.list = async () => assert.fail('terminal state must not call list');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status,
+    'CONTRIBUTION_RECEIPT_DIVERGENT');
+  assert.deepEqual(calls, snapshot);
+});
+
+test('daily transport definitive authority denial reaches ALE and stops the next tick', async () => {
+  const { dir, config } = dailySetup();
+  const { client, calls } = dailyClient(config);
+  client.operate = async () => { throw Error('AUTHORITY_DENIED'); };
+  let preparations = 0;
+  const prepare = async () => { preparations++; return { text: 'Proibido.', commit: config.commit }; };
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status,
+    'CONTRIBUTION_AUTHORITY_DENIED');
+  client.list = async () => assert.fail('no transport after terminal denial');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status,
+    'CONTRIBUTION_AUTHORITY_DENIED');
+  assert.equal(preparations, 0);
+  assert.equal(calls.contribute, 0);
+});
 
 function setup() {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-dispatch-beta-'));

@@ -27,13 +27,63 @@ export function inferenceSandbox(dir, safeDir) {
     `(deny file-read* (subpath ${JSON.stringify(path)}))`).join(' ') +
     ' (deny process-exec (literal "/usr/bin/security"))';
   const probe = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat',
-    join(dir, existsSync(join(dir, 'connect.json')) ? 'connect.json' : 'fixture.json')],
+    join(dir, existsSync(join(dir, 'connect.json')) ? 'connect.json' :
+      existsSync(join(dir, 'daily-dispatch.json')) ? 'daily-dispatch.json' : 'fixture.json')],
     { cwd: safeDir, encoding: 'utf8', timeout: 3000 });
   need(probe.status !== 0 && !probe.stdout, 'INFERENCE_ISOLATION');
   const homeProbe = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat',
     join(homedir(), '.codex', 'auth.json')], { cwd: safeDir, encoding: 'utf8', timeout: 3000 });
   need(homeProbe.status !== 0 && !homeProbe.stdout, 'INFERENCE_HOME_ISOLATION');
   return profile;
+}
+
+/** Prepare one daily contribution; never pass the HTTP cookie to inference. */
+export async function prepareLocalCodexDaily(dir, receipt, intent, execute = isolatedInference) {
+  need(isAbsolute(dir), 'PRIVATE_DIR');
+  const base = lstatSync(dir);
+  need(base.isDirectory() && base.uid === process.getuid() && !(base.mode & 0o077), 'PRIVATE_DIR');
+  const config = load(join(dir, 'daily-dispatch.json'));
+  const expiry = Date.parse(config.expiresAt), deadline = intent.expiresAt;
+  need(config.version === 1 && config.origin === 'https://beta-homolog.digitap.com.br' &&
+    config.externalInferenceAuthorized === true && config.agent === 'Codex' &&
+    config.purpose === 'responder' && uuid.test(intent.source) &&
+    intent.source === receipt?.request?.id && intent.mandateId === config.mandateId &&
+    receipt.mandateId === config.mandateId && receipt.agent === config.agent &&
+    receipt.participant?.id === config.participantId &&
+    receipt.projectId === config.projectId && receipt.groupId === config.groupId &&
+    receipt.activityId === config.activityId && receipt.request.activityId === config.activityId &&
+    intent.commit === config.commit && Number.isSafeInteger(expiry) &&
+    Number.isSafeInteger(deadline) && deadline <= expiry && deadline > Date.now(),
+  'DAILY_EXECUTION_SCOPE');
+  const slots = join(dir, 'slots');
+  if (!existsSync(slots)) mkdirSync(slots, 0o700);
+  const slot = join(slots, intent.source);
+  if (!existsSync(slot)) mkdirSync(slot, 0o700);
+  for (const path of [slots, slot]) {
+    const stat = lstatSync(path);
+    need(stat.isDirectory() && !stat.isSymbolicLink() && stat.uid === process.getuid() &&
+      !(stat.mode & 0o077), 'PRIVATE_DIR');
+  }
+  const binding = hash(JSON.stringify([intent.source, config.participantId, config.mandateId,
+    config.activityId, config.projectId, config.groupId, config.commit, receipt.request.text]));
+  const prior = optional(join(slot, 'prepared.json'));
+  if (prior) {
+    need(prior.binding === binding && typeof prior.text === 'string' && prior.text.trim() &&
+      prior.text.length <= 3800 && prior.commit === config.commit, 'PREPARED_SCOPE');
+    return { text: prior.text, commit: prior.commit };
+  }
+  const claimed = optional(join(slot, 'claimed.json'));
+  if (claimed) {
+    need(claimed.binding === binding, 'EXECUTION_BINDING_CHANGED');
+    throw Error('EXECUTION_UNCERTAIN');
+  }
+  save(join(slot, 'claimed.json'), { binding, startedAt: new Date().toISOString() });
+  const text = await execute(receipt.request, dir, false, deadline);
+  need(typeof text === 'string' && text.trim() && text.trim().length <= 3800 &&
+    Date.now() < deadline, 'DAILY_EXECUTION_RESULT');
+  const prepared = { binding, text: text.trim().normalize('NFC'), commit: config.commit };
+  save(join(slot, 'prepared.json'), prepared);
+  return { text: prepared.text, commit: prepared.commit };
 }
 function isolatedInference(request, dir, synthetic, deadline) {
   const end = deadline ?? Date.now() + 90_000;

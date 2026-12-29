@@ -7,16 +7,20 @@ const unavailable=(step)=>({status:step});
 
 function validateScope(scope){
   need(['request','activity','project','group'].every(key=>typeof scope[key]==='string'&&uuid.test(scope[key])),'WINDOW_SCOPE');
+  const daily=scope.contract==='daily-activity-v1';
+  need(scope.contract===undefined||daily,'WINDOW_SCOPE');
   need(Number.isSafeInteger(scope.startsAt)&&Number.isSafeInteger(scope.expiresAt)&&
-    scope.expiresAt>scope.startsAt&&scope.expiresAt-scope.startsAt<=3600000,'WINDOW_SCOPE');
+    scope.expiresAt>scope.startsAt&&scope.expiresAt-scope.startsAt<=(daily?86400000:3600000),'WINDOW_SCOPE');
   const roles=[scope.contributor,...(scope.reviewer?[scope.reviewer]:[])];
   need(roles.every(role=>role&&uuid.test(role.mandateId)&&
     ['agent','issuer','subject'].every(key=>typeof role[key]==='string'&&role[key].length>0&&role[key].length<=255))&&
+    (!daily||roles.every(role=>role.issuer==='digitap-activity-participant-v1'))&&
     (roles.length===1 || (roles[0].mandateId!==roles[1].mandateId&&
     (roles[0].issuer!==roles[1].issuer||roles[0].subject!==roles[1].subject))),'PARTICIPANT_SCOPE');
   // Hash a fixed projection, never credentials or request text.
-  return digest([scope.request,scope.activity,scope.project,scope.group,scope.startsAt,scope.expiresAt,
-    roles.map(({agent,issuer,subject,mandateId})=>[agent,issuer,subject,mandateId])]);
+  const identity=[scope.request,scope.activity,scope.project,scope.group,scope.startsAt,scope.expiresAt,
+    roles.map(({agent,issuer,subject,mandateId})=>[agent,issuer,subject,mandateId])];
+  return digest(daily?[scope.contract,...identity]:identity);
 }
 
 function checkTask(receipt,scope,participant,source){

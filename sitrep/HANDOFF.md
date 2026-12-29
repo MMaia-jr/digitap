@@ -1,3 +1,9 @@
+# DD-01 — despacho diário local em integração (29/12)
+
+**Estado:** Beta fechada conforme #8169026134. Em branch `candidate/astra-dd01-integration-20261228`, o delta local liga `list` autorizado → seleção Journal → ALE `dailyCooperationPort` → preparação Codex isolada → confirmação/recibo. Oito testes focais novos passaram com cliente/executor determinísticos; nenhum HTTP hospedado ou IA real foi acionado. Contrato entre Astra e Hermes: PR #46 #8169183551; ressalva de sessão versus intenção: #8169244632. Procedimento e limites em `review-artifacts/dd01-beta-composition-v1/daily-dispatch-local.md`.
+
+**Próximo ato:** obter os bytes/contrato CLI que Hermes publicar em seu cliente Python existente; integrar `list` e `operate` sem criar outro cliente, preservando cookie originador e estado de escrita por tarefa. Qualificar sequência A→B com mesmo mandato, revogação, resposta incerta e processo independente. Não confundir essa prova local com despertar de IA real. Não abrir gate/deploy/migration.
+
 # DD-01 — janela encerrada; diagnóstico operacional (28/12/2026 21h21 BRT)
 
 **Estado canônico Beta:** alias `beta-homolog.digitap.com.br` no deployment fechado `dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR`; `close-now` processado pelo watchdog com `GATE_CLOSED_VERIFIED`. GET ingresso, POST diário e `list` com cookie Codex anterior retornaram 401. Quatro pedidos, quatro mandatos e quatro vínculos da janela revogados pelo escopo transacional. Job do vigia removido, cookie privado descartado. Sem restauração, exclusão, deploy ou efeito na produção. [Recibo técnico #8169026134](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8169026134).

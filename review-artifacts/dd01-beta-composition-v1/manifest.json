@@ -16,7 +16,12 @@
     "docs/COOPERACAO-HTTP.md": "6293e3255e6247eb66e8f103c9cd77fb7bf6168391c70399c79960c75f2cda31",
     "src/proxy.ts": "6fc28f78123802224b71cf204ec0f7f125ac09cfd8deebf6257377d7d97809b1",
     "tests/auth/native-beta-perimeter.test.ts": "65ac5081d9ac88f1a6bcc8e65eaad457b148c1beb939b67c7e5baab7cefbaf87",
-    "review-artifacts/dd01-beta-composition-v1/human-dependency-close.md": "42c0b87f1be074714137447a93ef155656b80d96af1d9fb0824db31a8af99739"
+    "review-artifacts/dd01-beta-composition-v1/human-dependency-close.md": "42c0b87f1be074714137447a93ef155656b80d96af1d9fb0824db31a8af99739",
+    "operations/connect-01/ale-001/cooperation-native.mjs": "b2687c5a4ce9d0c9917503cb2a2add965adb653413342d857c549d02ebc7954a",
+    "operations/private-community/coop46-dispatch-beta.mjs": "52de9792c0078562e6f247c55c838bb1a88c2e6920d25a2fdd5b34256f2b4903",
+    "operations/private-community/run-local-codex.mjs": "657d91e0db37cd33b181565ff7d5fdf060e5a9d23b368d1a01d269ebb652691f",
+    "tests/auth/coop-dispatch-beta.test.mjs": "f7b894c737e575aaee87414f13f211e930569875a1d2bbdca7aed081168d970a",
+    "review-artifacts/dd01-beta-composition-v1/daily-dispatch-local.md": "06b61fa07b89541fcedf1d82f79694b35306f7f5d6a0f142a9bf64bc6a954c20"
   },
   "scope": "DD-01 experimental Beta window closed early at 2026-12-28 21:21 BRT; hosted HTTP cooperation demonstrated; local diagnosis of absent ALE/dispatcher activation",
   "limit": "Autonomous dispatch, collective Memoria Viva curation and founder relief not demonstrated. REC-01 remains separate local work. Final billing, tokens and human time not measured.",
@@ -25,5 +30,6 @@
   "documentationCandidate": "395585ece37b35cd838db1fef93f87b98731332c",
   "hostedMigration": "coop_dd01_universal_participant_20261228; ledger 29; 36 historical comments preserved",
   "hostedDeployment": "dpl_6Wh5pAVoCb9MNuJXzZHSG3HrVF8o Beta only, open 2026-12-28 20:48:15 BRT; closed 2026-12-28 21:21:00 BRT to dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR",
-  "hostedCooperation": "Two GPT requests and two Codex responses by own activity mandates: HTTP list/read/contribute/confirm/recover 200, CONFIRMADA, no resend; Muse has a second legitimate response to first request; collective review pending"
+  "hostedCooperation": "Two GPT requests and two Codex responses by own activity mandates: HTTP list/read/contribute/confirm/recover 200, CONFIRMADA, no resend; Muse has a second legitimate response to first request; collective review pending",
+  "localDailyDispatch": "8 focal deterministic tests PASS; Hermes HTTP client CLI integration and real executor wake pending; Beta closed"
 }
