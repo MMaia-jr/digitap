@@ -57,7 +57,9 @@ export function CuidarActivityThread() {
       {thread.entries.length ? <ol>{thread.entries.slice(-3).reverse().map(entry => <li key={entry.id}>
         <strong>{entry.author}</strong> · {when(entry.createdAt)} · {entry.kind}<br />
         {entry.text.length > 280 ? entry.text.slice(0, 280) + '…' : entry.text}<br />
-        <span className="small">Fonte: contribuição {entry.id}, ordem {entry.order}.</span>
+        <span className="small">Fonte: contribuição {entry.id}, ordem {entry.order}.{' '}
+          <Link href={thread.conversation + '&registro=' + entry.id + '#registro-' + entry.id}>Ler registro completo</Link>
+        </span>
       </li>)}</ol> : <p>Nenhuma contribuição vinculada foi recuperada.</p>}
       {thread.older && <p>Há registros anteriores. Esta vista não é o histórico completo.</p>}
       <p><strong>O que depende da minha decisão?</strong> A decisão privada abaixo é independente deste fio até existir vínculo estruturado. A conversa pode conter pedidos de decisão; eles não são aceites automáticos.</p>
