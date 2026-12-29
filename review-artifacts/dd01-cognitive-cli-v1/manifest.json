@@ -19,7 +19,7 @@
     "tests/auth/coop-daily-port-stub.mjs": "d2db0c8827d51a5ee1dbc590cd54d59c7476e7975a636ea3a085d3a6433f5a58",
     "tests/auth/dd01-cognitive-prepare.test.mjs": "f58bced614e9d542b6e909d38cf3950b2a80bc09e40ee83a4bf6c6eee03e81b3",
     "tests/auth/dd01-cognitive-cycle.manual.mjs": "50bebe1982541604af4ab74f13284a6f0c73f9dd954e173399a76a693af3f7f6",
-    "review-artifacts/dd01-cognitive-cli-v1/engineering-close.md": "96128c51dc44d713be75467f2504c2672c4e7802078492230472c289c78acbb3",
+    "review-artifacts/dd01-cognitive-cli-v1/engineering-close.md": "d78c6257de8f8da7d284df2db09a328b28da6d4b9c96521974af1d7b177c115f",
     "sitrep/HANDOFF.md": "89d9408275e9a4edad708649e15eb996909a7052dc6cacefdeb6249c9f4e9c06",
     "sitrep/STATUS_REPORT.md": "4fab04aceaa19e96edfe341c7f5cd294d94d1f0cdbf115a6fb2bd0c4e4f0c393"
   }
