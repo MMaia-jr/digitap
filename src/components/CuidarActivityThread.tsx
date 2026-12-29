@@ -43,6 +43,7 @@ export function CuidarActivityThread() {
       .catch(error => { if (error?.name !== 'AbortError') setLoad({ kind: 'unavailable', activities: [] }); });
     return () => controller.abort();
   }, []);
+  const last = thread?.entries.at(-1);
 
   return <section className="card" aria-labelledby="fio-atividade">
     <p className="eyebrow">Retomada da atividade · consulta autenticada</p>
@@ -51,7 +52,7 @@ export function CuidarActivityThread() {
     {load.kind === 'login' && <p role="status">Entre com sua conta deste ambiente para consultar atividades privadas. A sessão da Beta não vale no LocalRuntime. <Link href="/login?continuar=%2Fcuidar-de-nos">Entrar e voltar aqui</Link> · <Link href="/recuperar-acesso">Recuperar acesso</Link>.</p>}
     {load.kind === 'unavailable' && <p role="alert">A consulta autenticada não pôde ser confirmada. Não há estado recente a apresentar como fato.</p>}
     {load.kind === 'ready' && thread && <>
-      <p><strong>Onde paramos?</strong> Atividade “{thread.activity.title}”, estado {thread.activity.state}, versão {thread.activity.version}. Fonte: atividade {thread.activity.id}, projeto {thread.activity.projectId}.</p>
+      <p><strong>Onde paramos?</strong> Atividade “{thread.activity.title}”, estado {thread.activity.state}, versão {thread.activity.version}. {last ? <>Último registro persistido: {last.author}, {when(last.createdAt)} (contribuição {last.id}).</> : 'Nenhum registro vinculado foi recuperado.'} Fonte: atividade {thread.activity.id}, projeto {thread.activity.projectId}.</p>
       <p><strong>O que aconteceu enquanto eu estava ausente?</strong> Sem registro confiável do seu último acesso, não é possível delimitar esse intervalo. Estes são os últimos registros persistidos na conversa vinculada:</p>
       {thread.entries.length ? <ol>{thread.entries.slice(-3).reverse().map(entry => <li key={entry.id}>
         <strong>{entry.author}</strong> · {when(entry.createdAt)} · {entry.kind}<br />
