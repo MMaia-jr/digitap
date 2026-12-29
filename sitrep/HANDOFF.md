@@ -943,3 +943,13 @@ Novo teste integrado `coop-dd01-wake-integration` 1/1 PASS, wall 24.309 s, 13 li
 - Emancipação #37 incorporada: GitHub é integração externa/substituível, não autoridade; preservar nativas; lacunas reais sem antecipar implementação/repetir trabalho; critério com GitHub indisponível.
 - Classificação: PASS LOCAL no recorte autorizado; não DD-01 integral; emancipação nativa/GitHub indisponível INCONCLUSIVE; contrarrevisão GPT/Sol preparada/pendente; sem aprovação declarada; R$0; sem prod/Beta/merge/deploy/migration/credenciais/subagentes/Astra/Codex/cronjob novo. Próximo: GPT/Sol; emancipação nativa com evidência; usar o próprio DigItap para melhorar o DigItap.
 - Verificação: commit pequeno pendente (não pode conter seu próprio SHA); registrar parent 4a4d5a8, IDs/URLs dos recibos, hashes de manifest/receipts; depois commit/push e leitura do SHA/remoto final.
+
+## DD-01 — Cartão Vivo de chegada — primeira realização local (29/12)
+
+- Executor Hermes; contrarrevisão GPT/Sol pendente; classificação `LOCAL_DELIVERY_PARTIAL`; **não** DD-01 integral.
+- Branch `hermes/card-vivo-20261229`; base `11925c1`; worktree do Astra intacta; sem merge/deploy/migration/nova PR/cron/Astra/Codex/subagentes/credenciais.
+- Implementação: `src/app/cartao-vivo/page.tsx` + `src/lib/card-vivo-content.ts` + teste novo `coop-vivo-card.database.test.ts`; 1/1 PASS 3,74 s, 1 preparação/1 contribuição, mesmo ID/sem duplicação, revogação negada. 18/18 hashes do manifesto Astra revalidados; contraprovas focais passam; ensaio antigo não reexecutado.
+- App Next local: HTTP 500 em `/`, `/atividades`, `/cartao-vivo` por ambiente Supabase ausente; sem credenciais; servidor encerrado. Representação estática `review-artifacts/dd01-vivo/cartao-vivo.html` é a entrega legível local; UI servida não provada.
+- Métricas: 153 s de relógio do sistema (05:53:00Z→05:55:33Z); tempo humano não medido; 1 prompt/0 intermediárias/1 decisão/0 inferências pagas; R$0 adicional contratado/observado, tokens/faturamento não medidos; GitHub sem dependência operacional; Astra 0; recuperação mesmo ID/sem duplicação.
+- Artefatos: `review-artifacts/dd01-vivo/{cartao-vivo.html,evidence.json,manifest.json,pr50-receipt.md,issue16-learning.md}`, `sitrep/CARD_VIVO_CLOSE.md`; SHA/tree final no commit de entrega/PR #50/relatório.
+- Próximo: contrarrevisão GPT/Sol, leitura do recibo/aprendizado, revisão do cartão por quem não participou da construção e decisão sobre a Experiência 2 (modelo local já instalado, só com autorização explícita, escopo delimitado e custo zero comprovado). Não abrir segundo ciclo/Beta/produção/alterar cron sem autorização nova.

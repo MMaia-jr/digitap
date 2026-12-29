@@ -1,0 +1,126 @@
+{
+  "schema": "dd01-card-vivo-evidence/1",
+  "createdAt": "2026-12-29T06:00:00Z",
+  "lastVerifiedAt": "2026-12-29T05:58:30Z",
+  "status": "LOCAL_DELIVERY_PARTIAL",
+  "scope": "primeiro ciclo local do Cartão Vivo; autorização exclusiva; DD-01 integral não declarado",
+  "base": {
+    "astraHead": "11925c1ea572e8d4ded640d5035dbf216b59fffc",
+    "astraFunctional": "c71e260ab3e87123bd0ff1f18c9a44349730b9b9",
+    "astraPrevious": "3797da122a6252a7e91a34f3cb2f83902965bf5b",
+    "learningEngs": "85d5f20941eecf8a70fc51e8589fb4f3f42b9063",
+    "branch": "hermes/card-vivo-20261229",
+    "astraWorktreeUntouched": true
+  },
+  "astraReview": {
+    "delta": "9953a2137b405d00a2a79902ca2036f157ca9e71..11925c1ea572e8d4ded640d5035dbf216b59fffc",
+    "files": 16,
+    "insertions": 629,
+    "deletions": 28,
+    "commits": ["c71e260ab3e87123bd0ff1f18c9a44349730b9b9", "64ca48e014a28ec5ac5beb8645b2d85d42011f45", "11925c1ea572e8d4ded640d5035dbf216b59fffc"],
+    "manifestHashes": {"expected": 18, "verified": 18, "result": "OK"},
+    "correctionsReviewed": [
+      "guarda econômica",
+      "validade/coerência do orçamento",
+      "integridade do comando",
+      "composição do runner",
+      "custódia no processo escritor",
+      "SESSION_BUSY",
+      "preservação das incertezas",
+      "checkpoint vigente",
+      "fronteira real/simulado",
+      "proveniência declarada/responsabilidade"
+    ],
+    "materialBlocker": false,
+    "focalContraprovas": {
+      "test_coop_session_custody.py": "pass (exit 0)",
+      "test_dd01_checkpoint.py": "pass (exit 0)",
+      "coop-dd01-economic-evidence.test.mjs": "pass (exit 0)",
+      "coop-dd01-budget-lock.test.mjs": "pass (exit 0)"
+    },
+    "notes": "sem alteração na worktree do Astra; sem reexecução do ensaio real aprovado; proveniência declarada, sem assinatura individual corroborada"
+  },
+  "newTest": {
+    "file": "tests/integration/coop-vivo-card.database.test.ts",
+    "command": "DIGITAP_EXISTING_NODE_MODULES=/private/tmp/digitap-coop-v3b-app/node_modules sh operations/private-community/run-continuity-db.sh \"$PWD\" tests/integration/coop-vivo-card.database.test.ts",
+    "result": "1 passed (1)",
+    "durationSeconds": 3.74,
+    "preparations": 1,
+    "contributions": 1,
+    "recovery": "mesmo identificador recuperado; sem nova tarefa/duplicação; revogação negada",
+    "oldIntegrationRerun": false,
+    "typecheck": "novo teste sem erros; teste antigo mantém erros preexistentes de fixture",
+    "note": "teste novo usa o ensaio real qualificado como patrimônio; não é reexecução para confirmação"
+  },
+  "appLocal": {
+    "server": "next dev 127.0.0.1:3215 (loopback, porta não privilegiada)",
+    "routes": {"/": 500, "/atividades": 500, "/cartao-vivo": 500},
+    "cause": "ambiente Supabase ausente; sem credenciais nem serviços hospedados",
+    "fallback": "review-artifacts/dd01-vivo/cartao-vivo.html (representação estática legível/recuperável)",
+    "pageSource": "src/app/cartao-vivo/page.tsx",
+    "serverStopped": true,
+    "uiServedProof": false
+  },
+  "metrics": {
+    "startedAtLocal": "2026-12-29T05:53:00Z",
+    "finishedAtArtifact": "2026-12-29T05:55:33Z",
+    "wallClockSeconds": 153,
+    "timeToArtifact": "153s (05:53:00Z → 05:55:33Z), relógio do sistema; não mede trabalho humano",
+    "humanTime": "não medido (telemetria ausente); 0 trabalho humano manual nesta rodada; 1 autorização inicial",
+    "promptInitial": 1,
+    "intermediaryMessages": 0,
+    "humanDecisions": 1,
+    "inferencesPaid": 0,
+    "additionalCost": "R$0 adicional contratado/observado; tokens/faturamento não medidos",
+    "reusedWork": "11925c1, c71e260, 64ca48e, 18 hashes, rota real/serviço/SQL/ALE/Journal como patrimônio",
+    "githubOperationalDependency": "nenhuma chamada de GitHub no percurso operacional; GitHub apenas publicação/recibo/revisão",
+    "astraDependency": 0,
+    "recovery": "mesmo identificador recuperado; sem nova tarefa/duplicação na prova",
+    "autonomy": "execução determinística/estática; sem IA autônoma; ativação manual; cron não alterado",
+    "verificationAt": "2026-12-29T05:58:30Z",
+    "finalTestDurationSeconds": 3.74
+  },
+  "limitations": [
+    "IA autônoma/despertar, hospedagem, Memória Viva curada e Fogueira coletiva não demonstradas",
+    "clean-denial/exactly-once/custo real de fornecedor não provados",
+    "integração preservadora na PR #50 não decidida/implementada",
+    "produção/Beta não reabertas; deploy/migration/merge/force-push/nova PR não ocorridos",
+    "cron privado não alterado; Astra/Codex não acionados por inferência/CLI; subagentes não usados",
+    "identidade/titular/gate/autenticação/dados sintéticos; Request/Response em processo; sem HTTP/TLS/IA real",
+    "conteúdo do cartão estático/determinístico, não saída de modelo",
+    "UI Next não servida por falta de ambiente Supabase; representação estática é a entrega local",
+    "tempo humano/token/faturamento não medidos; ausência de telemetria não é custo zero medido",
+    "contrarrevisão GPT/Sol pendente; sem autoprova do próprio código"
+  ],
+  "nextStep": "Revisar o cartão com uma pessoa ou inteligência que não participou da construção e registrar o que ficou claro/confuso/inexistente; depois decidir com a autoridade competente se iniciar a Experiência 2 — O DigItap pensa — com modelo local já instalado, só com autorização explícita, escopo delimitado e custo zero comprovado. Contrarrevisão GPT/Sol e verificação do SHA/árvore final antes de qualquer segundo ciclo.",
+  "roles": {
+    "astraReviewer": "Hermes, esta rodada",
+    "executorIncrement": "Hermes",
+    "contrarrevisaPosterior": "GPT/Sol (pendente)",
+    "selfApproval": "não feito"
+  },
+  "noClaims": [
+    "DD-01 integral",
+    "utilidade humana confirmada",
+    "autonomia cognitiva/IA real",
+    "hospedagem/Memória Viva/Fogueira",
+    "clean-denial/exactly-once/custo real",
+    "integração PR #50/produção/Beta",
+    "assinatura individual de terceiros",
+    "exatamente-once"
+  ],
+  "artifacts": {
+    "page": "src/app/cartao-vivo/page.tsx",
+    "content": "src/lib/card-vivo-content.ts",
+    "newTest": "tests/integration/coop-vivo-card.database.test.ts",
+    "staticRepresentation": "review-artifacts/dd01-vivo/cartao-vivo.html",
+    "evidence": "review-artifacts/dd01-vivo/evidence.json",
+    "manifest": "review-artifacts/dd01-vivo/manifest.json",
+    "engineeringClose": "sitrep/CARD_VIVO_CLOSE.md",
+    "handoff": "sitrep/HANDOFF.md",
+    "status": "sitrep/STATUS_REPORT.md",
+    "prReceipt": "review-artifacts/dd01-vivo/pr50-receipt.md",
+    "issueLearning": "review-artifacts/dd01-vivo/issue16-learning.md"
+  },
+  "deliveryCommit": "registrar no commit de entrega e na leitura remota; SHA/tree no PR #50/recibo e relatório final"
+}

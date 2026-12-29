@@ -1,0 +1,114 @@
+{
+  "schema": "dd01-card-vivo-manifest/1",
+  "createdAt": "2026-12-29T06:00:00Z",
+  "base": {
+    "astraHead": "11925c1ea572e8d4ded640d5035dbf216b59fffc",
+    "astraFunctional": "c71e260ab3e87123bd0ff1f18c9a44349730b9b9",
+    "astraPrevious": "3797da122a6252a7e91a34f3cb2f83902965bf5b",
+    "learningEngs": "85d5f20941eecf8a70fc51e8589fb4f3f42b9063",
+    "branch": "hermes/card-vivo-20261229",
+    "astraWorktreeUntouched": true
+  },
+  "astraReview": {
+    "delta": "9953a2137b405d00a2a79902ca2036f157ca9e71..11925c1ea572e8d4ded640d5035dbf216b59fffc",
+    "manifestHashes": {
+      "expected": 18,
+      "verified": 18,
+      "result": "OK"
+    },
+    "materialBlocker": false,
+    "focalContraprovas": [
+      "custodia/SESSION_BUSY",
+      "checkpoint",
+      "evidência econômica",
+      "guarda de orçamento/lock"
+    ],
+    "oldIntegrationRerun": false
+  },
+  "newTest": {
+    "file": "tests/integration/coop-vivo-card.database.test.ts",
+    "result": "1 passed (1)",
+    "durationSeconds": 3.74,
+    "preparations": 1,
+    "contributions": 1,
+    "recovery": "same identifier, no new task/duplication, revocation denied"
+  },
+  "appLocal": {
+    "routes": {
+      "/": 500,
+      "/atividades": 500,
+      "/cartao-vivo": 500
+    },
+    "cause": "missing Supabase environment; no credentials/hosted services",
+    "fallback": "review-artifacts/dd01-vivo/cartao-vivo.html",
+    "uiServedProof": false
+  },
+  "metrics": {
+    "startedAtLocal": "2026-12-29T05:53:00Z",
+    "finishedAtArtifact": "2026-12-29T05:55:33Z",
+    "wallClockSeconds": 153,
+    "humanTime": "not measured (no telemetry); 0 manual human work; 1 initial authorization",
+    "promptInitial": 1,
+    "intermediaryMessages": 0,
+    "humanDecisions": 1,
+    "inferencesPaid": 0,
+    "additionalCost": "R$0 additional contracted/observed; tokens/billing not measured",
+    "githubOperationalDependency": "none; GitHub only publication/receipt/review",
+    "astraDependency": 0,
+    "recovery": "same identifier; no new task/duplication",
+    "autonomy": "deterministic/static; manual activation; cron unchanged"
+  },
+  "limitations": [
+    "no real AI autonomy/hosting/Memory Viva/Fogueira",
+    "no clean-denial/exactly-once/real provider cost",
+    "no PR #50 integration/production/Beta",
+    "synthetic identity/owner/gate/auth/data; in-process Request/Response",
+    "no UI served proof due missing Supabase env; static fallback",
+    "human time/tokens/billing not measured",
+    "GPT/Sol contrarreview pending; no self-approval"
+  ],
+  "nextStep": "GPT/Sol contrarreview; readback; review by a newcomer; decide Experience 2 only with explicit authorization, scoped scope and proven zero cost; no second cycle/Beta/prod/cron without new authorization.",
+  "files": {
+    "src/lib/card-vivo-content.ts": {
+      "sha256": "02359b578bc177df7b076dad15e66dd33570b25ac618783e9944ced2b9854543",
+      "bytes": 17137
+    },
+    "src/app/cartao-vivo/page.tsx": {
+      "sha256": "38774dad0fb6da42b900bb51a440146a5acc21a3d307c2cc6c683853d633dfff",
+      "bytes": 5256
+    },
+    "tests/integration/coop-vivo-card.database.test.ts": {
+      "sha256": "f5a6d9b0080b9f561314bea8012cfcea7869338322977a8d636f7f11773c7a8e",
+      "bytes": 13581
+    },
+    "review-artifacts/dd01-vivo/cartao-vivo.html": {
+      "sha256": "bf5dbb6d4195660ac9ebc8058db6bad5e1404fa679238118b37485974f7257b7",
+      "bytes": 13709
+    },
+    "review-artifacts/dd01-vivo/evidence.json": {
+      "sha256": "5cf4f1190717fe5029b5333fa394ae4a592239fa50e4eb68d949c40c4c4b2f43",
+      "bytes": 6820
+    },
+    "review-artifacts/dd01-vivo/pr50-receipt.md": {
+      "sha256": "c66d08e10596430d1f6004c5e84d8f76349e18685937cef9148f6374a94200e3",
+      "bytes": 4458
+    },
+    "review-artifacts/dd01-vivo/issue16-learning.md": {
+      "sha256": "eab6766ae2e10c70b13713a768df5dd11fa8341e9a4f4335e1346da4ef0abefb",
+      "bytes": 3290
+    },
+    "sitrep/CARD_VIVO_CLOSE.md": {
+      "sha256": "b193bd1f90158cd3c7944b61766a5f5ad108c0bb8b474fc470bea7d4a71f32bb",
+      "bytes": 6524
+    },
+    "sitrep/HANDOFF.md": {
+      "sha256": "89332880d02b90be3a89d76b52490a982ce68025348f62cb3bd4d4b58e5ba91c",
+      "bytes": 283344
+    },
+    "sitrep/STATUS_REPORT.md": {
+      "sha256": "532f7ec9be3d14e564c091911bef1d27ba3a15b9fd47625540cab32f29ad56ca",
+      "bytes": 82601
+    }
+  },
+  "deliveryCommit": "pending final commit; SHA/tree recorded in PR #50 receipt/final report"
+}
