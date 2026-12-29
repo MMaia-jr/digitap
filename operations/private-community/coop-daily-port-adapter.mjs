@@ -19,6 +19,7 @@ function privateDirectory(path) {
  */
 export function createHermesClient({
   clientOrigin,
+  agent = 'declarado',
   declaration,
   purpose = 'responder',
   workdir,
@@ -31,11 +32,11 @@ export function createHermesClient({
   const state = join(workdir, 'state.json');
   const configPath = join(workdir, 'config.json');
 
-  function run(payload, mandateId) {
+  function run(payload, mandateId, source) {
     const config = {
       origin: clientOrigin,
-      agent: 'declarado',
-      declaration,
+      agent,
+      declaration: agent === 'declarado' ? declaration : undefined,
       purpose,
       cookies,
       state,
@@ -43,6 +44,7 @@ export function createHermesClient({
       payload,
     };
     if (mandateId) config.mandateId = mandateId;
+    if (source) config.source = source;
     writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
     const result = spawnSync(python, [clientScript, configPath], { encoding: 'utf8', timeout: 20000 });
     if (result.error) throw Error('TRANSPORT_UNAVAILABLE');
@@ -71,19 +73,29 @@ export function createHermesClient({
     },
     async operate(action, source, mandate) {
       const kind = action?.action;
-      if (kind === 'read') return run({ action: 'read', source }, mandate);
+      if (kind === 'read') return run({ action: 'read', source }, mandate, source);
       if (kind === 'contribute') {
         const out = confirm(run({ action: 'contribute', source, request: action.request,
-          text: action.text, commit: action.commit }, mandate));
+          text: action.text, commit: action.commit }, mandate, source));
         return { entryId: out.receipt, repeated: false };
       }
       if (kind === 'confirm') {
-        const out = confirm(run({ action: 'confirm', source, request: action.request,
-          text: action.text, commit: action.commit }, mandate));
+        let out;
+        try {
+          out = run({ action: 'confirm', source, request: action.request,
+            text: action.text, commit: action.commit }, mandate, source);
+        } catch (error) {
+          const reason = String(error?.message || '');
+          if (reason.startsWith('CONFIRM_')) {
+            const status = reason.slice('CONFIRM_'.length);
+            if (['AUSENTE', 'INDETERMINADA', 'DIVERGENTE'].includes(status)) return { status };
+          }
+          throw error;
+        }
         return { status: 'CONFIRMADA', entryId: out.receipt };
       }
       if (kind === 'recover') {
-        const out = run({ action: 'recover', source }, mandate);
+        const out = run({ action: 'recover', source }, mandate, source);
         if (out?.status !== 'RECOVERED') throw Error(out?.reason || 'CLIENT_OUTPUT_INVALID');
         return { agent: out.agent, mandateId: out.mandateId, entries: out.entries };
       }

@@ -102,6 +102,7 @@ class Client:
         if self.cookies_path.exists():
             self.jar.load(ignore_discard=True, ignore_expires=True)
         self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar), NoRedirect())
+        self.mandate_id = config.get('mandateId')
         self.budget = lambda: 12
 
     def call(self, path, data=None, daily=False, source=None):
@@ -109,6 +110,8 @@ class Client:
         if remaining <= 0:
             raise ValueError('WINDOW_TIMEOUT')
         headers = {'Origin': self.origin}
+        if self.mandate_id:
+            headers['x-digitap-coop-mandate'] = self.mandate_id
         if daily:
             headers.update({'Content-Type': 'application/json', 'x-digitap-coop-daily': '1'})
             if source:
@@ -161,6 +164,10 @@ def form(client, action, agent=None, fields=None):
     if agent:
         data['agent'] = agent
     if fields:
+        allowed = {'provider', 'model', 'version', 'environment', 'purpose'}
+        unknown = set(fields) - allowed
+        if unknown:
+            fail('DECLARATION_INVALID:' + ','.join(sorted(unknown)), stage='validate')
         data.update(fields)
     return client.call('/api/beta/coop-ingress', data)
 
@@ -351,6 +358,9 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
             fail('MANDATE_CHANGED', stage='authority')
         state['mandate_id'] = mandate_id
         save(state_path, state)
+        expected_purpose = config.get('expectedPurpose')
+        if expected_purpose is not None and grant.get('purpose') != expected_purpose:
+            fail('PURPOSE_CHANGED', stage='authority')
     if action == 'list':
         out = {'status': 'LISTED', 'agent': grant.get('agent'), 'purpose': grant.get('purpose'),
                'mandateId': mandate_id, 'tasks': grant.get('tasks')}
