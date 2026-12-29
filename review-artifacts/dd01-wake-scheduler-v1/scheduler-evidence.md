@@ -46,4 +46,4 @@ Prova local; não houve credenciais hospedadas, Beta/prod/deploy/merge, Astra/Co
 
 - Evidence commit `61a2f956d7461b160b06764abdb97d83754a82cb` on `hermes/dd01-integrated-wake`, read back via `git ls-remote`.
 - PR #46 receipt `8172654987` (2026-12-29T03:11:47Z, author `MMaia-jr`); Issue #16 learning `8172655262` (2026-12-29T03:11:48Z, author `MMaia-jr`); both read back by remote API.
-- Verification commit `62...` (records the parent/receipt IDs above) is pushed and read back remotely after this commit; it cannot contain its own SHA. Final SHA/receipt IDs are reported in the final answer/remote.
+- Verification commit `3a13089621d628e1af251df89584aa5b321b2e6d` (records the parent/receipt IDs above) is pushed and read back remotely after this commit; it cannot contain its own SHA. Final SHA/receipt IDs are reported in the final answer/remote.

@@ -71,5 +71,5 @@
     "pr46Url": "https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8172654987",
     "issue16Url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8172655262"
   },
-  "verificationCommit": "62... read back after push (cannot contain its own SHA)"
+  "verificationCommit": "3a13089621d628e1af251df89584aa5b321b2e6d (verification commit; final readback after push)"
 }
