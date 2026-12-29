@@ -1,3 +1,11 @@
+## Fechamento local integrado — 29/12
+
+Hermes `631c98c` integrado com autoria como `9811375`; Astra `02d7940` qualifica CLI Python real + HTTP local + ALE/Despachante. Contraprova nova `node --test tests/auth/coop-daily-port-real-provenance.test.mjs`: 1/1 PASS (10,16 s), sete casos em read/recover: ausente, null, vazio, whitespace, zero, objeto e divergente; nenhuma preparação, escrita ou confirmação conclusiva. Provas anteriores preservadas.
+
+Revisão independente por subagentes proveniencia, vigia e revisao_integracao, modelo herdado (identificador exato e consumo null), sem recursão. Vigia local Hermes corrigido distingue autorrecibos, mas termina em post_status; seu código não integra o commit funcional. SHA observado 8d0086e01b43d86f0761634d3e41e16476b20ca773df65727df4bd8a52f6dc4c. Classificação textual de novidade não concede mandato. O dispatcher diário exige list autenticado e tarefa elegível; CLI ainda inicia o caminho legado. Beta fechada e concessões históricas revogadas impedem demonstração nativa agora. Não converter comentário em tarefa/autoridade nem duplicar cron.
+
+Próximo ato: contrarrevisão focal desta composição; para prova nativa posterior, cliente/mandato legítimos e ligação do vigia ao tick diário existente, com list como fonte de elegibilidade. Integração local PASS focal; despertar real, cooperação hospedada nesta rodada e conclusão DD-01 NÃO DEMONSTRADOS. Nenhum repasse de mensagens de Marcos nesta integração; tempo humano total, tokens e faturamento null. Sem despesas contratadas, Beta, deploy, merge ou migration.
+
 # DD-01 — port Hermes pendente de publicação (29/12)
 
 **Revisão:** GPT/Sol #8169710952 e Muse #8169767801 exigem CLI real, não soma de provas isoladas. ENG atualizada na main `1476601`. Astra publicou `7022d13` com 10/10 focais locais; Beta fechada. Hermes está corrigindo cliente/adaptador em worktree própria; no último readback havia arquivos não commitados. Não tocar essa worktree. Interface e prova exatas em `review-artifacts/dd01-beta-composition-v1/daily-dispatch-local.md`.
