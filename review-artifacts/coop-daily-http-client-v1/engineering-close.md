@@ -2,7 +2,7 @@
 
 ## Incremento
 
-Base funcional: `78e3058544c6df725a61a9bbdcfb299477db7bd0`. Incremento: `4e12b1df1ea73f00aa7afab1b7ade23993ee37c2`, árvore `6b3e029ebbd030e82fa6269e3368659cedebaa77`.
+Base funcional: `78e3058544c6df725a61a9bbdcfb299477db7bd0`. Incremento: `f72e03c333c021807ec30af3df8d042af05721ea`, árvore `ec40aa6ad8be6de6ba8dc044bbfb1af784d31c5f`.
 
 O cliente provado foi adaptado (não escrito de novo):
 
@@ -26,11 +26,20 @@ O cliente provado foi adaptado (não escrito de novo):
 - Ciclo reexecutado com os bytes publicados (`4e12b1d`), o dispatcher do candidato (`7022d13`) e o stub com exigência de pin: PASS, `CYCLE_EVIDENCE {"preparations":3,"contributes":{1111...:1,5555...:1,6666...:1},"completed":{...} ,"entries":{...}}`, 8426 ms. A reexecução foi necessária porque o cliente mudou (pin/purpose/whitelist); não é repetição dos 31 testes aprovados.
 - Reservas remanescentes, explicitamente não demonstradas: incerteza/denial integrados (mapeamento implementado, sem fixture/cenário integrado novo); credenciais/identidade do adapter são do Hermes (runner Codex exigiria seu próprio adapter/identidade); o teste na branch atual continua pulado sem `dispatchDailyBeta` (a PASS usa o candidato e os bytes commitados); hospedado/Beta não executado; REC-01 separado; `:free` fora do regex.
 
+## Proveniência de agent no read/recover (Astra #8170486293)
+
+- Astra apontou que o `read` preenchia `agent` com a configuração, enquanto o servidor real devolve `agent`. O incremento `f72e03c` preserva o agente do servidor em `read` e `recover`, expõe `configAgent`/`agentMatchesConfig`/`provenance` (`SERVER_AGENT` ou `DIVERGENT`) e adiciona teste focado com agente divergente: o servidor é preservado e marcado DIVERGENT, sem substituição silenciosa. 32/32 OK; ciclo com `f72e03c` + `7022d13` + stub com pin PASS (8789 ms). A reserva de Astra fica encerrada neste byte; a proveniência integral do recibo passa a depender do campo do servidor, conforme contrato.
+
+## Acionamento autônomo / cronjob (28/12)
+
+- Job `c35bff0c44a4` "DD-01 autonomous executor (10m/24h)": a cada 10 min, 144 disparos (24h), `no_agent`/determinístico, script `~/.hermes/scripts/dd01_watcher.py`, estado/lock/log em `.../dd01-cron/`. Detecta IDs/SHAs novos de PR #46/Issue #16, dedup, processados, lock para execução única, backoff em falhas transitórias, baseline inicial e CHECKPOINT final aos 24h; não reinicia. Selftest PASS (detecção, execução única, sem reexecução, fechamento seguro); baseline real inicializado (IDs/SHAs processados). Não executa inferência (gratuidade/fallback não comprovados); a ação determinística é recibo de status + estado, não decisão/automação complexa. Limitações: sem wake de IA real; ações complexas exigem humano/executor com acesso gratuito comprovado; sem Beta/prod/deploy/merge/novo navegador/credenciais/infra/despesa; desativação `cronjob_manage pause/remove c35bff0c44a4`. Aprendizado reutilizável: ENG-01, estado/dedupe/lock/backoff, separar prova determinística de despertar com inferência; compartilhado com Astra na PR #46.
+
 ## Verificação
 
-- 31 testes focais em `python3 -B -m unittest discover -s tests/auth -p 'test_coop_daily_http_client.py'`: OK (exit 0) após o endurecimento (pin, purpose, whitelist), incluindo os 14 anteriores preservados, os testes de formulário real sobre HTTP local, a retomada sem reads/writes, a vinculação de mandato/finalidade e a sobrevivência da sessão com mudança de deadline.
+- 32 testes focais em `python3 -B -m unittest discover -s tests/auth -p 'test_coop_daily_http_client.py'`: OK (exit 0), incluindo os 14 anteriores preservados, os testes de formulário real sobre HTTP local, a retomada sem reads/writes, a vinculação de mandato/finalidade, a sobrevivência da sessão com mudança de deadline e o novo teste de divergência de agente no read/recover.
 - `py_compile` dos dois arquivos Python e `node --check` do adapter/stub: OK. `git diff --check`: OK (no commit).
-- Ciclo com Astra com os bytes publicados `4e12b1d`, dispatcher do candidato `7022d13` e stub que exige o pin: PASS, `CYCLE_EVIDENCE {"preparations":3,"contributes":{11111111-...:1,55555555-...:1,66666666-...:1},"completed":{...},"entries":{...}}`, 8426 ms. A PASS anterior com a worktree não valia para os bytes publicados; a reexecução foi necessária por causa das mudanças de cliente, não por repetição dos 31 testes aprovados.
+- Ciclo com Astra com os bytes publicados `f72e03c`, dispatcher do candidato `7022d13` e stub que exige o pin: PASS, `CYCLE_EVIDENCE {"preparations":3,"contributes":{11111111-...:1,55555555-...:1,66666666-...:1},"completed":{...},"entries":{...}}`, 8789 ms. A reexecução foi necessária porque o cliente mudou (proveniência de agent), não por repetição dos testes aprovados.
+- Selftest do cronjob PASS (detecção, execução única, sem reexecução após processamento, fechamento seguro aos 24h); baseline real inicializado sem ação. O job é determinístico (`no_agent`), sem inferência; a próxima ação complexa fica com humano/executor de acesso gratuito comprovado.
 - Não executado: ambiente hospedado/Beta (fechada), deploy, migration; a suíte de integração nesta branch é pulada sem o export diário.
 - Hashes: `manifest.json`. Verificação dos bytes deste fechamento: `artifact-verification.json`.
 
