@@ -92,6 +92,9 @@ const server = http.createServer((req, res) => {
       try { payload = JSON.parse(body); } catch { return json(400, { status: 'INVALID_JSON' }); }
       const action = payload.action;
       const source = payload.request?.id || req.headers['x-digitap-coop-source'] || null;
+      if (action !== 'list' && req.headers['x-digitap-coop-mandate'] !== mandateId) {
+        return json(403, { status: 'MANDATE_PIN_MISSING' });
+      }
       if (action === 'list') {
         if (!approved) return json(409, { status: 'CLAIM_PENDING' });
         return json(200, { result: {

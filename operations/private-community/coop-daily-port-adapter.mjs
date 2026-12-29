@@ -37,7 +37,7 @@ export function createHermesClient({
     const config = {
       origin: clientOrigin,
       agent,
-      declaration,
+      declaration: agent === 'declarado' ? declaration : undefined,
       purpose,
       expectedPurpose: purpose,
       cookies,
