@@ -21,8 +21,16 @@
     "operations/private-community/coop46-dispatch-beta.mjs": "52de9792c0078562e6f247c55c838bb1a88c2e6920d25a2fdd5b34256f2b4903",
     "operations/private-community/run-local-codex.mjs": "657d91e0db37cd33b181565ff7d5fdf060e5a9d23b368d1a01d269ebb652691f",
     "tests/auth/coop-dispatch-beta.test.mjs": "c27695f68cbe820259686670eaff1603c9e937842a3dd4b051b4decba5e0e4b0",
-    "review-artifacts/dd01-beta-composition-v1/daily-dispatch-local.md": "8b4f936791a8cf115f2940668ce70e08d5cd7e1907c2202861f49e76948fb1c9",
-    "tests/auth/coop-dispatch-launchd.test.mjs": "fd366f1db17826c6312507b26433f7dd4d6a781d543b9ae1b4f7ae178c3bf39b"
+    "review-artifacts/dd01-beta-composition-v1/daily-dispatch-local.md": "bc770c8b5006792d4ed5685fc78a4b699cdf53f010b889b44b4364d82263edb8",
+    "tests/auth/coop-dispatch-launchd.test.mjs": "fd366f1db17826c6312507b26433f7dd4d6a781d543b9ae1b4f7ae178c3bf39b",
+    "operations/private-community/coop-daily-http-client.py": "c87ff06c3dc4d9699bec4e8430f8ceea6e51eb73cc763df1143ed9c988624cb2",
+    "operations/private-community/coop-daily-port-adapter.mjs": "90ff9f442c4be53bbe6392ba96b4f87c6bb47f911bbdd2915a8ce6650a575b1f",
+    "tests/auth/coop-daily-port-integration.test.mjs": "9a576c7a17f12e036af9038318c4fac2c6d9ee9b8a47ab7ffb56532368f84ab3",
+    "tests/auth/coop-daily-port-adapter-contract.test.mjs": "315fb01b0dbf6375262847f93b8f515952b446851fb0f2c1fd91a158bc135bf9",
+    "tests/auth/coop-daily-port-stub.mjs": "faca8dbd3b66e03798ba021b913a737b4541043a462b26af81ddb8551b7e6845",
+    "review-artifacts/dd01-beta-composition-v1/engineering-close.md": "32e7485fc62b82e39884638d49e88b81091aab187ef28e529fd517a9eca4b265",
+    "sitrep/HANDOFF.md": "749b5fd371dcc855215a002a996adea8277e7cdbc87fd97925ffa492a9acb7e6",
+    "sitrep/STATUS_REPORT.md": "d6c702cfd7b352088750ceaa1c1cd98209aa822e2389b7d6369563a6a920dc16"
   },
   "scope": "DD-01 experimental Beta window closed early at 2026-12-28 21:21 BRT; hosted HTTP cooperation demonstrated; local diagnosis of absent ALE/dispatcher activation",
   "limit": "Autonomous dispatch, collective Memoria Viva curation and founder relief not demonstrated. REC-01 remains separate local work. Final billing, tokens and human time not measured.",
@@ -33,5 +41,7 @@
   "hostedDeployment": "dpl_6Wh5pAVoCb9MNuJXzZHSG3HrVF8o Beta only, open 2026-12-28 20:48:15 BRT; closed 2026-12-28 21:21:00 BRT to dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR",
   "hostedCooperation": "Two GPT requests and two Codex responses by own activity mandates: HTTP list/read/contribute/confirm/recover 200, CONFIRMADA, no resend; Muse has a second legitimate response to first request; collective review pending",
   "localDailyDispatch": "10 focal deterministic tests PASS including independent launchd fixture and inference sandbox probe; Hermes HTTP client CLI integration and real AI wake pending; Beta closed",
-  "integrationReview": "GPT/Sol material caveat #8169710952 and Muse reconciliation #8169767801; Hermes corrective CLI not published at last readback; integration INCONCLUSIVE"
+  "integrationReview": "GPT/Sol material caveat #8169710952 and Muse reconciliation #8169767801; Hermes corrective CLI not published at last readback; integration INCONCLUSIVE",
+  "localIntegratedCandidate": "b548b763f9156cb75b5ada7f6ce3c6ef830cfef8",
+  "localIntegratedResult": "2/2 focal PASS with real Hermes Python CLI, HTTP stub, deterministic executor; server read agent provenance pending"
 }

@@ -377,3 +377,6 @@ O aditivo estratégico de consultoria foi registrado somente no Roadmap/backlog 
 
 
 > Copia patrimonial seletiva: o historico integral e os originais privados permanecem preservados na worktree dev/digitap. Referencias a esses originais podem exigir acesso local; o recibo publico agregado fica em operations/cons-01/public-evidence.json. Esta exportacao nao publica uma release nem declara conter todo o historico.
+# DD-01 — integração local em qualificação (29/12)
+
+Hermes CLI HTTP real ligado ao Despachante/ALE/Journal Astra na candidata isolada. Prova composta local 2/2 PASS, quatro solicitações sob um ingresso/mandato no servidor stub e um executor determinístico. A ressalva de proveniência do campo `agent` no `read` foi enviada ao Hermes (#8170398772); contraprova e contrarrevisão final pendentes. Beta segue fechada, sem deploy, migration, serviço ou inferência real neste incremento. Engenharia e reprodução no HANDOFF e Engineering Close.
