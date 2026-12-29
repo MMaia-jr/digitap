@@ -1,0 +1,26 @@
+{
+  "base": "6789f3d47ff4b09e38bc935d6dbfd714ba6160ec",
+  "classification": "PARTIAL",
+  "environment": "local-fixture-http-real-installed-clis",
+  "tests": {
+    "focal": "2/2 PASS",
+    "eslint": "PASS",
+    "syntax": "PASS",
+    "fullCycle": "NOT_DEMONSTRATED"
+  },
+  "cognitiveCalls": {
+    "hermesObserved": 0,
+    "codexObserved": 1
+  },
+  "httpContributions": 0,
+  "files": {
+    "operations/private-community/coop-dd01-tick.mjs": "74be5c6d55b8c9a0f5ed781701c434bd34e55f35f9532963930a182c65fef4e5",
+    "operations/private-community/dd01-cognitive-prepare.mjs": "3411458d3e2b4ddb6b82bde22193ad2f9c2c7f9df6545c3d0d0598eac1c4df66",
+    "tests/auth/coop-daily-port-stub.mjs": "d2db0c8827d51a5ee1dbc590cd54d59c7476e7975a636ea3a085d3a6433f5a58",
+    "tests/auth/dd01-cognitive-prepare.test.mjs": "f58bced614e9d542b6e909d38cf3950b2a80bc09e40ee83a4bf6c6eee03e81b3",
+    "tests/auth/dd01-cognitive-cycle.manual.mjs": "50bebe1982541604af4ab74f13284a6f0c73f9dd954e173399a76a693af3f7f6",
+    "review-artifacts/dd01-cognitive-cli-v1/engineering-close.md": "96128c51dc44d713be75467f2504c2672c4e7802078492230472c289c78acbb3",
+    "sitrep/HANDOFF.md": "89d9408275e9a4edad708649e15eb996909a7052dc6cacefdeb6249c9f4e9c06",
+    "sitrep/STATUS_REPORT.md": "4fab04aceaa19e96edfe341c7f5cd294d94d1f0cdbf115a6fb2bd0c4e4f0c393"
+  }
+}

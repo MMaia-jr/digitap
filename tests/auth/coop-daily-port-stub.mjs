@@ -3,8 +3,8 @@ import { createHash, randomBytes } from 'node:crypto';
 
 const first = '11111111-1111-4111-8111-111111111111';
 const second = '55555555-5555-4555-8555-555555555555';
-const participantId = '33333333-3333-4333-8333-333333333333';
-const mandateId = '44444444-4444-4444-8444-444444444444';
+const participantId = process.env.STUB_PARTICIPANT_ID || '33333333-3333-4333-8333-333333333333';
+const mandateId = process.env.STUB_MANDATE_ID || '44444444-4444-4444-8444-444444444444';
 const activityId = '77777777-7777-4777-8777-777777777777';
 const projectId = '88888888-8888-4888-8888-888888888888';
 const groupId = '99999999-9999-4999-9999-999999999999';
@@ -25,7 +25,8 @@ let readAgent = 'declarado';
 let readOmit = false;
 let recoverAgent = 'declarado';
 let recoverOmit = false;
-const tasks = [first, second];
+const tasks = process.env.STUB_TASK_ID ? [process.env.STUB_TASK_ID] : [first, second];
+const requestText = process.env.STUB_REQUEST_TEXT || 'Trabalho autorizado.';
 const expiresAt = process.env.STUB_EXPIRES_AT || new Date(Date.now() + 3600_000).toISOString();
 
 const server = http.createServer((req, res) => {
@@ -151,7 +152,7 @@ const server = http.createServer((req, res) => {
       if (action === 'read') {
         if (!approved || !source) return json(403, { status: 'DENIED' });
         const result = {
-          request: { id: source, version: 1, activityId, text: 'Trabalho autorizado.' },
+          request: { id: source, version: 1, activityId, text: requestText },
           participant: { id: participantId, client: 'declarado' },
           projectId, groupId, activityId, mandateId,
         };
