@@ -10,6 +10,7 @@ share one admission. Enumerated agents keep the legacy single-work state;
 'declarado' requires the four technical labels and a purpose, validated
 locally and never normalized.
 """
+from html.parser import HTMLParser
 import hashlib
 import http.cookiejar
 import json
@@ -130,16 +131,38 @@ class Client:
             return error.code, error.read(20000).decode()
 
 
-def form(client, action, agent=None):
+class FormParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.csrf = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == 'input':
+            values = {key.lower(): value for key, value in attrs}
+            if values.get('name') == 'csrf' and values.get('value'):
+                self.csrf = values['value']
+
+
+def form(client, action, agent=None, fields=None):
+    # The CSRF comes from the form page, never derived from the cookie. The
+    # declaration and purpose are sent exactly as configured, without rewrites.
+    code, page = client.call('/api/beta/coop-ingress')
+    if code != 200:
+        fail('INGRESS_UNAVAILABLE', http=code, stage='ingress')
+    parser = FormParser()
+    parser.feed(page)
+    if not parser.csrf or not re.fullmatch(r'[a-f0-9]{64}', parser.csrf):
+        fail('CSRF_UNAVAILABLE', stage='ingress')
     pending = [cookie.value for cookie in client.jar if cookie.name == '__Host-digitap-coop-pending'
                and cookie.domain == urllib.parse.urlparse(client.origin).hostname]
     if len(pending) != 1 or not re.fullmatch(r'[a-f0-9]{64}', pending[0]):
-        raise ValueError('SESSION_UNAVAILABLE')
-    fields = {'action': action,
-              'csrf': hashlib.sha256(('coop-browser-form:' + pending[0]).encode()).hexdigest()}
+        fail('SESSION_UNAVAILABLE', stage='ingress')
+    data = {'action': action, 'csrf': parser.csrf}
     if agent:
-        fields['agent'] = agent
-    return client.call('/api/beta/coop-ingress', fields)
+        data['agent'] = agent
+    if fields:
+        data.update(fields)
+    return client.call('/api/beta/coop-ingress', data)
 
 
 def request_state(state, code, page):
@@ -215,13 +238,16 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
     # Session continuity: identity, custody and mandate. Work continuity:
     # source, intent, operation and receipt. The session fingerprint never
     # binds a payload, so many authorized works reuse one admission.
-    session_identity = {'origin': config['origin'], 'agent': agent, 'deadline': deadline}
+    session_identity = {'origin': config['origin'], 'agent': agent}
     if agent == 'declarado':
         session_identity['declaration'] = declaration
         session_identity['purpose'] = purpose
+    # The deadline is operational budget, not session identity: restarting or
+    # resuming with a fresh deadline must not reset the admission.
+    legacy_identity = dict(session_identity, deadline=deadline)
     session_fp = hashlib.sha256(json.dumps(session_identity,
         sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-    legacy_fp = hashlib.sha256(json.dumps(dict(session_identity,
+    legacy_fp = hashlib.sha256(json.dumps(dict(legacy_identity,
         source=source, payload=payload),
         sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     work_key = hashlib.sha256(json.dumps({'source': source, 'payload': payload},

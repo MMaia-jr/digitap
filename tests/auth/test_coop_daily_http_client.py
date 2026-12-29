@@ -1,10 +1,14 @@
 """Offline focal tests; no Beta request, model, browser or credential."""
 import importlib.util
 import hashlib
+import http.server
 import json
+import os
 from pathlib import Path
 import tempfile
+import threading
 import unittest
+import urllib.parse
 from unittest.mock import patch
 from types import SimpleNamespace
 
@@ -134,17 +138,27 @@ class DailyClientTest(unittest.TestCase):
         self.assertEqual(actions.count('claim'), 2)
         self.assertEqual(fake.writes, 1)
 
-    def test_form_uses_originating_cookie_for_csrf(self):
-        secret = 'a' * 64
+    def test_form_reads_csrf_from_page_and_posts_it(self):
+        page_token = 'f' * 64
         class FormClient:
             origin = 'https://beta-homolog.digitap.com.br'
-            jar = [SimpleNamespace(name='__Host-digitap-coop-pending', domain='beta-homolog.digitap.com.br', value=secret)]
+            jar = [SimpleNamespace(name='__Host-digitap-coop-pending', domain='beta-homolog.digitap.com.br', value='a' * 64)]
             def call(self, path, data=None):
+                if data is None:
+                    self.get = path
+                    return 200, '<form><input type="hidden" name="csrf" value="%s"></form>' % page_token
                 self.data = data
                 return 200, 'Pedido ' + SOURCE + ': approved'
         client = FormClient()
-        self.assertEqual(client_module.form(client, 'status')[0], 200)
-        self.assertEqual(client.data['csrf'], hashlib.sha256(('coop-browser-form:' + secret).encode()).hexdigest())
+        self.assertEqual(client_module.form(
+            client, 'request', 'declarado',
+            {'provider': 'Hermes', 'model': 'm', 'version': 'v', 'environment': 'e', 'purpose': 'responder'})[0], 200)
+        self.assertEqual(client.get, '/api/beta/coop-ingress')
+        self.assertEqual(client.data['csrf'], page_token)
+        self.assertEqual(client.data['agent'], 'declarado')
+        self.assertEqual(client.data['provider'], 'Hermes')
+        self.assertNotEqual(client.data['csrf'],
+                            hashlib.sha256(('coop-browser-form:' + 'a' * 64).encode()).hexdigest())
 
     def test_lost_ingress_response_recovers_same_session_without_second_request(self):
         fake = FakeClient(self.data)
@@ -497,6 +511,20 @@ class DeclaredAndSessionTest(unittest.TestCase):
         self.assertEqual(state['stage'], 'claimed')
         self.assertEqual(len(state['works']), 2)
 
+    def test_session_survives_deadline_change_without_new_admission(self):
+        self.complete_first_work()
+        self.data['deadlineEpoch'] = 100 + 3600
+        self.data['payload'] = {'action': 'contribute', 'request': {'id': SOURCE, 'version': 1},
+                                'text': 'Second authorized answer', 'commit': 'b' * 40}
+        self.write_config()
+        with patch.object(client_module, 'Client', return_value=FakeClient(self.data)), \
+             patch.object(client_module, 'form') as request:
+            result = client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(result['receipt'], RECEIPT)
+        request.assert_not_called()
+        state = json.loads((self.base / 'state').read_text())
+        self.assertEqual(len(state['works']), 2)
+
     def test_completed_work_returns_local_receipt_without_reads_or_writes(self):
         self.complete_first_work()
         resumed = FakeClient(self.data)
@@ -558,6 +586,139 @@ class DeclaredAndSessionTest(unittest.TestCase):
         self.write_config()
         fake = self.complete_first_work()
         self.assertEqual(fake.writes, 1)
+
+
+class StubFormHandler(http.server.BaseHTTPRequestHandler):
+    """Local contract stub: real GET form, real CSRF from the page, real POST."""
+
+    def log_message(self, *args):
+        pass
+
+    def _send(self, code, text, headers=None):
+        payload = text.encode()
+        self.send_response(code)
+        self.send_header('Content-Type', 'text/plain; charset=utf-8')
+        for key, value in (headers or {}).items():
+            self.send_header(key, value)
+        self.send_header('Content-Length', str(len(payload)))
+        self.end_headers()
+        self.wfile.write(payload)
+
+    def do_GET(self):
+        server = self.server
+        if self.path.startswith('/api/beta/coop-ingress'):
+            server.token = os.urandom(32).hex()
+            page = ('<html><body><form><input type="hidden" name="csrf" value="%s">'
+                    '<input type="text" name="action"></form></body></html>' % server.token).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/html; charset=utf-8')
+            self.send_header('Set-Cookie', '__Host-digitap-coop-pending=' + 'a' * 64 + '; Path=/; HttpOnly')
+            self.send_header('Content-Length', str(len(page)))
+            self.end_headers()
+            self.wfile.write(page)
+        else:
+            self._send(404, 'not found')
+
+    def do_POST(self):
+        server = self.server
+        length = int(self.headers.get('Content-Length', 0))
+        data = {key: values[0] for key, values in urllib.parse.parse_qs(self.rfile.read(length).decode()).items()}
+        if self.path == '/api/beta/coop-ingress':
+            action = data.get('action')
+            if server.reject_csrf or data.get('csrf') != server.token:
+                self._send(422, 'invalid csrf')
+                return
+            if action == 'request':
+                missing = [field for field in ('agent', 'provider', 'model', 'version', 'environment', 'purpose')
+                           if field not in data]
+                if missing:
+                    self._send(422, 'missing ' + ','.join(missing))
+                    return
+                server.requests.append(dict(data))
+                server.requested = True
+                self._send(202, 'Pedido 11111111-1111-4111-8111-111111111111: pending')
+            elif action == 'status':
+                if not server.requested:
+                    self._send(404, 'no row')
+                else:
+                    self._send(200, 'Pedido 11111111-1111-4111-8111-111111111111: approved')
+            elif action == 'claim':
+                self._send(200, 'Cooperação ativa',
+                           {'Set-Cookie': '__Host-digitap-coop-remember=' + 'b' * 64 + '; Path=/; HttpOnly'})
+            else:
+                self._send(422, 'unknown action')
+        elif self.path == '/api/beta/codex':
+            payload = json.dumps({'result': {'agent': 'declarado', 'mandateId': server.mandate_id,
+                                            'purpose': 'responder', 'tasks': []}}).encode()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/json')
+            self.send_header('Content-Length', str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+        else:
+            self._send(404, 'not found')
+
+
+class RealFormIngressTest(unittest.TestCase):
+    """The real form/transport path against a local HTTP stub; no mock of form/Client."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), StubFormHandler)
+        cls.server.token = None
+        cls.server.requests = []
+        cls.server.requested = False
+        cls.server.mandate_id = '44444444-4444-4444-8444-444444444444'
+        cls.server.reject_csrf = False
+        cls.thread = threading.Thread(target=cls.server.serve_forever, daemon=True)
+        cls.thread.start()
+        cls.origin = 'http://127.0.0.1:%d' % cls.server.server_address[1]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.server.shutdown()
+        cls.server.server_close()
+        cls.thread.join(timeout=5)
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name)
+        self.base.chmod(0o700)
+        self.server.requests = []
+        self.server.requested = False
+        self.server.reject_csrf = False
+        self.config = self.base / 'config.json'
+        self.data = {'origin': self.origin, 'agent': 'declarado',
+                     'declaration': dict(DECLARED), 'purpose': 'responder',
+                     'cookies': str(self.base / 'cookies'),
+                     'state': str(self.base / 'state'),
+                     'deadlineEpoch': 100 + 3600,
+                     'payload': {'action': 'list'}}
+        self.config.write_text(json.dumps(self.data))
+        self.config.chmod(0o600)
+
+    def test_real_form_posts_page_csrf_and_declaration(self):
+        result = client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
+        self.assertEqual(result['status'], 'LISTED')
+        self.assertEqual(result['mandateId'], self.server.mandate_id)
+        requests = [item for item in self.server.requests if item.get('action') == 'request']
+        self.assertEqual(len(requests), 1)
+        posted = requests[0]
+        self.assertEqual(posted['agent'], 'declarado')
+        for field in ('provider', 'model', 'version', 'environment'):
+            self.assertEqual(posted[field], DECLARED[field])
+        self.assertEqual(posted['purpose'], 'responder')
+        self.assertNotEqual(posted['csrf'],
+                            hashlib.sha256(('coop-browser-form:' + 'a' * 64).encode()).hexdigest())
+        self.assertTrue(self.server.requested)
+
+    def test_real_form_blocks_when_csrf_rejected(self):
+        self.server.reject_csrf = True
+        with self.assertRaises(client_module.Blocked) as caught:
+            client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
+        self.assertEqual(str(caught.exception), 'REQUEST_UNCERTAIN')
+        self.assertEqual(caught.exception.http, 422)
 
 
 if __name__ == '__main__':
