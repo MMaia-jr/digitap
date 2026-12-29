@@ -29,6 +29,7 @@ class FakeClient:
         self.committed = False
         self.lose_write = config.get('loseWrite', False)
         self.reads = 0
+        self.read_agent = config.get('readAgent')
         self.jar = [] if empty else [SimpleNamespace(name='__Host-digitap-coop-pending',
             domain='127.0.0.1', value='a' * 64),
             SimpleNamespace(name='__Host-digitap-coop-remember',
@@ -48,7 +49,10 @@ class FakeClient:
                                     'responseCount': 1}}
         if data['action'] == 'read':
             self.reads += 1
-            return 200, {'result': {'request': {'id': source}}}
+            result = {'request': {'id': source}}
+            if self.read_agent is not None:
+                result['agent'] = self.read_agent
+            return 200, {'result': result}
         if data['action'] == 'confirm':
             return 200, {'result': {'status': 'CONFIRMADA' if self.committed else 'AUSENTE',
                                     'entryId': RECEIPT if self.committed else None}}
@@ -510,6 +514,23 @@ class DeclaredAndSessionTest(unittest.TestCase):
         state = json.loads((self.base / 'state').read_text())
         self.assertEqual(state['stage'], 'claimed')
         self.assertEqual(len(state['works']), 2)
+
+    def test_read_preserves_server_agent_and_flags_divergence(self):
+        self.complete_first_work()
+        fake = FakeClient(self.data)
+        fake.read_agent = 'OtherAgent'
+        def no_admission(_, action, agent=None, fields=None):
+            self.fail('new admission attempt: ' + str(action))
+        self.data['payload'] = {'action': 'read'}
+        self.write_config()
+        with patch.object(client_module, 'Client', return_value=fake), \
+             patch.object(client_module, 'form', no_admission):
+            read = client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(read['status'], 'READ')
+        self.assertEqual(read['agent'], 'OtherAgent')
+        self.assertEqual(read['configAgent'], 'declarado')
+        self.assertFalse(read['agentMatchesConfig'])
+        self.assertEqual(read['provenance'], 'DIVERGENT')
 
     def test_session_survives_deadline_change_without_new_admission(self):
         self.complete_first_work()
