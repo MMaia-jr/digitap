@@ -1,10 +1,10 @@
 {
   "scope": "DD-01 full cycle improvement runner (Cycle 4)",
-  "generated_at": "2026-12-29T04:34:52.901Z",
-  "parent_commit": "4a4d5a86a6dfafa573ae7190327d5ce18159918b",
+  "generated_at": "2026-12-29T04:51:57.415Z",
+  "parent_commit": "d05e9fed9a7cdbad800996c046fd53b02425b1cb",
   "runner": {
     "path": "tools/dd01-full-cycle-runner.mjs",
-    "sha256": "b66bbdccf9c8ce012cd2e9befd6315e7efd1bde7b87a7199831bf91fae8c78a7"
+    "sha256": "0da519a5fd791434e94357453d5e62fd9b29b419cd6e13a415cf1e658ca7f61c"
   },
   "tests": [
     {
@@ -17,7 +17,7 @@
           {
             "name": "omit",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:09.494Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:08.337Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-omit-NINrGd/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:15.108Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:13.948Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-omit-PUlzXg/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -28,7 +28,7 @@
           {
             "name": "null",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:12.440Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:11.295Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-null-TSjDVf/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:18.044Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:16.886Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-null-LXl8dy/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -39,7 +39,7 @@
           {
             "name": "empty",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:13.250Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:12.089Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-empty-h1HlSl/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:18.838Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:17.690Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-empty-mp1xY0/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -50,7 +50,7 @@
           {
             "name": "space",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:13.973Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:12.877Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-space-npIdef/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:19.608Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:18.459Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-space-PDtlrj/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -61,7 +61,7 @@
           {
             "name": "zero",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:14.687Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:13.535Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-zero-Fvtv9Z/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:20.404Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:19.257Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-zero-i31Mgw/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -72,7 +72,7 @@
           {
             "name": "object",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:15.478Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:14.333Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-object-erSAJN/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:21.309Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:20.086Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-object-XQtPjj/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -83,7 +83,7 @@
           {
             "name": "divergent",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:16.369Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:15.221Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-divergent-QQdRF5/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:22.281Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:21.135Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-divergent-zaYzda/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -158,20 +158,20 @@
           "preparations": 1,
           "completedJournal": 1,
           "statuses": [
-            "RESULT_RECORDED",
-            "ERROR"
+            "ERROR",
+            "RESULT_RECORDED"
           ],
           "reasons": [
-            null,
-            "REQUEST_UNCERTAIN"
+            "REQUEST_UNCERTAIN",
+            null
           ],
           "exits": [
-            0,
-            1
+            1,
+            0
           ],
           "stderr": [
-            "",
-            "ERROR: REQUEST_UNCERTAIN"
+            "ERROR: REQUEST_UNCERTAIN",
+            ""
           ]
         },
         "stub_counts": {
@@ -199,7 +199,7 @@
       "exit": 0,
       "summary": {
         "test": "dd01-wake-integration",
-        "wall_ms": 24304,
+        "wall_ms": 24146,
         "tick_lines": 13,
         "status_counts": {
           "NO_ELIGIBLE_TASK": 7,
@@ -238,7 +238,7 @@
           {
             "name": "omit",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:09.494Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:08.337Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-omit-NINrGd/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:15.108Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:13.948Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-omit-PUlzXg/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -249,7 +249,7 @@
           {
             "name": "null",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:12.440Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:11.295Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-null-TSjDVf/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:18.044Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:16.886Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-null-LXl8dy/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -260,7 +260,7 @@
           {
             "name": "empty",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:13.250Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:12.089Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-empty-h1HlSl/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:18.838Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:17.690Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-empty-mp1xY0/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -271,7 +271,7 @@
           {
             "name": "space",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:13.973Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:12.877Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-space-npIdef/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:19.608Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:18.459Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-space-PDtlrj/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -282,7 +282,7 @@
           {
             "name": "zero",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:14.687Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:13.535Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-zero-Fvtv9Z/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:20.404Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:19.257Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-zero-i31Mgw/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -293,7 +293,7 @@
           {
             "name": "object",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:15.478Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:14.333Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-object-erSAJN/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:21.309Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:20.086Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-object-XQtPjj/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -304,7 +304,7 @@
           {
             "name": "divergent",
             "exit": 0,
-            "stdout": "{\"at\":\"2026-12-29T04:34:16.369Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:15.221Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-divergent-QQdRF5/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+            "stdout": "{\"at\":\"2026-12-29T04:51:22.281Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:21.135Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-divergent-zaYzda/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
             "stderr": "",
             "tickStatus": "AUTHORITY_DENIED",
             "reason": "PARTICIPANT_SCOPE",
@@ -592,7 +592,7 @@
       "note": "new job a0465286d4ae; prior 9329fbb4917f remains valid"
     },
     "3": {
-      "status": "PASS_LOCAL_BUDGET_NO_DUPLICATE_WITH_CLAIM_GAP",
+      "status": "PASS_LOCAL_BUDGET_NO_DUPLICATE_WITH_UNCERTAIN_GAP",
       "summary": {
         "test": "dd01-budget-lock",
         "budget": {
@@ -647,7 +647,7 @@
             "RESULT_RECORDED"
           ],
           "reasons": [
-            "CLAIM_UNCONFIRMED",
+            "REQUEST_UNCERTAIN",
             null
           ],
           "exits": [
@@ -655,7 +655,7 @@
             0
           ],
           "stderr": [
-            "ERROR: CLAIM_UNCONFIRMED",
+            "ERROR: REQUEST_UNCERTAIN",
             ""
           ]
         },
@@ -791,7 +791,7 @@
         "log": "review-artifacts/dd01-improvement-v1/cycle3-budget-lock.log",
         "note": "The test passes; the ERROR is part of the recorded result, not hidden. The final classification keeps the gap explicit."
       },
-      "note": "adapter/config/state temp race fixed; concurrent loser ERROR CLAIM_UNCONFIRMED recorded as gap"
+      "note": "current test summary used for validation; concurrent loser uncertainty is not a clean denial; historical evidence may differ; adapter/config/state temp race fixed"
     },
     "4": {
       "status": "PASS_LOCAL_RUNNER",
@@ -800,7 +800,7 @@
           {
             "file": "tests/auth/coop-dd01-agent-absence.test.mjs",
             "exit": 0,
-            "stdout": "{\n  \"test\": \"dd01-agent-absence\",\n  \"cases\": 7,\n  \"results\": [\n    {\n      \"name\": \"omit\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:34:09.494Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:34:08.337Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:36:09.000Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-omit-NINrGd/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"null\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:34:12.440Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:34:11.295Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:36:09.000Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-null-TSjDVf/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"empty\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:34:13.250Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:34:12.089Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:36:09.000Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-empty-h1HlSl/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"space\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:34:13.973Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:34:12.877Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:36:09.000Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-space-npIdef/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"zero\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:34:14.687Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:34:13.535Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:36:09.000Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-zero-Fvtv9Z/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"object\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:34:15.478Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:34:14.333Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:36:09.000Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-object-erSAJN/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"divergent\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:34:16.369Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:34:15.221Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:36:09.000Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-divergent-QQdRF5/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    }\n  ],\n  \"stub_counts\": {\n    \"admissions\": 1,\n    \"claims\": 7,\n    \"contribute\": {},\n    \"confirm\": 0,\n    \"recover\": 0\n  },\n  \"entries\": 0,\n  \"model_calls\": 0,\n  \"human_interventions_during_ticks\": 0,\n  \"rework\": 0\n}\n✔ DD-01 tick refuses absent/invalid/divergent agent before prepare/contribution/journal (7995.791317ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8214.47194\n",
+            "stdout": "{\n  \"test\": \"dd01-agent-absence\",\n  \"cases\": 7,\n  \"results\": [\n    {\n      \"name\": \"omit\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:51:15.108Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:51:13.948Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:53:14.640Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-omit-PUlzXg/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"null\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:51:18.044Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:51:16.886Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:53:14.640Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-null-LXl8dy/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"empty\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:51:18.838Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:51:17.690Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:53:14.640Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-empty-mp1xY0/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"space\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:51:19.608Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:51:18.459Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:53:14.640Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-space-PDtlrj/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"zero\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:51:20.404Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:51:19.257Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:53:14.640Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-zero-i31Mgw/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"object\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:51:21.309Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:51:20.086Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:53:14.640Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-object-XQtPjj/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    },\n    {\n      \"name\": \"divergent\",\n      \"exit\": 0,\n      \"stdout\": \"{\\\"at\\\":\\\"2026-12-29T04:51:22.281Z\\\",\\\"tick\\\":\\\"dd01-wake\\\",\\\"cycleId\\\":null,\\\"window\\\":{\\\"startsAt\\\":\\\"2026-12-29T04:51:21.135Z\\\",\\\"expiresAt\\\":\\\"2026-12-29T04:53:14.640Z\\\",\\\"mandateId\\\":\\\"44444444-4444-4444-8444-444444444444\\\"},\\\"budget\\\":null,\\\"dailyDispatchPath\\\":\\\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-divergent-zaYzda/daily-dispatch.json\\\",\\\"noveltySeen\\\":false,\\\"budgetExhausted\\\":false,\\\"revoked\\\":false,\\\"status\\\":\\\"AUTHORITY_DENIED\\\",\\\"reason\\\":\\\"PARTICIPANT_SCOPE\\\",\\\"contribution\\\":null,\\\"entryId\\\":null,\\\"repeated\\\":null,\\\"observedEntryId\\\":null,\\\"writeUncertain\\\":null}\",\n      \"stderr\": \"\",\n      \"tickStatus\": \"AUTHORITY_DENIED\",\n      \"reason\": \"PARTICIPANT_SCOPE\",\n      \"prepareCalls\": 0,\n      \"contribution\": null,\n      \"journalCompleted\": false\n    }\n  ],\n  \"stub_counts\": {\n    \"admissions\": 1,\n    \"claims\": 7,\n    \"contribute\": {},\n    \"confirm\": 0,\n    \"recover\": 0\n  },\n  \"entries\": 0,\n  \"model_calls\": 0,\n  \"human_interventions_during_ticks\": 0,\n  \"rework\": 0\n}\n✔ DD-01 tick refuses absent/invalid/divergent agent before prepare/contribution/journal (8284.444754ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8507.7998\n",
             "stderr": "",
             "summary": {
               "test": "dd01-agent-absence",
@@ -809,7 +809,7 @@
                 {
                   "name": "omit",
                   "exit": 0,
-                  "stdout": "{\"at\":\"2026-12-29T04:34:09.494Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:08.337Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-omit-NINrGd/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+                  "stdout": "{\"at\":\"2026-12-29T04:51:15.108Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:13.948Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-omit-PUlzXg/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
                   "stderr": "",
                   "tickStatus": "AUTHORITY_DENIED",
                   "reason": "PARTICIPANT_SCOPE",
@@ -820,7 +820,7 @@
                 {
                   "name": "null",
                   "exit": 0,
-                  "stdout": "{\"at\":\"2026-12-29T04:34:12.440Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:11.295Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-null-TSjDVf/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+                  "stdout": "{\"at\":\"2026-12-29T04:51:18.044Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:16.886Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-null-LXl8dy/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
                   "stderr": "",
                   "tickStatus": "AUTHORITY_DENIED",
                   "reason": "PARTICIPANT_SCOPE",
@@ -831,7 +831,7 @@
                 {
                   "name": "empty",
                   "exit": 0,
-                  "stdout": "{\"at\":\"2026-12-29T04:34:13.250Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:12.089Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-empty-h1HlSl/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+                  "stdout": "{\"at\":\"2026-12-29T04:51:18.838Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:17.690Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-empty-mp1xY0/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
                   "stderr": "",
                   "tickStatus": "AUTHORITY_DENIED",
                   "reason": "PARTICIPANT_SCOPE",
@@ -842,7 +842,7 @@
                 {
                   "name": "space",
                   "exit": 0,
-                  "stdout": "{\"at\":\"2026-12-29T04:34:13.973Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:12.877Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-space-npIdef/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+                  "stdout": "{\"at\":\"2026-12-29T04:51:19.608Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:18.459Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-space-PDtlrj/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
                   "stderr": "",
                   "tickStatus": "AUTHORITY_DENIED",
                   "reason": "PARTICIPANT_SCOPE",
@@ -853,7 +853,7 @@
                 {
                   "name": "zero",
                   "exit": 0,
-                  "stdout": "{\"at\":\"2026-12-29T04:34:14.687Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:13.535Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-zero-Fvtv9Z/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+                  "stdout": "{\"at\":\"2026-12-29T04:51:20.404Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:19.257Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-zero-i31Mgw/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
                   "stderr": "",
                   "tickStatus": "AUTHORITY_DENIED",
                   "reason": "PARTICIPANT_SCOPE",
@@ -864,7 +864,7 @@
                 {
                   "name": "object",
                   "exit": 0,
-                  "stdout": "{\"at\":\"2026-12-29T04:34:15.478Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:14.333Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-object-erSAJN/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+                  "stdout": "{\"at\":\"2026-12-29T04:51:21.309Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:20.086Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-object-XQtPjj/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
                   "stderr": "",
                   "tickStatus": "AUTHORITY_DENIED",
                   "reason": "PARTICIPANT_SCOPE",
@@ -875,7 +875,7 @@
                 {
                   "name": "divergent",
                   "exit": 0,
-                  "stdout": "{\"at\":\"2026-12-29T04:34:16.369Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:34:15.221Z\",\"expiresAt\":\"2026-12-29T04:36:09.000Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-divergent-QQdRF5/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+                  "stdout": "{\"at\":\"2026-12-29T04:51:22.281Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T04:51:21.135Z\",\"expiresAt\":\"2026-12-29T04:53:14.640Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-divergent-zaYzda/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
                   "stderr": "",
                   "tickStatus": "AUTHORITY_DENIED",
                   "reason": "PARTICIPANT_SCOPE",
@@ -900,7 +900,7 @@
           {
             "file": "tests/auth/coop-dd01-budget-lock.test.mjs",
             "exit": 0,
-            "stdout": "{\n  \"test\": \"dd01-budget-lock\",\n  \"budget\": {\n    \"limit\": 2,\n    \"used\": 2,\n    \"exhausted\": true,\n    \"remaining\": 0,\n    \"ticks\": [\n      {\n        \"iteration\": 1,\n        \"exit\": 0,\n        \"status\": \"RESULT_RECORDED\",\n        \"contribution\": \"22222222-2222-4222-8222-303617b97302\",\n        \"reason\": null\n      },\n      {\n        \"iteration\": 2,\n        \"exit\": 0,\n        \"status\": \"RESULT_RECORDED\",\n        \"contribution\": \"22222222-2222-4222-8222-00f765af1c54\",\n        \"reason\": null\n      },\n      {\n        \"iteration\": 3,\n        \"exit\": 0,\n        \"status\": \"BUDGET_EXHAUSTED\",\n        \"contribution\": null,\n        \"reason\": null\n      }\n    ],\n    \"contributions\": {\n      \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\": 1,\n      \"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb\": 1,\n      \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\": 0\n    },\n    \"preparations\": 2,\n    \"completedJournal\": 2,\n    \"thirdTaskBlocked\": true\n  },\n  \"lock\": {\n    \"concurrentTicks\": 2,\n    \"recorded\": 1,\n    \"contributed\": 1,\n    \"contributions\": {\n      \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\": 1\n    },\n    \"entries\": 1,\n    \"preparations\": 1,\n    \"completedJournal\": 1,\n    \"statuses\": [\n      \"RESULT_RECORDED\",\n      \"ERROR\"\n    ],\n    \"reasons\": [\n      null,\n      \"REQUEST_UNCERTAIN\"\n    ],\n    \"exits\": [\n      0,\n      1\n    ],\n    \"stderr\": [\n      \"\",\n      \"ERROR: REQUEST_UNCERTAIN\"\n    ]\n  },\n  \"stub_counts\": {\n    \"admissions\": 1,\n    \"claims\": 2,\n    \"contribute\": {\n      \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\": 1,\n      \"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb\": 1,\n      \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\": 1\n    },\n    \"confirm\": 6,\n    \"recover\": 3\n  },\n  \"entries_total\": 3,\n  \"model_calls\": 0,\n  \"human_interventions_during_ticks\": 0,\n  \"rework\": 0,\n  \"tokens_billing\": null,\n  \"cpu_memory\": null,\n  \"cleanup\": \"temp dirs removed by t.after; no cronjobs created; original c35bff0c44a4 untouched\"\n}\n✔ DD-01 local budget ledger and concurrent lock/overlap without duplicate work (10708.439005ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10917.368448\n",
+            "stdout": "{\n  \"test\": \"dd01-budget-lock\",\n  \"budget\": {\n    \"limit\": 2,\n    \"used\": 2,\n    \"exhausted\": true,\n    \"remaining\": 0,\n    \"ticks\": [\n      {\n        \"iteration\": 1,\n        \"exit\": 0,\n        \"status\": \"RESULT_RECORDED\",\n        \"contribution\": \"22222222-2222-4222-8222-303617b97302\",\n        \"reason\": null\n      },\n      {\n        \"iteration\": 2,\n        \"exit\": 0,\n        \"status\": \"RESULT_RECORDED\",\n        \"contribution\": \"22222222-2222-4222-8222-00f765af1c54\",\n        \"reason\": null\n      },\n      {\n        \"iteration\": 3,\n        \"exit\": 0,\n        \"status\": \"BUDGET_EXHAUSTED\",\n        \"contribution\": null,\n        \"reason\": null\n      }\n    ],\n    \"contributions\": {\n      \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\": 1,\n      \"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb\": 1,\n      \"cccccccc-cccc-4ccc-8ccc-cccccccccccc\": 0\n    },\n    \"preparations\": 2,\n    \"completedJournal\": 2,\n    \"thirdTaskBlocked\": true\n  },\n  \"lock\": {\n    \"concurrentTicks\": 2,\n    \"recorded\": 1,\n    \"contributed\": 1,\n    \"contributions\": {\n      \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\": 1\n    },\n    \"entries\": 1,\n    \"preparations\": 1,\n    \"completedJournal\": 1,\n    \"statuses\": [\n      \"ERROR\",\n      \"RESULT_RECORDED\"\n    ],\n    \"reasons\": [\n      \"REQUEST_UNCERTAIN\",\n      null\n    ],\n    \"exits\": [\n      1,\n      0\n    ],\n    \"stderr\": [\n      \"ERROR: REQUEST_UNCERTAIN\",\n      \"\"\n    ]\n  },\n  \"stub_counts\": {\n    \"admissions\": 1,\n    \"claims\": 2,\n    \"contribute\": {\n      \"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa\": 1,\n      \"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb\": 1,\n      \"dddddddd-dddd-4ddd-8ddd-dddddddddddd\": 1\n    },\n    \"confirm\": 6,\n    \"recover\": 3\n  },\n  \"entries_total\": 3,\n  \"model_calls\": 0,\n  \"human_interventions_during_ticks\": 0,\n  \"rework\": 0,\n  \"tokens_billing\": null,\n  \"cpu_memory\": null,\n  \"cleanup\": \"temp dirs removed by t.after; no cronjobs created; original c35bff0c44a4 untouched\"\n}\n✔ DD-01 local budget ledger and concurrent lock/overlap without duplicate work (9534.134776ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9725.133571\n",
             "stderr": "",
             "summary": {
               "test": "dd01-budget-lock",
@@ -952,20 +952,20 @@
                 "preparations": 1,
                 "completedJournal": 1,
                 "statuses": [
-                  "RESULT_RECORDED",
-                  "ERROR"
+                  "ERROR",
+                  "RESULT_RECORDED"
                 ],
                 "reasons": [
-                  null,
-                  "REQUEST_UNCERTAIN"
+                  "REQUEST_UNCERTAIN",
+                  null
                 ],
                 "exits": [
-                  0,
-                  1
+                  1,
+                  0
                 ],
                 "stderr": [
-                  "",
-                  "ERROR: REQUEST_UNCERTAIN"
+                  "ERROR: REQUEST_UNCERTAIN",
+                  ""
                 ]
               },
               "stub_counts": {
@@ -991,11 +991,11 @@
           {
             "file": "tests/auth/coop-dd01-wake-integration.test.mjs",
             "exit": 0,
-            "stdout": "{\n  \"test\": \"dd01-wake-integration\",\n  \"wall_ms\": 24304,\n  \"tick_lines\": 13,\n  \"status_counts\": {\n    \"NO_ELIGIBLE_TASK\": 7,\n    \"RESULT_RECORDED\": 2,\n    \"AWAITING_CONTRIBUTION_RECEIPT\": 1,\n    \"AUTHORITY_DENIED\": 1,\n    \"WINDOW_CLOSED\": 1,\n    \"BUDGET_EXHAUSTED\": 1\n  },\n  \"stub_counts\": {\n    \"admissions\": 1,\n    \"claims\": 1,\n    \"contribute\": {\n      \"11111111-1111-4111-8111-111111111111\": 1,\n      \"55555555-5555-4555-8555-555555555555\": 1\n    },\n    \"confirm\": 5,\n    \"recover\": 3\n  },\n  \"entries\": 2,\n  \"model_calls\": 0,\n  \"human_interventions_during_ticks\": 0,\n  \"rework\": 0,\n  \"tokens_billing\": null,\n  \"cpu_memory\": null\n}\n✔ DD-01 scheduled tick with real CLI: silence, legitimate execution, novelty without authority, interruption/resume, expiry/revocation/budget (24323.602903ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 24547.779218\n",
+            "stdout": "{\n  \"test\": \"dd01-wake-integration\",\n  \"wall_ms\": 24146,\n  \"tick_lines\": 13,\n  \"status_counts\": {\n    \"NO_ELIGIBLE_TASK\": 7,\n    \"RESULT_RECORDED\": 2,\n    \"AWAITING_CONTRIBUTION_RECEIPT\": 1,\n    \"AUTHORITY_DENIED\": 1,\n    \"WINDOW_CLOSED\": 1,\n    \"BUDGET_EXHAUSTED\": 1\n  },\n  \"stub_counts\": {\n    \"admissions\": 1,\n    \"claims\": 1,\n    \"contribute\": {\n      \"11111111-1111-4111-8111-111111111111\": 1,\n      \"55555555-5555-4555-8555-555555555555\": 1\n    },\n    \"confirm\": 5,\n    \"recover\": 3\n  },\n  \"entries\": 2,\n  \"model_calls\": 0,\n  \"human_interventions_during_ticks\": 0,\n  \"rework\": 0,\n  \"tokens_billing\": null,\n  \"cpu_memory\": null\n}\n✔ DD-01 scheduled tick with real CLI: silence, legitimate execution, novelty without authority, interruption/resume, expiry/revocation/budget (24154.415293ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 24323.669038\n",
             "stderr": "",
             "summary": {
               "test": "dd01-wake-integration",
-              "wall_ms": 24304,
+              "wall_ms": 24146,
               "tick_lines": 13,
               "status_counts": {
                 "NO_ELIGIBLE_TASK": 7,
@@ -1027,40 +1027,102 @@
         "jobsOk": true,
         "clean": true,
         "receipts": {
-          "schema": "dd01-final-receipts-v1",
-          "status": "POSTED_READBACK",
-          "parent_commit": "37f1884af2b11abd0d3460ce307931bb9e715642",
-          "pr46": {
-            "comment_id": 8174077315,
-            "url": "https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8174077315",
-            "body_sha256": "e66eb30d1f925470f708fe419748a36bc977f2c2aafc0a2b825f246ab0c2f2b8"
+          "schema": "dd01-reconciliation-final-receipts-v1",
+          "status": "PREPARED_FOR_VERIFICATION",
+          "scope": "Reconciliar a PR #50 com a main vigente, preservar ENGs/patrimônio, corrigir a ressalva técnica local e publicar candidata única em branch de revisão, sem merge/deploy/operação hospedada.",
+          "generated_at": "2026-12-29T04:55:00.000Z",
+          "remote_readback": {
+            "main": "95be1f733daf6660ba2252ef209ba7d0f9d06f69",
+            "original_candidate_branch": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+            "pr50_head": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+            "pr46_head": "e13dd8376df403985fff63c875b81207e5e22366",
+            "pr46_merge": "4fcf6c1517ad6eb9079950793feed4fe23eced76",
+            "base_dd01": "7b030d2d294bfffc2d0441c95a33260bb446057f",
+            "merge_base_main_original_candidate": "bfafa4cdce4bed76989c3683dfeb9af2ad72b438",
+            "reconciliation_branch": "candidate/reconciled-20261229",
+            "reconciliation_commit": "b8ef048d3f5558eae39b59ce1a7f79d69fbfcaf7",
+            "reconciliation_tree": "1ee5789c565e9f96e73c05a9d495437b2a84e03a"
           },
-          "issue16": {
-            "comment_id": 8174077785,
-            "url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8174077785",
-            "body_sha256": "9ea74a91b777a865caa64f239ff67a6b951efaa2a19b5dc5f98d17db1f9c9167"
+          "candidate_net": {
+            "files_changed": 614,
+            "insertions": 70515,
+            "deletions": 679,
+            "original_candidate_commits_after_merge_base": 306,
+            "main_commits_after_merge_base": 35,
+            "merge_base": "bfafa4cdce4bed76989c3683dfeb9af2ad72b438",
+            "base_dd01_ancestor_of_main": false,
+            "base_dd01_ancestor_of_original_candidate": true
           },
-          "artifacts": {
-            "full_cycle": "review-artifacts/dd01-improvement-v1/full-cycle-improvement.json",
-            "manifest": "review-artifacts/dd01-improvement-v1/manifest.json",
-            "card": "review-artifacts/dd01-improvement-v1/cycle5-evaluation-card.json",
-            "jobs": "review-artifacts/dd01-improvement-v1/cronjobs-final.json"
+          "preservation": {
+            "ENG_01_12": "preservadas/normalizadas; nenhuma ENG reescrita automaticamente",
+            "AGENTS_MD": "unificado com o texto principal da main e o princípio de continuidade da candidata",
+            "norte_do_produto_e_contexto_maestro": "preservados; aplicados sem substituição indiscriminada",
+            "sitrep_handoff_status": "unificados com o fechamento 29/12 da candidata e a documentação da main; duplicatas removidas",
+            "dragon_dreaming_fogueira_memoria_viva": "preservados",
+            "REL_01_PoWth_REC_01_MCTC_01": "preservados",
+            "complementaridade_automacao_cognicao_autorizacao_humana": "incluídas da main 0368f75/95be1f7",
+            "economia_por_resultado_aceito": "incluídas da main 95be1f7/03e44ef",
+            "aprendizagem_transmissao_executores": "preservados",
+            "protocolos_continuidade_parada_retomada": "preservados",
+            "ALE_Despachante_Journal_cliente_http_universal_vigia_agendamento": "preservados",
+            "seguranca_dependencias_configuracoes": "preservadas; sem alteração de produção/Beta"
           },
-          "verification": {
-            "status": "pending_commit",
-            "note": "Verification commit cannot contain its own SHA; record parent 37f1884, comment IDs/URLs and manifest/receipt hashes, then read back final SHA/remote.",
-            "parent_commit": "37f1884af2b11abd0d3460ce307931bb9e715642",
-            "comment_ids": [
-              8174077315,
-              8174077785
-            ]
+          "cycles": {
+            "1": "PASS_LOCAL — agent absence 7/7 AUTHORITY_DENIED/exit 0; zero prepare/contribution/journal.",
+            "2": "PASS_LOCAL_NEW_SCHEDULER — job a0465286d4ae 3/3, 3 ticks, 1 contribution/2 silence, cleanup/original only.",
+            "3": "PASS_LOCAL_BUDGET_NO_DUPLICATE_WITH_UNCERTAIN_GAP — budget 2/2 then BUDGET_EXHAUSTED; lock 1/1 no duplicate; loser ERROR with uncertainty; no clean denial proven.",
+            "4": "PASS_LOCAL_RUNNER — runner reads current tests/evidence/jobs/cleanup and regenerates full-cycle/manifest/log.",
+            "5": "Cartão #16 preservado; avaliação humana final; sem gate obrigatório de Hermes."
           },
-          "classification": "PASS LOCAL Cycles 1-5 in the authorized scope; not DD-01 integral; real config/mandate/executor/budget, hosted/Beta/prod, real AI/hosted autonomy OUT OF SCOPE/NOT DEMONSTRATED; concurrent-loser clean-denial/uncertain gap recorded; contrarrevisão GPT/Sol not obtained in this environment; R$0 incremental; no Beta/prod/deploy/merge/credentials/Astra/Codex/subagents.",
+          "technical_residual": {
+            "current_reason": "REQUEST_UNCERTAIN",
+            "prior_reason": "CLAIM_UNCONFIRMED",
+            "classification": "Incerteza legítima do executor concorrente, não negativa determinística; sem duplicata/entry leak; clean-denial/uncertain handling não provado. Houve defeito de verificação/receita: o runner aceitava evidência histórica CLAIM_UNCONFIRMED e não validava a saída atual REQUEST_UNCERTAIN. Corrigido o menor delta no runner e no teste; a semântica de incerteza permanece.",
+            "minimal_delta": [
+              "tools/dd01-full-cycle-runner.mjs",
+              "tests/auth/coop-dd01-budget-lock.test.mjs"
+            ],
+            "counterproof": "tests/auth/coop-dd01-budget-lock.test.mjs (exit 0) + full-cycle runner (current reasons REQUEST_UNCERTAIN; historical CLAIM_UNCONFIRMED; no duplicate/entry leak).",
+            "not_converted": "Incerteza não foi convertida em negativa definitiva nem em PASS limpo."
+          },
+          "evidence_reconciliation": {
+            "current": {
+              "source": "tests/auth/coop-dd01-budget-lock.test.mjs",
+              "reason": "REQUEST_UNCERTAIN",
+              "status": "ERROR",
+              "exit": 1,
+              "duplicate": false
+            },
+            "historical": {
+              "source": "review-artifacts/dd01-improvement-v1/cycle3-budget-lock.json",
+              "reason": "CLAIM_UNCONFIRMED",
+              "status": "ERROR",
+              "exit": 1,
+              "duplicate": false
+            },
+            "note": "Ambos são marcadores de incerteza; não são negativa determinística. O runner anterior usava a evidência histórica; agora valida o resumo atual e aceita qualquer um dos dois marcadores. Nenhuma duplicata/entry leak observada."
+          },
+          "constraints": {
+            "additional_cost": "R$ 0",
+            "astra": "não acionado",
+            "codex": "não acionado",
+            "subagents": "não acionados",
+            "merge": false,
+            "rebase_destructive": false,
+            "force_push": false,
+            "history_rewrite": false,
+            "deploy": false,
+            "hosted_operation": false,
+            "beta_change": false,
+            "production_change": false
+          },
           "next": [
-            "authorized real config/mandate/executor/budget",
-            "final GPT/Sol contrarreview",
-            "authorized real/hosted test with explicit scope"
-          ]
+            "Ler e aceitar o recebimento de publicação na PR #50.",
+            "Registrar método/assinatura das quatro executores na Issue #16, se desejado.",
+            "Avaliação humana final; sem gate obrigatório de Hermes.",
+            "Contrarirevision GPT/Sol independente, quando autorizado."
+          ],
+          "classification": "PASS LOCAL na reconciliação autorizada; não DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; incerteza concorrente registrada; sem merge/deploy/operação hospedada; R$ 0."
         }
       }
     },
@@ -1214,64 +1276,126 @@
     "original_job": "c35bff0c44a4 untouched/not renewed/duplicated; temporary jobs removed"
   },
   "gaps": [
-    "Concurrent loser returned ERROR: CLAIM_UNCONFIRMED; no duplicate, but clean-denial/uncertain handling is not proven.",
+    "Concurrent loser returned ERROR with REQUEST_UNCERTAIN (current) or CLAIM_UNCONFIRMED (prior evidence); no duplicate/entry leak, but clean-denial/uncertain handling is not proven.",
     "Synthetic/fixture client/stub; local budget/executor/config; no hosted/Beta/prod, real AI autonomy, or production budget/mandate/executor.",
     "tokens/CPU/memory/billing null; not measured.",
     "No new engine/service/queue/client; Cycle 3 fix reuses existing adapter/client components."
   ],
   "not_examined": [
     "Real production config/mandate/executor/budget, hosted/Beta/prod, real AI autonomy, production economics.",
-    "Clean-denial/uncertain handling for the concurrent loser (CLAIM_UNCONFIRMED gap)."
+    "Clean-denial/uncertain handling for the concurrent loser: the current output is REQUEST_UNCERTAIN; the prior evidence was CLAIM_UNCONFIRMED. Neither is a proven clean denial."
   ],
   "receipts": {
-    "schema": "dd01-final-receipts-v1",
-    "status": "POSTED_READBACK",
-    "parent_commit": "37f1884af2b11abd0d3460ce307931bb9e715642",
-    "pr46": {
-      "comment_id": 8174077315,
-      "url": "https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8174077315",
-      "body_sha256": "e66eb30d1f925470f708fe419748a36bc977f2c2aafc0a2b825f246ab0c2f2b8"
+    "schema": "dd01-reconciliation-final-receipts-v1",
+    "status": "PREPARED_FOR_VERIFICATION",
+    "scope": "Reconciliar a PR #50 com a main vigente, preservar ENGs/patrimônio, corrigir a ressalva técnica local e publicar candidata única em branch de revisão, sem merge/deploy/operação hospedada.",
+    "generated_at": "2026-12-29T04:55:00.000Z",
+    "remote_readback": {
+      "main": "95be1f733daf6660ba2252ef209ba7d0f9d06f69",
+      "original_candidate_branch": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+      "pr50_head": "5c6f3c8bc799428c33d39285920f806df541e1a7",
+      "pr46_head": "e13dd8376df403985fff63c875b81207e5e22366",
+      "pr46_merge": "4fcf6c1517ad6eb9079950793feed4fe23eced76",
+      "base_dd01": "7b030d2d294bfffc2d0441c95a33260bb446057f",
+      "merge_base_main_original_candidate": "bfafa4cdce4bed76989c3683dfeb9af2ad72b438",
+      "reconciliation_branch": "candidate/reconciled-20261229",
+      "reconciliation_commit": "b8ef048d3f5558eae39b59ce1a7f79d69fbfcaf7",
+      "reconciliation_tree": "1ee5789c565e9f96e73c05a9d495437b2a84e03a"
     },
-    "issue16": {
-      "comment_id": 8174077785,
-      "url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8174077785",
-      "body_sha256": "9ea74a91b777a865caa64f239ff67a6b951efaa2a19b5dc5f98d17db1f9c9167"
+    "candidate_net": {
+      "files_changed": 614,
+      "insertions": 70515,
+      "deletions": 679,
+      "original_candidate_commits_after_merge_base": 306,
+      "main_commits_after_merge_base": 35,
+      "merge_base": "bfafa4cdce4bed76989c3683dfeb9af2ad72b438",
+      "base_dd01_ancestor_of_main": false,
+      "base_dd01_ancestor_of_original_candidate": true
     },
-    "artifacts": {
-      "full_cycle": "review-artifacts/dd01-improvement-v1/full-cycle-improvement.json",
-      "manifest": "review-artifacts/dd01-improvement-v1/manifest.json",
-      "card": "review-artifacts/dd01-improvement-v1/cycle5-evaluation-card.json",
-      "jobs": "review-artifacts/dd01-improvement-v1/cronjobs-final.json"
+    "preservation": {
+      "ENG_01_12": "preservadas/normalizadas; nenhuma ENG reescrita automaticamente",
+      "AGENTS_MD": "unificado com o texto principal da main e o princípio de continuidade da candidata",
+      "norte_do_produto_e_contexto_maestro": "preservados; aplicados sem substituição indiscriminada",
+      "sitrep_handoff_status": "unificados com o fechamento 29/12 da candidata e a documentação da main; duplicatas removidas",
+      "dragon_dreaming_fogueira_memoria_viva": "preservados",
+      "REL_01_PoWth_REC_01_MCTC_01": "preservados",
+      "complementaridade_automacao_cognicao_autorizacao_humana": "incluídas da main 0368f75/95be1f7",
+      "economia_por_resultado_aceito": "incluídas da main 95be1f7/03e44ef",
+      "aprendizagem_transmissao_executores": "preservados",
+      "protocolos_continuidade_parada_retomada": "preservados",
+      "ALE_Despachante_Journal_cliente_http_universal_vigia_agendamento": "preservados",
+      "seguranca_dependencias_configuracoes": "preservadas; sem alteração de produção/Beta"
     },
-    "verification": {
-      "status": "pending_commit",
-      "note": "Verification commit cannot contain its own SHA; record parent 37f1884, comment IDs/URLs and manifest/receipt hashes, then read back final SHA/remote.",
-      "parent_commit": "37f1884af2b11abd0d3460ce307931bb9e715642",
-      "comment_ids": [
-        8174077315,
-        8174077785
-      ]
+    "cycles": {
+      "1": "PASS_LOCAL — agent absence 7/7 AUTHORITY_DENIED/exit 0; zero prepare/contribution/journal.",
+      "2": "PASS_LOCAL_NEW_SCHEDULER — job a0465286d4ae 3/3, 3 ticks, 1 contribution/2 silence, cleanup/original only.",
+      "3": "PASS_LOCAL_BUDGET_NO_DUPLICATE_WITH_UNCERTAIN_GAP — budget 2/2 then BUDGET_EXHAUSTED; lock 1/1 no duplicate; loser ERROR with uncertainty; no clean denial proven.",
+      "4": "PASS_LOCAL_RUNNER — runner reads current tests/evidence/jobs/cleanup and regenerates full-cycle/manifest/log.",
+      "5": "Cartão #16 preservado; avaliação humana final; sem gate obrigatório de Hermes."
     },
-    "classification": "PASS LOCAL Cycles 1-5 in the authorized scope; not DD-01 integral; real config/mandate/executor/budget, hosted/Beta/prod, real AI/hosted autonomy OUT OF SCOPE/NOT DEMONSTRATED; concurrent-loser clean-denial/uncertain gap recorded; contrarrevisão GPT/Sol not obtained in this environment; R$0 incremental; no Beta/prod/deploy/merge/credentials/Astra/Codex/subagents.",
+    "technical_residual": {
+      "current_reason": "REQUEST_UNCERTAIN",
+      "prior_reason": "CLAIM_UNCONFIRMED",
+      "classification": "Incerteza legítima do executor concorrente, não negativa determinística; sem duplicata/entry leak; clean-denial/uncertain handling não provado. Houve defeito de verificação/receita: o runner aceitava evidência histórica CLAIM_UNCONFIRMED e não validava a saída atual REQUEST_UNCERTAIN. Corrigido o menor delta no runner e no teste; a semântica de incerteza permanece.",
+      "minimal_delta": [
+        "tools/dd01-full-cycle-runner.mjs",
+        "tests/auth/coop-dd01-budget-lock.test.mjs"
+      ],
+      "counterproof": "tests/auth/coop-dd01-budget-lock.test.mjs (exit 0) + full-cycle runner (current reasons REQUEST_UNCERTAIN; historical CLAIM_UNCONFIRMED; no duplicate/entry leak).",
+      "not_converted": "Incerteza não foi convertida em negativa definitiva nem em PASS limpo."
+    },
+    "evidence_reconciliation": {
+      "current": {
+        "source": "tests/auth/coop-dd01-budget-lock.test.mjs",
+        "reason": "REQUEST_UNCERTAIN",
+        "status": "ERROR",
+        "exit": 1,
+        "duplicate": false
+      },
+      "historical": {
+        "source": "review-artifacts/dd01-improvement-v1/cycle3-budget-lock.json",
+        "reason": "CLAIM_UNCONFIRMED",
+        "status": "ERROR",
+        "exit": 1,
+        "duplicate": false
+      },
+      "note": "Ambos são marcadores de incerteza; não são negativa determinística. O runner anterior usava a evidência histórica; agora valida o resumo atual e aceita qualquer um dos dois marcadores. Nenhuma duplicata/entry leak observada."
+    },
+    "constraints": {
+      "additional_cost": "R$ 0",
+      "astra": "não acionado",
+      "codex": "não acionado",
+      "subagents": "não acionados",
+      "merge": false,
+      "rebase_destructive": false,
+      "force_push": false,
+      "history_rewrite": false,
+      "deploy": false,
+      "hosted_operation": false,
+      "beta_change": false,
+      "production_change": false
+    },
     "next": [
-      "authorized real config/mandate/executor/budget",
-      "final GPT/Sol contrarreview",
-      "authorized real/hosted test with explicit scope"
-    ]
+      "Ler e aceitar o recebimento de publicação na PR #50.",
+      "Registrar método/assinatura das quatro executores na Issue #16, se desejado.",
+      "Avaliação humana final; sem gate obrigatório de Hermes.",
+      "Contrarirevision GPT/Sol independente, quando autorizado."
+    ],
+    "classification": "PASS LOCAL na reconciliação autorizada; não DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; incerteza concorrente registrada; sem merge/deploy/operação hospedada; R$ 0."
   },
   "classification": "PASS LOCAL no recorte autorizado (Cycle 1/2/3/4); not DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED; concurrent-loser clean-denial gap recorded.",
   "artifacts": {
     "full-cycle-improvement.json": {
-      "sha256": "a89ff88df84248c01b7916d6e07f858b10ce8e7ec122cf2e7d53d6496841b60d",
-      "bytes": 59902
+      "sha256": "b1b950915cfa14047ba91188a39098d7f516f006dfdd68a77fa9d037784f9228",
+      "bytes": 68915
     },
     "full-cycle-improvement.md": {
-      "sha256": "4424c53d0b36a4bbd12dd537ffbfb080d7ac4dda50ccdfb485e57a3d528e5f68",
-      "bytes": 2327
+      "sha256": "04de18aae1e056fcc9267e9ecf6a077777b885736e6fa3716c87b806320a5a27",
+      "bytes": 2590
     },
     "full-cycle-improvement.log": {
-      "sha256": "91b3af437ca2987008d7f093953551bec0867521b41e744bda486bf18537be31",
-      "bytes": 9781
+      "sha256": "af1f32d3497211091d9cf3e5b6d968f37b5939836865debef9ec6f5fbca67d2b",
+      "bytes": 9778
     }
   }
 }
