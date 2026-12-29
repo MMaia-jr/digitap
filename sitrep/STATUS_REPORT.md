@@ -380,3 +380,6 @@ O aditivo estratégico de consultoria foi registrado somente no Roadmap/backlog 
 # DD-01 — integração local em qualificação (29/12)
 
 Hermes CLI HTTP real ligado ao Despachante/ALE/Journal Astra na candidata isolada. Prova composta local 2/2 PASS, quatro solicitações sob um ingresso/mandato no servidor stub e um executor determinístico. A ressalva de proveniência do campo `agent` no `read` foi enviada ao Hermes (#8170398772); contraprova e contrarrevisão final pendentes. Beta segue fechada, sem deploy, migration, serviço ou inferência real neste incremento. Engenharia e reprodução no HANDOFF e Engineering Close.
+# DD-01 — composição local qualificada; despertar pendente (29/12)
+
+Patch Hermes `f72e03c` integrado com autoria preservada; contraprova local 1/1 PASS para agente de servidor divergente e nenhuma contribuição indevida. Histórico 2/2 composto anterior preservado. Job Hermes `c35bff0c44a4` ativo em `no-agent` demonstra apenas detecção/agendamento determinístico. Esta conversa não está nas sessões locais do Codex, e Automations cloud não a acessa; retomada autônoma Codex e economia futura não demonstradas. Beta fechada, sem efeito hospedado.
