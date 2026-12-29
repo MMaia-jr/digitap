@@ -17,11 +17,12 @@
     "src/proxy.ts": "6fc28f78123802224b71cf204ec0f7f125ac09cfd8deebf6257377d7d97809b1",
     "tests/auth/native-beta-perimeter.test.ts": "65ac5081d9ac88f1a6bcc8e65eaad457b148c1beb939b67c7e5baab7cefbaf87"
   },
-  "scope": "Authorized Beta migration and 24h experimental window opened; native cooperation and 24h completed duration not yet demonstrated",
-  "limit": "Public README candidate is not in the active Beta deployment: canonical GET returns 307. Cost billed, full 24h duration and collective result not measured/confirmed.",
+  "scope": "Authorized Beta migration and 24h experimental window opened; first GPT-to-Codex native HTTP contribution confirmed; Hermes and collective Fogueira pending",
+  "limit": "24h duration, GPT independent recovery/review, Hermes participation, Memória Viva curation and final close not yet demonstrated. Public README candidate is not in active deployment: GET returns 307. Final billing not measured.",
   "watchdog": "launchd running at last observation; fixed open deployment; close-now and hosted zero-grant closure previously observed; final close/revocation pending",
   "candidateFunctional": "49b3444013ab21b43c92e2ea0083f3b60ae8898e",
   "documentationCandidate": "395585ece37b35cd838db1fef93f87b98731332c",
   "hostedMigration": "coop_dd01_universal_participant_20261228; ledger 29; 36 historical comments preserved",
-  "hostedDeployment": "dpl_6Wh5pAVoCb9MNuJXzZHSG3HrVF8o; Beta only; open 2026-12-28 20:48:15 BRT; planned close 2026-12-29 20:48:15 BRT"
+  "hostedDeployment": "dpl_6Wh5pAVoCb9MNuJXzZHSG3HrVF8o; Beta only; open 2026-12-28 20:48:15 BRT; planned close 2026-12-29 20:48:15 BRT",
+  "hostedCooperation": "GPT request and Codex contribution: list/read/contribute/confirm/recover HTTP 200; CONFIRMADA; two distinct authors; responseCount 1; private receipt retained"
 }
