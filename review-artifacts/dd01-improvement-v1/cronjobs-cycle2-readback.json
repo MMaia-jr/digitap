@@ -1,0 +1,35 @@
+{
+  "success": true,
+  "count": 1,
+  "gateway_running": true,
+  "jobs": [
+    {
+      "job_id": "c35bff0c44a4",
+      "name": "DD-01 autonomous executor (10m/24h)",
+      "skill": null,
+      "skills": [],
+      "prompt_preview": "Deterministic DD-01 watcher/executor. Runs /Users/alexandrechagasleaocryptoboy/.hermes/scripts/dd01_...",
+      "model": null,
+      "provider": null,
+      "pinned": false,
+      "base_url": null,
+      "schedule": "every 10m",
+      "repeat": "12/144",
+      "deliver": "origin",
+      "next_run_at": "2026-12-29T00:52:55.058979-03:00",
+      "last_run_at": "2026-12-29T00:42:55.058979-03:00",
+      "last_status": "ok",
+      "last_delivery_error": null,
+      "last_delivery_unverified": null,
+      "last_fire_error": null,
+      "last_error": null,
+      "enabled": true,
+      "state": "scheduled",
+      "paused_at": null,
+      "paused_reason": null,
+      "script": "dd01_watcher.py",
+      "no_agent": true,
+      "workdir": "/Users/alexandrechagasleaocryptoboy/.hermes/cache/scratch/dd01-work/repo"
+    }
+  ]
+}

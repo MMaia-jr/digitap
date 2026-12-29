@@ -100,7 +100,13 @@
     "No new engine/service/queue/client; the adapter/client fix reuses existing components."
   ],
   "classification": "PASS LOCAL for budget exhaustion and no duplicate contribution; lock/overlap safe (1 contribution/1 entry) but the loser ERROR CLAIM_UNCONFIRMED is recorded as a clean-denial/uncertain gap. Not DD-01 integral; real AI/hosted OUT OF SCOPE/NOT DEMONSTRATED.",
-  "cleanup": "Temp dirs removed by t.after; no cronjobs created; original c35bff0c44a4 untouched; no processes/jobs from Cycle 3.",
+  "cleanup": {
+    "temporary_job_removed": true,
+    "processes_remaining": [],
+    "cronjobs_created": 0,
+    "original_job": "c35bff0c44a4 untouched/not renewed/duplicated",
+    "note": "Temp dirs removed by t.after; no cronjob/process from Cycle 3; original untouched."
+  },
   "parent_commit": "e2f2af2",
   "log": "review-artifacts/dd01-improvement-v1/cycle3-budget-lock.log",
   "note": "The test passes; the ERROR is part of the recorded result, not hidden. The final classification keeps the gap explicit."
