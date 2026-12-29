@@ -1,16 +1,18 @@
 # DigItap — Documento do Dia Zero
 
-**29/12/2026 · v0.1, revisão 7 · DD-01 — Cuidar de Nós**
+**29/12/2026 · v0.1, revisão 8 · DD-01 — Cuidar de Nós**
 
 **DigItap transforma uma intenção em realização com memória.** A primeira comunidade experimental é a nossa. Marcos deve conseguir retomar uma atividade, decidir o que fazer, receber ajuda e aproveitar o resultado no trabalho seguinte sem transportar mensagens entre inteligências.
 
-**Dia Zero encerrado para iniciar o Dia 1 local de leitura e retomada.** Os sete elementos têm desenho, base técnica e critérios de verificação. A identidade da atividade no ambiente local, o ingresso de Marcos e o histórico acessível precisam ser confirmados no Dia 1. A execução autônoma integral e o uso em ambiente hospedado continuam sem aceite.
+**Dia 1 em andamento — desenvolvimento local e avaliação humana na Beta online existente.** Marcos autorizou o Astra a preparar e aplicar somente a candidata necessária para essa avaliação após qualificação técnica e econômica. A autorização substitui a restrição anterior de manter a Beta fechada apenas neste recorte. A implantação e o aceite continuam sem confirmação.
+
+**Motivo da mudança.** Segundo o Astra, a conta da Beta não autentica no LocalRuntime e o banco local não contém Cuidar de Nós. Evitar replicar contas, dados ou ambientes. A existência da atividade correspondente na Beta ainda deve ser conferida. O conteúdo estático local é referência de desenho. Não vale como demonstração de continuidade.
 
 **Guia de leitura** — A seção 3 reúne as cinco decisões do fundador. As seções 4.1 a 4.6 mostram a arquitetura, os dados, as integrações e os fluxos. A seção 8 traduz essas conclusões em trabalho para os seis dias. A seção 7 separa os critérios de uso das evidências disponíveis.
 
-**Base examinada em 29/12/2026.** A leitura estática compara [main em 85d5f20](https://github.com/MMaia-jr/digitap/tree/85d5f20941eecf8a70fc51e8589fb4f3f42b9063) e a [candidata 7505419](https://github.com/MMaia-jr/digitap/tree/75054195d4024e3a666fbd7bd1ef5972fe790c05). A [PR #50](https://github.com/MMaia-jr/digitap/pull/50) apontava para `5c6f3c8`. A candidata citada nos comentários está em outra referência. A [PR #51](https://github.com/MMaia-jr/digitap/pull/51) apontava para `b3b9844`. O diagnóstico cobre os caminhos examinados, sem afirmar equivalência entre branches, banco implantado e processos em execução.
+**Base da revisão 7 examinada em 29/12/2026.** A leitura estática compara [main em 85d5f20](https://github.com/MMaia-jr/digitap/tree/85d5f20941eecf8a70fc51e8589fb4f3f42b9063) e a [candidata 7505419](https://github.com/MMaia-jr/digitap/tree/75054195d4024e3a666fbd7bd1ef5972fe790c05). A [PR #50](https://github.com/MMaia-jr/digitap/pull/50) apontava para `5c6f3c8`. A candidata citada nos comentários está em outra referência. A [PR #51](https://github.com/MMaia-jr/digitap/pull/51) apontava para `b3b9844`. O diagnóstico cobre os caminhos examinados, sem afirmar equivalência entre branches, banco implantado e processos em execução.
 
-**Como ler** — As diretrizes recuperadas orientam o produto. A seção 7 distingue o que já foi observado do que ainda precisa de prova. O roteiro de seis dias organiza a execução sem impor prazo de publicação. O Norte, o Plano Mestre e as ENGs continuam como referências. Este documento não concede mandato, orçamento ou autorização de implantação.
+**Como ler** — As diretrizes recuperadas orientam o produto. A seção 7 distingue o que já foi observado do que ainda precisa de prova. O roteiro de seis dias organiza a execução sem impor prazo de publicação. O Norte, o Plano Mestre e as ENGs continuam como referências. A decisão registrada na seção 6 não amplia mandatos individuais nem concede orçamento.
 
 ## 1. Propósito e princípios
 
@@ -194,29 +196,29 @@ Aplicar **ADOPT → MAP → COMPOSE → EXTEND → BUILD**. Para cada necessidad
                    └── preparo → CLI → Ollama local
 ```
 
-Versões declaradas em [main](https://github.com/MMaia-jr/digitap/blob/85d5f20941eecf8a70fc51e8589fb4f3f42b9063/package.json) e na [candidata](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/package.json). Next.js e eslint-config-next são 16.5.2 em main e 16.5.3 na candidata. Não transferir o resultado de uma versão para a outra. O [acesso ao PostgreSQL](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/database.server.ts) usa `pg`. O [serviço de arquivos privados](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/evidence/private-files.server.ts) pede operações assinadas ao adaptador de armazenamento. A [política adaptada do Hylo](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/communities/hylo-group-policy.ts) exige grupo correspondente, associação ativa e responsabilidade. Esse reaproveitamento não demonstra uma instância Hylo integrada. Vercel, Resend e A2A não são dependências para abrir a atividade local no Dia 1.
+Versões declaradas em [main](https://github.com/MMaia-jr/digitap/blob/85d5f20941eecf8a70fc51e8589fb4f3f42b9063/package.json) e na [candidata](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/package.json). Next.js e eslint-config-next são 16.5.2 em main e 16.5.3 na candidata. Não transferir o resultado de uma versão para a outra. O [acesso ao PostgreSQL](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/database.server.ts) usa `pg`. O [serviço de arquivos privados](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/evidence/private-files.server.ts) pede operações assinadas ao adaptador de armazenamento. A [política adaptada do Hylo](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/communities/hylo-group-policy.ts) exige grupo correspondente, associação ativa e responsabilidade. Esse reaproveitamento não demonstra uma instância Hylo integrada. A homologação usa a infraestrutura hospedada existente. Não introduzir Resend ou A2A como dependências novas para o Dia 1.
 
 ### 4.2 Arquitetura física e indisponibilidade
 
 ```text
- MAC · recorte local do MVP
+ MARCOS · celular ou computador
+       │ conta legítima da Beta
+       ▼
+ BETA ONLINE EXISTENTE · avaliação do Dia 1
  ┌──────────────────────────────────────────────────────┐
- │ Marcos → aplicação local → banco do ambiente local   │
- │              │                                       │
- │              └ · · canal autorizado · · ┐            │
- │                                         ▼            │
- │  Journal / StateStore ← Despachante + ALE            │
- │                                │                     │
- │                        CLI Hermes ou Codex            │
- │                                ↓                     │
- │                      Ollama em loopback              │
+ │ Vercel / aplicação → Praça → Cartão Vivo             │
+ │ Supabase Auth → titular → atividade autorizada       │
+ │ PostgreSQL / Storage → histórico, autoria e fontes   │
  └──────────────────────────────────────────────────────┘
-       Sem transferência automática de sessão ou dados
+       ⋮ HTTP / Connect sob mandato próprio, se elegível
+       ⋮ Nenhuma sessão transferida entre ambientes
+ MAC · desenvolvimento e qualificação local
  ┌──────────────────────────────────────────────────────┐
- │ AMBIENTE HOSPEDADO · fora da execução do Dia 1       │
- │ Vercel / aplicação   ·   Supabase / dados e acesso   │
- │ Janela experimental encerrada. Sem promoção.         │
+ │ Candidata isolada → revisão → aplicação pelo Astra   │
+ │ ALE / Despachante → Journal e clientes locais        │
+ │ Hermes / Codex → modelo elegível, se comprovado      │
  └──────────────────────────────────────────────────────┘
+ PRODUÇÃO · fora do escopo
 ```
 
 O comando de desenvolvimento da candidata aponta para `127.0.0.1:3215`. O [adaptador cognitivo](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/dd01-cognitive-prepare.mjs#L39-L76) usa Ollama em `127.0.0.1:11434`. São endereços locais configurados. A existência de um processo ativo ou o acesso pelo celular não foram verificados. A [evidência do LocalRuntime](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8187704339) registra seis contêineres locais e uma verificação de inicialização inconclusiva. O contorno do Mac no desenho não certifica o isolamento da ENG-02.
@@ -268,7 +270,7 @@ O desenho resume relações de domínio. Uma linha não implica exclusividade, c
 | Cartão → [API de decisão](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/app/api/cuidar-de-nos/decisao/route.ts#L24-L66) | `GET /api/cuidar-de-nos/decisao` devolve a decisão. `POST` recebe `choice`, `note`, `expectedVersion`. Escolhas possíveis são aceitar, revisar, depois e encerrar. | A identidade vem da sessão. Mesma escolha e descrição repetidas preservam a revisão. Em conflito 409, reler. Nunca converter aceite privado em publicação. |
 | Aplicação → [atividades](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/app/api/atividades/route.ts) | `GET /api/atividades` lista ou recupera o pedido no escopo. `POST` cria. | No Dia 1, localizar a atividade antes de cogitar criação. |
 | Aplicação → [conversa de projeto](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/app/api/projetos/%5Bid%5D/conversa/route.ts) | `GET /api/projetos/[id]/conversa` lê o fio ou recupera o pedido. `POST` envia a operação. | A rota GET examinada não encaminha o filtro de atividade ao método de leitura. Preferir o serviço existente com escopo no servidor. Não enviar todo o projeto ao cartão para filtrar no navegador. |
-| [Cliente diário](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop-daily-http-client.py) → HTTP | `/api/beta/coop-ingress` para ingresso e `/api/beta/codex` para operações autorizadas. O [adaptador](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop-daily-port-adapter.mjs) trata listagem, leitura, contribuição, confirmação e recuperação. | Conferir mandato, origem e recibo. Este é o contrato do cliente, sem ativação da Beta. |
+| [Cliente diário](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop-daily-http-client.py) → HTTP | `/api/beta/coop-ingress` para ingresso e `/api/beta/codex` para operações autorizadas. O [adaptador](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop-daily-port-adapter.mjs) trata listagem, leitura, contribuição, confirmação e recuperação. | Conferir mandato, origem e recibo. A disponibilidade da página não abre o ingresso de agentes. |
 | Connect → [MCP privado](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/src/lib/discussions/coop-mcp.server.ts#L91-L114) | Modo de memória com `read_cooperative_memory` ou ferramentas `read_team_task` e `contribute_to_team_task`. | Descobrir uma ferramenta não concede autoridade nem inicia um modelo. Manter HTTP onde o contrato já funciona. |
 | [Tick](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop-dd01-tick.mjs) → [Despachante](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/operations/private-community/coop46-dispatch-beta.mjs) → ALE | `dispatchDailyBeta` usa cliente, preparo e estado. Quando configurado, o preparo recebe o recibo e a intenção e chama o executor elegível. | Reservar antes da inferência. Correlacionar resposta, contribuição e recibo. Se a resposta for incerta, manter a reserva e interromper o reenvio. |
 
@@ -292,7 +294,7 @@ O contrato do preparo exige `text` e `commit`. A referência técnica retornada 
 ```text
  Abrir Cuidar de Nós
     │
-    ├─ Sem sessão local válida → informar como ingressar
+    ├─ Sem sessão válida na Beta → informar como ingressar
     ▼
  Identificar titular, grupo, projeto e atividade
     ├─ Vínculo incerto → separar registros, sinalizar lacuna
@@ -337,10 +339,11 @@ O contrato do preparo exige `text` e `commit`. A referência técnica retornada 
  Engineering Close → resultado, limites e retomada
     ↓
  ENG-10 → respeitar cada autorização de passagem
-    └─ local → PR → merge → Beta → produção
+    ├─ Dia 1 → candidata qualificada → Beta restrita → avaliação humana
+    └─ Merge e produção → decisões separadas, fora deste recorte
 ```
 
-O desenho agrupa responsabilidades das ENGs. Aplicá-las proporcionalmente, sem repetir ensaios válidos. A passagem de ambiente segue os [portões do SitRep](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/docs/COMO-USAR-SITREP.md#L49-L89) e o [procedimento de revisão](https://github.com/MMaia-jr/digitap/blob/85d5f20941eecf8a70fc51e8589fb4f3f42b9063/docs/COMO-REVISAR-ENTREGAS.md). A autonomia 3 termina na entrega isolada para avaliação. O GitHub registra engenharia. A cooperação cotidiana deve continuar pelo DigItap.
+O desenho agrupa responsabilidades das ENGs. Aplicá-las proporcionalmente, sem repetir ensaios válidos. A passagem de ambiente segue os [portões do SitRep](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/docs/COMO-USAR-SITREP.md#L49-L89) e o [procedimento de revisão](https://github.com/MMaia-jr/digitap/blob/85d5f20941eecf8a70fc51e8589fb4f3f42b9063/docs/COMO-REVISAR-ENTREGAS.md). A aplicação na Beta depende da autorização focal da seção 6, independente da autonomia 3. O GitHub registra engenharia. A cooperação cotidiana deve continuar pelo DigItap.
 
 ## 5. Ambiente seguro de execução
 
@@ -359,13 +362,20 @@ O desenho agrupa responsabilidades das ENGs. Aplicá-las proporcionalmente, sem 
 
 - **Condição de execução.** Usar os recursos existentes com R$ 0 de custo adicional e isolamento verificável conforme a ENG-02. Se faltar garantia de custo zero ou de isolamento, suspender a ação afetada e registrar o impedimento.
 - **Entrega para aceite.** Na própria atividade, registrar participantes, decisão coletiva, justificativa, eventuais divergências, alterações realizadas, verificações pertinentes e riscos restantes. Apresentar a versão isolada para Marcos avaliar, pedir ajustes ou recusar.
-- **Limite da autonomia.** Merge e publicação dependem, cada um, de autorização explícita de Marcos. O aceite do resultado por si só não autoriza nenhum dos dois. Mesmo uma melhoria reversível permanece isolada até a decisão correspondente. A opção 3 não autoriza reabrir a Beta nem alterar produção.
+- **Limite da autonomia.** Merge e publicação dependem, cada um, de autorização explícita de Marcos. O aceite do resultado por si só não autoriza nenhum dos dois. Mesmo uma melhoria reversível permanece isolada até a decisão correspondente. A opção 3 por si só não autoriza implantações. Vale a decisão focal abaixo para a Beta do Dia 1.
+
+### Autorização focal de Marcos ao Astra · 29/12/2026
+
+- **Escopo.** Qualificar localmente até o limite útil. O Astra pode aplicar a candidata do Dia 1 na Beta online existente após confirmar R$ 0 adicional, isolamento do destino, compatibilidade da versão e proteção dos dados. Conferir a aplicabilidade dos backups, restauração e reversão já demonstrados. Registrar a versão anterior e o caminho de retorno. Sem duplicar homologações, fazer migrações irreversíveis, abrir ao público, fazer merge na main ou alterar produção.
+- **Homologação.** Manter RLS, permissões, custódia de credenciais e separação de ambientes. Usar a identidade legítima de Marcos, inclusive no celular. Confirmar o vínculo com a atividade real antes de exibir registros. Se faltar vínculo ou histórico, informar a lacuna. Sem criar cópias para simular a retomada.
+- **Limites.** Disponibilidade da aplicação, janela técnica e mandato de cada cliente são independentes. Encerrar os acessos temporários nos limites autorizados. Não renovar vínculos revogados ou ativar inferência externa por consequência da abertura da Beta. Se uma condição falhar, parar só a ação afetada.
+- **Cooperação.** Astra responde pela candidata e aplicação. Hermes contrarrevisa o perfil e a continuidade. Muse avalia utilidade, privacidade e linguagem. Usar a atividade e os recibos nativos quando disponíveis, com leitura confirmada pelo destinatário. Sem canal legítimo, preservar a entrega e marcar o encaminhamento bloqueado. Não pedir que Marcos copie relatórios entre clientes.
 
 **Autoridade.** Marcos define direção, reconhece utilidade e decide sobre permissões reservadas, despesas, compromissos externos, publicação e promoção. A cooperação cotidiana ocorre dentro dos mandatos vigentes. Uma IA pode apresentar uma decisão ao titular. Só uma manifestação verificável dele autoriza a ação reservada. Preservar direito de recusar, interromper, corrigir, exportar e revogar.
 
 **Papéis experimentais.** Muse/TxAI cuida da experiência e da linguagem. Hermes trabalha em integração, automação e continuidade. Astra/Codex trata da engenharia complexa autorizada. GPT/Sol facilita e revisa. Claude contribui com análise independente de arquitetura e governança e DeepSeek com frugalidade, conforme disponibilidade legítima. Bots executam rotinas determinísticas. Aplicar ENG-07 e ENG-08 conforme risco. A designação de um papel não comprova ingresso, disponibilidade, custo zero ou parecer. Confrontar decisões estratégicas com Muse e Claude preservando divergências e autoria.
 
-**Registro e encaminhamento.** A Issue #16 guarda direção e decisões. A PR #50 reúne evidências locais, a #51 trata da continuidade Hermes, a #46 guarda o histórico da Beta e a Issue #30 trata do ALE. Referenciar o registro de origem. Uma tarefa passa por registro, encaminhamento, confirmação pelo destinatário e execução comprovada. Não pedir que Marcos copie mensagens para completar o transporte.
+**Registro e encaminhamento.** A Issue #16 guarda direção e decisões. A PR #50 reúne evidências locais, a #51 trata da continuidade Hermes, a #46 concentra a homologação técnica da Beta e a Issue #30 trata do ALE. Referenciar o registro de origem. Uma tarefa passa por registro, encaminhamento, confirmação pelo destinatário e execução comprovada. Não pedir que Marcos copie mensagens para completar o transporte.
 
 ### Aplicação das ENGs existentes
 
@@ -395,7 +405,7 @@ O [Plano Mestre](https://github.com/MMaia-jr/digitap/blob/main/sitrep/PROJECT_PL
 | Pergunta de aceite | Evidência necessária | O que sabemos |
 | --- | --- | --- |
 | A retomada da manhã resolve o problema? | Na mesma atividade, Marcos identifica onde parou, o que mudou e o que exige sua decisão. Consegue conferir a origem e seguir sem reconstruir a conversa. | Critério de uso real pendente. Ausência de entrega deve aparecer com honestidade, sem contar como prova de cooperação. |
-| Marcos consegue começar e voltar? | Entrada pessoal legítima, atividade reconhecível, última decisão e próxima ação visíveis | Marcos não conseguiu entrar no ambiente local. A sessão da Beta era distinta. |
+| Marcos consegue começar e voltar? | Conta legítima da Beta online, atividade reconhecível, última decisão e próxima ação visíveis, inclusive no celular | LocalRuntime sem conta equivalente e sem a atividade, segundo o Astra. Avaliação online pendente. |
 | A memória respeita as escolhas dos participantes? | Recuperar uma ideia antes da curadoria e conferir a origem após o resumo. Outro cliente autorizado apenas para a proposta final não recebe notas privadas em leitura, busca ou síntese. Após revogação, o acesso retirado deixa de funcionar. | Critério definido. Prova integrada pendente. |
 | A escolha foi realmente salva? | Identidade, versão, escrita confirmada e leitura após recarga. Repetir o envio não duplica efeitos | Candidata isolada `6789f3d` com 3/3 testes focais, lint e negativas 401/403. Zero registros humanos observados. Seleção inicial corrigida. |
 | O pedido chegou sem intermediação humana? | Pedido correlacionado, recibo próprio do destinatário, execução e retorno identificáveis | A candidata `7505419` conectou o preparo dos CLIs ao ALE e ao Despachante. Hermes encontrou `profile_parked` e o Codex excedeu 90 s no Ollama. Não houve contribuição com recibo. Astra → Hermes → Astra segue sem comprovação. |
@@ -405,7 +415,16 @@ O [Plano Mestre](https://github.com/MMaia-jr/digitap/blob/main/sitrep/PROJECT_PL
 | O restante continua privado? | Compartilhar só o item escolhido. Verificar negativa para acesso fora do escopo e após revogação, sem expor segredos | Evidências anteriores são parciais. Página de estado com HTTP 200 não comprova negativa no endpoint protegido. |
 | Vale a pena repetir? | Registrar intervenções de transporte, esforço humano, custos observados e se Marcos usaria novamente | Meta de zero repasses manuais entre IAs e R$ 0 incremental. Custo desconhecido não satisfaz a condição econômica. |
 
-**Restrições da candidata.** O início formal local ficou inconclusivo por tempo excedido nas verificações negativas. Há cinco erros anteriores na checagem global de tipos. O banco local com 24 migrações carece do mandato diário presente em outra candidata com quatro migrações adicionais. A diferença não autoriza aplicar migrações. A execução depende de cliente acionável, mandato compatível e orçamento demonstrado. Preservar a Beta encerrada.
+**Restrições da candidata.** O início formal local ficou inconclusivo por tempo excedido nas verificações negativas. Há cinco erros anteriores na checagem global de tipos. O banco local com 24 migrações carece do mandato diário presente em outra candidata com quatro migrações adicionais. A diferença não autoriza aplicar migrações. A execução depende de cliente acionável, mandato compatível e orçamento demonstrado. A autorização focal permite homologar a experiência humana sem aguardar a autonomia cognitiva.
+
+### Contrarrevisão de continuidade · atualização da revisão 8
+
+**Fontes.** [Checkpoint do Astra em 9430995](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8189373977), [parecer do Muse](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8189637861) e contrarrevisão local de Hermes transmitida por Marcos. O arquivo local de Hermes não foi consultado diretamente. As condições do perfil real e as observações de tela são relatos do revisor.
+
+1. **Configuração.** O [adaptador em 9430995](https://github.com/MMaia-jr/digitap/blob/94309957fb189b5d83b45146ae6fc22184432d57/operations/private-community/dd01-cognitive-prepare.mjs#L104-L121) só cria a configuração ausente e exige correspondência exata. Segundo Hermes, falta o limite de 90 segundos no perfil existente. Nesse estado, a verificação falha em `COGNITIVE_PROFILE_SCOPE` antes de `HERMES_PROFILE_ROUTING_UNVERIFIED`. Identificar a diferença sem sobrescrever o perfil por inteiro, expor segredos ou remover proteções.
+2. **Roteamento.** Perfil listado como servido não comprova sessão distinta. A guarda atual bloqueia o executor real do Hermes mesmo com a configuração correta. Preservar a guarda, o cron, o histórico e os registros `claimed`. Sem segunda instância, nova mensagem de diagnóstico ou inferência. Usar evidências de leitura já disponíveis. Se insuficientes, registrar o limite.
+3. **Provas.** Reconciliar o resumo 2/2 anterior com o manifesto e a contraprova focal 3/3 relatada para o delta. Indicar versões e escopos. Não repetir os ensaios nem tratar executor injetado como prova do gateway real.
+4. **Experiência.** Distinguir a versão examinada pelo Hermes da candidata efetivamente aplicada. Textos fixos, ausência de opção marcada e página acessível não provam atividade real ou decisão persistida. Exibir autoria, fontes e lacunas. Separar visualmente síntese de IA, decisão humana e exemplo. Tornar o registro de memória perceptível e controlável.
 
 ## 8. Plano de realização em seis dias
 
@@ -413,7 +432,7 @@ O ciclo de Akita inspira a organização do trabalho. Cada dia representa uma en
 
 | Dia | Trabalho focal | Como encerrar a etapa |
 | --- | --- | --- |
-| 1 | Retomar Cuidar de Nós no Cartão Vivo pelo ambiente local isolado | Marcos acessa a atividade correta e identifica onde parou, o que mudou e o que depende dele, com origem verificável |
+| 1 | Retomar Cuidar de Nós no Cartão Vivo na Beta online, após qualificação local | Marcos acessa a atividade correta e identifica onde parou, o que mudou e o que depende dele, com origem verificável |
 | 2 | Registrar a decisão privada na estrutura existente | Recuperar a mesma escolha após recarga com autoria e versão |
 | 3 | Confrontar cliente disponível, isolamento, mandato e custo com ALE e Despachante | Identificar quem pode receber a tarefa e por qual canal. Sem elegibilidade, manter a execução suspensa |
 | 4 | Encaminhar uma necessidade autorizada e acompanhar o retorno | Obter recibo do destinatário e contribuição utilizável sem transporte por Marcos |
@@ -426,7 +445,7 @@ Os responsáveis abaixo seguem os papéis experimentais. A atribuição indica q
 
 | Dia | Responsável proposto | Dependência e menor intervenção | Evidência de saída |
 | --- | --- | --- | --- |
-| 1 | Astra e Muse, com Marcos na leitura | Identificar versão, sessão, atividade e fontes. Compor a leitura autorizada sem alterar o esquema. | Três respostas conferidas por Marcos com referência aos registros reais. |
+| 1 | Astra, Hermes e Muse, com Marcos no aceite | Qualificar a candidata, confirmar o destino, aplicar apenas o necessário na Beta e verificar o vínculo autorizado. | Três respostas conferidas por Marcos na Beta com referência aos registros reais. |
 | 2 | Astra e Marcos | Reusar decisão e revisões. Conferir a entrega identificada antes de vincular a escolha. | Mesma decisão recuperada após recarga, com versão e autoria. |
 | 3 | Hermes e Astra | Conferir isolamento, mandato nativo, perfil servido, modelo e orçamento. Preservar reservas anteriores. | Identificação do executor e do consumidor do recibo. Se faltar condição, registrar impedimento. |
 | 4 | Executor elegível e revisor independente | Uma demanda real com escopo e identidade próprios. Usar ALE e cliente existente. | Contribuição recuperada e atribuída, com zero repasses por Marcos. |
@@ -435,13 +454,13 @@ Os responsáveis abaixo seguem os papéis experimentais. A atribuição indica q
 
 ### 8.2 Dia 1 — recuperar o fio da atividade
 
-**Ponto de partida.** Reutilizar o Plano Mestre, o HANDOFF e o [registro da candidata 7505419 na PR #50](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8188796419), derivada da base `6789f3d`. Confirmar o que está disponível no ambiente local antes de alterar código. Preservar as operações já marcadas como `claimed` no ensaio anterior. Não reenviar as chamadas que ficaram sem resultado.
+**Ponto de partida.** Reutilizar o Plano Mestre, o HANDOFF e o avanço de [7505419](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8188796419) para [9430995](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8189373977). Conferir o estado atual antes de agir, sem retroceder. Qualificar localmente a menor mudança útil. Reutilizar o contrato HTTP hospedado quando compatível sem ampliar autoridade. Não repetir operações reservadas ou de resultado incerto.
 
-1. Conferir o ingresso de Marcos no ambiente local correto, respeitando a separação da Beta. Localizar a atividade existente e os registros que sua identidade pode consultar.
+1. Após as verificações da seção 6, aplicar na Beta existente o delta necessário e identificar a versão efetivamente servida. Conferir o ingresso pessoal de Marcos e localizar a atividade autorizada pelo vínculo real.
 2. Reaproveitar Praça, Cartão Vivo, histórico e recibos para responder às três perguntas da manhã. Exibir lacunas com clareza. A falta de registro não prova que nada aconteceu.
 3. Conferir com Marcos se ele consegue retomar o trabalho sem reconstruir o contexto. Registrar a evidência e a menor lacuna remanescente na documentação existente.
 
-**Saída do Dia 1.** A retomada precisa ser reconhecível por Marcos e sustentada por registros reais. Se faltar ingresso ou histórico suficiente, registrar o bloqueio e preservar o ponto de retomada sem declarar sucesso. O Dia 2 trata da gravação de uma nova decisão. A cooperação autônoma completa será avaliada no ciclo, sem repetir homologações válidas, gerar despesas, reabrir a Beta ou alterar produção.
+**Saída do Dia 1.** A retomada na Beta online precisa ser reconhecível por Marcos e sustentada por registros reais. Se faltar ingresso ou histórico suficiente, registrar o bloqueio e preservar o ponto de retomada sem declarar sucesso. O Dia 2 trata da gravação de uma nova decisão. A cooperação autônoma completa será avaliada no ciclo, sem repetir homologações válidas, gerar despesas, reabrir a Beta ou alterar produção.
 
 ## Fontes e proveniência
 
