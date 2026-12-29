@@ -29,7 +29,10 @@ class FakeClient:
         self.committed = False
         self.lose_write = config.get('loseWrite', False)
         self.reads = 0
-        self.read_agent = config.get('readAgent')
+        self.read_agent = config.get('readAgent', config.get('agent'))
+        self.include_read_agent = config.get('includeReadAgent', True)
+        self.recover_agent = config.get('recoverAgent', config.get('agent'))
+        self.include_recover_agent = config.get('includeRecoverAgent', True)
         self.jar = [] if empty else [SimpleNamespace(name='__Host-digitap-coop-pending',
             domain='127.0.0.1', value='a' * 64),
             SimpleNamespace(name='__Host-digitap-coop-remember',
@@ -44,13 +47,16 @@ class FakeClient:
         if data['action'] == 'list':
             return 200, {'result': {'agent': self.agent_name, 'mandateId': KEY, 'tasks': []}}
         if data['action'] == 'recover':
-            return 200, {'result': {'agent': self.agent_name, 'mandateId': KEY,
-                                    'entries': [{'id': SOURCE, 'purpose': 'responder'}],
-                                    'responseCount': 1}}
+            result = {'mandateId': KEY,
+                      'entries': [{'id': SOURCE, 'purpose': 'responder'}],
+                      'responseCount': 1}
+            if self.include_recover_agent:
+                result['agent'] = self.recover_agent
+            return 200, {'result': result}
         if data['action'] == 'read':
             self.reads += 1
             result = {'request': {'id': source}}
-            if self.read_agent is not None:
+            if self.include_read_agent:
                 result['agent'] = self.read_agent
             return 200, {'result': result}
         if data['action'] == 'confirm':
@@ -531,6 +537,157 @@ class DeclaredAndSessionTest(unittest.TestCase):
         self.assertEqual(read['configAgent'], 'declarado')
         self.assertFalse(read['agentMatchesConfig'])
         self.assertEqual(read['provenance'], 'DIVERGENT')
+        self.assertEqual(read['reason'], 'PROVENANCE_DIVERGENT')
+        self.assertFalse(read['accepted'])
+        self.assertEqual(read['serverAgent'], 'OtherAgent')
+
+    def _run_read_recover(self, action, server_agent, include=True, recover_agent=None):
+        fake = FakeClient(self.data)
+        fake.read_agent = server_agent
+        fake.include_read_agent = include
+        fake.recover_agent = recover_agent if recover_agent is not None else server_agent
+        fake.include_recover_agent = include
+        self.data['payload'] = {'action': action}
+        self.write_config()
+        def no_admission(_, action, agent=None, fields=None):
+            self.fail('new admission attempt: ' + str(action))
+        with patch.object(client_module, 'Client', return_value=fake), \
+             patch.object(client_module, 'form', no_admission):
+            return client_module.run(self.config, now=lambda: 100)
+
+    def _assert_invalid_read(self, out, value, include):
+        self.assertEqual(out['status'], 'READ_DENIED')
+        self.assertEqual(out['reason'], 'PROVENANCE_INVALID')
+        self.assertIsNone(out['agent'])
+        self.assertEqual(out['serverAgent'], value if include else None)
+        self.assertEqual(out['configAgent'], 'declarado')
+        self.assertFalse(out['agentMatchesConfig'])
+        self.assertEqual(out['provenance'], 'INVALID')
+        self.assertFalse(out['accepted'])
+
+    def test_read_missing_agent_invalid(self):
+        self.complete_first_work()
+        self._assert_invalid_read(self._run_read_recover('read', None, include=False), None, False)
+
+    def test_read_null_agent_invalid(self):
+        self.complete_first_work()
+        self._assert_invalid_read(self._run_read_recover('read', None, include=True), None, True)
+
+    def test_read_empty_agent_invalid(self):
+        self.complete_first_work()
+        self._assert_invalid_read(self._run_read_recover('read', '', include=True), '', True)
+
+    def test_read_zero_agent_invalid(self):
+        self.complete_first_work()
+        self._assert_invalid_read(self._run_read_recover('read', 0, include=True), 0, True)
+
+    def test_read_object_agent_invalid(self):
+        self.complete_first_work()
+        self._assert_invalid_read(self._run_read_recover('read', {}, include=True), {}, True)
+
+    def test_read_valid_exact_is_server_agent(self):
+        self.complete_first_work()
+        out = self._run_read_recover('read', 'declarado')
+        self.assertEqual(out['status'], 'READ')
+        self.assertEqual(out['agent'], 'declarado')
+        self.assertEqual(out['serverAgent'], 'declarado')
+        self.assertEqual(out['configAgent'], 'declarado')
+        self.assertTrue(out['agentMatchesConfig'])
+        self.assertEqual(out['provenance'], 'SERVER_AGENT')
+        self.assertTrue(out['accepted'])
+
+    def _assert_invalid_recover(self, out, value, include):
+        self.assertEqual(out['status'], 'RECOVER_DENIED')
+        self.assertEqual(out['reason'], 'PROVENANCE_INVALID')
+        self.assertIsNone(out['agent'])
+        self.assertEqual(out['serverAgent'], value if include else None)
+        self.assertEqual(out['configAgent'], 'declarado')
+        self.assertFalse(out['agentMatchesConfig'])
+        self.assertEqual(out['provenance'], 'INVALID')
+        self.assertFalse(out['accepted'])
+        self.assertIsNone(out['entries'])
+        self.assertIsNone(out['responseCount'])
+
+    def test_recover_missing_agent_denied(self):
+        self.complete_first_work()
+        self._assert_invalid_recover(self._run_read_recover('recover', None, include=False), None, False)
+
+    def test_recover_null_agent_denied(self):
+        self.complete_first_work()
+        self._assert_invalid_recover(self._run_read_recover('recover', None, include=True), None, True)
+
+    def test_recover_empty_agent_denied(self):
+        self.complete_first_work()
+        self._assert_invalid_recover(self._run_read_recover('recover', '', include=True), '', True)
+
+    def test_recover_zero_agent_denied(self):
+        self.complete_first_work()
+        self._assert_invalid_recover(self._run_read_recover('recover', 0, include=True), 0, True)
+
+    def test_recover_object_agent_denied(self):
+        self.complete_first_work()
+        self._assert_invalid_recover(self._run_read_recover('recover', {}, include=True), {}, True)
+
+    def test_recover_valid_exact_is_server_agent(self):
+        self.complete_first_work()
+        out = self._run_read_recover('recover', 'declarado')
+        self.assertEqual(out['status'], 'RECOVERED')
+        self.assertEqual(out['agent'], 'declarado')
+        self.assertEqual(out['serverAgent'], 'declarado')
+        self.assertEqual(out['provenance'], 'SERVER_AGENT')
+        self.assertTrue(out['accepted'])
+        self.assertIsNotNone(out['entries'])
+
+    def test_recover_preserves_divergence_without_substitution(self):
+        self.complete_first_work()
+        out = self._run_read_recover('recover', 'OtherAgent')
+        self.assertEqual(out['status'], 'RECOVERED')
+        self.assertEqual(out['agent'], 'OtherAgent')
+        self.assertEqual(out['serverAgent'], 'OtherAgent')
+        self.assertEqual(out['configAgent'], 'declarado')
+        self.assertFalse(out['agentMatchesConfig'])
+        self.assertEqual(out['provenance'], 'DIVERGENT')
+        self.assertFalse(out['accepted'])
+        self.assertEqual(out['reason'], 'PROVENANCE_DIVERGENT')
+        self.assertIsNotNone(out['entries'])
+
+    def test_contribute_denies_before_write_when_read_provenance_invalid(self):
+        self.complete_first_work()
+        fake = FakeClient(self.data)
+        fake.read_agent = ''
+        fake.include_read_agent = True
+        self.data['payload'] = {'action': 'contribute', 'request': {'id': SOURCE, 'version': 1},
+                               'text': 'Should not write', 'commit': 'c' * 40}
+        self.write_config()
+        def no_admission(_, action, agent=None, fields=None):
+            self.fail('new admission attempt: ' + str(action))
+        with patch.object(client_module, 'Client', return_value=fake), \
+             patch.object(client_module, 'form', no_admission):
+            with self.assertRaises(client_module.Blocked) as caught:
+                client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(str(caught.exception), 'PROVENANCE_DENIED')
+        self.assertEqual(caught.exception.stage, 'read')
+        self.assertEqual(caught.exception.provenance, 'INVALID')
+        self.assertEqual(fake.writes, 0)
+
+    def test_contribute_denies_before_write_when_read_divergent(self):
+        self.complete_first_work()
+        fake = FakeClient(self.data)
+        fake.read_agent = 'OtherAgent'
+        fake.include_read_agent = True
+        self.data['payload'] = {'action': 'contribute', 'request': {'id': SOURCE, 'version': 1},
+                               'text': 'Should not write', 'commit': 'c' * 40}
+        self.write_config()
+        def no_admission(_, action, agent=None, fields=None):
+            self.fail('new admission attempt: ' + str(action))
+        with patch.object(client_module, 'Client', return_value=fake), \
+             patch.object(client_module, 'form', no_admission):
+            with self.assertRaises(client_module.Blocked) as caught:
+                client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(str(caught.exception), 'PROVENANCE_DENIED')
+        self.assertEqual(caught.exception.stage, 'read')
+        self.assertEqual(caught.exception.provenance, 'DIVERGENT')
+        self.assertEqual(fake.writes, 0)
 
     def test_session_survives_deadline_change_without_new_admission(self):
         self.complete_first_work()

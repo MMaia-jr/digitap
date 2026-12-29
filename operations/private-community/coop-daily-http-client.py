@@ -32,16 +32,18 @@ PURPOSES = ('solicitar', 'responder')
 
 
 class Blocked(ValueError):
-    """Deterministic block: reason plus optional HTTP status and stage."""
-    def __init__(self, reason, http=None, stage=None):
+    """Deterministic block: reason plus optional HTTP/stage and provenance context."""
+    def __init__(self, reason, http=None, stage=None, **context):
         super().__init__(reason)
         self.reason = reason
         self.http = http
         self.stage = stage
+        for key, value in context.items():
+            setattr(self, key, value)
 
 
-def fail(reason, http=None, stage=None):
-    raise Blocked(reason, http, stage)
+def fail(reason, http=None, stage=None, **context):
+    raise Blocked(reason, http, stage, **context)
 
 
 def validate_declaration(declaration):
@@ -208,6 +210,84 @@ def reconcile(client, payload, source):
     return result['result']['entryId']
 
 
+
+def provenance_state(server_agent, expected):
+    """Valid, exact SERVER_AGENT; explicit DIVERGENT; invalid without config fallback."""
+    valid = isinstance(server_agent, str) and server_agent.strip() != ''
+    exact = valid and server_agent == expected
+    if not valid:
+        provenance = 'INVALID'
+    elif exact:
+        provenance = 'SERVER_AGENT'
+    else:
+        provenance = 'DIVERGENT'
+    return valid, exact, provenance, provenance == 'SERVER_AGENT'
+
+
+def read_result(client, source, agent, mandate_id):
+    code, body = client.call('/api/beta/codex', {'action': 'read'}, True, source)
+    if code != 200:
+        fail('READ_DENIED', http=code, stage='read')
+    body = body.get('result') or {}
+    server_agent = body.get('agent')
+    valid, exact, provenance, accepted = provenance_state(server_agent, agent)
+    out = {
+        'status': 'READ' if provenance in ('SERVER_AGENT', 'DIVERGENT') else 'READ_DENIED',
+        'reason': None if provenance in ('SERVER_AGENT', 'DIVERGENT') else 'PROVENANCE_INVALID',
+        'agent': server_agent if valid else None,
+        'serverAgent': server_agent,
+        'configAgent': agent,
+        'agentMatchesConfig': exact,
+        'provenance': provenance,
+        'accepted': accepted,
+        'mandateId': mandate_id,
+        'request': body.get('request'),
+    }
+    for key in ('participant', 'projectId', 'groupId', 'activityId'):
+        if key in body:
+            out[key] = body[key]
+    if provenance == 'DIVERGENT':
+        out['reason'] = 'PROVENANCE_DIVERGENT'
+    return out
+
+
+def recover_result(client, source, agent, mandate_id):
+    code, body = client.call('/api/beta/codex', {'action': 'recover'}, True, source)
+    if code == 409:
+        fail('RECOVER_CONFLICT', http=409, stage='recover')
+    if code != 200:
+        fail('RECOVER_UNAVAILABLE', http=code, stage='recover')
+    body = body.get('result') or {}
+    server_agent = body.get('agent')
+    valid, exact, provenance, accepted = provenance_state(server_agent, agent)
+    base = {
+        'serverAgent': server_agent,
+        'configAgent': agent,
+        'agentMatchesConfig': exact,
+        'provenance': provenance,
+        'accepted': accepted,
+        'mandateId': mandate_id,
+        'entries': None if provenance == 'INVALID' else body.get('entries'),
+        'responseCount': None if provenance == 'INVALID' else body.get('responseCount'),
+    }
+    if provenance == 'SERVER_AGENT':
+        return {'status': 'RECOVERED', 'agent': server_agent, **base}
+    if provenance == 'DIVERGENT':
+        return {'status': 'RECOVERED', 'agent': server_agent,
+                'reason': 'PROVENANCE_DIVERGENT', **base}
+    return {'status': 'RECOVER_DENIED', 'reason': 'PROVENANCE_INVALID',
+            'agent': None, **base}
+
+
+def ensure_read_provenance(client, source, agent, mandate_id):
+    pre = read_result(client, source, agent, mandate_id)
+    if pre['provenance'] != 'SERVER_AGENT' or not pre['accepted']:
+        fail('PROVENANCE_DENIED', stage='read',
+             provenance=pre['provenance'], serverAgent=pre.get('serverAgent'),
+             configAgent=pre['configAgent'], accepted=pre['accepted'])
+    return pre
+
+
 def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
     os.umask(0o077)
     config = json.loads(private(config_path).read_text())
@@ -369,42 +449,15 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
                 out[key] = grant[key]
         return out
     if action == 'read':
-        code, body = client.call('/api/beta/codex', {'action': 'read'}, True, source)
-        if code != 200:
-            fail('READ_DENIED', http=code, stage='read')
-        body = body.get('result') or {}
-        server_agent = body.get('agent')
-        agent_matches = server_agent is None or server_agent == agent
-        out = {'status': 'READ', 'agent': server_agent or agent,
-               'configAgent': agent, 'agentMatchesConfig': agent_matches,
-               'mandateId': mandate_id, 'request': body.get('request')}
-        for key in ('participant', 'projectId', 'groupId', 'activityId'):
-            if key in body:
-                out[key] = body[key]
-        out['provenance'] = 'SERVER_AGENT' if agent_matches else 'DIVERGENT'
-        return out
+        return read_result(client, source, agent, mandate_id)
     if action == 'recover':
-        code, body = client.call('/api/beta/codex', {'action': 'recover'}, True, source)
-        if code == 409:
-            fail('RECOVER_CONFLICT', http=409, stage='recover')
-        if code != 200:
-            fail('RECOVER_UNAVAILABLE', http=code, stage='recover')
-        body = body.get('result') or {}
-        server_agent = body.get('agent')
-        agent_matches = server_agent is None or server_agent == agent
-        return {'status': 'RECOVERED', 'agent': server_agent or agent,
-                'configAgent': agent, 'agentMatchesConfig': agent_matches,
-                'provenance': 'SERVER_AGENT' if agent_matches else 'DIVERGENT',
-                'mandateId': mandate_id, 'entries': body.get('entries'),
-                'responseCount': body.get('responseCount')}
+        return recover_result(client, source, agent, mandate_id)
     if works is None:
         # Legacy: one work bound to the exact payload; on-disk format kept.
         if state['stage'] == 'claimed' and action == 'contribute':
             if remaining() <= 0:
                 fail('WINDOW_TIMEOUT', stage='read')
-            code, _ = client.call('/api/beta/codex', {'action': 'read'}, True, source)
-            if code != 200:
-                fail('READ_DENIED', http=code, stage='read')
+            ensure_read_provenance(client, source, agent, mandate_id)
         if state['stage'] in ('claimed', 'sending'):
             if remaining() <= 0:
                 fail('WINDOW_TIMEOUT', stage='write')
@@ -428,9 +481,7 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
     if action == 'contribute':
         if remaining() <= 0:
             fail('WINDOW_TIMEOUT', stage='read')
-        code, _ = client.call('/api/beta/codex', {'action': 'read'}, True, source)
-        if code != 200:
-            fail('READ_DENIED', http=code, stage='read')
+        ensure_read_provenance(client, source, agent, mandate_id)
     if remaining() <= 0:
         fail('WINDOW_TIMEOUT', stage='write')
     state['works'][work_key] = {'stage': 'sending'}
@@ -454,6 +505,9 @@ def blocked_output(error):
         out['httpStatus'] = http
     if stage is not None:
         out['stage'] = stage
+    for key in ('provenance', 'serverAgent', 'configAgent', 'accepted'):
+        if hasattr(error, key):
+            out[key] = getattr(error, key)
     return out
 
 
