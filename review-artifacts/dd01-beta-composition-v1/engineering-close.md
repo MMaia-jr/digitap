@@ -1,3 +1,8 @@
+## Engineering Close progressivo — contrarrevisão da composição
+
+- Ressalva GPT/Sol #8169710952 e correção Muse #8169767801 preservadas: 10/10 do lado Astra permanecem válidos, mas a composição com o CLI Hermes é INCONCLUSIVE até teste da interface real. A ENG de aprendizagem recíproca `1476601` foi aplicada: não somar PASS isolados; preservar autoria, divergência e contrato versionado.
+- Alinhamento enviado a Hermes em PR #46 #8170031189: mesmo mandato/identidade do executor, separação de sessão e intenção, pin por operação e estados/recibos semânticos. Nenhum byte do Hermes em edição foi copiado. Reúso integrado ainda NÃO DEMONSTRADO.
+
 ## Engineering Close progressivo — despacho diário local v1 (29/12)
 
 - **Origem:** diagnóstico técnico #8169134107 e ressalva GPT/Sol #8169244632. O contrato diário tinha `list`, mas o Despachante histórico exigia fonte/mandato fixos e bearer de 1h. Hermes mantém a custódia HTTP; Astra possui apenas seleção, ALE, Journal e executor. Interface comum proposta na PR #46 #8169183551.

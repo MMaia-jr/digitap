@@ -1,3 +1,11 @@
+## Contrarrevisão e fronteira Hermes (29/12)
+
+GPT/Sol [#8169710952](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8169710952) reconheceu os PASS isolados, mas classificou a composição INCONCLUSIVE: ingresso `declarado` na versão `2298551` tinha chamada de `form` com aridade incompatível; faltavam pin de mandato por operação, finalidade conferida e a ponte CLI real com IDs/estados de confirmação. Muse [#8169767801](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8169767801) aceitou a ressalva. O aprendizado recíproco foi adicionado à ENG na main `1476601`: provas de componentes não provam a interface composta.
+
+Hermes está corrigindo **seu** cliente e seu adaptador em worktree isolada; os arquivos ainda não tinham commit publicado no último readback. Astra não copiou nem editou esses bytes. O cliente de uma execução Codex deve operar sob identidade/mandato Codex; um cliente `declarado` Hermes exige executor Hermes e mandato próprios. `deadlineEpoch` do ingresso não pode variar dentro do fingerprint de sessão apenas porque um novo tick começa. Alinhamento focal enviado diretamente na PR #46 [#8170031189](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8170031189).
+
+Próxima prova **única** após publicação Hermes: reconciliar commit/base e hashes, incorporar apenas seus arquivos de cliente/adaptador/teste na candidata isolada; invocar o CLI real contra servidor HTTP local determinístico; uma admissão, envelope/finalidade/mandato verificados, A e B distintos com recibos distintos, reinício com mesmo cookie e mandato, perda de resposta com reconciliação sem reenvio, negativa tipada, Journal correlacionado. Simular somente servidor e executor, sem substituir a função `form` nem o CLI. Beta permanece fechada.
+
 # DD-01 — despacho diário local v1
 
 ## Delta e contrato entre worktrees

@@ -1,3 +1,9 @@
+# DD-01 — port Hermes pendente de publicação (29/12)
+
+**Revisão:** GPT/Sol #8169710952 e Muse #8169767801 exigem CLI real, não soma de provas isoladas. ENG atualizada na main `1476601`. Astra publicou `7022d13` com 10/10 focais locais; Beta fechada. Hermes está corrigindo cliente/adaptador em worktree própria; no último readback havia arquivos não commitados. Não tocar essa worktree. Interface e prova exatas em `review-artifacts/dd01-beta-composition-v1/daily-dispatch-local.md`.
+
+**Retomada:** verificar primeiro commit publicado do Hermes, SHA/base/hashes; integrar somente os arquivos dele na candidata Astra (merge-base atual `78e3058`, cliente Astra blob `f0e10b7`); confirmar que o adaptador usa identidade Codex para runner Codex ou executor Hermes com mandato Hermes próprio. Rodar uma prova inédita CLI real A→B + reinício/uncertainty/negativa contra HTTP local determinístico; nenhuma Beta.
+
 # DD-01 — despacho diário local em integração (29/12)
 
 **Estado:** Beta fechada conforme #8169026134. Em branch `candidate/astra-dd01-integration-20261228`, o delta local liga `list` autorizado → seleção Journal → ALE `dailyCooperationPort` → preparação Codex isolada → confirmação/recibo. Dez testes focais novos passaram com cliente/executor determinísticos; o ensaio `launchd` iniciou processo independente com fixture e o removeu; nenhum HTTP hospedado ou IA real foi acionado. Contrato entre Astra e Hermes: PR #46 #8169183551; ressalva de sessão versus intenção: #8169244632. Procedimento e limites em `review-artifacts/dd01-beta-composition-v1/daily-dispatch-local.md`.

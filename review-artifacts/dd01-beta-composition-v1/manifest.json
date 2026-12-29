@@ -21,7 +21,7 @@
     "operations/private-community/coop46-dispatch-beta.mjs": "52de9792c0078562e6f247c55c838bb1a88c2e6920d25a2fdd5b34256f2b4903",
     "operations/private-community/run-local-codex.mjs": "657d91e0db37cd33b181565ff7d5fdf060e5a9d23b368d1a01d269ebb652691f",
     "tests/auth/coop-dispatch-beta.test.mjs": "c27695f68cbe820259686670eaff1603c9e937842a3dd4b051b4decba5e0e4b0",
-    "review-artifacts/dd01-beta-composition-v1/daily-dispatch-local.md": "559918fdad2199e24f55c17e0a022b20b45b4c1c84f7605fd3a93401fd8788ce",
+    "review-artifacts/dd01-beta-composition-v1/daily-dispatch-local.md": "8b4f936791a8cf115f2940668ce70e08d5cd7e1907c2202861f49e76948fb1c9",
     "tests/auth/coop-dispatch-launchd.test.mjs": "fd366f1db17826c6312507b26433f7dd4d6a781d543b9ae1b4f7ae178c3bf39b"
   },
   "scope": "DD-01 experimental Beta window closed early at 2026-12-28 21:21 BRT; hosted HTTP cooperation demonstrated; local diagnosis of absent ALE/dispatcher activation",
@@ -32,5 +32,6 @@
   "hostedMigration": "coop_dd01_universal_participant_20261228; ledger 29; 36 historical comments preserved",
   "hostedDeployment": "dpl_6Wh5pAVoCb9MNuJXzZHSG3HrVF8o Beta only, open 2026-12-28 20:48:15 BRT; closed 2026-12-28 21:21:00 BRT to dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR",
   "hostedCooperation": "Two GPT requests and two Codex responses by own activity mandates: HTTP list/read/contribute/confirm/recover 200, CONFIRMADA, no resend; Muse has a second legitimate response to first request; collective review pending",
-  "localDailyDispatch": "10 focal deterministic tests PASS including independent launchd fixture and inference sandbox probe; Hermes HTTP client CLI integration and real AI wake pending; Beta closed"
+  "localDailyDispatch": "10 focal deterministic tests PASS including independent launchd fixture and inference sandbox probe; Hermes HTTP client CLI integration and real AI wake pending; Beta closed",
+  "integrationReview": "GPT/Sol material caveat #8169710952 and Muse reconciliation #8169767801; Hermes corrective CLI not published at last readback; integration INCONCLUSIVE"
 }
