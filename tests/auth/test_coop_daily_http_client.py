@@ -20,6 +20,7 @@ RECEIPT = '33333333-3333-4333-8333-333333333333'
 class FakeClient:
     def __init__(self, config, empty=False):
         self.origin = config['origin']
+        self.agent_name = config.get('agent', 'Codex')
         self.writes = 0
         self.committed = False
         self.lose_write = config.get('loseWrite', False)
@@ -36,7 +37,11 @@ class FakeClient:
                     domain='127.0.0.1', value='a' * 64))
             return 200, 'entry'
         if data['action'] == 'list':
-            return 200, {'result': {'agent': 'Codex', 'mandateId': KEY, 'tasks': []}}
+            return 200, {'result': {'agent': self.agent_name, 'mandateId': KEY, 'tasks': []}}
+        if data['action'] == 'recover':
+            return 200, {'result': {'agent': self.agent_name, 'mandateId': KEY,
+                                    'entries': [{'id': SOURCE, 'purpose': 'responder'}],
+                                    'responseCount': 1}}
         if data['action'] == 'read':
             self.reads += 1
             return 200, {'result': {'request': {'id': source}}}
@@ -338,6 +343,221 @@ class DailyClientTest(unittest.TestCase):
                 client_module.run(self.config, now=lambda: next(clock))
         self.assertNotIn('claim', calls)
         self.assertEqual(fake.writes, 0)
+
+
+DECLARED = {'provider': 'Hermes', 'model': 'moonshotai/kimi-k3',
+            'version': 'current', 'environment': 'local-cli-macos'}
+ADMISSION = [('status', 404, 'unavailable'), ('request', 202, 'Pedido ' + SOURCE + ' pendente'),
+             ('status', 200, 'Pedido ' + SOURCE + ': approved'), ('claim', 200, 'Cooperação ativa')]
+
+
+class DeclaredAndSessionTest(unittest.TestCase):
+    """Focal: declared admission, session/work separation, structured output."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name)
+        self.base.chmod(0o700)
+        self.config = self.base / 'config.json'
+        self.data = {'origin': 'http://127.0.0.1:12345', 'agent': 'declarado',
+                     'declaration': dict(DECLARED), 'purpose': 'responder',
+                     'cookies': str(self.base / 'cookies'), 'state': str(self.base / 'state'),
+                     'deadlineEpoch': 1000, 'source': SOURCE,
+                     'payload': {'action': 'contribute', 'request': {'id': SOURCE, 'version': 1},
+                                 'text': 'Useful answer', 'commit': 'a' * 40}}
+        self.write_config()
+
+    def write_config(self):
+        self.config.write_text(json.dumps(self.data))
+        self.config.chmod(0o600)
+
+    def admission_form(self, queue=None, seen=None):
+        queue = list(ADMISSION if queue is None else queue)
+        def form(_, action, agent=None, fields=None):
+            if seen is not None:
+                seen.append((action, agent, fields))
+            expected, code, body = queue.pop(0)
+            self.assertEqual(action, expected)
+            return code, body
+        return form
+
+    def complete_first_work(self):
+        fake = FakeClient(self.data)
+        with patch.object(client_module, 'Client', return_value=fake), \
+             patch.object(client_module, 'form', self.admission_form()):
+            result = client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
+        self.assertEqual(result['receipt'], RECEIPT)
+        return fake
+
+    def test_declared_valid_flow_sends_declaration_unchanged(self):
+        seen = []
+        fake = FakeClient(self.data)
+        with patch.object(client_module, 'Client', return_value=fake), \
+             patch.object(client_module, 'form', self.admission_form(seen=seen)):
+            client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
+        request_call = [item for item in seen if item[0] == 'request']
+        self.assertEqual(len(request_call), 1)
+        self.assertEqual(request_call[0][1], 'declarado')
+        self.assertEqual(request_call[0][2], dict(DECLARED, purpose='responder'))
+        self.assertEqual(fake.writes, 1)
+
+    def test_declared_invalid_declaration_blocked_before_any_http(self):
+        bad = [dict(DECLARED, model='upstage/solar-mini-4-5:free'),
+               dict(DECLARED, provider='Hermes Agent'),
+               dict(DECLARED, environment='local CLI (macOS)'),
+               dict(DECLARED, version=''),
+               dict(DECLARED, provider='x' * 65),
+               {key: value for key, value in DECLARED.items() if key != 'model'},
+               'not-a-dict']
+        for declaration in bad:
+            with self.subTest(declaration=declaration):
+                self.data['declaration'] = declaration
+                self.write_config()
+                with patch.object(client_module, 'Client') as client, \
+                     patch.object(client_module, 'form') as request:
+                    with self.assertRaisesRegex(ValueError, 'DECLARATION_INVALID'):
+                        client_module.run(self.config, now=lambda: 100)
+                    client.assert_not_called()
+                    request.assert_not_called()
+
+    def test_declared_invalid_purpose_blocked_before_any_http(self):
+        for purpose in (None, 'revisar', ''):
+            with self.subTest(purpose=purpose):
+                self.data['purpose'] = purpose
+                self.write_config()
+                with patch.object(client_module, 'Client') as client, \
+                     patch.object(client_module, 'form') as request:
+                    with self.assertRaisesRegex(ValueError, 'PURPOSE_INVALID'):
+                        client_module.run(self.config, now=lambda: 100)
+                    client.assert_not_called()
+                    request.assert_not_called()
+
+    def test_enumerated_agents_complete_without_declaration(self):
+        for agent in ('GPT', 'Muse/TxAI'):
+            with self.subTest(agent=agent):
+                (self.base / 'state').unlink(missing_ok=True)
+                self.data['agent'] = agent
+                self.data.pop('declaration', None)
+                self.data.pop('purpose', None)
+                self.write_config()
+                seen = []
+                fake = FakeClient(self.data)
+                with patch.object(client_module, 'Client', return_value=fake), \
+                     patch.object(client_module, 'form', self.admission_form(seen=seen)):
+                    result = client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
+                self.assertEqual(result['receipt'], RECEIPT)
+                request_call = [item for item in seen if item[0] == 'request']
+                self.assertEqual(request_call[0][1], agent)
+                self.assertIsNone(request_call[0][2])
+
+    def test_session_reused_across_works_and_read_actions(self):
+        first = self.complete_first_work()
+        self.assertEqual(first.writes, 1)
+        def no_admission(_, action, agent=None, fields=None):
+            self.fail('new admission attempt: ' + str(action))
+        work_fake = FakeClient(self.data)
+        write_calls = []
+        original_call = work_fake.call
+        def call(path, data=None, daily=False, source=None):
+            if data and data.get('action') in ('contribute', 'request'):
+                write_calls.append(data['action'])
+            return original_call(path, data, daily, source)
+        work_fake.call = call
+        def configure(payload, source=SOURCE):
+            self.data['payload'] = payload
+            if source is None:
+                self.data.pop('source', None)
+            else:
+                self.data['source'] = source
+            self.write_config()
+        with patch.object(client_module, 'Client', return_value=work_fake), \
+             patch.object(client_module, 'form', no_admission):
+            configure({'action': 'read'})
+            read = client_module.run(self.config, now=lambda: 100)
+            self.assertEqual(read['status'], 'READ')
+            self.assertEqual(read['request'], {'id': SOURCE})
+            configure({'action': 'list'}, source=None)
+            listed = client_module.run(self.config, now=lambda: 100)
+            self.assertEqual(listed['status'], 'LISTED')
+            self.assertEqual(listed['mandateId'], KEY)
+            configure({'action': 'recover'})
+            recovered = client_module.run(self.config, now=lambda: 100)
+            self.assertEqual(recovered['status'], 'RECOVERED')
+            self.assertEqual(recovered['responseCount'], 1)
+            configure({'action': 'contribute', 'request': {'id': SOURCE, 'version': 1},
+                       'text': 'Second authorized answer', 'commit': 'b' * 40})
+            result = client_module.run(self.config, now=lambda: 100)
+            self.assertEqual(result['receipt'], RECEIPT)
+            self.assertEqual(result['origin'], 'server-response')
+        self.assertEqual(write_calls, ['contribute'])
+        self.assertEqual(work_fake.writes, 1)
+        self.assertEqual(work_fake.reads, 2)
+        state = json.loads((self.base / 'state').read_text())
+        self.assertEqual(state['stage'], 'claimed')
+        self.assertEqual(len(state['works']), 2)
+
+    def test_completed_work_returns_local_receipt_without_reads_or_writes(self):
+        self.complete_first_work()
+        resumed = FakeClient(self.data)
+        def no_admission(_, action, agent=None, fields=None):
+            self.fail('second admission attempt')
+        with patch.object(client_module, 'Client', return_value=resumed), \
+             patch.object(client_module, 'form', no_admission):
+            result = client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(result['origin'], 'local-completed-state')
+        self.assertEqual(result['receipt'], RECEIPT)
+        self.assertEqual(resumed.writes, 0)
+        self.assertEqual(resumed.reads, 0)
+
+    def test_recover_conflict_is_typed_not_denial(self):
+        self.data['payload'] = {'action': 'recover'}
+        self.write_config()
+        fake = FakeClient(self.data)
+        original_call = fake.call
+        def conflict(path, data=None, daily=False, source=None):
+            if data and data.get('action') == 'recover':
+                return 409, 'Mais de um resultado exige reconciliação.'
+            return original_call(path, data, daily, source)
+        fake.call = conflict
+        with patch.object(client_module, 'Client', return_value=fake), \
+             patch.object(client_module, 'form', self.admission_form()):
+            with self.assertRaises(client_module.Blocked) as caught:
+                client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
+        error = caught.exception
+        self.assertEqual(str(error), 'RECOVER_CONFLICT')
+        self.assertEqual(error.http, 409)
+        self.assertEqual(error.stage, 'recover')
+        self.assertEqual(fake.writes, 0)
+        self.assertEqual(client_module.blocked_output(error),
+                         {'status': 'BLOCKED', 'reason': 'RECOVER_CONFLICT',
+                          'httpStatus': 409, 'stage': 'recover'})
+
+    def test_session_scope_mismatch_when_identity_changes_before_http(self):
+        self.complete_first_work()
+        self.data['purpose'] = 'solicitar'
+        self.write_config()
+        with patch.object(client_module, 'Client', return_value=FakeClient(self.data)), \
+             patch.object(client_module, 'form') as request:
+            with self.assertRaisesRegex(ValueError, 'SESSION_SCOPE_MISMATCH'):
+                client_module.run(self.config, now=lambda: 100)
+            request.assert_not_called()
+
+    def test_config_mandate_binding_rejects_different_server_mandate(self):
+        self.data['mandateId'] = RECEIPT
+        self.write_config()
+        fake = FakeClient(self.data)
+        with patch.object(client_module, 'Client', return_value=fake), \
+             patch.object(client_module, 'form', self.admission_form()):
+            with self.assertRaisesRegex(ValueError, 'MANDATE_CHANGED'):
+                client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
+        self.assertEqual(fake.writes, 0)
+
+    def test_config_mandate_binding_accepts_matching_mandate(self):
+        self.data['mandateId'] = KEY
+        self.write_config()
+        fake = self.complete_first_work()
+        self.assertEqual(fake.writes, 1)
 
 
 if __name__ == '__main__':

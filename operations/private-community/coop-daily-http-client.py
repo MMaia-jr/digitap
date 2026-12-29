@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""One bounded admission and prepared action. Cookies never enter stdout or argv.
+"""Bounded admission plus authorized actions, reused across works of a session.
 
 Usage: python3 coop-daily-http-client.py PRIVATE_CONFIG.json
 Config and its parent must be private (0700/0600). No model or browser waits here.
+
+Session continuity (identity, custody, mandate) is separated from work
+continuity (source, intent, operation, receipt), so many authorized works
+share one admission. Enumerated agents keep the legacy single-work state;
+'declarado' requires the four technical labels and a purpose, validated
+locally and never normalized.
 """
 import hashlib
 import http.cookiejar
@@ -19,6 +25,33 @@ import urllib.request
 UUID = re.compile(r"^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$")
 STATE = re.compile(r"Pedido [a-f0-9-]+: (pending|approved|denied|revoked)")
 REQUEST_ID = re.compile(r"Pedido ([a-f0-9-]{36})")
+LABEL = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,63}$")
+ENUMERATED = ('GPT', 'Codex', 'Muse/TxAI')
+PURPOSES = ('solicitar', 'responder')
+
+
+class Blocked(ValueError):
+    """Deterministic block: reason plus optional HTTP status and stage."""
+    def __init__(self, reason, http=None, stage=None):
+        super().__init__(reason)
+        self.reason = reason
+        self.http = http
+        self.stage = stage
+
+
+def fail(reason, http=None, stage=None):
+    raise Blocked(reason, http, stage)
+
+
+def validate_declaration(declaration):
+    # Format only. Values are never normalized, so a declaration can never
+    # misrepresent the provider or model actually used.
+    if not isinstance(declaration, dict):
+        fail('DECLARATION_INVALID', stage='validate')
+    for field in ('provider', 'model', 'version', 'environment'):
+        value = declaration.get(field)
+        if not isinstance(value, str) or not LABEL.fullmatch(value):
+            fail('DECLARATION_INVALID:' + field, stage='validate')
 
 
 def private(path, existing=True):
@@ -112,80 +145,116 @@ def form(client, action, agent=None):
 def request_state(state, code, page):
     match = REQUEST_ID.search(page)
     if not match or not UUID.fullmatch(match[1]):
-        raise ValueError('CORRELATION_UNAVAILABLE')
+        fail('CORRELATION_UNAVAILABLE', stage='requesting')
     if state.get('request_id') and state['request_id'] != match[1]:
-        raise ValueError('CORRELATION_MISMATCH')
+        fail('CORRELATION_MISMATCH', stage='requesting')
     state['request_id'] = match[1]
     status = STATE.search(page)
     if status and status[1] in ('denied', 'revoked'):
-        raise ValueError('ADMISSION_' + status[1].upper())
+        fail('ADMISSION_' + status[1].upper(), stage='requesting')
     if status and status[1] == 'approved':
         return 'approved'
     if (status and status[1] == 'pending') or (code == 202 and 'pendente' in page):
         return 'pending'
-    raise ValueError('STATE_UNAVAILABLE')
+    fail('STATE_UNAVAILABLE', stage='requesting')
 
 
 def reconcile(client, payload, source):
-    if payload['action'] == 'contribute':
+    if payload['action'] in ('contribute', 'confirm'):
         check = dict(payload, action='confirm')
         code, result = client.call('/api/beta/codex', check, True, source)
         if code != 200:
-            raise ValueError('CONFIRM_UNAVAILABLE')
+            fail('CONFIRM_UNAVAILABLE', http=code, stage='confirm')
         state = result.get('result', {}).get('status')
         if state == 'CONFIRMADA':
             return result['result']['entryId']
-        if state != 'AUSENTE':
-            raise ValueError('CONFIRM_' + str(state))
+        if payload['action'] == 'confirm' or state != 'AUSENTE':
+            fail('CONFIRM_' + str(state), stage='confirm')
     # A request key is immutable and unique per mandate. Repeating that key is
     # idempotent on the server, including after a lost HTTP response.
     code, result = client.call('/api/beta/codex', payload, True, source)
     if code != 200 or not result.get('result', {}).get('entryId'):
-        raise ValueError('ACTION_NOT_CONFIRMED')
+        fail('ACTION_NOT_CONFIRMED', http=code, stage='write')
     return result['result']['entryId']
 
 
 def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
     os.umask(0o077)
     config = json.loads(private(config_path).read_text())
-    if config.get('agent') not in ('GPT', 'Codex', 'Muse/TxAI'):
-        raise ValueError('AGENT_DENIED')
+    agent = config.get('agent')
+    declaration = config.get('declaration')
+    purpose = config.get('purpose')
+    if agent == 'declarado':
+        validate_declaration(declaration)
+        if purpose not in PURPOSES:
+            fail('PURPOSE_INVALID', stage='validate')
+    elif agent not in ENUMERATED:
+        fail('AGENT_DENIED', stage='validate')
+    else:
+        declaration = None
+        purpose = None
     payload, source = config['payload'], config.get('source')
-    if payload.get('action') not in ('request', 'contribute') or (payload['action'] == 'contribute') != bool(source):
-        raise ValueError('ACTION_DENIED')
+    action = payload.get('action')
+    if action not in ('request', 'contribute', 'confirm', 'read', 'list', 'recover'):
+        fail('ACTION_DENIED', stage='validate')
+    if action in ('contribute', 'confirm', 'read', 'recover') and not source:
+        fail('ACTION_DENIED', stage='validate')
+    if action in ('request', 'list') and source:
+        fail('ACTION_DENIED', stage='validate')
     if source and not UUID.fullmatch(source):
-        raise ValueError('SOURCE_DENIED')
-    if payload['action'] == 'request' and not UUID.fullmatch(payload.get('id', '')):
-        raise ValueError('IDEMPOTENCY_KEY_REQUIRED')
+        fail('SOURCE_DENIED', stage='validate')
+    if action == 'request' and not UUID.fullmatch(payload.get('id', '')):
+        fail('IDEMPOTENCY_KEY_REQUIRED', stage='validate')
     deadline = config['deadlineEpoch']
     if not isinstance(deadline, (int, float)) or deadline <= now() or deadline - now() > 7200:
-        raise ValueError('DEADLINE_DENIED')
+        fail('DEADLINE_DENIED', stage='validate')
     state_path = Path(config['state'])
     if len({str(Path(config_path).resolve()), str(state_path.resolve()),
             str(Path(config['cookies']).resolve())}) != 3:
-        raise ValueError('CUSTODY_PATH_CONFLICT')
-    fingerprint = hashlib.sha256(json.dumps({'origin': config['origin'], 'agent': config['agent'],
-        'source': source, 'payload': payload, 'deadline': deadline},
+        fail('CUSTODY_PATH_CONFLICT', stage='validate')
+    # Session continuity: identity, custody and mandate. Work continuity:
+    # source, intent, operation and receipt. The session fingerprint never
+    # binds a payload, so many authorized works reuse one admission.
+    session_identity = {'origin': config['origin'], 'agent': agent, 'deadline': deadline}
+    if agent == 'declarado':
+        session_identity['declaration'] = declaration
+        session_identity['purpose'] = purpose
+    session_fp = hashlib.sha256(json.dumps(session_identity,
         sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-    state = json.loads(private(state_path).read_text()) if state_path.exists() else {'stage': 'new', 'fingerprint': fingerprint}
-    if state.get('fingerprint') != fingerprint:
-        raise ValueError('STATE_SCOPE_MISMATCH')
-    previously_done = state['stage'] == 'done'
+    legacy_fp = hashlib.sha256(json.dumps(dict(session_identity,
+        source=source, payload=payload),
+        sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    work_key = hashlib.sha256(json.dumps({'source': source, 'payload': payload},
+        sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    if state_path.exists():
+        state = json.loads(private(state_path).read_text())
+    else:
+        state = {'version': 2, 'stage': 'new', 'fingerprint': session_fp, 'works': {}}
+    works = state.get('works')
+    if state.get('version') == 2 and isinstance(works, dict):
+        if state.get('fingerprint') != session_fp:
+            fail('SESSION_SCOPE_MISMATCH', stage='validate')
+    else:
+        # Legacy state: a single work bound to source, intent and payload.
+        if state.get('fingerprint') != legacy_fp:
+            fail('STATE_SCOPE_MISMATCH', stage='validate')
+        works = None
+    previously_done = state['stage'] == 'done' and works is None
     client = Client(config)
     monotonic_deadline = monotonic() + max(0, deadline - now())
     remaining = lambda: min(deadline - now(), monotonic_deadline - monotonic())
     client.budget = remaining
     if state['stage'] == 'new':
         if remaining() <= 0:
-            raise ValueError('WINDOW_TIMEOUT')
+            fail('WINDOW_TIMEOUT', stage='ingress')
         code, _ = client.call('/api/beta/coop-ingress')
         if code != 200:
-            raise ValueError('INGRESS_UNAVAILABLE')
+            fail('INGRESS_UNAVAILABLE', http=code, stage='ingress')
     pending_digest = cookie_digest(client, '__Host-digitap-coop-pending')
     if state['stage'] != 'new' and not re.fullmatch(r'[a-f0-9]{64}', state.get('pending_cookie_sha256', '')):
-        raise ValueError('SESSION_MARKER_MISSING')
+        fail('SESSION_MARKER_MISSING', stage='session')
     if state.get('pending_cookie_sha256') and state['pending_cookie_sha256'] != pending_digest:
-        raise ValueError('ORIGINATING_SESSION_CHANGED')
+        fail('ORIGINATING_SESSION_CHANGED', stage='session')
     if state['stage'] == 'new':
         state['pending_cookie_sha256'] = pending_digest
         state['stage'] = 'requesting'
@@ -195,33 +264,36 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
         if code == 404:
             # No row in this exact session. If the original POST was lost,
             # this same-session request is safe; an expired row returns 409.
-            code, page = form(client, 'request', config['agent'])
+            if agent == 'declarado':
+                code, page = form(client, 'request', 'declarado', dict(declaration, purpose=purpose))
+            else:
+                code, page = form(client, 'request', agent)
         if code == 409:
             code, page = form(client, 'status')
         if code not in (200, 202):
-            raise ValueError('REQUEST_UNCERTAIN')
+            fail('REQUEST_UNCERTAIN', http=code, stage='requesting')
         state['stage'] = request_state(state, code, page); save(state_path, state)
     delay = 2
     while state['stage'] == 'pending' and remaining() > 0:
         code, page = form(client, 'status')
         if code == 404:
-            raise ValueError('ADMISSION_EXPIRED')
+            fail('ADMISSION_EXPIRED', http=code, stage='pending')
         if code != 200:
-            raise ValueError('STATUS_UNAVAILABLE')
+            fail('STATUS_UNAVAILABLE', http=code, stage='pending')
         state['stage'] = request_state(state, code, page); save(state_path, state)
         if state['stage'] == 'approved':
             break
         sleep(min(delay, max(0, remaining())))
         delay = min(delay * 2, 30)
     if state['stage'] == 'pending':
-        raise ValueError('ADMISSION_TIMEOUT')
+        fail('ADMISSION_TIMEOUT', stage='pending')
     if state['stage'] != 'done' and remaining() <= 0:
-        raise ValueError('WINDOW_TIMEOUT')
+        fail('WINDOW_TIMEOUT', stage='session')
     if state['stage'] == 'approved':
         # A lost claim response is safe to retry in the same cookie session.
         for _ in range(2):
             if remaining() <= 0:
-                raise ValueError('WINDOW_TIMEOUT')
+                fail('WINDOW_TIMEOUT', stage='claim')
             try:
                 code, page = form(client, 'claim')
                 remembered = [cookie for cookie in client.jar
@@ -233,47 +305,115 @@ def run(config_path, sleep=time.sleep, now=time.time, monotonic=time.monotonic):
             except (OSError, TimeoutError):
                 pass
         if state['stage'] != 'claimed':
-            raise ValueError('CLAIM_UNCONFIRMED')
-    if state['stage'] == 'sending' and not UUID.fullmatch(state.get('mandate_id', '')):
-        raise ValueError('MANDATE_MARKER_MISSING')
+            fail('CLAIM_UNCONFIRMED', stage='claim')
+    mandate_id = state.get('mandate_id')
+    grant = {}
+    if state['stage'] == 'sending' and works is None and not UUID.fullmatch(state.get('mandate_id', '')):
+        fail('MANDATE_MARKER_MISSING', stage='authority')
     if state['stage'] in ('claimed', 'sending'):
         # A page and cookie alone do not prove current operational authority.
         code, listing = client.call('/api/beta/codex', {'action': 'list'}, True)
         grant = listing.get('result', {}) if code == 200 and isinstance(listing, dict) else {}
-        if grant.get('agent') != config['agent'] or not UUID.fullmatch(grant.get('mandateId', '')) or \
+        if grant.get('agent') != agent or not UUID.fullmatch(grant.get('mandateId', '')) or \
                 not isinstance(grant.get('tasks'), list):
-            raise ValueError('DAILY_AUTHORITY_UNCONFIRMED')
+            fail('DAILY_AUTHORITY_UNCONFIRMED', http=None if code == 200 else code, stage='authority')
         mandate_id = grant['mandateId']
+        expected = config.get('mandateId')
+        if expected is not None and expected != mandate_id:
+            fail('MANDATE_CHANGED', stage='authority')
         if state.get('mandate_id') and state['mandate_id'] != mandate_id:
-            raise ValueError('MANDATE_CHANGED')
+            fail('MANDATE_CHANGED', stage='authority')
         state['mandate_id'] = mandate_id
         save(state_path, state)
-    if state['stage'] == 'claimed' and payload['action'] == 'contribute':
+    if action == 'list':
+        out = {'status': 'LISTED', 'agent': grant.get('agent'), 'purpose': grant.get('purpose'),
+               'mandateId': mandate_id, 'tasks': grant.get('tasks')}
+        for key in ('participant', 'projectId', 'groupId', 'activityId', 'expiresAt'):
+            if key in grant:
+                out[key] = grant[key]
+        return out
+    if action == 'read':
+        code, body = client.call('/api/beta/codex', {'action': 'read'}, True, source)
+        if code != 200:
+            fail('READ_DENIED', http=code, stage='read')
+        body = body.get('result') or {}
+        out = {'status': 'READ', 'agent': agent, 'mandateId': mandate_id, 'request': body.get('request')}
+        for key in ('participant', 'projectId', 'groupId', 'activityId'):
+            if key in body:
+                out[key] = body[key]
+        return out
+    if action == 'recover':
+        code, body = client.call('/api/beta/codex', {'action': 'recover'}, True, source)
+        if code == 409:
+            fail('RECOVER_CONFLICT', http=409, stage='recover')
+        if code != 200:
+            fail('RECOVER_UNAVAILABLE', http=code, stage='recover')
+        body = body.get('result') or {}
+        return {'status': 'RECOVERED', 'agent': agent, 'mandateId': mandate_id,
+                'entries': body.get('entries'), 'responseCount': body.get('responseCount')}
+    if works is None:
+        # Legacy: one work bound to the exact payload; on-disk format kept.
+        if state['stage'] == 'claimed' and action == 'contribute':
+            if remaining() <= 0:
+                fail('WINDOW_TIMEOUT', stage='read')
+            code, _ = client.call('/api/beta/codex', {'action': 'read'}, True, source)
+            if code != 200:
+                fail('READ_DENIED', http=code, stage='read')
+        if state['stage'] in ('claimed', 'sending'):
+            if remaining() <= 0:
+                fail('WINDOW_TIMEOUT', stage='write')
+            state['stage'] = 'sending'; save(state_path, state)
+            receipt = reconcile(client, payload, source)
+            state.update(stage='done', receipt=receipt); save(state_path, state)
+        if state['stage'] != 'done' or not UUID.fullmatch(state['receipt']):
+            fail('STATE_INVALID', stage='write')
+        if previously_done:
+            if not UUID.fullmatch(state.get('mandate_id', '')):
+                fail('MANDATE_MARKER_MISSING', stage='authority')
+            return {'status': 'CONFIRMADA', 'receipt': state['receipt'],
+                    'origin': 'local-completed-state', 'mandateId': state['mandate_id']}
+        return {'status': 'CONFIRMADA', 'receipt': state['receipt'], 'origin': 'server-response',
+                'mandateId': state['mandate_id']}
+    # Session reuse: each new payload is a new work in the same admission.
+    work = state['works'].get(work_key)
+    if work and work.get('stage') == 'done' and UUID.fullmatch(work.get('receipt', '')):
+        return {'status': 'CONFIRMADA', 'receipt': work['receipt'],
+                'origin': 'local-completed-state', 'mandateId': mandate_id}
+    if action == 'contribute':
         if remaining() <= 0:
-            raise ValueError('WINDOW_TIMEOUT')
+            fail('WINDOW_TIMEOUT', stage='read')
         code, _ = client.call('/api/beta/codex', {'action': 'read'}, True, source)
         if code != 200:
-            raise ValueError('READ_DENIED')
-    if state['stage'] in ('claimed', 'sending'):
-        if remaining() <= 0:
-            raise ValueError('WINDOW_TIMEOUT')
-        state['stage'] = 'sending'; save(state_path, state)
-        receipt = reconcile(client, payload, source)
-        state.update(stage='done', receipt=receipt); save(state_path, state)
-    if state['stage'] != 'done' or not UUID.fullmatch(state['receipt']):
-        raise ValueError('STATE_INVALID')
-    if previously_done:
-        if not UUID.fullmatch(state.get('mandate_id', '')):
-            raise ValueError('MANDATE_MARKER_MISSING')
-        return {'status': 'CONFIRMADA', 'receipt': state['receipt'],
-                'origin': 'local-completed-state', 'mandateId': state['mandate_id']}
-    return {'status': 'CONFIRMADA', 'receipt': state['receipt'], 'origin': 'server-response',
-            'mandateId': state['mandate_id']}
+            fail('READ_DENIED', http=code, stage='read')
+    if remaining() <= 0:
+        fail('WINDOW_TIMEOUT', stage='write')
+    state['works'][work_key] = {'stage': 'sending'}
+    save(state_path, state)
+    receipt = reconcile(client, payload, source)
+    state['works'][work_key] = {'stage': 'done', 'receipt': receipt}
+    save(state_path, state)
+    return {'status': 'CONFIRMADA', 'receipt': receipt, 'origin': 'server-response',
+            'mandateId': mandate_id}
+
+
+def blocked_output(error):
+    """Structured determination: reason, optional HTTP status, optional stage.
+
+    The process exit code stays separate: 0 on success, 1 on any block.
+    """
+    out = {'status': 'BLOCKED', 'reason': str(error)}
+    http = getattr(error, 'http', None)
+    stage = getattr(error, 'stage', None)
+    if http is not None:
+        out['httpStatus'] = http
+    if stage is not None:
+        out['stage'] = stage
+    return out
 
 
 if __name__ == '__main__':
     try:
-        print(json.dumps(run(sys.argv[1])))
+        print(json.dumps(run(sys.argv[1]), ensure_ascii=False, sort_keys=True))
     except (IndexError, KeyError, ValueError, OSError, urllib.error.URLError) as error:
-        print(json.dumps({'status': 'BLOCKED', 'reason': str(error)}))
+        print(json.dumps(blocked_output(error), ensure_ascii=False, sort_keys=True))
         sys.exit(1)
