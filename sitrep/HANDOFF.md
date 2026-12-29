@@ -1,3 +1,7 @@
+## Retomada vigente — Fio da Meada (29/12/2026)
+
+Kit e exemplo de retomada adicionados em `f5138b2` (árvore `7c541ac33345a2e72846bb146f723b81011d122c`). O kit é view/prompt, não segundo Journal/motor; usa Status/Handoff/Project Plan/PRODUCT_STATUS, Journal/ALE/Despachante e patrimônio existentes. O exemplo registra o estado local do DD-01/Cartão Vivo: entrega parcial, sem Supabase/auth/banco local, sem prova de persistência, servidor desligado, sem navegador/visual/a11y; teste focal 1/1 PASS 3,74 s preservado, não repetido. Classificação `LOCAL_DELIVERY_PARTIAL`; DD-01 integral, IA autônoma, persistência no app e utilidade humana não declaradas. A próxima ação é usar o kit no início da próxima sessão com Marcos/AI, uma rodada, sem código/pessoas de fora; não é implementação. Close e manifesto seguem em `review-artifacts/dd01-vivo/fio-da-meada/`.
+
 ## Retomada vigente — assimilação Hermes · 29/12/2026
 
 Base `9953a21`; funcional `c71e260`. Entrada única: [Engineering Close da assimilação](../review-artifacts/dd01-reconciliation/reconciliation-report.md#assimilação-da-contrarrevisão-hermes--29122026), `assimilation-evidence.json` e manifesto adjacente. Economia/runner corrigidos, lock de kernel no escritor Python, checkpoint do vigia pinado na cópia versionada. Rota real + serviço/SQL/PostgreSQL17 + ALE/Journal qualificados localmente; autenticação/mandatos sintéticos e Request/Response em processo, sem servidor HTTP/IA real.
