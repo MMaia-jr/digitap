@@ -11,9 +11,17 @@
     "operations/private-community/schema-coop-review.sql": "30ed82d45a98672ffffa5a37596401b5675026bc29b51d962eae9f8cc7ad78e9",
     "operations/private-community/schema-coop-browser-admission-review.sql": "d8dded34723a7a2776d3571492896104e45fe5574ec3887564c7c2799003ab1f",
     "operations/private-community/coop-dd01-window-close.py": "a50d5402ec3f68f3476a57f19100c2db1a6c35a12fea4ad27d5b8083f6ec66a7",
-    "tests/auth/test_coop_dd01_window_close.py": "72efafaaaa6c7831844b7351f14cd28053482f950ac483f53ff0a30aef4f09f8"
+    "tests/auth/test_coop_dd01_window_close.py": "72efafaaaa6c7831844b7351f14cd28053482f950ac483f53ff0a30aef4f09f8",
+    "public/coop/README.md": "08b3d27b7e04287f804079b872fb19a6f6b5e240064671d9373131dfb35c4db4",
+    "docs/COOPERACAO-HTTP.md": "6293e3255e6247eb66e8f103c9cd77fb7bf6168391c70399c79960c75f2cda31",
+    "src/proxy.ts": "6fc28f78123802224b71cf204ec0f7f125ac09cfd8deebf6257377d7d97809b1",
+    "tests/auth/native-beta-perimeter.test.ts": "65ac5081d9ac88f1a6bcc8e65eaad457b148c1beb939b67c7e5baab7cefbaf87"
   },
-  "scope": "Review-only additive Beta migration; no hosted operation performed",
-  "limit": "This local catalog check does not prove hosted admission, author identity or 24h availability",
-  "watchdog": "launchd process armed before gate; 24h counted from effective alias opening; fail-close for marker read/parse and early close-now; one locked database transaction revokes scoped admissions through actual closure; prior 5/5 plus new 2/2 and disposable PostgreSQL late-approval SQL PASS; hosted operation pending"
+  "scope": "Authorized Beta migration and 24h experimental window opened; native cooperation and 24h completed duration not yet demonstrated",
+  "limit": "Public README candidate is not in the active Beta deployment: canonical GET returns 307. Cost billed, full 24h duration and collective result not measured/confirmed.",
+  "watchdog": "launchd running at last observation; fixed open deployment; close-now and hosted zero-grant closure previously observed; final close/revocation pending",
+  "candidateFunctional": "49b3444013ab21b43c92e2ea0083f3b60ae8898e",
+  "documentationCandidate": "395585ece37b35cd838db1fef93f87b98731332c",
+  "hostedMigration": "coop_dd01_universal_participant_20261228; ledger 29; 36 historical comments preserved",
+  "hostedDeployment": "dpl_6Wh5pAVoCb9MNuJXzZHSG3HrVF8o; Beta only; open 2026-12-28 20:48:15 BRT; planned close 2026-12-29 20:48:15 BRT"
 }
