@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 vi.mock('../../src/lib/database.server', () => ({ withTransaction: async (fn: (db: unknown) => unknown) => fn({}) }));
+const person = vi.hoisted(() => ({ query: vi.fn() }));
+vi.mock('../../src/lib/auth/person-access.server', () => ({ queryPersonState: person.query }));
 import { caringDecisionService } from '../../src/lib/cuidar-de-nos/decision.server';
 
 const owner = '11111111-1111-4111-8111-111111111111';
@@ -56,5 +58,22 @@ describe('decisão privada de Cuidar de Nós', () => {
     await expect(state.service.confirm(owner, 'encerrar', '', 0)).rejects.toThrow('VERSION_CONFLICT');
     expect(await state.service.read(owner)).toMatchObject({ choice: 'aceitar' });
     expect(state.ideas.size).toBe(1);
+  });
+
+  it('não lê nem escreve fora do perímetro da Beta fechada', async () => {
+    const previous = process.env.DIGITAP_BETA_PERIMETER;
+    process.env.DIGITAP_BETA_PERIMETER = 'closed';
+    person.query.mockResolvedValue({ kind: 'blocked' });
+    try {
+      const state = fixture();
+      await expect(state.service.read(owner)).rejects.toThrow('SCOPE_DENIED');
+      await expect(state.service.confirm(owner, 'aceitar', '', 0)).rejects.toThrow('SCOPE_DENIED');
+      expect(state.writes).toBe(0);
+      expect(person.query.mock.calls.map(call => call[2])).toEqual(['ler_privado', 'editar']);
+    } finally {
+      if (previous === undefined) delete process.env.DIGITAP_BETA_PERIMETER;
+      else process.env.DIGITAP_BETA_PERIMETER = previous;
+      person.query.mockReset();
+    }
   });
 });

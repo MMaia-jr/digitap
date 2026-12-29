@@ -1,6 +1,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { withTransaction, type Transaction } from '../database.server';
+import { queryPersonState } from '../auth/person-access.server';
 
 const key = 'cuidar-de-nos';
 const choices = {
@@ -36,6 +37,7 @@ export function caringDecisionService(transaction: Transaction = withTransaction
     async read(owner: string): Promise<CaringDecision> {
       const id = ideaId(owner);
       return transaction(async db => {
+        if (process.env.DIGITAP_BETA_PERIMETER === 'closed' && (await queryPersonState(db, owner, 'ler_privado')).kind !== 'ready') throw Error('SCOPE_DENIED');
         const idea = (await db.query<{ version: number }>('select version from public.ideias_privadas where id=$1 and owner_id=$2', [id, owner])).rows[0];
         if (!idea) return fromRow(0);
         const revision = (await db.query<{ estado: string; descricao: string; confirmada_em: string }>(
@@ -51,6 +53,7 @@ export function caringDecisionService(transaction: Transaction = withTransaction
       const selected = choices[choice];
       const description = selected.text + (note.trim() ? ' ' + note.trim() : '');
       return transaction(async db => {
+        if (process.env.DIGITAP_BETA_PERIMETER === 'closed' && (await queryPersonState(db, owner, 'editar')).kind !== 'ready') throw Error('SCOPE_DENIED');
         const originalInterpretation = { estado: 'revisao_humana_pendente', verificacao: 'nao_verificada', dados: {
           sujeitos: [], projetos: [], atividades: [], capacidades: [], relacoes: [], fontes: [], informacoes_nao_verificadas: [],
         } };

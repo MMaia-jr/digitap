@@ -35,6 +35,7 @@ export async function GET(request: Request): Promise<Response> {
     return json({ decision: await service.read(await identity()) });
   } catch (error) {
     if (error instanceof FlowError) return json({ message: error.message }, error.status);
+    if (error instanceof Error && error.message === 'SCOPE_DENIED') return json({ message: 'Acesso indisponível para esta conta.' }, 403);
     return json({ message: 'Decisão indisponível. Tente novamente.' }, 503);
   }
 }
@@ -56,6 +57,7 @@ export async function POST(request: Request): Promise<Response> {
       } catch (error) {
         if (error instanceof Error && error.message === 'VERSION_CONFLICT') throw new FlowError(409, 'A decisão mudou. Recarregue antes de decidir.');
         if (error instanceof Error && error.message === 'INVALID_DECISION') throw new FlowError(400, 'Confira o texto da decisão.');
+        if (error instanceof Error && error.message === 'SCOPE_DENIED') throw new FlowError(403, 'Acesso indisponível para esta conta.');
         throw error;
       }
     }, 2048);
