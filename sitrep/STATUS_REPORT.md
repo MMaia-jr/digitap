@@ -474,3 +474,12 @@ Novo teste integrado `coop-dd01-wake-integration` 1/1 PASS, wall 24.309 s, 13 li
 - Emancipação #37 incorporada: GitHub é integração externa/substituível, não autoridade; preservar nativas; lacunas reais sem antecipar implementação/repetir trabalho; critério com GitHub indisponível.
 - Classificação: PASS LOCAL no recorte autorizado; não DD-01 integral; emancipação nativa/GitHub indisponível INCONCLUSIVE; contrarrevisão GPT/Sol preparada/pendente; sem aprovação declarada; R$0; sem prod/Beta/merge/deploy/migration/credenciais/subagentes/Astra/Codex/cronjob novo. Próximo: GPT/Sol; emancipação nativa com evidência; usar o próprio DigItap para melhorar o DigItap.
 - Verificação: commit pequeno pendente (não pode conter seu próprio SHA); registrar parent 4a4d5a8, IDs/URLs dos recibos, hashes de manifest/receipts; depois commit/push e leitura do SHA/remoto final.
+
+## DD-01 — Cartão Vivo de chegada — primeira realização local (29/12)
+
+- Executor Hermes; contrarrevisão GPT/Sol pendente; `LOCAL_DELIVERY_PARTIAL`; não DD-01 integral.
+- Implementação em `hermes/card-vivo-20261229`, base `11925c1`; worktree do Astra intacta; sem merge/deploy/migration/nova PR/cron/Astra/Codex/subagentes/credenciais.
+- Teste novo 1/1 PASS 3,74 s; 18/18 hashes; contraprovas focais; ensaio antigo não reexecutado. App Next 500 sem ambiente Supabase; representação estática legível; UI servida não provada.
+- Métricas: 153 s local; tempo humano não medido; 1 prompt/0 intermediárias/1 decisão/0 inferências pagas; R$0 adicional contratado/observado, tokens/faturamento não medidos; GitHub sem dependência operacional; Astra 0; recuperação mesmo ID/sem duplicação.
+- Artefatos: `review-artifacts/dd01-vivo/`, `sitrep/CARD_VIVO_CLOSE.md`; SHA/tree final no commit/PR #50/relatório.
+- Próximo: GPT/Sol, leitura do recibo/aprendizado, revisão por quem não participou da construção e decisão sobre a Experiência 2; sem segundo ciclo/Beta/produção/cron sem autorização nova.
