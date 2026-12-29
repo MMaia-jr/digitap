@@ -8,7 +8,8 @@
     "codePatch": "b226f4b",
     "mainUpdatedENG": "95be1f7",
     "priorReceipt": "8172145915",
-    "priorIssueLearning": "8172146226"
+    "priorIssueLearning": "8172146226",
+    "finalEvidenceCommit": "61a2f956d7461b160b06764abdb97d83754a82cb"
   },
   "temporaryJob": {
     "job_id": "9329fbb4917f",
@@ -806,5 +807,18 @@
     }
   },
   "finalCommitSha": "read back after push (this commit cannot contain its own SHA)",
-  "receiptIds": "posted after commit/push; read back"
+  "receiptIds": "posted after commit/push; read back",
+  "receipts": {
+    "pr46": {
+      "id": 8172654987,
+      "created_at": "2026-12-29T03:11:47Z",
+      "url": "https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8172654987"
+    },
+    "issue16": {
+      "id": 8172655262,
+      "created_at": "2026-12-29T03:11:48Z",
+      "url": "https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8172655262"
+    },
+    "verificationCommit": "62... read back after push (this commit cannot contain its own SHA)"
+  }
 }

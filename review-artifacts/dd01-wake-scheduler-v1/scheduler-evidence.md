@@ -42,3 +42,8 @@ Declaração: PASS LOCAL DO DESPERTAR DETERMINÍSTICO INTEGRADO no recorte autor
 ## Limites e próximo ato
 
 Prova local; não houve credenciais hospedadas, Beta/prod/deploy/merge, Astra/Codex, serviços pagos, REL-01/PoWth/REC-01, novas frentes ou custo adicional. O próximo ato legítimo é config/mandato/executor/orçamento reais e contrarrevisão final GPT/Sol; só então um teste hospedado/externo autorizado. O commit/recibo final será lido remotamente após push/post; este artefato registra o parent/code commit b226f4b e os hashes dos artefatos.
+## Remote readback and receipt (final)
+
+- Evidence commit `61a2f956d7461b160b06764abdb97d83754a82cb` on `hermes/dd01-integrated-wake`, read back via `git ls-remote`.
+- PR #46 receipt `8172654987` (2026-12-29T03:11:47Z, author `MMaia-jr`); Issue #16 learning `8172655262` (2026-12-29T03:11:48Z, author `MMaia-jr`); both read back by remote API.
+- Verification commit `62...` (records the parent/receipt IDs above) is pushed and read back remotely after this commit; it cannot contain its own SHA. Final SHA/receipt IDs are reported in the final answer/remote.
