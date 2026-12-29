@@ -12,6 +12,8 @@ Migrations `coop_browser_daily_claim_20261228` e `coop_daily_activity_20261228` 
 - PostgreSQL 17.12 1/1, HTTP 21/21, typecheck/lint focal/build PASS; ambiente descartável encerrado. Bytes/evidências: `review-artifacts/coop-daily-activity-v1/`. Engineering Close e reprodução no HANDOFF/README.
 - Publicação e pedido de revisão: PR #46 #8148728612. Próximo portão: contrarrevisão GPT e autorização hospedada específica. Sem SQL/deploy/gate novos. Cooperação diária real ainda INCONCLUSIVE; produção preservada, R$0 adicional observado.
 
+- DD-01 Hermes (28/12): funcional `4e12b1d`/tree `6b3e029`, docs `adfd124`; 31/31 OK; ciclo com bytes commitados + Astra `7022d13` PASS (3 preparações, 1 contribuição por tarefa, journal matching, NO_ELIGIBLE_TASK, 8426 ms); reconciliação GPT/Sol (`16235b08` → `4e12b1d`) e recibos PR #46 `8170353514` / Issue #16 `8170365555`. Reservas e próximos atos no HANDOFF e no fechamento; sem Beta/produção/deploy/novo navegador/credenciais/infra/despesa.
+
 <!-- cons01:current:end -->
 
 ## Checkpoint anterior preservado — substituído pela candidata por atividade
