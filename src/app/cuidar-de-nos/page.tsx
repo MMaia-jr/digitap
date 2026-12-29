@@ -22,9 +22,12 @@ export default function CuidarDeNosPage() {
         <span>Cuidar de Nós</span>
       </nav>
 
+      <h1>Cuidar de Nós</h1>
+      <CuidarActivityThread />
+
       <section className="card" aria-labelledby="cuidar-titulo">
         <p className="eyebrow">Registro histórico local de desenvolvimento · primeiro caso</p>
-        <h1 id="cuidar-titulo">{REALIZACAO.titulo}</h1>
+        <h2 id="cuidar-titulo">{REALIZACAO.titulo}</h2>
         {RESULTADO_TEXTO()}
         <p>
           {REALIZACAO.escopo}
@@ -41,15 +44,13 @@ export default function CuidarDeNosPage() {
           </Link>
         </div>
         <p>
-          <Link href="/">Voltar à Praça</Link> · <Link href="#decisao">Registrar minha decisão</Link>
+          <Link href="/">Voltar à Praça</Link> · <Link href="#decisao">Avaliação local anterior</Link>
         </p>
         <p className="small">
           Esta é uma realização local de desenvolvimento, não uma atividade pública registrada.
           Não há pagamento, comércio ou logística. Sua decisão privada aparece abaixo após consulta autenticada.
         </p>
       </section>
-
-      <CuidarActivityThread />
 
       <section className="card" aria-labelledby="o-que-acontece">
         <h2 id="o-que-acontece">O que o registro anterior descreve</h2>
@@ -72,12 +73,12 @@ export default function CuidarDeNosPage() {
         </p>
       </section>
 
-      <section className="card" aria-labelledby="decisao">
-        <h2 id="decisao">Decisão</h2>
-        <p>Confirme a entrega, peça revisão, deixe pendente ou não a aceite. A decisão usa o
-          histórico privado de ideias já existente e exige sua conta.</p>
+      <details className="card" id="decisao">
+        <summary>Avaliação privada da entrega local anterior</summary>
+        <p>Esta avaliação é separada da atividade acima. Não confirma nem substitui uma decisão
+          pendente na conversa. A consulta usa sua conta e o histórico privado existente.</p>
         <CuidarDecision />
-      </section>
+      </details>
 
       <details className="card" id="mudancas">
         <summary>O que mudou na Praça</summary>

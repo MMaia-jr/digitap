@@ -145,7 +145,7 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
       from ${table}
       where ${audience}=$1 and ($2::bigint is null or ordem < $2) and ($3::uuid is null or id=$3)
         and ($7::uuid is null or atividade_id=$7)
-      order by ordem desc limit 51`,[audienceId(project),before??null,reference??null,viewer.conta_id,viewer.sujeito_id,
+      order by ${table}.ordem desc limit 51`,[audienceId(project),before??null,reference??null,viewer.conta_id,viewer.sujeito_id,
        viewer.titular_projeto,activityId??null]);
     if(reference&&!rows.length)throw missing();
     const entries=rows.slice(0,50);

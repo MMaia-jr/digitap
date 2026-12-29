@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { PrivateActivity } from '../lib/activities/domain';
+import styles from './CuidarActivityThread.module.css';
 
 type Load = { kind: 'loading' | 'login' | 'unavailable' | 'ready'; activities: PrivateActivity[] };
 type Entry = { id: string; order: string; kind: string; text: string; author: string; createdAt: string };
@@ -18,6 +19,11 @@ function recordHref(conversation: string, entryId: string) {
   url.searchParams.set('registro', entryId);
   url.hash = 'registro-' + entryId;
   return url.pathname + url.search + url.hash;
+}
+function stateLabel(state: string) {
+  const labels: Record<string, string> = { rascunho: 'Em preparação', submetida: 'Enviada para avaliação',
+    publicada: 'Publicada', arquivada: 'Arquivada', cancelada: 'Cancelada' };
+  return labels[state] ?? 'Estado a conferir';
 }
 
 export function CuidarActivityThread() {
@@ -51,25 +57,41 @@ export function CuidarActivityThread() {
   }, []);
   const last = thread?.entries.at(-1);
 
-  return <section className="card" aria-labelledby="fio-atividade">
-    <p className="eyebrow">Retomada da atividade · consulta autenticada</p>
-    <h2 id="fio-atividade">Onde está o fio de Cuidar de Nós?</h2>
+  return <section className={`card ${styles.thread}`} aria-labelledby="fio-atividade">
+    <p className="eyebrow">Sua atividade</p>
+    <h2 id="fio-atividade">{load.kind === 'ready' && thread ? thread.activity.title : 'Retomar Cuidar de Nós'}</h2>
     {load.kind === 'loading' && <p role="status">Consultando as atividades autorizadas neste ambiente…</p>}
-    {load.kind === 'login' && <p role="status">Entre com sua conta deste ambiente para consultar atividades privadas. A sessão da Beta não vale no LocalRuntime. <Link href="/login?continuar=%2Fcuidar-de-nos">Entrar e voltar aqui</Link> · <Link href="/recuperar-acesso">Recuperar acesso</Link>.</p>}
-    {load.kind === 'unavailable' && <p role="alert">A consulta autenticada não pôde ser confirmada. Não há estado recente a apresentar como fato.</p>}
+    {load.kind === 'login' && <p role="status">Entre com sua conta para ver esta atividade privada. <Link href="/login?continuar=%2Fcuidar-de-nos">Entrar e voltar aqui</Link> · <Link href="/recuperar-acesso">Recuperar acesso</Link>.</p>}
+    {load.kind === 'unavailable' && <p role="alert">Não conseguimos consultar a atividade agora. <button type="button" onClick={() => window.location.reload()}>Tentar novamente</button></p>}
     {load.kind === 'ready' && thread && <>
-      <p><strong>Onde paramos?</strong> Atividade “{thread.activity.title}”, estado {thread.activity.state}, versão {thread.activity.version}. {last ? <>Último registro persistido: {last.author}, {when(last.createdAt)} (contribuição {last.id}).</> : 'Nenhum registro vinculado foi recuperado.'} Fonte: atividade {thread.activity.id}, projeto {thread.activity.projectId}.</p>
-      <p><strong>O que aconteceu enquanto eu estava ausente?</strong> Sem registro confiável do seu último acesso, não é possível delimitar esse intervalo. Estes são os últimos registros persistidos na conversa vinculada:</p>
-      {thread.entries.length ? <ol>{thread.entries.slice(-3).reverse().map(entry => <li key={entry.id}>
-        <strong>{entry.author}</strong> · {when(entry.createdAt)} · {entry.kind}<br />
-        {entry.text.length > 280 ? entry.text.slice(0, 280) + '…' : entry.text}<br />
-        <span className="small">Fonte: contribuição {entry.id}, ordem {entry.order}.{' '}
-          <Link href={recordHref(thread.conversation, entry.id)}>Ler registro completo</Link>
-        </span>
-      </li>)}</ol> : <p>Nenhuma contribuição vinculada foi recuperada.</p>}
-      {thread.older && <p>Há registros anteriores. Esta vista não é o histórico completo.</p>}
-      <p><strong>O que depende da minha decisão?</strong> A decisão privada abaixo é independente deste fio até existir vínculo estruturado. A conversa pode conter pedidos de decisão; eles não são aceites automáticos.</p>
-      <p><Link href={thread.conversation}>Abrir a conversa e conferir o histórico</Link></p>
+      <p className="pill">{stateLabel(thread.activity.state)}</p>
+      <div className={styles.summary}>
+        <h3>Onde paramos</h3>
+        {last ? <p>Último registro de <strong>{last.author}</strong>, {when(last.createdAt)}: “{last.text.length > 150 ? last.text.slice(0, 150) + '…' : last.text}”</p>
+          : <p>Nenhum registro vinculado foi recuperado.</p>}
+      </div>
+      <div className={styles.decision}>
+        <h3>Depende de você?</h3>
+        <p>Não foi possível confirmar se há uma decisão sua pendente nesta atividade. Confira a conversa antes de decidir.</p>
+        <Link className="button" href={thread.conversation}>Conferir a conversa</Link>
+      </div>
+      <div className={styles.records}>
+        <h3>Registros recentes</h3>
+        <p className="small">A data do seu último acesso não está disponível. Estes registros podem ser anteriores à sua ausência.</p>
+        {thread.entries.length ? <ol>{thread.entries.slice(-3).reverse().map(entry => <li key={entry.id} className={styles.record}>
+          <strong>{entry.author}</strong> <time className="small">{when(entry.createdAt)}</time>
+          <p>{entry.text.length > 280 ? entry.text.slice(0, 280) + '…' : entry.text}</p>
+        </li>)}</ol> : <p>Nenhuma contribuição vinculada foi recuperada.</p>}
+        {thread.older && <p className="small">Há registros anteriores na conversa.</p>}
+      </div>
+      <details className={styles.sources}>
+        <summary>Ver fontes e detalhes</summary>
+        <p>Atividade {thread.activity.id}; projeto {thread.activity.projectId}; estado registrado {thread.activity.state}; versão {thread.activity.version}.</p>
+        <ul>{thread.entries.slice(-3).reverse().map(entry => <li key={entry.id}>
+          Contribuição {entry.id}, ordem {entry.order}, tipo {entry.kind}.{' '}
+          <Link href={recordHref(thread.conversation, entry.id)}>Ler registro completo de {entry.author}</Link>
+        </li>)}</ul>
+      </details>
     </>}
     {load.kind === 'ready' && !thread && <>
       <p><strong>Onde paramos ontem?</strong> Ainda não existe nesta página uma associação por identificador entre Cuidar de Nós e uma atividade autorizada. O texto histórico abaixo não é o último estado da atividade.</p>

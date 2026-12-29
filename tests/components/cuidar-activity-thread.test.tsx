@@ -9,7 +9,7 @@ it('exige a sessão local e não apresenta o registro histórico como estado rec
   const fetcher = vi.fn().mockResolvedValue({ status: 401, ok: false });
   vi.stubGlobal('fetch', fetcher);
   render(<CuidarActivityThread />);
-  expect(await screen.findByText(/A sessão da Beta não vale no LocalRuntime/)).toBeTruthy();
+  expect(await screen.findByText(/Entre com sua conta para ver esta atividade privada/)).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Entrar e voltar aqui' }).getAttribute('href'))
     .toBe('/login?continuar=%2Fcuidar-de-nos');
   expect(fetcher.mock.calls[0][0]).toBe('/api/cuidar-de-nos/fio');
@@ -41,11 +41,14 @@ it('mostra registros autorizados com origem sem inventar o intervalo da ausênci
     older: null, conversation: '/dashboard/projetos/058b9d38-4562-4351-b7ab-8d14816a1e9f/conversa',
   }) }));
   render(<CuidarActivityThread />);
-  expect(await screen.findByText(/Atividade “Desenvolvimento”/)).toBeTruthy();
-  expect(screen.getByText(/Sem registro confiável do seu último acesso/)).toBeTruthy();
-  expect(screen.getByText(/Resultado verificável/)).toBeTruthy();
-  expect(screen.getByText(/Fonte: contribuição 9a5f38bd/)).toBeTruthy();
+  expect(await screen.findByRole('heading', { name: 'Desenvolvimento' })).toBeTruthy();
+  expect(screen.getByText(/A data do seu último acesso não está disponível/)).toBeTruthy();
+  expect(screen.getAllByText(/Resultado verificável/)).toHaveLength(2);
+  expect(screen.getByText(/Não foi possível confirmar se há uma decisão sua pendente/)).toBeTruthy();
+  const sources = screen.getByText('Ver fontes e detalhes').closest('details');
+  expect(sources?.hasAttribute('open')).toBe(false);
+  expect(sources?.textContent).toContain('Contribuição 9a5f38bd');
   expect(screen.getAllByText(/29\/12\/2026, 09:00:00 BRT/)).toHaveLength(2);
-  expect(screen.getByRole('link', { name: 'Ler registro completo' }).getAttribute('href'))
+  expect(screen.getByRole('link', { name: 'Ler registro completo de Participante' }).getAttribute('href'))
     .toContain('/conversa?registro=9a5f38bd-acbb-4f19-a194-95e593f659c2#registro-');
 });

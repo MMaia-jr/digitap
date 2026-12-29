@@ -38,6 +38,19 @@ it('mantém o leitor anterior na tabela de projeto e o leitor de grupo numa rela
  expect(query.mock.calls[2][1][0]).toBe(group);
 });
 
+it('pagina pela ordem numérica antes do limite e mantém a fronteira no mesmo campo',async()=>{
+ query.mockResolvedValueOnce({rows:[viewer]}).mockResolvedValueOnce({rows:[{id:group,nome:'Grupo',membro:false}]})
+  .mockResolvedValueOnce({rows:Array.from({length:51},(_,index)=>({id:entry,ordem:String(60-index),
+   tipo:'comentario',texto:'Registro',autor:'Pessoa',criado_em:'2026-12-29T12:00:00Z',atividade_id:null}))});
+ const result=await service(group).read(project,'61');
+ const sql=String(query.mock.calls[2][0]);
+ expect(sql).toContain('ordem < $2');
+ expect(sql).toContain('order by public.comentarios_grupo_privado.ordem desc limit 51');
+ expect(query.mock.calls[2][1][1]).toBe('61');
+ expect(result.entries.map(item=>item.ordem)).toEqual(Array.from({length:50},(_,index)=>String(11+index)));
+ expect(result.older).toBe('11');
+});
+
 it.each(['read','send','recover','saveMemory'] as const)('nega %s a colaborador ainda ativo no projeto após remoção do grupo',async method=>{
  query.mockResolvedValueOnce({rows:[{...viewer,titular_projeto:false}]}).mockResolvedValueOnce({rows:[{id:group,membro:false}]});
  const thread=service(group);
