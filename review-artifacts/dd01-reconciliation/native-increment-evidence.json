@@ -1,0 +1,68 @@
+{
+  "schema": "dd01-native-increment-v1",
+  "base": "3797da122a6252a7e91a34f3cb2f83902965bf5b",
+  "author": "Astra/Codex",
+  "subagents": 0,
+  "quotaRemaining": null,
+  "tokens": null,
+  "billing": null,
+  "tests": [
+    {
+      "command": "node --test tests/auth/coop-dd01-economic-evidence.test.mjs",
+      "pass": 2,
+      "fail": 0,
+      "durationMs": 195.74834
+    },
+    {
+      "command": "node --test tests/auth/coop-dd01-budget-lock.test.mjs",
+      "pass": 1,
+      "fail": 0,
+      "durationMs": 9155.059869,
+      "lock": {
+        "concurrentTicks": 2,
+        "recorded": 1,
+        "contributed": 1,
+        "contributions": {
+          "dddddddd-dddd-4ddd-8ddd-dddddddddddd": 1
+        },
+        "entries": 1,
+        "preparations": 1,
+        "completedJournal": 1,
+        "statuses": [
+          "RESULT_RECORDED",
+          "ERROR"
+        ],
+        "reasons": [
+          null,
+          "REQUEST_UNCERTAIN"
+        ],
+        "exits": [
+          0,
+          1
+        ],
+        "stderr": [
+          "",
+          "ERROR: REQUEST_UNCERTAIN"
+        ]
+      },
+      "unknownCostPreparationCalls": 0
+    },
+    {
+      "command": "node --test --test-name-pattern='arrival card survives' tests/auth/coop-dd01-wake-integration.test.mjs",
+      "pass": 1,
+      "fail": 0,
+      "durationMs": 5038.803902,
+      "processes": 3,
+      "contributions": 1,
+      "resumedReceipt": "same observed ID asserted",
+      "completedJournal": "asserted",
+      "execution": "static text, real Python CLI, synthetic local HTTP authority",
+      "networkLimitation": "No GitHub calls in inspected execution path; not OS network-isolated"
+    }
+  ],
+  "previousEvidence": "Preserved; full-cycle runner not rerun; no aggregate batteries",
+  "hosted": "NOT_EXECUTED",
+  "independentAcceptance": "PENDING_HERMES",
+  "functionalCommit": "c8f38836de28c6deddba10f36a6661cbea59d386",
+  "functionalTree": "78cae7e837df754cedcc1f10b89c625ae796ef20"
+}

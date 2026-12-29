@@ -1,3 +1,9 @@
+## Retomada vigente — Astra sobre composição Hermes · 29/12/2026
+
+Candidata `candidate/astra-dd01-native-20261229`, base Hermes `3797da1`, ENG `85d5f20` preservada como `6b45961`. [Engineering Close incremental](../review-artifacts/dd01-reconciliation/reconciliation-report.md#retomada-astra--incremento-nativo-local-29122026) e `native-increment-evidence.json` são a entrada desta rodada. Guards econômicas e estágios de recibo corrigidos; 4 contraprovas locais PASS, incluindo Cartão Vivo com retomada em outro processo. Hermes contrarrevisa, GPT/Sol homologa. Sem operação hospedada/IA real.
+
+Próximo ato: confrontar contrarrevisão focal dos bytes publicados; não repetir provas não afetadas. A #50 ainda aponta para `5c6f3c8`; integração preservadora de histórico exige decisão expressa de merge, não autorizada nesta missão. Não abrir Beta, assumir mandatos históricos ou confundir relatório com despertar. Cota/tokens/faturamento null; nenhum subagente ou serviço novo. Contexto histórico abaixo permanece evidência, não estado vigente.
+
 ## Fechamento local integrado — 29/12
 
 Hermes `631c98c` integrado com autoria como `9811375`; Astra `02d7940` qualifica CLI Python real + HTTP local + ALE/Despachante. Contraprova nova `node --test tests/auth/coop-daily-port-real-provenance.test.mjs`: 1/1 PASS (10,16 s), sete casos em read/recover: ausente, null, vazio, whitespace, zero, objeto e divergente; nenhuma preparação, escrita ou confirmação conclusiva. Provas anteriores preservadas.

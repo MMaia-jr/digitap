@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "files": [
+    {
+      "path": "operations/private-community/coop-dd01-tick.mjs",
+      "sha256": "755aed5f8eb319f08d9f62f9f4585d2154b7ef20279a45cad666b75aa9a1bf7b"
+    },
+    {
+      "path": "tools/dd01-full-cycle-runner.mjs",
+      "sha256": "ee36c1af9393797c45b2edec07679cfdf975536d204bc2665c014ae1433c7390"
+    },
+    {
+      "path": "tests/auth/coop-dd01-economic-evidence.test.mjs",
+      "sha256": "4bd597fad43c83688a2661608b2c29b373da6d7e4bfad4da5527177107dcda67"
+    },
+    {
+      "path": "tests/auth/coop-dd01-budget-lock.test.mjs",
+      "sha256": "6077a2f45b8603edf6944851bf52cdf3a90c0dcfe8afb86cbfb549d68722bec3"
+    },
+    {
+      "path": "tests/auth/coop-dd01-wake-integration.test.mjs",
+      "sha256": "aacfc168ca9245b52f4cffe089ec42105851cbddb78edb0e3f4828bee4961433"
+    },
+    {
+      "path": "docs/COMO-REVISAR-ENTREGAS.md",
+      "sha256": "1c90b1b2bf1f474b28c932b841004fe35dd522e823de28b903150999657e100e"
+    },
+    {
+      "path": "sitrep/HANDOFF.md",
+      "sha256": "219fbe8e9d2cbebe5bde13597e8090fc50e9e4c298cc5aa644e698c176c29d23"
+    },
+    {
+      "path": "sitrep/STATUS_REPORT.md",
+      "sha256": "6c1aa152fc4ad221d279b025b0221f74b586d185bccc6afea5253ed0f26c8c9d"
+    },
+    {
+      "path": "review-artifacts/dd01-reconciliation/native-increment-evidence.json",
+      "sha256": "f1f6efe80e8c6db1318714e29c703cbb020f47bab5c0d950d8498cca0b64dcbb",
+      "json": true
+    },
+    {
+      "path": "review-artifacts/dd01-reconciliation/reconciliation-report.md",
+      "sha256": "6756d8edf8e4ecdb5e83a41b1c94af923095ea847fdc601fbac1f18856926019"
+    }
+  ]
+}

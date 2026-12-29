@@ -1,3 +1,7 @@
+## Estado vigente — incremento nativo local · 29/12/2026
+
+PASS LOCAL focal: orçamento explícito antes de comandos, separação execução/publicação/aceite e Cartão Vivo sintético recuperado após reinício sem duplicação. Evidências e riscos: [fechamento incremental](../review-artifacts/dd01-reconciliation/reconciliation-report.md#retomada-astra--incremento-nativo-local-29122026). Contrarrevisão Hermes pendente; #50 permanece no HEAD antigo; Beta/produção intocadas. DD-01 coletivo e despertar de IA NÃO DEMONSTRADOS nesta rodada. Retomada pelo [HANDOFF](HANDOFF.md).
+
 ## Fechamento local integrado — 29/12
 
 Hermes `631c98c` integrado com autoria como `9811375`; Astra `02d7940` qualifica CLI Python real + HTTP local + ALE/Despachante. Contraprova nova `node --test tests/auth/coop-daily-port-real-provenance.test.mjs`: 1/1 PASS (10,16 s), sete casos em read/recover: ausente, null, vazio, whitespace, zero, objeto e divergente; nenhuma preparação, escrita ou confirmação conclusiva. Provas anteriores preservadas.

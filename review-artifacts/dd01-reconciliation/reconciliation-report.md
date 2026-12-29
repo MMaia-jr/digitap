@@ -93,3 +93,41 @@ A leitura local da contrarrevisão apontava uma lacuna de lock/incerteza no test
 4. Contrarrevisão GPT/Sol independente, quando autorizada.
 
 **Assinaturas:** Hermes elabora e verifica este registro. Codex, Muse/TxAI e GPT não foram acionados neste ambiente; não há assinatura a atribuir a mim e não fabrico assinaturas de terceiros. O registro fica com quem as tiver em canal próprio. A comunidade avalia; a decisão final é humana.
+## Retomada Astra — incremento nativo local, 29/12/2026
+
+**Fonte e autoridade.** Recuperados remotamente main `85d5f20`, candidata Hermes `3797da1`, PR #50 em `5c6f3c8`, pareceres #8174439382/#8174800912 e aprendizagem #8174801282/#8174909230. Worktree isolada, branch `candidate/astra-dd01-native-20261229`; nenhuma escrita na worktree Hermes. O delta ENG `85d5f20` foi reaplicado com autoria preservada como `6b45961`; AGENTS da reconciliada contém as regras comuns e seus adendos, sem substituição indiscriminada. A referência “#37” foi recuperada pelo HANDOFF histórico (emancipação nativa); a Issue GitHub 37 é outro assunto, não usada como autoridade.
+
+**ENG-01: reutilizar/corrigir.** Tick Hermes, cliente Python/adaptador, ALE, `dispatchDailyBeta`, StateStore/Journal, stub e harness anteriores foram reutilizados. Nenhum cliente, scheduler, modelo, infraestrutura ou dependência novo. ENG-03/04/08/09/10: hashes, limites, prova de composição e contrarrevisão separada. ENG-12/economia: execução individual, zero subagentes; ferramentas não expõem saldo (goal retorna remainingTokens=null). Modelo efetivo além da identidade Codex, tokens, faturamento e tempo humano: null. Controles de deployment/backup não aplicáveis: nenhum ambiente hospedado tocado.
+
+### Ressalvas e prevenção executável
+
+A — **CORRIGIDA LOCALMENTE, contrarrevisão pendente.** `prepareCommand` agora requer autorização econômica explícita no budget privado: `authorization.additionalCostBRL: 0`, evidência não vazia, participante e mandato exatos, expiração dentro do mandato, fingerprint dos argumentos e bytes dos arquivos absolutos existentes (incluindo executável/script), saldo numérico positivo e `exhausted: false`. Reconsulta imediatamente antes de preparar. Ausência, mudança e custo desconhecido bloqueiam. Preparação estática existente permanece disponível sem invocar modelo. Não há autorização para preencher esse arquivo com promessa de gratuidade: o operador deve ter comprovado os termos/custo do executor. Isto NÃO é sandbox de cobrança, assinatura da autoridade, isolamento de rede nem hash transitivo de imports, ambiente e dependências; configurações e executáveis continuam sob custódia confiável. Nenhum executor externo foi autorizado nesta rodada. O orçamento de chamadas existente não é reserva financeira atômica; somente executores comprovadamente sem custo adicional podem ser habilitados.
+
+B — **CORRIGIDA LOCALMENTE.** Runner emite `local_execution_ok` e estágios separados. Exit dos testes participa da conclusão local. Hash emitido não vira verificação independente; `receipts.status` é relato, não comprova publicação/readback/aceite. Publicação continua substituível, não condição do ciclo nativo. O runner agregado não foi reexecutado: teria repetido baterias válidas. Testou-se sua função real de classificação, com recibos pendentes, publicados e alegadamente verificados; nenhum promove o aceite.
+
+C — **INCERTEZA PRESERVADA.** A concorrência de ingresso ocorre antes da lease do Journal de trabalho; estados/cookies de sessão são compartilhados. REQUEST_UNCERTAIN continua indicando incerteza de ingresso, CLAIM_UNCONFIRMED de claim. A contraprova afetada aceita somente esses marcadores, um vencedor, uma preparação e uma entrada. Não reinterpretamos erro como revogação nem repetimos contribuição incerta. Serializar ingresso pode reduzir essa janela, mas exigiria protocolo de lock de sessão e recuperação de locks interrompidos; não se improvisou outro lock/motor nesta correção econômica. Nenhuma garantia exactly-once. Retomada de contribuição incerta usa observedEntryId/fingerprint e reconciliação existentes.
+
+D — **DECISÃO DE INTEGRAÇÃO PENDENTE.** PR #50 continua em `5c6f3c8`, que não é ancestral de `3797da1` nem desta candidata. Atualizar por fast-forward não é possível. Menor proposta após contrarrevisão: autorizar explicitamente uma integração preservadora de histórico na branch head da #50, resolvendo pelo manifesto Hermes, sem promover main. Não executados merge, force-push, troca/fechamento de PR. O parecer deve identificar a candidata desta branch, não o HEAD antigo da PR.
+
+### Realização vertical e percurso
+
+Necessidade concreta: deixar um Cartão Vivo local com limites e próximo ato recuperável. A contraprova nova transportou texto útil de chegada através do tick → cliente CLI real → HTTP local sintético → ALE/Despachante → contribuição → confirmação incerta → novo processo → mesmo recibo → Journal completo → terceiro processo sem nova tarefa. Uma contribuição, três processos, nenhuma intervenção humana entre eles. Não é colaboração entre modelos nem curadoria na Memória Viva. GitHub não consta do percurso inspecionado; não desligamos serviço nem alegamos isolamento físico de rede.
+
+| Etapa | Estado nesta rodada | Patrimônio / dependência residual |
+|---|---|---|
+| Necessidade/comunicação nativa | PARCIAL | Cartão de fixture; atividade real fechada, sem novo mandato |
+| Descoberta autorizada | DEMONSTRADO LOCAL | list do cliente universal; autoridade sintética no servidor stub |
+| Despertar | PARCIAL | tick em processo novo iniciado pelo harness; agendamento Hermes anterior preservado, não reinstalado; nenhuma IA real |
+| Seleção/despacho/mandato | DEMONSTRADO LOCAL | dispatcher, scope/participant/purpose e Journal existentes |
+| Realização | DEMONSTRADO LOCAL | texto estático útil, não inferência; comandos sem prova econômica bloqueados |
+| Retorno/confirmação/recuperação | DEMONSTRADO LOCAL | mesma entrada após resposta incerta e reconstrução de processo; sem reenvio |
+| Aprendizado | IMPLEMENTADO/REAPLICADO | lição Hermes separa produto, prova, publicação e aceite; incorporada ao runner e regressão |
+| Memória Viva/celebração coletiva | BLOQUEADO neste escopo | sem acesso hospedado/consentimento de curadoria; não fabricar Fogueira |
+
+**Provas:** `native-increment-evidence.json` registra comandos e resultados atuais: 2 unitárias novas + 1 integração econômica/concorrência afetada + 1 vertical nova, todas PASS. Tempos observados 195,74834 ms, 9155,059869 ms e 5038,803902 ms. Testes antigos não afetados preservados. Nenhuma negativa hospedada ou retomada entre conversas de IA foi ensaiada. Nenhum serviço/compra/inferência paga; cobrança total desconhecida, não inferida como zero.
+
+### Transferência e próximo ato
+
+Recuperei de Hermes sem Marcos transportar material: composição, harness, cliente, critérios de incerteza, manifests e método de prova atual versus histórica. Hermes melhorou a disciplina de separar diagnóstico do produto e defeito do verificador; apliquei-a corrigindo o booleano do runner. Minha contribuição de prevenção: teste da fronteira econômica e estados explícitos de evidência, em vez de outra narrativa de PASS. Economia causal não medida; o reúso de código é verificável pelo diff pequeno sobre sua candidata. A transmissão entre autores foi real; execução por outra IA no teste não foi.
+
+Hermes deve contrarrevisar estes bytes, sobretudo confiança do orçamento, pin do comando e limites da classificação do runner. GPT/Sol coordena homologação; o titular decide integração da #50 e eventual operação hospedada. Até lá, Beta fechada, sem processos persistentes novos, sem credenciais reais, sem mudanças de scheduler. Os diretórios de fixture foram removidos ao final dos testes. Próxima mão recupera esta seção + manifesto e evidência; não deve reexecutar o full-cycle agregado por rotina nem interpretar este fechamento como DD-01 concluído. REL-01, PoWth (Proof of Worth, sem ranking/privilégio) e REC-01 não foram implementados ou alterados.
