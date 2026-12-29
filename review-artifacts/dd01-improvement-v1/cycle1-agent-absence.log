@@ -1,0 +1,103 @@
+{
+  "test": "dd01-agent-absence",
+  "cases": 7,
+  "results": [
+    {
+      "name": "omit",
+      "exit": 0,
+      "stdout": "{\"at\":\"2026-12-29T03:42:33.031Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T03:42:31.882Z\",\"expiresAt\":\"2026-12-29T03:44:32.596Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-omit-meSEpX/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+      "stderr": "",
+      "tickStatus": "AUTHORITY_DENIED",
+      "reason": "PARTICIPANT_SCOPE",
+      "prepareCalls": 0,
+      "contribution": null,
+      "journalCompleted": false
+    },
+    {
+      "name": "null",
+      "exit": 0,
+      "stdout": "{\"at\":\"2026-12-29T03:42:35.972Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T03:42:34.818Z\",\"expiresAt\":\"2026-12-29T03:44:32.596Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-null-HrLnA7/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+      "stderr": "",
+      "tickStatus": "AUTHORITY_DENIED",
+      "reason": "PARTICIPANT_SCOPE",
+      "prepareCalls": 0,
+      "contribution": null,
+      "journalCompleted": false
+    },
+    {
+      "name": "empty",
+      "exit": 0,
+      "stdout": "{\"at\":\"2026-12-29T03:42:36.760Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T03:42:35.613Z\",\"expiresAt\":\"2026-12-29T03:44:32.596Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-empty-23Np5q/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+      "stderr": "",
+      "tickStatus": "AUTHORITY_DENIED",
+      "reason": "PARTICIPANT_SCOPE",
+      "prepareCalls": 0,
+      "contribution": null,
+      "journalCompleted": false
+    },
+    {
+      "name": "space",
+      "exit": 0,
+      "stdout": "{\"at\":\"2026-12-29T03:42:37.517Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T03:42:36.370Z\",\"expiresAt\":\"2026-12-29T03:44:32.596Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-space-RdegA5/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+      "stderr": "",
+      "tickStatus": "AUTHORITY_DENIED",
+      "reason": "PARTICIPANT_SCOPE",
+      "prepareCalls": 0,
+      "contribution": null,
+      "journalCompleted": false
+    },
+    {
+      "name": "zero",
+      "exit": 0,
+      "stdout": "{\"at\":\"2026-12-29T03:42:38.296Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T03:42:37.149Z\",\"expiresAt\":\"2026-12-29T03:44:32.596Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-zero-YRrQ8U/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+      "stderr": "",
+      "tickStatus": "AUTHORITY_DENIED",
+      "reason": "PARTICIPANT_SCOPE",
+      "prepareCalls": 0,
+      "contribution": null,
+      "journalCompleted": false
+    },
+    {
+      "name": "object",
+      "exit": 0,
+      "stdout": "{\"at\":\"2026-12-29T03:42:39.051Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T03:42:37.901Z\",\"expiresAt\":\"2026-12-29T03:44:32.596Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-object-ayfqK0/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+      "stderr": "",
+      "tickStatus": "AUTHORITY_DENIED",
+      "reason": "PARTICIPANT_SCOPE",
+      "prepareCalls": 0,
+      "contribution": null,
+      "journalCompleted": false
+    },
+    {
+      "name": "divergent",
+      "exit": 0,
+      "stdout": "{\"at\":\"2026-12-29T03:42:39.841Z\",\"tick\":\"dd01-wake\",\"cycleId\":null,\"window\":{\"startsAt\":\"2026-12-29T03:42:38.687Z\",\"expiresAt\":\"2026-12-29T03:44:32.596Z\",\"mandateId\":\"44444444-4444-4444-8444-444444444444\"},\"budget\":null,\"dailyDispatchPath\":\"/private/var/folders/sc/f8mvfnb506gcqhgbz9nf7vpr0000gn/T/dd01-agent-divergent-8fd4KK/daily-dispatch.json\",\"noveltySeen\":false,\"budgetExhausted\":false,\"revoked\":false,\"status\":\"AUTHORITY_DENIED\",\"reason\":\"PARTICIPANT_SCOPE\",\"contribution\":null,\"entryId\":null,\"repeated\":null,\"observedEntryId\":null,\"writeUncertain\":null}",
+      "stderr": "",
+      "tickStatus": "AUTHORITY_DENIED",
+      "reason": "PARTICIPANT_SCOPE",
+      "prepareCalls": 0,
+      "contribution": null,
+      "journalCompleted": false
+    }
+  ],
+  "stub_counts": {
+    "admissions": 1,
+    "claims": 7,
+    "contribute": {},
+    "confirm": 0,
+    "recover": 0
+  },
+  "entries": 0,
+  "model_calls": 0,
+  "human_interventions_during_ticks": 0,
+  "rework": 0
+}
+✔ DD-01 tick refuses absent/invalid/divergent agent before prepare/contribution/journal (8001.65871ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8227.233743

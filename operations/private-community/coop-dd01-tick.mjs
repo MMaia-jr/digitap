@@ -136,13 +136,23 @@ let result;
 try {
   result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now() });
 } catch (error) {
+  const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {
     ...base,
-    status: 'ERROR',
+    status: denied ? 'AUTHORITY_DENIED' : 'ERROR',
     reason: error?.message || String(error),
+    contribution: null,
+    entryId: null,
+    repeated: null,
+    observedEntryId: null,
+    writeUncertain: null,
   };
   writeAtomic(config.resultFile, failed);
   appendLog(config.logFile, failed);
+  if (denied) {
+    console.log(JSON.stringify(failed));
+    process.exit(0);
+  }
   console.error(`${failed.status}: ${failed.reason}`);
   process.exit(1);
 }
