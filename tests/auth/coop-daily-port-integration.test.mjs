@@ -18,6 +18,7 @@ const first = '11111111-1111-4111-8111-111111111111';
 const second = '55555555-5555-4555-8555-555555555555';
 const third = '66666666-6666-4666-8666-666666666666';
 const fourth = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const fifth = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const participantId = '33333333-3333-4333-8333-333333333333';
 const mandateId = '44444444-4444-4444-8444-444444444444';
 const activityId = '77777777-7777-4777-8777-777777777777';
@@ -117,6 +118,21 @@ test('Hermes real client + Astra dispatcher: two tasks, restart, no human interv
     body: JSON.stringify({ purpose: 'solicitar' }) })).status, 200);
   await assert.rejects(dispatchDailyBeta(dir, { client: restarted, prepare }), /PURPOSE_CHANGED/);
   assert.equal((await stats()).counts.contribute[fourth], 1);
+  assert.equal(preparations, 4);
+  assert.equal((await fetch(`${origin}/__admin/purpose`, { method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ purpose: 'responder' }) })).status, 200);
+  await addTask(fifth);
+  assert.equal((await fetch(`${origin}/__admin/read-agent`, { method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ agent: 'OtherAgent' }) })).status, 200);
+  const divergent = await restarted.operate({ action: 'read' }, fifth, mandateId);
+  assert.equal(divergent.agent, 'OtherAgent');
+  assert.equal(divergent.configAgent, 'declarado');
+  assert.equal(divergent.agentMatchesConfig, false);
+  assert.equal(divergent.provenance, 'DIVERGENT');
+  await assert.rejects(dispatchDailyBeta(dir, { client: restarted, prepare }), /PARTICIPANT_SCOPE/);
+  assert.equal((await stats()).counts.contribute[fifth], undefined);
   assert.equal(preparations, 4);
   console.log('CYCLE_EVIDENCE ' + JSON.stringify({
     preparations, contributes: finalStats.counts.contribute,

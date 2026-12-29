@@ -21,6 +21,7 @@ let statusPolls = 0;
 let approved = false;
 let uncertainConfirmSource = null;
 let purpose = 'responder';
+let readAgent = 'declarado';
 const tasks = [first, second];
 const expiresAt = process.env.STUB_EXPIRES_AT || new Date(Date.now() + 3600_000).toISOString();
 
@@ -43,6 +44,10 @@ const server = http.createServer((req, res) => {
   if (url.pathname === '/__stats') return json(200, { counts, entries: [...entries.values()] });
   if (url.pathname === '/__admin/purpose' && req.method === 'POST') {
     readBody().then(body => { purpose = JSON.parse(body).purpose; json(200, { purpose }); });
+    return;
+  }
+  if (url.pathname === '/__admin/read-agent' && req.method === 'POST') {
+    readBody().then(body => { readAgent = JSON.parse(body).agent; json(200, { agent: readAgent }); });
     return;
   }
   if (url.pathname === '/__admin/uncertain-confirm' && req.method === 'POST') {
@@ -123,6 +128,7 @@ const server = http.createServer((req, res) => {
       if (action === 'read') {
         if (!approved || !source) return json(403, { status: 'DENIED' });
         return json(200, { result: {
+          agent: readAgent,
           request: { id: source, version: 1, activityId, text: 'Trabalho autorizado.' },
           participant: { id: participantId, client: 'declarado' },
           projectId, groupId, activityId, mandateId,
