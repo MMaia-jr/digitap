@@ -2,7 +2,7 @@
 
 ## Incremento
 
-Base funcional: `78e3058544c6df725a61a9bbdcfb299477db7bd0`. Incremento: `691d371a2fb6038d30380d2de713a4157f3ef009`, árvore `02c24470a8bef21cab500ef572cecc33ac8ade05`.
+Base funcional: `78e3058544c6df725a61a9bbdcfb299477db7bd0`. Incremento: `4e12b1df1ea73f00aa7afab1b7ade23993ee37c2`, árvore `6b3e029ebbd030e82fa6269e3368659cedebaa77`.
 
 O cliente provado foi adaptado (não escrito de novo):
 
@@ -20,11 +20,17 @@ O cliente provado foi adaptado (não escrito de novo):
 - O stub roda em processo separado porque, neste ambiente, um filho `python3` não alcança um servidor HTTP hospedado no processo Node que o spawnou; isso é limite do harness, não do produto. O teste comum na branch atual é pulado enquanto o export `dispatchDailyBeta` não existir lá; a PASS acima foi executada com o dispatcher do candidato e os mesmos arquivos.
 - Ajustes de harness encontrados e corrigidos durante a execução: source no topo do config do adaptador (não só no payload) e expiração do stub configurada igual à da dispatch; não alteram o contrato.
 
+## Reconciliação publicada (GPT/Sol)
+
+- A contrarrevisão apontou que o adapter publicado (blob `16235b08`) não levava `source` no topo do config, embora a worktree tivesse a correção: o primeiro `read` falharia. O incremento `4e12b1d` corrige os bytes publicados: `config.source` no topo, `agent`/`declaration` parametrizados (sem emprestar identidade), `confirm` AUSENTE/INDETERMINADA/DIVERGENTE mapeados para os status do ALE, pin de mandato no cliente, comparação de `expectedPurpose` e whitelist de campos do formulário. O stub passou a exigir o pin nas ações não-`list`.
+- Ciclo reexecutado com os bytes publicados (`4e12b1d`), o dispatcher do candidato (`7022d13`) e o stub com exigência de pin: PASS, `CYCLE_EVIDENCE {"preparations":3,"contributes":{1111...:1,5555...:1,6666...:1},"completed":{...} ,"entries":{...}}`, 8426 ms. A reexecução foi necessária porque o cliente mudou (pin/purpose/whitelist); não é repetição dos 31 testes aprovados.
+- Reservas remanescentes, explicitamente não demonstradas: incerteza/denial integrados (mapeamento implementado, sem fixture/cenário integrado novo); credenciais/identidade do adapter são do Hermes (runner Codex exigiria seu próprio adapter/identidade); o teste na branch atual continua pulado sem `dispatchDailyBeta` (a PASS usa o candidato e os bytes commitados); hospedado/Beta não executado; REC-01 separado; `:free` fora do regex.
+
 ## Verificação
 
-- 31 testes focais em `python3 -B -m unittest discover -s tests/auth -p 'test_coop_daily_http_client.py'`: OK (exit 0), incluindo os 14 anteriores preservados, os testes de formulário real sobre HTTP local, a retomada sem reads/writes, a vinculação de mandato/finalidade e a sobrevivência da sessão com mudança de deadline.
-- `py_compile` dos dois arquivos Python: OK. `git diff --check`: OK (no commit).
-- Ciclo local com Astra: PASS (ver acima), com o dispatcher real do candidato e o stub em processo separado.
+- 31 testes focais em `python3 -B -m unittest discover -s tests/auth -p 'test_coop_daily_http_client.py'`: OK (exit 0) após o endurecimento (pin, purpose, whitelist), incluindo os 14 anteriores preservados, os testes de formulário real sobre HTTP local, a retomada sem reads/writes, a vinculação de mandato/finalidade e a sobrevivência da sessão com mudança de deadline.
+- `py_compile` dos dois arquivos Python e `node --check` do adapter/stub: OK. `git diff --check`: OK (no commit).
+- Ciclo com Astra com os bytes publicados `4e12b1d`, dispatcher do candidato `7022d13` e stub que exige o pin: PASS, `CYCLE_EVIDENCE {"preparations":3,"contributes":{11111111-...:1,55555555-...:1,66666666-...:1},"completed":{...},"entries":{...}}`, 8426 ms. A PASS anterior com a worktree não valia para os bytes publicados; a reexecução foi necessária por causa das mudanças de cliente, não por repetição dos 31 testes aprovados.
 - Não executado: ambiente hospedado/Beta (fechada), deploy, migration; a suíte de integração nesta branch é pulada sem o export diário.
 - Hashes: `manifest.json`. Verificação dos bytes deste fechamento: `artifact-verification.json`.
 

@@ -1,15 +1,15 @@
 {
   "verifiedBy": "sha256sum recomputation; commit/tree read back via GitHub API",
   "artifacts": {
-    "review-artifacts/coop-daily-http-client-v1/engineering-close.md": "2f3d6de90f70e93bc4e8409866980eb5c6a4df238cf563d8e1ec618bdca3fa59",
-    "review-artifacts/coop-daily-http-client-v1/manifest.json": "5582f5b0c03dd242c6d6ea136f61ab8f858ac49c560dc793bc2f2d1c40d436a5"
+    "review-artifacts/coop-daily-http-client-v1/engineering-close.md": "60825b021e6c8c63557b2bcf711cd4ac61cf89eab0f007da98cf47d8a731a900",
+    "review-artifacts/coop-daily-http-client-v1/manifest.json": "44747fef727755d7ad230a872f4049b18f54aaad3bf15a55425f9c48e57d7482"
   },
   "incrementFiles": {
-    "operations/private-community/coop-daily-http-client.py": "3c56a997c31c8e42d57382e646e557206fac2385c95e991b3080b55f4e55f390",
+    "operations/private-community/coop-daily-http-client.py": "c87ff06c3dc4d9699bec4e8430f8ceea6e51eb73cc763df1143ed9c988624cb2",
+    "operations/private-community/coop-daily-port-adapter.mjs": "42226e0e0b27bc67332b208a9bd6690402f318ddd07cd3f62de3aadbbba8314f",
+    "tests/auth/coop-daily-port-stub.mjs": "3dc22e8a677e49c5d952ef27c657390bc058d21ef9ca2efe54f8cd5acbd7a45b",
     "tests/auth/test_coop_daily_http_client.py": "91d4b5e4b9fb807ddd2ed605d571b10e00dee712f5b6264ab9c9a8fab6383f01",
-    "operations/private-community/coop-daily-port-adapter.mjs": "c9d8535bd24b374905f704d3d70a05ef7617df95afecff9e3f9eafa027e4d7ac",
-    "tests/auth/coop-daily-port-integration.test.mjs": "9d6e6df8044337347eaf0ff524db65e650754638fb21d5787d79e5cff7f92fcd",
-    "tests/auth/coop-daily-port-stub.mjs": "147fbaf510111821967a5bfe131429f06f5c8efb518b248e59e8319ca65a3455"
+    "tests/auth/coop-daily-port-integration.test.mjs": "9d6e6df8044337347eaf0ff524db65e650754638fb21d5787d79e5cff7f92fcd"
   },
-  "notes": "Beta, production, SQL, auth, infrastructure and watchdog untouched. Local integration cycle PASS with the real client and Astra dispatchDailyBeta (candidate 7022d13, separate stub process): preparations 3, one contribute per task, journal completed matches entries, NO_ELIGIBLE_TASK after restart. The integration test skips on this branch until the dispatchDailyBeta export is present; the evidence comes from the candidate branch. Hosted integration NOT RUN. 409 plural recovery remains a typed conflict pending REC-01. ':free' label limitation documented in engineering-close.md."
+  "notes": "Reconciliation for GPT/Sol: committed 4e12b1d adds the adapter source binding, mandate pin header, expectedPurpose comparison, form whitelist, adapter parameterization and confirm status mapping; the stub requires the pin. Cycle re-run with the committed bytes and candidate 7022d13 plus pin-required stub: PASS (preparations 3, one contribute per task, journal completed matches entries, NO_ELIGIBLE_TASK, 8426 ms). 31/31 OK after hardening. Residual: integrated uncertainty/denial not demonstrated (mapping implemented); adapter credentials Hermes-specific; branch test skips without dispatchDailyBeta; hosted/Beta not run; REC-01 separate; ':free' label limitation."
 }
