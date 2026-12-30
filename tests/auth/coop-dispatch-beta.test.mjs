@@ -46,6 +46,22 @@ test('pinned demand without matching mandate evidence refuses before list', asyn
   assert.equal(calls.list, 0);
 });
 
+test('explicitly anchored historical source stays eligible only when the server lists it', async () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: requestId,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:26:15Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const { client, calls } = dailyClient(config, []);
+  let prepared = 0;
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare: async () => {
+    prepared++; return { text: 'never', commit: config.commit };
+  } })).status, 'TARGET_NOT_ELIGIBLE');
+  assert.equal(prepared, 0);
+  assert.equal(calls.read, 0);
+});
+
 test('pinned authorized source does not substitute another eligible task', async () => {
   const { dir, config } = dailySetup();
   config.expectedSourceId = requestId;

@@ -23,7 +23,7 @@ Percurso sem duplicação: após nova autorização individual necessária para 
 
 Commit `6014f331f917f979bbd29d41d34d53743ca3fba0`: o Despachante existente aceita `expectedSourceId` opcional no arquivo privado `daily-dispatch.json`. Evidência estruturada (`sourceAuthorization`) vincula demanda, mandato, atividade, âncora e horários; se a fonte não for a âncora nem posterior à decisão, falha **antes de `list`/preparação**. A fonte exata fica no binding do StateStore. Uma lista com outra tarefa retorna `TARGET_NOT_ELIGIBLE`, sem selecionar substituta. A autenticação efetiva continua no servidor por `list`/`read`; o arquivo local nunca concede acesso.
 
-Quatro contraprovas inéditas PASS: histórico fora do consentimento, evidência de mandato divergente, lista com outra tarefa, seleção exata uma vez e recusa de repin após resultado. Uma regressão diretamente afetada PASS: seleção bilateral de duas tarefas sem pin preservada. ESLint focal PASS; hashes no manifesto. Dados reais sanitizados da janela encerrada aplicados à guarda local: `DAILY_SOURCE_OUTSIDE_CONSENT`. Não se repetiu claim hospedado nem teste de inferência.
+Cinco contraprovas inéditas PASS: histórico fora do consentimento, evidência de mandato divergente, âncora histórica exata ainda sujeita à lista do servidor, lista com outra tarefa, seleção exata uma vez e recusa de repin após resultado. Uma regressão diretamente afetada PASS: seleção bilateral de duas tarefas sem pin preservada. ESLint focal PASS; hashes no manifesto. Dados reais sanitizados da janela encerrada aplicados à guarda local: `DAILY_SOURCE_OUTSIDE_CONSENT`. Não se repetiu claim hospedado nem teste de inferência.
 
 ## Sequência preparada para rotina
 
