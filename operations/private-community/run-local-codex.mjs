@@ -151,6 +151,16 @@ function isolatedInference(request, dir, synthetic, deadline) {
     need(output.status === 0, 'CODEX_EXEC');
     const events = output.stdout.trim().split('\n').map(line => JSON.parse(line));
     need(events.some(event => event.type === 'turn.completed'), 'CODEX_INCOMPLETE');
+    need(!events.some(event => event.type === 'item.started' &&
+      event.item?.type === 'command_execution'), 'CODEX_TOOL_VIOLATION');
+    if (local) {
+      const completed = events.find(event => event.type === 'turn.completed');
+      save(join(dir, 'slots', request.id, 'execution-observation.json'), {
+        executor: 'Codex CLI', provider: 'ollama', model: daily.model,
+        threadId: events.find(event => event.type === 'thread.started')?.thread_id ?? null,
+        completed: true, usage: completed?.usage ?? null, commandExecuted: false,
+      });
+    }
     return events.filter(event => event.type === 'item.completed' && event.item?.type === 'agent_message').at(-1)?.item.text;
   } finally { rmSync(isolatedHome, { recursive: true, force: true }); }
 }
