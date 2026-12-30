@@ -25,11 +25,26 @@ it('não infere o vínculo de Cuidar de Nós pelo título da atividade', async (
   }) });
   vi.stubGlobal('fetch', fetcher);
   render(<CuidarActivityThread />);
-  expect(await screen.findByText(/Não conseguimos confirmar a ligação desta atividade/)).toBeTruthy();
+  expect(await screen.findByText(/Não conseguimos confirmar qual atividade está ligada/)).toBeTruthy();
+  expect(screen.queryByText(/Ainda não existe nesta página/)).toBeNull();
+  expect(screen.getByText(/Consultar a lista não escolhe uma atividade e não aprova nada/)).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'Conferir a conversa' })).toBeNull();
   expect(screen.getByText(/a lista não afirma que alguma seja Cuidar de Nós/)).toBeTruthy();
   expect(screen.getByRole('link', { name: 'Cuidar de Nós' }).getAttribute('href'))
     .toBe('/dashboard/atividade/0e59022b-bdd9-46d3-8b22-cec09cc1b75b');
   expect(fetcher.mock.calls[1][0]).toBe('/api/atividades?retomada=1');
+});
+
+it('preserva a dúvida sobre vínculo e decisão com lista vazia', async () => {
+  vi.stubGlobal('fetch', vi.fn()
+    .mockResolvedValueOnce({ status: 404, ok: false })
+    .mockResolvedValueOnce({ status: 200, ok: true, json: async () => ({ atividades: [] }) }));
+  render(<CuidarActivityThread />);
+  expect(await screen.findByText(/Não conseguimos confirmar qual atividade está ligada/)).toBeTruthy();
+  expect(screen.getByText(/Não conseguimos confirmar se há uma decisão sua pendente/)).toBeTruthy();
+  expect(screen.queryByText(/Consultar a lista não escolhe/)).toBeNull();
+  expect(screen.getByText(/Nenhuma atividade foi retornada/)).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'Conferir a conversa' })).toBeNull();
 });
 
 it('mostra registros autorizados com origem sem inventar o intervalo da ausência', async () => {
@@ -38,7 +53,7 @@ it('mostra registros autorizados com origem sem inventar o intervalo da ausênci
       state: 'publicada', version: 3, projectId: '058b9d38-4562-4351-b7ab-8d14816a1e9f' },
     entries: [{ id: '9a5f38bd-acbb-4f19-a194-95e593f659c2', order: '12', kind: 'comentario',
       text: 'Resultado verificável.', author: 'Participante', createdAt: '2026-12-29 12:00:00.000000+00' }],
-    older: null, conversation: '/dashboard/projetos/058b9d38-4562-4351-b7ab-8d14816a1e9f/conversa',
+    older: null, conversation: '/dashboard/projetos/058b9d38-4562-4351-b7ab-8d14816a1e9f/conversa?grupo=g&atividade=0e59022b-bdd9-46d3-8b22-cec09cc1b75b',
   }) }));
   render(<CuidarActivityThread />);
   expect(await screen.findByRole('heading', { name: 'Desenvolvimento' })).toBeTruthy();
@@ -50,7 +65,30 @@ it('mostra registros autorizados com origem sem inventar o intervalo da ausênci
   expect(sources?.textContent).toContain('Contribuição 9a5f38bd');
   expect(screen.getAllByText(/29\/12\/2026, 09:00:00 BRT/)).toHaveLength(2);
   expect(screen.getByRole('link', { name: 'Ler registro completo de Participante' }).getAttribute('href'))
-    .toContain('/conversa?registro=9a5f38bd-acbb-4f19-a194-95e593f659c2#registro-');
+    .toContain('&registro=9a5f38bd-acbb-4f19-a194-95e593f659c2#registro-');
+});
+
+it('não oferece conversa quando a referência aponta para outra atividade', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ status: 200, ok: true, json: async () => ({
+    activity: { id: 'a', projectId: 'p' }, entries: [],
+    conversation: '/dashboard/projetos/p/conversa?grupo=g&atividade=b',
+  }) }));
+  render(<CuidarActivityThread />);
+  expect(await screen.findByRole('alert')).toBeTruthy();
+  expect(screen.queryByRole('link', { name: 'Conferir a conversa' })).toBeNull();
+});
+
+it('avisa antes de abrir a lista com nomes iguais', async () => {
+  vi.stubGlobal('fetch', vi.fn()
+    .mockResolvedValueOnce({ status: 404, ok: false })
+    .mockResolvedValueOnce({ status: 200, ok: true, json: async () => ({
+      atividades: ['a', 'b'].map(id => ({ id, titulo: 'Mesmo nome', estado_editorial: 'publicada' })),
+    }) }));
+  render(<CuidarActivityThread />);
+  const aviso = await screen.findByText(/Há atividades com o mesmo nome/);
+  expect(aviso.closest('details')).toBeNull();
+  expect(screen.getByText(/Consultar a lista não escolhe/).closest('details')).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Conferir a conversa' })).toBeNull();
 });
 
 it('mostra decisão própria vinculada sem tratá-la como nova pendência', async () => {
