@@ -1,5 +1,13 @@
 # Engineering Close — DD-01 Cartão Vivo de Chegada (29/12/2026)
 
+## Dia 2 — contraprova PostgreSQL após parecer Hermes, 30 dez 2026 10h22 BRT
+
+Hermes [PR #50 #8222129399](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8222129399) classificou o trecho estático de autorização/isolamento como PASS e apontou falta de prova de persistência real, além de questionar o veículo. A autorização do fundador e a direção atual identificam **explicitamente `2b901ce`**; o HEAD da PR #50 (`5c6f3c8`) é outro ramo e não será implantado. A worktree de implantação permanece limpa, detached em `2b901ce`. Não misturar esses artefatos.
+
+O teste novo `tests/integration/cuidar-decisao-continuity.database.test.ts` usa o PostgreSQL 17 local existente, um banco descartável protegido por nome/loopback, dados e identidade sintéticos, o serviço real `createProjectDiscussion`, as tabelas/guardas de `schema-review.sql` e duas conexões. O titular sintético enviou `kind='decisao'` com `activityId`; a primeira conexão foi encerrada; a segunda consultou a última decisão própria e leu o registro exato. ID, ordem, texto, autor e atividade coincidiram; contagem final = 1. Vitest focal 1/1 PASS, ESLint focal e TypeScript PASS. O banco `digitap_ideas_pilot_30dec001` foi removido e a ausência confirmada. Código funcional autorizado não mudou; commit de teste `be05825`, SHA-256 do teste `fd741651a3cb4eabac2ffb01203d6cc70d04ceb08b2ccea7813ef2529b6bf8fd`.
+
+**Limites:** o teste injeta ator sintético e usa a role PostgreSQL da fixture; não comprova login HTTP real, RLS da role hospedada ou decisão do titular. Essas propriedades têm contratos/provas anteriores próprios e o aceite Dia 2 exige a operação real após implantação. A resposta da rota oferece nome e ID/ordem do registro; a SQL filtra conta e sujeito do titular, mas não publica esses IDs adicionais. Leitura do fio e da última decisão em transações distintas pode refletir instantes consecutivos; não invalida a origem da decisão, mas não é snapshot único. Nenhum novo campo, transação compartilhada ou mudança de contrato foi incluído no SHA autorizado. Parecer focal atualizado do Hermes ainda necessário antes do deploy.
+
 ## Dia 2 — preflight hospedado condicionado, 30 dez 2026 10h16 BRT
 
 Autorização focal do fundador [PR #46 #8221800589](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8221800589) para **implantar exatamente `2b901ce` após contrarrevisão e preflight**, sem gate, migração ou produção. Hermes foi consultado diretamente na [PR #50 #8222046725](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8222046725); parecer ainda não observado às 10h16 BRT. Nenhum deployment foi iniciado.

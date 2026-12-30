@@ -1,3 +1,7 @@
+## Dia 2 · contraprova integrada, parecer atualizado pendente, 30/12/2026 10h22 BRT
+
+Hermes #8222129399 aceitou autorização/isolamento estáticos, bloqueou por prova de persistência e dúvida sobre veículo. O veículo autorizado é **`2b901ce` exato**, em worktree limpa `/private/tmp/digitap-beta-dia2-2b901ce`, não o HEAD da PR #50. `be05825` adicionou teste PostgreSQL 17 descartável: serviço real grava decisão vinculada, encerra conexão, serviço reconstruído em nova conexão recupera mesmo ID/ordem/texto/autor/atividade com uma única linha persistida; 1/1 PASS, lint/TypeScript PASS; DB de ensaio removido. Sem mudança nos bytes funcionais autorizados. [Close e limites](CARD_VIVO_CLOSE.md#dia-2--contraprova-postgresql-após-parecer-hermes-30-dez-2026-10h22-brt). A prova não é login HTTP real ou decisão de Marcos. Solicitar parecer Hermes atualizado; não implantar sob BLOCKED atual.
+
 ## Dia 2 · implantação autorizada, ainda condicionada, 30/12/2026 10h16 BRT
 
 Fundador autorizou aplicar **somente `2b901ce`** na Beta após contrarrevisão Hermes; [preflight](CARD_VIVO_CLOSE.md#dia-2--preflight-hospedado-condicionado-30-dez-2026-10h16-brt) favorável nos demais pontos, sem deployment iniciado. Alias atual e retorno: `dpl_2VgiM5EqZFiHb7CKjWVaLznmUqog` (`bfb007f`), gate desligado. Worktree limpa `/private/tmp/digitap-beta-dia2-2b901ce` fixa o SHA autorizado. Hermes consultado na PR #50 #8222046725, parecer pendente. Não interpretar autorização como aceite do Dia 2; decisão real e nova sessão autenticada ainda faltam. Não restaurar backup antigo.

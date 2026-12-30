@@ -1,3 +1,7 @@
+## Dia 2 — persistência local PostgreSQL qualificada (30/12/2026 10h22 BRT)
+
+`LOCAL_PASS` focal 1/1 após parecer Hermes: decisão de grupo vinculada persistiu e foi recuperada por nova conexão PostgreSQL; uma única escrita, DB descartável removido. Teste `be05825`, funcional autorizado `2b901ce` inalterado. [Engineering Close](CARD_VIVO_CLOSE.md#dia-2--contraprova-postgresql-após-parecer-hermes-30-dez-2026-10h22-brt). Hermes ainda precisa reclassificar o parecer antes da implantação; operação e decisão reais na Beta permanecem pendentes.
+
 ## Dia 2 — preflight Beta condicionado (30/12/2026 10h16 BRT)
 
 Autorização focal `2b901ce` vigente após parecer Hermes; [preflight read-only](CARD_VIVO_CLOSE.md#dia-2--preflight-hospedado-condicionado-30-dez-2026-10h16-brt) confirmou Beta atual `bfb007f`, rollback por alias, 47 registros/2 decisões preservados, Vercel Hobby USD 0 devido e Supabase Free saudável. Sem deploy, migração, gate ou escrita nesta checagem. Parecer independente e decisão real do titular pendentes.
