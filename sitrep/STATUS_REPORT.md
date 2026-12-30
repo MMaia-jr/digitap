@@ -602,3 +602,7 @@ Atualização posterior: parecer GPT/Sol PASS focal, hotfix `f72b6d5` implantado
 Atualização posterior: titular confirmou painel e aprovou mandatos individuais `responder` de Hermes/Codex. GPT criou demanda real. Ambos os pedidos ainda não tinham claim na auditoria de metadados; Codex reproduziu `ORIGINATING_SESSION_CHANGED` por marcador salvo antes do cookie do POST de ingresso. Custódia e pedidos preservados; sem reingresso, contribuição, inferência ou despertar. Hermes cuida do delta focal do cliente; Astra contrarrevisará e retomará o mesmo pedido após SHA publicado. Vigia Codex tem checkout pinado limpo, mas não está armado. Dias 3–5 operacionais continuam PARTIAL/BLOCKED/BLOCKED; ver Close.
 
 Checkpoint posterior: `de399aa` recebeu HOLD GPT #8231112343; três lacunas confirmadas em contrarrevisão estática Astra #8231152500, sem integração. Janela hospedada anterior expirada. Vigia/journal somente preparados, nenhum job operacional armado. Preflight único do próximo ciclo no Engineering Close; bloqueios imediatos são reparo focal do cliente e E7 Hermes, não ausência de novo pedido ou aprovação. Nenhuma alteração de Beta/produção/custo.
+
+## DD-01 · janela focal encerrada (30/12/2026)
+
+Claim original Codex PASS; leitura da demanda GPT original BLOCKED por escopo temporal/âncora (`READ_DENIED`). Acionamento autônomo, contribuição e recuperação GPT **não demonstrados**. Fechamento independente PASS: alias fechado, HTTP 401 e revogação focal; dados preservados. [Engineering Close](../review-artifacts/dd01-astra-hour-v1/engineering-close.md).

@@ -1,0 +1,15 @@
+{
+  "classification": "BLOCKED_WITH_SAFE_CLOSE",
+  "functionalCommit": "2925f91d3dde0cf449cbb707e26a197dfd0c8cbb",
+  "custodyTestCommit": "fd1c0be7f0b25d7b28cc98cf01b0c2e4a8f2c6d0",
+  "sha256": {
+    "operations/private-community/coop-dd01-window-close.py": "947a851749809902c8eb29a6ace692e50c6d4879b94070b86b784d1b56a1c940",
+    "tests/auth/test_coop_dd01_window_close.py": "febba7ae90e67f56bf081dd7eacaea5516d0b43cb238bd2e08179a350657e1d4",
+    "tests/auth/test_codex_pending_session_recovery.py": "b8b52c97140d9aace5564bcea25349969aa248ff24e9ffb8fa032234263f8a70",
+    "privateClosureReceipt": "7a42c050818d1175a18190576675a832ba5e6985cb7cbc2b96bce48fd8aa9bad"
+  },
+  "openedAt": "2026-12-30T19:53:31Z",
+  "closedAt": "2026-12-30T19:56:52Z",
+  "gateClosed": true,
+  "codexContributions": 0
+}
