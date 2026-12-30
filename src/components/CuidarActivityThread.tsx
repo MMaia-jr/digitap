@@ -10,6 +10,15 @@ type Entry = { id: string; order: string; kind: string; text: string; author: st
 type Thread = { activity: { id: string; title: string; state: string; version: number; projectId: string };
   entries: Entry[]; older: string | null; conversation: string };
 
+function matchesActivity({ conversation, activity }: Thread) {
+  if (!activity.projectId || !conversation.startsWith('/dashboard/projetos/')) return false;
+  const url = new URL(conversation, 'http://localhost');
+  const params = url.searchParams;
+  return url.pathname === `/dashboard/projetos/${activity.projectId}/conversa`
+    && params.getAll('atividade').length === 1 && params.get('atividade') === activity.id
+    && params.getAll('grupo').length === 1 && Boolean(params.get('grupo')?.trim());
+}
+
 function when(value: string) {
   const date = new Date(value.replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
   return Number.isNaN(date.getTime()) ? value : date.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + ' BRT';
@@ -37,7 +46,7 @@ export function CuidarActivityThread() {
       if (source.status === 401) return { kind: 'login', activities: [] } as Load;
       if (source.ok) {
         const body = await source.json() as Thread;
-        if (!body.activity?.id || !Array.isArray(body.entries) || typeof body.conversation !== 'string')
+        if (!body.activity?.id || !Array.isArray(body.entries) || typeof body.conversation !== 'string' || !matchesActivity(body))
           return { kind: 'unavailable', activities: [] } as Load;
         setThread(body);
         return { kind: 'ready', activities: [] } as Load;
@@ -55,6 +64,8 @@ export function CuidarActivityThread() {
       .catch(error => { if (error?.name !== 'AbortError') setLoad({ kind: 'unavailable', activities: [] }); });
     return () => controller.abort();
   }, []);
+  const titles = load.activities.map(item => (item.titulo ?? '').trim().normalize('NFC').toLocaleLowerCase('pt-BR'));
+  const repeated = new Set(titles).size < titles.length;
   const last = thread?.entries.at(-1);
 
   return <section className={`card ${styles.thread}`} aria-labelledby="fio-atividade">
@@ -72,7 +83,7 @@ export function CuidarActivityThread() {
       </div>
       <div className={styles.decision}>
         <h3>Depende de você?</h3>
-        <p>Não foi possível confirmar se há uma decisão sua pendente nesta atividade. Confira a conversa antes de decidir.</p>
+        <p>Não foi possível confirmar se há uma decisão sua pendente. Você pode consultar os registros na conversa.</p>
         <Link className="button" href={thread.conversation}>Conferir a conversa</Link>
       </div>
       <div className={styles.records}>
@@ -94,11 +105,12 @@ export function CuidarActivityThread() {
       </details>
     </>}
     {load.kind === 'ready' && !thread && <>
-      <p><strong>Onde paramos ontem?</strong> Ainda não existe nesta página uma associação por identificador entre Cuidar de Nós e uma atividade autorizada. O texto histórico abaixo não é o último estado da atividade.</p>
-      <p><strong>O que aconteceu enquanto eu estava ausente?</strong> Sem atividade vinculada e referência temporal confirmada, não é possível atribuir eventos a este fio.</p>
-      <p><strong>O que depende da minha decisão?</strong> A avaliação privada da entrega local aparece na seção Decisão. Ela não está vinculada a uma atividade por dado estruturado.</p>
+      <p><strong>Onde paramos?</strong> Não conseguimos confirmar qual atividade está ligada a Cuidar de Nós. O histórico abaixo pode estar desatualizado.</p>
+      <p><strong>O que mudou?</strong> Sem confirmar a atividade e a data do seu último acesso, não sabemos o que mudou desde a sua visita.</p>
+      <p><strong>Preciso decidir algo?</strong> Não conseguimos confirmar se há uma decisão sua pendente nesta atividade. A avaliação na seção Decisão é separada.</p>
+      {load.activities.length > 0 && <p>{repeated && 'Há atividades com o mesmo nome. '}Consultar a lista não escolhe uma atividade e não aprova nada.</p>}
       {load.activities.length > 0 ? <details>
-        <summary>Atividades acessíveis à sua conta ({load.activities.length})</summary>
+        <summary>Consultar atividades ({load.activities.length})</summary>
         <p>Estas atividades vêm do serviço autenticado; a lista não afirma que alguma seja Cuidar de Nós.</p>
         <ul>{load.activities.map(activity => <li key={activity.id}>
           <Link href={'/dashboard/atividade/' + activity.id}>{activity.titulo}</Link> · {activity.estado_editorial}
