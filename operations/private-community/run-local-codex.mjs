@@ -51,11 +51,17 @@ export function localInferenceSandbox(dir, safeDir, custodyRoot = null, isolated
     realpathSync(safeDir).startsWith(safe + '/'), 'INFERENCE_HOME_SCOPE');
   need(safe.startsWith(temporary + '/'), 'INFERENCE_HOME_SCOPE');
   return inferenceSandbox(dir, safeDir, custodyRoot) +
+    ' (deny file-read* (subpath "/Users"))' +
+    ' (deny file-read* (subpath "/Volumes"))' +
+    ' (deny file-read* (subpath "/private/var"))' +
+    ' (allow file-read-metadata (subpath "/private/var"))' +
     ` (deny file-read* (subpath ${JSON.stringify(temporary)}))` +
     ` (allow file-read-metadata (subpath ${JSON.stringify(temporary)}))` +
     ` (allow file-read* (subpath ${JSON.stringify(safe)}))` +
     ' (deny file-read* (subpath "/private/tmp"))' +
-    ' (deny network-outbound) (allow network-outbound (remote ip "localhost:*"))';
+    ' (deny file-write*)' +
+    ` (allow file-write* (subpath ${JSON.stringify(safe)}))` +
+    ' (deny network-outbound) (allow network-outbound (remote ip "localhost:11434"))';
 }
 
 function localModelReady() {

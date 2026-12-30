@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createServer } from 'node:net';
 import { afterEach, test } from 'node:test';
 import { assertDailyTargetScope, dispatchBeta, dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { advanceNativeCooperation, dailyCooperationPort }
@@ -444,7 +445,7 @@ test('daily local Codex mode pins the installed Ollama model before claiming inf
   });
 
 test('daily local Codex sandbox reads only the loopback model endpoint',
-  { skip: process.platform !== 'darwin' }, () => {
+  { skip: process.platform !== 'darwin' }, async () => {
     const { dir } = dailySetup();
     const safe = mkdtempSync(join(realpathSync(tmpdir()), 'astra-local-model-safe-'));
     dirs.push(safe);
@@ -454,6 +455,15 @@ test('daily local Codex sandbox reads only the loopback model endpoint',
       '-fsS', '--max-time', '2', 'http://127.0.0.1:11434/api/tags'],
     { cwd: safe, encoding: 'utf8', timeout: 3000 });
     assert.equal(model.status, 0);
+    const other = createServer();
+    await new Promise(resolve => other.listen(0, '127.0.0.1', resolve));
+    try {
+      const probe = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/usr/bin/nc',
+        '-G', '1', '-vz', '127.0.0.1', String(other.address().port)],
+      { cwd: safe, encoding: 'utf8', timeout: 3000 });
+      assert.notEqual(probe.status, 0);
+      assert.match(probe.stderr, /Operation not permitted/);
+    } finally { other.close(); }
     const secret = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat',
       join(dir, 'daily-dispatch.json')], { cwd: safe, encoding: 'utf8', timeout: 3000 });
     assert.notEqual(secret.status, 0);
@@ -472,6 +482,11 @@ test('daily local Codex sandbox reads only the loopback model endpoint',
       assert.notEqual(blocked.status, 0);
       assert.equal(blocked.stdout, '');
     }
+    const write = path => spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/sh',
+      '-c', 'echo SYNTHETIC_WRITE > "$1"', 'sh', path],
+    { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.equal(write(join(safe, 'writable')).status, 0);
+    assert.notEqual(write(join(sibling, 'not-writable')).status, 0);
     const cli = spawnSync('/usr/bin/sandbox-exec', ['-p', profile,
       '/usr/local/bin/codex', '--version'], { cwd: safe,
       env: { HOME: process.env.HOME, CODEX_HOME: safe,

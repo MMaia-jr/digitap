@@ -20,7 +20,7 @@ test('one economic authorization cannot launch a second source or retry uncertai
     const participantId = '33333333-3333-4333-8333-333333333333';
     const secondSource = '44444444-4444-4444-8444-444444444444';
     const expiresAt = new Date(Date.now() + 120_000).toISOString();
-    const daily = { mandateId, participantId, expiresAt };
+    const daily = { activityId, mandateId, participantId, expiresAt };
     const dispatchPath = join(dir, 'daily-dispatch.json');
     writeFileSync(dispatchPath, '{}', { mode: 0o600 });
     const budgetFile = join(dir, 'budget.json');
@@ -45,8 +45,16 @@ test('one economic authorization cannot launch a second source or retry uncertai
     assert.throws(() => claimPreparationBudget(config, daily, secondSource),
       /COGNITIVE_BUDGET_EXHAUSTED/);
     assert.equal(countPreparationClaims(dir), 1);
-    assert.equal(JSON.parse(readFileSync(join(dir, 'slots', source,
-      'economic-claimed.json'), 'utf8')).mandateId, mandateId);
+    const claim = JSON.parse(readFileSync(join(dir, 'slots', source,
+      'economic-claimed.json'), 'utf8'));
+    assert.equal(claim.mandateId, mandateId);
+    assert.equal(claim.activityId, activityId);
+    assert.equal(claim.source, source);
+    assert.throws(() => claimPreparationBudget(config, { ...daily, activityId: groupId }, source),
+      /ECONOMIC_CLAIM_CHANGED/);
+    chmodSync(budgetFile, 0o644);
+    assert.throws(() => claimPreparationBudget(config, daily, secondSource),
+      /ECONOMIC_AUTHORITY_REQUIRED/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

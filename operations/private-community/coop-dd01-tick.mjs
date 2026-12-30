@@ -15,6 +15,14 @@ function readJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
+function readPrivateBudget(path) {
+  if (!isAbsolute(path)) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+  const stat = lstatSync(path);
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.uid !== process.getuid() ||
+      (stat.mode & 0o077) || stat.size > 16384) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+  return readJson(path);
+}
+
 function writeAtomic(file, value) {
   mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
   const tmp = `${file}.tmp`;
@@ -43,7 +51,7 @@ export function preparationFingerprint(command) {
 export function assertPreparationBudget(config, daily, now = Date.now()) {
   if (!config.prepareCommand) return; // built-in static text has no model invocation
   let budget;
-  try { budget = readJson(config.budgetFile); } catch { throw Error('ECONOMIC_AUTHORITY_REQUIRED'); }
+  try { budget = readPrivateBudget(config.budgetFile); } catch { throw Error('ECONOMIC_AUTHORITY_REQUIRED'); }
   const a = budget?.authorization;
   const dailyEnd = Date.parse(daily.expiresAt);
   if (!Number.isFinite(dailyEnd) || dailyEnd <= now ||
@@ -57,6 +65,7 @@ export function assertPreparationBudget(config, daily, now = Date.now()) {
       a.commandFingerprint !== preparationFingerprint(config.prepareCommand) ||
       typeof budget.remaining !== 'number' || !Number.isFinite(budget.remaining) ||
       budget.remaining <= 0 || budget.exhausted !== false) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+  return budget;
 }
 
 export function countPreparationClaims(dir) {
@@ -68,24 +77,32 @@ export function countPreparationClaims(dir) {
 }
 
 export function claimPreparationBudget(config, daily, source, now = Date.now()) {
-  assertPreparationBudget(config, daily, now);
-  const budget = readJson(config.budgetFile);
+  const budget = assertPreparationBudget(config, daily, now);
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(daily.activityId))
+    throw Error('ECONOMIC_ACTIVITY_INVALID');
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(source))
     throw Error('ECONOMIC_SOURCE_INVALID');
   const slots = join(dirname(config.dailyDispatchPath), 'slots');
+  const newSlots = !existsSync(slots);
   mkdirSync(slots, { recursive: true, mode: 0o700 });
   const slot = join(slots, source);
+  const newSlot = !existsSync(slot);
   mkdirSync(slot, { recursive: true, mode: 0o700 });
   for (const path of [slots, slot]) {
     const stat = lstatSync(path);
     if (!stat.isDirectory() || stat.isSymbolicLink() || stat.uid !== process.getuid() ||
         (stat.mode & 0o077)) throw Error('ECONOMIC_SLOT_SCOPE');
   }
+  for (const path of [newSlots && dirname(slots), newSlot && slots].filter(Boolean)) {
+    const fd = openSync(path, 'r');
+    try { fsyncSync(fd); } finally { closeSync(fd); }
+  }
   const claim = join(slot, 'economic-claimed.json');
   const fingerprint = preparationFingerprint(config.prepareCommand);
   if (existsSync(claim)) {
     const prior = readJson(claim);
-    if (prior.mandateId !== daily.mandateId || prior.participantId !== daily.participantId ||
+    if (prior.source !== source || prior.activityId !== daily.activityId ||
+        prior.mandateId !== daily.mandateId || prior.participantId !== daily.participantId ||
         prior.commandFingerprint !== fingerprint) throw Error('ECONOMIC_CLAIM_CHANGED');
     if (!existsSync(join(slot, 'prepared.json'))) throw Error('COGNITIVE_RESULT_UNCERTAIN');
     return 'REUSE_PREPARED';
@@ -95,7 +112,8 @@ export function claimPreparationBudget(config, daily, source, now = Date.now()) 
   if (used >= budget.remaining) throw Error('COGNITIVE_BUDGET_EXHAUSTED');
   const fd = openSync(claim, 'wx', 0o600);
   try {
-    writeFileSync(fd, JSON.stringify({ mandateId: daily.mandateId,
+    writeFileSync(fd, JSON.stringify({ source, activityId: daily.activityId,
+      mandateId: daily.mandateId,
       participantId: daily.participantId, commandFingerprint: fingerprint,
       claimedAt: new Date(now).toISOString() }));
     fsyncSync(fd);
