@@ -436,9 +436,9 @@ test('daily local Codex mode pins the installed Ollama model before claiming inf
     let activations = 0;
     const execute = async () => { activations++; return 'Resultado local.'; };
     assert.equal((await prepareLocalCodexDaily(dir, receipt, intent, execute)).text,
-      'Resultado local.');
+      'Tecnologia declarada: Codex CLI com Ollama/qwen2.5-coder:3b local. Resultado local.');
     assert.equal((await prepareLocalCodexDaily(dir, receipt, intent, execute)).text,
-      'Resultado local.');
+      'Tecnologia declarada: Codex CLI com Ollama/qwen2.5-coder:3b local. Resultado local.');
     assert.equal(activations, 1);
   });
 

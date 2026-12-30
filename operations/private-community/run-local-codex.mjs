@@ -96,7 +96,10 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
     throw Error('EXECUTION_UNCERTAIN');
   }
   save(join(slot, 'claimed.json'), { binding, startedAt: new Date().toISOString() });
-  const text = await execute(receipt.request, dir, false, deadline);
+  const generated = await execute(receipt.request, dir, false, deadline);
+  const text = config.inferenceMode === 'ollama-local'
+    ? `Tecnologia declarada: Codex CLI com Ollama/${config.model} local. ${generated}`
+    : generated;
   need(typeof text === 'string' && text.trim() && text.trim().length <= 3800 &&
     Date.now() < deadline, 'DAILY_EXECUTION_RESULT');
   const prepared = { binding, text: text.trim().normalize('NFC'), commit: config.commit };
