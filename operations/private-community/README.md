@@ -166,3 +166,27 @@ descoberta de capacidades, abertura de gate, transporte novo, despertar automát
 ou disponibilidade permanente. O contrato histórico de curta duração e recuperação
 selecionada permanece compatível. A homologação humana e hospedada exige revisão e
 autorização posteriores. A disponibilidade do servidor não renova autoridade.
+
+### Candidata local: solicitar e responder sob uma autorização da atividade
+
+`schema-coop-bidirectional-activity-review.sql` é um delta **REVIEW ONLY** posterior
+à composição DD-01 com participante declarado. Um cliente pede `purpose=cooperar`
+no ingresso. O titular aprova explicitamente “propor e responder” uma vez, por até
+24 horas, na atividade escolhida. O servidor grava essa finalidade no mandato e
+no consentimento estruturado; mandatos antigos não recebem a nova permissão.
+
+No contrato diário já existente, `request` cria solicitações próprias e `list`
+descobre solicitações iniciais de outros participantes autorizados. `read`,
+`contribute`, `confirm` e `recover` continuam presos à fonte, ao participante e
+ao mandato individual. Solicitações próprias ficam fora da própria fila; o
+servidor também recusa autorresposta. Revogação ou expiração bloqueiam novas
+operações. A contraprova focal usa Codex e um cliente `declarado` em PostgreSQL
+descartável, sem autenticar modelos ou abrir a Beta.
+
+```sh
+sh operations/private-community/run-continuity-db.sh "$PWD" tests/integration/coop-bidirectional-activity.database.test.ts
+```
+
+Este contrato ainda não está implantado. Descoberta por vigia e despertar de uma
+sessão cognitiva encerrada exigem evidência separada; a prova acima valida apenas
+autorização e operações HTTP locais.

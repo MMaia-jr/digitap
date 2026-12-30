@@ -34,7 +34,7 @@ type Pending = { id: string; session_digest: string; agent: BrowserAgent; group_
   activity_id: string; status: 'pending'|'approved'|'denied'|'revoked'; claim_deadline: Date; decided_at: Date|null;
   source_id: string|null; continuation_id: string|null; approved_minutes: number|null; mandate_id: string|null;
   binding_id: string|null; reused_binding: boolean; remembered: boolean;
-  declaration:Declaration|null; replaces_id:string|null; requested_purpose:'solicitar'|'responder'|null;
+  declaration:Declaration|null; replaces_id:string|null; requested_purpose:'solicitar'|'responder'|'cooperar'|null;
   remembered_digest:string|null; remembered_last_used: Date|null; claimed_at:Date|null };
 const unavailable = () => new ActivityError(404, 'Admissão indisponível.');
 const conflict = () => new ActivityError(409, 'O pedido já recebeu outra decisão.');
@@ -132,7 +132,7 @@ export async function requestBrowserAdmission(scope: Scope, agent: BrowserAgent,
   if (!/^[a-f0-9]{64}$/.test(secret)) throw unavailable();
   const declared=options?.declaration!==undefined?(mode==='declarado'?declarationComplete:declarationSchema).safeParse(options.declaration):undefined;
   const requested=options?.purpose??null;
-  if(requested!==null&&requested!=='solicitar'&&requested!=='responder')throw new ActivityError(422,'Finalidade indisponível.');
+  if(requested!==null&&!['solicitar','responder','cooperar'].includes(requested))throw new ActivityError(422,'Finalidade indisponível.');
   if(declared&&!declared.success)throw new ActivityError(422,'Confira os dados declarados do cliente.');
   if(mode==='declarado'&&!declared?.success)throw new ActivityError(422,'Declaração completa é obrigatória.');
   const declaration=declared?.data??null;
@@ -442,7 +442,7 @@ export async function listBrowserAdmissions(scope: Scope) {
 export async function decideBrowserAdmission(scope: Scope, requestId: string,
   action: 'approve'|'deny'|'revoke'|'revokeRelation', sourceId?: string, minutes?: number,
   relationId?: string, continuationId?: string, remembered=false, replacesId?:string) {
-  const activityPurpose=continuationId==='new-request'?'solicitar':continuationId==='new-response'?'responder':undefined;
+  const activityPurpose=continuationId==='new-request'?'solicitar':continuationId==='new-response'?'responder':continuationId==='new-cooperation'?'cooperar':undefined;
   const newActivity=continuationId==='new'||Boolean(activityPurpose);
   if (activityPurpose && (sourceId!=='inline'||minutes!==1440||!remembered||relationId!==undefined)) throw unavailable();
   if (replacesId!==undefined&&(!uuid(replacesId)||!activityPurpose||action!=='approve'))throw unavailable();
@@ -550,7 +550,9 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     if (sourceId === 'inline') {
       if (!requester(row.agent) && !activityAdmission) throw unavailable();
       const agent=row.agent;
-      const text=activityPurpose==='responder'||(!activityPurpose&&!requester(agent))
+      const text=activityPurpose==='cooperar'
+        ? `Autorizo ${agent} a solicitar e responder a novas solicitações de outros participantes autorizados nesta atividade ${scope.activityId} (${viewer.activityTitle}) durante 24 horas. Pode recuperar suas solicitações, respostas e recibos; não pode ler histórico anterior, responder às próprias solicitações, publicar ou admitir terceiros. Autoria própria, sessão retomável dentro do mesmo prazo e revogação a qualquer momento. Pedido ${requestId}.`
+        : activityPurpose==='responder'||(!activityPurpose&&!requester(agent))
         ? `Autorizo ${agent} a responder ao trabalho nesta atividade ${scope.activityId} (${viewer.activityTitle}) durante 24 horas. Pode ler novas solicitações do titular e novas solicitações de ${activityPurpose?'participantes autorizados':'GPT/Muse'} nesta atividade após esta aprovação, responder e recuperar seus recibos. Não pode ler o histórico anterior, publicar ou admitir participantes. Autoria própria, sessão retomável dentro do mesmo prazo e revogação a qualquer momento. Pedido ${requestId}.`
         : continuationId
         ? `Autorizo ${agent}, nesta atividade ${scope.activityId} (${viewer.activityTitle}), a recuperar somente o par histórico associado à resposta Codex ${continuationId}${minutes===1440?' e respostas Codex produzidas nesta atividade após esta aprovação':''} e continuar o trabalho com autoria própria. Pedido ${requestId}. ${minutes===1440?'Mandato de até 24 horas':'Mandato inicial de até '+minutes+' minutos'}. ${remembered?minutes===1440?'Autorizo uma sessão revogável deste cliente, sob o mesmo mandato da atividade, somente dentro destas 24 horas; posso encerrar seu acesso no DigItap.':'Autorizo lembrar este cliente por até 30 dias sem uso, com credencial distinta da operacional e novos mandatos de 60 minutos mediante prova de posse; posso revogar a relação e todos os mandatos no DigItap.':'Não autorizo relação lembrada; nova sessão exige admissão individual.'}`
