@@ -8,7 +8,7 @@ import styles from './CuidarActivityThread.module.css';
 type Load = { kind: 'loading' | 'login' | 'unavailable' | 'ready'; activities: PrivateActivity[] };
 type Entry = { id: string; order: string; kind: string; text: string; author: string; createdAt: string };
 type Thread = { activity: { id: string; title: string; state: string; version: number; projectId: string };
-  entries: Entry[]; older: string | null; conversation: string };
+  entries: Entry[]; older: string | null; conversation: string; decision?: Entry | null };
 
 function when(value: string) {
   const date = new Date(value.replace(' ', 'T').replace(/([+-]\d{2})$/, '$1:00'));
@@ -72,7 +72,8 @@ export function CuidarActivityThread() {
       </div>
       <div className={styles.decision}>
         <h3>Depende de você?</h3>
-        <p>Não foi possível confirmar se há uma decisão sua pendente nesta atividade. Confira a conversa antes de decidir.</p>
+        {thread.decision ? <p>Última decisão registrada por sua conta nesta atividade, em {when(thread.decision.createdAt)}: “{thread.decision.text.length > 280 ? thread.decision.text.slice(0, 280) + '…' : thread.decision.text}”. Isto não confirma se há uma nova decisão pendente.</p>
+          : <p>Não foi possível confirmar se há uma decisão sua pendente nesta atividade. Confira a conversa antes de decidir.</p>}
         <Link className="button" href={thread.conversation}>Conferir a conversa</Link>
       </div>
       <div className={styles.records}>
@@ -91,12 +92,14 @@ export function CuidarActivityThread() {
           Contribuição {entry.id}, ordem {entry.order}, tipo {entry.kind}.{' '}
           <Link href={recordHref(thread.conversation, entry.id)}>Ler registro completo de {entry.author}</Link>
         </li>)}</ul>
+        {thread.decision && <p>Decisão {thread.decision.id}, ordem {thread.decision.order}.{' '}
+          <Link href={recordHref(thread.conversation, thread.decision.id)}>Ler decisão integral</Link></p>}
       </details>
     </>}
     {load.kind === 'ready' && !thread && <>
-      <p><strong>Onde paramos ontem?</strong> Ainda não existe nesta página uma associação por identificador entre Cuidar de Nós e uma atividade autorizada. O texto histórico abaixo não é o último estado da atividade.</p>
-      <p><strong>O que aconteceu enquanto eu estava ausente?</strong> Sem atividade vinculada e referência temporal confirmada, não é possível atribuir eventos a este fio.</p>
-      <p><strong>O que depende da minha decisão?</strong> A avaliação privada da entrega local aparece na seção Decisão. Ela não está vinculada a uma atividade por dado estruturado.</p>
+      <p><strong>Onde paramos ontem?</strong> Não conseguimos confirmar a ligação desta atividade com Cuidar de Nós. O texto histórico abaixo não é o último estado da atividade.</p>
+      <p><strong>O que aconteceu enquanto eu estava ausente?</strong> Sem vínculo e referência temporal confirmados, não é possível atribuir eventos a este fio.</p>
+      <p><strong>O que depende da minha decisão?</strong> Não foi possível confirmar uma pendência nesta atividade. A avaliação local anterior é separada deste fio.</p>
       {load.activities.length > 0 ? <details>
         <summary>Atividades acessíveis à sua conta ({load.activities.length})</summary>
         <p>Estas atividades vêm do serviço autenticado; a lista não afirma que alguma seja Cuidar de Nós.</p>

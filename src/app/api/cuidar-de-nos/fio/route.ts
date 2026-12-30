@@ -23,8 +23,9 @@ export async function GET() {
     }
     const activity = await activities.get(scope.activityId);
     if (activity.projeto_id !== scope.projectId) return reply({ message: 'Fio da atividade indisponível.' }, 404);
-    const thread = await createProjectDiscussion({ groupId: scope.groupId })
-      .read(scope.projectId, undefined, undefined, scope.activityId);
+    const discussion = createProjectDiscussion({ groupId: scope.groupId });
+    const thread = await discussion.read(scope.projectId, undefined, undefined, scope.activityId);
+    const decision = await discussion.latestOwnActivityDecision(scope.projectId, scope.activityId);
     return reply({
       activity: { id: activity.id, title: activity.titulo, state: activity.estado_editorial,
         version: activity.versao_submetida, projectId: scope.projectId },
@@ -32,6 +33,8 @@ export async function GET() {
         text: entry.texto, author: entry.autor, createdAt: entry.criado_em,
         activityId: entry.atividade_id, participant: entry.participant ?? null })),
       older: thread.older,
+      decision: decision ? { id: decision.id, order: decision.ordem, text: decision.texto,
+        author: decision.autor, createdAt: decision.criado_em, activityId: decision.atividade_id } : null,
       conversation: '/dashboard/projetos/' + scope.projectId + '/conversa?grupo=' + scope.groupId
         + '&atividade=' + scope.activityId,
     }, 200);

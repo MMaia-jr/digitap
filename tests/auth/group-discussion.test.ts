@@ -51,6 +51,22 @@ it('pagina pela ordem numérica antes do limite e mantém a fronteira no mesmo c
  expect(result.older).toBe('11');
 });
 
+it('lê a última decisão da própria conta na atividade do grupo sem inferir pelo texto',async()=>{
+ const activity='10000000-0000-4000-8000-000000000008';
+ const decision={id:entry,ordem:'12',tipo:'decisao',texto:'Continuar.',autor:'Titular',
+  criado_em:'2026-12-29T12:00:00Z',atividade_id:activity};
+ query.mockResolvedValueOnce({rows:[viewer]}).mockResolvedValueOnce({rows:[{id:group,nome:'Grupo',membro:false}]})
+  .mockResolvedValueOnce({rows:[decision]});
+ expect(await service(group).latestOwnActivityDecision(project,activity)).toEqual(decision);
+ expect(String(query.mock.calls[2][0])).toContain("atividade_id=$2 and tipo='decisao'");
+ expect(String(query.mock.calls[2][0])).toContain('order by public.comentarios_grupo_privado.ordem desc limit 1');
+ expect(query.mock.calls[2][1]).toEqual([group,activity,account,subject]);
+ query.mockReset().mockResolvedValueOnce({rows:[{...viewer,titular_projeto:false}]})
+  .mockResolvedValueOnce({rows:[{id:group,nome:'Grupo',membro:true}]});
+ await expect(service(group).latestOwnActivityDecision(project,activity)).rejects.toMatchObject({status:404});
+ expect(query).toHaveBeenCalledTimes(2);
+});
+
 it.each(['read','send','recover','saveMemory'] as const)('nega %s a colaborador ainda ativo no projeto após remoção do grupo',async method=>{
  query.mockResolvedValueOnce({rows:[{...viewer,titular_projeto:false}]}).mockResolvedValueOnce({rows:[{id:group,membro:false}]});
  const thread=service(group);

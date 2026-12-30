@@ -154,6 +154,19 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
      entries:entries.reverse(),older:rows.length>50?entries[0].ordem:null};
    });
   },
+  async latestOwnActivityDecision(project:string,activityId:string){
+   if(!grouped||!uuid(activityId))throw missing();
+   return run(project,async(sql,viewer)=>{
+    if(!viewer.titular_projeto)throw missing();
+    const {rows:[entry]}=await sql.query<DiscussionEntry>(`
+     select ${entryColumns} from ${table}
+     where ${audience}=$1 and atividade_id=$2 and tipo='decisao'
+       and autor_conta_id=$3 and autor_sujeito_id=$4
+     order by ${table}.ordem desc limit 1`,
+    [audienceId(project),activityId,viewer.conta_id,viewer.sujeito_id]);
+    return entry??null;
+   });
+  },
   async saveMemory(project:string,value:unknown,expectedScope:string,origin:string){
    if(!value||typeof value!=='object'||Array.isArray(value))throw new ActivityError(422,'Confira a síntese da conversa.');
    const input=value as Record<string,unknown>;
