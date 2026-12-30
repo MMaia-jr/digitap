@@ -36,12 +36,18 @@
       "file": "execution.md",
       "sha256": "ea790bbeeb2ce95b9d92ad66c351cd80189f79ea05bb1c0ed589e25b0637d36e",
       "bytes": 3297
+    },
+    {
+      "file": "execution-responder.md",
+      "sha256": "a278666ed68a0ef6c57c28d4be3bcc7cc14d5102be8a3ce375da6161fd762f70",
+      "bytes": 2782
     }
   ],
-  "note": "Beta homolog only; production/global unchanged; no migration/new candidate; AI Jail harness still not passing.",
+  "note": "Responder mandate request pending; old solicitar request preserved; no mandate/claim; AI Jail harness not passing.",
   "deployment": "dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS",
-  "request_id": "a758f15f-4cf6-45cf-9fb5-eba5650c195b",
-  "stage": "INGRESS_ENABLED_PENDING_APPROVAL_NO_MANDATE_NO_CLAIM",
+  "request_id": "24da1820-1121-4eab-ab16-cb1396a572c2",
+  "stage": "INGRESS_ENABLED_RESPONDER_REQUEST_PENDING_NO_MANDATE_NO_CLAIM",
   "applied_config": "DIGITAP_AGENT_COOP_PILOT=enabled Production; deployment dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS (2b901ce)",
-  "execution_commit": "6dd58a6"
+  "execution_commit": "6dd58a6",
+  "previous_request_id": "a758f15f-4cf6-45cf-9fb5-eba5650c195b"
 }
