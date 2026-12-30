@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+const scratch = '/private/tmp';
+import { join } from 'node:path';
+import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
+import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
+
+const source = '74cbca06-0449-4b28-83a4-af7c5fbac79a';
+const other = '99999999-9999-4999-8999-999999999999';
+const start = '2026-12-30T22:35:21.000Z';
+const end = '2026-12-31T21:05:19.000Z';
+const consent = '2026-12-30T21:05:19.000Z';
+const base = {
+  version: 1, origin: 'https://beta-homolog.digitap.com.br',
+  activityId: 'ed8d9475-d908-439f-8c6f-e36050a6c2b5',
+  projectId: 'ce757e3a-2237-4915-90ce-b852fc395160',
+  groupId: 'da83eb2d-1a0c-4c8f-9a98-1d0f666dbabb',
+  mandateId: 'e9eabc50-1092-47b9-ae6a-f78e716c6eb8',
+  participantId: 'd4a21c1d-b8db-47cd-82c9-3eadffea756a',
+  agent: 'Codex', purpose: 'responder', commit: 'a'.repeat(40),
+  externalInferenceAuthorized: true, startsAt: start, expiresAt: end,
+  consentDecidedAt: consent, expectedSourceId: source,
+};
+
+function setup(extra = {}) {
+  const dir = mkdtempSync(join(scratch, 'dd01-obs-'));
+  chmodSync(dir, 0o700);
+  const daily = { ...base, ...extra };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(daily), { mode: 0o600 });
+  const journal = join(dir, 'journal'); mkdirSync(journal, { mode: 0o700 }); chmodSync(journal, 0o700);
+  const binding = [daily.projectId, daily.groupId, daily.activityId, daily.mandateId,
+    daily.participantId, daily.agent, daily.purpose, Date.parse(daily.startsAt), Date.parse(daily.expiresAt), daily.consentDecidedAt];
+  const store = new StateStore(journal);
+  store.commit({ version: 1, seq: 0, nativeCooperation: {},
+    dailyDispatch: { binding, completed: {}, active: { source, startsAt: Date.parse(start), expiresAt: Date.parse(end), attemptId: null } },
+  }, 'INITIAL');
+  const slots = join(dir, 'slots'); mkdirSync(slots, { mode: 0o700 }); chmodSync(slots, 0o700);
+  const slot = join(slots, source); mkdirSync(slot, { mode: 0o700 }); chmodSync(slot, 0o700);
+  for (const file of ['claimed.json', 'economic-claimed.json', 'execution-observation.json'])
+    writeFileSync(join(slot, file), '{}', { mode: 0o600 });
+  return { dir, daily };
+}
+const client = (grant) => ({
+  async list() { return grant; },
+  async operate() { throw Error('UNEXPECTED_OPERATE'); },
+});
+const grant = (tasks) => ({
+  status: 'OK', projectId: base.projectId, groupId: base.groupId,
+  activityId: base.activityId, mandateId: base.mandateId,
+  participant: { id: base.participantId, client: 'Codex' }, agent: 'Codex', purpose: 'responder',
+  expiresAt: end, tasks,
+});
+
+test('prior active with claim/observation and no prepared is uncertain, no spawn', async () => {
+  const { dir, daily } = setup();
+  let spawned = false;
+  const result = await dispatchDailyBeta(dir, {
+    client: client(grant([{ id: source, createdAt: '2026-12-30T22:00:00.000Z' }])),
+    prepare: () => { spawned = true; throw Error('UNEXPECTED_PREPARE'); },
+    now: () => Date.parse('2026-12-30T23:00:00.000Z'),
+    allowedSourceId: source, attemptId: '11111111-1111-4111-8111-111111111111',
+  });
+  assert.equal(result.status, 'TICK_UNCERTAIN');
+  assert.equal(spawned, false);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('prior active different from authorized source is blocked before spawn', async () => {
+  const { dir, daily } = setup();
+  let spawned = false;
+  const result = await dispatchDailyBeta(dir, {
+    client: client(grant([{ id: source, createdAt: '2026-12-30T22:00:00.000Z' }, { id: other, createdAt: '2026-12-30T22:00:00.000Z' }])),
+    prepare: () => { spawned = true; throw Error('UNEXPECTED_PREPARE'); },
+    now: () => Date.parse('2026-12-30T23:00:00.000Z'),
+    allowedSourceId: other, attemptId: '22222222-2222-4222-8222-222222222222',
+  });
+  assert.equal(result.status, 'ACTIVE_SOURCE_MISMATCH');
+  assert.equal(spawned, false);
+  rmSync(dir, { recursive: true, force: true });
+});

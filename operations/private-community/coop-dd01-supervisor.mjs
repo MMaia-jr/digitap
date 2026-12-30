@@ -78,13 +78,19 @@ export function supervisorDecision({ now, daily, budget, state, claimed, executo
   return 'READY';
 }
 
-function record(path, status) {
-  const prior = existsSync(path) ? privateJson(path) : null;
-  if (prior?.status === status) return;
+function record(path, status, extra = {}) {
   const temp = path + '.' + randomUUID() + '.tmp';
-  writeFileSync(temp, JSON.stringify({ status, at: new Date().toISOString() }),
+  writeFileSync(temp, JSON.stringify({ status, at: new Date().toISOString(), ...extra }),
     { flag: 'wx', mode: 0o600 });
   renameSync(temp, path);
+}
+function slotUncertain(dir, source, completed) {
+  if (!source) return false;
+  const slot = join(dir, 'slots', source);
+  const claim = existsSync(join(slot, 'claimed.json')) || existsSync(join(slot, 'economic-claimed.json'));
+  const observation = existsSync(join(slot, 'execution-observation.json'));
+  const prepared = existsSync(join(slot, 'prepared.json'));
+  return (claim || observation) && !prepared && !completed?.[source];
 }
 
 export function supervise(configPath, now = Date.now()) {
@@ -100,16 +106,27 @@ export function supervise(configPath, now = Date.now()) {
     dirname(config.dailyDispatchPath) === dirname(config.statusFile), 'SUPERVISOR_SOURCE');
   const dir = dirname(config.dailyDispatchPath);
   const store = new StateStore(join(dir, 'journal'));
+  const attemptId = randomUUID();
+  const supervisorPid = process.pid;
+  const supervisorPpid = process.ppid;
+  const startedAt = new Date().toISOString();
   let status;
   const unlock = store.lock('supervisor.lock');
   try {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
     const state = store.read();
-    status = supervisorDecision({ now, daily, budget,
-      state: { ...state, preparationClaims: countPreparationClaims(dir) },
-      executorQualified: config.executorQualified,
-      claimed: daily.expectedSourceId !== undefined &&
-        existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json')) });
+    const activeSource = daily.expectedSourceId ?? state.dailyDispatch?.active?.source;
+    const claimed = daily.expectedSourceId !== undefined &&
+      existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json'));
+    if ((claimed || state.dailyDispatch?.active) &&
+        slotUncertain(dir, activeSource, state.dailyDispatch?.completed)) {
+      status = 'DORMANT_UNCERTAIN';
+    } else {
+      status = supervisorDecision({ now, daily, budget,
+        state: { ...state, preparationClaims: countPreparationClaims(dir) },
+        executorQualified: config.executorQualified,
+        claimed });
+    }
     if (status === 'READY' || status === 'READY_RESERVED') {
       try { assertPreparationBudget(privateJson(config.tickConfigPath), daily, now); }
       catch { status = 'DORMANT_NO_BUDGET'; }
@@ -117,16 +134,42 @@ export function supervise(configPath, now = Date.now()) {
     if (status === 'READY' || status === 'READY_RESERVED') {
       const tick = spawnSync('/usr/local/bin/node', [
         new URL('./coop-dd01-tick.mjs', import.meta.url).pathname,
-        '--config', config.tickConfigPath], { timeout: 180000, encoding: 'utf8', maxBuffer: 65536 });
-      status = tick.status === 0 ? 'TICK_FINISHED' : 'TICK_UNCERTAIN';
+        '--config', config.tickConfigPath,
+        '--attempt-id', attemptId,
+        '--supervisor-pid', String(supervisorPid),
+        '--supervisor-ppid', String(supervisorPpid),
+        '--job-label', config.label], { timeout: 180000, encoding: 'utf8', maxBuffer: 65536,
+        env: { ...process.env, DIGITAP_ATTEMPT_ID: attemptId,
+          DIGITAP_SUPERVISOR_PID: String(supervisorPid),
+          DIGITAP_SUPERVISOR_PPID: String(supervisorPpid),
+          DIGITAP_JOB_LABEL: config.label } });
+      if (tick.status !== 0) status = 'TICK_UNCERTAIN';
+      else {
+        const resultPath = privateJson(config.tickConfigPath).resultFile;
+        const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
+        status = result?.status === 'TICK_UNCERTAIN' ? 'DORMANT_UNCERTAIN' : 'TICK_FINISHED';
+      }
     } else if (status !== 'MANDATE_EXPIRED' && status !== 'DORMANT_TERMINAL') {
       const tick = spawnSync('/usr/local/bin/node', [
         new URL('./coop-dd01-tick.mjs', import.meta.url).pathname,
-        '--config', config.tickConfigPath, '--discover-only'], { timeout: 180000, encoding: 'utf8', maxBuffer: 65536 });
+        '--config', config.tickConfigPath, '--discover-only',
+        '--attempt-id', attemptId,
+        '--supervisor-pid', String(supervisorPid),
+        '--supervisor-ppid', String(supervisorPpid),
+        '--job-label', config.label], { timeout: 180000, encoding: 'utf8', maxBuffer: 65536,
+        env: { ...process.env, DIGITAP_ATTEMPT_ID: attemptId,
+          DIGITAP_SUPERVISOR_PID: String(supervisorPid),
+          DIGITAP_SUPERVISOR_PPID: String(supervisorPpid),
+          DIGITAP_JOB_LABEL: config.label } });
       if (tick.status === 0) status = 'DISCOVERY_FINISHED';
       else status = 'DORMANT_DISCOVERY_UNCERTAIN';
     }
-    record(config.statusFile, status);
+    record(config.statusFile, status, {
+      attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
+      resultStatus: existsSync(privateJson(config.tickConfigPath).resultFile)
+        ? JSON.parse(readFileSync(privateJson(config.tickConfigPath).resultFile, 'utf8')).status ?? null
+        : null,
+    });
   } finally { unlock(); }
   if (status === 'MANDATE_EXPIRED') {
     spawnSync('/bin/launchctl', ['bootout', `gui/${process.getuid()}/${config.label}`],
