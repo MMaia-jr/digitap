@@ -125,6 +125,7 @@ export function claimPreparationBudget(config, daily, source, now = Date.now()) 
 
 async function main() {
 const configPath = arg('config');
+const discoverOnly = arg('discover-only') === true;
 if (!configPath || !isAbsolute(configPath)) {
   console.error('TICK_CONFIG_REQUIRED');
   process.exit(2);
@@ -168,7 +169,7 @@ const finish = (result) => {
   process.exit(0);
 };
 
-if (budgetExhausted) {
+if (budgetExhausted && !discoverOnly) {
   finish({
     ...base,
     status: 'BUDGET_EXHAUSTED',
@@ -236,7 +237,7 @@ const prepare = (receipt, intent) => {
 
 let result;
 try {
-  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now() });
+  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(), discoverOnly });
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {

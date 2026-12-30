@@ -71,7 +71,7 @@ export async function dispatchBeta(dir, { transport = fetch, execute, now = Date
 }
 
 /** One daily tick. The client owns its cookie; the dispatcher owns task selection. */
-export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now } = {}) {
+export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, discoverOnly = false } = {}) {
   prepare ??= (receipt, intent) => prepareLocalCodexDaily(dir, receipt, intent);
   need(client && typeof client.list === 'function' && typeof client.operate === 'function' &&
     typeof prepare === 'function', 'DAILY_PORT');
@@ -154,6 +154,9 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
     }
   } finally { unlock(); }
   if (!tasks.some(task => task.id === selected.source)) return { status: 'TASK_NOT_ELIGIBLE' };
+  if (discoverOnly) {
+    return { status: 'DISCOVERED', source: selected.source, binding, active: selected, entryId: null };
+  }
   const scope = { contract: 'daily-activity-v1', request: selected.source,
     activity: config.activityId, project: config.projectId,
     group: config.groupId, startsAt: selected.startsAt, expiresAt: selected.expiresAt,
