@@ -91,6 +91,11 @@ def reconcile_original(config):
     with client.session_custody(config):
         state_path = Path(config['state'])
         state = json.loads(client.private(state_path).read_text())
+        identity = {'origin': config['origin'], 'agent': config['agent'], 'purpose': config['purpose']}
+        fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True,
+            ensure_ascii=False).encode()).hexdigest()
+        if state.get('fingerprint') != fingerprint:
+            raise ValueError('ORIGINAL_IDENTITY_MISMATCH')
         if state.get('stage') != 'pending' or not client.UUID.fullmatch(state.get('request_id', '')):
             raise ValueError('ORIGINAL_REQUEST_REQUIRED')
         probe = state_path.with_name('probe-cookies-' + uuid.uuid4().hex + '.txt')
@@ -209,6 +214,17 @@ class OriginalRequestRecoveryTest(unittest.TestCase):
         self.assertEqual(state_path.read_bytes(), original_state)
         self.assertEqual(cookie_path.read_bytes(), original_cookie)
         self.assertEqual(self.server.actions, ['get'])
+
+    def test_identity_mismatch_refuses_before_any_http_or_state_change(self):
+        state_path = Path(self.config['state'])
+        state = json.loads(state_path.read_text())
+        state['fingerprint'] = 'f' * 64
+        state_path.write_text(json.dumps(state))
+        before = state_path.read_bytes()
+        with self.assertRaisesRegex(ValueError, 'ORIGINAL_IDENTITY_MISMATCH'):
+            reconcile_original(self.config)
+        self.assertEqual(state_path.read_bytes(), before)
+        self.assertEqual(self.server.actions, [])
 
 
 if __name__ == '__main__':
