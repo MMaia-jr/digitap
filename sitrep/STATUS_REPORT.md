@@ -1,3 +1,7 @@
+## Dia 2 — primeiro envio humano é comentário, não decisão (30/12/2026 10h48 BRT)
+
+POST real e recuperação após novo login relatada; banco confirma ID `cf56bbd9-07d5-4629-8428-b0a92108f1ac`, porém `tipo=comentario`, sem atividade vinculada. Dia 2 permanece **PARTIAL** até novo registro do tipo decisão com vínculo e readback. Acionamento Astra↔Hermes **BLOCKED** no escopo atual: vigia PR50 não carregado/filtro antigo, tick inativo, zero mandatos vigentes reivindicados e gate fechado. [Close](CARD_VIVO_CLOSE.md#dia-2--reconciliação-do-primeiro-registro-humano-e-acionamento-30-dez-2026-10h48-brt).
+
 ## Dia 2 — Beta focal implantada, aceite humano pendente (30/12/2026 10h41 BRT)
 
 Hermes PASS técnico; `2b901ce` em `dpl_DzAWjeqvnk8bq5yKPAZSMCowMVoT` READY no alias canônico. Rollback `dpl_2VgiM5EqZFiHb7CKjWVaLznmUqog` preservado. HTTP login 200, fio e ingresso anônimos 401; gate fechado. Decisão real do titular, readback por nova sessão e revisão da evidência ainda pendentes. Classificação Dia 2 **PARTIAL**; [Engineering Close](CARD_VIVO_CLOSE.md#dia-2--implantação-técnica-na-beta-30-dez-2026-10h41-brt).
