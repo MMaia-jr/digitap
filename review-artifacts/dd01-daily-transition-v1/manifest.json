@@ -153,5 +153,20 @@
     "codexInference": "BLOCKED_NO_BUDGET_AND_E7",
     "claimedDirectorySyncCommit": "8926c7b",
     "affectedTests": "3/3 PASS"
+  },
+  "e7e8Focal": {
+    "diaZeroRevision12": "1fe4681",
+    "sandboxCommit": "14bb626984eb17cc029a9cdc25253cb5186124f2",
+    "budgetCorrectionCommit": "77812e56959905b511b0715d8ec597555dc83191",
+    "classification": "PARTIAL_E7_REAL_INFERENCE_UNPROVEN_NO_ACTIVE_BUDGET",
+    "cognitiveActivations": 0,
+    "hostedMutations": 0,
+    "sha256": {
+      "operations/private-community/coop-dd01-tick.mjs": "4a157b6723128c0925917d8b0694c7b909fb546a5a695a34d74e61e9ba7a0ccf",
+      "operations/private-community/coop-dd01-supervisor.mjs": "cf25d52bf68eb59fa2abeaaa9854c7f9ad8d2d3a3b6e5fa07b4d0be1eaa6b164",
+      "operations/private-community/run-local-codex.mjs": "81a4e943d7d95e3b9827f61e0603a31aee1dd235bc7e1ad194e1e424ab2943e2",
+      "tests/auth/coop-dispatch-beta.test.mjs": "8db2925f37562e5debcaf155d893b48cb440e425f7ba8b4034a38989c52dd502",
+      "tests/auth/coop-dd01-codex-prepare-cli.test.mjs": "a16b80dc8e16c4cc48cf1d4a63222ca51533640a64c9200901a316b7a1e6bc09"
+    }
   }
 }

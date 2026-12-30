@@ -642,3 +642,7 @@ Fonte GPT nova `483434e2…` passou a ser elegível e foi lida por Codex. Uma co
 GPT confirmou a recuperação da contribuição Codex e de uma Muse/TxAI por `list/read` individuais HTTP 200 (PR #50 #8234841151); `recover` bilateral retornou 409 para múltiplas respostas. Acionamento autônomo e E7 permanecem pendentes.
 
 Cliente HTTP retomado com correlação do cookie originador e mandato Codex vigente; contraprovas focais PASS. Executor local Codex/Ollama sob AI Jail concluiu prova isolada, mas wake por demanda ainda não demonstrado. Fonte retificadora elegível `9278539f…` pinada com orçamento de uma ativação; fonte anterior `661a4bec…` inválida por SHA incorreto, preservada e excluída. Preparação local `launchd` aguarda armamento; GPT pós-repouso bloqueado por ausência de gatilho autenticado e custódia própria acessível.
+
+## DD-01 — orçamento por fonte e isolamento local focal, 30/12/2026
+
+E7: temporário alheio antes legível (RED), agora negado; CLI 0.174.0 inicia sem inferência e loopback Ollama continua acessível. E8: reserva exclusiva de uma ativação por fonte antes do CLI, com recusa de retry incerto e segunda fonte; teste focal PASS. A correção de lease foi publicada em `77812e5` antes de uso real. Supervisor `launchd` segue em repouso sem budget e `executorQualified=false`; GPT wake/readback focal anterior preservado, automação pausada. Ciclo cotidiano cognitivo **PARTIAL**, sem custo ou mudança hospedada. [HANDOFF](HANDOFF.md).
