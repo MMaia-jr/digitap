@@ -28,7 +28,20 @@
       "file": "evidence.md",
       "sha256": "0019432570dcbc3b48e93ae0e1990ed10e4b20d4c7abd39b1d797f84d1f3fac9",
       "bytes": 1589
+    },
+    {
+      "file": "rollback.md",
+      "sha256": "c12c638ceafbe79f639629e88c114d775f8e05206962e7c45ff69933bd623051",
+      "bytes": 1925
+    },
+    {
+      "file": "execution.md",
+      "sha256": "ea790bbeeb2ce95b9d92ad66c351cd80189f79ea05bb1c0ed589e25b0637d36e",
+      "bytes": 3297
     }
   ],
-  "note": "Read-only inspection; no Beta/production change; harness timeout unresolved."
+  "note": "Beta homolog only; production/global unchanged; no migration/new candidate; AI Jail harness still not passing.",
+  "deployment": "dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS",
+  "request_id": "a758f15f-4cf6-45cf-9fb5-eba5650c195b",
+  "stage": "INGRESS_ENABLED_PENDING_APPROVAL_NO_MANDATE_NO_CLAIM"
 }
