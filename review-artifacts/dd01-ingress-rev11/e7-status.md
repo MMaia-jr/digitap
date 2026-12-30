@@ -36,3 +36,13 @@ Hermes 1.1.2 neste ambiente não honra `HOME`/perfil isolado no harness; resolve
 - Prioridade Hermes: E7 apenas. Cliente `550b281` preservado; não executei demanda Astra, não criei demanda, não claim hospedado, sem custo/Beta/deploy/migration.
 - AI Jail continua não comprovado; `HERMES_PROFILE_ROUTING_UNVERIFIED` mantida.
 - Decisão reservada mínima: permitir reconfiguração local do Ollama para contexto 262k e forçar o gateway ao perfil `dd01-cycle-...` (sem custo, sem produção), ou corrigir o roteamento de perfil do gateway. Sem isso, não há prova de execução sob AI Jail.
+
+
+## 19:xx — perímetro isolado/fresh e contexto mínimo
+
+- Perfil isolado `dd01-cycle...` em home temporário: `qwen3:4b`, ollama, `ollama_num_ctx: 65536` (mínimo 64k, não 262k). Sem alteração do Ollama compartilhado.
+- Gateway isolado `20983` está ativo, `session_store: ok`, servindo `default` + `dd01-cycle...`; log mostra contexto aquecido em 256k, não 64k/4096.
+- `ollama ps`: qwen3:4b ainda carrega CONTEXT 4096. Sessão nova `-c e7-fresh3 --create-if-missing` falha com `conversation has grown too long` apesar de 1 mensagem — mismatch de contexto/roteamento de perfil, não custo ou modelo ausente.
+- Harness continua ETIMEDOUT sem proof; AI Jail não comprovado; `HERMES_PROFILE_ROUTING_UNVERIFIED` mantida.
+- Cliente `550b281` e prioridade Astra preservados; sem claim hospedado, custo, Beta/deploy/migration/gate.
+- Decisão reservada mínima: aplicar `num_ctx` 64k ao modelo qwen3:4b em tag/modelfile do executor (não 262k, não Ollama global) e forçar o gateway ao perfil `dd01-cycle...`; efeito local/reversível; sem produção/custo.
