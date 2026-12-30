@@ -1066,3 +1066,8 @@ Novo teste integrado `coop-dd01-wake-integration` 1/1 PASS, wall 24.309 s, 13 li
 ## Checkpoint 30/12/2026 — despertar Hermes
 
 Branch `candidate/astra-card-vivo-integration-20261229`; base funcional `985cc1d` + `40d8d3c`; Close em `sitrep/CARD_VIVO_CLOSE.md`. Hermes CLI com perfil DD-01 e Ollama `qwen3:4b` retornou inferência local em sessão distinta (exit 0, 66,98 s), acionada manualmente. Sem job de despertar ativo, mandato hospedado, contribuição ou recibo DigItap. `dd01-cognitive-prepare.mjs` permanece bloqueado por contexto/modelo e HOME isolado; preservar `HERMES_PROFILE_ROUTING_UNVERIFIED`. Próximo ato: ajuste focal desse adaptador, prova de saída final segura e posterior ciclo sob autoridade legítima. Sem Beta/deploy nesta rodada.
+
+
+## Next action — 30/12/2026 (after 7ca444d)
+
+Observability delta implemented on Hermes branch: attempt ID supervisor→tick→runner, PID/PPID/job/SHA/profile/command fingerprint/thread/turn/exit/signal/error metadata; dispatch validates prior.active and blocks uncertain claim/observation without prepared/completion; focused tests 2/2. No inference/retry; prior 74 claim/journal/budget preserved. Next exact action: Astra/GPT review/merge this delta; future separately authorized activation with E7/E8 and a new economic unit; no autonomous wake claim.
