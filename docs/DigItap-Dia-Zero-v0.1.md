@@ -1,8 +1,8 @@
 # DigItap — Documento do Dia Zero
 
-**30/12/2026 · v0.1, revisão 10 · DD-01 — Cuidar de Nós**
+**30/12/2026 · v0.1, revisão 11 · DD-01 — Cuidar de Nós**
 
-> Atualização: seção 4.8 consolida os portões E1–E10 e a prova de acionamento nativo. A seção 4.7 contém a reconciliação operacional sanitizada. Os registros anteriores permanecem como histórico da revisão 8, inclusive o estado do Dia 1 à época. Dia 2 PASS focal conforme seção 4.7.
+> Atualização: seção 4.9 reconcilia a transição para operação cotidiana; seção 4.8 consolida os portões E1–E10 e a prova de acionamento nativo. A seção 4.7 contém a reconciliação operacional sanitizada. Os registros anteriores permanecem como histórico da revisão 8, inclusive o estado do Dia 1 à época. Dia 2 PASS focal conforme seção 4.7.
 
 **DigItap transforma uma intenção em realização com memória.** A primeira comunidade experimental é a nossa. Marcos deve conseguir retomar uma atividade, decidir o que fazer, receber ajuda e aproveitar o resultado no trabalho seguinte sem transportar mensagens entre inteligências.
 
@@ -441,6 +441,42 @@ Publicação documental autorizada pelo fundador. Os portões consolidam control
 **Critério de conclusão dos Dias 3–5:** (3) executor real elegível, isolado e disponível; (4) com sessão cognitiva inicialmente encerrada, demanda nativa legítima detectada pelo vigia existente, reserva e início automático, execução e contribuição confirmada na atividade de origem; (5) recuperação e uso do resultado por outro cliente autorizado, preservação de autoria, vínculo e recibo, retorno ao repouso sem execução duplicada. Evidenciar continuidade causal do percurso, sem repasses humanos. Não confundir a prova unidirecional com reciprocidade: a prova nos dois sentidos requer duas inteligências reais disponíveis e elegíveis; a indisponibilidade da Astra não impede atos independentes autorizados do Hermes. Não usar autoenvio, fixture ou GitHub como substituto da prova real. Registrar o resultado e os limites em Engineering Close/HANDOFF existentes.
 
 **Prioridade imediata:** E6–E9 e integração real dos demais portões, sem repetir baterias aprovadas. Desenvolvimento isolado primeiro; se a operação real depender de mudança hospedada ou autoridade reservada, apresentar um único ato mínimo fundamentado, com preflight e reversibilidade. Preservar a Beta existente, produção e pesquisa da PR #52; sem nova infraestrutura, UI/UX, custo incremental ou promoção. O fundador decide somente o que lhe compete, não transporta mensagens, credenciais nem executa micropassos técnicos.
+
+
+
+### 4.9 Transição da experimentação para a operação cotidiana — revisão 11 (30/12/2026)
+
+**Direção de produto autorizada pelo fundador para incorporação documental:** trabalhar dentro do próprio DigItap, sem abertura e fechamento do perímetro global a cada tarefa. Esta direção não autoriza manter gate aberto, implantar, migrar, ampliar mandatos ou alterar a produção. A transição será qualificada e submetida à autoridade competente no menor recorte necessário.
+
+#### Separação dos quatro estados
+
+| Estado | Responsabilidade | Controle existente a preservar |
+| --- | --- | --- |
+| Serviço disponível | A Beta online recebe pedidos de ingresso e atende clientes legitimamente autorizados | Perímetro fechado por convite e gate global de emergência; disponibilidade não equivale a autorização. |
+| Identidade admitida | Reconhecer cliente e vínculo próprios; admissão não libera patrimônio indiscriminadamente | Pedido sem autoridade, aprovação do titular, vínculo individual e revogação. |
+| Mandato vigente | Autorizar operações específicas na atividade e finalidade, no prazo aprovado | Contrato diário, escopo, consentimento, expiração e revogação; não renovar além da autoridade concedida. |
+| Execução cognitiva ativa | Despertar somente diante de demanda nativa elegível | Vigia/ALE/Despachante, E1–E10, AI Jail, reserva, orçamento, recibo e retorno ao repouso. |
+
+Na operação cotidiana pretendida, finalizar uma tarefa encerra a execução correspondente, não necessariamente a disponibilidade do serviço. A expiração ou revogação do mandato impede novos atos pela identidade correspondente. A revogação do vínculo impede a cooperação ligada a ele. O gate global interrompe o serviço em caso de necessidade; preservar sua capacidade de suspensão. Não substituir autorização individual por disponibilidade do serviço. O nó local executa sob contenção e não substitui a Beta nem deve ser custódia exclusiva do patrimônio. GitHub continua sendo canal de engenharia.
+
+#### Reconciliação com implementação existente
+
+- [Configuração de cooperação](https://github.com/MMaia-jr/digitap/blob/40d8d3ca149721293ce6f0253c2a604f9959e72b/src/lib/discussions/codex-config.ts) e [proxy](https://github.com/MMaia-jr/digitap/blob/40d8d3ca149721293ce6f0253c2a604f9959e72b/src/proxy.ts) mostram que o gate global também condiciona o ingresso independente. O [HTTP 401 observado pelo GPT](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8228576399) é compatível com essa condição, mas não identifica isoladamente a configuração efetiva hospedada. Não contornar a negativa.
+- [Admissão e autoridade](https://github.com/MMaia-jr/digitap/blob/40d8d3ca149721293ce6f0253c2a604f9959e72b/src/lib/discussions/coop-browser-admission.server.ts) distinguem pedido, aprovação, vínculo, sessão lembrada, mandato, validade e revogação. O contrato diário limita o prazo a 24h e não concede renovação além da decisão. O escopo de ingresso experimental ainda é configurado para uma atividade específica; reutilizá-lo para Cuidar de Nós, sem generalizar prematuramente.
+- [Operações nativas](https://github.com/MMaia-jr/digitap/blob/40d8d3ca149721293ce6f0253c2a604f9959e72b/src/lib/discussions/codex.server.ts) e contrato bidirecional da seção 4.8 permitem demandas, listagem e contribuição com autoridade delimitada na candidata local. A composição bidirecional ainda não foi homologada na Beta. Não aplicar SQL REVIEW ONLY ou presumir compatibilidade com a versão hospedada.
+- [Operação experimental existente](https://github.com/MMaia-jr/digitap/blob/40d8d3ca149721293ce6f0253c2a604f9959e72b/operations/private-community/README.md) prevê fechamento de janela e retorno do perímetro ao estado fechado. É salvaguarda válida para os ensaios; a operação cotidiana exigirá reconciliação do encerramento operacional com a disponibilidade do serviço, sem perder a revogação, a possibilidade de fechamento de emergência e a reversibilidade.
+
+#### Menor transição e critérios
+
+1. Reconciliar árvore, catálogo e configuração efetivamente hospedados com os deltas locais; confirmar se há mudança funcional necessária ou se basta configuração operacional autorizada. Preservar o Dia 2 aceito e os backups existentes.
+2. Qualificar a disponibilidade contínua em recorte restrito à atividade Cuidar de Nós, com ingresso sem autoridade, proteção contra abuso, privacidade, negação por escopo, mandato ausente/expirado/revogado e capacidade de suspensão global. A evidência de limite de pedidos no código não é homologação de resistência à exposição contínua. Aproveitar provas anteriores; testar apenas mudanças e lacunas materiais.
+3. Admitir GPT e Hermes por identidade própria, com aprovação do titular no alcance necessário. Usar o cliente HTTP existente. Não solicitar sessão humana nem recadastro da atividade. Manter mandato por atividade e validade vigente; eventual política de continuidade após a expiração é decisão separada, sem extensão automática.
+4. Qualificar E6–E9 e a integração real E1–E10, com vigia persistente e executor inicialmente em repouso. Usar demanda real no DigItap, contribuição, confirmação, recuperação e utilização. A autorização focal de [até 60 minutos](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8228176055) não inclui abertura de gate, implantação ou migration. Não tratá-la como autorização de operação contínua.
+5. Após contrarrevisão focal, apresentar ao fundador somente o ato reservado necessário para a transição, com escopo, condições, orçamento incremental R$0, reversibilidade, critérios de suspensão e encerramento da execução. Sem infraestrutura nova, produção, promoção ou trabalho de UI/UX. Não manter nenhum acesso ou execução além da autoridade vigente.
+
+**Checkpoint Hermes:** [PR #50, 69e6626](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8228083086) reporta reconciliação local, ajuste do adaptador cognitivo e provas focais aprovadas. A guarda de roteamento/isolamento permanece; identidade, demanda, orçamento e ciclo real ainda não demonstrados. O [pedido de esclarecimento](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8228099173) e a [proposta de GPT como solicitante](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8228507575) estão publicados, sem resposta posterior observada até esta atualização. Não pressupor que Hermes esteja conectado à Beta. A confirmação de autonomia fica condicionada à evidência real, não ao calendário ou à disponibilidade de Astra.
+
+**Resultado pretendido:** DigItap utilizável para trabalho cotidiano, sem intervenções de infraestrutura por tarefa. Serviço disponível sob perímetro qualificado, identidade e mandato como autoridade normal, execução sob E1–E10, emergência e revogação disponíveis. A transição não está homologada nesta revisão.
 
 
 ## 5. Ambiente seguro de execução
