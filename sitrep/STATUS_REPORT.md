@@ -1,3 +1,7 @@
+## Dias 3–5 · preflight independente, 30/12/2026 12h02 BRT
+
+Dia 2 PASS preservado. Hermes comprovou sessão nova separada e AI Jail/cwd para Codex real; CLI Hermes isolado ainda não comprovado. Watchdog `a2899da` contrarrevisado 8/8 PASS. Candidata Beta `2b901ce` limpa; alias `dpl_DzAW…` READY/gate-off; planos Vercel Hobby e Supabase Free, mandatos vigentes 0, 49 registros da atividade. Gate-on exige novo deployment, ainda não autorizado. Dia 3 PARTIAL; Dias 4–5 BLOCKED sem demanda/acionamento/contribuição/reúso reais. Nenhuma alteração hospedada nem inferência nesta retomada. [Preflight e próximos atos](HANDOFF.md).
+
 ## MVP Dias 3–5 · fronteira operacional, 30/12/2026
 
 Dia 2 PASS preservado. Dia 3 PARTIAL: ALE/Despachante/Journal e invocação do tick pelo vigia existem; correção local do deployment fechado do watchdog RED→PASS 1/1. Vigia operacional fechado, sem configuração diária; não há mandato vigente comprovado, perfil Hermes isolado nem orçamento de inferência carregado. Dias 4–5 BLOCKED para operação real: zero acionamentos cognitivos, contribuições ou reutilizações novos nesta retomada. Beta segue gate-off, sem alteração hospedada. A autorização condicionada do fundador exclui deploy, e nenhum deployment gate-on atual foi identificado e qualificado. Evidência e próximo ato em [HANDOFF](HANDOFF.md).
