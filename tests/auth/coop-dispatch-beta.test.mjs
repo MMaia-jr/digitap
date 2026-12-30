@@ -521,7 +521,7 @@ test('daily discovery skips journaled work and pre-consent sources', async () =>
   const state = store.read();
   const binding = [config.projectId, config.groupId, config.activityId, config.mandateId,
     config.participantId, config.agent, config.purpose,
-    Date.parse(config.startsAt), Date.parse(config.expiresAt)];
+    Date.parse(config.startsAt), Date.parse(config.expiresAt), config.consentDecidedAt];
   store.commit({ ...state, dailyDispatch: { binding, completed: {},
     excluded: { [requestId]: 'PRIOR_WORK' }, active: null } }, 'DAILY_BASELINE_SEEDED');
   const supervisorPath = join(dir, 'dynamic-supervisor.json');
@@ -542,6 +542,11 @@ test('daily discovery skips journaled work and pre-consent sources', async () =>
   assert.equal(store.read().dailyDispatch.excluded[requestId], 'PRIOR_WORK');
   assert.equal(store.read().dailyDispatch.completed[requestId], undefined);
   assert.equal(store.read().dailyDispatch.completed[earlier], undefined);
+  config.consentDecidedAt = new Date(0).toISOString();
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  await assert.rejects(dispatchDailyBeta(dir, { client,
+    prepare: async () => assert.fail('changed consent must not prepare') }),
+  /DAILY_BINDING_CHANGED/);
 });
 
 test('nested daily executor cannot read its parent custody',
