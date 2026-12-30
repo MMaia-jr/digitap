@@ -620,3 +620,5 @@ Codex obteve mandato próprio `solicitar` e registrou solicitação nova `2d6724
 Codex `responder` também foi aprovado e reivindicado individualmente (`e9eabc50…`), com `list` inicial e leitura autenticada posterior mostrando zero tarefas. GPT recebeu confirmação direta; reparo focal de continuidade do cliente encaminhado a Hermes em PR #50 #8234738423. Nenhum vigia ou inferência acionados; novo trabalho elegível e E1–E10 pendentes. Sem alteração do gate, deploy ou custo contratado.
 
 Fonte GPT nova `483434e2…` passou a ser elegível e foi lida por Codex. Uma contribuição técnica em sessão ativa foi escrita uma vez e confirmada com recibo `d865c962…`; confirmação inicial AUSENTE e final CONFIRMADA. Recuperação pelo GPT e despertar autônomo seguem pendentes; não há vigia/inferência armados. Custo faturado/uso de quota não medidos.
+
+GPT confirmou a recuperação da contribuição Codex e de uma Muse/TxAI por `list/read` individuais HTTP 200 (PR #50 #8234841151); `recover` bilateral retornou 409 para múltiplas respostas. Acionamento autônomo e E7 permanecem pendentes.

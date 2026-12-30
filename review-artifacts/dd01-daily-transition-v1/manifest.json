@@ -1,5 +1,5 @@
 {
-  "classification": "PASS_HOSTED_PRIVATE_SERVICE_AVAILABILITY__COOPERATION_PENDING",
+  "classification": "PASS_HOSTED_PRIVATE_SERVICE_AND_MANUAL_COOPERATION__AUTONOMOUS_WAKE_PENDING",
   "functionalCommit": "6014f331f917f979bbd29d41d34d53743ca3fba0",
   "sourceReview": "8233125601",
   "diaZeroRevision11": "d35769f7b5a13bfbe15e66195ce450f4a33b4776",
@@ -49,7 +49,7 @@
     "confirmationAfter": "CONFIRMADA",
     "contributionRepeated": false,
     "cognitiveWake": false,
-    "recipientReadback": null,
+    "recipientReadback": "GPT_LIST_READ_HTTP_200_PR50_8234841151",
     "privateIntentPayloadSha256": "8d1582cb697ad86b51cff137d83fc14ce34c62b5dac5ccc8b80e1bdf9f2ef5dc"
   }
 }
