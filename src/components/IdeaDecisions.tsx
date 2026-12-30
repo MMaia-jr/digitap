@@ -4,11 +4,6 @@ import { useState, type FormEvent } from 'react';
 import { decisionStates, decisionState, type DecisionHistory, type DecisionState } from '../lib/ideas/decisions';
 import type { IdeaView } from '../lib/ideas/service.server';
 
-function newDecisionKey() {
-  const random = globalThis.crypto?.randomUUID?.() ?? Math.random().toString(16).slice(2);
-  return random.replace(/-/g, '').slice(0, 12);
-}
-
 export function IdeaDecisions({ idea, onConfirmed }: { idea: IdeaView; onConfirmed: (idea: IdeaView) => void }) {
   const [report, setReport] = useState<DecisionHistory | null>(null);
   const [key, setKey] = useState('');
@@ -32,25 +27,17 @@ export function IdeaDecisions({ idea, onConfirmed }: { idea: IdeaView; onConfirm
     finally { setWorking(false); }
   }
 
-  const decisionStatesLabel = {
-    DEFINIDO: 'Definido',
-    PROVISÓRIO: 'Provisório',
-    PENDENTE: 'Pendente',
-    EXCLUÍDO: 'Excluído',
-  } as const;
-
   function clear() { setKey(''); setEditing(false); setState(''); setDescription(''); }
 
   async function confirm(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (working || !state || !description.trim()) return;
     setWorking(true); setError(''); setNotice('');
-    const decisionKey = editing ? key : `decisao-${newDecisionKey()}`;
     try {
       const response = await fetch('/api/ideias', {
         method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'confirm-decisions', id: idea.id, expectedVersion: idea.version,
-          decisions: [{ chave: decisionKey, estado: state, descricao: description }] }),
+          decisions: [{ chave: key, estado: state, descricao: description }] }),
       });
       if (response.status === 409) {
         setError('A versão mudou em outra sessão. Recarregue a ideia antes de confirmar.');
@@ -84,19 +71,19 @@ export function IdeaDecisions({ idea, onConfirmed }: { idea: IdeaView; onConfirm
       <form onSubmit={confirm}>
         <fieldset disabled={working}>
           <legend>{editing ? 'Alterar decisão' : 'Nova decisão'}</legend>
-          <label htmlFor="decision-description">O que você decidiu?</label>
-          <textarea id="decision-description" required maxLength={500} value={description}
-            placeholder="Ex.: manter o encontro presencial, com horário provisório."
-            onChange={event => setDescription(event.target.value)} />
-          <label htmlFor="decision-state">Como está?</label>
+          <label htmlFor="decision-key">Chave da decisão</label>
+          <input id="decision-key" required maxLength={40} pattern="[a-z0-9][a-z0-9\u002D]{0,39}" value={key}
+            readOnly={editing} onChange={event => setKey(event.target.value)} />
+          <label htmlFor="decision-state">Estado da decisão</label>
           <select id="decision-state" required value={state} onChange={event => {
             const value = event.target.value; setState(decisionState(value) ? value : '');
           }}>
             <option value="">Escolha o estado</option>
-            {decisionStates.map(value => <option key={value} value={value}>{decisionStatesLabel[value]}</option>)}
+            {decisionStates.map(value => <option key={value}>{value}</option>)}
           </select>
-          <p className="small">A chave é interna; você não precisa informá-la.</p>
-          <button type="submit">{editing ? 'Salvar alteração' : 'Confirmar decisão'}</button>
+          <label htmlFor="decision-description">Descrição da decisão</label>
+          <textarea id="decision-description" required maxLength={500} value={description} onChange={event => setDescription(event.target.value)} />
+          <button type="submit">Confirmar decisão</button>
           {editing && <button type="button" onClick={clear}>Cancelar alteração</button>}
         </fieldset>
       </form>
