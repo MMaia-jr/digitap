@@ -1,3 +1,7 @@
+## MVP Dias 1–5 — contexto após envio qualificado localmente (30/12/2026 10h58 BRT)
+
+`2c7caf3`: link de registro conserva atividade selecionada após envio e recarga; contraprova nova 1/1 e regressão afetada 1/1 PASS, TS/lint PASS. Sem alteração hospedada; revisão Hermes/TxAI 02 solicitada. Dia 2 tem aceite humano, parecer sobre evidência nova pendente. Autonomia dos Dias 3–5 não demonstrada. [Close](CARD_VIVO_CLOSE.md#mvp-dias-15--preservar-o-contexto-após-envio-30-dez-2026-10h58-brt).
+
 ## Dia 2 — decisão real identificada; revisão pendente; aceite humano recebido (30/12/2026 10h55 BRT)
 
 Registro `0c06247a-eadc-4598-9acf-6a218198acde` recuperado pelo titular após novo login segundo relato e link fornecido. Metadados do banco: decisão própria, ordem 51, vínculo exato à atividade, uma linha por operação/conteúdo. Aceite humano explícito recebido; contrarrevisão Hermes da evidência nova pendente. Dia 2 ainda **PARTIAL**; GOAL acionamento Astra↔Hermes **BLOCKED** no escopo/autoridade atuais. [Close](CARD_VIVO_CLOSE.md#dia-2--decisão-real-vinculada-e-recuperada-30-dez-2026-10h55-brt).

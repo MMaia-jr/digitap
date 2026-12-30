@@ -1,3 +1,7 @@
+## MVP Dias 1–5 · continuidade de navegação local, 30/12/2026 10h58 BRT
+
+`2c7caf3` preserva a atividade selecionada no recibo de aba e no link de registro após envio/recuperação/recarga; 1 contraprova nova e 1 regressão afetada PASS, TS/lint PASS. Beta continua `2b901ce`; não implantar o delta local sem autorização e revisão. Parecer Hermes sobre a decisão real e sobre os novos bytes solicitado na PR #50 #8223199004; TxAI 02 consultado apenas sobre percurso funcional. Dia 2: aceite humano recebido, revisão independente da evidência pendente. Dias 3–5: nenhum acionamento cognitivo real; vigia não carregado, filtro antigo, zero mandatos reivindicados vigentes, gate fechado. [Close](CARD_VIVO_CLOSE.md#mvp-dias-15--preservar-o-contexto-após-envio-30-dez-2026-10h58-brt).
+
 ## Dia 2 · decisão real recuperada, parecer pendente; aceite humano recebido, 30/12/2026 10h55 BRT
 
 Titular forneceu o link `0c06247a-eadc-4598-9acf-6a218198acde` após novo login. Banco: decisão ordem 51, atividade `ed8d9475-d908-439f-8c6f-e36050a6c2b5`, autoria titular, uma linha por operação/conteúdo. Outra decisão ordem 52 é distinta e preservada; comentário ordem 50 segue comentário. Título real da atividade: “Cooperação para desenvolver o DigItap”. [Close e limites](CARD_VIVO_CLOSE.md#dia-2--decisão-real-vinculada-e-recuperada-30-dez-2026-10h55-brt). Hermes/TxAI 02 solicitados na PR #50 #8223095475; aceite humano explícito recebido. Beta permanece em `dpl_DzAWjeqvnk8bq5yKPAZSMCowMVoT`, rollback `dpl_2VgiM5EqZFiHb7CKjWVaLznmUqog`. GOAL 2 não demonstrado; sem novo gate ou mandato.
