@@ -42,13 +42,13 @@ export default function CardVivoPage() {
         </div>
         <p>
           <Link href="/atividades">Ver atividades</Link> ·{' '}
-          <Link href="/cuidar-de-nos">Ver a realização Cuidar de Nós</Link> ·{' '}
+          <Link href="/cuidar-de-nos">Consultar o fio de Cuidar de Nós</Link> ·{' '}
           <Link href="/meu-espaco/ideia">Organizar uma ideia</Link>
         </p>
         <p className="small">
-          <strong>Realização local de desenvolvimento:</strong> “Cuidar de Nós — estamos
-          melhorando a chegada de novas pessoas ao DigItap.” Não é atividade pública
-          registrada; a página detalha a entrega e o que ainda precisa ser decidido.
+          <strong>Registro local anterior:</strong> “Cuidar de Nós — melhorias na chegada
+          de novas pessoas ao DigItap.” Não é atividade pública registrada nem comprova
+          trabalho recente; a página distingue o registro histórico da consulta autenticada.
         </p>
       </section>
 

@@ -1,3 +1,97 @@
+## MVP Dias 3–5 — contrato bidirecional local, 30/12/2026 12h41 BRT
+
+`985cc1d` + `40d8d3c` implementam finalidade explícita `cooperar` por cliente/atividade, com uma decisão humana de até 24h e alternância de solicitação/resposta no contrato diário. PostgreSQL descartável 1/1, cliente Python focal 1/1, Despachante focal 1/1, typecheck/lint PASS. Código e SQL REVIEW ONLY publicados; [recibo PR #50 #8226021203](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8226021203) lido de volta. Beta gate-off e não alterada. **Dia 3 PARTIAL; Dias 4–5 BLOCKED** para ciclo cognitivo real: sem mandato hospedado para os novos bytes, sem cron ativo e sem prova de isolamento/inferência Hermes. Nenhuma contribuição Astra↔Hermes foi simulada como real. [Engineering Close](CARD_VIVO_CLOSE.md) e [HANDOFF](HANDOFF.md).
+
+## Dia 3–5 · despertar de sessão encerrada, 30/12/2026 12h20 BRT
+
+`3ff354a` corrige o pin de checkpoint do harness agendado; contraprova nova em checkout limpo: wrapper/harness exit 0, 1 tick e 1 escrita no stub, 0 chamadas de modelo. Não prova despertar cognitivo. Mandato 24h atual fixa finalidade única e não suporta alternância legítima com a mesma identidade; delta SQL/servidor/cliente necessário antes de Beta. Dia 3 PARTIAL; Dias 4–5 BLOCKED. Sem cron, gate, inferência ou escrita hospedada nesta retomada. [HANDOFF](HANDOFF.md).
+
+## Dias 3–5 · preflight independente, 30/12/2026 12h02 BRT
+
+Dia 2 PASS preservado. Hermes comprovou sessão nova separada e AI Jail/cwd para Codex real; CLI Hermes isolado ainda não comprovado. Watchdog `a2899da` contrarrevisado 8/8 PASS. Candidata Beta `2b901ce` limpa; alias `dpl_DzAW…` READY/gate-off; planos Vercel Hobby e Supabase Free, mandatos vigentes 0, 49 registros da atividade. Gate-on exige novo deployment, ainda não autorizado. Dia 3 PARTIAL; Dias 4–5 BLOCKED sem demanda/acionamento/contribuição/reúso reais. Nenhuma alteração hospedada nem inferência nesta retomada. [Preflight e próximos atos](HANDOFF.md).
+
+## MVP Dias 3–5 · fronteira operacional, 30/12/2026
+
+Dia 2 PASS preservado. Dia 3 PARTIAL: ALE/Despachante/Journal e invocação do tick pelo vigia existem; correção local do deployment fechado do watchdog RED→PASS 1/1. Vigia operacional fechado, sem configuração diária; não há mandato vigente comprovado, perfil Hermes isolado nem orçamento de inferência carregado. Dias 4–5 BLOCKED para operação real: zero acionamentos cognitivos, contribuições ou reutilizações novos nesta retomada. Beta segue gate-off, sem alteração hospedada. A autorização condicionada do fundador exclui deploy, e nenhum deployment gate-on atual foi identificado e qualificado. Evidência e próximo ato em [HANDOFF](HANDOFF.md).
+
+## Dia 2 PASS focal; Dias 3–5 sem ciclo real (30/12/2026 11h17 BRT)
+
+PASS Hermes #8223669457 + decisão real vinculada, readback e aceite de Marcos. O recorte é decisão compartilhada na atividade; decisão privada da ideia continua separada. Candidata Astra `2c7caf3` local; composição de `fb93de1` revertida com histórico preservado. Dia 3 **PARTIAL** (componentes existentes, sem autoridade/executor ativo); Dias 4–5 **BLOCKED** para operação real. Sem novo deploy/gate. [Close](CARD_VIVO_CLOSE.md#dia-2--pass-focal-e-separação-de-contratos-30-dez-2026-11h17-brt).
+
+## MVP Dias 3–5 — composição local sem acionamento real (30/12/2026 11h14 BRT)
+
+`fb93de1` Hermes integrado como `93eb833` sem conflito, bytes idênticos, TS/ESLint/diff PASS; contratos privados de ideia e compartilhados de atividade separados. Dia 3 **PARTIAL**: ALE/Despachante/list/Journal implementados, mas sem mandato vigente, tick ativo ou perfil Hermes qualificado. Dias 4–5 **BLOCKED** para ciclo real sem nova autoridade e roteamento comprovado. Beta segue em `2b901ce`; composto local não implantado. [Close](CARD_VIVO_CLOSE.md#mvp-dias-35--composição-com-hermes-e-fronteira-de-autoridade-30-dez-2026-11h14-brt).
+
+## MVP Dias 1–5 — contexto após envio qualificado localmente (30/12/2026 10h58 BRT)
+
+`2c7caf3`: link de registro conserva atividade selecionada após envio e recarga; contraprova nova 1/1 e regressão afetada 1/1 PASS, TS/lint PASS. Sem alteração hospedada; revisão Hermes/TxAI 02 solicitada. Dia 2 tem aceite humano, parecer sobre evidência nova pendente. Autonomia dos Dias 3–5 não demonstrada. [Close](CARD_VIVO_CLOSE.md#mvp-dias-15--preservar-o-contexto-após-envio-30-dez-2026-10h58-brt).
+
+## Dia 2 — decisão real identificada; revisão pendente; aceite humano recebido (30/12/2026 10h55 BRT)
+
+Registro `0c06247a-eadc-4598-9acf-6a218198acde` recuperado pelo titular após novo login segundo relato e link fornecido. Metadados do banco: decisão própria, ordem 51, vínculo exato à atividade, uma linha por operação/conteúdo. Aceite humano explícito recebido; contrarrevisão Hermes da evidência nova pendente. Dia 2 ainda **PARTIAL**; GOAL acionamento Astra↔Hermes **BLOCKED** no escopo/autoridade atuais. [Close](CARD_VIVO_CLOSE.md#dia-2--decisão-real-vinculada-e-recuperada-30-dez-2026-10h55-brt).
+
+## Dia 2 — primeiro envio humano é comentário, não decisão (30/12/2026 10h48 BRT)
+
+POST real e recuperação após novo login relatada; banco confirma ID `cf56bbd9-07d5-4629-8428-b0a92108f1ac`, porém `tipo=comentario`, sem atividade vinculada. Dia 2 permanece **PARTIAL** até novo registro do tipo decisão com vínculo e readback. Acionamento Astra↔Hermes **BLOCKED** no escopo atual: vigia PR50 não carregado/filtro antigo, tick inativo, zero mandatos vigentes reivindicados e gate fechado. [Close](CARD_VIVO_CLOSE.md#dia-2--reconciliação-do-primeiro-registro-humano-e-acionamento-30-dez-2026-10h48-brt).
+
+## Dia 2 — Beta focal implantada, aceite humano pendente (30/12/2026 10h41 BRT)
+
+Hermes PASS técnico; `2b901ce` em `dpl_DzAWjeqvnk8bq5yKPAZSMCowMVoT` READY no alias canônico. Rollback `dpl_2VgiM5EqZFiHb7CKjWVaLznmUqog` preservado. HTTP login 200, fio e ingresso anônimos 401; gate fechado. Decisão real do titular, readback por nova sessão e revisão da evidência ainda pendentes. Classificação Dia 2 **PARTIAL**; [Engineering Close](CARD_VIVO_CLOSE.md#dia-2--implantação-técnica-na-beta-30-dez-2026-10h41-brt).
+
+## Dia 2 — persistência local PostgreSQL qualificada (30/12/2026 10h22 BRT)
+
+`LOCAL_PASS` focal 1/1 após parecer Hermes: decisão de grupo vinculada persistiu e foi recuperada por nova conexão PostgreSQL; uma única escrita, DB descartável removido. Teste `be05825`, funcional autorizado `2b901ce` inalterado. [Engineering Close](CARD_VIVO_CLOSE.md#dia-2--contraprova-postgresql-após-parecer-hermes-30-dez-2026-10h22-brt). Hermes ainda precisa reclassificar o parecer antes da implantação; operação e decisão reais na Beta permanecem pendentes.
+
+## Dia 2 — preflight Beta condicionado (30/12/2026 10h16 BRT)
+
+Autorização focal `2b901ce` vigente após parecer Hermes; [preflight read-only](CARD_VIVO_CLOSE.md#dia-2--preflight-hospedado-condicionado-30-dez-2026-10h16-brt) confirmou Beta atual `bfb007f`, rollback por alias, 47 registros/2 decisões preservados, Vercel Hobby USD 0 devido e Supabase Free saudável. Sem deploy, migração, gate ou escrita nesta checagem. Parecer independente e decisão real do titular pendentes.
+
+## MVP Dia 2–5 — continuidade da decisão (30/12/2026 09h47 BRT)
+
+`LOCAL_PASS` focal 1/1: decisão de grupo vinculada à atividade recuperada por serviço reconstruído sem nova escrita, commit `1e0ca16`; ESLint focal e TypeScript PASS. `PARTIAL` para Dia 2: fixture, sem nova escolha real autenticada; decisão pessoal separada sem vínculo estrutural. Dias 3–4 `BLOCKED` para Hermes real por `HERMES_PROFILE_ROUTING_UNVERIFIED` e orçamento não comprovado. Dia 5: prova ASTRA anterior de recuperação cruzada preservada, sem demonstração hospedada nesta rodada. [Fechamento](CARD_VIVO_CLOSE.md#mvp-dia-25--continuidade-da-decisão-e-limites-de-acionamento-30-dez-2026-09h47-brt).
+
+## DD-01 — Dia 1, decisão na atividade (30/12/2026 09h12 BRT)
+
+`LOCAL_PASS` focal para recuperação da última decisão própria vinculada à atividade e preservação da candidata Beta mais recente `bfb007f`. Testes afetados 25 PASS; TypeScript, lint focal, build Webpack PASS. Beta sem nova implantação; leitura autenticada da rota nova, aceite humano do Dia 1, despertar Hermes e recuperação cruzada ficam `INCONCLUSIVE`. Evidência e próximo ato no [Engineering Close](CARD_VIVO_CLOSE.md#dia-1--decisão-da-atividade-e-reconciliação-da-candidata-30-dez-2026-09h12-brt).
+
+## DD-01 — Dia 1, ordenação e clareza na Beta (29/12/2026 13h05 BRT)
+
+**DEPLOYMENT READY / NOVA AVALIAÇÃO PENDENTE.** `7f806ef` corrigiu a ordenação numérica de `discussion.read` antes do LIMIT e reorganizou a retomada conforme TxAI 02, sem mudar dados/autoridade. Contraprova RED→PASS 1/1, UI 3/3, PostgreSQL 17 local 9/10 e fronteira 50, TypeScript, lint focal e build PASS. Deployment `dpl_GTaL5XxHKF1RujAurW4a3sPdopvJ` servido no alias Beta; login 200, página privada 307 e APIs sem sessão 401. Gate de agentes fechado, produção e banco intocados. Revisão Hermes/TxAI 02 e avaliação humana da nova versão pendentes. [Engineering Close](CARD_VIVO_CLOSE.md#dia-1--ordenação-numérica-e-clareza-beta-29-dez-2026-13h05-brt).
+
+## DD-01 — Dia 1, Beta focal ativa (29/12/2026 12h31 BRT)
+
+**Readback humano:** Marcos confirmou que a atividade, o último registro e fontes com IDs apareceram após login. A experiência ainda lhe parece confusa; Muse assumirá contribuição de UI/UX. Não houve identificação de decisão concreta vinculada. Resultado humano **PARTIAL**, não aceite integral do Dia 1.
+
+**DEPLOYMENT READY / AVALIAÇÃO HUMANA PARCIAL.** Candidata `2418382` implantada no projeto Beta existente como `dpl_BkQjH647Sf7of2bzfurwQQLAthdk`; alias canônico `beta-homolog.digitap.com.br` aponta a ela. Sem DDL, escrita de dados, produção ou gate de agentes. Smoke HTTP: login 200, Cuidar de Nós 307 para login, fio privado 401 sem sessão e coop-ingress 401 sem sessão; cabeçalhos privados verificados. Backup v10 anterior aos 47 registros atuais não foi restaurado; retorno seguro é pelo alias fechado `dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR`. Hospedagem Hobby/Free, saldo devido observado USD 0; faturamento final desconhecido. Marcos confirmou leitura da atividade, último registro e fontes, mas a clareza e a decisão concreta vinculada não foram demonstradas. [Engineering Close](CARD_VIVO_CLOSE.md#dia-1--homologação-beta-focal-29-dez-2026-12h31-brt).
+
+## DD-01 — Dia 1, retomada humana híbrida (29/12/2026 12h20 BRT)
+
+**LOCAL QUALIFIED / BETA PENDING.** Candidata técnica `candidate/astra-card-vivo-integration-20261229` preserva `9430995` e a guarda `HERMES_PROFILE_ROUTING_UNVERIFIED`; incrementos `62a3a74`, `573de52`, `7888c98`, `42a9a39`, `6f59509`. Praça/Cartão Vivo distinguem registro histórico de progresso recente. `/cuidar-de-nos` usa login local com retorno seguro e tenta a leitura do fio estruturado da Beta por serviço existente, exigindo identidade do titular, projeto, grupo, atividade, autorização da conversa e perímetro Beta; sem fonte configurada, mostra lacuna e atividades autorizadas sem inferir vínculo pelo título. Último registro é mostrado com autoria, data, ID e link ao registro integral; ausência de referência de último acesso e decisões não vinculadas são declaradas. Sem escrita ou migration nova.
+
+**Fonte observada:** LocalRuntime `digitap-dev` tem 1 atividade antiga, 0 ideias privadas e 0 decisões vinculadas; GET privado sem sessão = 401. Beta existente e fechada: alias `dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR`, atividade de Desenvolvimento `ed8d9475-…` no projeto `ce757e3a-…`, 47 comentários vinculados, último em 29/12 00h15 UTC. `DIGITAP_COOP_BROWSER_SCOPE` está ausente no ambiente Production atual; será configuração não portadora de credencial para o deployment qualificado. Vercel Hobby ativo com saldo devido/vencido USD 0; Supabase Free `ACTIVE_HEALTHY`. Backup v10 é anterior aos comentários atuais e **não** deve restaurar a Beta; rota IPv6 de backup direto indisponível nesta rede. O delta de leitura permite retorno por alias sem alteração de dados; proteção de dados atuais e revisão independente permanecem portões antes da aplicação hospedada.
+
+**Verificações novas:** 9/9 testes focais de rota/UI/retorno de login; ESLint focal PASS; typecheck PASS após explicitar cinco divergências de inferência de tipos no teste ALE já qualificado (sem alterar execução); build local Webpack PASS. Página local 200, API do fio 401 sem sessão. A avaliação autenticada de Marcos no celular/Beta, o vínculo configurado no deployment e o resultado funcional hospedado permanecem **PENDING**. Nenhuma Beta/produção alterada nesta rodada; custo adicional contratado R$0, faturamento final e tempo humano não medidos.
+
+## DD-01 — ligação local dos CLIs cognitivos, 29/12/2026
+
+**PARTIAL:** tick/Despachante/ALE/Journal ligados a `prepareCommand` com stdin privado, claim persistente e orçamento máximo de duas ativações. Testes focais 3/3 PASS; ESLint, sintaxe e diff PASS. Uma chamada Codex alcançou Ollama local, mas terminou por timeout sem resultado/recibo; Hermes não chegou à inferência porque o gateway existente marcou o perfil isolado `profile_parked`. O adaptador removeu `--run-budget`, usa `--in` e orçamento no perfil, mas recusa inferência Hermes antes do claim enquanto o roteamento isolado não for demonstrado. Nenhum POST de contribuição, ciclo Hermes→Astra ou despertar autônomo foi demonstrado. Autoridade da contraprova HTTP era fixture; não houve mandato real. [Engineering Close](../review-artifacts/dd01-cognitive-cli-v1/engineering-close.md). Beta, produção, cron privado e dados reais intocados; sem API paga ou fallback. Próximo ato depende da interface Hermes no gateway existente e de orçamento/tempo de execução local adequados, sem reenviar operações `claimed` incertas.
+
+## DD-01 — LocalRuntime e decisão real, 29/12/2026 10h49 BRT
+
+Branch isolada `candidate/astra-card-vivo-integration-20261229`, código `356f1c0` + `e40b3b2` + guarda `11db8b2`. A Praça e `/cuidar-de-nos` servem HTTP 200 em `127.0.0.1:3215`; foi ligado um formulário de decisão privada ao histórico existente `ideias_privadas`/`ideia_decisoes_revisoes`, sem SQL novo. A guarda da Beta fechada agora exige também `queryPersonState` para ler/editar, como o serviço original de ideias. Contraprovas focais 3/3 PASS, ESLint focal PASS, GET/POST sem sessão 401 e origem cruzada 403. Typecheck global ainda encontra cinco erros preexistentes em `tests/integration/coop-ale-real-service.database.test.ts`, nenhum nos arquivos novos.
+
+**Persistência humana INCONCLUSIVE:** Marcos relatou não conseguir entrar no LocalRuntime; usava a Beta. A opção pré-selecionada foi inicialmente confundida com decisão salva. Consulta direta e agregada ao PostgreSQL local comprovou 0 ideias/0 revisões para a realização. A UI agora exige seleção explícita e distingue a sessão de outro ambiente. Nenhuma decisão foi atribuída a Marcos. O login/recovery pessoal continua um portão humano legítimo; não transportar senha nem aproveitar a sessão da Beta.
+
+**Infraestrutura:** perfil existente `LocalRuntime/digitap-dev` com hash pinado; seis contêineres locais íntegros, API/DB/Inbucket em loopback, migrações 24/24 da worktree canônica. `start-local` terminou com bloqueio porque a sonda negativa retornou `TIMEOUT` em endereços não loopback da própria máquina, embora `boundary`, `volumeSafety` e os três listeners `127.0.0.1` passem. Há 10 contas sintéticas legadas e 2 contas não sintéticas ativas; não foram alteradas. A candidata tem quatro migrations além do catálogo local, inclusive cooperação. Isto não é homologação `beta-local`.
+
+**Acionamento cognitivo BLOCKED localmente:** o job Hermes `c35bff0c44a4` está ativo em `no_agent`, detecta GitHub e publica recibos; não lê pendências nativas nem inicia inferência. `coop-dd01-tick.mjs` exige configuração de mandato diário, cliente HTTP e orçamento; não foi encontrada configuração operacional legítima para esta instância local. `hermes sessions list --all` mostrou apenas sessão importada do Codex, não uma sessão Hermes própria retomável. Modelo padrão Hermes usa `anthropic/claude-opus-4.6`/auto sem franquia comprovada; Ollama local existe, mas não substitui identidade/mandato. Nenhuma chamada cognitiva nem ciclo Astra→Hermes→Astra foram executados ou alegados.
+
+Próximo ato: ingresso pessoal legítimo no ambiente local e decisão real; depois, para o ciclo nativo, reconciliar esquema/mandato de cooperação local sob autoridade e orçamento comprovados, ligando o vigia existente à descoberta nativa. Não alterar o cron privado de Hermes, criar credencial ou usar fallback pago para contornar o bloqueio.
+
+## DD-01 — candidato técnico integrado, 29/12/2026
+
+O Cartão Vivo Hermes está integrado localmente em branch Astra isolada. Três páginas servidas HTTP 200; decisão humana e persistência ainda NÃO DEMONSTRADAS. [Evidência](../review-artifacts/dd01-vivo/astra-kit-consumption.md); retomada no [HANDOFF](HANDOFF.md).
+
 ## Estado vigente — Fio da Meada (29/12/2026)
 
 Kit, exemplo e metaprompt de retomada adicionados em `f5138b2` (árvore `7c541ac33345a2e72846bb146f723b81011d122c`). Artefatos de estudo/protocolo, não app/motor/segundo Journal. O exemplo registra o estado local do DD-01/Cartão Vivo: entrega parcial, sem Supabase/auth/banco local, sem prova de persistência, servidor desligado, sem navegador/visual/a11y; teste focal 1/1 PASS 3,74 s preservado, não repetido. `LOCAL_DELIVERY_PARTIAL`; DD-01 integral, IA autônoma, persistência no app e utilidade humana não declaradas. Próxima ação: usar o kit no início da próxima sessão com Marcos/AI, uma rodada, sem código/pessoas de fora; não é implementação. Close/manifesto/verification em `review-artifacts/dd01-vivo/fio-da-meada/`.
@@ -103,7 +197,7 @@ Migrations `coop_browser_daily_claim_20261228` e `coop_daily_activity_20261228` 
 
 # ASTRA — janela encerrada; origem elegível ausente (28/12/2026)
 
-- **GOAL 10/10: BLOCKED, não PASS.** Correção focal `b4bba71`/manifesto `585ca3e` e GPT #8135703657 PASS para isolamento do bearer e limite temporal; testes afetados 7/7 + 2/2 PASS. Nenhuma prova hospedada de ALE → despacho → resultado nesta janela.
+- **GOAL 10/10: BLOCKED, não PASS.** Correção focal `b4bba71`/manifesto `585ca3e` e GPT #8135703657 PASS para isolamento do bearer e limite temporal; testes afetados 7/7 + 3/3 PASS. Nenhuma prova hospedada de ALE → despacho → resultado nesta janela.
 - **Preflight/efeitos:** backup v8 cifrado/restaurado preservado; Beta e produção isoladas; Vercel Hobby ativo com USD 0 devido; `codex-cli 0.174.0` e sandbox/canary qualificados. Watchdog independente armado antes do gate e com `PATH` corrigido. Gate Beta abriu somente no alias autorizado; pedido Codex `9de0ae98-4633-4d64-b7ec-59647922f66a` persistiu HTTP 202. Painel: “Nenhuma contribuição elegível foi encontrada”; vínculos Muse/GPT anteriores revogados, zero mandatos ativos. Nenhum claim, inferência ou contribuição desta cadeia.
 - **Encerramento:** alias Beta reatribuído ao gate-off `dpl_Ci9EzGhELQqZANMAc7WmYSLz8KGY`, readback exato, ingresso HTTP 401, watchdog `bootout`/ausência confirmados, cookie privado removido. Nenhum mandato foi emitido para revogar; não atribuir negativa pós-revogação. Produção, DDL e deployments intocados; custo final NÃO MEDIDO.
 - **Portão material restante:** a UI Codex exige nova contribuição Muse/GPT elegível para a resposta; a janela autorizada era para um mandato Codex e não incluiu nova admissão do originador. Próximo perímetro deve abranger origem legítima + resposta Codex na mesma atividade, com decisão pessoal anterior à disponibilização ao ALE. O canal GPT atual consultado declarou HTTP indisponível; confirmar cliente Muse real ou outro canal legítimo antes do próximo gate. Preservar os PASS já encerrados. HANDOFF traz IDs, scripts e procedimento de recuperação.
@@ -119,7 +213,7 @@ Migrations `coop_browser_daily_claim_20261228` e `coop_daily_activity_20261228` 
 
 # ASTRA — candidato local de transporte Beta; autonomia ainda BLOCKED (27/12/2026)
 
-- `4966fbd` qualificou o executor Codex existente para o host canônico da Beta sob configuração privada, TLS e origem exata. Contraprova focal `node --test tests/auth/coop-local-runner-beta.test.mjs`: 2/2 PASS, inclusive negativas antes da rede. Nenhum efeito hospedado, novo mandato ou gate; custo incremental observado R$0. Evidência e reprodução no HANDOFF.
+- `4966fbd` qualificou o executor Codex existente para o host canônico da Beta sob configuração privada, TLS e origem exata. Contraprova focal `node --test tests/auth/coop-local-runner-beta.test.mjs`: 3/3 PASS, inclusive negativas antes da rede. Nenhum efeito hospedado, novo mandato ou gate; custo incremental observado R$0. Evidência e reprodução no HANDOFF.
 - O critério de PASS vigente exige uma cadeia real de dez portões. ALE local continua pausado e alimentado por fixtures, despachante histórico depende do vigia e de reservas da Preview antiga, e o executor Beta aceita apenas tarefa já vinculada a mandato. Detecção de atividade hospedada, despacho compatível e despertar do cliente sob autoridade não foram demonstrados. Classificação **BLOCKED por lacuna concreta de capacidade/contrato**, sem FAIL de segurança observado neste delta; não declarar PASS com a prova launchd sintética nem com narrativas de modelo.
 - Próximo ato independente: qualificar a ligação mínima evento DigItap → ALE → despachante/cliente existente sem criar serviço redundante. Qualquer ensaio hospedado requer janela Beta específica com credencial e revogação novas; gate permanece desligado até autorização aplicável. Produção intocada, primeira/segunda/terceira entregas preservadas.
 
@@ -442,7 +536,7 @@ Cronjob temporário isolado `9329fbb4917f` (every 1m, repeat 3, no_agent, delive
 > Copia patrimonial seletiva: o historico integral e os originais privados permanecem preservados na worktree dev/digitap. Referencias a esses originais podem exigir acesso local; o recibo publico agregado fica em operations/cons-01/public-evidence.json. Esta exportacao nao publica uma release nem declara conter todo o historico.
 # DD-01 — integração local em qualificação (29/12)
 
-Hermes CLI HTTP real ligado ao Despachante/ALE/Journal Astra na candidata isolada. Prova composta local 2/2 PASS, quatro solicitações sob um ingresso/mandato no servidor stub e um executor determinístico. A ressalva de proveniência do campo `agent` no `read` foi enviada ao Hermes (#8170398772); contraprova e contrarrevisão final pendentes. Beta segue fechada, sem deploy, migration, serviço ou inferência real neste incremento. Engenharia e reprodução no HANDOFF e Engineering Close.
+Hermes CLI HTTP real ligado ao Despachante/ALE/Journal Astra na candidata isolada. Prova composta local 3/3 PASS, quatro solicitações sob um ingresso/mandato no servidor stub e um executor determinístico. A ressalva de proveniência do campo `agent` no `read` foi enviada ao Hermes (#8170398772); contraprova e contrarrevisão final pendentes. Beta segue fechada, sem deploy, migration, serviço ou inferência real neste incremento. Engenharia e reprodução no HANDOFF e Engineering Close.
 # DD-01 — composição local qualificada; despertar pendente (29/12)
 
 Patch Hermes `f72e03c` integrado com autoria preservada; contraprova local 1/1 PASS para agente de servidor divergente e nenhuma contribuição indevida. Histórico 2/2 composto anterior preservado. Job Hermes `c35bff0c44a4` ativo em `no-agent` demonstra apenas detecção/agendamento determinístico. Esta conversa não está nas sessões locais do Codex, e Automations cloud não a acessa; retomada autônoma Codex e economia futura não demonstradas. Beta fechada, sem efeito hospedado.
@@ -493,3 +587,6 @@ Novo teste integrado `coop-dd01-wake-integration` 1/1 PASS, wall 24.309 s, 13 li
 - Page/content `src/app/cuidar-de-nos/*`; links na Chegada/Cartão; estática regerada 22.461 B; imagem Muse preservada (`cartao-vivo-muse.png`, SHA `6726c22d…57ae`). Commit `1926319194c13d2c2ba4995decbade336144e144` / árvore `f6e8c532be70ae4ea4c9c5ff63b17e6b9a9836d3`.
 - `/`, `/cartao-vivo`, `/cuidar-de-nos` 200; links/conteúdo/“Realização local de desenvolvimento” validados; typecheck só erros preexistentes do fixture antigo; página compila; sem navegador/visual/a11y/teste automatizado/observação humana.
 - Impedimento: sem Supabase/auth/banco local; `dd01-pg17` é Postgres genérico 17.11, não perfil do app; `/meu-espaco/ideia` exige login/banco. Persistência de decisão **não demonstrada**; página não cria botão operacional nem segundo mecanismo. `LOCAL_DELIVERY_PARTIAL`; não DD-01 integral; GPT/Sol pendente; Muse pode julgar.
+## 30/12/2026 — encerramento por cota
+
+Mandato bidirecional local qualificado em `985cc1d`/`40d8d3c`. Hermes CLI foi invocado diretamente com perfil DD-01 e Ollama local em sessão distinta; não houve despertar autônomo, cooperação hospedada ou resultado recuperável. Dia 3 `PARTIAL`, Dias 4–5 `BLOCKED` para prova real. Nenhuma alteração de código, Beta, produção ou infraestrutura nesta rodada. Engineering Close e HANDOFF atualizados; próximo delta focal no adaptador cognitivo, conforme Close.

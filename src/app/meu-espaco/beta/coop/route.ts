@@ -57,11 +57,12 @@ export async function GET(request:Request){
       }
       if(item.requested_purpose){
         const asks=item.requested_purpose==='solicitar';
-        const permission=asks?'Propor trabalho, ler suas novas solicitações e revisar as respostas recebidas.':
+        const together=item.requested_purpose==='cooperar';
+        const permission=together?'Propor e responder a novas solicitações de outros participantes autorizados, com autoria e revogação próprias.':asks?'Propor trabalho, ler suas novas solicitações e revisar as respostas recebidas.':
           'Ler e responder às novas solicitações suas e dos participantes autorizados. Não pode iniciar pedidos de trabalho.';
         return `<section class="card">${info}<p><strong>${permission}</strong></p>
           <p>Vale para várias tarefas por até 24 horas. Você pode cancelar aqui a qualquer momento. Sem acesso ao histórico anterior, publicação ou admissão de terceiros.</p>
-          ${approvalForm(item.id,'inline',asks?'new-request':'new-response',true,asks?'Permitir propor trabalho por 24 horas':'Permitir responder por 24 horas',1440)}${denial}</section>`;
+          ${approvalForm(item.id,'inline',together?'new-cooperation':asks?'new-request':'new-response',true,together?'Permitir propor e responder por 24 horas':asks?'Permitir propor trabalho por 24 horas':'Permitir responder por 24 horas',1440)}${denial}</section>`;
       }
       {
         if(item.agent==='Muse/TxAI'||item.agent==='GPT'){
@@ -91,7 +92,7 @@ export async function GET(request:Request){
         ? ` até ${new Date(expiry).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',dateStyle:'short',timeStyle:'short'})} (Brasília)`:'';
       const revoke=item.status==='approved'&&!item.remembered&&!expired&&!item.mandate_revoked
         ? `<form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="id" value="${escape(item.id)}"><button class="secondary" name="action" value="revoke">Encerrar este acesso</button></form>`:'';
-      const permission=item.purpose==='solicitar'?'Escopo registrado: propor trabalho e revisar respostas':item.purpose==='responder'?'Escopo registrado: responder ao trabalho autorizado':item.purpose==='revisar'?'Escopo registrado: continuar o trabalho histórico autorizado':'Permissões não verificadas';
+      const permission=item.purpose==='cooperar'?'Escopo registrado: propor e responder ao trabalho autorizado':item.purpose==='solicitar'?'Escopo registrado: propor trabalho e revisar respostas':item.purpose==='responder'?'Escopo registrado: responder ao trabalho autorizado':item.purpose==='revisar'?'Escopo registrado: continuar o trabalho histórico autorizado':'Permissões não verificadas';
       return `<li><strong>${escape(item.agent)}</strong>${reference(item.participant_id)}: ${state}${remaining}. ${permission}. ${revoke}<details><summary>Dados de conferência</summary>${technology(item.declaration)}<code>${escape(item.id)}</code></details></li>`;
     }).join('');
     const thread=`/dashboard/projetos/${scope.projectId}/conversa?grupo=${scope.groupId}&atividade=${scope.activityId}`;
@@ -138,8 +139,8 @@ export async function POST(request:Request){
       const {requests,relations}=await listBrowserAdmissions(scope);
       const observed=requests.find(item=>item.id===id);
       const expectedContinuation=form.get('continuation');
-      const newActivity=['new','new-request','new-response'].includes(expectedContinuation??'');
-      const expectedPurpose=expectedContinuation==='new-request'?'solicitar':expectedContinuation==='new-response'?'responder':
+      const newActivity=['new','new-request','new-response','new-cooperation'].includes(expectedContinuation??'');
+      const expectedPurpose=expectedContinuation==='new-request'?'solicitar':expectedContinuation==='new-response'?'responder':expectedContinuation==='new-cooperation'?'cooperar':
         form.get('source')==='inline'?(observed?.agent==='Codex'?'responder':newActivity?'solicitar':'revisar'):undefined;
       const sameApproval=action==='approve'&&observed?.status==='approved'&&
         (observed.replaces_id??null)===form.get('replaces')&&

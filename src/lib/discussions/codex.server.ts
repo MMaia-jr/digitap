@@ -60,7 +60,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     if(!mandate||mandate.group_id!==scope.groupId||mandate.activity_id!==scope.activityId||
       (scope.expectedMandate!==undefined&&scope.expectedMandate!==mandate.id))throw denied();
     if(creating){
-      if(!['solicitar','revisar'].includes(mandate.purpose)||!operation||operation.action!=='contribute')throw denied();
+      if(!['solicitar','revisar','cooperar'].includes(mandate.purpose)||!operation||operation.action!=='contribute')throw denied();
       await db.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
         [`coop-daily-result:${mandate.id}:${operation.requestId}`]);
       const {rows:[prior]}=await db.query<Contribution & {source:string|null}>(`select id,texto as text,evidencia_commit as commit,coop_source_id as source
@@ -82,7 +82,8 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       from public.comentarios_grupo_privado c
       where c.grupo_id=$1 and c.atividade_id=$2 and ($3::uuid is null or c.id=$3)
         and digitap_beta.daily_source_allowed($4,c.id)
-      order by c.criado_em,c.id`,[scope.groupId,scope.activityId,scope.sourceId,mandate.id,operation?.action==='read']);
+        and (not $6::boolean or (c.coop_source_id is null and c.mandato_codex_id is distinct from $4))
+      order by c.criado_em,c.id`,[scope.groupId,scope.activityId,scope.sourceId,mandate.id,operation?.action==='read',listing&&mandate.purpose==='cooperar']);
     if(listing)return {tasks:sources.map(s=>({id:s.id,text:s.text,createdAt:s.created.toISOString()})),
       agent:mandate.agent,participant:mandate.participant,purpose:mandate.purpose,
       activityId:scope.activityId,groupId:scope.groupId,projectId:mandate.project_id,
@@ -113,6 +114,8 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
             ($5='solicitar' and (e.id in(select id from mine)
               or e.finalidade='responder' and (e.id=$4 or e.source in(select id from mine))))
             or ($5='responder' and (e.id=$4 or e.id in(select id from mine)))
+            or ($5='cooperar' and (e.id=$4 or e.id in(select id from mine)
+              or (e.source in(select id from mine) and e.finalidade in ('responder','cooperar'))))
             or ($5='revisar' and (
               (exists(select 1 from entries where id=$4 and agente='Codex')
                 and (e.id=$4 or e.id in(select source from entries where id=$4)))
@@ -125,9 +128,15 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
         [scope.groupId,scope.activityId,mandate.id,source.id,mandate.purpose]);
       if(rows.length>2)throw new ActivityError(409,'Mais de um resultado exige reconciliação.');
       return {agent:mandate.agent,mandateId:mandate.id,entries:rows,
-        responseCount:rows.filter(entry=>entry.purpose==='responder').length};
+        responseCount:rows.filter(entry=>entry.purpose==='responder'||entry.purpose==='cooperar'&&entry.source!==entry.id).length};
     }
     if(operation.requestId!==source.id)throw denied();
+    if(mandate.purpose==='cooperar'){
+      const {rows:[target]}=await db.query<{owner:string|null;parent:string|null}>(
+        'select mandato_codex_id as owner,coop_source_id as parent from public.comentarios_grupo_privado where id=$1 and grupo_id=$2',
+        [source.id,scope.groupId]);
+      if(!target||target.owner===mandate.id||target.parent!==null)throw denied();
+    }
     const {rowCount}=await db.query(`select 1 from digitap_beta.coop_daily_reads
       where mandate_id=$1 and source_id=$2`,[mandate.id,source.id]);
     if(!rowCount)throw new ActivityError(409,'Leia a solicitação autorizada antes de contribuir.');

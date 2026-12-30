@@ -129,6 +129,7 @@ chmodSync(journalDir, 0o700);
 
 const hermes = createHermesClient({
   clientOrigin: config.clientOrigin,
+  agent: daily.agent,
   declaration: config.declaration,
   purpose: config.purpose || 'responder',
   workdir: config.workdir,
@@ -153,8 +154,9 @@ const prepare = (receipt, intent) => {
     assertPreparationBudget(config, daily); // re-read immediately before any executor
     const invoked = spawnSync(config.prepareCommand[0], [
       ...config.prepareCommand.slice(1),
-      JSON.stringify({ receipt, intent }),
-    ], { encoding: 'utf8', timeout: 120000 });
+      ...(config.prepareStdin === true ? [] : [JSON.stringify({ receipt, intent })]),
+    ], { encoding: 'utf8', timeout: 120000,
+      ...(config.prepareStdin === true ? { input: JSON.stringify({ receipt, intent }) } : {}) });
     if (invoked.error || invoked.status !== 0) {
       throw Error(invoked.error?.message || invoked.stderr?.trim() || 'PREPARE_FAILED');
     }

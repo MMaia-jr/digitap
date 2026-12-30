@@ -89,7 +89,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
       config.participantId].every(id => typeof id === 'string' && uuid.test(id)) &&
     typeof config.agent === 'string' && config.agent.length > 0 && config.agent.length <= 64 &&
     typeof config.commit === 'string' && /^[a-f0-9]{40}$/.test(config.commit) &&
-    config.purpose === 'responder' && config.externalInferenceAuthorized === true &&
+    ['responder','cooperar'].includes(config.purpose) && config.externalInferenceAuthorized === true &&
     Number.isSafeInteger(start) && Number.isSafeInteger(end) && end > start &&
     end - start <= 86400000, 'DAILY_SCOPE');
   const store = new StateStore(join(dir, 'journal'));

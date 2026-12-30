@@ -145,13 +145,26 @@ export function createProjectDiscussion({transaction=withTransaction,actor=profi
       from ${table}
       where ${audience}=$1 and ($2::bigint is null or ordem < $2) and ($3::uuid is null or id=$3)
         and ($7::uuid is null or atividade_id=$7)
-      order by ordem desc limit 51`,[audienceId(project),before??null,reference??null,viewer.conta_id,viewer.sujeito_id,
+      order by ${table}.ordem desc limit 51`,[audienceId(project),before??null,reference??null,viewer.conta_id,viewer.sujeito_id,
        viewer.titular_projeto,activityId??null]);
     if(reference&&!rows.length)throw missing();
     const entries=rows.slice(0,50);
     return {title:viewer.titulo,subjectId:viewer.sujeito_id,viewerScope:viewerScope(viewer),canWrite:viewer.pode_editar,canSaveMemory:viewer.titular_projeto&&viewer.pode_editar,
      canRequestAgents:viewer.titular_projeto&&viewer.pode_editar&&mayRequestCooperation(cooperationWindow(),user.id,project,groupId),
      entries:entries.reverse(),older:rows.length>50?entries[0].ordem:null};
+   });
+  },
+  async latestOwnActivityDecision(project:string,activityId:string){
+   if(!grouped||!uuid(activityId))throw missing();
+   return run(project,async(sql,viewer)=>{
+    if(!viewer.titular_projeto)throw missing();
+    const {rows:[entry]}=await sql.query<DiscussionEntry>(`
+     select ${entryColumns} from ${table}
+     where ${audience}=$1 and atividade_id=$2 and tipo='decisao'
+       and autor_conta_id=$3 and autor_sujeito_id=$4
+     order by ${table}.ordem desc limit 1`,
+    [audienceId(project),activityId,viewer.conta_id,viewer.sujeito_id]);
+    return entry??null;
    });
   },
   async saveMemory(project:string,value:unknown,expectedScope:string,origin:string){

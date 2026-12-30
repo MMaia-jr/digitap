@@ -7,6 +7,8 @@ const conversation='/dashboard/projetos/'+project+'/conversa?grupo='+group;
 
 it('volta à comunidade ou à conversa de grupo que motivou o login',()=>{
  expect(workspaceLoginReturn('/dashboard/comunidade')).toBe('/dashboard/comunidade');
+ expect(workspaceLoginReturn('/cuidar-de-nos')).toBe('/cuidar-de-nos');
+ expect(workspaceLoginReturn('/cuidar-de-nos?next=//example.org')).toBeNull();
  expect(workspaceLoginReturn(conversation+'#registro')).toBeNull();
  expect(workspaceLoginReturn(conversation)).toBe(conversation);
  expect(workspaceLoginReturn(conversation+'&registro='+group)).toBe(conversation+'&registro='+group);

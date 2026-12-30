@@ -88,6 +88,23 @@ class DailyClientTest(unittest.TestCase):
         self.config.write_text(json.dumps(self.data))
         self.config.chmod(0o600)
 
+    def test_enumerated_client_requests_explicit_cooperation_without_changing_legacy(self):
+        self.data['purpose'] = 'cooperar'
+        self.data['payload'] = {'action': 'list'}
+        self.data.pop('source', None)
+        self.write_config()
+        sent = []
+        def form(_, action, agent=None, fields=None):
+            sent.append((action, agent, fields))
+            if action == 'status':
+                return 404, 'unavailable'
+            raise RuntimeError('captured before any model or hosted call')
+        with patch.object(client_module, 'Client', return_value=FakeClient(self.data)), \
+             patch.object(client_module, 'form', form), self.assertRaisesRegex(RuntimeError, 'captured'):
+            client_module.run(self.config, sleep=lambda _: None, now=lambda: 100)
+        self.assertEqual(sent, [('status', None, None), ('request', 'Codex', {'purpose': 'cooperar'})])
+        self.assertEqual(json.loads((self.base / 'state').read_text())['stage'], 'requesting')
+
     def test_approved_claim_and_one_action(self):
         fake = FakeClient(self.data)
         statuses = [('status', 404, 'unavailable'), ('request', 202, 'Pedido ' + SOURCE + ' pendente'),

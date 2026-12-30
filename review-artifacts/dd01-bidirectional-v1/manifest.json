@@ -1,0 +1,31 @@
+{
+  "kind": "DD01_BIDIRECTIONAL_LOCAL_REVIEW",
+  "codeCommits": [
+    "985cc1d",
+    "40d8d3ca149721293ce6f0253c2a604f9959e72b"
+  ],
+  "qualification": "PASS_LOCAL_CONTRACT_ONLY",
+  "hosted": "NOT_DEPLOYED",
+  "cognitiveWake": "NOT_DEMONSTRATED",
+  "files": {
+    "operations/private-community/schema-coop-bidirectional-activity-review.sql": "ba6ef1d3542cf27cd935d4dc82303d65627186137a7893869e31e574cd2382ec",
+    "operations/private-community/coop-daily-http-client.py": "d524605197681a9e4223bac793a81216cc9bba489cf7643e6db898def7490810",
+    "operations/private-community/coop-dd01-tick.mjs": "48cf1385d42063f4a4c399ccc599e38d7d98301804c1bb0d94303af8f975eeb9",
+    "operations/private-community/coop46-dispatch-beta.mjs": "8fbd36afa8206fe10d100a8e142b8c3f97a8233d95d79b5ee2a074028315f3ea",
+    "operations/private-community/README.md": "1c4ab5a00f92e8a5f01f371d17801d26739fa20619f8005997b7731cbf374251",
+    "src/app/meu-espaco/beta/coop/route.ts": "8b162101fc2df1cb3d8cae62d1e7bb3c5c9a2a4a132221028ed7114b75a88c13",
+    "src/lib/discussions/codex.server.ts": "d3cf3d254b880fb9e5115e60c0ff2f63aada95326e3e8e819397feb8e3638a8e",
+    "src/lib/discussions/coop-browser-admission.server.ts": "5a992140b7ed086ee047f3ae9d5a1da42b71b7816385d35c7ba0c7c0960a4e80",
+    "tests/integration/coop-bidirectional-activity.database.test.ts": "7decb69696953aee41f319b721e2eeca3433508899e81f14b5105d49b6567088",
+    "tests/auth/coop-dispatch-beta.test.mjs": "aec60e55965054737db1e8e6b98c8b17cecd8d95b5740919e74cc19dba117b7f",
+    "tests/auth/test_coop_daily_http_client.py": "dab4dffb2a3db6d4161b09f57af4e49e465ab286e6b20715858ec9ad0722889b"
+  },
+  "tests": {
+    "postgresDiscardable": "1/1 PASS",
+    "pythonClientFocal": "1/1 PASS",
+    "dispatcherFocal": "1/1 PASS",
+    "typecheck": "PASS",
+    "lintFocal": "PASS"
+  },
+  "prReceipt": "https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8226021203"
+}
