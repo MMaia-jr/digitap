@@ -66,6 +66,8 @@ export function supervisorDecision({ now, daily, budget, state, claimed, executo
   if (claimed || state.dailyDispatch?.active) return 'DORMANT_RESERVED';
   if (!budget || budget.exhausted !== false || budget.remaining <= 0)
     return 'DORMANT_NO_BUDGET';
+  if (Object.keys(state.cognitiveActivations ?? {}).length >= budget.remaining)
+    return 'DORMANT_NO_BUDGET';
   if (executorQualified !== true) return 'DORMANT_EXECUTOR_UNQUALIFIED';
   return 'READY';
 }

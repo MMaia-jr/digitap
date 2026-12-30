@@ -2,15 +2,49 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertPreparationBudget, preparationFingerprint } from '../../operations/private-community/coop-dd01-tick.mjs';
+import { assertPreparationBudget, claimPreparationBudget, preparationFingerprint } from '../../operations/private-community/coop-dd01-tick.mjs';
+import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
 const runner = fileURLToPath(new URL('../../operations/private-community/run-local-codex.mjs', import.meta.url));
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
 const [source, activityId, projectId, groupId, mandateId] = ids;
+
+test('one economic authorization cannot launch a second source or retry uncertain inference', () => {
+  const dir = realpathSync(mkdtempSync(join(tmpdir(), 'digitap-codex-economic-')));
+  try {
+    chmodSync(dir, 0o700);
+    const participantId = '33333333-3333-4333-8333-333333333333';
+    const secondSource = '44444444-4444-4444-8444-444444444444';
+    const expiresAt = new Date(Date.now() + 120_000).toISOString();
+    const daily = { mandateId, participantId, expiresAt };
+    const dispatchPath = join(dir, 'daily-dispatch.json');
+    writeFileSync(dispatchPath, '{}', { mode: 0o600 });
+    const budgetFile = join(dir, 'budget.json');
+    const prepareCommand = [process.execPath, runner, '--prepare-daily-json', dispatchPath];
+    writeFileSync(budgetFile, JSON.stringify({ limit: 1, used: 0, remaining: 1,
+      exhausted: false, authorization: { additionalCostBRL: 0,
+        evidence: 'Installed local model and no paid fallback', mandateId, participantId,
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+        commandFingerprint: preparationFingerprint(prepareCommand) } }), { mode: 0o600 });
+    const config = { budgetFile, prepareCommand, dailyDispatchPath: dispatchPath };
+    const store = new StateStore(join(dir, 'journal'));
+    let state = store.read();
+    store.commit({ ...state, dailyDispatch: { active: { source } } }, 'DAILY_TASK_SELECTED');
+    assert.equal(claimPreparationBudget(config, daily, source, join(dir, 'journal')), 'CLAIMED');
+    assert.throws(() => claimPreparationBudget(config, daily, source, join(dir, 'journal')),
+      /COGNITIVE_RESULT_UNCERTAIN/);
+    state = store.read();
+    store.commit({ ...state, dailyDispatch: { active: { source: secondSource } } },
+      'DAILY_TASK_SELECTED');
+    assert.throws(() => claimPreparationBudget(config, daily, secondSource, join(dir, 'journal')),
+      /COGNITIVE_BUDGET_EXHAUSTED/);
+    assert.equal(Object.keys(store.read().cognitiveActivations).length, 1);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
 
 test('tick CLI reuses a prepared Codex result and rejects another mandate without inference', () => {
   const dir = mkdtempSync(join(tmpdir(), 'digitap-codex-prepare-'));

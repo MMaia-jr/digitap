@@ -3,6 +3,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
 import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
 
@@ -57,6 +58,34 @@ export function assertPreparationBudget(config, daily, now = Date.now()) {
       a.commandFingerprint !== preparationFingerprint(config.prepareCommand) ||
       typeof budget.remaining !== 'number' || !Number.isFinite(budget.remaining) ||
       budget.remaining <= 0 || budget.exhausted !== false) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+}
+
+export function claimPreparationBudget(config, daily, source, journalDir, now = Date.now()) {
+  assertPreparationBudget(config, daily, now);
+  const budget = readJson(config.budgetFile);
+  const store = new StateStore(journalDir);
+  const release = store.lease();
+  try {
+    const state = store.read();
+    if (state.dailyDispatch?.active?.source !== source) throw Error('ECONOMIC_SOURCE_NOT_SELECTED');
+    const claims = state.cognitiveActivations ?? {};
+    const prior = claims[source];
+    const fingerprint = preparationFingerprint(config.prepareCommand);
+    if (prior) {
+      if (prior.mandateId !== daily.mandateId ||
+          prior.participantId !== daily.participantId ||
+          prior.commandFingerprint !== fingerprint) throw Error('ECONOMIC_CLAIM_CHANGED');
+      if (!existsSync(join(dirname(config.dailyDispatchPath), 'slots', source, 'prepared.json')))
+        throw Error('COGNITIVE_RESULT_UNCERTAIN');
+      return 'REUSE_PREPARED';
+    }
+    if (Object.keys(claims).length >= budget.remaining) throw Error('COGNITIVE_BUDGET_EXHAUSTED');
+    store.commit({ ...state, cognitiveActivations: { ...claims, [source]: {
+      mandateId: daily.mandateId, participantId: daily.participantId,
+      commandFingerprint: fingerprint, claimedAt: new Date(now).toISOString(),
+    } } }, 'COGNITIVE_ACTIVATION_CLAIMED');
+    return 'CLAIMED';
+  } finally { release(); }
 }
 
 async function main() {
@@ -151,7 +180,7 @@ const client = {
 
 const prepare = (receipt, intent) => {
   if (config.prepareCommand) {
-    assertPreparationBudget(config, daily); // re-read immediately before any executor
+    claimPreparationBudget(config, daily, intent.source, journalDir);
     const invoked = spawnSync(config.prepareCommand[0], [
       ...config.prepareCommand.slice(1),
       ...(config.prepareStdin === true ? [] : [JSON.stringify({ receipt, intent })]),

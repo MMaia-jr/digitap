@@ -458,6 +458,28 @@ test('daily local Codex sandbox reads only the loopback model endpoint',
       join(dir, 'daily-dispatch.json')], { cwd: safe, encoding: 'utf8', timeout: 3000 });
     assert.notEqual(secret.status, 0);
     assert.equal(secret.stdout, '');
+    const sibling = mkdtempSync(join(realpathSync(tmpdir()), 'astra-local-model-other-'));
+    const privateTmp = mkdtempSync(join('/private/tmp', 'astra-local-model-other-'));
+    dirs.push(sibling, privateTmp);
+    writeFileSync(join(safe, 'allowed'), 'SYNTHETIC_ALLOWED', { mode: 0o600 });
+    writeFileSync(join(sibling, 'blocked'), 'SYNTHETIC_BLOCKED', { mode: 0o600 });
+    writeFileSync(join(privateTmp, 'blocked'), 'SYNTHETIC_BLOCKED', { mode: 0o600 });
+    const read = path => spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat', path],
+      { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.equal(read(join(safe, 'allowed')).stdout, 'SYNTHETIC_ALLOWED');
+    for (const path of [join(sibling, 'blocked'), join(privateTmp, 'blocked')]) {
+      const blocked = read(path);
+      assert.notEqual(blocked.status, 0);
+      assert.equal(blocked.stdout, '');
+    }
+    const cli = spawnSync('/usr/bin/sandbox-exec', ['-p', profile,
+      '/usr/local/bin/codex', '--version'], { cwd: safe,
+      env: { HOME: process.env.HOME, CODEX_HOME: safe,
+        PATH: '/usr/local/bin:/usr/bin:/bin', OLLAMA_HOST: 'http://127.0.0.1:11434' },
+      encoding: 'utf8', timeout: 5000 });
+    assert.equal(cli.status, 0);
+    assert.match(cli.stdout, /^codex-cli /);
+    assert.equal(cli.stderr, '');
   });
 
 test('a task from another activity is rejected before client activation', async () => {
@@ -512,6 +534,10 @@ test('launchd supervisor stays dormant without budget and preserves reserved wor
   assert.equal(supervisorDecision({ now: Date.now(), daily: config,
     budget: { remaining: 1, exhausted: false }, state, claimed: false }),
   'DORMANT_EXECUTOR_UNQUALIFIED');
+  assert.equal(supervisorDecision({ now: Date.now(), daily: config,
+    budget: { remaining: 1, exhausted: false },
+    state: { ...state, cognitiveActivations: { [requestId]: { status: 'claimed' } } },
+    claimed: false, executorQualified: true }), 'DORMANT_NO_BUDGET');
 });
 
 test('daily discovery skips journaled work and pre-consent sources', async () => {

@@ -45,8 +45,16 @@ export function inferenceSandbox(dir, safeDir, custodyRoot = null) {
   return profile;
 }
 
-export function localInferenceSandbox(dir, safeDir, custodyRoot = null) {
+export function localInferenceSandbox(dir, safeDir, custodyRoot = null, isolatedHome = safeDir) {
+  const safe = realpathSync(isolatedHome), temporary = realpathSync(tmpdir());
+  need(safe === realpathSync(safeDir) ||
+    realpathSync(safeDir).startsWith(safe + '/'), 'INFERENCE_HOME_SCOPE');
+  need(safe.startsWith(temporary + '/'), 'INFERENCE_HOME_SCOPE');
   return inferenceSandbox(dir, safeDir, custodyRoot) +
+    ` (deny file-read* (subpath ${JSON.stringify(temporary)}))` +
+    ` (allow file-read-metadata (subpath ${JSON.stringify(temporary)}))` +
+    ` (allow file-read* (subpath ${JSON.stringify(safe)}))` +
+    ' (deny file-read* (subpath "/private/tmp"))' +
     ' (deny network-outbound) (allow network-outbound (remote ip "localhost:*"))';
 }
 
@@ -154,7 +162,7 @@ function isolatedInference(request, dir, synthetic, deadline) {
     }
     const env = { HOME: homedir(), CODEX_HOME: isolatedHome, PATH: '/usr/local/bin:/usr/bin:/bin',
       ...(local ? { OLLAMA_HOST: 'http://127.0.0.1:11434', NO_PROXY: '127.0.0.1,localhost' } : {}) };
-    const profile = local ? localInferenceSandbox(dir, safeDir, daily.custodyRoot ?? null)
+    const profile = local ? localInferenceSandbox(dir, safeDir, daily.custodyRoot ?? null, isolatedHome)
       : inferenceSandbox(dir, safeDir);
     if (!local) {
       const login = spawnSync('/usr/local/bin/codex', ['login', 'status'],
