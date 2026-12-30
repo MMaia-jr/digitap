@@ -1,5 +1,15 @@
 # DD-01 · preparação da operação cotidiana · Engineering Close (30/12/2026)
 
+## Fechamento do ensaio de despertar e runtime Codex — 30/12/2026
+
+Leitura local, sem reexecução: o `launchd` disparou uma vez em `2026-12-30T21:43:57.290Z` com `parentPid=1`; terminou `21:45:37.407Z` (`exitCode=1`) e se descarregou. A fonte exata `9278539f-e1b4-45d7-beec-e930745e0d80` ficou reservada em `claimed.json`; o Journal contém apenas `DAILY_TASK_SELECTED`. `wake-result.json` registra `ERROR/CODEX_EXEC`, sem `entryId`, `observedEntryId`, contribuição ou confirmação. Não existe `execution-observation.json` no ensaio antigo: a causa do exit do CLI e eventual thread/turn permaneceram **INCONCLUSIVOS**. Orçamento anterior expirou às 21:50 UTC; não rearmar nem inferir novamente sobre a fonte reservada. O GPT/Sol confirmou somente que a fonte está fora de seu escopo de leitura; sua observação não substitui esse recibo local.
+
+Runtime instalado: o PATH interativo aponta Codex CLI `0.180.0`, enquanto o runner qualificado fixa `/usr/local/bin/codex` `0.174.0`. O `codex exec --json` já oferece tarefa não interativa, saída de eventos e `resume` por ID. O SDK oficial oferece `startThread`, `resumeThread`, `run` e `runStreamed`; o App Server oferece `thread/start`, `thread/resume`, `turn/start` e eventos persistentes. São capacidades do runtime, não autoridade DigItap, isolamento E7 ou despertar do GPT. A operação focal de um turno já dispõe de vigia, ALE, Despachante, Journal, AI Jail e CLI; migrar para SDK/App Server acrescentaria ciclo de vida e transporte sem resolver a falha observada. **Reusar CLI e contratos atuais.**
+
+Delta `d6b805a`: quando o CLI local sai com falha, persistir no slot já reservado somente status, sinal, código de erro, duração, tamanhos, thread ID e marcadores de turno/comando; não guardar prompt, stderr ou resposta. A fonte antiga permanece intocada e não ganha diagnóstico retroativo. Contraprova focal nova `1/1 PASS` para saída interrompida e minimização de dados; `node --check` e `git diff --check` PASS. Limites: o exit antigo continua sem causa determinada; E9 registra `remaining=1` no arquivo antigo apesar da ativação, porém o prazo expirado e o claim impedem reuso legítimo dessa autorização. Antes de nova ativação distinta, reconciliar reserva econômica e qualificar a versão executável exata. Nenhum novo turno cognitivo, envio hospedado ou alteração da Beta ocorreu neste fechamento.
+
+Próximo ato: contrarrevisão focal de `d6b805a`; para nova fonte legítima, conferir orçamento e reserva antes da inferência e guardar diagnóstico do runtime. Acordar com Hermes somente a interface de executor e evidências, preservando sua custódia. O GPT/Sol requer mecanismo autenticado próprio para despertar externo; publicação de comentário não o aciona.
+
 **Estado:** PASS LOCAL do bloqueio por fonte exata; operação cotidiana hospedada **não autorizada nem demonstrada**. Base anterior [d5653a6](../dd01-astra-hour-v1/engineering-close.md) e contrarrevisões PR #50 #8233005720/#8233125601. Dia Zero rev. 11 §§4.7–4.9 recuperado em `d35769f7b5a13bfbe15e66195ce450f4a33b4776`.
 
 ## Patrimônio e estado efetivo

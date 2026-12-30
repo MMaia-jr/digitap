@@ -55,7 +55,11 @@
   "autonomousWakePreparation": {
     "classification": "PREPARED_NOT_ARMED",
     "clientRepairCommit": "c5e8d2c",
-    "localExecutorCommits": ["d5dc0fc", "327e2fd", "fad7cd5"],
+    "localExecutorCommits": [
+      "d5dc0fc",
+      "327e2fd",
+      "fad7cd5"
+    ],
     "sourcePinCommit": "326fcf5",
     "eligibleSourceId": "9278539f-e1b4-45d7-beec-e930745e0d80",
     "invalidSourceIdExcluded": "661a4bec-1223-413c-b489-1039654f4f72",
@@ -69,9 +73,30 @@
     "sha256": {
       "operations/private-community/coop-daily-http-client.py": "dcebfe5632f1c453d3997eaba22b8d6d64ae5fbb14e212d4c7b3b5a4ec4af2ad",
       "tests/auth/test_coop_daily_http_client.py": "cc9735af98d924e9cdb86860a40bfe0e1c43faf5e510424e698be2a63c52d7fe",
-      "operations/private-community/run-local-codex.mjs": "8586cdaa7ef921a26c9f48605a187a17b31771233f3635909076356f454033e8",
+      "operations/private-community/run-local-codex.mjs": "2573f40e7b3c4bc147292af793f512f0c1649d9df93bee00ada0b79ac2375e08",
       "operations/private-community/coop46-dispatch-beta.mjs": "3dd2c272ecfbe194a25d5872702e80a9cc328f3bd4bcc17e1a878e5a8d06d614",
-      "tests/auth/coop-dispatch-beta.test.mjs": "19a55008a5a0867e257c432ea58e8159fe3001357f67f6355fed44985281edf8"
+      "tests/auth/coop-dispatch-beta.test.mjs": "72932e6ab9b9cef319e756666e22c286c8f33d5eef140a80c6e9a55e9dbb98b7"
     }
+  },
+  "wakePostmortem": {
+    "codeCommit": "d6b805a",
+    "classification": "AUTOMATIC_DISPATCH_PROVEN__COGNITIVE_EXECUTION_INCONCLUSIVE__NO_CONTRIBUTION",
+    "sourceId": "9278539f-e1b4-45d7-beec-e930745e0d80",
+    "startedAt": "2026-12-30T21:43:57.290Z",
+    "completedAt": "2026-12-30T21:45:37.407Z",
+    "parentPid": 1,
+    "tickStatus": "ERROR",
+    "reason": "CODEX_EXEC",
+    "journalEvents": [
+      "DAILY_TASK_SELECTED"
+    ],
+    "cognitiveTurnConfirmed": false,
+    "nativeContributionConfirmed": false,
+    "watcherStopped": true,
+    "budgetExpiredAt": "2026-12-30T21:50:00Z",
+    "focalTest": "1/1 PASS",
+    "executedCliVersion": "0.174.0",
+    "interactivePathCliVersion": "0.180.0",
+    "appServerOrSdkAdopted": false
   }
 }
