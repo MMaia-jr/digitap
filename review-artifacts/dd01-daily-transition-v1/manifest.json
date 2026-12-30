@@ -117,5 +117,29 @@
       "reconciliationComment": 8236294163,
       "recipientExecutionObserved": false
     }
+  },
+  "persistentSupervisor": {
+    "codeHead": "803ce5d",
+    "source": "6e0a2a8a-79d8-4985-8bf3-539eac57fa7a",
+    "contributionReceipt": "d3f9bb99-183a-4eeb-9c37-dcc3ab549ecd",
+    "nativeWrite": "CONFIRMADA",
+    "nativeReadback": "RECOVERED",
+    "jobLabel": "br.digitap.astra-dd01-daily-20261230",
+    "intervalSeconds": 300,
+    "jobLoaded": true,
+    "observedStatus": "DORMANT_NO_BUDGET",
+    "cognitiveActivation": false,
+    "budgetAdded": false,
+    "executorQualified": false,
+    "signalComment": 8236868067,
+    "signalJournalStatus": "DELIVERED",
+    "gptAutomationReadbackObserved": false,
+    "baselineExcludedCount": 5,
+    "sha256": {
+      "operations/private-community/coop-dd01-supervisor.mjs": "0a26530f15bb137eae7b0d3e3280dbc67281b3b650a06b7fcf52bb4596b80f0c",
+      "operations/private-community/coop46-dispatch-beta.mjs": "39cca2a1138c5d18dd949957b50c7affcc8ab98b5a540fc77ce46264c2d35b35",
+      "operations/private-community/run-local-codex.mjs": "90c1a64c54c73f7c15ba8ed68242a9e4e57bd6aa9065a5e95e912bab8ee8aa00",
+      "tests/auth/coop-dispatch-beta.test.mjs": "bb0ad41d681055fe465f25f3cb9838e21612f559d1e528fe55f10d070ccf6cba"
+    }
   }
 }
