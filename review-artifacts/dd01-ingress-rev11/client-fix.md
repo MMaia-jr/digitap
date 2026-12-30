@@ -37,3 +37,6 @@ Não se reexecutaram testes aprovados; não houve pedido novo/demanda; não se t
 3. **Continuidade:** `correlate_legacy` é aplicado a `requesting` sem intenção, `pending`, `approved`, `claimed`, `sending` e `done`. Exige o `request_id` original na página; ID diferente/ausente → `REQUEST_UNCERTAIN`/falha, sem nova request. `claimed/sending/done` preservam o estado e só verificam; `approved/pending` reconciliam.
 
 Contraprova focada (private temp, sem Beta): `THREE_FINDINGS_FOCAL_TESTS_PASS` para novo sem marcador, persistência antes do POST, retomada 404→mesma chave (uma request), estados com mesmo ID, e ID diferente rejeitado sem nova request.
+
+
+Reprodução focada: `operations/private-community/test_coop_session_marker.py` — 3 testes PASS (novo sem marcador + persistência antes do POST; 404→mesma chave, uma request; estados com mesmo ID preservados, ID diferente rejeitado sem nova request).
