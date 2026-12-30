@@ -590,3 +590,7 @@ Novo teste integrado `coop-dd01-wake-integration` 1/1 PASS, wall 24.309 s, 13 li
 ## 30/12/2026 — encerramento por cota
 
 Mandato bidirecional local qualificado em `985cc1d`/`40d8d3c`. Hermes CLI foi invocado diretamente com perfil DD-01 e Ollama local em sessão distinta; não houve despertar autônomo, cooperação hospedada ou resultado recuperável. Dia 3 `PARTIAL`, Dias 4–5 `BLOCKED` para prova real. Nenhuma alteração de código, Beta, produção ou infraestrutura nesta rodada. Engineering Close e HANDOFF atualizados; próximo delta focal no adaptador cognitivo, conforme Close.
+
+## 30/12/2026 — painel do titular
+
+Beta `2b901ce` aceita pedidos HTTP, mas o painel de aprovação retorna `Destino indisponível`. Causa localizada na comparação da URL interna do deployment com `APP_ORIGIN`, adicional às guardas de Host já aplicadas pelo proxy. Patch e contraprova focal RED→PASS na candidata isolada; Beta e pedidos pendentes intocados. A implantação deste patch e o mandato bidirecional hospedado ainda não estão autorizados/demonstrados. Próximo ato: contrarrevisão, preflight e decisão focal de implantação; titular aprova ingressos somente após painel funcional.

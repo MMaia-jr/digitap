@@ -25,7 +25,7 @@ const equal=(a:string,b:string)=>/^[a-f0-9]{64}$/.test(a)&&/^[a-f0-9]{64}$/.test
   timingSafeEqual(Buffer.from(a,'hex'),Buffer.from(b,'hex'));
 function canonical(request:Request,origin:string){
   const url=new URL(request.url),expected=new URL(origin);
-  return url.origin===expected.origin&&!url.search&&request.headers.get('host')?.toLowerCase()===expected.host.toLowerCase()&&
+  return url.pathname===path&&!url.search&&request.headers.get('host')?.toLowerCase()===expected.host.toLowerCase()&&
     (request.headers.get('x-forwarded-host')===null||request.headers.get('x-forwarded-host')?.toLowerCase()===expected.host.toLowerCase());
 }
 
