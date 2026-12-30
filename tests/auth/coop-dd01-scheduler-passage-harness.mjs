@@ -22,6 +22,12 @@ const declaration = { provider: 'Hermes', model: 'solar-mini-4-5', version: 'cur
 const tickScript = new URL('../../operations/private-community/coop-dd01-tick.mjs', import.meta.url).pathname;
 const watcherScript = new URL('../../operations/private-community/dd01_watcher.py', import.meta.url).pathname;
 const stubScript = new URL('./coop-daily-port-stub.mjs', import.meta.url).pathname;
+const repository = new URL('../../', import.meta.url).pathname;
+const head = spawnSync('git', ['-C', repository, 'rev-parse', 'HEAD'], { encoding: 'utf8' });
+const dirty = spawnSync('git', ['-C', repository, 'status', '--porcelain'], { encoding: 'utf8' });
+if (head.status !== 0 || dirty.status !== 0 || dirty.stdout.trim() ||
+    !/^[0-9a-f]{40}$/.test(head.stdout.trim())) throw Error('CHECKPOINT_MISMATCH');
+const checkpointCommit = head.stdout.trim();
 
 const proofDir = process.argv[2] || mkdtempSync(join(realpathSync(tmpdir()), 'dd01-scheduler-passage-'));
 const base = join(proofDir, 'base');
@@ -106,6 +112,7 @@ try {
   }, null, 2), { mode: 0o600 });
   writeFileSync(budgetPath, JSON.stringify(budget, null, 2), { mode: 0o600 });
   writeFileSync(tickConfigPath, JSON.stringify({
+    checkpointCommit,
     dailyDispatchPath: join(dailyDir, 'daily-dispatch.json'),
     clientOrigin: origin,
     declaration,
