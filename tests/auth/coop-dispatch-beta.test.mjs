@@ -8,7 +8,7 @@ import { assertDailyTargetScope, dispatchBeta, dispatchDailyBeta } from '../../o
 import { advanceNativeCooperation, dailyCooperationPort }
   from '../../operations/connect-01/ale-001/cooperation-native.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
-import { inferenceSandbox, localInferenceSandbox, prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
+import { codexExitObservation, inferenceSandbox, localInferenceSandbox, prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
 
 const origin = 'https://beta-homolog.digitap.com.br';
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
@@ -467,6 +467,21 @@ test('a task from another activity is rejected before client activation', async 
     execute: async () => { inferences++; return 'not allowed'; },
   }), /RECEIPT_SCOPE/);
   assert.equal(inferences, 0);
+});
+
+test('failed local Codex exit preserves bounded diagnostics without private output', () => {
+  const observation = codexExitObservation({ status: null, signal: 'SIGTERM',
+    error: { code: 'ETIMEDOUT' }, stderr: 'private request',
+    stdout: '{"type":"thread.started","thread_id":"thread-1"}\n' +
+      '{"type":"turn.started"}\n' +
+      '{"type":"item.completed","item":{"type":"agent_message","text":"private answer"}}\n',
+  }, 'qwen2.5-coder:3b', 90001);
+  assert.equal(observation.errorCode, 'ETIMEDOUT');
+  assert.equal(observation.threadId, 'thread-1');
+  assert.equal(observation.turnStarted, true);
+  assert.equal(observation.completed, false);
+  assert.equal(observation.commandExecuted, false);
+  assert.equal(JSON.stringify(observation).includes('private'), false);
 });
 
 test('a task from another group is rejected before client activation', async () => {
