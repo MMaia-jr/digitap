@@ -593,4 +593,6 @@ Mandato bidirecional local qualificado em `985cc1d`/`40d8d3c`. Hermes CLI foi in
 
 ## 30/12/2026 — painel do titular
 
-Beta `2b901ce` aceita pedidos HTTP, mas o painel de aprovação retorna `Destino indisponível`. Causa localizada na comparação da URL interna do deployment com `APP_ORIGIN`, adicional às guardas de Host já aplicadas pelo proxy. Patch e contraprova focal RED→PASS na candidata isolada; Beta e pedidos pendentes intocados. A implantação deste patch e o mandato bidirecional hospedado ainda não estão autorizados/demonstrados. Próximo ato: contrarrevisão, preflight e decisão focal de implantação; titular aprova ingressos somente após painel funcional.
+Beta `2b901ce` aceita pedidos HTTP, mas o painel de aprovação retorna `Destino indisponível`. Causa localizada na comparação da URL interna do deployment com `APP_ORIGIN`, adicional às guardas de Host já aplicadas pelo proxy. Patch e contraprova focal RED→PASS na candidata isolada; Beta e pedidos pendentes intocados. Neste ponto do registro, a implantação do patch ainda não tinha autorização focal; o mandato bidirecional hospedado segue não demonstrado. Titular aprova ingressos somente após painel funcional.
+
+Atualização: autorização focal condicionada recebida para o hotfix `f72b6d5`; contrarrevisão independente ainda pendente. Preflight read-only: alias `dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS` READY, equipe Vercel Hobby. Sem deploy/alias/escrita. A operação hospedada permanece bloqueada pelo parecer exigido, não pela falta de autorização geral.

@@ -1066,3 +1066,5 @@ Branch `candidate/astra-card-vivo-integration-20261229`; base funcional `985cc1d
 ## Painel de aprovação Beta — checkpoint focal
 
 O patch local em `src/app/meu-espaco/beta/coop/route.ts` remove a comparação de `request.url.origin` com o domínio público e preserva pathname, query, Host, X-Forwarded-Host, Origin e CSRF. Contraprova nova RED→PASS 1/1 em `tests/auth/coop-browser-admission.test.ts`; demais provas preservadas. Pedidos pendentes não foram tocados. Beta ainda serve `2b901ce`, sem este patch; não alegar painel reparado online. Ver `sitrep/CARD_VIVO_CLOSE.md`. Próxima decisão reservada: implantação focal após contrarrevisão e preflight, sem abrir gate ou ampliar autoridade.
+
+Autorização focal para implantar o hotfix `f72b6d5` recebida, **condicionada** a contrarrevisão favorável e preflight R$0. Alias Beta ainda em `dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS` READY; plano Hobby. Parecer pendente, nenhuma implantação. Recibo e pedido de revisão: PR #50 #8229920274.
