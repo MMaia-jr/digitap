@@ -13,6 +13,64 @@ SPEC.loader.exec_module(WATCHDOG)
 
 
 class WindowCloseTest(unittest.TestCase):
+    def test_focal_hour_uses_effective_opening_and_exact_preapproved_requests(self):
+        self.data['windowSeconds'] = 3600
+        self.data['watcherLabel'] = 'br.digitap.astra-dd01-focal'
+        self.data['requestIds'] = [
+            'c93c2e43-3b31-4666-b359-76a4abceee79',
+            '41e12409-ad31-4ea1-a95e-8c2b25653b1c']
+        self.marker(1000)
+        self.assertEqual(WATCHDOG.deadline(self.directory, self.data, 1000), 4600)
+        statements = []
+        with patch.object(WATCHDOG, 'management_query', side_effect=lambda sql: statements.append(sql)):
+            WATCHDOG.revoke_window(self.data, 4600)
+        sql = statements[0]
+        for request_id in self.data['requestIds']:
+            self.assertIn(request_id, sql)
+        self.assertIn('or r.decided_at >= to_timestamp(990)', sql)
+        self.assertIn('other_m.vinculo_cliente=v.id and other_m.revogado_em is null', sql)
+        self.assertIn("set status='revoked'", sql)
+
+    def test_focal_hour_preflight_requires_current_alias_and_private_configuration(self):
+        self.data['windowSeconds'] = 3600
+        self.data['watcherLabel'] = 'br.digitap.astra-dd01-focal'
+        self.data['requestIds'] = [
+            'c93c2e43-3b31-4666-b359-76a4abceee79',
+            '41e12409-ad31-4ea1-a95e-8c2b25653b1c']
+        window = self.directory / 'window.json'
+        window.write_text(json.dumps(self.data))
+        window.chmod(0o600)
+        with patch.object(WATCHDOG.sys, 'argv', ['watchdog', '--preflight', str(self.directory)]), \
+             patch.object(WATCHDOG, 'alias_deployment', return_value=self.data['openDeployment']), \
+             patch.object(WATCHDOG.time, 'time', return_value=1000):
+            WATCHDOG.main()
+        self.data['requestIds'][0] = 'not-a-uuid'
+        window.write_text(json.dumps(self.data))
+        with self.assertRaisesRegex(RuntimeError, 'WINDOW_SCOPE'):
+            WATCHDOG.config(self.directory)
+
+    def test_focal_due_closes_grants_and_stops_tick_job(self):
+        self.data.update(windowSeconds=3600, watcherLabel='br.digitap.astra-dd01-focal',
+                         requestIds=['c93c2e43-3b31-4666-b359-76a4abceee79',
+                                     '41e12409-ad31-4ea1-a95e-8c2b25653b1c'])
+        window = self.directory / 'window.json'
+        window.write_text(json.dumps(self.data))
+        window.chmod(0o600)
+        self.marker(1000)
+        with patch.object(WATCHDOG.sys, 'argv', ['watchdog', '--watch', str(self.directory)]), \
+             patch.object(WATCHDOG.time, 'time', return_value=4600), \
+             patch.object(WATCHDOG, 'restore_alias') as restore, \
+             patch.object(WATCHDOG, 'verify_closed') as verify, \
+             patch.object(WATCHDOG, 'revoke_window') as revoke, \
+             patch.object(WATCHDOG, 'stop_watcher') as stop:
+            WATCHDOG.main()
+        restore.assert_called_once_with(self.data['openDeployment'])
+        verify.assert_called_once()
+        revoke.assert_called_once_with(self.data, 4600)
+        stop.assert_called_once_with(self.data)
+        self.assertEqual(json.loads((self.directory / 'close-receipt.json').read_text())['outcome'],
+                         'GATE_CLOSED_VERIFIED')
+
     def test_current_beta_closed_deployment_is_accepted(self):
         with tempfile.TemporaryDirectory() as root:
             directory = Path(root)
