@@ -1,5 +1,17 @@
 # Engineering Close — DD-01 Cartão Vivo de Chegada (29/12/2026)
 
+## Dia 1 — decisão da atividade e reconciliação da candidata, 30 dez 2026 09h12 BRT
+
+**Estado:** incremento local qualificado, ainda não homologado na Beta. A branch Astra incorporou os commits publicados de GPT Work `b27bb18` e `bfb007f`, reaplicados como `0825e86` e `2c7150d`. A última versão hospedada reportada é `bfb007f`; seu aceite humano permanece pendente. Nenhum deploy, migração, mudança de dados ou gate de agentes nesta rodada.
+
+**Problema e reúso:** o fio já lia comentários da atividade, mas não recuperava explicitamente a última decisão do titular. O compositor existente já permite `kind='decisao'` com `activityId`, autenticação, escopo de grupo, idempotência, persistência e recuperação; a Beta contém duas decisões históricas do titular estruturalmente vinculadas à atividade real. A consulta nova filtra grupo, atividade, tipo, conta e sujeito do titular, ordena pela coluna numérica e retorna apenas o último registro. A rota privada exige o mesmo proprietário, projeto, atividade e perímetro Beta. A tela conserva o estado de publicação de `bfb007f` e mostra a decisão como fato passado com referência exata, sem deduzir nova pendência. A avaliação privada local antiga não foi copiada para a conversa do grupo.
+
+**Verificação:** testes focais de rota, serviço, componente e regra de publicação: 25 PASS nos 3 arquivos executados; `tsc --noEmit`, ESLint focal e build Webpack PASS. O build Turbopack padrão não resolveu `next/package.json` porque `node_modules` é um symlink para fora da worktree; sem instalação nova, Webpack compilou. Consulta apenas de leitura à Beta confirmou dois registros `tipo='decisao'` vinculados à atividade e autoria do titular, o mais recente de ordem 9. Essa consulta administrativa não prova leitura autenticada pela rota nova. As provas anteriores foram preservadas, sem bateria geral.
+
+**Integridade:** `eff0b9e` implementa recuperação da decisão; `0825e86` e `2c7150d` preservam as entregas posteriores. SHA-256 dos bytes finais: `service.server.ts` `ed66b7151080ee91dfd24e5df7ff7d48a4324f8232550885d0b21b01cacea5df`; rota `caf6eea825668891c1b2983400e417f2cfc0c1193cb5b4c134772ef1bfefc4bd`; componente `c6a587de19c6b61515b637d9c1d4d31c46dcfdcf099ea5ac01162ec4eafe02c7`. A mudança não concede mandato nem altera escrita ou disponibilidade de agentes.
+
+**Limites e próximo ato:** contrarrevisão focal de Hermes e exame funcional de TxAI 02; qualquer atualização hospedada requer decisão específica. Demonstrar leitura autenticada e recarga na Beta antes de declarar Dia 1 aceito. `HERMES_PROFILE_ROUTING_UNVERIFIED` permanece. O vigia local da PR #50 foi interrompido após falhar em reconhecer o cabeçalho real do parecer GPT. Não houve novo despertar cognitivo ou recuperação cruzada nesta rodada. Aprendizado ENG-01/02/12: decisão histórica e obrigação presente são fatos diferentes; usar a estrutura persistida evita inventar estado e reescrever o mecanismo de decisão.
+
 ## Dia 1 — ordenação numérica e clareza Beta, 29 dez 2026 13h05 BRT
 
 **Estado:** candidata funcional `7f806ef98a7a211e88b80d53509910cc75e613e4` publicada e deployment Beta `dpl_GTaL5XxHKF1RujAurW4a3sPdopvJ` READY no alias canônico. Avaliação humana desta versão e contrarrevisões Hermes/TxAI 02 **PENDENTES**; não é aceite do Dia 1.

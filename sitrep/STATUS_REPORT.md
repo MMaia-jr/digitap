@@ -1,3 +1,7 @@
+## DD-01 — Dia 1, decisão na atividade (30/12/2026 09h12 BRT)
+
+`LOCAL_PASS` focal para recuperação da última decisão própria vinculada à atividade e preservação da candidata Beta mais recente `bfb007f`. Testes afetados 25 PASS; TypeScript, lint focal, build Webpack PASS. Beta sem nova implantação; leitura autenticada da rota nova, aceite humano do Dia 1, despertar Hermes e recuperação cruzada ficam `INCONCLUSIVE`. Evidência e próximo ato no [Engineering Close](CARD_VIVO_CLOSE.md#dia-1--decisão-da-atividade-e-reconciliação-da-candidata-30-dez-2026-09h12-brt).
+
 ## DD-01 — Dia 1, ordenação e clareza na Beta (29/12/2026 13h05 BRT)
 
 **DEPLOYMENT READY / NOVA AVALIAÇÃO PENDENTE.** `7f806ef` corrigiu a ordenação numérica de `discussion.read` antes do LIMIT e reorganizou a retomada conforme TxAI 02, sem mudar dados/autoridade. Contraprova RED→PASS 1/1, UI 3/3, PostgreSQL 17 local 9/10 e fronteira 50, TypeScript, lint focal e build PASS. Deployment `dpl_GTaL5XxHKF1RujAurW4a3sPdopvJ` servido no alias Beta; login 200, página privada 307 e APIs sem sessão 401. Gate de agentes fechado, produção e banco intocados. Revisão Hermes/TxAI 02 e avaliação humana da nova versão pendentes. [Engineering Close](CARD_VIVO_CLOSE.md#dia-1--ordenação-numérica-e-clareza-beta-29-dez-2026-13h05-brt).
