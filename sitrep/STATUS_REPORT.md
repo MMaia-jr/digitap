@@ -1,3 +1,7 @@
+## MVP Dias 3–5 · fronteira operacional, 30/12/2026
+
+Dia 2 PASS preservado. Dia 3 PARTIAL: ALE/Despachante/Journal e invocação do tick pelo vigia existem; correção local do deployment fechado do watchdog RED→PASS 1/1. Vigia operacional fechado, sem configuração diária; não há mandato vigente comprovado, perfil Hermes isolado nem orçamento de inferência carregado. Dias 4–5 BLOCKED para operação real: zero acionamentos cognitivos, contribuições ou reutilizações novos nesta retomada. Beta segue gate-off, sem alteração hospedada. A autorização condicionada do fundador exclui deploy, e nenhum deployment gate-on atual foi identificado e qualificado. Evidência e próximo ato em [HANDOFF](HANDOFF.md).
+
 ## Dia 2 PASS focal; Dias 3–5 sem ciclo real (30/12/2026 11h17 BRT)
 
 PASS Hermes #8223669457 + decisão real vinculada, readback e aceite de Marcos. O recorte é decisão compartilhada na atividade; decisão privada da ideia continua separada. Candidata Astra `2c7caf3` local; composição de `fb93de1` revertida com histórico preservado. Dia 3 **PARTIAL** (componentes existentes, sem autoridade/executor ativo); Dias 4–5 **BLOCKED** para operação real. Sem novo deploy/gate. [Close](CARD_VIVO_CLOSE.md#dia-2--pass-focal-e-separação-de-contratos-30-dez-2026-11h17-brt).

@@ -13,6 +13,21 @@ SPEC.loader.exec_module(WATCHDOG)
 
 
 class WindowCloseTest(unittest.TestCase):
+    def test_current_beta_closed_deployment_is_accepted(self):
+        with tempfile.TemporaryDirectory() as root:
+            directory = Path(root)
+            directory.chmod(0o700)
+            data = {'alias': WATCHDOG.ALIAS,
+                    'closedDeployment': 'dpl_DzAWjeqvnk8bq5yKPAZSMCowMVoT',
+                    'openDeployment': 'dpl_123456789012',
+                    'armedAt': 990, 'openBy': 1050,
+                    'projectId': WATCHDOG.PROJECT, 'groupId': WATCHDOG.GROUP,
+                    'activityId': WATCHDOG.ACTIVITY}
+            window = directory / 'window.json'
+            window.write_text(json.dumps(data))
+            window.chmod(0o600)
+            self.assertEqual(WATCHDOG.config(directory), (directory, data))
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)

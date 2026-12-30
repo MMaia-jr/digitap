@@ -16,7 +16,7 @@ ACTIVITY = 'ed8d9475-d908-439f-8c6f-e36050a6c2b5'
 BETA_REF = 'looaneeqzxikneophzlv'
 
 ALIAS = 'beta-homolog.digitap.com.br'
-CLOSED = 'dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR'
+CLOSED = 'dpl_DzAWjeqvnk8bq5yKPAZSMCowMVoT'
 VERCEL = '/usr/local/bin/vercel'
 
 
