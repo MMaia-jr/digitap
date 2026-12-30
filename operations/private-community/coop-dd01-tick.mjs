@@ -125,7 +125,7 @@ export function claimPreparationBudget(config, daily, source, now = Date.now()) 
 
 async function main() {
 const configPath = arg('config');
-const discoverOnly = arg('discover-only') === true;
+const discoverOnly = process.argv.includes('--discover-only');
 if (!configPath || !isAbsolute(configPath)) {
   console.error('TICK_CONFIG_REQUIRED');
   process.exit(2);
@@ -216,7 +216,13 @@ const client = {
 
 const prepare = (receipt, intent) => {
   if (config.prepareCommand) {
-    claimPreparationBudget(config, daily, intent.source);
+    const claim = claimPreparationBudget(config, daily, intent.source);
+    if (claim === 'REUSE_PREPARED') {
+      const prepared = readJson(join(dirname(config.dailyDispatchPath), 'slots', intent.source, 'prepared.json'));
+      if (!prepared?.text || !prepared?.commit) throw Error('COGNITIVE_RESULT_UNCERTAIN');
+      return { text: prepared.text, commit: prepared.commit };
+    }
+    if (claim !== 'CLAIMED') throw Error('COGNITIVE_CLAIM_STATE');
     const invoked = spawnSync(config.prepareCommand[0], [
       ...config.prepareCommand.slice(1),
       ...(config.prepareStdin === true ? [] : [JSON.stringify({ receipt, intent })]),
@@ -237,7 +243,7 @@ const prepare = (receipt, intent) => {
 
 let result;
 try {
-  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(), discoverOnly });
+  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(), discoverOnly, allowedSourceId: config.allowedSourceId });
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {

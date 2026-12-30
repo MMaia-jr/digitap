@@ -71,7 +71,7 @@ export async function dispatchBeta(dir, { transport = fetch, execute, now = Date
 }
 
 /** One daily tick. The client owns its cookie; the dispatcher owns task selection. */
-export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, discoverOnly = false } = {}) {
+export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, discoverOnly = false, allowedSourceId = null } = {}) {
   prepare ??= (receipt, intent) => prepareLocalCodexDaily(dir, receipt, intent);
   need(client && typeof client.list === 'function' && typeof client.operate === 'function' &&
     typeof prepare === 'function', 'DAILY_PORT');
@@ -146,8 +146,17 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
     const completed = prior?.completed ?? {};
     selected = prior?.active;
     if (!selected) {
-      const next = tasks.find(task => !completed[task.id]);
-      if (!next) return { status: 'NO_ELIGIBLE_TASK' };
+      const candidates = allowedSourceId
+        ? tasks.filter(task => task.id === allowedSourceId)
+        : tasks;
+      const next = candidates.find(task => (!config.expectedSourceId || task.id === config.expectedSourceId) &&
+        !completed[task.id] && !excluded[task.id] &&
+        (config.consentDecidedAt === undefined ||
+          Date.parse(task.createdAt) >= Date.parse(config.consentDecidedAt)));
+      if (!next) {
+        const target = allowedSourceId || config.expectedSourceId;
+        return { status: target && !completed[target] ? 'TARGET_NOT_ELIGIBLE' : 'NO_ELIGIBLE_TASK' };
+      }
       selected = { source: next.id, startsAt: start, expiresAt: end };
       store.commit({ ...state, dailyDispatch: { binding, completed, active: selected } },
         'DAILY_TASK_SELECTED');
