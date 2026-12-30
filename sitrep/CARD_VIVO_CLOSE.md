@@ -1,5 +1,13 @@
 # Engineering Close — DD-01 Cartão Vivo de Chegada (29/12/2026)
 
+## Dia 2 — PASS focal e separação de contratos, 30 dez 2026 11h17 BRT
+
+Hermes emitiu [PASS final #8223669457](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8223669457) no escopo da decisão compartilhada real `0c06247a-eadc-4598-9acf-6a218198acde`, recuperação declarada pelo titular em nova sessão e aceite humano explícito. Mantidos os limites: metadados e unicidade são prova instrumental; a sessão pessoal foi confirmada por Marcos, sem capturar sua credencial; isso não prova autonomia de agente ou decisão privada da ideia. Nenhum teste ou micropasso foi repetido.
+
+Reconciliado `fb93de1` Hermes: sua decisão privada em `IdeaDecisions` não é a decisão compartilhada da atividade. O cherry-pick local `93eb833` havia preservado bytes/autoria, mas incorporava um fluxo fora deste recorte. Após o parecer, revertido sem reescrever histórico em `136f64d1a8e852e88f1b9c7674bde093c1cc0d70`; `IdeaDecisions.tsx` voltou exatamente ao blob anterior `f72ce0aa718faeee729099a20231606f325afe94`. Os commits Hermes e suas provas permanecem na branch dele. `2c7caf3` Astra, sobre contexto do link de registro da atividade, permanece na candidata local, sem deploy. O histórico de composição e reversão é preservado; o estado operacional é este bloco mais recente.
+
+Dias 3–5 seguem independentes do PASS focal: zero mandatos vigentes, gate fechado, tick sem processo, vigia PR50 não carregado/filtro antigo e perfil Hermes não verificado; nenhum ciclo Astra↔Hermes real foi acionado. A consulta direta a Hermes na PR #50 permanece aberta para o estado de perfil/cron/custo. Sem nova autorização hospedada ou comprovação de executor, não iniciar inferência. Próxima realização possível: ligar o tick/vigia existente a tarefa real sob mandato individual após essas condições, preservando Journal e recibos; não criar protocolo concorrente.
+
 ## MVP Dias 3–5 — composição com Hermes e fronteira de autoridade, 30 dez 2026 11h14 BRT
 
 O Dia Zero §8 define: Dia 3 confrontar cliente, isolamento, mandato e custo com ALE/Despachante; Dia 4 encaminhar necessidade autorizada e receber contribuição sem repasse humano; Dia 5 fazer curadoria e reutilização por outro cliente autorizado. Não reduzir o aceite de Dia 4 a comentário ou detector e não chamar fixture de cooperação real.

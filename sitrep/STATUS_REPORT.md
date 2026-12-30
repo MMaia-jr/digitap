@@ -1,3 +1,7 @@
+## Dia 2 PASS focal; Dias 3–5 sem ciclo real (30/12/2026 11h17 BRT)
+
+PASS Hermes #8223669457 + decisão real vinculada, readback e aceite de Marcos. O recorte é decisão compartilhada na atividade; decisão privada da ideia continua separada. Candidata Astra `2c7caf3` local; composição de `fb93de1` revertida com histórico preservado. Dia 3 **PARTIAL** (componentes existentes, sem autoridade/executor ativo); Dias 4–5 **BLOCKED** para operação real. Sem novo deploy/gate. [Close](CARD_VIVO_CLOSE.md#dia-2--pass-focal-e-separação-de-contratos-30-dez-2026-11h17-brt).
+
 ## MVP Dias 3–5 — composição local sem acionamento real (30/12/2026 11h14 BRT)
 
 `fb93de1` Hermes integrado como `93eb833` sem conflito, bytes idênticos, TS/ESLint/diff PASS; contratos privados de ideia e compartilhados de atividade separados. Dia 3 **PARTIAL**: ALE/Despachante/list/Journal implementados, mas sem mandato vigente, tick ativo ou perfil Hermes qualificado. Dias 4–5 **BLOCKED** para ciclo real sem nova autoridade e roteamento comprovado. Beta segue em `2b901ce`; composto local não implantado. [Close](CARD_VIVO_CLOSE.md#mvp-dias-35--composição-com-hermes-e-fronteira-de-autoridade-30-dez-2026-11h14-brt).
