@@ -1,5 +1,13 @@
 # Engineering Close — DD-01 Cartão Vivo de Chegada (29/12/2026)
 
+## Dia 2 — preflight hospedado condicionado, 30 dez 2026 10h16 BRT
+
+Autorização focal do fundador [PR #46 #8221800589](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8221800589) para **implantar exatamente `2b901ce` após contrarrevisão e preflight**, sem gate, migração ou produção. Hermes foi consultado diretamente na [PR #50 #8222046725](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8222046725); parecer ainda não observado às 10h16 BRT. Nenhum deployment foi iniciado.
+
+Preflight read-only: worktree de implantação isolada `/private/tmp/digitap-beta-dia2-2b901ce` limpa e fixada em `2b901ce71ba5e2230d9d2eabe43d0e9fbc1185ea`; diff de código contra `bfb007f` somente rota de fio, consulta da decisão no serviço e apresentação do fato histórico. Vercel projeto Beta `prj_4VYoWBzr1DrF52gD67qTxzL1Lcma`; alias canônico em `dpl_2VgiM5EqZFiHb7CKjWVaLznmUqog` READY, SHA `bfb007f`, preservável como retorno por alias. Team `digitap` no plano Hobby ativo, balance due USD 0. Supabase Beta `looaneeqzxikneophzlv` ACTIVE_HEALTHY, organização Free; leitura agregada da atividade: 47 registros, 2 decisões, sem conteúdo privado lido. `DIGITAP_AGENT_COOP_PILOT` ausente das variáveis do projeto; GET anônimo de fio e ingresso ambos 401. Sem DDL ou escrita de dados, o backup v10 antigo permanece apenas referência histórica e não será restaurado sobre registros atuais. Gasto final e consumo de cota hospedada ainda não medidos; não houve serviço contratado.
+
+Condição de retomada: parecer focal favorável sobre os bytes `2b901ce`; então usar apenas o projeto Beta e `--skip-domain`, conferir deployment READY/SHA e atribuir alias com retorno ao ID acima preparado. A decisão real é ato do titular na conversa da atividade; após ela, comprovar leitura com sessão autenticada nova, ID/autoria/ordem/vínculo e recarga. Sem esse ato, Dia 2 não é PASS. Não usar sessão humana ou credencial administrativa para simular a leitura. Até o parecer, preservar a Beta atual e o gate desligado.
+
 ## MVP Dia 2–5 — continuidade da decisão e limites de acionamento, 30 dez 2026 09h47 BRT
 
 **Orientação:** [GPT/Sol #8221220331](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8221220331). A primeira lacuna de prova era unir uma escolha escrita na atividade à leitura por um cliente reconstruído. Reutilizados `createProjectDiscussion.send/recover/read`, `ProjectDiscussionComposer`, o filtro `latestOwnActivityDecision` do incremento anterior e as contraprovas ASTRA de continuidade e isolamento. Nenhum novo armazenamento, interface, dependência ou operação hospedada.

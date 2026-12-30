@@ -1,3 +1,7 @@
+## Dia 2 — preflight Beta condicionado (30/12/2026 10h16 BRT)
+
+Autorização focal `2b901ce` vigente após parecer Hermes; [preflight read-only](CARD_VIVO_CLOSE.md#dia-2--preflight-hospedado-condicionado-30-dez-2026-10h16-brt) confirmou Beta atual `bfb007f`, rollback por alias, 47 registros/2 decisões preservados, Vercel Hobby USD 0 devido e Supabase Free saudável. Sem deploy, migração, gate ou escrita nesta checagem. Parecer independente e decisão real do titular pendentes.
+
 ## MVP Dia 2–5 — continuidade da decisão (30/12/2026 09h47 BRT)
 
 `LOCAL_PASS` focal 1/1: decisão de grupo vinculada à atividade recuperada por serviço reconstruído sem nova escrita, commit `1e0ca16`; ESLint focal e TypeScript PASS. `PARTIAL` para Dia 2: fixture, sem nova escolha real autenticada; decisão pessoal separada sem vínculo estrutural. Dias 3–4 `BLOCKED` para Hermes real por `HERMES_PROFILE_ROUTING_UNVERIFIED` e orçamento não comprovado. Dia 5: prova ASTRA anterior de recuperação cruzada preservada, sem demonstração hospedada nesta rodada. [Fechamento](CARD_VIVO_CLOSE.md#mvp-dia-25--continuidade-da-decisão-e-limites-de-acionamento-30-dez-2026-09h47-brt).
