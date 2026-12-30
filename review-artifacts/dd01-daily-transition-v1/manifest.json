@@ -51,5 +51,27 @@
     "cognitiveWake": false,
     "recipientReadback": "GPT_LIST_READ_HTTP_200_PR50_8234841151",
     "privateIntentPayloadSha256": "8d1582cb697ad86b51cff137d83fc14ce34c62b5dac5ccc8b80e1bdf9f2ef5dc"
+  },
+  "autonomousWakePreparation": {
+    "classification": "PREPARED_NOT_ARMED",
+    "clientRepairCommit": "c5e8d2c",
+    "localExecutorCommits": ["d5dc0fc", "327e2fd", "fad7cd5"],
+    "sourcePinCommit": "326fcf5",
+    "eligibleSourceId": "9278539f-e1b4-45d7-beec-e930745e0d80",
+    "invalidSourceIdExcluded": "661a4bec-1223-413c-b489-1039654f4f72",
+    "invalidSourceWarningReceipt": "1ea910e3-1a0d-4fb5-a749-85f1600b5022",
+    "privateWrapperSha256": "f9eac2ed8f9ad517c8a961e24fee14c953311d162388a79bf4775c5e31d80092",
+    "privateLaunchdPlistSha256": "cdd4680289085cb6d08536d2579a4d3c967bb8b948fab72f8cb21343bee44404",
+    "budgetActivations": 1,
+    "budgetExpiresAt": "2026-12-30T21:50:00Z",
+    "localModelSmoke": "TURN_COMPLETED_NO_COMMANDS_39340MS",
+    "gptWake": "BLOCKED_NO_AUTHENTICATED_EXTERNAL_TRIGGER",
+    "sha256": {
+      "operations/private-community/coop-daily-http-client.py": "dcebfe5632f1c453d3997eaba22b8d6d64ae5fbb14e212d4c7b3b5a4ec4af2ad",
+      "tests/auth/test_coop_daily_http_client.py": "cc9735af98d924e9cdb86860a40bfe0e1c43faf5e510424e698be2a63c52d7fe",
+      "operations/private-community/run-local-codex.mjs": "8586cdaa7ef921a26c9f48605a187a17b31771233f3635909076356f454033e8",
+      "operations/private-community/coop46-dispatch-beta.mjs": "3dd2c272ecfbe194a25d5872702e80a9cc328f3bd4bcc17e1a878e5a8d06d614",
+      "tests/auth/coop-dispatch-beta.test.mjs": "19a55008a5a0867e257c432ea58e8159fe3001357f67f6355fed44985281edf8"
+    }
   }
 }
