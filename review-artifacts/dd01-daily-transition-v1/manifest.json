@@ -24,6 +24,11 @@
     "newHostedDeployment": false,
     "newHostedMigration": false,
     "cognitiveActivations": 0,
-    "costBilled": null
+    "costBilled": null,
+    "firstNewRequestEntryId": "2d6724e1-85c7-45b2-a811-72fe620c538d",
+    "firstNewRequestMandateId": "8d31c7cc-0677-4e69-a5cc-b1c445847894",
+    "readback": "PASS_SAME_CUSTODY_HTTP",
+    "clientResume": "PARTIAL_ORIGINATING_SESSION_CHANGED_AFTER_CLAIM",
+    "serviceAfterTask": "GATE_ON_HTTP_200"
   }
 }

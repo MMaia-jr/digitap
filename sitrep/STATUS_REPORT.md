@@ -614,3 +614,5 @@ PASS LOCAL da guarda de fonte exata `6014f33`: demanda histórica fora de âncor
 ## DD-01 · serviço privado disponível, cooperação pendente (30/12/2026)
 
 Backup v11 cifrado e restore offline PASS; alias Beta gate-on desde 17h50:24 BRT, com gate-off READY para suspensão. HTTP 200 ingresso/contrato, 404 sem autoridade. Vercel Hobby/Supabase Free, saldo Vercel US$0; faturamento final e disponibilidade sustentada não medidos. Ainda não há contribuição nova nem acionamento cognitivo comprovado. Ingressos revogados exigem atos próprios e consentimento inicial. Evidência: Engineering Close `review-artifacts/dd01-daily-transition-v1`, PR #50 #8234431922.
+
+Codex obteve mandato próprio `solicitar` e registrou solicitação nova `2d6724e1…`, com confirmação e readback HTTP. Serviço manteve 200 após fim da operação. Retomada pelo cliente universal está PARTIAL (`ORIGINATING_SESSION_CHANGED` pós-claim); contrato HTTP com mesma custódia funciona. Outros participantes e acionamento autônomo ainda não demonstrados.
