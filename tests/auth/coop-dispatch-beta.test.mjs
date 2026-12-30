@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createServer } from 'node:net';
 import { afterEach, test } from 'node:test';
-import { dispatchBeta, dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
+import { assertDailyTargetScope, dispatchBeta, dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { advanceNativeCooperation, dailyCooperationPort }
   from '../../operations/connect-01/ale-001/cooperation-native.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
-import { inferenceSandbox, prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
+import { codexExitObservation, inferenceSandbox, localInferenceSandbox, prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
+import { confirmWakeSignal, reserveWakeSignal, supervise, supervisorDecision } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 
 const origin = 'https://beta-homolog.digitap.com.br';
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
@@ -15,6 +18,105 @@ const [requestId, activityId, projectId, groupId, mandateId] = ids;
 const entryId = '22222222-2222-4222-8222-222222222222';
 const dirs = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
+
+test('historical demand outside the explicit anchor and consent time refuses before list or inference', async () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: entryId,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:26:15Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const { client, calls } = dailyClient(config);
+  let prepared = 0;
+  await assert.rejects(dispatchDailyBeta(dir, { client, prepare: async () => {
+    prepared++; return { text: 'never', commit: config.commit };
+  } }), /DAILY_SOURCE_OUTSIDE_CONSENT/);
+  assert.equal(calls.list, 0);
+  assert.equal(prepared, 0);
+});
+
+test('new daily source pins consent time without inventing a historical anchor', () => {
+  const { config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: null,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T21:10:17Z', decidedAt: '2026-12-30T21:05:19Z' };
+  assert.doesNotThrow(() => assertDailyTargetScope(config));
+  config.sourceAuthorization.sourceCreatedAt = '2026-12-30T21:00:00Z';
+  assert.throws(() => assertDailyTargetScope(config), /DAILY_SOURCE_OUTSIDE_CONSENT/);
+});
+
+test('pinned demand without matching mandate evidence refuses before list', async () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: requestId,
+    mandateId: entryId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:40:00Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const { client, calls } = dailyClient(config);
+  await assert.rejects(dispatchDailyBeta(dir, { client, prepare: async () => {
+    assert.fail('preparation must not run');
+  } }), /DAILY_SOURCE_EVIDENCE/);
+  assert.equal(calls.list, 0);
+});
+
+test('explicitly anchored historical source stays eligible only when the server lists it', async () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: requestId,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:26:15Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const { client, calls } = dailyClient(config, []);
+  let prepared = 0;
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare: async () => {
+    prepared++; return { text: 'never', commit: config.commit };
+  } })).status, 'TARGET_NOT_ELIGIBLE');
+  assert.equal(prepared, 0);
+  assert.equal(calls.read, 0);
+});
+
+test('pinned authorized source does not substitute another eligible task', async () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: entryId,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:40:00Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const other = '55555555-5555-4555-8555-555555555555';
+  const { client, calls } = dailyClient(config, [other]);
+  let prepared = 0;
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare: async () => {
+    prepared++; return { text: 'never', commit: config.commit };
+  } })).status, 'TARGET_NOT_ELIGIBLE');
+  assert.equal(prepared, 0);
+  assert.equal(calls.read, 0);
+  assert.equal(calls.contribute, 0);
+  assert.equal(new StateStore(join(dir, 'journal')).read().dailyDispatch, undefined);
+});
+
+test('pinned source is selected once and cannot be repinned after a recorded result', async () => {
+  const { dir, config } = dailySetup();
+  const other = '55555555-5555-4555-8555-555555555555';
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: entryId,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:40:00Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const { client, calls } = dailyClient(config, [other, requestId]);
+  let prepared = 0;
+  const prepare = async () => { prepared++; return { text: 'Resposta autorizada.', commit: config.commit }; };
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'RESULT_RECORDED');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'NO_ELIGIBLE_TASK');
+  assert.equal(prepared, 1);
+  assert.equal(calls.contribute, 1);
+  assert.equal(new StateStore(join(dir, 'journal')).read().dailyDispatch.completed[requestId], entryId);
+  config.expectedSourceId = other;
+  config.sourceAuthorization.sourceId = other;
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  await assert.rejects(dispatchDailyBeta(dir, { client, prepare }), /DAILY_BINDING_CHANGED/);
+  assert.equal(prepared, 1);
+});
 
 function dailySetup(purpose = 'responder') {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-dispatch-'));
@@ -315,6 +417,86 @@ test('ALE detects the exact native task, dispatches once and journals the receip
   } finally { globalThis.fetch = oldFetch; }
 });
 
+test('daily local Codex mode pins the installed Ollama model before claiming inference',
+  { skip: process.platform !== 'darwin' }, async () => {
+    const { dir, config } = dailySetup();
+    config.inferenceMode = 'ollama-local';
+    config.model = 'qwen2.5-coder:3b';
+    writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+    const receipt = { agent: 'Codex', mandateId, participant: { id: config.participantId },
+      projectId, groupId, activityId,
+      request: { id: requestId, activityId, version: 1, text: 'Uma tarefa de qualificação local.' } };
+    const intent = { source: requestId, mandateId, commit: config.commit,
+      expiresAt: Date.now() + 60000 };
+    const tags = spawnSync('/usr/bin/curl', ['-fsS', '--max-time', '2',
+      'http://127.0.0.1:11434/api/tags'], { encoding: 'utf8', timeout: 3000 });
+    if (tags.status !== 0 || !JSON.parse(tags.stdout).models?.some(x => x.name === config.model)) {
+      await assert.rejects(prepareLocalCodexDaily(dir, receipt, intent, async () => 'unused'),
+        /LOCAL_MODEL_UNAVAILABLE/);
+      return;
+    }
+    let activations = 0;
+    const execute = async () => { activations++; return 'Resultado local.'; };
+    assert.equal((await prepareLocalCodexDaily(dir, receipt, intent, execute)).text,
+      'Tecnologia declarada: Codex CLI com Ollama/qwen2.5-coder:3b local. Resultado local.');
+    assert.equal((await prepareLocalCodexDaily(dir, receipt, intent, execute)).text,
+      'Tecnologia declarada: Codex CLI com Ollama/qwen2.5-coder:3b local. Resultado local.');
+    assert.equal(activations, 1);
+  });
+
+test('daily local Codex sandbox reads only the loopback model endpoint',
+  { skip: process.platform !== 'darwin' }, async () => {
+    const { dir } = dailySetup();
+    const safe = mkdtempSync(join(realpathSync(tmpdir()), 'astra-local-model-safe-'));
+    dirs.push(safe);
+    const profile = localInferenceSandbox(dir, safe);
+    assert.match(profile, /deny network-outbound/);
+    const model = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/usr/bin/curl',
+      '-fsS', '--max-time', '2', 'http://127.0.0.1:11434/api/tags'],
+    { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.equal(model.status, 0);
+    const other = createServer();
+    await new Promise(resolve => other.listen(0, '127.0.0.1', resolve));
+    try {
+      const probe = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/usr/bin/nc',
+        '-G', '1', '-vz', '127.0.0.1', String(other.address().port)],
+      { cwd: safe, encoding: 'utf8', timeout: 3000 });
+      assert.notEqual(probe.status, 0);
+      assert.match(probe.stderr, /Operation not permitted/);
+    } finally { other.close(); }
+    const secret = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat',
+      join(dir, 'daily-dispatch.json')], { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.notEqual(secret.status, 0);
+    assert.equal(secret.stdout, '');
+    const sibling = mkdtempSync(join(realpathSync(tmpdir()), 'astra-local-model-other-'));
+    const privateTmp = mkdtempSync(join('/private/tmp', 'astra-local-model-other-'));
+    dirs.push(sibling, privateTmp);
+    writeFileSync(join(safe, 'allowed'), 'SYNTHETIC_ALLOWED', { mode: 0o600 });
+    writeFileSync(join(sibling, 'blocked'), 'SYNTHETIC_BLOCKED', { mode: 0o600 });
+    writeFileSync(join(privateTmp, 'blocked'), 'SYNTHETIC_BLOCKED', { mode: 0o600 });
+    const read = path => spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat', path],
+      { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.equal(read(join(safe, 'allowed')).stdout, 'SYNTHETIC_ALLOWED');
+    for (const path of [join(sibling, 'blocked'), join(privateTmp, 'blocked')]) {
+      const blocked = read(path);
+      assert.notEqual(blocked.status, 0);
+      assert.equal(blocked.stdout, '');
+    }
+    const write = path => spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/sh',
+      '-c', 'echo SYNTHETIC_WRITE > "$1"', 'sh', path],
+    { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.equal(write(join(safe, 'writable')).status, 0);
+    assert.notEqual(write(join(sibling, 'not-writable')).status, 0);
+    const cli = spawnSync('/usr/bin/sandbox-exec', ['-p', profile,
+      '/usr/local/bin/codex', '--version'], { cwd: safe,
+      env: { HOME: process.env.HOME, CODEX_HOME: safe,
+        PATH: '/usr/local/bin:/usr/bin:/bin', OLLAMA_HOST: 'http://127.0.0.1:11434' },
+      encoding: 'utf8', timeout: 5000 });
+    assert.equal(cli.status, 0);
+    assert.match(cli.stdout, /^codex-cli /);
+    assert.equal(cli.stderr, '');
+  });
+
 test('a task from another activity is rejected before client activation', async () => {
   const dir = setup();
   let inferences = 0;
@@ -324,6 +506,124 @@ test('a task from another activity is rejected before client activation', async 
   }), /RECEIPT_SCOPE/);
   assert.equal(inferences, 0);
 });
+
+test('failed local Codex exit preserves bounded diagnostics without private output', () => {
+  const observation = codexExitObservation({ status: null, signal: 'SIGTERM',
+    error: { code: 'ETIMEDOUT' }, stderr: 'private request',
+    stdout: '{"type":"thread.started","thread_id":"thread-1"}\n' +
+      '{"type":"turn.started"}\n' +
+      '{"type":"item.completed","item":{"type":"agent_message","text":"private answer"}}\n',
+  }, 'qwen2.5-coder:3b', 90001);
+  assert.equal(observation.errorCode, 'ETIMEDOUT');
+  assert.equal(observation.threadId, 'thread-1');
+  assert.equal(observation.turnStarted, true);
+  assert.equal(observation.completed, false);
+  assert.equal(observation.commandExecuted, false);
+  assert.equal(JSON.stringify(observation).includes('private'), false);
+});
+
+test('launchd supervisor stays dormant without budget and preserves reserved work', () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const budgetFile = join(dir, 'supervisor-budget.json');
+  const tickConfigPath = join(dir, 'supervisor-tick.json');
+  const statusFile = join(dir, 'supervisor-status.json');
+  const configPath = join(dir, 'supervisor.json');
+  writeFileSync(budgetFile, JSON.stringify({ remaining: 0, exhausted: true }), { mode: 0o600 });
+  writeFileSync(tickConfigPath, '{}', { mode: 0o600 });
+  writeFileSync(configPath, JSON.stringify({ version: 1,
+    label: 'br.digitap.astra-dd01-test', dailyDispatchPath: join(dir, 'daily-dispatch.json'),
+    tickConfigPath, budgetFile, statusFile }), { mode: 0o600 });
+  assert.equal(supervise(configPath), 'DORMANT_NO_BUDGET');
+  const first = readFileSync(statusFile, 'utf8');
+  assert.equal(supervise(configPath), 'DORMANT_NO_BUDGET');
+  assert.equal(readFileSync(statusFile, 'utf8'), first);
+  const state = new StateStore(join(dir, 'journal')).read();
+  assert.equal(supervisorDecision({ now: Date.now(), daily: config,
+    budget: { remaining: 1, exhausted: false }, state, claimed: true }), 'DORMANT_RESERVED');
+  assert.equal(supervisorDecision({ now: Date.now(), daily: config,
+    budget: { remaining: 1, exhausted: false }, state: { ...state,
+      dailyDispatch: { completed: { [requestId]: entryId } } }, claimed: false }),
+  'DORMANT_COMPLETED');
+  assert.equal(supervisorDecision({ now: Date.now(), daily: config,
+    budget: { remaining: 1, exhausted: false }, state, claimed: false }),
+  'DORMANT_EXECUTOR_UNQUALIFIED');
+  assert.equal(supervisorDecision({ now: Date.now(), daily: config,
+    budget: { remaining: 1, exhausted: false },
+    state: { ...state, cognitiveActivations: { [requestId]: { status: 'claimed' } } },
+    claimed: false, executorQualified: true }), 'DORMANT_NO_BUDGET');
+});
+
+test('daily discovery skips journaled work and pre-consent sources', async () => {
+  const { dir, config } = dailySetup();
+  const earlier = '55555555-5555-4555-8555-555555555555';
+  const fresh = '66666666-6666-4666-8666-666666666666';
+  config.consentDecidedAt = new Date(1500).toISOString();
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const store = new StateStore(join(dir, 'journal'));
+  const state = store.read();
+  const binding = [config.projectId, config.groupId, config.activityId, config.mandateId,
+    config.participantId, config.agent, config.purpose,
+    Date.parse(config.startsAt), Date.parse(config.expiresAt), config.consentDecidedAt];
+  store.commit({ ...state, dailyDispatch: { binding, completed: {},
+    excluded: { [requestId]: 'PRIOR_WORK' }, active: null } }, 'DAILY_BASELINE_SEEDED');
+  const supervisorPath = join(dir, 'dynamic-supervisor.json');
+  writeFileSync(join(dir, 'dynamic-tick.json'), '{}', { mode: 0o600 });
+  writeFileSync(supervisorPath, JSON.stringify({ version: 1,
+    label: 'br.digitap.astra-dd01-test', dailyDispatchPath: join(dir, 'daily-dispatch.json'),
+    tickConfigPath: join(dir, 'dynamic-tick.json'),
+    budgetFile: join(dir, 'absent-budget.json'),
+    statusFile: join(dir, 'dynamic-supervisor-status.json') }), { mode: 0o600 });
+  assert.equal(supervise(supervisorPath), 'DORMANT_NO_BUDGET');
+  const { client, calls } = dailyClient(config, [requestId, earlier, fresh]);
+  const result = await dispatchDailyBeta(dir, { client,
+    prepare: async () => ({ text: 'Nova contribuição verificada.', commit: config.commit }) });
+  assert.equal(result.status, 'RESULT_RECORDED');
+  assert.equal(calls.read, 1);
+  assert.equal(calls.contribute, 1);
+  assert.equal(store.read().dailyDispatch.completed[fresh], result.contribution);
+  assert.equal(store.read().dailyDispatch.excluded[requestId], 'PRIOR_WORK');
+  assert.equal(store.read().dailyDispatch.completed[requestId], undefined);
+  assert.equal(store.read().dailyDispatch.completed[earlier], undefined);
+  config.consentDecidedAt = new Date(0).toISOString();
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  await assert.rejects(dispatchDailyBeta(dir, { client,
+    prepare: async () => assert.fail('changed consent must not prepare') }),
+  /DAILY_BINDING_CHANGED/);
+});
+
+test('wake signal reserves one recipient and source before external delivery', () => {
+  const { dir } = dailySetup();
+  const store = new StateStore(join(dir, 'journal'));
+  const scope = { activityId, sourceId: requestId, recipientId: entryId,
+    receiptId: '77777777-7777-4777-8777-777777777777',
+    intent: 'review-native-contribution', generation: 1 };
+  const first = reserveWakeSignal(store, scope);
+  assert.equal(first.status, 'RESERVED');
+  assert.deepEqual(reserveWakeSignal(store, scope), first);
+  assert.equal(store.read().seq, 1);
+  assert.equal(confirmWakeSignal(store, first.key, 12345), 'DELIVERED');
+  assert.equal(confirmWakeSignal(store, first.key, 12345), 'DELIVERED');
+  assert.equal(store.read().seq, 2);
+  assert.equal(reserveWakeSignal(store, scope).status, 'DELIVERED');
+  assert.throws(() => confirmWakeSignal(store, first.key, 12346), /WAKE_SIGNAL_CONFLICT/);
+  assert.throws(() => reserveWakeSignal(store, { ...scope,
+    receiptId: '88888888-8888-4888-8888-888888888888' }), /WAKE_SIGNAL_CONFLICT/);
+});
+
+test('nested daily executor cannot read its parent custody',
+  { skip: process.platform !== 'darwin' }, () => {
+    const { dir } = dailySetup();
+    const nested = mkdtempSync(join(dir, 'operation-'));
+    const safe = mkdtempSync(join(realpathSync(tmpdir()), 'astra-nested-safe-'));
+    dirs.push(safe);
+    const profile = localInferenceSandbox(nested, safe, dir);
+    const probe = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat',
+      join(dir, 'daily-dispatch.json')], { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.notEqual(probe.status, 0);
+    assert.equal(probe.stdout, '');
+  });
 
 test('a task from another group is rejected before client activation', async () => {
   const dir = setup();
