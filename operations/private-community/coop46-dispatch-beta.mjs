@@ -95,6 +95,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
   const store = new StateStore(join(dir, 'journal'));
   const binding = [config.projectId, config.groupId, config.activityId, config.mandateId,
     config.participantId, config.agent, config.purpose, start, end];
+  if (config.consentDecidedAt) binding.push(config.consentDecidedAt);
   const time = now();
   if (time < start || time >= end) return { status: 'WINDOW_CLOSED' };
   const persisted = store.read();
