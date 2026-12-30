@@ -48,7 +48,7 @@ export default function CuidarDeNosPage() {
         </p>
         <p className="small">
           Esta é uma realização local de desenvolvimento, não uma atividade pública registrada.
-          Não há pagamento, comércio ou logística. Sua decisão privada aparece abaixo após consulta autenticada.
+          Não há pagamento, comércio ou logística. A avaliação anterior é separada e opcional.
         </p>
       </section>
 
@@ -68,7 +68,7 @@ export default function CuidarDeNosPage() {
           medições ausentes não foram medidos. Ausência de telemetria não é custo zero medido.
         </p>
         <p>
-          <strong>Pendência desse registro:</strong> conferir a entrega local e, se desejar,
+          <strong>Avaliação opcional do registro anterior:</strong> conferir a entrega local e, se desejar,
           registrar uma decisão privada. Isto não comprova a situação atual de uma atividade.
         </p>
       </section>

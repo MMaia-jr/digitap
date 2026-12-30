@@ -1,3 +1,4 @@
+import { publicationStep } from '../../../../lib/cuidar-de-nos/retomada';
 import { ActivityError } from '../../../../lib/activities/domain';
 import { activities } from '../../../../lib/activities/service.server';
 import { privateHeaders } from '../../../../lib/auth/http.server';
@@ -27,6 +28,7 @@ export async function GET() {
     const thread = await discussion.read(scope.projectId, undefined, undefined, scope.activityId);
     const decision = await discussion.latestOwnActivityDecision(scope.projectId, scope.activityId);
     return reply({
+      publication: publicationStep(activity),
       activity: { id: activity.id, title: activity.titulo, state: activity.estado_editorial,
         version: activity.versao_submetida, projectId: scope.projectId },
       entries: thread.entries.map(entry => ({ id: entry.id, order: entry.ordem, kind: entry.tipo,

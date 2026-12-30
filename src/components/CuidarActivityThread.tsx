@@ -7,7 +7,8 @@ import styles from './CuidarActivityThread.module.css';
 
 type Load = { kind: 'loading' | 'login' | 'unavailable' | 'ready'; activities: PrivateActivity[] };
 type Entry = { id: string; order: string; kind: string; text: string; author: string; createdAt: string };
-type Thread = { activity: { id: string; title: string; state: string; version: number; projectId: string };
+type Thread = { publication?: 'review' | 'publish' | 'published' | 'coordination' | 'unknown';
+  activity: { id: string; title: string; state: string; version: number; projectId: string };
   entries: Entry[]; older: string | null; conversation: string; decision?: Entry | null };
 
 function matchesActivity({ conversation, activity }: Thread) {
@@ -30,7 +31,8 @@ function recordHref(conversation: string, entryId: string) {
   return url.pathname + url.search + url.hash;
 }
 function stateLabel(state: string) {
-  const labels: Record<string, string> = { rascunho: 'Em preparação', submetida: 'Enviada para avaliação',
+  const labels: Record<string, string> = { rascunho: 'Em preparação', enviada: 'Enviada para avaliação',
+    em_revisao: 'Em revisão', aprovada: 'Aprovada', devolvida: 'Devolvida', rejeitada: 'Rejeitada', retirada: 'Retirada',
     publicada: 'Publicada', arquivada: 'Arquivada', cancelada: 'Cancelada' };
   return labels[state] ?? 'Estado a conferir';
 }
@@ -66,6 +68,7 @@ export function CuidarActivityThread() {
   }, []);
   const titles = load.activities.map(item => (item.titulo ?? '').trim().normalize('NFC').toLocaleLowerCase('pt-BR'));
   const repeated = new Set(titles).size < titles.length;
+  const step = thread?.publication;
   const last = thread?.entries.at(-1);
 
   return <section className={`card ${styles.thread}`} aria-labelledby="fio-atividade">
@@ -78,13 +81,20 @@ export function CuidarActivityThread() {
       <p className="pill">{stateLabel(thread.activity.state)}</p>
       <div className={styles.summary}>
         <h3>Onde paramos</h3>
-        {last ? <p>Último registro de <strong>{last.author}</strong>, {when(last.createdAt)}: “{last.text.length > 150 ? last.text.slice(0, 150) + '…' : last.text}”</p>
+        {last ? <p>Último registro de <strong>{last.author}</strong>, {when(last.createdAt)}: “{last.text.length > 90 ? last.text.slice(0, 90) + '…' : last.text}”</p>
           : <p>Nenhum registro vinculado foi recuperado.</p>}
       </div>
       <div className={styles.decision}>
-        <h3>Depende de você?</h3>
-        <p>Não foi possível confirmar se há uma decisão sua pendente. Você pode consultar os registros na conversa.</p>
-        <Link className="button" href={thread.conversation}>Conferir a conversa</Link>
+        <h3>Preciso fazer algo agora?</h3>
+        <p>Para retomar, você não precisa enviar nem autorizar nada.</p>
+        {step === 'published' && thread.activity.state === 'publicada' ? <p>Esta versão já foi publicada. Não há aprovação de publicação pendente.</p>
+          : step === 'coordination' ? <p>A aprovação da coordenação está pendente. Não sabemos se cabe a você.</p>
+          : step === 'review' || step === 'publish' ? <>
+            <p>{step === 'review' ? 'Você pode revisar esta versão.' : 'Você pode avaliar se quer publicar esta versão.'}</p>
+            <Link className="button" href={'/dashboard/atividade/' + thread.activity.id}>Ver atividade</Link>
+          </> : <p>Não conseguimos confirmar se a publicação depende de você.</p>}
+        {thread.decision && <p>Última decisão registrada por sua conta nesta atividade, em {when(thread.decision.createdAt)}: “{thread.decision.text.length > 280 ? thread.decision.text.slice(0, 280) + '…' : thread.decision.text}”. Isto não confirma se há uma nova decisão pendente.</p>}
+        <Link href={thread.conversation}>Conferir a conversa (opcional)</Link>
       </div>
       <div className={styles.records}>
         <h3>Registros recentes</h3>
