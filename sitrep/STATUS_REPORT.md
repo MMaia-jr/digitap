@@ -1,3 +1,7 @@
+## MVP Dia 2–5 — continuidade da decisão (30/12/2026 09h47 BRT)
+
+`LOCAL_PASS` focal 1/1: decisão de grupo vinculada à atividade recuperada por serviço reconstruído sem nova escrita, commit `1e0ca16`; ESLint focal e TypeScript PASS. `PARTIAL` para Dia 2: fixture, sem nova escolha real autenticada; decisão pessoal separada sem vínculo estrutural. Dias 3–4 `BLOCKED` para Hermes real por `HERMES_PROFILE_ROUTING_UNVERIFIED` e orçamento não comprovado. Dia 5: prova ASTRA anterior de recuperação cruzada preservada, sem demonstração hospedada nesta rodada. [Fechamento](CARD_VIVO_CLOSE.md#mvp-dia-25--continuidade-da-decisão-e-limites-de-acionamento-30-dez-2026-09h47-brt).
+
 ## DD-01 — Dia 1, decisão na atividade (30/12/2026 09h12 BRT)
 
 `LOCAL_PASS` focal para recuperação da última decisão própria vinculada à atividade e preservação da candidata Beta mais recente `bfb007f`. Testes afetados 25 PASS; TypeScript, lint focal, build Webpack PASS. Beta sem nova implantação; leitura autenticada da rota nova, aceite humano do Dia 1, despertar Hermes e recuperação cruzada ficam `INCONCLUSIVE`. Evidência e próximo ato no [Engineering Close](CARD_VIVO_CLOSE.md#dia-1--decisão-da-atividade-e-reconciliação-da-candidata-30-dez-2026-09h12-brt).
