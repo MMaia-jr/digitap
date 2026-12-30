@@ -1,3 +1,7 @@
+## MVP Dias 3–5 — composição local sem acionamento real (30/12/2026 11h14 BRT)
+
+`fb93de1` Hermes integrado como `93eb833` sem conflito, bytes idênticos, TS/ESLint/diff PASS; contratos privados de ideia e compartilhados de atividade separados. Dia 3 **PARTIAL**: ALE/Despachante/list/Journal implementados, mas sem mandato vigente, tick ativo ou perfil Hermes qualificado. Dias 4–5 **BLOCKED** para ciclo real sem nova autoridade e roteamento comprovado. Beta segue em `2b901ce`; composto local não implantado. [Close](CARD_VIVO_CLOSE.md#mvp-dias-35--composição-com-hermes-e-fronteira-de-autoridade-30-dez-2026-11h14-brt).
+
 ## MVP Dias 1–5 — contexto após envio qualificado localmente (30/12/2026 10h58 BRT)
 
 `2c7caf3`: link de registro conserva atividade selecionada após envio e recarga; contraprova nova 1/1 e regressão afetada 1/1 PASS, TS/lint PASS. Sem alteração hospedada; revisão Hermes/TxAI 02 solicitada. Dia 2 tem aceite humano, parecer sobre evidência nova pendente. Autonomia dos Dias 3–5 não demonstrada. [Close](CARD_VIVO_CLOSE.md#mvp-dias-15--preservar-o-contexto-após-envio-30-dez-2026-10h58-brt).
