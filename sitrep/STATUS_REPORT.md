@@ -1,3 +1,7 @@
+## Dia 2 — decisão real identificada; revisão pendente; aceite humano recebido (30/12/2026 10h55 BRT)
+
+Registro `0c06247a-eadc-4598-9acf-6a218198acde` recuperado pelo titular após novo login segundo relato e link fornecido. Metadados do banco: decisão própria, ordem 51, vínculo exato à atividade, uma linha por operação/conteúdo. Aceite humano explícito recebido; contrarrevisão Hermes da evidência nova pendente. Dia 2 ainda **PARTIAL**; GOAL acionamento Astra↔Hermes **BLOCKED** no escopo/autoridade atuais. [Close](CARD_VIVO_CLOSE.md#dia-2--decisão-real-vinculada-e-recuperada-30-dez-2026-10h55-brt).
+
 ## Dia 2 — primeiro envio humano é comentário, não decisão (30/12/2026 10h48 BRT)
 
 POST real e recuperação após novo login relatada; banco confirma ID `cf56bbd9-07d5-4629-8428-b0a92108f1ac`, porém `tipo=comentario`, sem atividade vinculada. Dia 2 permanece **PARTIAL** até novo registro do tipo decisão com vínculo e readback. Acionamento Astra↔Hermes **BLOCKED** no escopo atual: vigia PR50 não carregado/filtro antigo, tick inativo, zero mandatos vigentes reivindicados e gate fechado. [Close](CARD_VIVO_CLOSE.md#dia-2--reconciliação-do-primeiro-registro-humano-e-acionamento-30-dez-2026-10h48-brt).
