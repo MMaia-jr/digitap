@@ -10,6 +10,25 @@ const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const need = (valid, code) => { if (!valid) throw Error(code); };
 const origin = 'https://beta-homolog.digitap.com.br';
 
+// Negative preflight only: DB provenance is supplied by the operator, while
+// the authenticated server list/read remains the authority that can allow work.
+export function assertDailyTargetScope(config) {
+  if (config.expectedSourceId === undefined) {
+    need(config.sourceAuthorization === undefined, 'DAILY_SOURCE_EVIDENCE');
+    return;
+  }
+  const evidence = config.sourceAuthorization;
+  const created = Date.parse(evidence?.sourceCreatedAt);
+  const decided = Date.parse(evidence?.decidedAt);
+  need(typeof config.expectedSourceId === 'string' && uuid.test(config.expectedSourceId) &&
+    evidence?.sourceId === config.expectedSourceId &&
+    evidence?.mandateId === config.mandateId && evidence?.activityId === config.activityId &&
+    typeof evidence?.anchorId === 'string' && uuid.test(evidence.anchorId) &&
+    Number.isFinite(created) && Number.isFinite(decided), 'DAILY_SOURCE_EVIDENCE');
+  need(evidence.anchorId === config.expectedSourceId || created >= decided,
+    'DAILY_SOURCE_OUTSIDE_CONSENT');
+}
+
 function privateConfig(dir) {
   need(isAbsolute(dir), 'PRIVATE_DIR');
   const base = lstatSync(dir);
@@ -92,9 +111,11 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
     ['responder','cooperar'].includes(config.purpose) && config.externalInferenceAuthorized === true &&
     Number.isSafeInteger(start) && Number.isSafeInteger(end) && end > start &&
     end - start <= 86400000, 'DAILY_SCOPE');
+  assertDailyTargetScope(config);
   const store = new StateStore(join(dir, 'journal'));
   const binding = [config.projectId, config.groupId, config.activityId, config.mandateId,
     config.participantId, config.agent, config.purpose, start, end];
+  if (config.expectedSourceId) binding.push(config.expectedSourceId);
   const time = now();
   if (time < start || time >= end) return { status: 'WINDOW_CLOSED' };
   const persisted = store.read();
@@ -145,9 +166,13 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
     if (prior) need(JSON.stringify(prior.binding) === JSON.stringify(binding), 'DAILY_BINDING_CHANGED');
     const completed = prior?.completed ?? {};
     selected = prior?.active;
+    if (selected && config.expectedSourceId) need(selected.source === config.expectedSourceId,
+      'DAILY_TARGET_CHANGED');
     if (!selected) {
-      const next = tasks.find(task => !completed[task.id]);
-      if (!next) return { status: 'NO_ELIGIBLE_TASK' };
+      const next = tasks.find(task => (!config.expectedSourceId || task.id === config.expectedSourceId) &&
+        !completed[task.id]);
+      if (!next) return { status: config.expectedSourceId && !completed[config.expectedSourceId]
+        ? 'TARGET_NOT_ELIGIBLE' : 'NO_ELIGIBLE_TASK' };
       selected = { source: next.id, startsAt: start, expiresAt: end };
       store.commit({ ...state, dailyDispatch: { binding, completed, active: selected } },
         'DAILY_TASK_SELECTED');

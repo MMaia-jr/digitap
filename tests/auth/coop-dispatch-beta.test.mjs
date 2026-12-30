@@ -16,6 +16,78 @@ const entryId = '22222222-2222-4222-8222-222222222222';
 const dirs = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
+test('historical demand outside the explicit anchor and consent time refuses before list or inference', async () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: entryId,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:26:15Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const { client, calls } = dailyClient(config);
+  let prepared = 0;
+  await assert.rejects(dispatchDailyBeta(dir, { client, prepare: async () => {
+    prepared++; return { text: 'never', commit: config.commit };
+  } }), /DAILY_SOURCE_OUTSIDE_CONSENT/);
+  assert.equal(calls.list, 0);
+  assert.equal(prepared, 0);
+});
+
+test('pinned demand without matching mandate evidence refuses before list', async () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: requestId,
+    mandateId: entryId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:40:00Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const { client, calls } = dailyClient(config);
+  await assert.rejects(dispatchDailyBeta(dir, { client, prepare: async () => {
+    assert.fail('preparation must not run');
+  } }), /DAILY_SOURCE_EVIDENCE/);
+  assert.equal(calls.list, 0);
+});
+
+test('pinned authorized source does not substitute another eligible task', async () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: entryId,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:40:00Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const other = '55555555-5555-4555-8555-555555555555';
+  const { client, calls } = dailyClient(config, [other]);
+  let prepared = 0;
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare: async () => {
+    prepared++; return { text: 'never', commit: config.commit };
+  } })).status, 'TARGET_NOT_ELIGIBLE');
+  assert.equal(prepared, 0);
+  assert.equal(calls.read, 0);
+  assert.equal(calls.contribute, 0);
+  assert.equal(new StateStore(join(dir, 'journal')).read().dailyDispatch, undefined);
+});
+
+test('pinned source is selected once and cannot be repinned after a recorded result', async () => {
+  const { dir, config } = dailySetup();
+  const other = '55555555-5555-4555-8555-555555555555';
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: entryId,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T18:40:00Z', decidedAt: '2026-12-30T18:36:04Z' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const { client, calls } = dailyClient(config, [other, requestId]);
+  let prepared = 0;
+  const prepare = async () => { prepared++; return { text: 'Resposta autorizada.', commit: config.commit }; };
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'RESULT_RECORDED');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'NO_ELIGIBLE_TASK');
+  assert.equal(prepared, 1);
+  assert.equal(calls.contribute, 1);
+  assert.equal(new StateStore(join(dir, 'journal')).read().dailyDispatch.completed[requestId], entryId);
+  config.expectedSourceId = other;
+  config.sourceAuthorization.sourceId = other;
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  await assert.rejects(dispatchDailyBeta(dir, { client, prepare }), /DAILY_BINDING_CHANGED/);
+  assert.equal(prepared, 1);
+});
+
 function dailySetup(purpose = 'responder') {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-dispatch-'));
   dirs.push(dir);
