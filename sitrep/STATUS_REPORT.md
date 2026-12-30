@@ -646,3 +646,7 @@ Cliente HTTP retomado com correlação do cookie originador e mandato Codex vige
 ## DD-01 — orçamento por fonte e isolamento local focal, 30/12/2026
 
 E7: temporário alheio antes legível (RED), agora negado; CLI 0.174.0 inicia sem inferência e loopback Ollama continua acessível. E8: reserva exclusiva de uma ativação por fonte antes do CLI, com recusa de retry incerto e segunda fonte; teste focal PASS. A correção de lease foi publicada em `77812e5` antes de uso real. Supervisor `launchd` segue em repouso sem budget e `executorQualified=false`; GPT wake/readback focal anterior preservado, automação pausada. Ciclo cotidiano cognitivo **PARTIAL**, sem custo ou mudança hospedada. [HANDOFF](HANDOFF.md).
+
+## DD-01 — revisão 13: execução cotidiana ainda PARTIAL, 30/12/2026
+
+Contenção preliminar e claim econômico qualificados localmente em `38b466d` (2/2 PASS). Sem orçamento vigente ou inferência real, E7 integral e operação cotidiana seguem INCONCLUSIVE/PARTIAL. Job persistente está em repouso; nenhuma fonte foi reexecutada. Manifesto em [Engineering Close](../review-artifacts/dd01-daily-transition-v1/manifest.json).

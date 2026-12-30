@@ -168,5 +168,20 @@
       "tests/auth/coop-dispatch-beta.test.mjs": "8db2925f37562e5debcaf155d893b48cb440e425f7ba8b4034a38989c52dd502",
       "tests/auth/coop-dd01-codex-prepare-cli.test.mjs": "a16b80dc8e16c4cc48cf1d4a63222ca51533640a64c9200901a316b7a1e6bc09"
     }
+  },
+  "e7e8Rev13": {
+    "diaZeroRevision13": "0470e4cc23ac63a3728abd3970be1c367b106432",
+    "reviewComment": 8237622070,
+    "codeCommit": "38b466d044af062c63a731aaa24e6e58fb9bf362",
+    "focalTests": "2/2 PASS",
+    "classification": "PARTIAL_NO_ACTIVE_ECONOMIC_AUTHORITY_NO_REAL_INFERENCE",
+    "cognitiveActivations": 0,
+    "hostedMutations": 0,
+    "sha256": {
+      "operations/private-community/run-local-codex.mjs": "f145c354348b6045adb0bba4451b7c9abb572da0a212555859f4fe0e7440cb14",
+      "operations/private-community/coop-dd01-tick.mjs": "a28301f5111fd65aef60a7ea8e9a70b5975f40927c821e1e3673fd9f464ae610",
+      "tests/auth/coop-dispatch-beta.test.mjs": "d21d36e064f7f92ad2505bc687fa5ab59e9a781d5cd467fcfcbb3b9000c80f44",
+      "tests/auth/coop-dd01-codex-prepare-cli.test.mjs": "53ac0535189717aa75d140e7b97b8c5dce85a7077e6b653bc8d088da359d30b7"
+    }
   }
 }
