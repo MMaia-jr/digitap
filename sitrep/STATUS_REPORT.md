@@ -1,3 +1,7 @@
+## Dia 3–5 · despertar de sessão encerrada, 30/12/2026 12h20 BRT
+
+`3ff354a` corrige o pin de checkpoint do harness agendado; contraprova nova em checkout limpo: wrapper/harness exit 0, 1 tick e 1 escrita no stub, 0 chamadas de modelo. Não prova despertar cognitivo. Mandato 24h atual fixa finalidade única e não suporta alternância legítima com a mesma identidade; delta SQL/servidor/cliente necessário antes de Beta. Dia 3 PARTIAL; Dias 4–5 BLOCKED. Sem cron, gate, inferência ou escrita hospedada nesta retomada. [HANDOFF](HANDOFF.md).
+
 ## Dias 3–5 · preflight independente, 30/12/2026 12h02 BRT
 
 Dia 2 PASS preservado. Hermes comprovou sessão nova separada e AI Jail/cwd para Codex real; CLI Hermes isolado ainda não comprovado. Watchdog `a2899da` contrarrevisado 8/8 PASS. Candidata Beta `2b901ce` limpa; alias `dpl_DzAW…` READY/gate-off; planos Vercel Hobby e Supabase Free, mandatos vigentes 0, 49 registros da atividade. Gate-on exige novo deployment, ainda não autorizado. Dia 3 PARTIAL; Dias 4–5 BLOCKED sem demanda/acionamento/contribuição/reúso reais. Nenhuma alteração hospedada nem inferência nesta retomada. [Preflight e próximos atos](HANDOFF.md).
