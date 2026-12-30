@@ -4,11 +4,50 @@ import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
+import { StateStore, digest } from '../connect-01/ale-001/formation-state.mjs';
 import { assertPreparationBudget } from './coop-dd01-tick.mjs';
 
 const need = (ok, code) => { if (!ok) throw Error(code); };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+
+export function reserveWakeSignal(store, scope) {
+  need([scope.activityId, scope.sourceId, scope.recipientId, scope.receiptId]
+    .every(id => uuid.test(id)) && /^[a-z-]{1,64}$/.test(scope.intent) &&
+    Number.isSafeInteger(scope.generation) && scope.generation > 0, 'WAKE_SIGNAL_SCOPE');
+  const key = digest([scope.activityId, scope.sourceId, scope.recipientId,
+    scope.intent, scope.generation]);
+  const unlock = store.lease();
+  try {
+    const state = store.read();
+    const prior = state.wakeSignals?.[key];
+    if (prior) {
+      need(prior.receiptId === scope.receiptId, 'WAKE_SIGNAL_CONFLICT');
+      return { key, status: prior.commentId ? 'DELIVERED' : 'RESERVED' };
+    }
+    store.commit({ ...state, wakeSignals: { ...state.wakeSignals,
+      [key]: { sourceId: scope.sourceId, recipientId: scope.recipientId,
+        receiptId: scope.receiptId, commentId: null } } }, 'WAKE_SIGNAL_RESERVED');
+    return { key, status: 'RESERVED' };
+  } finally { unlock(); }
+}
+
+export function confirmWakeSignal(store, key, commentId) {
+  need(/^[a-f0-9]{64}$/.test(key) && Number.isSafeInteger(commentId) && commentId > 0,
+    'WAKE_SIGNAL_RECEIPT');
+  const unlock = store.lease();
+  try {
+    const state = store.read();
+    const prior = state.wakeSignals?.[key];
+    need(prior, 'WAKE_SIGNAL_NOT_RESERVED');
+    if (prior.commentId) {
+      need(prior.commentId === commentId, 'WAKE_SIGNAL_CONFLICT');
+      return 'DELIVERED';
+    }
+    store.commit({ ...state, wakeSignals: { ...state.wakeSignals,
+      [key]: { ...prior, commentId } } }, 'WAKE_SIGNAL_DELIVERED');
+    return 'DELIVERED';
+  } finally { unlock(); }
+}
 function privateJson(path) {
   need(isAbsolute(path), 'SUPERVISOR_PATH');
   const stat = lstatSync(path);

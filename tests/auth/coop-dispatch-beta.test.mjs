@@ -9,7 +9,7 @@ import { advanceNativeCooperation, dailyCooperationPort }
   from '../../operations/connect-01/ale-001/cooperation-native.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
 import { codexExitObservation, inferenceSandbox, localInferenceSandbox, prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
-import { supervise, supervisorDecision } from '../../operations/private-community/coop-dd01-supervisor.mjs';
+import { confirmWakeSignal, reserveWakeSignal, supervise, supervisorDecision } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 
 const origin = 'https://beta-homolog.digitap.com.br';
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
@@ -547,6 +547,25 @@ test('daily discovery skips journaled work and pre-consent sources', async () =>
   await assert.rejects(dispatchDailyBeta(dir, { client,
     prepare: async () => assert.fail('changed consent must not prepare') }),
   /DAILY_BINDING_CHANGED/);
+});
+
+test('wake signal reserves one recipient and source before external delivery', () => {
+  const { dir } = dailySetup();
+  const store = new StateStore(join(dir, 'journal'));
+  const scope = { activityId, sourceId: requestId, recipientId: entryId,
+    receiptId: '77777777-7777-4777-8777-777777777777',
+    intent: 'review-native-contribution', generation: 1 };
+  const first = reserveWakeSignal(store, scope);
+  assert.equal(first.status, 'RESERVED');
+  assert.deepEqual(reserveWakeSignal(store, scope), first);
+  assert.equal(store.read().seq, 1);
+  assert.equal(confirmWakeSignal(store, first.key, 12345), 'DELIVERED');
+  assert.equal(confirmWakeSignal(store, first.key, 12345), 'DELIVERED');
+  assert.equal(store.read().seq, 2);
+  assert.equal(reserveWakeSignal(store, scope).status, 'DELIVERED');
+  assert.throws(() => confirmWakeSignal(store, first.key, 12346), /WAKE_SIGNAL_CONFLICT/);
+  assert.throws(() => reserveWakeSignal(store, { ...scope,
+    receiptId: '88888888-8888-4888-8888-888888888888' }), /WAKE_SIGNAL_CONFLICT/);
 });
 
 test('nested daily executor cannot read its parent custody',
