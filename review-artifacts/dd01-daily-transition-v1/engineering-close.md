@@ -1,5 +1,11 @@
 # DD-01 · preparação da operação cotidiana · Engineering Close (30/12/2026)
 
+## Demanda nova e contribuição nativa — 30/12/2026
+
+O mesmo mandato responder `e9eabc50-1092-47b9-ae6a-f78e716c6eb8` foi recuperado por `list` HTTP 200, sem novo ingresso. `read` da fonte nova `6ea6627f-a07d-422d-80bb-62e600c357c9` retornou `READ`, `accepted=true`, proveniência `SERVER_AGENT`, mesmo participante, finalidade e atividade. A contribuição técnica nova sobre o ensaio, a versão exata do CLI e o delta de observabilidade foi escrita uma vez e confirmada com recibo `318e0fcc-016b-4f63-9e2c-264b765bc7e5`; `recover` autenticado retornou `RECOVERED`, `responseCount=1`, fonte e recibo com seus respectivos mandatos. A resposta declara expressamente que o executor automático ainda não obteve PASS. A fonte anterior reservada `9278539f…` permaneceu intocada.
+
+O sinal único `DIGITAP_WAKE_GPT` foi publicado na PR #50 #8236248034, apenas com identificação Astra e ID opaco da fonte, após a confirmação. Sua leitura posterior confirma a publicação, **não** o despertar, leitura ou resposta do GPT/Sol. Não houve nova inferência local, nova reserva econômica, deploy ou alteração da Beta. O requisito de wake bidirecional continua PENDING; o teste de execução Codex continua INCONCLUSIVE quanto à causa de `CODEX_EXEC`.
+
 ## Fechamento do ensaio de despertar e runtime Codex — 30/12/2026
 
 Leitura local, sem reexecução: o `launchd` disparou uma vez em `2026-12-30T21:43:57.290Z` com `parentPid=1`; terminou `21:45:37.407Z` (`exitCode=1`) e se descarregou. A fonte exata `9278539f-e1b4-45d7-beec-e930745e0d80` ficou reservada em `claimed.json`; o Journal contém apenas `DAILY_TASK_SELECTED`. `wake-result.json` registra `ERROR/CODEX_EXEC`, sem `entryId`, `observedEntryId`, contribuição ou confirmação. Não existe `execution-observation.json` no ensaio antigo: a causa do exit do CLI e eventual thread/turn permaneceram **INCONCLUSIVOS**. Orçamento anterior expirou às 21:50 UTC; não rearmar nem inferir novamente sobre a fonte reservada. O GPT/Sol confirmou somente que a fonte está fora de seu escopo de leitura; sua observação não substitui esse recibo local.

@@ -98,5 +98,17 @@
     "executedCliVersion": "0.174.0",
     "interactivePathCliVersion": "0.180.0",
     "appServerOrSdkAdopted": false
+  },
+  "latestNativeContribution": {
+    "sourceId": "6ea6627f-a07d-422d-80bb-62e600c357c9",
+    "responderMandateId": "e9eabc50-1092-47b9-ae6a-f78e716c6eb8",
+    "receiptId": "318e0fcc-016b-4f63-9e2c-264b765bc7e5",
+    "write": "CONFIRMADA",
+    "readback": "RECOVERED",
+    "responseCount": 1,
+    "priorClaimedSourceRetried": false,
+    "gptWakeSignalComment": 8236248034,
+    "gptWakeObserved": false,
+    "automaticCodexExecutionDemonstrated": false
   }
 }
