@@ -1,3 +1,7 @@
+## Dia 2 — Beta focal implantada, aceite humano pendente (30/12/2026 10h41 BRT)
+
+Hermes PASS técnico; `2b901ce` em `dpl_DzAWjeqvnk8bq5yKPAZSMCowMVoT` READY no alias canônico. Rollback `dpl_2VgiM5EqZFiHb7CKjWVaLznmUqog` preservado. HTTP login 200, fio e ingresso anônimos 401; gate fechado. Decisão real do titular, readback por nova sessão e revisão da evidência ainda pendentes. Classificação Dia 2 **PARTIAL**; [Engineering Close](CARD_VIVO_CLOSE.md#dia-2--implantação-técnica-na-beta-30-dez-2026-10h41-brt).
+
 ## Dia 2 — persistência local PostgreSQL qualificada (30/12/2026 10h22 BRT)
 
 `LOCAL_PASS` focal 1/1 após parecer Hermes: decisão de grupo vinculada persistiu e foi recuperada por nova conexão PostgreSQL; uma única escrita, DB descartável removido. Teste `be05825`, funcional autorizado `2b901ce` inalterado. [Engineering Close](CARD_VIVO_CLOSE.md#dia-2--contraprova-postgresql-após-parecer-hermes-30-dez-2026-10h22-brt). Hermes ainda precisa reclassificar o parecer antes da implantação; operação e decisão reais na Beta permanecem pendentes.
