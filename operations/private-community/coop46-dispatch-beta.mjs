@@ -145,6 +145,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
     const prior = state.dailyDispatch;
     if (prior) need(JSON.stringify(prior.binding) === JSON.stringify(binding), 'DAILY_BINDING_CHANGED');
     const completed = prior?.completed ?? {};
+    const excluded = Object.fromEntries(Object.keys(persisted.nativeCooperation ?? {}).map(id => [id, true]));
     selected = prior?.active;
     if (!selected) {
       const candidates = allowedSourceId
