@@ -19,3 +19,10 @@ Data: 30/12/2026. Janela hospedada expirada; trabalho somente local. Sem claim h
 ## Impedimento concreto
 
 Hermes 1.1.2 neste ambiente não honra `HOME`/perfil isolado no harness; resolve perfil/gateway do host e falha antes do modelo. É um bloqueio de startup/configuração do harness, não resultado de segurança. Sem corrigir esse desvio, não há prova de execução sob AI Jail; não declarar acionamento/contribuição/repouso.
+
+
+## Diagnóstico de gateway (19:xx)
+
+- Host profile `dd01-cycle-.../config.yaml`: `provider: ollama`, model `qwen2.5-coder:3b`, base `http://127.0.0.1:11434/v1`; log mostra `ValueError: Model qwen2.5-coder:3b has a context window of 32,768 tokens, below the minimum 64,000 required by Hermes Agent`. O gateway falha antes do modelo.
+- Harness com perfil isolado fake custom/base local: não escolhe/configura o perfil isolado de forma estável e regride para hang/timeout; com host profile, falha no gateway/contexto. O problema é seleção/startup de perfil e contexto mínimo, não o probe.
+- Não há AI Jail comprovado; `HERMES_PROFILE_ROUTING_UNVERIFIED` mantida. Não corrigi configuração de host/contexto sem autorização e sem liberar guardia.
