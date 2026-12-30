@@ -1,0 +1,15 @@
+{
+  "classification": "PASS_LOCAL_TARGET_GUARD__HOSTED_CONTINUOUS_OPERATION_PENDING",
+  "functionalCommit": "6014f331f917f979bbd29d41d34d53743ca3fba0",
+  "sourceReview": "8233125601",
+  "diaZeroRevision11": "d35769f7b5a13bfbe15e66195ce450f4a33b4776",
+  "sha256": {
+    "operations/private-community/coop46-dispatch-beta.mjs": "c3a59211ea296bf34225c97d3ee0d07f9a9afd687787d83366440f241adb3f53",
+    "tests/auth/coop-dispatch-beta.test.mjs": "292673237fb0fdc102821289fcf7b84f7d81cc75c6e5ff009c4a553f83344637"
+  },
+  "newFocalTests": "4/4 PASS",
+  "affectedLegacyRegression": "1/1 PASS",
+  "eslintFocal": "PASS",
+  "hostedMutations": 0,
+  "cognitiveActivations": 0
+}

@@ -606,3 +606,7 @@ Checkpoint posterior: `de399aa` recebeu HOLD GPT #8231112343; três lacunas conf
 ## DD-01 · janela focal encerrada (30/12/2026)
 
 Claim original Codex PASS; leitura da demanda GPT original BLOCKED por escopo temporal/âncora (`READ_DENIED`). Acionamento autônomo, contribuição e recuperação GPT **não demonstrados**. Fechamento independente PASS: alias fechado, HTTP 401 e revogação focal; dados preservados. [Engineering Close](../review-artifacts/dd01-astra-hour-v1/engineering-close.md).
+
+## DD-01 · operação cotidiana preparada localmente (30/12/2026)
+
+PASS LOCAL da guarda de fonte exata `6014f33`: demanda histórica fora de âncora/tempo é recusada antes do despacho; outra tarefa elegível não a substitui. Beta continua fechada, sem novo trabalho hospedado ou inferência. Contrarrevisão e decisão de disponibilidade contínua pendentes. [Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).
