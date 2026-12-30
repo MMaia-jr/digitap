@@ -610,3 +610,7 @@ Claim original Codex PASS; leitura da demanda GPT original BLOCKED por escopo te
 ## DD-01 · operação cotidiana preparada localmente (30/12/2026)
 
 PASS LOCAL da guarda de fonte exata `6014f33`: demanda histórica fora de âncora/tempo é recusada antes do despacho; outra tarefa elegível não a substitui. Beta continua fechada, sem novo trabalho hospedado ou inferência. Contrarrevisão e decisão de disponibilidade contínua pendentes. [Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).
+
+## DD-01 · serviço privado disponível, cooperação pendente (30/12/2026)
+
+Backup v11 cifrado e restore offline PASS; alias Beta gate-on desde 17h50:24 BRT, com gate-off READY para suspensão. HTTP 200 ingresso/contrato, 404 sem autoridade. Vercel Hobby/Supabase Free, saldo Vercel US$0; faturamento final e disponibilidade sustentada não medidos. Ainda não há contribuição nova nem acionamento cognitivo comprovado. Ingressos revogados exigem atos próprios e consentimento inicial. Evidência: Engineering Close `review-artifacts/dd01-daily-transition-v1`, PR #50 #8234431922.

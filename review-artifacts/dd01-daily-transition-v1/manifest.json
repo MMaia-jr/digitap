@@ -1,5 +1,5 @@
 {
-  "classification": "PASS_LOCAL_TARGET_GUARD__HOSTED_CONTINUOUS_OPERATION_PENDING",
+  "classification": "PASS_HOSTED_PRIVATE_SERVICE_AVAILABILITY__COOPERATION_PENDING",
   "functionalCommit": "6014f331f917f979bbd29d41d34d53743ca3fba0",
   "sourceReview": "8233125601",
   "diaZeroRevision11": "d35769f7b5a13bfbe15e66195ce450f4a33b4776",
@@ -11,5 +11,19 @@
   "affectedLegacyRegression": "1/1 PASS",
   "eslintFocal": "PASS",
   "hostedMutations": 0,
-  "cognitiveActivations": 0
+  "cognitiveActivations": 0,
+  "hosted": {
+    "authorizedBy": "8233478726",
+    "aliasOpenedAtBrt": "2026-12-30T17:50:24.660-03:00",
+    "gateOnDeployment": "dpl_AHxw8QrJNyWjuv9gQbnn2FgYqYg6",
+    "gateOffDeployment": "dpl_DzAWjeqvnk8bq5yKPAZSMCowMVoT",
+    "backupDumpSha256": "c725d4974400525595c82af71f77421c63948736e4f2ec5a090fa272c39d8ce9",
+    "backup": "BACKUP_OK",
+    "offlineRestore": "RESTORE_OK",
+    "unauthorizedOperationHttp": 404,
+    "newHostedDeployment": false,
+    "newHostedMigration": false,
+    "cognitiveActivations": 0,
+    "costBilled": null
+  }
 }
