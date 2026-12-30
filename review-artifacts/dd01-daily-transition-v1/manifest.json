@@ -30,5 +30,15 @@
     "readback": "PASS_SAME_CUSTODY_HTTP",
     "clientResume": "PARTIAL_ORIGINATING_SESSION_CHANGED_AFTER_CLAIM",
     "serviceAfterTask": "GATE_ON_HTTP_200"
+  },
+  "responder": {
+    "requestId": "e69c54ef-d937-46e5-b46d-e9f31584fe51",
+    "mandateId": "e9eabc50-1092-47b9-ae6a-f78e716c6eb8",
+    "expiresAt": "2026-12-31T21:05:19.035Z",
+    "claimAndList": "PASS_ORIGINATING_SESSION",
+    "authenticatedReadbackTaskCount": 0,
+    "clientResume": "BLOCKED_ORIGINATING_SESSION_CHANGED_POST_CLAIM",
+    "cognitiveActivations": 0,
+    "coordinationReceipt": 8234738423
   }
 }
