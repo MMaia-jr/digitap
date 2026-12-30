@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { StateStore, digest } from '../connect-01/ale-001/formation-state.mjs';
-import { assertPreparationBudget } from './coop-dd01-tick.mjs';
+import { assertPreparationBudget, countPreparationClaims } from './coop-dd01-tick.mjs';
 
 const need = (ok, code) => { if (!ok) throw Error(code); };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -66,7 +66,8 @@ export function supervisorDecision({ now, daily, budget, state, claimed, executo
   if (claimed || state.dailyDispatch?.active) return 'DORMANT_RESERVED';
   if (!budget || budget.exhausted !== false || budget.remaining <= 0)
     return 'DORMANT_NO_BUDGET';
-  if (Object.keys(state.cognitiveActivations ?? {}).length >= budget.remaining)
+  if (Object.keys(state.cognitiveActivations ?? {}).length >= budget.remaining ||
+      (state.preparationClaims ?? 0) >= budget.remaining)
     return 'DORMANT_NO_BUDGET';
   if (executorQualified !== true) return 'DORMANT_EXECUTOR_UNQUALIFIED';
   return 'READY';
@@ -98,7 +99,9 @@ export function supervise(configPath, now = Date.now()) {
   const unlock = store.lock('supervisor.lock');
   try {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
-    status = supervisorDecision({ now, daily, budget, state: store.read(),
+    const state = store.read();
+    status = supervisorDecision({ now, daily, budget,
+      state: { ...state, preparationClaims: countPreparationClaims(dir) },
       executorQualified: config.executorQualified,
       claimed: daily.expectedSourceId !== undefined &&
         existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json')) });

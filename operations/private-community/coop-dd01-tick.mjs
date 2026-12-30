@@ -1,9 +1,8 @@
-import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
 import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
 
@@ -60,32 +59,50 @@ export function assertPreparationBudget(config, daily, now = Date.now()) {
       budget.remaining <= 0 || budget.exhausted !== false) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
 }
 
-export function claimPreparationBudget(config, daily, source, journalDir, now = Date.now()) {
+export function countPreparationClaims(dir) {
+  const slots = join(dir, 'slots');
+  if (!existsSync(slots)) return 0;
+  return readdirSync(slots, { withFileTypes: true }).filter(entry =>
+    entry.isDirectory() && (existsSync(join(slots, entry.name, 'economic-claimed.json')) ||
+      existsSync(join(slots, entry.name, 'claimed.json')))).length;
+}
+
+export function claimPreparationBudget(config, daily, source, now = Date.now()) {
   assertPreparationBudget(config, daily, now);
   const budget = readJson(config.budgetFile);
-  const store = new StateStore(journalDir);
-  const release = store.lease();
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(source))
+    throw Error('ECONOMIC_SOURCE_INVALID');
+  const slots = join(dirname(config.dailyDispatchPath), 'slots');
+  mkdirSync(slots, { recursive: true, mode: 0o700 });
+  const slot = join(slots, source);
+  mkdirSync(slot, { recursive: true, mode: 0o700 });
+  for (const path of [slots, slot]) {
+    const stat = lstatSync(path);
+    if (!stat.isDirectory() || stat.isSymbolicLink() || stat.uid !== process.getuid() ||
+        (stat.mode & 0o077)) throw Error('ECONOMIC_SLOT_SCOPE');
+  }
+  const claim = join(slot, 'economic-claimed.json');
+  const fingerprint = preparationFingerprint(config.prepareCommand);
+  if (existsSync(claim)) {
+    const prior = readJson(claim);
+    if (prior.mandateId !== daily.mandateId || prior.participantId !== daily.participantId ||
+        prior.commandFingerprint !== fingerprint) throw Error('ECONOMIC_CLAIM_CHANGED');
+    if (!existsSync(join(slot, 'prepared.json'))) throw Error('COGNITIVE_RESULT_UNCERTAIN');
+    return 'REUSE_PREPARED';
+  }
+  if (existsSync(join(slot, 'claimed.json'))) throw Error('COGNITIVE_RESULT_UNCERTAIN');
+  const used = countPreparationClaims(dirname(config.dailyDispatchPath));
+  if (used >= budget.remaining) throw Error('COGNITIVE_BUDGET_EXHAUSTED');
+  const fd = openSync(claim, 'wx', 0o600);
   try {
-    const state = store.read();
-    if (state.dailyDispatch?.active?.source !== source) throw Error('ECONOMIC_SOURCE_NOT_SELECTED');
-    const claims = state.cognitiveActivations ?? {};
-    const prior = claims[source];
-    const fingerprint = preparationFingerprint(config.prepareCommand);
-    if (prior) {
-      if (prior.mandateId !== daily.mandateId ||
-          prior.participantId !== daily.participantId ||
-          prior.commandFingerprint !== fingerprint) throw Error('ECONOMIC_CLAIM_CHANGED');
-      if (!existsSync(join(dirname(config.dailyDispatchPath), 'slots', source, 'prepared.json')))
-        throw Error('COGNITIVE_RESULT_UNCERTAIN');
-      return 'REUSE_PREPARED';
-    }
-    if (Object.keys(claims).length >= budget.remaining) throw Error('COGNITIVE_BUDGET_EXHAUSTED');
-    store.commit({ ...state, cognitiveActivations: { ...claims, [source]: {
-      mandateId: daily.mandateId, participantId: daily.participantId,
-      commandFingerprint: fingerprint, claimedAt: new Date(now).toISOString(),
-    } } }, 'COGNITIVE_ACTIVATION_CLAIMED');
-    return 'CLAIMED';
-  } finally { release(); }
+    writeFileSync(fd, JSON.stringify({ mandateId: daily.mandateId,
+      participantId: daily.participantId, commandFingerprint: fingerprint,
+      claimedAt: new Date(now).toISOString() }));
+    fsyncSync(fd);
+  } finally { closeSync(fd); }
+  const dirFd = openSync(slot, 'r');
+  try { fsyncSync(dirFd); } finally { closeSync(dirFd); }
+  return 'CLAIMED';
 }
 
 async function main() {
@@ -180,7 +197,7 @@ const client = {
 
 const prepare = (receipt, intent) => {
   if (config.prepareCommand) {
-    claimPreparationBudget(config, daily, intent.source, journalDir);
+    claimPreparationBudget(config, daily, intent.source);
     const invoked = spawnSync(config.prepareCommand[0], [
       ...config.prepareCommand.slice(1),
       ...(config.prepareStdin === true ? [] : [JSON.stringify({ receipt, intent })]),

@@ -6,7 +6,7 @@ import { chmodSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertPreparationBudget, claimPreparationBudget, preparationFingerprint } from '../../operations/private-community/coop-dd01-tick.mjs';
+import { assertPreparationBudget, claimPreparationBudget, countPreparationClaims, preparationFingerprint } from '../../operations/private-community/coop-dd01-tick.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
 const runner = fileURLToPath(new URL('../../operations/private-community/run-local-codex.mjs', import.meta.url));
@@ -34,15 +34,19 @@ test('one economic authorization cannot launch a second source or retry uncertai
     const store = new StateStore(join(dir, 'journal'));
     let state = store.read();
     store.commit({ ...state, dailyDispatch: { active: { source } } }, 'DAILY_TASK_SELECTED');
-    assert.equal(claimPreparationBudget(config, daily, source, join(dir, 'journal')), 'CLAIMED');
-    assert.throws(() => claimPreparationBudget(config, daily, source, join(dir, 'journal')),
+    const unlock = store.lease();
+    try { assert.equal(claimPreparationBudget(config, daily, source), 'CLAIMED'); }
+    finally { unlock(); }
+    assert.throws(() => claimPreparationBudget(config, daily, source),
       /COGNITIVE_RESULT_UNCERTAIN/);
     state = store.read();
     store.commit({ ...state, dailyDispatch: { active: { source: secondSource } } },
       'DAILY_TASK_SELECTED');
-    assert.throws(() => claimPreparationBudget(config, daily, secondSource, join(dir, 'journal')),
+    assert.throws(() => claimPreparationBudget(config, daily, secondSource),
       /COGNITIVE_BUDGET_EXHAUSTED/);
-    assert.equal(Object.keys(store.read().cognitiveActivations).length, 1);
+    assert.equal(countPreparationClaims(dir), 1);
+    assert.equal(JSON.parse(readFileSync(join(dir, 'slots', source,
+      'economic-claimed.json'), 'utf8')).mandateId, mandateId);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
