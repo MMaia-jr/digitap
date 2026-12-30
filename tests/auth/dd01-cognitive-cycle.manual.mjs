@@ -68,14 +68,14 @@ async function run(profile, requestText) {
       participantId: profile.participantId, agent: 'declarado', purpose: 'responder',
       commit, externalInferenceAuthorized: true, startsAt: started, expiresAt: expiry });
     write(adapterConfigPath, { executor: profile.executor, cli: profile.cli,
-      model: 'qwen2.5-coder:3b', agent: 'declarado',
+      model: 'qwen3:4b', agent: 'declarado',
       profileDir: profile.executor === 'Hermes' ? hermesProfile : join(dir, 'cli-home'),
       journalDir, resultDir: join(dir, 'prepared'), budgetFile,
       participantId: profile.participantId, mandateId: profile.mandateId,
       activityId, projectId, groupId, commit, expiresAt: expiry });
     const prepareCommand = [process.execPath, prepareScript, adapterConfigPath];
     write(configPath, { dailyDispatchPath, clientOrigin: fixture.origin,
-      declaration: { provider: 'Ollama', model: 'qwen2.5-coder',
+      declaration: { provider: 'Ollama', model: 'qwen3:4b',
         version: '3b', environment: `${profile.executor.toLowerCase()}-cli-local-macos` },
       workdir: join(dir, 'http'), purpose: 'responder', prepareCommand,
       prepareStdin: true, budgetFile, resultFile, logFile: join(dir, 'tick.log') });

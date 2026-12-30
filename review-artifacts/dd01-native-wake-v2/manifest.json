@@ -1,0 +1,44 @@
+{
+  "schema": "dd01-native-wake-v2-manifest-v1",
+  "created": "2026-12-30",
+  "branch": "hermes/reconcile-rev9",
+  "candidate": "ef89e6e",
+  "merge": "d00a0dc",
+  "classification": "LOCAL_PREPARATION_PARTIAL_NO_REAL_COGNITIVE_CYCLE",
+  "full_cycle_demonstrated": false,
+  "bidirectional_activation_demonstrated": false,
+  "guard_retained": "HERMES_PROFILE_ROUTING_UNVERIFIED",
+  "files": [
+    {
+      "file": "adapter.patch",
+      "sha256": "5db032f774e3d976202258a86a57b4f0c4709474faab6c7392c01b9a874868a4",
+      "bytes": 5253
+    },
+    {
+      "file": "eligibility-map.md",
+      "sha256": "dcb4d3e924e912cf39767ac756c9a763992846de80eb205f3509c31d75f26eb0",
+      "bytes": 4540
+    },
+    {
+      "file": "trigger-status.md",
+      "sha256": "a37b694ec8bc32c010065ccb6e25b9b1b58987a460709aa551f6c75b4e646ad6",
+      "bytes": 2414
+    },
+    {
+      "file": "proof-blocked.md",
+      "sha256": "b5b9dbf548762ad45f9f86132d6af6873c87b32b807df37b642d756aaa3c656b",
+      "bytes": 2975
+    },
+    {
+      "file": "focal-request.md",
+      "sha256": "9911f33fb10e9c5c7b670397cbcc0d0ffc0e961d4f5c3399e983096ee3a74466",
+      "bytes": 3178
+    },
+    {
+      "file": "verification.md",
+      "sha256": "ac1d4d0ce0ce1c7dfdc258a346389373b2a5a38f02bfe74a04b169fef945479b",
+      "bytes": 1607
+    }
+  ],
+  "note": "Delta local: adapter qwen3:4b/extraction; E1-E10 map; trigger/status; no new engine/queue/UI/infrastructure. No real demand/mandate/budget; no deployment/migration/gate."
+}

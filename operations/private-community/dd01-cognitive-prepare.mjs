@@ -54,10 +54,10 @@ function executeLocal(config, prompt, timeout) {
   if (config.executor === 'Hermes') {
     env.HERMES_HOME = config.profileDir;
     const result = cliResult(config.cli, ['chat', '--cli', '--provider', 'ollama', '-m', config.model,
-      '--ignore-rules', '--oneshot', '--max-turns', '1', '--in', config.profileDir,
+      '--ignore-rules', '--oneshot', '--max-turns', '1', '--reasoning', 'none', '--in', config.profileDir,
       '--query-file', '-', '-Q', '--source', 'tool'],
     prompt, env, config.profileDir, timeout, config.diagnosticFile);
-    return { text: result.stdout.trim(),
+    return { text: extractHermesFinal(result.stdout),
       sessionId: /session_id:\s*([0-9a-f-]{36})/i.exec(result.stderr)?.[1] || null,
       tokens: null };
   }
@@ -78,9 +78,17 @@ function executeLocal(config, prompt, timeout) {
   tokens: events.find(event => event.type === 'turn.completed')?.usage || null };
 }
 
+
+export function extractHermesFinal(stdout) {
+  const text = String(stdout || '').trim();
+  const marker = text.lastIndexOf('\nAssistant:');
+  if (marker >= 0) return text.slice(marker + '\nAssistant:'.length).trim();
+  return text;
+}
+
 export function prepareCognitiveLocal(config, input, execute = executeLocal, now = Date.now) {
   need(config && ['Hermes', 'Codex'].includes(config.executor) &&
-    config.model === 'qwen2.5-coder:3b' && isAbsolute(config.cli) &&
+    config.model === 'qwen3:4b' && isAbsolute(config.cli) &&
     isAbsolute(config.profileDir) && isAbsolute(config.journalDir) &&
     isAbsolute(config.budgetFile) &&
     typeof config.commit === 'string' && /^[a-f0-9]{40}$/.test(config.commit),

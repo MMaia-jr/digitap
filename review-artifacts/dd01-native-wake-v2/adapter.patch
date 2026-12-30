@@ -1,0 +1,86 @@
+diff --git a/operations/private-community/dd01-cognitive-prepare.mjs b/operations/private-community/dd01-cognitive-prepare.mjs
+index d0ef7fc..e613444 100644
+--- a/operations/private-community/dd01-cognitive-prepare.mjs
++++ b/operations/private-community/dd01-cognitive-prepare.mjs
+@@ -54,10 +54,10 @@ function executeLocal(config, prompt, timeout) {
+   if (config.executor === 'Hermes') {
+     env.HERMES_HOME = config.profileDir;
+     const result = cliResult(config.cli, ['chat', '--cli', '--provider', 'ollama', '-m', config.model,
+-      '--ignore-rules', '--oneshot', '--max-turns', '1', '--in', config.profileDir,
++      '--ignore-rules', '--oneshot', '--max-turns', '1', '--reasoning', 'none', '--in', config.profileDir,
+       '--query-file', '-', '-Q', '--source', 'tool'],
+     prompt, env, config.profileDir, timeout, config.diagnosticFile);
+-    return { text: result.stdout.trim(),
++    return { text: extractHermesFinal(result.stdout),
+       sessionId: /session_id:\s*([0-9a-f-]{36})/i.exec(result.stderr)?.[1] || null,
+       tokens: null };
+   }
+@@ -78,9 +78,17 @@ function executeLocal(config, prompt, timeout) {
+   tokens: events.find(event => event.type === 'turn.completed')?.usage || null };
+ }
+
++
++export function extractHermesFinal(stdout) {
++  const text = String(stdout || '').trim();
++  const marker = text.lastIndexOf('\nAssistant:');
++  if (marker >= 0) return text.slice(marker + '\nAssistant:'.length).trim();
++  return text;
++}
++
+ export function prepareCognitiveLocal(config, input, execute = executeLocal, now = Date.now) {
+   need(config && ['Hermes', 'Codex'].includes(config.executor) &&
+-    config.model === 'qwen2.5-coder:3b' && isAbsolute(config.cli) &&
++    config.model === 'qwen3:4b' && isAbsolute(config.cli) &&
+     isAbsolute(config.profileDir) && isAbsolute(config.journalDir) &&
+     isAbsolute(config.budgetFile) &&
+     typeof config.commit === 'string' && /^[a-f0-9]{40}$/.test(config.commit),
+diff --git a/tests/auth/dd01-cognitive-cycle.manual.mjs b/tests/auth/dd01-cognitive-cycle.manual.mjs
+index 7bf7e80..30a1ce2 100644
+--- a/tests/auth/dd01-cognitive-cycle.manual.mjs
++++ b/tests/auth/dd01-cognitive-cycle.manual.mjs
+@@ -68,14 +68,14 @@ async function run(profile, requestText) {
+       participantId: profile.participantId, agent: 'declarado', purpose: 'responder',
+       commit, externalInferenceAuthorized: true, startsAt: started, expiresAt: expiry });
+     write(adapterConfigPath, { executor: profile.executor, cli: profile.cli,
+-      model: 'qwen2.5-coder:3b', agent: 'declarado',
++      model: 'qwen3:4b', agent: 'declarado',
+       profileDir: profile.executor === 'Hermes' ? hermesProfile : join(dir, 'cli-home'),
+       journalDir, resultDir: join(dir, 'prepared'), budgetFile,
+       participantId: profile.participantId, mandateId: profile.mandateId,
+       activityId, projectId, groupId, commit, expiresAt: expiry });
+     const prepareCommand = [process.execPath, prepareScript, adapterConfigPath];
+     write(configPath, { dailyDispatchPath, clientOrigin: fixture.origin,
+-      declaration: { provider: 'Ollama', model: 'qwen2.5-coder',
++      declaration: { provider: 'Ollama', model: 'qwen3:4b',
+         version: '3b', environment: `${profile.executor.toLowerCase()}-cli-local-macos` },
+       workdir: join(dir, 'http'), purpose: 'responder', prepareCommand,
+       prepareStdin: true, budgetFile, resultFile, logFile: join(dir, 'tick.log') });
+diff --git a/tests/auth/dd01-cognitive-prepare.test.mjs b/tests/auth/dd01-cognitive-prepare.test.mjs
+index 56ad722..08220df 100644
+--- a/tests/auth/dd01-cognitive-prepare.test.mjs
++++ b/tests/auth/dd01-cognitive-prepare.test.mjs
+@@ -4,13 +4,13 @@ import { chmodSync, mkdtempSync, realpathSync, readdirSync, rmSync, writeFileSyn
+ import { tmpdir } from 'node:os';
+ import { join } from 'node:path';
+ import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
+-import { prepareCognitiveLocal } from '../../operations/private-community/dd01-cognitive-prepare.mjs';
++import { extractHermesFinal, prepareCognitiveLocal } from '../../operations/private-community/dd01-cognitive-prepare.mjs';
+
+ const id = n => `${String(n).padStart(8, '0')}-1111-4111-8111-111111111111`;
+ const expiry = new Date(Date.now() + 60000).toISOString();
+ const commit = 'a'.repeat(40);
+ function fixture(dir, executor, participantId, mandateId, requestId) {
+-  const config = { executor, model: 'qwen2.5-coder:3b', cli: '/usr/bin/true',
++  const config = { executor, model: 'qwen3:4b', cli: '/usr/bin/true',
+     profileDir: join(dir, `profile-${executor}`), journalDir: join(dir, 'journal'),
+     resultDir: join(dir, 'results'), budgetFile: join(dir, `budget-${participantId}.json`),
+     participantId, mandateId, agent: 'declarado',
+@@ -72,3 +72,8 @@ test('perfil Hermes sem rota comprovada não reivindica trabalho nem executa mod
+     assert.equal(new StateStore(config.journalDir).read().seq, 0);
+   } finally { rmSync(dir, { recursive: true, force: true }); }
+ });
++
++test('extração final do Hermes descarta traço de raciocínio', () => {
++  const stdout = 'Reasoning: inutilizável\n\nAssistant: resposta final válida\n\nAssistant: ruído final';
++  assert.equal(extractHermesFinal(stdout), 'ruído final');
++});

@@ -4,13 +4,13 @@ import { chmodSync, mkdtempSync, realpathSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
-import { prepareCognitiveLocal } from '../../operations/private-community/dd01-cognitive-prepare.mjs';
+import { extractHermesFinal, prepareCognitiveLocal } from '../../operations/private-community/dd01-cognitive-prepare.mjs';
 
 const id = n => `${String(n).padStart(8, '0')}-1111-4111-8111-111111111111`;
 const expiry = new Date(Date.now() + 60000).toISOString();
 const commit = 'a'.repeat(40);
 function fixture(dir, executor, participantId, mandateId, requestId) {
-  const config = { executor, model: 'qwen2.5-coder:3b', cli: '/usr/bin/true',
+  const config = { executor, model: 'qwen3:4b', cli: '/usr/bin/true',
     profileDir: join(dir, `profile-${executor}`), journalDir: join(dir, 'journal'),
     resultDir: join(dir, 'results'), budgetFile: join(dir, `budget-${participantId}.json`),
     participantId, mandateId, agent: 'declarado',
@@ -71,4 +71,9 @@ test('perfil Hermes sem rota comprovada não reivindica trabalho nem executa mod
       /HERMES_PROFILE_ROUTING_UNVERIFIED/);
     assert.equal(new StateStore(config.journalDir).read().seq, 0);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('extração final do Hermes descarta traço de raciocínio', () => {
+  const stdout = 'Reasoning: inutilizável\n\nAssistant: resposta final válida\n\nAssistant: ruído final';
+  assert.equal(extractHermesFinal(stdout), 'ruído final');
 });
