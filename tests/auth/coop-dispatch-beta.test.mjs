@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, test } from 'node:test';
-import { dispatchBeta, dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
+import { assertDailyTargetScope, dispatchBeta, dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { advanceNativeCooperation, dailyCooperationPort }
   from '../../operations/connect-01/ale-001/cooperation-native.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
@@ -31,6 +31,17 @@ test('historical demand outside the explicit anchor and consent time refuses bef
   } }), /DAILY_SOURCE_OUTSIDE_CONSENT/);
   assert.equal(calls.list, 0);
   assert.equal(prepared, 0);
+});
+
+test('new daily source pins consent time without inventing a historical anchor', () => {
+  const { config } = dailySetup();
+  config.expectedSourceId = requestId;
+  config.sourceAuthorization = { sourceId: requestId, anchorId: null,
+    mandateId: config.mandateId, activityId: config.activityId,
+    sourceCreatedAt: '2026-12-30T21:10:17Z', decidedAt: '2026-12-30T21:05:19Z' };
+  assert.doesNotThrow(() => assertDailyTargetScope(config));
+  config.sourceAuthorization.sourceCreatedAt = '2026-12-30T21:00:00Z';
+  assert.throws(() => assertDailyTargetScope(config), /DAILY_SOURCE_OUTSIDE_CONSENT/);
 });
 
 test('pinned demand without matching mandate evidence refuses before list', async () => {

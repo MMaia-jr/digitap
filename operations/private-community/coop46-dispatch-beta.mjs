@@ -23,7 +23,8 @@ export function assertDailyTargetScope(config) {
   need(typeof config.expectedSourceId === 'string' && uuid.test(config.expectedSourceId) &&
     evidence?.sourceId === config.expectedSourceId &&
     evidence?.mandateId === config.mandateId && evidence?.activityId === config.activityId &&
-    typeof evidence?.anchorId === 'string' && uuid.test(evidence.anchorId) &&
+    (evidence?.anchorId === null ||
+      (typeof evidence?.anchorId === 'string' && uuid.test(evidence.anchorId))) &&
     Number.isFinite(created) && Number.isFinite(decided), 'DAILY_SOURCE_EVIDENCE');
   need(evidence.anchorId === config.expectedSourceId || created >= decided,
     'DAILY_SOURCE_OUTSIDE_CONSENT');
