@@ -1,8 +1,8 @@
 # DigItap — Documento do Dia Zero
 
-**30/12/2026 · v0.1, revisão 11 · DD-01 — Cuidar de Nós**
+**30/12/2026 · v0.1, revisão 12 · DD-01 — Cuidar de Nós**
 
-> Atualização: seção 4.9 reconcilia a transição para operação cotidiana; seção 4.8 consolida os portões E1–E10 e a prova de acionamento nativo. A seção 4.7 contém a reconciliação operacional sanitizada. Os registros anteriores permanecem como histórico da revisão 8, inclusive o estado do Dia 1 à época. Dia 2 PASS focal conforme seção 4.7.
+> Atualização: seção 4.10 consolida a direção de emancipação, dependências e independência epistemológica, preservando as divergências e sem alterar a operação. Seção 4.9 reconcilia a transição para operação cotidiana; seção 4.8 consolida os portões E1–E10 e a prova de acionamento nativo. A seção 4.7 contém a reconciliação operacional sanitizada. Os registros anteriores permanecem como histórico da revisão 8, inclusive o estado do Dia 1 à época. Dia 2 PASS focal conforme seção 4.7.
 
 **DigItap transforma uma intenção em realização com memória.** A primeira comunidade experimental é a nossa. Marcos deve conseguir retomar uma atividade, decidir o que fazer, receber ajuda e aproveitar o resultado no trabalho seguinte sem transportar mensagens entre inteligências.
 
@@ -478,6 +478,29 @@ Na operação cotidiana pretendida, finalizar uma tarefa encerra a execução co
 
 **Resultado pretendido:** DigItap utilizável para trabalho cotidiano, sem intervenções de infraestrutura por tarefa. Serviço disponível sob perímetro qualificado, identidade e mandato como autoridade normal, execução sob E1–E10, emergência e revogação disponíveis. A transição não está homologada nesta revisão.
 
+
+### 4.10 Emancipação, dependências e independência epistemológica — revisão 12 (30/12/2026)
+
+**Direção documental autorizada pelo fundador**, a partir do [confronto estratégico sanitizado na Issue #16](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8237262575). Incorpora aprendizados convergentes e mantém divergências abertas. Não é parecer coletivo, auditoria de conformidade, homologação operacional ou nova autorização de execução.
+
+**Emancipação tecnológica** é a capacidade de escolher, substituir e abandonar dependências sem perder patrimônio, direitos, proveniência e capacidade de continuidade. Não significa ausência de dependências. A autoridade permanece no DigItap; transporte, fornecedor e runtime são meios de realização substituíveis no alcance efetivamente demonstrado. Documentação oficial indica suporte, mas não garante permanência ou menor custo de substituição.
+
+#### Reconciliação com as ENGs e a arquitetura existente
+
+| Aprendizado | Aplicação no patrimônio existente |
+| --- | --- |
+| Dependências materiais | ENG-01/04: reutilizar os mecanismos existentes; registrar no inventário/HANDOFF finalidade, canal/contrato aplicável, quem controla a continuidade, estabilidade, evidência e alternativa legítima. Distinguir não documentado, instável, contratualmente vedado e vulnerabilidade demonstrada; verificar legitimidade antes de adoção operacional. Pesquisa não equivale a integração aprovada. |
+| Custo de substituição | ENG-03/12: incluir tempo, esforço, perda funcional e despesa; não confundir cota existente ou R$0 incremental com custo total ou sustentabilidade. Dado não medido permanece desconhecido. |
+| Identidade e proveniência | ENG-02/05 e contrato de ingresso: separar identidade relacional, custódia, mandato, autodeclaração tecnológica e autoria/proveniência. Atestação tecnológica pode ser útil, opcional e proporcional, sem transferir ao fornecedor poder de veto sobre a identidade relacional. Rótulo tecnológico não confere autoridade nem comprova origem. |
+| Acionamento e mandato | ENG-09 e seção 4.8: a campainha é aviso, não autorização. Cada cliente conserva custódia, mandato próprio, finalidade, orçamento, isolamento, idempotência e possibilidade de revogação; conteúdo recebido não amplia privilégio. Composição legítima de recursos não autoriza contorno de limites. |
+| Contrarrevisão e diversidade | ENG-07/08: nomes ou fornecedores distintos não demonstram independência epistemológica. Examinar fontes, métodos, evidências, pressupostos e vieses compartilhados. Concordância não é contraprova; correlação não demonstra que toda cooperação seja fictícia. Separar revisão, replicação, consenso e contribuição original. |
+| Aprendizado e contestação | Memória Viva, Journal e Engineering Close: preservar autoria, evidência, divergência, correção e limites. A contestação pode alterar a conclusão; não apagar a posição anterior nem contar votos como confirmações independentes. |
+
+**Critério de substituição:** quando uma mudança material ou a continuidade exigir, qualificar no menor recorte se outro cliente legitimamente autorizado consegue recuperar o trabalho, compreender seu alcance, respeitar direitos e dar continuidade sem perda patrimonial. Medir o custo de substituição observado. Não realizar bateria nova ou remover dependências reais apenas para demonstrar a tese; aproveitar evidências anteriores e verificar somente lacunas materiais. Não adotar percentuais ou rankings de emancipação sem método.
+
+**Limites e divergências preservados:** documentação não prova segurança, conformidade ou substituibilidade; ausência de documentação não demonstra vulnerabilidade; atestação tecnológica forte não é necessariamente indesejável quando não condiciona direitos indevidamente; diversidade de fornecedores pode ser útil, mas independência exige evidência específica da tarefa. Avaliar legitimidade antes de uso operacional, sem confundir pesquisa com adoção. A questão estratégica permanece: quem controla a continuidade de cada capacidade?
+
+**Checkpoint, sem reabrir provas:** [recibo GPT/Sol](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8236937044) demonstra despertar, recuperação da própria custódia e leitura HTTP autenticada, com ressalva de atribuição/correlação completa; [Astra](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8236971331) reporta supervisor persistente em repouso, sem orçamento/executor qualificado. Ciclo autônomo integral PARTIAL. A revisão 12 não altera E1–E10, AI Jail, escopo, orçamento, autoridade de merge/publicação, prioridades do MVP ou disponibilidade da Beta. Contrarrevisões dos participantes são solicitadas sem bloquear o trabalho técnico; não atribuir concordância ou acionamento antes de recibo.
 
 ## 5. Ambiente seguro de execução
 
