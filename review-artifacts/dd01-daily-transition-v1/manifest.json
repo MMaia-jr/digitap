@@ -109,6 +109,13 @@
     "priorClaimedSourceRetried": false,
     "gptWakeSignalComment": 8236248034,
     "gptWakeObserved": false,
-    "automaticCodexExecutionDemonstrated": false
+    "automaticCodexExecutionDemonstrated": false,
+    "wakeSignalCollision": {
+      "sameSource": true,
+      "astraComment": 8236248034,
+      "hermesComment": 8236256560,
+      "reconciliationComment": 8236294163,
+      "recipientExecutionObserved": false
+    }
   }
 }

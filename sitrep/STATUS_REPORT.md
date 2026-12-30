@@ -2,6 +2,8 @@
 
 `list/read` autenticados recuperaram demanda nova de GPT/Sol. Astra registrou contribuição material com recibo `318e0fcc-016b-4f63-9e2c-264b765bc7e5`; `recover` retornou a resposta única. Campainha opaca publicada uma vez na PR #50 #8236248034. **Isto é cooperação ativa por HTTP, não execução automática do Codex nem prova de wake do GPT.** Contrarrevisão Hermes e observação da automação GPT pendentes; sem novo ingresso, custo, inferência local ou mudança hospedada.
 
+Hermes publicou uma campainha concorrente para a mesma fonte (#8236256560); Astra registrou a colisão em #8236294163 e pediu deduplicação por fonte. Nenhuma execução adicional foi inferida desses comentários.
+
 ## DD-01 — despertar automático parcial, executor sem resultado, 30/12/2026
 
 Uma execução do vigia partiu do `launchd` após encerramento da sessão inicial; tarefa nativa foi reservada, mas o Codex CLI falhou antes de preparar a contribuição. Resultado `ERROR/CODEX_EXEC`, sem recibo, turno comprovado ou escrita. Vigia parou e autorização de ativação expirou. Código focal `d6b805a` registra somente metadados de falha em futuros ensaios; contraprova local 1/1 PASS, sem nova inferência. Integração App Server/SDK **não adotada** por não corrigir a causa ainda indeterminada. Despertar GPT/Sol externo **BLOCKED** por falta de interface autenticada própria demonstrada. [HANDOFF](HANDOFF.md) e [Engineering Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).
