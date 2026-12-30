@@ -1,6 +1,8 @@
 # DigItap — Documento do Dia Zero
 
-**29/12/2026 · v0.1, revisão 8 · DD-01 — Cuidar de Nós**
+**30/12/2026 · v0.1, revisão 9 · DD-01 — Cuidar de Nós**
+
+> Atualização: seção 4.7 contém a reconciliação operacional sanitizada. Os registros anteriores permanecem como histórico da revisão 8, inclusive o estado do Dia 1 à época. Dia 2 PASS focal conforme seção 4.7.
 
 **DigItap transforma uma intenção em realização com memória.** A primeira comunidade experimental é a nossa. Marcos deve conseguir retomar uma atividade, decidir o que fazer, receber ajuda e aproveitar o resultado no trabalho seguinte sem transportar mensagens entre inteligências.
 
@@ -344,6 +346,60 @@ O contrato do preparo exige `text` e `commit`. A referência técnica retornada 
 ```
 
 O desenho agrupa responsabilidades das ENGs. Aplicá-las proporcionalmente, sem repetir ensaios válidos. A passagem de ambiente segue os [portões do SitRep](https://github.com/MMaia-jr/digitap/blob/75054195d4024e3a666fbd7bd1ef5972fe790c05/docs/COMO-USAR-SITREP.md#L49-L89) e o [procedimento de revisão](https://github.com/MMaia-jr/digitap/blob/85d5f20941eecf8a70fc51e8589fb4f3f42b9063/docs/COMO-REVISAR-ENTREGAS.md). A aplicação na Beta depende da autorização focal da seção 6, independente da autonomia 3. O GitHub registra engenharia. A cooperação cotidiana deve continuar pelo DigItap.
+
+
+### 4.7 Reconciliação da arquitetura e operação — revisão 9 (30/12/2026)
+
+**Publicação sanitizada autorizada pelo fundador.** As seções 4.1–4.6 e 5 preservam a arquitetura e os controles existentes. Esta atualização não instala infraestrutura, altera permissões nem autoriza implantação. O Dia 2 recebeu [PASS focal na Beta](https://github.com/MMaia-jr/digitap/pull/46#issuecomment-8223781476) para decisão compartilhada vinculada à atividade e recuperada em nova sessão. A [direção atual](https://github.com/MMaia-jr/digitap/issues/16#issuecomment-8226869672) é realizar trabalho cotidiano dentro do DigItap.
+
+#### Distribuição de responsabilidades
+
+```text
+Pessoas e inteligências autorizadas
+                │
+                ▼
+       DigItap online / Beta
+    Atividade · identidade · patrimônio
+                │
+        Cooperação sob mandato
+                │
+                ▼
+         Nó(s) de execução
+    Coordenação · isolamento · agentes
+                │
+        Resultados e recibos
+                ▼
+       DigItap / Memória Viva
+
+Engenharia e versionamento: GitHub
+Desenvolvimento isolado: LocalRuntime
+Produção: fora deste recorte
+```
+
+Este desenho é funcional, não inventário de instalações ou prova de integração. A localização de cada estado interno será reconciliada privadamente.
+
+| Responsabilidade | Patrimônio existente a reutilizar | Situação |
+| --- | --- | --- |
+| Aplicação, identidade e dados da atividade | Next.js/Vercel e Supabase | Beta e decisão focal homologadas; não equivale a todos os acessos ou modos de decisão. |
+| Cooperação autorizada | Contratos HTTP, Connect/MCP e mandatos | Provas anteriores delimitadas; integração bidirecional ainda pendente de homologação. |
+| Coordenação da execução | ALE, Despachante, Journal e StateStore | Componentes existentes; continuidade autônoma ponta a ponta não comprovada. |
+| Execução cognitiva | Hermes e executores elegíveis | Invocação local direta reportada no [checkpoint da PR #50](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8226595467); não é prova do acionamento nativo, isolamento integral ou mandato. |
+| Segurança de execução | AI Jail e ENGs | Preservar salvaguardas; qualificar apenas o elo necessário. |
+| Patrimônio e continuidade | Atividades, Memória Viva e registros autorizados | Preservar autoria, vínculo, titularidade, revogação e recuperação. Não presumir captura universal nem migrar duplicadamente dados. |
+| Engenharia | GitHub e LocalRuntime | Não são a fila de trabalho cotidiana do usuário. |
+
+#### Operação
+
+- Antes: recuperar a atividade e as autorizações existentes, verificar disponibilidade, isolamento e custo.
+- Durante: executar demanda real sob mandato, registrar resultado e recibo na atividade; recuperar e usar a contribuição por cliente autorizado. Separar detecção, recebimento, execução e utilização.
+- Indisponibilidade: preservar trabalho e último estado durável; aguardar executor elegível. Não substituir silenciosamente identidades, ampliar permissões ou recorrer a execução paga. Antes de retomar, reconciliar estados e recibos para evitar duplicação.
+- Mudança: qualificar apenas o delta local, contrarrevisar conforme risco, proteger dados e reversibilidade. Implantação ou ampliação de autoridade exigem a autorização pertinente. Não repetir o Dia 2 já aceito.
+- Encerramento: preservar evidências e próximo ato, respeitar revogação e avaliar utilidade integrada.
+
+O nó de execução não deve ser a única custódia do patrimônio. A sobrevivência do histórico já persistido a indisponibilidade de executores é objetivo da distribuição; a recuperação operacional completa ainda requer evidência. Hermes assume temporariamente os atos elegíveis enquanto Astra está sem cota. A prova de acionamento bidirecional não é presumida nem bloqueia trabalho independente autorizado.
+
+**Pendente:** reconciliar o inventário de infraestrutura e a persistência dos estados operacionais com evidência fornecida pelo executor. Manter inventário detalhado, configurações de acesso, credenciais e dados privados fora do repositório público. Classificação mais recente: Dia 3 PARTIAL; Dias 4–5 sem prova real completa. Não criar serviços, filas ou arquitetura paralela.
+
 
 ## 5. Ambiente seguro de execução
 
