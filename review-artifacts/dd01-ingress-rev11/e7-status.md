@@ -26,3 +26,13 @@ Hermes 1.1.2 neste ambiente não honra `HOME`/perfil isolado no harness; resolve
 - Host profile `dd01-cycle-.../config.yaml`: `provider: ollama`, model `qwen2.5-coder:3b`, base `http://127.0.0.1:11434/v1`; log mostra `ValueError: Model qwen2.5-coder:3b has a context window of 32,768 tokens, below the minimum 64,000 required by Hermes Agent`. O gateway falha antes do modelo.
 - Harness com perfil isolado fake custom/base local: não escolhe/configura o perfil isolado de forma estável e regride para hang/timeout; com host profile, falha no gateway/contexto. O problema é seleção/startup de perfil e contexto mínimo, não o probe.
 - Não há AI Jail comprovado; `HERMES_PROFILE_ROUTING_UNVERIFIED` mantida. Não corrigi configuração de host/contexto sem autorização e sem liberar guardia.
+
+
+## Evidência nova — qwen3:4b / perfil
+
+- `ollama ps`: qwen3:4b carregado com CONTEXT 4096, abaixo do mínimo 64k.
+- Processos de gateway observados: `--profile default` (19052 host; 19710/20269 isolados), não `dd01-cycle-...`; o perfil próprio não está efetivamente selecionado.
+- Log isolado `16:27`: `RuntimeError: SessionStore SQLite handle unavailable` e encerramento; log de gateway anterior com `dd01-cycle` mostrava contexto 256k, mas o estado atual não reproduz.
+- Prioridade Hermes: E7 apenas. Cliente `550b281` preservado; não executei demanda Astra, não criei demanda, não claim hospedado, sem custo/Beta/deploy/migration.
+- AI Jail continua não comprovado; `HERMES_PROFILE_ROUTING_UNVERIFIED` mantida.
+- Decisão reservada mínima: permitir reconfiguração local do Ollama para contexto 262k e forçar o gateway ao perfil `dd01-cycle-...` (sem custo, sem produção), ou corrigir o roteamento de perfil do gateway. Sem isso, não há prova de execução sob AI Jail.
