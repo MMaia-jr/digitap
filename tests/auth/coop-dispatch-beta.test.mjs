@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -7,7 +8,7 @@ import { dispatchBeta, dispatchDailyBeta } from '../../operations/private-commun
 import { advanceNativeCooperation, dailyCooperationPort }
   from '../../operations/connect-01/ale-001/cooperation-native.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
-import { inferenceSandbox, prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
+import { inferenceSandbox, localInferenceSandbox, prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
 
 const origin = 'https://beta-homolog.digitap.com.br';
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
@@ -402,6 +403,50 @@ test('ALE detects the exact native task, dispatches once and journals the receip
     assert.equal(readFileSync(join(dir, 'journal', '00000002.json'), 'utf8').includes('a'.repeat(64)), false);
   } finally { globalThis.fetch = oldFetch; }
 });
+
+test('daily local Codex mode pins the installed Ollama model before claiming inference',
+  { skip: process.platform !== 'darwin' }, async () => {
+    const { dir, config } = dailySetup();
+    config.inferenceMode = 'ollama-local';
+    config.model = 'qwen2.5-coder:3b';
+    writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+    const receipt = { agent: 'Codex', mandateId, participant: { id: config.participantId },
+      projectId, groupId, activityId,
+      request: { id: requestId, activityId, version: 1, text: 'Uma tarefa de qualificação local.' } };
+    const intent = { source: requestId, mandateId, commit: config.commit,
+      expiresAt: Date.now() + 60000 };
+    const tags = spawnSync('/usr/bin/curl', ['-fsS', '--max-time', '2',
+      'http://127.0.0.1:11434/api/tags'], { encoding: 'utf8', timeout: 3000 });
+    if (tags.status !== 0 || !JSON.parse(tags.stdout).models?.some(x => x.name === config.model)) {
+      await assert.rejects(prepareLocalCodexDaily(dir, receipt, intent, async () => 'unused'),
+        /LOCAL_MODEL_UNAVAILABLE/);
+      return;
+    }
+    let activations = 0;
+    const execute = async () => { activations++; return 'Resultado local.'; };
+    assert.equal((await prepareLocalCodexDaily(dir, receipt, intent, execute)).text,
+      'Resultado local.');
+    assert.equal((await prepareLocalCodexDaily(dir, receipt, intent, execute)).text,
+      'Resultado local.');
+    assert.equal(activations, 1);
+  });
+
+test('daily local Codex sandbox reads only the loopback model endpoint',
+  { skip: process.platform !== 'darwin' }, () => {
+    const { dir } = dailySetup();
+    const safe = mkdtempSync(join(realpathSync(tmpdir()), 'astra-local-model-safe-'));
+    dirs.push(safe);
+    const profile = localInferenceSandbox(dir, safe);
+    assert.match(profile, /deny network-outbound/);
+    const model = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/usr/bin/curl',
+      '-fsS', '--max-time', '2', 'http://127.0.0.1:11434/api/tags'],
+    { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.equal(model.status, 0);
+    const secret = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat',
+      join(dir, 'daily-dispatch.json')], { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.notEqual(secret.status, 0);
+    assert.equal(secret.stdout, '');
+  });
 
 test('a task from another activity is rejected before client activation', async () => {
   const dir = setup();

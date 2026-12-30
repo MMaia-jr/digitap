@@ -37,6 +37,19 @@ export function inferenceSandbox(dir, safeDir) {
   return profile;
 }
 
+export function localInferenceSandbox(dir, safeDir) {
+  return inferenceSandbox(dir, safeDir) +
+    ' (deny network-outbound) (allow network-outbound (remote ip "localhost:*"))';
+}
+
+function localModelReady() {
+  const probe = spawnSync('/usr/bin/curl', ['-fsS', '--max-time', '2',
+    'http://127.0.0.1:11434/api/tags'], { encoding: 'utf8', timeout: 3000 });
+  if (probe.status !== 0) return false;
+  try { return JSON.parse(probe.stdout).models?.some(model => model.name === 'qwen2.5-coder:3b') === true; }
+  catch { return false; }
+}
+
 /** Prepare one daily contribution; never pass the HTTP cookie to inference. */
 export async function prepareLocalCodexDaily(dir, receipt, intent, execute = isolatedInference) {
   need(isAbsolute(dir), 'PRIVATE_DIR');
@@ -46,6 +59,8 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
   const expiry = Date.parse(config.expiresAt), deadline = intent.expiresAt;
   need(config.version === 1 && config.origin === 'https://beta-homolog.digitap.com.br' &&
     config.externalInferenceAuthorized === true && config.agent === 'Codex' &&
+    (config.inferenceMode === undefined ||
+      (config.inferenceMode === 'ollama-local' && config.model === 'qwen2.5-coder:3b')) &&
     config.purpose === 'responder' && uuid.test(intent.source) &&
     intent.source === receipt?.request?.id && intent.mandateId === config.mandateId &&
     receipt.mandateId === config.mandateId && receipt.agent === config.agent &&
@@ -55,6 +70,7 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
     intent.commit === config.commit && Number.isSafeInteger(expiry) &&
     Number.isSafeInteger(deadline) && deadline <= expiry && deadline > Date.now(),
   'DAILY_EXECUTION_SCOPE');
+  if (config.inferenceMode === 'ollama-local') need(localModelReady(), 'LOCAL_MODEL_UNAVAILABLE');
   const slots = join(dir, 'slots');
   if (!existsSync(slots)) mkdirSync(slots, 0o700);
   const slot = join(slots, intent.source);
@@ -65,7 +81,9 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
       !(stat.mode & 0o077), 'PRIVATE_DIR');
   }
   const binding = hash(JSON.stringify([intent.source, config.participantId, config.mandateId,
-    config.activityId, config.projectId, config.groupId, config.commit, receipt.request.text]));
+    config.activityId, config.projectId, config.groupId, config.commit,
+    ...(config.inferenceMode === 'ollama-local' ? ['ollama-local', config.model] : []),
+    receipt.request.text]));
   const prior = optional(join(slot, 'prepared.json'));
   if (prior) {
     need(prior.binding === binding && typeof prior.text === 'string' && prior.text.trim() &&
@@ -88,25 +106,37 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
 function isolatedInference(request, dir, synthetic, deadline) {
   const end = deadline ?? Date.now() + 90_000;
   need(end - Date.now() > 2000, 'WINDOW_EXPIRED');
+  const daily = existsSync(join(dir, 'daily-dispatch.json')) ? load(join(dir, 'daily-dispatch.json')) : null;
+  const local = daily?.inferenceMode === 'ollama-local';
+  if (local) need(daily.model === 'qwen2.5-coder:3b' && localModelReady(), 'LOCAL_MODEL_UNAVAILABLE');
   const auth = join(homedir(), '.codex', 'auth.json');
-  const authStat = lstatSync(auth);
-  need(authStat.isFile() && authStat.uid === process.getuid() && !(authStat.mode & 0o077) &&
-    authStat.size > 0 && authStat.size <= 65_536, 'SUBSCRIPTION_CUSTODY');
+  if (!local) {
+    const authStat = lstatSync(auth);
+    need(authStat.isFile() && authStat.uid === process.getuid() && !(authStat.mode & 0o077) &&
+      authStat.size > 0 && authStat.size <= 65_536, 'SUBSCRIPTION_CUSTODY');
+  }
   const isolatedHome = mkdtempSync(join(tmpdir(), 'digitap-inference-'));
   try {
     const safeDir = join(isolatedHome, 'work');
     mkdirSync(safeDir, 0o700);
-    copyFileSync(auth, join(isolatedHome, 'auth.json'));
-    chmodSync(join(isolatedHome, 'auth.json'), 0o600);
-    const env = { HOME: homedir(), CODEX_HOME: isolatedHome, PATH: '/usr/local/bin:/usr/bin:/bin' };
-    const profile = inferenceSandbox(dir, safeDir);
-    const login = spawnSync('/usr/local/bin/codex', ['login', 'status'],
-      { env, cwd: safeDir, encoding: 'utf8', timeout: Math.min(12000, end - Date.now() - 500) });
-    need(login.status === 0 && /Logged in using ChatGPT/.test(login.stdout + login.stderr), 'SUBSCRIPTION_LOGIN');
+    if (!local) {
+      copyFileSync(auth, join(isolatedHome, 'auth.json'));
+      chmodSync(join(isolatedHome, 'auth.json'), 0o600);
+    }
+    const env = { HOME: homedir(), CODEX_HOME: isolatedHome, PATH: '/usr/local/bin:/usr/bin:/bin',
+      ...(local ? { OLLAMA_HOST: 'http://127.0.0.1:11434', NO_PROXY: '127.0.0.1,localhost' } : {}) };
+    const profile = local ? localInferenceSandbox(dir, safeDir) : inferenceSandbox(dir, safeDir);
+    if (!local) {
+      const login = spawnSync('/usr/local/bin/codex', ['login', 'status'],
+        { env, cwd: safeDir, encoding: 'utf8', timeout: Math.min(12000, end - Date.now() - 500) });
+      need(login.status === 0 && /Logged in using ChatGPT/.test(login.stdout + login.stderr), 'SUBSCRIPTION_LOGIN');
+    }
     const remaining = end - Date.now();
     need(remaining > 2000, 'WINDOW_EXPIRED');
     const output = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/usr/local/bin/codex',
-      'exec', '--ignore-user-config', '--disable', 'apps', '--disable', 'plugins', '--disable', 'hooks',
+      'exec', ...(local ? ['--oss', '--local-provider', 'ollama', '-m', daily.model,
+        '--config', 'approval_policy="never"'] : []),
+      '--ignore-user-config', '--disable', 'apps', '--disable', 'plugins', '--disable', 'hooks',
       '--disable', 'shell_tool', '--disable', 'unified_exec', '--disable', 'browser_use',
       '--disable', 'computer_use', '--disable', 'code_mode_host',
       '--sandbox', 'read-only', '--ephemeral', '--skip-git-repo-check', '--json', '-'], {
