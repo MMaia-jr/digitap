@@ -179,6 +179,9 @@ def form(client, action, agent=None, fields=None):
         if unknown:
             fail('DECLARATION_INVALID:' + ','.join(sorted(unknown)), stage='validate')
         data.update(fields)
+    before_post = getattr(client, 'before_form_post', None)
+    if before_post:
+        before_post(action, pending[0])
     return client.call('/api/beta/coop-ingress', data)
 
 
@@ -402,15 +405,52 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
         code, _ = client.call('/api/beta/coop-ingress')
         if code != 200:
             fail('INGRESS_UNAVAILABLE', http=code, stage='ingress')
-    pending_digest = cookie_digest(client, '__Host-digitap-coop-pending')
+    saved_remembered = state.get('remembered_cookie_sha256')
+    try:
+        pending_digest = cookie_digest(client, '__Host-digitap-coop-pending')
+    except ValueError:
+        if state['stage'] not in ('claimed', 'sending', 'done') or not saved_remembered:
+            fail('SESSION_UNAVAILABLE', stage='session')
+        pending_digest = None
+    try:
+        remembered_digest = cookie_digest(client, '__Host-digitap-coop-remember')
+    except ValueError:
+        remembered_digest = None
     if state['stage'] != 'new' and not re.fullmatch(r'[a-f0-9]{64}', state.get('pending_cookie_sha256', '')):
         fail('SESSION_MARKER_MISSING', stage='session')
-    if state.get('pending_cookie_sha256') and state['pending_cookie_sha256'] != pending_digest:
+    if saved_remembered and (not re.fullmatch(r'[a-f0-9]{64}', saved_remembered) or
+                             saved_remembered != remembered_digest):
         fail('ORIGINATING_SESSION_CHANGED', stage='session')
+    if pending_digest is not None and state.get('pending_cookie_sha256') and \
+            state['pending_cookie_sha256'] != pending_digest:
+        # A pre-request GET could rotate pending before the first mutation in
+        # older states. After claim, only the remembered daily credential and
+        # the previously pinned mandate can reconcile that legacy marker.
+        if state['stage'] not in ('claimed', 'sending') or not remembered_digest or \
+                not isinstance(state.get('request_id'), str) or \
+                not UUID.fullmatch(state['request_id']) or \
+                not isinstance(state.get('mandate_id'), str) or \
+                not UUID.fullmatch(state['mandate_id']):
+            fail('ORIGINATING_SESSION_CHANGED', stage='session')
     if state['stage'] == 'new':
         state['pending_cookie_sha256'] = pending_digest
+        state['request_post_attempted'] = False
         state['stage'] = 'requesting'
         save(state_path, state)
+    def before_form_post(form_action, pending_cookie):
+        observed = hashlib.sha256(pending_cookie.encode()).hexdigest()
+        if observed != state.get('pending_cookie_sha256'):
+            if state['stage'] != 'requesting' or state.get('request_post_attempted') is not False or \
+                    state.get('request_id'):
+                fail('ORIGINATING_SESSION_CHANGED', stage='session')
+            # The first form GET may issue a fresh cookie before any request POST.
+            # Bind to the cookie that will actually originate the first mutation.
+            state['pending_cookie_sha256'] = observed
+            save(state_path, state)
+        if form_action == 'request' and state['stage'] == 'requesting':
+            state['request_post_attempted'] = True
+            save(state_path, state)
+    client.before_form_post = before_form_post
     if state['stage'] == 'requesting':
         code, page = form(client, 'status')
         if code == 404:
@@ -458,6 +498,7 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
                 pass
         if state['stage'] != 'claimed':
             fail('CLAIM_UNCONFIRMED', stage='claim')
+        remembered_digest = cookie_digest(client, '__Host-digitap-coop-remember')
     mandate_id = state.get('mandate_id')
     grant = {}
     if state['stage'] == 'sending' and works is None and not UUID.fullmatch(state.get('mandate_id', '')):
@@ -475,11 +516,13 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
             fail('MANDATE_CHANGED', stage='authority')
         if state.get('mandate_id') and state['mandate_id'] != mandate_id:
             fail('MANDATE_CHANGED', stage='authority')
-        state['mandate_id'] = mandate_id
-        save(state_path, state)
         expected_purpose = config.get('expectedPurpose')
         if expected_purpose is not None and grant.get('purpose') != expected_purpose:
             fail('PURPOSE_CHANGED', stage='authority')
+        state['mandate_id'] = mandate_id
+        if remembered_digest:
+            state['remembered_cookie_sha256'] = remembered_digest
+        save(state_path, state)
     if action == 'list':
         out = {'status': 'LISTED', 'agent': grant.get('agent'), 'purpose': grant.get('purpose'),
                'mandateId': mandate_id, 'tasks': grant.get('tasks')}

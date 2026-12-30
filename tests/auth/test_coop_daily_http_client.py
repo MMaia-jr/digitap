@@ -105,11 +105,98 @@ class DailyClientTest(unittest.TestCase):
         self.assertEqual(sent, [('status', None, None), ('request', 'Codex', {'purpose': 'cooperar'})])
         self.assertEqual(json.loads((self.base / 'state').read_text())['stage'], 'requesting')
 
+    def test_first_request_tracks_cookie_rotated_by_get_before_post(self):
+        self.data['payload'] = {'action': 'list'}
+        self.data.pop('source', None)
+        self.write_config()
+        class RotatingClient:
+            origin = 'http://127.0.0.1:12345'
+            def __init__(self):
+                self.jar = []
+                self.gets = 0
+                self.requests = 0
+                self.accepted = False
+            def call(self, path, data=None, daily=False, source=None):
+                if daily:
+                    return 200, {'result': {'agent': 'Codex', 'purpose': 'responder',
+                        'mandateId': KEY, 'tasks': []}}
+                if data is None:
+                    self.gets += 1
+                    if not self.accepted:
+                        value = chr(ord('a') + self.gets - 1) * 64
+                        self.jar = [SimpleNamespace(name='__Host-digitap-coop-pending',
+                            domain='127.0.0.1', value=value)]
+                    return 200, '<form><input name="csrf" value="%s"></form>' % ('f' * 64)
+                if data['action'] == 'status':
+                    return (200, 'Pedido ' + SOURCE + ': approved') if self.accepted else (404, 'unavailable')
+                if data['action'] == 'request':
+                    self.requests += 1
+                    self.accepted = True
+                    return 202, 'Pedido ' + SOURCE + ' pendente'
+                if data['action'] == 'claim':
+                    self.jar.append(SimpleNamespace(name='__Host-digitap-coop-remember',
+                        domain='127.0.0.1', value='b' * 64))
+                    return 200, 'Cooperação ativa'
+                raise AssertionError(data['action'])
+        fake = RotatingClient()
+        with patch.object(client_module, 'Client', return_value=fake):
+            self.assertEqual(client_module.run(self.config, now=lambda: 100)['status'], 'LISTED')
+            self.assertEqual(client_module.run(self.config, now=lambda: 100)['status'], 'LISTED')
+        self.assertEqual(fake.requests, 1)
+        saved = json.loads((self.base / 'state').read_text())
+        self.assertEqual(saved['pending_cookie_sha256'],
+            hashlib.sha256(fake.jar[0].value.encode()).hexdigest())
+        self.assertEqual(saved['remembered_cookie_sha256'],
+            hashlib.sha256(fake.jar[1].value.encode()).hexdigest())
+
+    def test_claimed_legacy_marker_reconciles_only_with_pinned_daily_authority(self):
+        self.data['payload'] = {'action': 'list'}
+        self.data.pop('source', None)
+        self.data['purpose'] = 'responder'
+        self.write_config()
+        fingerprint = hashlib.sha256(json.dumps({'origin': self.data['origin'],
+            'agent': 'Codex', 'purpose': 'responder'}, sort_keys=True,
+            ensure_ascii=False).encode()).hexdigest()
+        state = {'version': 2, 'stage': 'claimed', 'fingerprint': fingerprint,
+            'works': {}, 'request_id': SOURCE, 'mandate_id': KEY,
+            'pending_cookie_sha256': hashlib.sha256(('c' * 64).encode()).hexdigest()}
+        (self.base / 'state').write_text(json.dumps(state))
+        (self.base / 'state').chmod(0o600)
+        fake = FakeClient(self.data)
+        with patch.object(client_module, 'Client', return_value=fake):
+            self.assertEqual(client_module.run(self.config, now=lambda: 100)['status'], 'LISTED')
+            saved = json.loads((self.base / 'state').read_text())
+            self.assertEqual(saved['remembered_cookie_sha256'],
+                hashlib.sha256(('b' * 64).encode()).hexdigest())
+            fake.jar[1].value = 'd' * 64
+            with self.assertRaisesRegex(ValueError, 'ORIGINATING_SESSION_CHANGED'):
+                client_module.run(self.config, now=lambda: 100)
+        self.assertEqual(fake.writes, 0)
+
+    def test_claimed_remembered_session_survives_pending_cookie_expiry(self):
+        self.data['payload'] = {'action': 'list'}
+        self.data.pop('source', None)
+        self.data['purpose'] = 'responder'
+        self.write_config()
+        fingerprint = hashlib.sha256(json.dumps({'origin': self.data['origin'],
+            'agent': 'Codex', 'purpose': 'responder'}, sort_keys=True,
+            ensure_ascii=False).encode()).hexdigest()
+        (self.base / 'state').write_text(json.dumps({'version': 2, 'stage': 'claimed',
+            'fingerprint': fingerprint, 'works': {}, 'request_id': SOURCE, 'mandate_id': KEY,
+            'pending_cookie_sha256': hashlib.sha256(('a' * 64).encode()).hexdigest(),
+            'remembered_cookie_sha256': hashlib.sha256(('b' * 64).encode()).hexdigest()}))
+        (self.base / 'state').chmod(0o600)
+        fake = FakeClient(self.data)
+        fake.jar = [fake.jar[1]]
+        with patch.object(client_module, 'Client', return_value=fake):
+            self.assertEqual(client_module.run(self.config, now=lambda: 100)['status'], 'LISTED')
+        self.assertEqual(fake.writes, 0)
+
     def test_approved_claim_and_one_action(self):
         fake = FakeClient(self.data)
         statuses = [('status', 404, 'unavailable'), ('request', 202, 'Pedido ' + SOURCE + ' pendente'),
                     ('status', 200, 'Pedido ' + SOURCE + ': approved'), ('claim', 200, 'Cooperação ativa')]
-        def form(_, action, agent=None):
+        def form(_, action, agent=None, fields=None):
             expected, code, body = statuses.pop(0)
             self.assertEqual(action, expected)
             return code, body
@@ -151,7 +238,7 @@ class DailyClientTest(unittest.TestCase):
     def test_lost_claim_retries_same_session(self):
         fake = FakeClient(self.data)
         actions = []
-        def form(_, action, agent=None):
+        def form(_, action, agent=None, fields=None):
             actions.append(action)
             if action == 'claim' and actions.count('claim') == 1:
                 raise OSError('response lost')
@@ -190,7 +277,7 @@ class DailyClientTest(unittest.TestCase):
     def test_lost_ingress_response_recovers_same_session_without_second_request(self):
         fake = FakeClient(self.data)
         requests = []
-        def first_form(_, action, agent=None):
+        def first_form(_, action, agent=None, fields=None):
             requests.append(action)
             if action == 'status':
                 return 404, 'unavailable'
@@ -199,7 +286,7 @@ class DailyClientTest(unittest.TestCase):
             with self.assertRaises(OSError):
                 client_module.run(self.config, now=lambda: 100)
         self.assertEqual(json.loads((self.base / 'state').read_text())['stage'], 'requesting')
-        def resumed_form(_, action, agent=None):
+        def resumed_form(_, action, agent=None, fields=None):
             requests.append(action)
             return (200, 'Cooperação ativa') if action == 'claim' else (200, 'Pedido ' + SOURCE + ': approved')
         with patch.object(client_module, 'Client', return_value=fake), patch.object(client_module, 'form', resumed_form):
@@ -255,7 +342,7 @@ class DailyClientTest(unittest.TestCase):
             sequence.append('GET' if data is None else data['action'])
             return original_call(path, data, daily, source)
         fake.call = call
-        def form(_, action, agent=None):
+        def form(_, action, agent=None, fields=None):
             sequence.append(action)
             if action == 'claim':
                 fake.jar.append(SimpleNamespace(name='__Host-digitap-coop-remember',
