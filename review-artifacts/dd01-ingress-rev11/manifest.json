@@ -2,7 +2,7 @@
   "schema": "dd01-ingress-rev11-manifest-v1",
   "created": "2026-12-30",
   "branch": "hermes/reconcile-rev9",
-  "commit": "05e8271",
+  "commit": "550b281",
   "beta_production_observed": "2b901ce",
   "classification": "INGRESS_ENABLED_PENDING_APPROVAL_NO_MANDATE_NO_CLAIM",
   "states": {
@@ -65,5 +65,6 @@
     "end": "2026-12-30T18:39:32Z",
     "expired": true
   },
-  "e7": "NOT_PROVEN_GATEWAY_STARTUP_PROFILE_ISSUE"
+  "e7": "NOT_PROVEN_GATEWAY_CONTEXT_PROFILE_ISSUE",
+  "docs_commit": "d43ed9f"
 }
