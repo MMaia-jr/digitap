@@ -27,3 +27,7 @@ The delta is mostly REUTILIZAR/ADAPTAR/CONECTAR, with one new test and one addit
 - The exact hosted test/mandate authorization before any hosted claim.
 
 The founder/GPT-Sol decision remains normative; this proposal is not an approval.
+
+## 2026-12-30 CODEX_EXEC/90s observation (HOLD)
+
+The effective slot `.../slots/74cbca06-0449-4b28-83a4-af7c5fbac79a` has claimed/economic/observation; observation records Codex CLI 0.174.0, runner SHA `f145c354…0cb14`, model `qwen2.5-coder:3b`, `SIGTERM`/`ETIMEDOUT` after 90015 ms, `turnStarted: true`, `completed: false`, `commandExecuted: false`. The 90s runner timeout is the termination mechanism; the underlying cause (model received/processing/model-load/wait/communication) is INDETERMINATE because no Ollama/Codex thread/PID/PPID/profile/partial-output record exists. Origin launchd-vs-Hermes is INDETERMINATE: tick/result timestamps precede claim/observation, launchd is last exit 1/BUSY, and no PID/PPID is recorded. `budget.used=0` is not proof of no inference; the one unit is reserved/unavailable for retry. No retry, new budget, reservation removal, resend, gate/Beta/prod change, cost or Marcos relay; no code fix because the underlying cause is unidentified. No PASS; E7/E8 not demonstrated; no contribution/recovery/rest. This is an observability/economics learning, not a normative change.
