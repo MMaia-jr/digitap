@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { chmodSync, closeSync, copyFileSync, existsSync, fsyncSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { isAbsolute, join } from 'node:path';
+import { basename, dirname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -289,7 +289,21 @@ export async function runLocalCodex(dir, execute = isolatedInference, now = Date
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  runLocalCodex(process.argv[2]).then(result => { if (result) console.log('COOP_LOCAL_RECEIPT'); }).catch(error => {
+  const prepareDaily = process.argv[2] === '--prepare-daily-json';
+  const action = prepareDaily
+    ? Promise.resolve().then(() => {
+      const dispatchPath = process.argv[3];
+      need(isAbsolute(dispatchPath) && basename(dispatchPath) === 'daily-dispatch.json',
+        'DAILY_CONFIG_REQUIRED');
+      load(dispatchPath);
+      const input = JSON.parse(readFileSync(0, 'utf8'));
+      return prepareLocalCodexDaily(dirname(dispatchPath), input.receipt, input.intent);
+    })
+    : runLocalCodex(process.argv[2]);
+  action.then(result => {
+    if (prepareDaily) console.log(JSON.stringify(result));
+    else if (result) console.log('COOP_LOCAL_RECEIPT');
+  }).catch(error => {
     console.error(/^[A-Z0-9_]+$/.test(error.message) ? error.message : 'LOCAL_EXECUTION_BLOCKED');
     process.exitCode = 1;
   });
