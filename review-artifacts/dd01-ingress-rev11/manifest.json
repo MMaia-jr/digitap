@@ -1,0 +1,34 @@
+{
+  "schema": "dd01-ingress-rev11-manifest-v1",
+  "created": "2026-12-30",
+  "branch": "hermes/reconcile-rev9",
+  "commit": "69e6626",
+  "beta_production_observed": "2b901ce",
+  "classification": "INGRESS_PREPARATION_PARTIAL_NO_CONFIG_APPLIED_NO_REAL_CYCLE",
+  "states": {
+    "availability": "HTML 200; ingress API 401",
+    "identity": "GPT enumerated; Hermes declarado only; not attested",
+    "mandate": "none live; request pending only after config/owner approval",
+    "execution": "not active; AI Jail harness not passing"
+  },
+  "missing_operational_config": "DIGITAP_AGENT_COOP_PILOT=enabled (Production)",
+  "decision_reserved": "enable pilot env; redeploy only if required; no migration/new code/public gate",
+  "files": [
+    {
+      "file": "states.md",
+      "sha256": "6e7f7cd6debfaf0e7e35ca26aa630a08e9191cf0abe199145d276b3f4941866a",
+      "bytes": 6555
+    },
+    {
+      "file": "decision.md",
+      "sha256": "0af1654aaeeaf2f7e5474477606574038c268db5085d14a7a8db67a23a7e2917",
+      "bytes": 2277
+    },
+    {
+      "file": "evidence.md",
+      "sha256": "0019432570dcbc3b48e93ae0e1990ed10e4b20d4c7abd39b1d797f84d1f3fac9",
+      "bytes": 1589
+    }
+  ],
+  "note": "Read-only inspection; no Beta/production change; harness timeout unresolved."
+}
