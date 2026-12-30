@@ -8,6 +8,24 @@ const props={projectId:project,canWrite:true,activities:[],viewerScope:'account-
 const entryId='10000000-0000-4000-8000-000000000007';
 const recoveryButton='Verificar se já foi gravado';
 afterEach(()=>{cleanup();sessionStorage.clear();vi.unstubAllGlobals();vi.restoreAllMocks();});
+it('mantém a atividade escolhida no link do recibo após envio e recarga',async()=>{
+ const activity='10000000-0000-4000-8000-000000000008';
+ const request=vi.fn().mockResolvedValueOnce(Response.json({entry:{id:entryId},message:'Registro salvo.'}));
+ vi.stubGlobal('fetch',request);
+ const linked={...props,groupId:'10000000-0000-4000-8000-000000000009',activities:[{id:activity,title:'Atividade real'}]};
+ const first=render(<ProjectDiscussionComposer {...linked}/>);
+ fireEvent.change(screen.getByLabelText('Vincular atividade deste projeto'),{target:{value:activity}});
+ fireEvent.click(screen.getByRole('button',{name:'Escrever uma decisão'}));
+ fireEvent.change(screen.getByLabelText('Decisão e próximo passo'),{target:{value:'Decisão do titular'}});
+ fireEvent.click(screen.getByRole('button',{name:'Registrar decisão'}));
+ await screen.findByText('Registro salvo.');
+ expect(JSON.parse(request.mock.calls[0][1].body)).toMatchObject({kind:'decisao',activityId:activity});
+ expect(screen.getByRole('link',{name:'Abrir o registro confirmado'}).getAttribute('href')).toContain('atividade='+activity);
+ first.unmount();
+ render(<ProjectDiscussionComposer {...linked}/>);
+ expect(screen.getByRole('link',{name:'Abrir o registro confirmado'}).getAttribute('href')).toContain('atividade='+activity);
+ expect(request).toHaveBeenCalledTimes(1);
+});
 it('recupera após resposta perdida e recarga sem persistir texto ou emitir outro POST',async()=>{
  const request=vi.fn().mockRejectedValueOnce(new Error('Resposta perdida'));
  vi.stubGlobal('fetch',request);

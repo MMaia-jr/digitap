@@ -20,7 +20,8 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
  const previous=parseTabRequest(stored);
  const previousAgents=Boolean(previous&&'requestAgents' in previous&&previous.requestAgents===true);
  const savedReceipt=useSyncExternalStore(subscribeTabRequest,()=>storedRequest(receiptKey),()=>null);
- const confirmedInTab=parseTabRequest(savedReceipt)?.id;
+ const confirmedReceipt=parseTabRequest(savedReceipt);
+ const confirmedInTab=confirmedReceipt?.id;
  const sending=useRef(false);
  const [text,setText]=useState('');
  const [kind,setKind]=useState<Command['kind']>('comentario');
@@ -31,7 +32,10 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
  const [confirmed,setConfirmed]=useState<string|null>(null);
+ const [confirmedActivity,setConfirmedActivity]=useState<string|null>(null);
  const latestConfirmed=confirmed??confirmedInTab;
+ const receiptActivity=confirmedReceipt&&'activityId' in confirmedReceipt&&typeof confirmedReceipt.activityId==='string'?confirmedReceipt.activityId:null;
+ const linkActivity=confirmed?confirmedActivity:receiptActivity;
  const endpoint='/api/projetos/'+projectId+'/conversa';
 
  async function resolve(mode:'send'|'recover'){
@@ -44,9 +48,11 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
    const prior=parseTabRequest(storedRequest(requestKey,true));
    if(mode==='recover'&&!prior)return;
    const operationId=prior?.id??crypto.randomUUID();
+   let linkedActivityForReceipt:string|undefined;
    const headers={'x-digitap-discussion-scope':viewerScope};
    let response:Response;
    if(mode==='recover'){
+    if(prior&&'activityId' in prior&&typeof prior.activityId==='string')linkedActivityForReceipt=prior.activityId;
     response=await fetch(endpoint+discussionQuery(groupId,{pedido_id:operationId}),{method:'GET',credentials:'same-origin',cache:'no-store',headers});
    }else{
     // Same opaque request across reloads. Re-send content only after a deliberate submit.
@@ -55,6 +61,7 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
      :kind==='comentario'&&Boolean(canRequestAgents)&&requestAgents;
     const linkedActivity=prior&&'activityId' in prior&&typeof prior.activityId==='string'
      ?prior.activityId:activityId;
+    linkedActivityForReceipt=linkedActivity;
     writeTabRequest(requestKey,JSON.stringify({id:operationId,...(requested?{requestAgents:true}:{}),
      ...(linkedActivity?{activityId:linkedActivity}:{})}));
     const command:Command={operationId,kind,text,...(linkedActivity?{activityId:linkedActivity}:{}),
@@ -79,6 +86,7 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
    const entryId=mode==='recover'&&result.recovered===true?result.id:result.entry?.id;
    if(typeof entryId!=='string'||! /^[a-f0-9-]{36}$/i.test(entryId))throw new Error('Resposta incompleta.');
    setConfirmed(entryId);
+   setConfirmedActivity(linkedActivityForReceipt??null);
    setMessage(mode==='recover'?'Registro recuperado.':result.message);
    if(mode==='send'){
     setText('');
@@ -88,7 +96,7 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
    // A storage failure after the server returned a receipt must not turn an
    // acknowledged send into an error or trigger another write.
    try{
-    writeTabRequest(receiptKey,JSON.stringify({id:entryId}));
+    writeTabRequest(receiptKey,JSON.stringify({id:entryId,...(linkedActivityForReceipt?{activityId:linkedActivityForReceipt}:{})}));
     if(parseTabRequest(storedRequest(requestKey))?.id===operationId)writeTabRequest(requestKey,null);
    }catch{/* The server receipt remains visible in this render. */}
    router.refresh();
@@ -137,6 +145,6 @@ export function ProjectDiscussionComposer({projectId,groupId,groupName,viewerSco
    <p className="dt-composer-audience" id="conversa-audiencia">Seu nome acompanha a mensagem neste {groupId?'grupo':'projeto'}.</p>
   </fieldset>:<p>Sua permissão nesta conversa é de leitura.</p>}
   {message&&<p className="dt-composer-feedback" role={confirmed?'status':'alert'}><strong>{confirmed?'Enviado. ':'Confira o envio. '}</strong>{message}</p>}
-  {latestConfirmed&&!previous&&<p className="dt-composer-feedback"><Link href={`/dashboard/projetos/${projectId}/conversa${discussionQuery(groupId,{registro:latestConfirmed})}#registro-${latestConfirmed}`}>Abrir o registro confirmado</Link></p>}
+  {latestConfirmed&&!previous&&<p className="dt-composer-feedback"><Link href={`/dashboard/projetos/${projectId}/conversa${discussionQuery(groupId,{registro:latestConfirmed,...(linkActivity?{atividade:linkActivity}:{})})}#registro-${latestConfirmed}`}>Abrir o registro confirmado</Link></p>}
  </form>;
 }
