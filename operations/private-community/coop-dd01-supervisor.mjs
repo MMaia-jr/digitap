@@ -56,7 +56,7 @@ function privateJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-export function supervisorDecision({ now, daily, budget, state, claimed }) {
+export function supervisorDecision({ now, daily, budget, state, claimed, executorQualified }) {
   const expiry = Date.parse(daily?.expiresAt);
   if (!Number.isSafeInteger(expiry) || now >= expiry) return 'MANDATE_EXPIRED';
   if (state.paused || state.dailyDispatch?.terminalStatus || state.dailyDispatch?.authorityDenied)
@@ -66,6 +66,7 @@ export function supervisorDecision({ now, daily, budget, state, claimed }) {
   if (claimed || state.dailyDispatch?.active) return 'DORMANT_RESERVED';
   if (!budget || budget.exhausted !== false || budget.remaining <= 0)
     return 'DORMANT_NO_BUDGET';
+  if (executorQualified !== true) return 'DORMANT_EXECUTOR_UNQUALIFIED';
   return 'READY';
 }
 
@@ -96,6 +97,7 @@ export function supervise(configPath, now = Date.now()) {
   try {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
     status = supervisorDecision({ now, daily, budget, state: store.read(),
+      executorQualified: config.executorQualified,
       claimed: daily.expectedSourceId !== undefined &&
         existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json')) });
     if (status === 'READY') {

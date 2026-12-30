@@ -509,6 +509,9 @@ test('launchd supervisor stays dormant without budget and preserves reserved wor
     budget: { remaining: 1, exhausted: false }, state: { ...state,
       dailyDispatch: { completed: { [requestId]: entryId } } }, claimed: false }),
   'DORMANT_COMPLETED');
+  assert.equal(supervisorDecision({ now: Date.now(), daily: config,
+    budget: { remaining: 1, exhausted: false }, state, claimed: false }),
+  'DORMANT_EXECUTOR_UNQUALIFIED');
 });
 
 test('daily discovery skips journaled work and pre-consent sources', async () => {
