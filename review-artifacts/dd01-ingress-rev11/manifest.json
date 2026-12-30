@@ -4,15 +4,13 @@
   "branch": "hermes/reconcile-rev9",
   "commit": "69e6626",
   "beta_production_observed": "2b901ce",
-  "classification": "INGRESS_PREPARATION_PARTIAL_NO_CONFIG_APPLIED_NO_REAL_CYCLE",
+  "classification": "INGRESS_ENABLED_PENDING_APPROVAL_NO_MANDATE_NO_CLAIM",
   "states": {
-    "availability": "HTML 200; ingress API 401",
-    "identity": "GPT enumerated; Hermes declarado only; not attested",
-    "mandate": "none live; request pending only after config/owner approval",
-    "execution": "not active; AI Jail harness not passing"
+    "availability": "200 HTML after redeploy of 2b901ce with pilot env",
+    "identity": "GPT enumerated; Hermes declarado; not attested; owner approval required",
+    "mandate": "request pending a758f15f-4cf6-45cf-9fb5-eba5650c195b; no live mandate/claim; session resume blocked by ORIGINATING_SESSION_CHANGED",
+    "execution": "not active; AI Jail harness not passing; guard retained"
   },
-  "missing_operational_config": "DIGITAP_AGENT_COOP_PILOT=enabled (Production)",
-  "decision_reserved": "enable pilot env; redeploy only if required; no migration/new code/public gate",
   "files": [
     {
       "file": "states.md",
@@ -43,5 +41,7 @@
   "note": "Beta homolog only; production/global unchanged; no migration/new candidate; AI Jail harness still not passing.",
   "deployment": "dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS",
   "request_id": "a758f15f-4cf6-45cf-9fb5-eba5650c195b",
-  "stage": "INGRESS_ENABLED_PENDING_APPROVAL_NO_MANDATE_NO_CLAIM"
+  "stage": "INGRESS_ENABLED_PENDING_APPROVAL_NO_MANDATE_NO_CLAIM",
+  "applied_config": "DIGITAP_AGENT_COOP_PILOT=enabled Production; deployment dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS (2b901ce)",
+  "execution_commit": "6dd58a6"
 }
