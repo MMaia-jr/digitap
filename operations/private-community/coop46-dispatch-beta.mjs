@@ -15,6 +15,8 @@ const origin = 'https://beta-homolog.digitap.com.br';
 export function assertDailyTargetScope(config) {
   if (config.expectedSourceId === undefined) {
     need(config.sourceAuthorization === undefined, 'DAILY_SOURCE_EVIDENCE');
+    if (config.consentDecidedAt !== undefined)
+      need(Number.isSafeInteger(Date.parse(config.consentDecidedAt)), 'DAILY_CONSENT_TIME');
     return;
   }
   const evidence = config.sourceAuthorization;
@@ -140,6 +142,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
       const prior = state.dailyDispatch;
       if (prior) need(JSON.stringify(prior.binding) === JSON.stringify(binding), 'DAILY_BINDING_CHANGED');
       store.commit({ ...state, dailyDispatch: { binding, completed: prior?.completed ?? {},
+        excluded: prior?.excluded ?? {},
         active: prior?.active ?? null, authorityDenied: true } }, 'DAILY_AUTHORITY_DENIED');
     } finally { release(); }
     return { status: 'AUTHORITY_DENIED' };
@@ -166,16 +169,19 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
     const prior = state.dailyDispatch;
     if (prior) need(JSON.stringify(prior.binding) === JSON.stringify(binding), 'DAILY_BINDING_CHANGED');
     const completed = prior?.completed ?? {};
+    const excluded = prior?.excluded ?? {};
     selected = prior?.active;
     if (selected && config.expectedSourceId) need(selected.source === config.expectedSourceId,
       'DAILY_TARGET_CHANGED');
     if (!selected) {
       const next = tasks.find(task => (!config.expectedSourceId || task.id === config.expectedSourceId) &&
-        !completed[task.id]);
+        !completed[task.id] && !excluded[task.id] &&
+        (config.consentDecidedAt === undefined ||
+          Date.parse(task.createdAt) >= Date.parse(config.consentDecidedAt)));
       if (!next) return { status: config.expectedSourceId && !completed[config.expectedSourceId]
         ? 'TARGET_NOT_ELIGIBLE' : 'NO_ELIGIBLE_TASK' };
       selected = { source: next.id, startsAt: start, expiresAt: end };
-      store.commit({ ...state, dailyDispatch: { binding, completed, active: selected } },
+      store.commit({ ...state, dailyDispatch: { binding, completed, excluded, active: selected } },
         'DAILY_TASK_SELECTED');
     }
   } finally { unlock(); }
@@ -206,7 +212,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
         terminalStatus: 'RECEIPT_COLLISION' } }, 'DAILY_RECEIPT_COLLISION');
       return { status: 'RECEIPT_COLLISION' };
     }
-    store.commit({ ...state, dailyDispatch: { binding,
+    store.commit({ ...state, dailyDispatch: { binding, excluded: state.dailyDispatch.excluded ?? {},
       completed: { ...state.dailyDispatch.completed, [selected.source]: result.contribution },
       active: null } }, 'DAILY_TASK_COMPLETED');
   } finally { release(); }

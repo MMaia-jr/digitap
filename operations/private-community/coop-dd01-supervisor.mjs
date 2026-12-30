@@ -46,7 +46,9 @@ export function supervise(configPath, now = Date.now()) {
     isAbsolute(config.statusFile) && typeof config.label === 'string' &&
     /^br\.digitap\.astra-dd01-[a-z0-9-]+$/.test(config.label), 'SUPERVISOR_SCOPE');
   const daily = privateJson(config.dailyDispatchPath);
-  need(uuid.test(daily.expectedSourceId) &&
+  need((uuid.test(daily.expectedSourceId) ||
+    (daily.expectedSourceId === undefined &&
+      Number.isSafeInteger(Date.parse(daily.consentDecidedAt)))) &&
     dirname(config.dailyDispatchPath) === dirname(config.statusFile), 'SUPERVISOR_SOURCE');
   const dir = dirname(config.dailyDispatchPath);
   const store = new StateStore(join(dir, 'journal'));

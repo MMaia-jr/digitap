@@ -511,6 +511,31 @@ test('launchd supervisor stays dormant without budget and preserves reserved wor
   'DORMANT_COMPLETED');
 });
 
+test('daily discovery skips journaled work and pre-consent sources', async () => {
+  const { dir, config } = dailySetup();
+  const earlier = '55555555-5555-4555-8555-555555555555';
+  const fresh = '66666666-6666-4666-8666-666666666666';
+  config.consentDecidedAt = new Date(1500).toISOString();
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const store = new StateStore(join(dir, 'journal'));
+  const state = store.read();
+  const binding = [config.projectId, config.groupId, config.activityId, config.mandateId,
+    config.participantId, config.agent, config.purpose,
+    Date.parse(config.startsAt), Date.parse(config.expiresAt)];
+  store.commit({ ...state, dailyDispatch: { binding, completed: {},
+    excluded: { [requestId]: 'PRIOR_WORK' }, active: null } }, 'DAILY_BASELINE_SEEDED');
+  const { client, calls } = dailyClient(config, [requestId, earlier, fresh]);
+  const result = await dispatchDailyBeta(dir, { client,
+    prepare: async () => ({ text: 'Nova contribuição verificada.', commit: config.commit }) });
+  assert.equal(result.status, 'RESULT_RECORDED');
+  assert.equal(calls.read, 1);
+  assert.equal(calls.contribute, 1);
+  assert.equal(store.read().dailyDispatch.completed[fresh], result.contribution);
+  assert.equal(store.read().dailyDispatch.excluded[requestId], 'PRIOR_WORK');
+  assert.equal(store.read().dailyDispatch.completed[requestId], undefined);
+  assert.equal(store.read().dailyDispatch.completed[earlier], undefined);
+});
+
 test('nested daily executor cannot read its parent custody',
   { skip: process.platform !== 'darwin' }, () => {
     const { dir } = dailySetup();
