@@ -1,3 +1,7 @@
+## MVP Dias 3–5 — contrato bidirecional local, 30/12/2026 12h41 BRT
+
+`985cc1d` + `40d8d3c` implementam finalidade explícita `cooperar` por cliente/atividade, com uma decisão humana de até 24h e alternância de solicitação/resposta no contrato diário. PostgreSQL descartável 1/1, cliente Python focal 1/1, Despachante focal 1/1, typecheck/lint PASS. Código e SQL REVIEW ONLY publicados; [recibo PR #50 #8226021203](https://github.com/MMaia-jr/digitap/pull/50#issuecomment-8226021203) lido de volta. Beta gate-off e não alterada. **Dia 3 PARTIAL; Dias 4–5 BLOCKED** para ciclo cognitivo real: sem mandato hospedado para os novos bytes, sem cron ativo e sem prova de isolamento/inferência Hermes. Nenhuma contribuição Astra↔Hermes foi simulada como real. [Engineering Close](CARD_VIVO_CLOSE.md) e [HANDOFF](HANDOFF.md).
+
 ## Dia 3–5 · despertar de sessão encerrada, 30/12/2026 12h20 BRT
 
 `3ff354a` corrige o pin de checkpoint do harness agendado; contraprova nova em checkout limpo: wrapper/harness exit 0, 1 tick e 1 escrita no stub, 0 chamadas de modelo. Não prova despertar cognitivo. Mandato 24h atual fixa finalidade única e não suporta alternância legítima com a mesma identidade; delta SQL/servidor/cliente necessário antes de Beta. Dia 3 PARTIAL; Dias 4–5 BLOCKED. Sem cron, gate, inferência ou escrita hospedada nesta retomada. [HANDOFF](HANDOFF.md).
