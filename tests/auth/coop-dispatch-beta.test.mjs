@@ -16,13 +16,13 @@ const entryId = '22222222-2222-4222-8222-222222222222';
 const dirs = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
-function dailySetup() {
+function dailySetup(purpose = 'responder') {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), 'astra-daily-dispatch-'));
   dirs.push(dir);
   const expiresAt = new Date(Date.now() + 86_000_000).toISOString();
   const config = { version: 1, origin, activityId, projectId, groupId, mandateId,
     participantId: '33333333-3333-4333-8333-333333333333', agent: 'Codex',
-    purpose: 'responder', commit: 'b'.repeat(40), externalInferenceAuthorized: true,
+    purpose, commit: 'b'.repeat(40), externalInferenceAuthorized: true,
     startsAt: new Date(Date.now() - 1000).toISOString(), expiresAt };
   writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
   return { dir, config };
@@ -35,7 +35,7 @@ function dailyClient(config, sources = [requestId]) {
     async list() {
       calls.list++;
       return { agent: config.agent, participant, mandateId: config.mandateId,
-        projectId, groupId, activityId, purpose: 'responder', expiresAt: config.expiresAt,
+        projectId, groupId, activityId, purpose: config.purpose, expiresAt: config.expiresAt,
         tasks: sources.map((id, index) => ({ id, createdAt: new Date(index * 1000).toISOString() })) };
     },
     async operate(action, source, mandate) {
@@ -61,6 +61,18 @@ function dailyClient(config, sources = [requestId]) {
   };
   return { client, calls, entries };
 }
+
+test('combined activity mandate dispatches one peer task without changing its authority', async () => {
+  const { dir, config } = dailySetup('cooperar');
+  const { client, calls } = dailyClient(config);
+  let prepared = 0;
+  const prepare = async () => { prepared++; return { text: 'Resposta sob finalidade cooperar.', commit: config.commit }; };
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'RESULT_RECORDED');
+  assert.equal((await dispatchDailyBeta(dir, { client, prepare })).status, 'NO_ELIGIBLE_TASK');
+  assert.equal(prepared, 1);
+  assert.equal(calls.contribute, 1);
+  assert.equal(new StateStore(join(dir, 'journal')).read().dailyDispatch.completed[requestId], entryId);
+});
 
 test('daily dispatcher selects two authorized tasks once and journals each server receipt', async () => {
   const { dir, config } = dailySetup();

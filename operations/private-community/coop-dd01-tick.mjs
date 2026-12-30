@@ -129,6 +129,7 @@ chmodSync(journalDir, 0o700);
 
 const hermes = createHermesClient({
   clientOrigin: config.clientOrigin,
+  agent: daily.agent,
   declaration: config.declaration,
   purpose: config.purpose || 'responder',
   workdir: config.workdir,

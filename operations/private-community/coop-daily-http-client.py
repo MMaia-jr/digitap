@@ -32,7 +32,7 @@ STATE = re.compile(r"Pedido [a-f0-9-]+: (pending|approved|denied|revoked)")
 REQUEST_ID = re.compile(r"Pedido ([a-f0-9-]{36})")
 LABEL = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,63}$")
 ENUMERATED = ('GPT', 'Codex', 'Muse/TxAI')
-PURPOSES = ('solicitar', 'responder')
+PURPOSES = ('solicitar', 'responder', 'cooperar')
 
 
 class Blocked(ValueError):
@@ -338,7 +338,8 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
         fail('AGENT_DENIED', stage='validate')
     else:
         declaration = None
-        purpose = None
+        if purpose is not None and purpose not in PURPOSES:
+            fail('PURPOSE_INVALID', stage='validate')
     payload, source = config['payload'], config.get('source')
     action = payload.get('action')
     if action not in ('request', 'contribute', 'confirm', 'read', 'list', 'recover'):
@@ -364,6 +365,8 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
     session_identity = {'origin': config['origin'], 'agent': agent}
     if agent == 'declarado':
         session_identity['declaration'] = declaration
+        session_identity['purpose'] = purpose
+    elif purpose is not None:
         session_identity['purpose'] = purpose
     # The deadline is operational budget, not session identity: restarting or
     # resuming with a fresh deadline must not reset the admission.
@@ -416,7 +419,7 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
             if agent == 'declarado':
                 code, page = form(client, 'request', 'declarado', dict(declaration, purpose=purpose))
             else:
-                code, page = form(client, 'request', agent)
+                code, page = form(client, 'request', agent, {'purpose': purpose} if purpose else None)
         if code == 409:
             code, page = form(client, 'status')
         if code not in (200, 202):
