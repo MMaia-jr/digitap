@@ -21,8 +21,14 @@ function save(path, payload) {
 function optional(file) {
   try { return load(file); } catch (error) { if (error.code !== 'ENOENT') throw error; return null; }
 }
-export function inferenceSandbox(dir, safeDir) {
-  const protectedPaths = [realpathSync(homedir()), realpathSync(dir)];
+export function inferenceSandbox(dir, safeDir, custodyRoot = null) {
+  if (custodyRoot !== null) {
+    need(isAbsolute(custodyRoot) && realpathSync(dir).startsWith(realpathSync(custodyRoot) + '/') &&
+      lstatSync(custodyRoot).isDirectory() && lstatSync(custodyRoot).uid === process.getuid() &&
+      !(lstatSync(custodyRoot).mode & 0o077), 'INFERENCE_CUSTODY_SCOPE');
+  }
+  const protectedPaths = [realpathSync(homedir()), realpathSync(dir),
+    ...(custodyRoot === null ? [] : [realpathSync(custodyRoot)])];
   const profile = '(version 1) (allow default) ' + protectedPaths.map(path =>
     `(deny file-read* (subpath ${JSON.stringify(path)}))`).join(' ') +
     ' (deny process-exec (literal "/usr/bin/security"))';
@@ -37,8 +43,8 @@ export function inferenceSandbox(dir, safeDir) {
   return profile;
 }
 
-export function localInferenceSandbox(dir, safeDir) {
-  return inferenceSandbox(dir, safeDir) +
+export function localInferenceSandbox(dir, safeDir, custodyRoot = null) {
+  return inferenceSandbox(dir, safeDir, custodyRoot) +
     ' (deny network-outbound) (allow network-outbound (remote ip "localhost:*"))';
 }
 
@@ -146,7 +152,8 @@ function isolatedInference(request, dir, synthetic, deadline) {
     }
     const env = { HOME: homedir(), CODEX_HOME: isolatedHome, PATH: '/usr/local/bin:/usr/bin:/bin',
       ...(local ? { OLLAMA_HOST: 'http://127.0.0.1:11434', NO_PROXY: '127.0.0.1,localhost' } : {}) };
-    const profile = local ? localInferenceSandbox(dir, safeDir) : inferenceSandbox(dir, safeDir);
+    const profile = local ? localInferenceSandbox(dir, safeDir, daily.custodyRoot ?? null)
+      : inferenceSandbox(dir, safeDir);
     if (!local) {
       const login = spawnSync('/usr/local/bin/codex', ['login', 'status'],
         { env, cwd: safeDir, encoding: 'utf8', timeout: Math.min(12000, end - Date.now() - 500) });

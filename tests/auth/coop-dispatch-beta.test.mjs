@@ -9,6 +9,7 @@ import { advanceNativeCooperation, dailyCooperationPort }
   from '../../operations/connect-01/ale-001/cooperation-native.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
 import { codexExitObservation, inferenceSandbox, localInferenceSandbox, prepareLocalCodexDaily } from '../../operations/private-community/run-local-codex.mjs';
+import { supervise, supervisorDecision } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 
 const origin = 'https://beta-homolog.digitap.com.br';
 const ids = Array.from({ length: 5 }, (_, i) => `11111111-1111-4111-8111-11111111111${i}`);
@@ -483,6 +484,45 @@ test('failed local Codex exit preserves bounded diagnostics without private outp
   assert.equal(observation.commandExecuted, false);
   assert.equal(JSON.stringify(observation).includes('private'), false);
 });
+
+test('launchd supervisor stays dormant without budget and preserves reserved work', () => {
+  const { dir, config } = dailySetup();
+  config.expectedSourceId = requestId;
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(config), { mode: 0o600 });
+  const budgetFile = join(dir, 'supervisor-budget.json');
+  const tickConfigPath = join(dir, 'supervisor-tick.json');
+  const statusFile = join(dir, 'supervisor-status.json');
+  const configPath = join(dir, 'supervisor.json');
+  writeFileSync(budgetFile, JSON.stringify({ remaining: 0, exhausted: true }), { mode: 0o600 });
+  writeFileSync(tickConfigPath, '{}', { mode: 0o600 });
+  writeFileSync(configPath, JSON.stringify({ version: 1,
+    label: 'br.digitap.astra-dd01-test', dailyDispatchPath: join(dir, 'daily-dispatch.json'),
+    tickConfigPath, budgetFile, statusFile }), { mode: 0o600 });
+  assert.equal(supervise(configPath), 'DORMANT_NO_BUDGET');
+  const first = readFileSync(statusFile, 'utf8');
+  assert.equal(supervise(configPath), 'DORMANT_NO_BUDGET');
+  assert.equal(readFileSync(statusFile, 'utf8'), first);
+  const state = new StateStore(join(dir, 'journal')).read();
+  assert.equal(supervisorDecision({ now: Date.now(), daily: config,
+    budget: { remaining: 1, exhausted: false }, state, claimed: true }), 'DORMANT_RESERVED');
+  assert.equal(supervisorDecision({ now: Date.now(), daily: config,
+    budget: { remaining: 1, exhausted: false }, state: { ...state,
+      dailyDispatch: { completed: { [requestId]: entryId } } }, claimed: false }),
+  'DORMANT_COMPLETED');
+});
+
+test('nested daily executor cannot read its parent custody',
+  { skip: process.platform !== 'darwin' }, () => {
+    const { dir } = dailySetup();
+    const nested = mkdtempSync(join(dir, 'operation-'));
+    const safe = mkdtempSync(join(realpathSync(tmpdir()), 'astra-nested-safe-'));
+    dirs.push(safe);
+    const profile = localInferenceSandbox(nested, safe, dir);
+    const probe = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat',
+      join(dir, 'daily-dispatch.json')], { cwd: safe, encoding: 'utf8', timeout: 3000 });
+    assert.notEqual(probe.status, 0);
+    assert.equal(probe.stdout, '');
+  });
 
 test('a task from another group is rejected before client activation', async () => {
   const dir = setup();
