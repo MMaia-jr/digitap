@@ -524,6 +524,14 @@ test('daily discovery skips journaled work and pre-consent sources', async () =>
     Date.parse(config.startsAt), Date.parse(config.expiresAt)];
   store.commit({ ...state, dailyDispatch: { binding, completed: {},
     excluded: { [requestId]: 'PRIOR_WORK' }, active: null } }, 'DAILY_BASELINE_SEEDED');
+  const supervisorPath = join(dir, 'dynamic-supervisor.json');
+  writeFileSync(join(dir, 'dynamic-tick.json'), '{}', { mode: 0o600 });
+  writeFileSync(supervisorPath, JSON.stringify({ version: 1,
+    label: 'br.digitap.astra-dd01-test', dailyDispatchPath: join(dir, 'daily-dispatch.json'),
+    tickConfigPath: join(dir, 'dynamic-tick.json'),
+    budgetFile: join(dir, 'absent-budget.json'),
+    statusFile: join(dir, 'dynamic-supervisor-status.json') }), { mode: 0o600 });
+  assert.equal(supervise(supervisorPath), 'DORMANT_NO_BUDGET');
   const { client, calls } = dailyClient(config, [requestId, earlier, fresh]);
   const result = await dispatchDailyBeta(dir, { client,
     prepare: async () => ({ text: 'Nova contribuição verificada.', commit: config.commit }) });

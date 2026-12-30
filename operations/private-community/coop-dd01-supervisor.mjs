@@ -57,7 +57,8 @@ export function supervise(configPath, now = Date.now()) {
   try {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
     status = supervisorDecision({ now, daily, budget, state: store.read(),
-      claimed: existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json')) });
+      claimed: daily.expectedSourceId !== undefined &&
+        existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json')) });
     if (status === 'READY') {
       try { assertPreparationBudget(privateJson(config.tickConfigPath), daily, now); }
       catch { status = 'DORMANT_NO_BUDGET'; }
