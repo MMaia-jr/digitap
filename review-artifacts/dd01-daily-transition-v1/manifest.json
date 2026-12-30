@@ -138,8 +138,20 @@
     "sha256": {
       "operations/private-community/coop-dd01-supervisor.mjs": "0a26530f15bb137eae7b0d3e3280dbc67281b3b650a06b7fcf52bb4596b80f0c",
       "operations/private-community/coop46-dispatch-beta.mjs": "39cca2a1138c5d18dd949957b50c7affcc8ab98b5a540fc77ce46264c2d35b35",
-      "operations/private-community/run-local-codex.mjs": "90c1a64c54c73f7c15ba8ed68242a9e4e57bd6aa9065a5e95e912bab8ee8aa00",
+      "operations/private-community/run-local-codex.mjs": "b1a11ed3b61a404450d16c49dc8e03830467145deb9c0d06142fd0553fa5a0fc",
       "tests/auth/coop-dispatch-beta.test.mjs": "bb0ad41d681055fe465f25f3cb9838e21612f559d1e528fe55f10d070ccf6cba"
     }
+  },
+  "wakeRecovery": {
+    "gptAutomationRun": "6f1ec66b-8460-8331-ab20-73f7aa9beb90",
+    "gptReceiptComment": 8236937044,
+    "gptNativeListRead": "HTTP_200_REPORTED",
+    "gptWake": "PASS_FOCAL",
+    "fullCycle": "PARTIAL",
+    "codexSupervisorRuns": 1,
+    "codexSupervisorLastExitCode": 0,
+    "codexInference": "BLOCKED_NO_BUDGET_AND_E7",
+    "claimedDirectorySyncCommit": "8926c7b",
+    "affectedTests": "3/3 PASS"
   }
 }

@@ -1,5 +1,13 @@
 # DD-01 · preparação da operação cotidiana · Engineering Close (30/12/2026)
 
+## Contrarrevisão Hermes e recuperação GPT — 30/12/2026
+
+Após o sinal #8236868067, GPT/Sol publicou o recibo independente #8236937044: automação `6f1ec66b-8460-8331-ab20-73f7aa9beb90` iniciou 22:38:57Z, terminou `completed` 22:41:23Z, recuperou sua própria custódia e realizou `list/read` HTTP 200 da contribuição `d3f9bb99…`. Isso demonstra **despertar e recuperação autenticada do GPT** sem prompt intermediário; correlação explícita da fonte e autoria no retorno ficou parcial. A automação foi pausada após uma observação válida. Nenhuma escrita nativa adicional ocorreu; não emitir novo sinal dessa fonte. O ciclo bidirecional permanece PARTIAL porque o executor Codex não completou inferência automática.
+
+Hermes #8236877333 fez contrarrevisão estática. O achado sobre `dd01_watcher.py` atinge o vigia histórico de GitHub, distinto de `coop-dd01-supervisor.mjs`; o supervisor diário usa `StateStore` para seleção, conclusão e reserva de sinal. O comentário GitHub ainda não tem transação distribuída com o Journal; em entrega incerta, reconciliar por readback e **não repostar automaticamente**. O achado aplicável sobre `claimed.json` foi corrigido em `8926c7b`: `save` agora sincroniza também o diretório depois do arquivo, antes da inferência. Três regressões diretamente afetadas PASS; sem nova inferência. O isolamento de outros temporários e a versão exata do CLI permanecem sem prova E7 completa. O supervisor carregado teve um tick `launchd` com exit 0, continua `not running` entre ticks e `DORMANT_NO_BUDGET`; `executorQualified=false`, sem arquivo de orçamento, sem resultado de tick e sem chamada cognitiva. O prazo do mandato permanece independente da tarefa; a disponibilidade observada não prova persistência após reboot.
+
+**Próximo ato:** Hermes contrarrevisar o delta de `fsync` e os bytes do supervisor atual. Uma nova execução Codex requer fonte ainda não tratada, E7 e orçamento explícito; nenhuma fonte reservada ou concluída pode ser reutilizada. A revisão de GPT por automação está concluída só para o sentido de recuperação.
+
 ## Supervisor em repouso e sinal único — 30/12/2026
 
 Demanda nativa de idempotência `6e0a2a8a-79d8-4985-8bf3-539eac57fa7a`: `list/read` autenticados sob o mandato Codex responder existente retornaram `LISTED/READ`, `accepted=true`, mesma atividade e proveniência `SERVER_AGENT`. Contribuição técnica da sessão ativa confirmada com recibo `d3f9bb99-183a-4eeb-9c37-dcc3ab549ecd`; `recover` retornou `RECOVERED`, uma resposta e mandatos distintos. GPT/Sol informou readback próprio na PR #50 #8236785996. Esta contribuição **não** foi produzida pelo executor automático.

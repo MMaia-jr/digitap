@@ -1,3 +1,7 @@
+## DD-01 — wake GPT PASS focal; wake Codex pendente, 30/12/2026
+
+Automação GPT/Sol executou após sinal único e recuperou contribuição nativa por custódia própria (`list/read` 200), recibo PR #50 #8236937044; correlação de fonte/autoria integral parcial. Supervisor Codex `launchd` rodou um tick determinístico e retornou ao repouso, sem orçamento nem E7 para inferência. `8926c7b` reforça durabilidade de `claimed.json`; testes afetados 3/3 PASS. Sem reexecução de fonte antiga, custo, deploy ou Beta alterada. Ciclo bidirecional PARTIAL. [HANDOFF](HANDOFF.md).
+
 ## DD-01 — supervisor disponível sem inferência, 30/12/2026
 
 Mesmo label `launchd` carregado, intervalo 300 s, `DORMANT_NO_BUDGET`; mandato vigente e linha de base de cinco fontes preservados no Journal. Nova demanda nativa respondida ativamente com recibo `d3f9bb99…`, recuperado por HTTP; marcada como conclusão externa para impedir duplicação. Um sinal GPT opaco #8236868067 reservado antes de publicação e confirmado por leitura posterior. Contraprovas focais novas PASS; sem nova inferência ou Beta alterada. Wake cognitivo e leitura pela automação GPT ainda **PENDING**. [HANDOFF](HANDOFF.md) e [Engineering Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).
