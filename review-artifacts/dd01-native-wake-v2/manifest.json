@@ -11,8 +11,8 @@
   "files": [
     {
       "file": "adapter.patch",
-      "sha256": "5db032f774e3d976202258a86a57b4f0c4709474faab6c7392c01b9a874868a4",
-      "bytes": 5253
+      "sha256": "f4111ca256cdce5a9639a0d29ae139e66c9d3e54718f78076578cdbcd55a9275",
+      "bytes": 5251
     },
     {
       "file": "eligibility-map.md",

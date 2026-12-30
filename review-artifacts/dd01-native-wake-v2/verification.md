@@ -15,7 +15,7 @@ Data: 30/12/2026.
 
 ## Artefatos
 
-- `adapter.patch`: diff do adaptador, testes e manual; SHA-256 `5db032f774e3d976202258a86a57b4f0c4709474faab6c7392c01b9a874868a4` no momento da geração.
+- `adapter.patch`: diff do adaptador, testes e manual; SHA-256 `f4111ca256cdce5a9639a0d29ae139e66c9d3e54718f78076578cdbcd55a9275` no momento da geração.
 - `eligibility-map.md`: E1–E10 mapeados aos validadores existentes; sem segundo motor.
 - `trigger-status.md`: caminho nativo exato e motivo de não estar armado.
 - `proof-blocked.md`: etapas 1–8 com status e impedimento.
