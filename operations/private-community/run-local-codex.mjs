@@ -17,6 +17,8 @@ const load = file => {
 function save(path, payload) {
   const fd = openSync(path, 'wx', 0o600);
   try { writeFileSync(fd, JSON.stringify(payload)); fsyncSync(fd); } finally { closeSync(fd); }
+  const directory = openSync(dirname(path), 'r');
+  try { fsyncSync(directory); } finally { closeSync(directory); }
 }
 function optional(file) {
   try { return load(file); } catch (error) { if (error.code !== 'ENOENT') throw error; return null; }
