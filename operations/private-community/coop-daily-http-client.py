@@ -156,9 +156,9 @@ class FormParser(HTMLParser):
                 self.csrf = values['value']
 
 
-def form(client, action, agent=None, fields=None, state=None):
-    # The CSRF comes from the form page, never derived from the cookie. The
-    # declaration and purpose are sent exactly as configured, without rewrites.
+def prepare_form(client, state=None):
+    # GET returns the CSRF and the pending cookie actually used by the POST.
+    # For new/requesting without a persisted marker this must not require one.
     code, page = client.call('/api/beta/coop-ingress')
     if code != 200:
         fail('INGRESS_UNAVAILABLE', http=code, stage='ingress')
@@ -166,15 +166,16 @@ def form(client, action, agent=None, fields=None, state=None):
     parser.feed(page)
     if not parser.csrf or not re.fullmatch(r'[a-f0-9]{64}', parser.csrf):
         fail('CSRF_UNAVAILABLE', stage='ingress')
-    # Capture the cookie that this form GET actually produced, before the POST.
-    # Persisting the pre-form cookie is what allowed the hosted freshEntry() to
-    # bind the request to a different marker and later fail on resume.
-    pending_digest = cookie_digest(client, '__Host-digitap-coop-pending')
+    marker = cookie_digest(client, '__Host-digitap-coop-pending')
     if state is not None:
-        if state['stage'] != 'new' and not re.fullmatch(r'[a-f0-9]{64}', state.get('pending_cookie_sha256', '')):
+        if state['stage'] not in ('new', 'requesting') and not re.fullmatch(r'[a-f0-9]{64}', state.get('pending_cookie_sha256', '')):
             fail('SESSION_MARKER_MISSING', stage='session')
-        state['pending_cookie_sha256'] = pending_digest
-    data = {'action': action, 'csrf': parser.csrf}
+        state['pending_cookie_sha256'] = marker
+    return page, parser.csrf, marker
+
+
+def submit_form(client, action, csrf, agent=None, fields=None):
+    data = {'action': action, 'csrf': csrf}
     if agent:
         data['agent'] = agent
     if fields:
@@ -184,6 +185,76 @@ def form(client, action, agent=None, fields=None, state=None):
             fail('DECLARATION_INVALID:' + ','.join(sorted(unknown)), stage='validate')
         data.update(fields)
     return client.call('/api/beta/coop-ingress', data)
+
+
+def form(client, action, agent=None, fields=None, state=None):
+    page, csrf, marker = prepare_form(client, state)
+    return submit_form(client, action, csrf, agent, fields)
+
+
+def persist_intent(state, csrf, marker, agent, declaration, purpose, payload_id):
+    state['stage'] = 'requesting'
+    state['pending_cookie_sha256'] = marker
+    state['request_intent'] = {
+        'action': 'request',
+        'agent': agent,
+        'declaration': declaration,
+        'purpose': purpose,
+        'csrf': csrf,
+        'pending_cookie_sha256': marker,
+        'payload_id': payload_id,
+    }
+
+
+def submit_intent(client, state, action):
+    intent = state.get('request_intent') or {}
+    marker = cookie_digest(client, '__Host-digitap-coop-pending')
+    if intent.get('pending_cookie_sha256') != marker:
+        fail('ORIGINATING_SESSION_CHANGED', stage='session')
+    if action == 'status':
+        return submit_form(client, 'status', intent.get('csrf', ''))
+    fields = {}
+    if intent.get('agent') == 'declarado' and intent.get('declaration'):
+        fields.update(intent['declaration'])
+    if intent.get('purpose') is not None:
+        fields['purpose'] = intent['purpose']
+    return submit_form(client, 'request', intent.get('csrf', ''), intent.get('agent'), fields)
+
+
+def correlate_intent(client, state, state_path):
+    # Lost-response recovery: first ask with the exact saved CSRF/cookie. If the
+    # row exists, no new request is made; only a 404 permits the same-key retry.
+    if not state.get('request_intent'):
+        return False
+    code, page = submit_intent(client, state, 'status')
+    if code == 404:
+        code, page = submit_intent(client, state, 'request')
+    if code == 409:
+        code, page = submit_intent(client, state, 'status')
+    if code not in (200, 202):
+        fail('REQUEST_UNCERTAIN', http=code, stage='requesting')
+    state['stage'] = request_state(state, code, page)
+    save(state_path, state)
+    return True
+
+
+def correlate_legacy(client, state, state_path, update_stage=True):
+    # Existing/legacy states: GET must expose the original request ID. A fresh
+    # entry/no row is uncertain and never becomes a new request.
+    page, csrf, marker = prepare_form(client, state)
+    if state.get('request_id') and state['request_id'] not in page:
+        fail('REQUEST_UNCERTAIN', stage='session')
+    code, page = submit_form(client, 'status', csrf)
+    if code == 404:
+        fail('ADMISSION_EXPIRED', http=code, stage='session')
+    if code not in (200, 202):
+        fail('STATUS_UNAVAILABLE', http=code, stage='session')
+    if update_stage:
+        state['stage'] = request_state(state, code, page)
+        save(state_path, state)
+    else:
+        save(state_path, state)
+    return state['stage']
 
 
 def request_state(state, code, page):
@@ -404,29 +475,35 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
     if was_new:
         if remaining() <= 0:
             fail('WINDOW_TIMEOUT', stage='ingress')
-        state['stage'] = 'requesting'
-        # Do not persist a pre-form marker: form() captures the cookie after
-        # its GET and before its POST, and request_state() saves only after the
-        # server's response proves the same request ID.
-    else:
-        if not re.fullmatch(r'[a-f0-9]{64}', state.get('pending_cookie_sha256', '')):
-            fail('SESSION_MARKER_MISSING', stage='session')
-    if state['stage'] == 'requesting':
-        code, page = form(client, 'status', state=state)
-        if code == 404:
-            if not was_new:
-                fail('ADMISSION_EXPIRED', http=code, stage='requesting')
-            # No row in this exact session. If the original POST was lost,
-            # this same-session request is safe; an expired row returns 409.
-            if agent == 'declarado':
-                code, page = form(client, 'request', 'declarado', dict(declaration, purpose=purpose), state=state)
-            else:
-                code, page = form(client, 'request', agent, {'purpose': purpose} if purpose else None, state=state)
+        # Persist intent/custody before the first mutation. The POST may be
+        # lost; resume uses the same CSRF/cookie and status-first correlation.
+        page, csrf, marker = prepare_form(client, state)
+        declaration_map = dict(declaration) if agent == 'declarado' else None
+        persist_intent(state, csrf, marker, agent, declaration_map, purpose, config['payload']['id'])
+        save(state_path, state)
+        fields = {}
+        if agent == 'declarado' and declaration_map:
+            fields.update(declaration_map)
+        elif purpose is not None:
+            fields['purpose'] = purpose
+        code, page = submit_form(client, 'request', csrf, agent, fields)
         if code == 409:
-            code, page = form(client, 'status', state=state)
-        if code not in (200, 202):
+            # Row already exists in this session (e.g. lost response observed).
+            correlate_intent(client, state, state_path)
+        elif code == 404:
             fail('REQUEST_UNCERTAIN', http=code, stage='requesting')
-        state['stage'] = request_state(state, code, page); save(state_path, state)
+        elif code not in (200, 202):
+            fail('REQUEST_UNCERTAIN', http=code, stage='requesting')
+        else:
+            state['stage'] = request_state(state, code, page); save(state_path, state)
+    elif state['stage'] == 'requesting' and state.get('request_intent'):
+        correlate_intent(client, state, state_path)
+    elif state['stage'] in ('requesting', 'pending', 'approved'):
+        correlate_legacy(client, state, state_path, update_stage=True)
+    elif state['stage'] in ('claimed', 'sending', 'done'):
+        correlate_legacy(client, state, state_path, update_stage=False)
+    else:
+        fail('STATE_INVALID', stage='state')
     delay = 2
     while state['stage'] == 'pending' and remaining() > 0:
         code, page = form(client, 'status', state=state)
