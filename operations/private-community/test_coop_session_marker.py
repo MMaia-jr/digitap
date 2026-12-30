@@ -3,6 +3,7 @@ import http.cookiejar
 import json
 import os
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -123,6 +124,67 @@ class SessionMarkerTests(unittest.TestCase):
         self.assertEqual(str(ctx.exception), 'REQUEST_UNCERTAIN')
         self.assertEqual(fake.calls[0][0], 'GET')
         self.assertFalse(any(c[1] == 'request' for c in fake.calls))
+
+
+class RunLockedPathTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(dir='/private/tmp')
+        self.cookies = os.path.join(self.tmp, 'cookies.txt')
+        self.state = os.path.join(self.tmp, 'state.json')
+        self.cfg = os.path.join(self.tmp, 'config.json')
+        Path(self.cookies).write_text('# Netscape HTTP Cookie File\n')
+        os.chmod(self.cookies, 0o600)
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_new_list_is_blocked_before_payload_id(self):
+        with self.assertRaises(client.Blocked) as ctx:
+            client.guard_new_action('list')
+        self.assertEqual(str(ctx.exception), 'MANDATE_MARKER_MISSING')
+        with self.assertRaises(client.Blocked):
+            client.guard_new_action('read')
+        with self.assertRaises(client.Blocked):
+            client.guard_new_action('recover')
+
+    def test_declarado_fields_include_purpose(self):
+        fields = client.request_fields(
+            'declarado',
+            {'provider': 'Hermes', 'model': 'qwen3-4b',
+             'version': '1.1.2', 'environment': 'local-macos'},
+            'responder',
+        )
+        self.assertEqual(fields['purpose'], 'responder')
+        self.assertEqual(fields['model'], 'qwen3-4b')
+
+    def test_daily_authority_proves_active_session_without_ingress(self):
+        mandate = '12345678-1234-1234-1234-123456789012'
+        state = {'version': 2, 'stage': 'claimed', 'mandate_id': '',
+                 'pending_cookie_sha256': '', 'request_id': '',
+                 'works': {}, 'request_intent': None}
+        Path(self.state).write_text(json.dumps(state))
+        config = {
+            'origin': 'https://beta-homolog.digitap.com.br',
+            'agent': 'declarado',
+            'mandateId': None,
+            'expectedPurpose': 'responder',
+        }
+
+        class FakeAuth:
+            def call(self, path, data=None, daily=False, source=None):
+                self.calls = getattr(self, 'calls', []) + [(path, data)]
+                return 200, {'result': {
+                    'agent': 'declarado', 'mandateId': mandate,
+                    'purpose': 'responder', 'tasks': [],
+                }}
+
+        fake = FakeAuth()
+        grant = client.daily_authority(fake, state, self.state, config,
+                                      'declarado', 'responder')
+        self.assertEqual(grant['mandateId'], mandate)
+        self.assertEqual(json.loads(Path(self.state).read_text())['mandate_id'], mandate)
+        self.assertEqual(fake.calls[0], ('/api/beta/codex', {'action': 'list'}))
 
 
 if __name__ == '__main__':

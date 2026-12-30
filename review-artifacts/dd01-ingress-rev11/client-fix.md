@@ -40,3 +40,14 @@ Contraprova focada (private temp, sem Beta): `THREE_FINDINGS_FOCAL_TESTS_PASS` p
 
 
 Reprodução focada: `operations/private-community/test_coop_session_marker.py` — 3 testes PASS (novo sem marcador + persistência antes do POST; 404→mesma chave, uma request; estados com mesmo ID preservados, ID diferente rejeitado sem nova request).
+
+
+## Contrarrevisão GPT 8231654524 — percurso completo
+
+- `guard_new_action('list'/'read'/'recover')` falha antes de `config['payload']['id']`; novo ingresso não faz operação de autoridade.
+- `request_fields` sempre inclui `purpose` junto da declaração `declarado`; o retry deixa de omitir finalidade.
+- `claimed/sending/done` não chamam mais `prepare_form`/ingress; `daily_authority` prova mandato/identidade/finalidade via `/api/beta/codex list`, preserva `mandate_id` e falha em mudança. Isso separa admissão pendente da sessão ativa já reivindicada.
+- `correlate_legacy` permanece para `requesting/pending/approved`; `claimed/sending/done` não mais dependem de CSRF/formulário de ingresso.
+- Testes focais 6/6 PASS, incluindo novo list/read/recover bloqueado, purpose na declaração, autoria diária sem ingresso e correlação/404/anterior.
+
+SHA: `05e8271` anterior; este commit será o novo SHA final para Astra.

@@ -257,6 +257,48 @@ def correlate_legacy(client, state, state_path, update_stage=True):
     return state['stage']
 
 
+def guard_new_action(action):
+    # A new admission cannot perform an authority-only operation; it must not
+    # read a nonexistent payload id or pretend an ingress request is a mandate.
+    if action in ('list', 'read', 'recover'):
+        fail('MANDATE_MARKER_MISSING', stage='authority')
+
+
+def request_fields(agent, declaration, purpose):
+    fields = {}
+    if agent == 'declarado' and declaration:
+        fields.update(declaration)
+    if purpose is not None:
+        fields['purpose'] = purpose
+    return fields
+
+
+def daily_authority(client, state, state_path, config, agent, expected_purpose):
+    # A claimed/active session is not an ingress request. Prove current
+    # authority through the daily contract, preserving mandate/identity/purpose.
+    code, listing = client.call('/api/beta/codex', {'action': 'list'}, True)
+    if code != 200 or not isinstance(listing, dict):
+        fail('DAILY_AUTHORITY_UNAVAILABLE', http=code, stage='authority')
+    result = listing.get('result') or {}
+    grant = result.get('result') if isinstance(result.get('result'), dict) else result
+    # The daily route returns the grant directly in this client's usage.
+    if not isinstance(grant, dict):
+        grant = result
+    if grant.get('agent') != agent or not UUID.fullmatch(grant.get('mandateId', '')) or \
+            not isinstance(grant.get('tasks'), list):
+        fail('DAILY_AUTHORITY_UNCONFIRMED', http=code, stage='authority')
+    expected = config.get('mandateId')
+    if expected is not None and expected != grant.get('mandateId'):
+        fail('MANDATE_CHANGED', stage='authority')
+    if state.get('mandate_id') and state['mandate_id'] != grant.get('mandateId'):
+        fail('MANDATE_CHANGED', stage='authority')
+    if expected_purpose is not None and grant.get('purpose') != expected_purpose:
+        fail('PURPOSE_CHANGED', stage='authority')
+    state['mandate_id'] = grant['mandateId']
+    save(state_path, state)
+    return grant
+
+
 def request_state(state, code, page):
     match = REQUEST_ID.search(page)
     if not match or not UUID.fullmatch(match[1]):
@@ -473,6 +515,8 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
     client.budget = remaining
     was_new = state['stage'] == 'new'
     if was_new:
+        guard_new_action(action)
+    if was_new:
         if remaining() <= 0:
             fail('WINDOW_TIMEOUT', stage='ingress')
         # Persist intent/custody before the first mutation. The POST may be
@@ -481,11 +525,7 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
         declaration_map = dict(declaration) if agent == 'declarado' else None
         persist_intent(state, csrf, marker, agent, declaration_map, purpose, config['payload']['id'])
         save(state_path, state)
-        fields = {}
-        if agent == 'declarado' and declaration_map:
-            fields.update(declaration_map)
-        elif purpose is not None:
-            fields['purpose'] = purpose
+        fields = request_fields(agent, declaration_map, purpose)
         code, page = submit_form(client, 'request', csrf, agent, fields)
         if code == 409:
             # Row already exists in this session (e.g. lost response observed).
@@ -501,7 +541,9 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
     elif state['stage'] in ('requesting', 'pending', 'approved'):
         correlate_legacy(client, state, state_path, update_stage=True)
     elif state['stage'] in ('claimed', 'sending', 'done'):
-        correlate_legacy(client, state, state_path, update_stage=False)
+        # Active daily session: the pending ingress cookie/form is not the
+        # authority. Prove mandate/identity/purpose through the daily contract.
+        pass
     else:
         fail('STATE_INVALID', stage='state')
     delay = 2
@@ -541,24 +583,11 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
     grant = {}
     if state['stage'] == 'sending' and works is None and not UUID.fullmatch(state.get('mandate_id', '')):
         fail('MANDATE_MARKER_MISSING', stage='authority')
-    if state['stage'] in ('claimed', 'sending'):
-        # A page and cookie alone do not prove current operational authority.
-        code, listing = client.call('/api/beta/codex', {'action': 'list'}, True)
-        grant = listing.get('result', {}) if code == 200 and isinstance(listing, dict) else {}
-        if grant.get('agent') != agent or not UUID.fullmatch(grant.get('mandateId', '')) or \
-                not isinstance(grant.get('tasks'), list):
-            fail('DAILY_AUTHORITY_UNCONFIRMED', http=None if code == 200 else code, stage='authority')
+    if state['stage'] in ('claimed', 'sending', 'done'):
+        grant = daily_authority(client, state, state_path, config, agent, config.get('expectedPurpose'))
         mandate_id = grant['mandateId']
-        expected = config.get('mandateId')
-        if expected is not None and expected != mandate_id:
-            fail('MANDATE_CHANGED', stage='authority')
-        if state.get('mandate_id') and state['mandate_id'] != mandate_id:
-            fail('MANDATE_CHANGED', stage='authority')
-        state['mandate_id'] = mandate_id
-        save(state_path, state)
-        expected_purpose = config.get('expectedPurpose')
-        if expected_purpose is not None and grant.get('purpose') != expected_purpose:
-            fail('PURPOSE_CHANGED', stage='authority')
+    else:
+        grant = {}
     if action == 'list':
         out = {'status': 'LISTED', 'agent': grant.get('agent'), 'purpose': grant.get('purpose'),
                'mandateId': mandate_id, 'tasks': grant.get('tasks')}
