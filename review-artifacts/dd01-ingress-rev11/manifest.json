@@ -2,7 +2,7 @@
   "schema": "dd01-ingress-rev11-manifest-v1",
   "created": "2026-12-30",
   "branch": "hermes/reconcile-rev9",
-  "commit": "69e6626",
+  "commit": "05e8271",
   "beta_production_observed": "2b901ce",
   "classification": "INGRESS_ENABLED_PENDING_APPROVAL_NO_MANDATE_NO_CLAIM",
   "states": {
@@ -44,11 +44,16 @@
     },
     {
       "file": "client-fix.md",
-      "sha256": "90f4f0e0dc12a9dddba705d812c61e72cc9857f994b5150712ace227431ba4ee",
-      "bytes": 2759
+      "sha256": "e326787ed62ff0a5778924d3df3ce813fe425956aad4f90d63e6f0e0e71e2bec",
+      "bytes": 4134
+    },
+    {
+      "file": "e7-status.md",
+      "sha256": "779c8a708fbb5c56e92bb216c53774c38291f219f06656185ec8ae444f91e7a1",
+      "bytes": 1818
     }
   ],
-  "note": "Client marker/correlation fix ready; focused test pass; no claim/list/execution/activation; AI Jail harness not passing.",
+  "note": "Client focal fix and 3 passing tests; E7 harness exits 1 gateway before model; no AI Jail proof.",
   "deployment": "dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS",
   "request_id": "24da1820-1121-4eab-ab16-cb1396a572c2",
   "stage": "CLIENT_FIX_READY_WINDOW_EXPIRED_NO_CLAIM_EXECUTION",
@@ -59,5 +64,6 @@
     "start": "2026-12-30T17:39:32Z",
     "end": "2026-12-30T18:39:32Z",
     "expired": true
-  }
+  },
+  "e7": "NOT_PROVEN_GATEWAY_STARTUP_PROFILE_ISSUE"
 }
