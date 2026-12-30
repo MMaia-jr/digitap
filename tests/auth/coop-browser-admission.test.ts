@@ -22,6 +22,22 @@ const request=(path:string,init:RequestInit={})=>{
   const headers=new Headers(init.headers);headers.set('host','beta.example.invalid');
   return new Request(origin+path,{...init,headers});
 };
+
+it('painel aceita URL interna do deployment somente com autoridade HTTP canônica',async()=>{
+  const internal='https://deployment.example.invalid/meu-espaco/beta/coop';
+  const canonicalHeaders={host:'beta.example.invalid','x-forwarded-host':'beta.example.invalid'};
+  const view=await owner.GET(new Request(internal,{headers:canonicalHeaders}));
+  expect(view.status).toBe(200);
+  expect((await owner.GET(new Request(internal,{headers:{host:'deployment.example.invalid'}}))).status).toBe(404);
+  expect((await owner.GET(new Request(internal,{headers:{...canonicalHeaders,'x-forwarded-host':'deployment.example.invalid'}}))).status).toBe(404);
+  expect((await owner.GET(new Request(internal+'?next=other',{headers:canonicalHeaders}))).status).toBe(404);
+  const sessionCookie=view.headers.get('set-cookie')!.split(';')[0];
+  const body=new URLSearchParams({action:'deny',id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',csrf:sessionCookie.split('=')[1]});
+  expect((await owner.POST(new Request(internal,{method:'POST',headers:{...canonicalHeaders,
+    origin,'content-type':'application/x-www-form-urlencoded',cookie:sessionCookie},body}))).status).toBe(303);
+  expect((await owner.POST(new Request(internal,{method:'POST',headers:{...canonicalHeaders,
+    origin:'https://deployment.example.invalid','content-type':'application/x-www-form-urlencoded',cookie:sessionCookie},body}))).status).toBe(403);
+});
 async function entrySession(){
   const response=await ingress.GET(request('/api/beta/coop-ingress'));
   const body=await response.text();
