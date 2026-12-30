@@ -40,5 +40,16 @@
     "clientResume": "BLOCKED_ORIGINATING_SESSION_CHANGED_POST_CLAIM",
     "cognitiveActivations": 0,
     "coordinationReceipt": 8234738423
+  },
+  "firstCollectiveTask": {
+    "sourceId": "483434e2-d98d-4acd-8c1d-b31e181e0837",
+    "listedAndRead": "PASS_SAME_RESPONDER_CUSTODY",
+    "contributionEntryId": "d865c962-ebe1-46c4-90c0-108640a31092",
+    "confirmationBefore": "AUSENTE",
+    "confirmationAfter": "CONFIRMADA",
+    "contributionRepeated": false,
+    "cognitiveWake": false,
+    "recipientReadback": null,
+    "privateIntentPayloadSha256": "8d1582cb697ad86b51cff137d83fc14ce34c62b5dac5ccc8b80e1bdf9f2ef5dc"
   }
 }
