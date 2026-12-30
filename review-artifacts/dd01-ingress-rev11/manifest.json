@@ -41,13 +41,23 @@
       "file": "execution-responder.md",
       "sha256": "a278666ed68a0ef6c57c28d4be3bcc7cc14d5102be8a3ce375da6161fd762f70",
       "bytes": 2782
+    },
+    {
+      "file": "client-fix.md",
+      "sha256": "90f4f0e0dc12a9dddba705d812c61e72cc9857f994b5150712ace227431ba4ee",
+      "bytes": 2759
     }
   ],
-  "note": "Responder mandate request pending; old solicitar request preserved; no mandate/claim; AI Jail harness not passing.",
+  "note": "Client marker/correlation fix ready; focused test pass; no claim/list/execution/activation; AI Jail harness not passing.",
   "deployment": "dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS",
   "request_id": "24da1820-1121-4eab-ab16-cb1396a572c2",
-  "stage": "INGRESS_ENABLED_RESPONDER_REQUEST_PENDING_NO_MANDATE_NO_CLAIM",
+  "stage": "CLIENT_FIX_READY_WINDOW_EXPIRED_NO_CLAIM_EXECUTION",
   "applied_config": "DIGITAP_AGENT_COOP_PILOT=enabled Production; deployment dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS (2b901ce)",
   "execution_commit": "6dd58a6",
-  "previous_request_id": "a758f15f-4cf6-45cf-9fb5-eba5650c195b"
+  "previous_request_id": "a758f15f-4cf6-45cf-9fb5-eba5650c195b",
+  "window": {
+    "start": "2026-12-30T17:39:32Z",
+    "end": "2026-12-30T18:39:32Z",
+    "expired": true
+  }
 }

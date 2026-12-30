@@ -156,7 +156,7 @@ class FormParser(HTMLParser):
                 self.csrf = values['value']
 
 
-def form(client, action, agent=None, fields=None):
+def form(client, action, agent=None, fields=None, state=None):
     # The CSRF comes from the form page, never derived from the cookie. The
     # declaration and purpose are sent exactly as configured, without rewrites.
     code, page = client.call('/api/beta/coop-ingress')
@@ -166,10 +166,14 @@ def form(client, action, agent=None, fields=None):
     parser.feed(page)
     if not parser.csrf or not re.fullmatch(r'[a-f0-9]{64}', parser.csrf):
         fail('CSRF_UNAVAILABLE', stage='ingress')
-    pending = [cookie.value for cookie in client.jar if cookie.name == '__Host-digitap-coop-pending'
-               and cookie.domain == urllib.parse.urlparse(client.origin).hostname]
-    if len(pending) != 1 or not re.fullmatch(r'[a-f0-9]{64}', pending[0]):
-        fail('SESSION_UNAVAILABLE', stage='ingress')
+    # Capture the cookie that this form GET actually produced, before the POST.
+    # Persisting the pre-form cookie is what allowed the hosted freshEntry() to
+    # bind the request to a different marker and later fail on resume.
+    pending_digest = cookie_digest(client, '__Host-digitap-coop-pending')
+    if state is not None:
+        if state['stage'] != 'new' and not re.fullmatch(r'[a-f0-9]{64}', state.get('pending_cookie_sha256', '')):
+            fail('SESSION_MARKER_MISSING', stage='session')
+        state['pending_cookie_sha256'] = pending_digest
     data = {'action': action, 'csrf': parser.csrf}
     if agent:
         data['agent'] = agent
@@ -396,38 +400,36 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
     monotonic_deadline = monotonic() + max(0, deadline - now())
     remaining = lambda: min(deadline - now(), monotonic_deadline - monotonic())
     client.budget = remaining
-    if state['stage'] == 'new':
+    was_new = state['stage'] == 'new'
+    if was_new:
         if remaining() <= 0:
             fail('WINDOW_TIMEOUT', stage='ingress')
-        code, _ = client.call('/api/beta/coop-ingress')
-        if code != 200:
-            fail('INGRESS_UNAVAILABLE', http=code, stage='ingress')
-    pending_digest = cookie_digest(client, '__Host-digitap-coop-pending')
-    if state['stage'] != 'new' and not re.fullmatch(r'[a-f0-9]{64}', state.get('pending_cookie_sha256', '')):
-        fail('SESSION_MARKER_MISSING', stage='session')
-    if state.get('pending_cookie_sha256') and state['pending_cookie_sha256'] != pending_digest:
-        fail('ORIGINATING_SESSION_CHANGED', stage='session')
-    if state['stage'] == 'new':
-        state['pending_cookie_sha256'] = pending_digest
         state['stage'] = 'requesting'
-        save(state_path, state)
+        # Do not persist a pre-form marker: form() captures the cookie after
+        # its GET and before its POST, and request_state() saves only after the
+        # server's response proves the same request ID.
+    else:
+        if not re.fullmatch(r'[a-f0-9]{64}', state.get('pending_cookie_sha256', '')):
+            fail('SESSION_MARKER_MISSING', stage='session')
     if state['stage'] == 'requesting':
-        code, page = form(client, 'status')
+        code, page = form(client, 'status', state=state)
         if code == 404:
+            if not was_new:
+                fail('ADMISSION_EXPIRED', http=code, stage='requesting')
             # No row in this exact session. If the original POST was lost,
             # this same-session request is safe; an expired row returns 409.
             if agent == 'declarado':
-                code, page = form(client, 'request', 'declarado', dict(declaration, purpose=purpose))
+                code, page = form(client, 'request', 'declarado', dict(declaration, purpose=purpose), state=state)
             else:
-                code, page = form(client, 'request', agent, {'purpose': purpose} if purpose else None)
+                code, page = form(client, 'request', agent, {'purpose': purpose} if purpose else None, state=state)
         if code == 409:
-            code, page = form(client, 'status')
+            code, page = form(client, 'status', state=state)
         if code not in (200, 202):
             fail('REQUEST_UNCERTAIN', http=code, stage='requesting')
         state['stage'] = request_state(state, code, page); save(state_path, state)
     delay = 2
     while state['stage'] == 'pending' and remaining() > 0:
-        code, page = form(client, 'status')
+        code, page = form(client, 'status', state=state)
         if code == 404:
             fail('ADMISSION_EXPIRED', http=code, stage='pending')
         if code != 200:
