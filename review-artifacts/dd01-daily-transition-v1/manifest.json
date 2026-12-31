@@ -240,6 +240,19 @@
     },
     "privatePreflightSha256": "85d8ca097c3a22f7172efc43cbd7c14291b216c67c4cc602d2532ba0fbd3a55e"
   },
+  "hermesE7Focal31Dec": {
+    "baseCommit": "cf8dc80894bfa122aff7666876729aa58283829e",
+    "functionalCommit": "b4f920ba3e4ba035b7dd125077832b525986ce6d",
+    "classification": "STATIC_LOCAL_PASS_COGNITIVE_HOLD",
+    "focalTests": "9/9 + 1/1 PASS; installed static isolation probe PASS",
+    "cognitiveActivations": 0,
+    "individualHermesBudget": "ABSENT",
+    "installedExecutorQualified": false,
+    "sha256": {
+      "operations/private-community/hermes-executor-contract.mjs": "c9c0bc7cdc42e252d59757f17d37bd6d72eec438c3589e989bc937160028ba4d",
+      "tests/auth/coop-dd01-hermes-executor.test.mjs": "3dab129b7b8e91e489d5779d9ee818e23b928aa156c6db45d079124a6d261075"
+    }
+  },
   "hermesExecutorIntegration31Dec": {
     "originalHermesCommit": "da7ea92cae20e91ee13a16f289d3313373ce532c",
     "preservedCherryPick": "ccc4ae18a61e8f3f2e961c77f2f1b57ad1bbdbb6",

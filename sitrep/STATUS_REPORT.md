@@ -674,3 +674,7 @@ Contrato Hermes `da7ea92` incorporado por cherry-pick `ccc4ae1`, sem ativação.
 Incremento `aef6f6d` instalado e em repouso: `PREFLIGHT_READY/NOT_EXECUTED`, sem claim nem contribuição; cache e pré-claim vinculados à autorização econômica. Contraprova afetada 1/1 PASS. Revisão focal pendente; prazo econômico 02:56:10Z. Mac ligado/logado/rede necessários. Cooperação cognitiva entre clientes ainda não demonstrada.
 
 O supervisor independente de sessões selecionou uma demanda nativa nova e executou preflight E1–E10 com alcance estático, sem inferência. Journal seq 7; resultado `PREFLIGHT_READY/NOT_EXECUTED`, executor desabilitado e nenhum claim. Autorização focal de uma ativação até 02:56:10Z existe, condicionada a parecer/E7; não é licença permanente. Acionamento cognitivo de Codex CLI, Hermes e GPT permanece não demonstrado nesta rodada. [Engineering Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).
+
+## Hermes E7/E8 — 31/12/2026
+
+`b4f920b`: prazo econômico/mandato cobre turno + 15 s antes do claim; arquivo da sonda legível no controlador e negado pelo sandbox; rota efetiva de sessão do Hermes validada pelo SQLite isolado, inclusive ao reutilizar preparado. Testes focais 10/10 PASS, sonda estática instalada PASS, zero inferência. Supervisor existente carregado em HOLD (`executorQualified=false`); orçamento individual Hermes e prova cognitiva real pendentes. Engineering Close e HANDOFF atualizados.
