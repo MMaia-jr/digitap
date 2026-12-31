@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync,
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync,
   rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -34,6 +34,16 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 const args = process.argv.slice(2);
 if (args.includes('--version')) { process.stdout.write('Hermes Agent fixture\\n'); process.exit(0); }
+if (args.includes('--help')) {
+  const home = process.env.HERMES_HOME;
+  const selected = args[args.indexOf('-p') + 1];
+  if (home !== process.env.HOME || home !== process.env.TMPDIR ||
+      !process.cwd().startsWith(home + '/') ||
+      !readFileSync(join(home, 'profiles', selected, 'config.yaml'), 'utf8').includes('provider: ollama') ||
+      process.env.OLLAMA_HOST !== 'http://127.0.0.1:11434') process.exit(3);
+  process.stdout.write('--oneshot --query-file --max-turns --in --provider --model\\n');
+  process.exit(0);
+}
 const work = args[args.indexOf('--in') + 1];
 const input = readFileSync(args[args.indexOf('--query-file') + 1], 'utf8');
 writeFileSync(join(work, 'invocation.json'), JSON.stringify({ args,
@@ -103,6 +113,8 @@ test('fresh isolated execution requires prior durable claim and excludes inherit
     assert.equal(invocation.secret, null);
     assert.equal(invocation.home, result.home);
     assert.ok(invocation.args.includes('--oneshot'));
+    assert.ok(!invocation.args.includes('--run-budget'));
+    assert.ok(!invocation.args.includes('--no-restore-cwd'));
     assert.equal(runHermesExecutor(auth).reused, true);
     assert.equal(existsSync(claimPath), true);
   } finally { delete process.env.PRIVATE_TEST_SECRET; rmSync(root, { recursive: true, force: true }); }
@@ -180,6 +192,19 @@ test('preflight rejects a configured home outside the effective sandbox temp roo
     assert.throws(() => preflightHermesIsolation({ ...auth, homeRoot: '/' }),
       /HERMES_HOME_SCOPE/);
     assert.equal(existsSync(join(auth.homeRoot, `hermes-${operationId}`)), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('preflight uses the configured home root, profile and execution environment without starting a session', () => {
+  const { root, auth, claimPath } = harness();
+  try {
+    const result = preflightHermesIsolation(auth);
+    assert.equal(result.cliHelpVerified, true);
+    assert.equal(result.gatewayRouteVerified, false);
+    assert.equal(result.homeRootSha256, hash(realpathSync(auth.homeRoot)));
+    assert.equal(result.profileConfigSha256, hash(profile));
+    assert.equal(existsSync(join(auth.homeRoot, `hermes-${operationId}`)), false);
+    assert.equal(existsSync(claimPath), true);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 

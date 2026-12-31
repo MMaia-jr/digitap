@@ -289,6 +289,7 @@ const prepare = (receipt, intent) => {
       assertHermesDailyScope(hermesAuth, receipt, intent, daily);
       const priorPreflight = readJson(join(dailyDir, 'slots', intent.source, 'preflight.json'));
       if (priorPreflight.gates?.E7 !== 'SANDBOX_PROBES_PASS_NO_INFERENCE' ||
+          priorPreflight.technical?.gatewayRouteVerified !== true ||
           priorPreflight.source !== intent.source ||
           priorPreflight.technical?.commandFingerprint !==
             (hermesAuth.budget.authorization?.executorFingerprint ??
@@ -349,6 +350,8 @@ try {
       let economicStatus = 'READY';
       try { assertPreparationBudget(config, daily); }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
+      if (hermesAuth && technical.gatewayRouteVerified !== true)
+        economicStatus = 'HOLD_GATEWAY_ROUTE_UNVERIFIED';
       const workKey = arg('work-key');
       if (!/^[a-f0-9]{64}$/.test(workKey ?? '')) throw Error('PREFLIGHT_KEY_INVALID');
       const sourceSlot = join(dailyDir, 'slots', selected.source);
@@ -362,7 +365,8 @@ try {
           E1: 'AUTHENTICATED_LIST_READ', E2: 'SOURCE_ACTIVITY_MATCH',
           E3: 'DISTINCT_PARTICIPANT', E4: 'MANDATE_PURPOSE_SCOPE_VALID',
           E5: 'ELIGIBLE_SELECTED_UNCLAIMED', E6: 'LOCAL_MODEL_READY_STATIC',
-          E7: 'SANDBOX_PROBES_PASS_NO_INFERENCE',
+          E7: hermesAuth && technical.gatewayRouteVerified !== true
+            ? 'GATEWAY_ROUTE_UNVERIFIED' : 'SANDBOX_PROBES_PASS_NO_INFERENCE',
           E8: economicStatus,
           E9: 'READ_ALLOWED_NO_GATE_CHANGE', E10: claimState,
         },

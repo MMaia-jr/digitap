@@ -178,12 +178,35 @@ function invocationPlan(auth) {
   const args = [auth.hermesBin, '-p', auth.profile, 'chat', '--oneshot',
     '--query-file', queryFile, '--format', 'stream-json',
     '--max-turns', String(auth.maxTurns), '--source', 'tool', '--in', workdir,
-    '--run-budget', String(auth.runBudgetSec), '--provider', auth.provider,
-    '--model', auth.model, '--no-restore-cwd'];
+    '--provider', auth.provider, '--model', auth.model];
   return { home, workdir, queryFile, args,
     commandFingerprint: computeHermesFingerprint(auth, { args }) };
 }
 export const hermesInvocationFingerprint = auth => invocationPlan(auth).commandFingerprint;
+
+function hermesEnv(home) {
+  return { HOME: home, HERMES_HOME: home, TMPDIR: home,
+    PATH: '/usr/local/bin:/usr/bin:/bin',
+    OLLAMA_HOST: 'http://127.0.0.1:11434', NO_PROXY: '127.0.0.1,localhost',
+    no_proxy: '127.0.0.1,localhost', LANG: 'en_US.UTF-8' };
+}
+
+function assertHermesHomeRoot(auth) {
+  const stat = lstatSync(auth.homeRoot);
+  const root = realpathSync(auth.homeRoot);
+  if (!stat.isDirectory() || stat.isSymbolicLink() || stat.uid !== process.getuid() ||
+      (stat.mode & 0o077) || !root.startsWith(realpathSync(tmpdir()) + '/'))
+    throw Error('HERMES_HOME_SCOPE');
+  return root;
+}
+
+function installHermesProfile(auth, home) {
+  const profileDir = join(home, 'profiles', auth.profile);
+  mkdirSync(profileDir, { recursive: true, mode: 0o700 });
+  copyFileSync(auth.profileConfig, join(profileDir, 'config.yaml'));
+  copyFileSync(auth.profileSoul, join(profileDir, 'SOUL.md'));
+  return profileDir;
+}
 
 function sandboxProfile(auth, home, workdir) {
   const safe = realpathSync(home);
@@ -209,19 +232,17 @@ function sandboxProfile(auth, home, workdir) {
 
 export function preflightHermesIsolation(auth) {
   assertHermesAuthorization(auth);
-  // The execution home must satisfy the same scope guard used after the
-  // economic claim; probing only a fresh tmpdir scratch would miss this.
-  if (!realpathSync(auth.homeRoot).startsWith(realpathSync(tmpdir()) + '/'))
-    throw Error('HERMES_HOME_SCOPE');
-  const scratch = mkdtempSync(join(tmpdir(), 'dd01-hermes-e7-'));
+  const homeRoot = assertHermesHomeRoot(auth);
+  // Probe under the actual execution root with the same profile layout, cwd,
+  // environment and jail constructor; never create the operation's real home.
+  const scratch = mkdtempSync(join(homeRoot, 'dd01-hermes-e7-'));
   try {
+    chmodSync(scratch, 0o700);
     const work = join(scratch, 'work');
     mkdirSync(work, { mode: 0o700 });
+    installHermesProfile(auth, scratch);
     const profile = sandboxProfile(auth, scratch, work);
-    const env = { HOME: scratch, HERMES_HOME: scratch,
-      PATH: '/usr/local/bin:/usr/bin:/bin', LANG: 'en_US.UTF-8',
-      OLLAMA_HOST: 'http://127.0.0.1:11434',
-      NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' };
+    const env = hermesEnv(scratch);
     const privatePath = join(auth.dispatchDir,
       existsSync(join(auth.dispatchDir, 'daily-dispatch.json'))
         ? 'daily-dispatch.json' : 'fixture.json');
@@ -236,10 +257,18 @@ export function preflightHermesIsolation(auth) {
     if (privateProbe.error || privateProbe.signal || privateProbe.status !== 1 ||
         privateProbe.stdout || !/Operation not permitted|Permission denied/.test(privateProbe.stderr ?? ''))
       throw Error('HERMES_PROBE_INDETERMINATE');
-    const cli = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, auth.hermesBin, '--version'],
+    const cli = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, auth.hermesBin,
+      '-p', auth.profile, '--version'],
       { cwd: work, env, encoding: 'utf8', timeout: 10000, maxBuffer: 16384 });
     if (cli.status !== 0 || !/^Hermes Agent /m.test(cli.stdout ?? ''))
       throw Error('HERMES_SANDBOX_BOOT_UNVERIFIED');
+    const help = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, auth.hermesBin,
+      '-p', auth.profile, 'chat', '--help'],
+    { cwd: work, env, encoding: 'utf8', timeout: 10000, maxBuffer: 16384 });
+    if (help.status !== 0 || ['--oneshot', '--query-file', '--max-turns', '--in',
+      '--provider', '--model']
+      .some(flag => !help.stdout?.includes(flag)))
+      throw Error('HERMES_CHAT_INTERFACE_UNVERIFIED');
     const model = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/usr/bin/curl',
       '-q', '-fsS', '--noproxy', '*', '--max-time', '3',
       'http://127.0.0.1:11434/api/tags'],
@@ -247,6 +276,11 @@ export function preflightHermesIsolation(auth) {
     if (model.status !== 0 || !JSON.parse(model.stdout).models?.some(x => x.name === auth.model))
       throw Error('HERMES_LOCAL_MODEL_UNAVAILABLE');
     return { profileSha256: sha256(profile), cliVersion: cli.stdout.trim().split('\n')[0],
+      cliHelpVerified: true, homeRootSha256: sha256(homeRoot),
+      profileConfigSha256: hashFile(auth.profileConfig),
+      // This installed CLI sends chat through a gateway WebSocket. Help and
+      // loopback model probes do not prove that gateway stays inside this jail.
+      gatewayRouteVerified: false,
       provider: auth.provider, model: auth.model };
   } finally { rmSync(scratch, { recursive: true, force: true }); }
 }
@@ -308,6 +342,7 @@ export function assertHermesDailyScope(auth, receipt, intent, daily) {
 
 export function prepareHermesInvocation(auth, options = {}) {
   assertHermesAuthorization(auth, Date.now(), { skipFingerprint: options.skipFingerprint === true });
+  assertHermesHomeRoot(auth);
   const requestText = options.requestText ?? auth.requestText;
   if (sha256(requestText) !== auth.requestTextSha256) throw Error('REQUEST_TEXT_MISMATCH');
 
@@ -320,17 +355,12 @@ export function prepareHermesInvocation(auth, options = {}) {
   mkdirSync(workdir, { recursive: true, mode: 0o700 });
   chmodSync(workdir, 0o700);
   chmodSync(home, 0o700);
-  const profileDir = join(home, 'profiles', auth.profile);
-  mkdirSync(profileDir, { recursive: true, mode: 0o700 });
-  copyFileSync(auth.profileConfig, join(profileDir, 'config.yaml'));
-  copyFileSync(auth.profileSoul, join(profileDir, 'SOUL.md'));
+  const profileDir = installHermesProfile(auth, home);
   writeFileSync(queryFile, requestText, { mode: 0o600 });
   const profile = sandboxProfile(auth, home, workdir);
   return {
     home, profileDir, workdir, queryFile, args, profile,
-    env: { HOME: home, HERMES_HOME: home, PATH: '/usr/local/bin:/usr/bin:/bin',
-      OLLAMA_HOST: 'http://127.0.0.1:11434', NO_PROXY: '127.0.0.1,localhost',
-      no_proxy: '127.0.0.1,localhost', LANG: 'en_US.UTF-8' }, commandFingerprint,
+    env: hermesEnv(home), commandFingerprint,
   };
 }
 
