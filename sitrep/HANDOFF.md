@@ -1081,3 +1081,8 @@ Four #8238668733 points corrected: attemptId dispatch/Journal with original pres
 ## Next action — 31/12/2026 (after 1aedb30)
 
 Candidate `1aedb3034ba03f7506c62e0d6bf1b98d4bca024e` on Astra `8f059a9`: execution-pre order fixed with stubbed-executor focal test; authorizationId-bound claims/legacy 74 excluded; missing claim fail-closed; attach/inert under lease; discovery/execution result attempt validation; resultStatus only current. Tests 7/7. No inference/retry/new budget/reset/merge/deploy/gate/prod/cost. Next exact action: GPT/Sol review/merge candidate, then future separately authorized activation with E7/E8; no autonomous wake.
+
+
+## Next action — 31/12/2026 (after ce69486)
+
+Candidate `ce694861235b068d3e37457e26a5b3060a4665f5` on Astra `8f059a9`: canonical authorizationId (evidence/mandate/participant/cost; legacy 74 consumed for old auth, excluded for new), inertUncertain atomic under shared lease (archive/uncertain/archived, detach active, preserve claims/Journal), correct uncertain level, new explicit source selectable, supervisor result statuses. Tests 9/9. No inference/retry/new budget/reset/merge/deploy/gate/prod/cost. Next exact action: GPT/Sol final review/merge, then future distinct authorization + E7/E8; no autonomous wake.

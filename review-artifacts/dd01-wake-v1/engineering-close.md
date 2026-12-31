@@ -136,3 +136,10 @@ Start from `review-artifacts/dd01-wake-v1/manifest.json` and `artifact-verificat
 - `execution-pre.json` gravado após `profile`/`meta` e antes do stub/real executor; focal test 4/4 com stub JSONL e sem inferência. 7/7 testes focais PASS em `1aedb30`.
 - Reservas/claims vinculados a `authorizationId` derivado de mandate/participant/additionalCost/evidence/expiresAt (fingerprint excluído); mudança de fingerprint mantém a autorização; autorização distinta é contada separadamente; legado 74 sem authId permanece preservado e fora da contagem; claim ausente é fail-closed (`CLAIM_MISSING`); `DAILY_ACTIVE_ATTACHED` sob lease; `DAILY_ACTIVE_INERT` sob lock do supervisor sem apagar claims/Journal.
 - Resultados discovery/execução validam attemptId; resultado ausente/antigo/divergente não conclui; `resultStatus` só com attempt atual. 74 segue preservada/inerte. Sem inferência/retry/novo budget/reset de contadores/merge/deploy/gate/prod/cost. Próximo ato: GPT/Sol review/merge `1aedb30`; futura autorização distinta + E7/E8; não é wake autônomo.
+
+
+## 19. Contrarrevisão #8238994264 — autorização canônica e inerte (31/12)
+
+- `authorizationId` agora é derivado de mandate/participante/custo + ID de evidência (`#...`), excluindo expiry/fingerprint/texto; valor declarado, se existir, é comparado ao derivado (não tautológico). Legado 74 sem authId conta como consumido da autorização antiga #8237940715; autorização nova com evidência distinta não conta. Teste 7 PASS.
+- `inertUncertain` arquiva a tentativa, preserva claim/Journal/exclusão, desanexa apenas active e mantém uncertain/archived/attempts sob `store.lease()`; dispatch usa `prior.uncertain`/`archived` (nível correto) e permite nova fonte explicitamente autorizada sem reabrir 74. Teste 8 PASS. Supervisor usa `DAILY_ACTIVE_INERT` via lease e mapeia ERROR/DISCOVERED/RESULT_RECORDED/TICK_FINISHED sem confundir realização.
+- Candidata `ce694861235b068d3e37457e26a5b3060a4665f5` sobre `8f059a9`; 9/9 testes focais PASS. Sem inferência/retry/novo budget/reset/merge/deploy/gate/prod/cost; 74 preservada. Próximo ato: GPT/Sol contrarrevisão/merge; futura autorização distinta + E7/E8; não é wake autônomo.
