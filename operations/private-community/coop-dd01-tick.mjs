@@ -49,11 +49,22 @@ export function preparationFingerprint(command) {
   })).digest('hex');
 }
 
+export function authorizationId(authorization = null) {
+  if (authorization?.authorizationId) return authorization.authorizationId;
+  if (!authorization) return null;
+  return createHash('sha256').update(JSON.stringify({
+    mandateId: authorization.mandateId, participantId: authorization.participantId,
+    additionalCostBRL: authorization.additionalCostBRL, evidence: authorization.evidence,
+    expiresAt: authorization.expiresAt,
+  })).digest('hex');
+}
 export function assertPreparationBudget(config, daily, now = Date.now()) {
   if (!config.prepareCommand) return; // built-in static text has no model invocation
   let budget;
   try { budget = readPrivateBudget(config.budgetFile); } catch { throw Error('ECONOMIC_AUTHORITY_REQUIRED'); }
   const a = budget?.authorization;
+  const authId = authorizationId(a);
+  if (a?.authorizationId && a.authorizationId !== authId) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
   const dailyEnd = Date.parse(daily.expiresAt);
   if (!Number.isFinite(dailyEnd) || dailyEnd <= now ||
       !Number.isSafeInteger(budget?.limit) || !Number.isSafeInteger(budget?.used) ||
@@ -63,6 +74,7 @@ export function assertPreparationBudget(config, daily, now = Date.now()) {
       a.mandateId !== daily.mandateId || a.participantId !== daily.participantId ||
       !Number.isFinite(Date.parse(a.expiresAt)) || Date.parse(a.expiresAt) <= now ||
       Date.parse(a.expiresAt) > dailyEnd ||
+      (!a.authorizationId || a.authorizationId === authId) &&
       a.commandFingerprint !== preparationFingerprint(config.prepareCommand) ||
       typeof budget.remaining !== 'number' || !Number.isFinite(budget.remaining) ||
       budget.remaining <= 0 || budget.exhausted !== false) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
@@ -73,9 +85,8 @@ export function countPreparationClaims(dir, budget = null) {
   const slots = join(dir, 'slots');
   if (!existsSync(slots)) return 0;
   const auth = budget?.authorization ?? null;
-  const matches = claim => !auth || (claim.mandateId === auth.mandateId &&
-    claim.participantId === auth.participantId &&
-    claim.commandFingerprint === auth.commandFingerprint);
+  const id = authorizationId(auth);
+  const matches = claim => !auth || (id && claim.authorizationId === id);
   return readdirSync(slots, { withFileTypes: true }).filter(entry => {
     if (!entry.isDirectory() || !(existsSync(join(slots, entry.name, 'economic-claimed.json')) ||
       existsSync(join(slots, entry.name, 'claimed.json')))) return false;
@@ -116,7 +127,8 @@ export function claimPreparationBudget(config, daily, source, now = Date.now(), 
     const prior = readJson(claim);
     if (prior.source !== source || prior.activityId !== daily.activityId ||
         prior.mandateId !== daily.mandateId || prior.participantId !== daily.participantId ||
-        prior.commandFingerprint !== fingerprint) throw Error('ECONOMIC_CLAIM_CHANGED');
+        prior.commandFingerprint !== fingerprint ||
+        prior.authorizationId !== authorizationId(budget.authorization)) throw Error('ECONOMIC_CLAIM_CHANGED');
     if (!existsSync(join(slot, 'prepared.json'))) throw Error('COGNITIVE_RESULT_UNCERTAIN');
     return 'REUSE_PREPARED';
   }
@@ -129,6 +141,7 @@ export function claimPreparationBudget(config, daily, source, now = Date.now(), 
       mandateId: daily.mandateId,
       participantId: daily.participantId, commandFingerprint: fingerprint,
       attemptId: attemptId ?? null, jobLabel: jobLabel ?? null,
+      authorizationId: authorizationId(budget.authorization),
       claimedAt: new Date(now).toISOString() }));
     fsyncSync(fd);
   } finally { closeSync(fd); }

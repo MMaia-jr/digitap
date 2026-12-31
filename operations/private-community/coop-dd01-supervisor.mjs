@@ -120,6 +120,10 @@ export function supervise(configPath, now = Date.now()) {
       existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json'));
     if ((claimed || state.dailyDispatch?.active) &&
         slotUncertain(dir, activeSource, state.dailyDispatch?.completed)) {
+      store.commit({ ...state, dailyDispatch: { ...state.dailyDispatch,
+        uncertain: { ...(state.dailyDispatch.uncertain ?? {}),
+          [activeSource]: { attemptId, reason: 'CLAIM_UNCERTAIN', at: startedAt } } } },
+        'DAILY_ACTIVE_INERT');
       status = 'DORMANT_UNCERTAIN';
     } else {
       status = supervisorDecision({ now, daily, budget,
@@ -147,7 +151,7 @@ export function supervise(configPath, now = Date.now()) {
       else {
         const resultPath = privateJson(config.tickConfigPath).resultFile;
         const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
-        if (result?.attemptId && result.attemptId !== attemptId) status = 'DORMANT_UNCERTAIN';
+        if (!result?.attemptId || result.attemptId !== attemptId) status = 'DORMANT_UNCERTAIN';
         else if (result?.status === 'TICK_UNCERTAIN') status = 'DORMANT_UNCERTAIN';
         else status = 'TICK_FINISHED';
       }
@@ -163,15 +167,20 @@ export function supervise(configPath, now = Date.now()) {
           DIGITAP_SUPERVISOR_PID: String(supervisorPid),
           DIGITAP_SUPERVISOR_PPID: String(supervisorPpid),
           DIGITAP_JOB_LABEL: config.label } });
-      if (tick.status === 0) status = 'DISCOVERY_FINISHED';
-      else status = 'DORMANT_DISCOVERY_UNCERTAIN';
+      if (tick.status === 0) {
+        const resultPath = privateJson(config.tickConfigPath).resultFile;
+        const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
+        if (!result?.attemptId || result.attemptId !== attemptId) status = 'DORMANT_DISCOVERY_UNCERTAIN';
+        else if (result?.status === 'TICK_UNCERTAIN') status = 'DORMANT_UNCERTAIN';
+        else status = 'DISCOVERY_FINISHED';
+      } else status = 'DORMANT_DISCOVERY_UNCERTAIN';
     }
+    const resultPath = privateJson(config.tickConfigPath).resultFile;
+    const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
     record(config.statusFile, status, {
       attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
       pidSource: 'observed', jobLabelSource: 'supervisor-config', launchdVerified: false,
-      resultStatus: existsSync(privateJson(config.tickConfigPath).resultFile)
-        ? JSON.parse(readFileSync(privateJson(config.tickConfigPath).resultFile, 'utf8')).status ?? null
-        : null,
+      resultStatus: result?.attemptId === attemptId ? result.status ?? null : null,
     });
   } finally { unlock(); }
   if (status === 'MANDATE_EXPIRED') {

@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync, existsSync, readFileSync } from 'node:fs';
 const scratch = '/private/tmp';
 import { join } from 'node:path';
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
+import { countPreparationClaims, authorizationId } from '../../operations/private-community/coop-dd01-tick.mjs';
+import { prepareLocalCodexDaily, isolatedInference } from '../../operations/private-community/run-local-codex.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
 const source = '74cbca06-0449-4b28-83a4-af7c5fbac79a';
@@ -97,6 +99,92 @@ test('prepared receipt from another attempt is not associated to the new attempt
     allowedSourceId: source, attemptId: '22222222-2222-4222-8222-222222222222',
   });
   assert.equal(result.status, 'ATTEMPT_MISMATCH');
+  assert.equal(spawned, false);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('execution-pre is written after profile/meta and before a stubbed executor', async () => {
+  const dir = mkdtempSync(join('/private/tmp', 'dd01-pre-'));
+  chmodSync(dir, 0o700);
+  const daily = {
+    version: 1, origin: 'https://beta-homolog.digitap.com.br',
+    activityId: 'ed8d9475-d908-439f-8c6f-e36050a6c2b5',
+    projectId: 'ce757e3a-2237-4915-90ce-b852fc395160',
+    groupId: 'da83eb2d-1a0c-4c8f-9a98-1d0f666dbabb',
+    mandateId: 'e9eabc50-1092-47b9-ae6a-f78e716c6eb8',
+    participantId: 'd4a21c1d-b8db-47cd-82c9-3eadffea756a',
+    agent: 'Codex', purpose: 'responder', commit: 'a'.repeat(40),
+    externalInferenceAuthorized: true, inferenceMode: 'ollama-local',
+    model: 'qwen2.5-coder:3b', startsAt: '2026-12-30T22:35:21.000Z',
+    expiresAt: '2026-12-31T21:05:19.000Z', consentDecidedAt: '2026-12-30T21:05:19.000Z',
+  };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(daily), { mode: 0o600 });
+  mkdirSync(join(dir, 'slots'), { mode: 0o700 });
+  mkdirSync(join(dir, 'slots', '74cbca06-0449-4b28-83a4-af7c5fbac79a'), { mode: 0o700 });
+  const order = [];
+  const deadline = Date.now() + 3600000;
+  const text = isolatedInference({ id: '74cbca06-0449-4b28-83a4-af7c5fbac79a', text: 'stub request' }, dir, false, deadline, {
+    profile: '(version 1) (allow default)',
+    modelReady: () => true,
+    codexVersion: 'stub',
+    executor: () => {
+      order.push(['pre', existsSync(join(dir, 'slots', '74cbca06-0449-4b28-83a4-af7c5fbac79a', 'execution-pre.json'))]);
+      return { status: 0, stdout: [
+        { type: 'thread.started', thread_id: 'thread-stub' },
+        { type: 'item.completed', item: { type: 'agent_message', text: 'stub answer' } },
+        { type: 'turn.completed', usage: null },
+      ].map(JSON.stringify).join('\n') + '\n', stderr: '' };
+    },
+  });
+  order.push(['after', existsSync(join(dir, 'slots', '74cbca06-0449-4b28-83a4-af7c5fbac79a', 'execution-pre.json'))]);
+  assert.deepEqual(order, [['pre', true], ['after', true]]);
+  assert.match(text, /stub answer/);
+  const pre = JSON.parse(readFileSync(join(dir, 'slots', '74cbca06-0449-4b28-83a4-af7c5fbac79a', 'execution-pre.json'), 'utf8'));
+  assert.equal(pre.profileSha256.length, 64);
+  assert.ok(pre.profile.includes('allow default'));
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('claims are counted only by authorization id; legacy 74 is excluded', () => {
+  const dir = mkdtempSync(join('/private/tmp', 'dd01-auth-'));
+  chmodSync(dir, 0o700);
+  const slots = join(dir, 'slots'); mkdirSync(slots, { mode: 0o700 });
+  const base = { source: '74cbca06-0449-4b28-83a4-af7c5fbac79a',
+    activityId: 'ed8d9475-d908-439f-8c6f-e36050a6c2b5',
+    mandateId: 'e9eabc50-1092-47b9-ae6a-f78e716c6eb8',
+    participantId: 'd4a21c1d-b8db-47cd-82c9-3eadffea756a',
+    commandFingerprint: 'f1'.repeat(32) };
+  const auth1 = { mandateId: base.mandateId, participantId: base.participantId,
+    additionalCostBRL: 0, evidence: 'Marcos #8237940715', expiresAt: '2026-12-31T00:25:29Z',
+    commandFingerprint: 'f1'.repeat(32) };
+  const id1 = authorizationId(auth1);
+  const a1 = { ...base, authorizationId: id1 };
+  const a2 = { ...base, source: '99999999-9999-4999-8999-999999999999',
+    authorizationId: authorizationId({ ...auth1, mandateId: 'other' }) };
+  const legacy = { ...base, source: '88888888-8888-4888-8888-888888888888' };
+  for (const [name, claim] of Object.entries({ a1, a2, legacy })) {
+    const slot = join(slots, name); mkdirSync(slot, { mode: 0o700 });
+    writeFileSync(join(slot, 'claimed.json'), JSON.stringify(claim), { mode: 0o600 });
+  }
+  assert.equal(countPreparationClaims(dir, { authorization: auth1 }), 1);
+  assert.equal(countPreparationClaims(dir, { authorization: { ...auth1, commandFingerprint: 'f2'.repeat(32) } }), 1);
+  assert.equal(countPreparationClaims(dir, { authorization: { ...auth1, mandateId: 'other' } }), 1);
+  assert.equal(countPreparationClaims(dir, { authorization: { ...auth1, mandateId: 'never' } }), 0);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('missing claimed.json with economic claim is fail-closed, not an ENOENT', async () => {
+  const { dir } = setup({}, '44444444-4444-4444-8444-444444444444', null);
+  rmSync(join(dir, 'slots', source, 'claimed.json'));
+  let spawned = false;
+  const result = await dispatchDailyBeta(dir, {
+    client: client(grant([{ id: source, createdAt: '2026-12-30T22:00:00.000Z' }])),
+    prepare: () => { spawned = true; throw Error('UNEXPECTED_PREPARE'); },
+    now: () => Date.parse('2026-12-30T23:00:00.000Z'),
+    allowedSourceId: source, attemptId: '44444444-4444-4444-8444-444444444444',
+    discoverOnly: true,
+  });
+  assert.equal(result.status, 'DISCOVERED');
   assert.equal(spawned, false);
   rmSync(dir, { recursive: true, force: true });
 });

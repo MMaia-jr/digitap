@@ -159,7 +159,16 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
       if (excluded[selected.source]) return { status: 'TASK_EXCLUDED' };
       if (config.consentDecidedAt && Date.parse(selectedTask.createdAt) < Date.parse(config.consentDecidedAt))
         return { status: 'TARGET_OUTSIDE_CONSENT' };
-      selected = { ...selected, attemptId: attemptId ?? selected.attemptId ?? null };
+      if (prior.dailyDispatch?.uncertain?.[selected.source])
+        return { status: 'TICK_UNCERTAIN', reason: 'ACTIVE_INERT', source: selected.source, attemptId: attemptId ?? null };
+      const original = selected.attemptId ?? attemptId ?? null;
+      const orchestration = attemptId ?? selected.orchestrationAttemptId ?? null;
+      const attached = { ...selected, attemptId: original, orchestrationAttemptId: orchestration };
+      if (attached.attemptId !== selected.attemptId || attached.orchestrationAttemptId !== selected.orchestrationAttemptId) {
+        store.commit({ ...state, dailyDispatch: { ...state.dailyDispatch, active: attached } },
+          'DAILY_ACTIVE_ATTACHED');
+        selected = attached;
+      }
     }
     if (!selected) {
       const candidates = allowedSourceId
@@ -190,7 +199,10 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
     if (p.attemptId && !allowedAttempts.has(p.attemptId)) return { status: 'ATTEMPT_MISMATCH', source: selected.source, attemptId: p.attemptId };
   }
   if (claim) {
-    const c = readJson(join(slot, 'claimed.json'));
+    const claimPath = existsSync(join(slot, 'economic-claimed.json'))
+      ? join(slot, 'economic-claimed.json') : join(slot, 'claimed.json');
+    if (!existsSync(claimPath)) return { status: 'TICK_UNCERTAIN', reason: 'CLAIM_MISSING', source: selected.source, attemptId: attemptId ?? null };
+    const c = readJson(claimPath);
     if (c?.attemptId && !allowedAttempts.has(c.attemptId)) return { status: 'ATTEMPT_MISMATCH', source: selected.source, attemptId: c.attemptId };
   }
   if (observation) {
@@ -199,16 +211,6 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
   }
   if ((claim || observation) && !prepared && !completed[selected.source])
     return { status: 'TICK_UNCERTAIN', reason: 'CLAIM_UNCERTAIN', source: selected.source, attemptId: attemptId ?? null };
-  if (prior?.active) {
-    const original = prior.active.attemptId ?? attemptId ?? null;
-    const orchestration = attemptId ?? prior.active.orchestrationAttemptId ?? null;
-    const next = { ...prior.active, attemptId: original, orchestrationAttemptId: orchestration };
-    if (next.attemptId !== prior.active.attemptId || next.orchestrationAttemptId !== prior.active.orchestrationAttemptId) {
-      store.commit({ ...state, dailyDispatch: { ...state.dailyDispatch, active: next } },
-        'DAILY_ACTIVE_ATTACHED');
-      selected = next;
-    }
-  }
   if (discoverOnly) {
     return { status: 'DISCOVERED', source: selected.source, binding, active: selected, entryId: null };
   }
