@@ -2,6 +2,8 @@
 
 Documento paralelo à emancipação técnica. Não altera `sitrep/HANDOFF.md` do `main`.
 
+> **Escopo:** este DAG cobre APENAS o caminho de preflight/descoberta. O caminho completo de execução (prepare, claim, comando, observação, advanceNativeCooperation) está FORA DE ESCOPO por design, porque inclui inferência (`run-local-codex.mjs: 184+/296/300`), que está atualmente proibida. A extensão do DAG ao caminho completo é Fase 3, condicionada a autorização de inferência.
+
 ## a) Estado atual (F)
 
 - **PR #53:** `ready for review`, `isDraft: false`, `state: OPEN`, `mergedAt: null`, `reviewDecision` vazio (sem aprovação automática), `mergeStateStatus: UNSTABLE` (não mesclado). Commit base: `6e45fb0658d4e30aa40e2ca97efb420b58649b25`; commit anterior do HANDOFF: `ce06a0e9d91bd6a3fefd0d15ab68dc4150bbd81d`; este HANDOFF é commit posterior. Título atualizado: `docs: preservation receipts and A2 config`. Link: https://github.com/MMaia-jr/digitap/pull/53
