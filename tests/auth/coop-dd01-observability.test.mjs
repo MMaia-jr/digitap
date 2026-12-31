@@ -7,7 +7,7 @@ import { dispatchDailyBeta } from '../../operations/private-community/coop46-dis
 import { inertUncertain } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { countPreparationClaims, authorizationId } from '../../operations/private-community/coop-dd01-tick.mjs';
 import { prepareLocalCodexDaily, isolatedInference, ollamaDirectPayload, ollamaContextBudget } from '../../operations/private-community/run-local-codex.mjs';
-import { supervise } from '../../operations/private-community/coop-dd01-supervisor.mjs';
+import { supervise, supervisorDecision } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 import { StateStore, digest } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
 const source = '74cbca06-0449-4b28-83a4-af7c5fbac79a';
@@ -341,6 +341,37 @@ test('inert detaches 74 and a new explicitly allowed source can be selected', as
   assert.equal(active.source, newSource);
   assert.equal(store.read().dailyDispatch.uncertain[source].attemptId, 'old-attempt-id');
   assert.ok(store.read().dailyDispatch.archived[source]);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('unfixed discovery selects only a new eligible source and remains inert without budget', async () => {
+  const newSource = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const { dir, daily } = setup({ expectedSourceId: undefined }, null, null);
+  inertUncertain(dir, source, 'old-attempt-id', 'CLAIM_UNCERTAIN');
+  const store = new StateStore(join(dir, 'journal'));
+  const now = Date.parse('2026-12-30T23:00:00.000Z');
+  assert.equal(supervisorDecision({ now, daily, budget: null, state: store.read(),
+    claimed: false, executorQualified: false, discoveryQualified: true }), 'DISCOVER_ONLY');
+  let lists = 0, prepares = 0, operations = 0;
+  const result = await dispatchDailyBeta(dir, {
+    client: { async list() { lists++; return grant([
+      { id: source, createdAt: '2026-12-30T22:00:00.000Z' },
+      { id: newSource, createdAt: '2026-12-30T22:10:00.000Z' }]); },
+    async operate() { operations++; throw Error('UNEXPECTED_OPERATE'); } },
+    prepare: () => { prepares++; throw Error('UNEXPECTED_PREPARE'); },
+    now: () => now, discoverOnly: true, attemptId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+  });
+  assert.equal(result.status, 'DISCOVERED');
+  assert.equal(result.source, newSource);
+  assert.equal(lists, 1);
+  assert.equal(prepares, 0);
+  assert.equal(operations, 0);
+  const state = store.read();
+  assert.equal(state.dailyDispatch.active.source, newSource);
+  assert.equal(state.dailyDispatch.archived[source].attemptId, 'old-attempt-id');
+  assert.equal(existsSync(join(dir, 'slots', newSource, 'economic-claimed.json')), false);
+  assert.equal(supervisorDecision({ now, daily, budget: null, state,
+    claimed: false, executorQualified: false, discoveryQualified: true }), 'DORMANT_RESERVED');
   rmSync(dir, { recursive: true, force: true });
 });
 

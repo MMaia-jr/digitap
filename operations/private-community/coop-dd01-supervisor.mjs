@@ -57,8 +57,10 @@ function privateJson(path) {
   return JSON.parse(readFileSync(path, 'utf8'));
 }
 
-export function supervisorDecision({ now, daily, budget, state, claimed, executorQualified }) {
+export function supervisorDecision({ now, daily, budget, state, claimed, executorQualified, discoveryQualified = false }) {
+  const start = Date.parse(daily?.startsAt);
   const expiry = Date.parse(daily?.expiresAt);
+  if (!Number.isSafeInteger(start) || now < start) return 'MANDATE_NOT_STARTED';
   if (!Number.isSafeInteger(expiry) || now >= expiry) return 'MANDATE_EXPIRED';
   if (state.paused || state.dailyDispatch?.terminalStatus || state.dailyDispatch?.authorityDenied)
     return 'DORMANT_TERMINAL';
@@ -71,6 +73,9 @@ export function supervisorDecision({ now, daily, budget, state, claimed, executo
     if (budgetReady && executorReady) return 'READY_RESERVED';
     return 'DORMANT_RESERVED';
   }
+  // Discovery only lists under the daily mandate and persists a source selection.
+  // A separate later tick must pass economic and executor gates before preparation.
+  if (discoveryQualified) return 'DISCOVER_ONLY';
   if (!budgetReady) return 'DORMANT_NO_BUDGET';
   if (Object.keys(state.cognitiveActivations ?? {}).length >= budget.remaining ||
       (state.preparationClaims ?? 0) >= budget.remaining)
@@ -101,8 +106,10 @@ export function supervise(configPath, now = Date.now()) {
     isAbsolute(config.statusFile) && typeof config.label === 'string' &&
     /^br\.digitap\.astra-dd01-[a-z0-9-]+$/.test(config.label), 'SUPERVISOR_SCOPE');
   const daily = privateJson(config.dailyDispatchPath);
+  const tickConfig = privateJson(config.tickConfigPath);
   need((uuid.test(daily.expectedSourceId) ||
     (daily.expectedSourceId === undefined &&
+      config.discoveryQualified === true && tickConfig.allowedSourceId === undefined &&
       Number.isSafeInteger(Date.parse(daily.consentDecidedAt)))) &&
     dirname(config.dailyDispatchPath) === dirname(config.statusFile), 'SUPERVISOR_SOURCE');
   const dir = dirname(config.dailyDispatchPath);
@@ -119,7 +126,7 @@ export function supervise(configPath, now = Date.now()) {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
     workKey = digest([daily.mandateId, daily.expectedSourceId ?? null,
       daily.expiresAt, budget?.authorization?.evidence ?? null,
-      budget?.remaining ?? null, config.executorQualified]);
+      budget?.remaining ?? null, config.executorQualified, config.discoveryQualified === true]);
     const state = store.read();
     const activeSource = state.dailyDispatch?.active?.source ?? daily.expectedSourceId;
     const claimed = daily.expectedSourceId !== undefined &&
@@ -138,9 +145,9 @@ export function supervise(configPath, now = Date.now()) {
       status = supervisorDecision({ now, daily, budget,
         state: { ...state, preparationClaims: countPreparationClaims(dir, budget) },
         executorQualified: config.executorQualified,
-        claimed });
+        discoveryQualified: config.discoveryQualified === true, claimed });
     }
-    if ((status === 'READY' || status === 'READY_RESERVED') &&
+    if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY'].includes(status) &&
         priorStatus?.workKey === workKey &&
         ['DORMANT_NO_WORK', 'DORMANT_DISCOVERY_UNCERTAIN'].includes(priorStatus.status) &&
         Date.parse(priorStatus.retryAfter) > now) {
@@ -152,10 +159,11 @@ export function supervise(configPath, now = Date.now()) {
       try { assertPreparationBudget(privateJson(config.tickConfigPath), daily, now); }
       catch { status = 'DORMANT_NO_BUDGET'; }
     }
-    if (status === 'READY' || status === 'READY_RESERVED') {
+    if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY'].includes(status)) {
       const tick = spawnSync('/usr/local/bin/node', [
         new URL('./coop-dd01-tick.mjs', import.meta.url).pathname,
         '--config', config.tickConfigPath,
+        ...(status === 'DISCOVER_ONLY' ? ['--discover-only'] : []),
         '--attempt-id', attemptId,
         '--supervisor-pid', String(supervisorPid),
         '--supervisor-ppid', String(supervisorPpid),
@@ -173,6 +181,7 @@ export function supervise(configPath, now = Date.now()) {
           status = 'DORMANT_DISCOVERY_UNCERTAIN';
         else if (result?.status === 'TICK_UNCERTAIN' || result?.status === 'ERROR') status = 'DORMANT_UNCERTAIN';
         else if (result?.status === 'DISCOVERED') status = 'DISCOVERY_FINISHED';
+        else if (result?.status === 'AUTHORITY_DENIED') status = 'DORMANT_TERMINAL';
         else if (result?.status === 'RESULT_RECORDED') status = 'TICK_FINISHED';
         else if (result?.status === 'NO_ELIGIBLE_TASK' || result?.status === 'TARGET_NOT_ELIGIBLE')
           status = 'DORMANT_NO_WORK';
