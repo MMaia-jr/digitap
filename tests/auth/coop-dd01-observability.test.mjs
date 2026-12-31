@@ -6,8 +6,9 @@ import { join } from 'node:path';
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { inertUncertain } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { countPreparationClaims, authorizationId } from '../../operations/private-community/coop-dd01-tick.mjs';
-import { prepareLocalCodexDaily, isolatedInference } from '../../operations/private-community/run-local-codex.mjs';
-import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
+import { prepareLocalCodexDaily, isolatedInference, ollamaDirectPayload } from '../../operations/private-community/run-local-codex.mjs';
+import { supervise } from '../../operations/private-community/coop-dd01-supervisor.mjs';
+import { StateStore, digest } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
 const source = '74cbca06-0449-4b28-83a4-af7c5fbac79a';
 const other = '99999999-9999-4999-8999-999999999999';
@@ -144,6 +145,97 @@ test('execution-pre is written after profile/meta and before a stubbed executor'
   assert.equal(pre.profileSha256.length, 64);
   assert.ok(pre.profile.includes('allow default'));
   rmSync(dir, { recursive: true, force: true });
+});
+
+test('short Ollama path preserves provenance without invoking a model in qualification', () => {
+  const dir = mkdtempSync(join('/private/tmp', 'dd01-direct-'));
+  chmodSync(dir, 0o700);
+  const slot = join(dir, 'slots', source);
+  mkdirSync(slot, { recursive: true, mode: 0o700 });
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify({
+    inferenceMode: 'ollama-direct', model: 'qwen2.5-coder:3b',
+  }), { mode: 0o600 });
+  try {
+    const request = { id: source, text: 'Revisar uma frase do Cartão Vivo.' };
+    const payload = JSON.parse(ollamaDirectPayload(request, 'qwen2.5-coder:3b'));
+    assert.equal(payload.prompt, request.text);
+    assert.equal(payload.stream, false);
+    assert.equal(payload.options.num_ctx, 4096);
+    assert.ok(JSON.stringify(payload).length < 600);
+    assert.throws(() => ollamaDirectPayload({ text: 'x'.repeat(3001) }, 'qwen2.5-coder:3b'),
+      /LOCAL_PROMPT_SCOPE/);
+    const answer = isolatedInference(request, dir, false, Date.now() + 90000, {
+      profile: '(version 1) (allow default)', modelReady: () => true,
+      executor: () => ({ status: 0, stdout: JSON.stringify({
+        model: 'qwen2.5-coder:3b', done: true, response: 'Resultado sintético.',
+        prompt_eval_count: 80, eval_count: 12,
+      }), stderr: '' }),
+    });
+    assert.equal(answer, 'Resultado sintético.');
+    const observed = JSON.parse(readFileSync(join(slot, 'execution-observation.json'), 'utf8'));
+    assert.equal(observed.executor, 'Ollama local via Codex runner');
+    assert.equal(observed.completed, true);
+    assert.equal(observed.promptEvalCount, 80);
+    assert.equal(observed.codexVersion, null);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('uncertain claim is archived once and supervisor stays inert across restart', () => {
+  const { dir } = setup({}, null, 'original-attempt-id');
+  const statusFile = join(dir, 'supervisor-status.json');
+  const tickConfigPath = join(dir, 'tick.json');
+  const configPath = join(dir, 'supervisor.json');
+  writeFileSync(tickConfigPath, JSON.stringify({ resultFile: join(dir, 'tick-result.json') }), { mode: 0o600 });
+  writeFileSync(configPath, JSON.stringify({ version: 1,
+    label: 'br.digitap.astra-dd01-test', dailyDispatchPath: join(dir, 'daily-dispatch.json'),
+    tickConfigPath, budgetFile: join(dir, 'missing-budget.json'), statusFile,
+    executorQualified: false }), { mode: 0o600 });
+  const now = Date.parse('2026-12-30T23:00:00.000Z');
+  assert.equal(supervise(configPath, now), 'DORMANT_UNCERTAIN');
+  const journal = new StateStore(join(dir, 'journal'));
+  const first = journal.read();
+  assert.equal(first.dailyDispatch.active, null);
+  assert.ok(first.dailyDispatch.archived[source]);
+  assert.equal(first.dailyDispatch.archived[source].attemptId, 'original-attempt-id');
+  assert.equal(supervise(configPath, now + 1000), 'DORMANT_UNCERTAIN');
+  assert.equal(journal.read().seq, first.seq);
+  assert.equal(supervise(configPath, Date.parse(end) + 1000), 'MANDATE_EXPIRED');
+  assert.equal(journal.read().seq, first.seq);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('supervisor retains schedule without mandate or budget and honors progressive idle wait', () => {
+  const dir = mkdtempSync(join('/private/tmp', 'dd01-idle-'));
+  chmodSync(dir, 0o700);
+  const daily = { ...base, expectedSourceId: undefined,
+    expiresAt: new Date(Date.now() + 3600000).toISOString() };
+  const dailyDispatchPath = join(dir, 'daily-dispatch.json');
+  const tickConfigPath = join(dir, 'tick.json');
+  const budgetFile = join(dir, 'budget.json');
+  const statusFile = join(dir, 'supervisor-status.json');
+  const configPath = join(dir, 'supervisor.json');
+  writeFileSync(dailyDispatchPath, JSON.stringify(daily), { mode: 0o600 });
+  writeFileSync(tickConfigPath, JSON.stringify({ resultFile: join(dir, 'tick-result.json') }), { mode: 0o600 });
+  writeFileSync(configPath, JSON.stringify({ version: 1,
+    label: 'br.digitap.astra-dd01-test', dailyDispatchPath, tickConfigPath,
+    budgetFile, statusFile, executorQualified: false }), { mode: 0o600 });
+  try {
+    assert.equal(supervise(configPath), 'DORMANT_NO_BUDGET');
+    assert.equal(existsSync(join(dir, 'tick-result.json')), false);
+    assert.equal(supervise(configPath, Date.parse(daily.expiresAt) + 1), 'MANDATE_EXPIRED');
+    assert.equal(existsSync(join(dir, 'tick-result.json')), false);
+    writeFileSync(budgetFile, JSON.stringify({ remaining: 1, exhausted: false }), { mode: 0o600 });
+    const config = JSON.parse(readFileSync(configPath, 'utf8'));
+    config.executorQualified = true;
+    writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
+    const now = Date.now();
+    const workKey = digest([daily.mandateId, null, daily.expiresAt, null, 1, true]);
+    writeFileSync(statusFile, JSON.stringify({ status: 'DORMANT_NO_WORK',
+      workKey, idleCount: 2, retryAfter: new Date(now + 600000).toISOString() }), { mode: 0o600 });
+    assert.equal(supervise(configPath, now), 'DORMANT_NO_WORK');
+    assert.equal(existsSync(join(dir, 'tick-result.json')), false);
+    assert.equal(JSON.parse(readFileSync(statusFile, 'utf8')).idleCount, 2);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
 test('claims are counted only by authorization id; legacy 74 is excluded', () => {

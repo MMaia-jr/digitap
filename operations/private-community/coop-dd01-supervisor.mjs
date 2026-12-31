@@ -107,27 +107,46 @@ export function supervise(configPath, now = Date.now()) {
     dirname(config.dailyDispatchPath) === dirname(config.statusFile), 'SUPERVISOR_SOURCE');
   const dir = dirname(config.dailyDispatchPath);
   const store = new StateStore(join(dir, 'journal'));
+  const priorStatus = existsSync(config.statusFile) ? privateJson(config.statusFile) : null;
   const attemptId = randomUUID();
   const supervisorPid = process.pid;
   const supervisorPpid = process.ppid;
   const startedAt = new Date().toISOString();
   let status;
+  let idleCount = 0, retryAfter = null, workKey = null;
   const unlock = store.lock('supervisor.lock');
   try {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
+    workKey = digest([daily.mandateId, daily.expectedSourceId ?? null,
+      daily.expiresAt, budget?.authorization?.evidence ?? null,
+      budget?.remaining ?? null, config.executorQualified]);
     const state = store.read();
-    const activeSource = daily.expectedSourceId ?? state.dailyDispatch?.active?.source;
+    const activeSource = state.dailyDispatch?.active?.source ?? daily.expectedSourceId;
     const claimed = daily.expectedSourceId !== undefined &&
       existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json'));
-    if ((claimed || state.dailyDispatch?.active) &&
+    if (now >= Date.parse(daily.expiresAt)) {
+      status = 'MANDATE_EXPIRED';
+    } else if ((claimed || state.dailyDispatch?.active) &&
         slotUncertain(dir, activeSource, state.dailyDispatch?.completed)) {
-      inertUncertain(dir, activeSource, attemptId, 'CLAIM_UNCERTAIN', Date.parse(startedAt));
+      if (state.dailyDispatch?.active?.source === activeSource)
+        inertUncertain(dir, activeSource,
+          state.dailyDispatch.active.orchestrationAttemptId ??
+          state.dailyDispatch.active.attemptId ?? attemptId,
+          'CLAIM_UNCERTAIN', Date.parse(startedAt));
       status = 'DORMANT_UNCERTAIN';
     } else {
       status = supervisorDecision({ now, daily, budget,
         state: { ...state, preparationClaims: countPreparationClaims(dir, budget) },
         executorQualified: config.executorQualified,
         claimed });
+    }
+    if ((status === 'READY' || status === 'READY_RESERVED') &&
+        priorStatus?.workKey === workKey &&
+        ['DORMANT_NO_WORK', 'DORMANT_DISCOVERY_UNCERTAIN'].includes(priorStatus.status) &&
+        Date.parse(priorStatus.retryAfter) > now) {
+      status = priorStatus.status;
+      idleCount = priorStatus.idleCount;
+      retryAfter = priorStatus.retryAfter;
     }
     if (status === 'READY' || status === 'READY_RESERVED') {
       try { assertPreparationBudget(privateJson(config.tickConfigPath), daily, now); }
@@ -150,45 +169,30 @@ export function supervise(configPath, now = Date.now()) {
         const resultPath = privateJson(config.tickConfigPath).resultFile;
         const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
         if (!result?.attemptId || result.attemptId !== attemptId) status = 'DORMANT_UNCERTAIN';
+        else if (result?.status === 'ERROR' && result?.reason === 'TRANSPORT_UNAVAILABLE')
+          status = 'DORMANT_DISCOVERY_UNCERTAIN';
         else if (result?.status === 'TICK_UNCERTAIN' || result?.status === 'ERROR') status = 'DORMANT_UNCERTAIN';
         else if (result?.status === 'DISCOVERED') status = 'DISCOVERY_FINISHED';
         else if (result?.status === 'RESULT_RECORDED') status = 'TICK_FINISHED';
+        else if (result?.status === 'NO_ELIGIBLE_TASK' || result?.status === 'TARGET_NOT_ELIGIBLE')
+          status = 'DORMANT_NO_WORK';
         else status = 'TICK_ERROR';
       }
-    } else if (status !== 'MANDATE_EXPIRED' && status !== 'DORMANT_TERMINAL' && status !== 'DORMANT_UNCERTAIN') {
-      const tick = spawnSync('/usr/local/bin/node', [
-        new URL('./coop-dd01-tick.mjs', import.meta.url).pathname,
-        '--config', config.tickConfigPath, '--discover-only',
-        '--attempt-id', attemptId,
-        '--supervisor-pid', String(supervisorPid),
-        '--supervisor-ppid', String(supervisorPpid),
-        '--job-label', config.label], { timeout: 180000, encoding: 'utf8', maxBuffer: 65536,
-        env: { ...process.env, DIGITAP_ATTEMPT_ID: attemptId,
-          DIGITAP_SUPERVISOR_PID: String(supervisorPid),
-          DIGITAP_SUPERVISOR_PPID: String(supervisorPpid),
-          DIGITAP_JOB_LABEL: config.label } });
-      if (tick.status === 0) {
-        const resultPath = privateJson(config.tickConfigPath).resultFile;
-        const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
-        if (!result?.attemptId || result.attemptId !== attemptId) status = 'DORMANT_DISCOVERY_UNCERTAIN';
-        else if (result?.status === 'TICK_UNCERTAIN' || result?.status === 'ERROR') status = 'DORMANT_UNCERTAIN';
-        else if (result?.status === 'DISCOVERED') status = 'DISCOVERY_FINISHED';
-        else if (result?.status === 'RESULT_RECORDED') status = 'TICK_FINISHED';
-        else status = 'TICK_ERROR';
-      } else status = 'DORMANT_DISCOVERY_UNCERTAIN';
+    }
+    if (['DORMANT_NO_WORK', 'DORMANT_DISCOVERY_UNCERTAIN'].includes(status) && !retryAfter) {
+      idleCount = priorStatus?.status === status && priorStatus.workKey === workKey
+        ? Math.min((priorStatus.idleCount ?? 0) + 1, 5) : 1;
+      retryAfter = new Date(now + Math.min(300000 * (2 ** (idleCount - 1)), 3600000)).toISOString();
     }
     const resultPath = privateJson(config.tickConfigPath).resultFile;
     const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
     record(config.statusFile, status, {
       attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
+      workKey, idleCount, retryAfter,
       pidSource: 'observed', jobLabelSource: 'supervisor-config', launchdVerified: false,
       resultStatus: result?.attemptId === attemptId ? result.status ?? null : null,
     });
   } finally { unlock(); }
-  if (status === 'MANDATE_EXPIRED') {
-    spawnSync('/bin/launchctl', ['bootout', `gui/${process.getuid()}/${config.label}`],
-      { timeout: 3000 });
-  }
   return status;
 }
 
