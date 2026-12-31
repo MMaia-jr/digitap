@@ -5,7 +5,7 @@ const scratch = '/private/tmp';
 import { join } from 'node:path';
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { inertUncertain } from '../../operations/private-community/coop46-dispatch-beta.mjs';
-import { countPreparationClaims, authorizationId } from '../../operations/private-community/coop-dd01-tick.mjs';
+import { countPreparationClaims, authorizationId, preflightClaimState } from '../../operations/private-community/coop-dd01-tick.mjs';
 import { prepareLocalCodexDaily, preflightLocalCodexDaily, isolatedInference, ollamaDirectPayload, ollamaContextBudget } from '../../operations/private-community/run-local-codex.mjs';
 import { supervise, supervisorDecision } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 import { StateStore, digest } from '../../operations/connect-01/ale-001/formation-state.mjs';
@@ -421,6 +421,17 @@ test('active source cannot consume a second economic unit after the first claim'
     state: { paused: false, preparationClaims: 1,
       dailyDispatch: { active: { source: other } } },
     claimed: false, executorQualified: true, discoveryQualified: true }), 'DORMANT_RESERVED');
+});
+
+test('preflight distinguishes unclaimed work, uncertain claim and prepared recovery', () => {
+  const slot = mkdtempSync(join(scratch, 'dd01-claim-state-'));
+  chmodSync(slot, 0o700);
+  assert.equal(preflightClaimState(slot), 'NO_COGNITIVE_CLAIM');
+  writeFileSync(join(slot, 'claimed.json'), '{}', { mode: 0o600 });
+  assert.throws(() => preflightClaimState(slot), /COGNITIVE_RESULT_UNCERTAIN/);
+  writeFileSync(join(slot, 'prepared.json'), '{}', { mode: 0o600 });
+  assert.equal(preflightClaimState(slot), 'PREPARED_RECOVERY');
+  rmSync(slot, { recursive: true, force: true });
 });
 
 test('prior active different from authorized source is blocked before spawn', async () => {

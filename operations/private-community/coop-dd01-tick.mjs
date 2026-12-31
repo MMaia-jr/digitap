@@ -111,6 +111,14 @@ export function countPreparationClaims(dir, budget = null) {
   }).length;
 }
 
+export function preflightClaimState(sourceSlot) {
+  const priorClaim = existsSync(join(sourceSlot, 'economic-claimed.json')) ||
+    existsSync(join(sourceSlot, 'claimed.json'));
+  if (priorClaim && !existsSync(join(sourceSlot, 'prepared.json')))
+    throw Error('COGNITIVE_RESULT_UNCERTAIN');
+  return priorClaim ? 'PREPARED_RECOVERY' : 'NO_COGNITIVE_CLAIM';
+}
+
 export function claimPreparationBudget(config, daily, source, now = Date.now(), attemptId = null, jobLabel = null) {
   const budget = assertPreparationBudget(config, daily, now);
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(daily.activityId))
@@ -316,6 +324,8 @@ try {
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
       const workKey = arg('work-key');
       if (!/^[a-f0-9]{64}$/.test(workKey ?? '')) throw Error('PREFLIGHT_KEY_INVALID');
+      const sourceSlot = join(dailyDir, 'slots', selected.source);
+      const claimState = preflightClaimState(sourceSlot);
       writeAtomic(join(dailyDir, 'slots', selected.source, 'preflight.json'), {
         source: selected.source, activityId: daily.activityId, mandateId: daily.mandateId,
         participantId: daily.participantId, purpose: daily.purpose, workKey,
@@ -326,7 +336,7 @@ try {
           E3: 'DISTINCT_PARTICIPANT', E4: 'MANDATE_PURPOSE_SCOPE_VALID',
           E5: 'ELIGIBLE_SELECTED_UNCLAIMED', E6: 'LOCAL_MODEL_READY_STATIC',
           E7: 'SANDBOX_PROBES_PASS_NO_INFERENCE', E8: economicStatus,
-          E9: 'READ_ALLOWED_NO_GATE_CHANGE', E10: 'NO_COGNITIVE_CLAIM',
+          E9: 'READ_ALLOWED_NO_GATE_CHANGE', E10: claimState,
         },
       });
       result = { status: economicStatus === 'READY' ? 'PREFLIGHT_READY' : 'PREFLIGHT_HOLD',
