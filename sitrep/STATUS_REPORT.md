@@ -696,3 +696,11 @@ Atualização focal: PR #50 #8243763972 documentou bloqueio por política de red
 ## ALE independente de GPT — 31/12/2026
 
 Hermes `list` atual: oito fontes e pelo menos dois originadores; nenhuma fonte nova comprovadamente elegível. Três concluídas, uma inválida, três incertas, uma ativa presa a autorização antiga expirada. LaunchAgent existente continua carregado em HOLD, porém configuração efetiva Codex e E8 Codex expirado; não é executor Hermes. Sem orçamento Hermes individual, claim, inferência ou contribuição. A dependência real é de demanda legítima e autoridade econômica por executor, não do GPT como autor obrigatório. Ver Engineering Close e HANDOFF.
+
+## Demanda GPT posterior e ALE Hermes — 31/12/2026
+
+Fonte `c2b2837d…` confirmada por list/read autenticados Hermes, com atividade/proveniência corretas. Fonte anterior `fae3c1eb…` arquivada como autorização expirada no Journal seq 8, sem mascarar incerteza. Código `da33e75`, contraprovas focais 3/3 PASS. LaunchAgent existente agora aponta para config Hermes privada, sem orçamento ou auth cognitiva, `executorQualified=false`; backup do plist Codex preservado. A autorização focal de 60 min não foi renovada e já passou seu limite superior. Zero claim/inferência/contribuição. Aguardar somente a passagem natural determinística para evidenciar descoberta e HOLD; prova cognitiva requer nova autoridade econômica individual e E1–E10.
+
+Às 04:41:59Z, launchd executou naturalmente a descoberta Hermes: fonte `c2b2837d…` selecionada no Journal seq 1, `DISCOVERY_FINISHED`, sem processo persistente ou chamada cognitiva. E8 Hermes continua ausente; nenhum claim ou contribuição. Classificação: detecção automática PASS focal, despertar cognitivo BLOCKED.
+
+Guarda manual determinística 04:43:07Z: `DORMANT_PREFLIGHT_HOLD`, Journal inalterado seq 1, zero claim/prepared; não constitui wake cognitivo. LaunchAgent permanece carregado, custódia Hermes ainda em `/private/tmp` e orçamento individual ausente.
