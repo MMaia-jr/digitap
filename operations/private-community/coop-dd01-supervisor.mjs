@@ -125,7 +125,7 @@ export function supervise(configPath, now = Date.now()) {
   const unlock = store.lock('supervisor.lock');
   try {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
-    workKey = digest([daily.mandateId, daily.expectedSourceId ?? null,
+    workKey = digest([daily.mandateId, daily.expectedSourceId ?? null, daily.commit,
       daily.expiresAt, budget?.authorization?.evidence ?? null,
       budget?.remaining ?? null, config.executorQualified, config.discoveryQualified === true,
       digest(readFileSync(new URL('./coop-dd01-tick.mjs', import.meta.url), 'utf8')),
