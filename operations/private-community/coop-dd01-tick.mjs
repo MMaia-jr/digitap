@@ -350,7 +350,7 @@ try {
       let economicStatus = 'READY';
       try { assertPreparationBudget(config, daily); }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
-      if (hermesAuth && technical.gatewayRouteVerified !== true)
+      if (economicStatus === 'READY' && hermesAuth && technical.gatewayRouteVerified !== true)
         economicStatus = 'HOLD_GATEWAY_ROUTE_UNVERIFIED';
       const workKey = arg('work-key');
       if (!/^[a-f0-9]{64}$/.test(workKey ?? '')) throw Error('PREFLIGHT_KEY_INVALID');
