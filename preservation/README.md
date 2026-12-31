@@ -9,9 +9,10 @@ Esta branch é **somente documental**, draft, sem código de produção.
 - `meta/tick-block.md` — bloqueio do tick por `DAILY_EXECUTION_SCOPE` e estado do mandato.
 - `meta/SHA256SUMS` — checksums dos artefatos da preservação.
 - `meta/backup-sha256.txt` — manifesto de checksums do backup local.
-- `exports/` — exports JSON de PRs/issues (sem valores de env/credenciais).
+- `exports/` — exports JSON de PRs/issues sanitizados (sem e-mails/contactos/nomes de contato).
 - `vercel/` — snapshot de projetos/deployments/nomes de env (sem valores).
-- `docs/` — documentação exportada dos repositórios relevantes.
+- `docs/` — documentação exportada dos repositórios relevantes, com tars sanitizados.
+- `fase2-tick-dag.md` e `fase2-tick-dag.json` — DAG declarativo do Tick/preflight (16 nós/21 arestas), somente documentação.
 
 ## Verificação
 

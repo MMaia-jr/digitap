@@ -1,0 +1,53 @@
+{
+  "id": "dd01-tick-preflight-dag",
+  "version": "1.0",
+  "status": "documentation-only",
+  "execution_model": "local deterministic harness; no inference in this DAG",
+  "scope": "Tick/descoberta/preflight do DD-01; execution of the unit fa046f35 is not included.",
+  "nodes": [
+    {"id":"N01","operation":"tick trigger","kind":"trigger","inputs":["config path","env/supervisor context"],"preconditions":["config path absolute"],"effects":["start tick"],"cost":"0","checks":["config exists"],"blockers":["TICK_CONFIG_REQUIRED"]},
+    {"id":"N02","operation":"read config and daily dispatch","kind":"read","inputs":["tick config","daily-dispatch.json"],"preconditions":["JSON readable"],"effects":["in-memory config/daily"],"cost":"0","checks":["valid JSON","private file modes"],"blockers":["DAILY_SCOPE","PRIVATE_DIR"]},
+    {"id":"N03","operation":"load journal/state","kind":"read","inputs":["journal/StateStore"],"preconditions":["journal private"],"effects":["persisted state"],"cost":"0","checks":["state readable","binding compatible"],"blockers":["DAILY_BINDING_CHANGED","PRIVATE_DIR"]},
+    {"id":"N04","operation":"window check","kind":"check","inputs":["now","window startsAt/expiresAt"],"preconditions":["valid timestamps"],"effects":["allow/hold"],"cost":"0","checks":["now in [start,end)"],"blockers":["WINDOW_CLOSED"]},
+    {"id":"N05","operation":"terminal/authority state check","kind":"check","inputs":["persisted dailyDispatch/native cooperation"],"preconditions":["state loaded"],"effects":["terminal or continue"],"cost":"0","checks":["terminalStatus/authorityDenied"],"blockers":["AUTHORITY_DENIED","CONTRIBUTION_*"]},
+    {"id":"N06","operation":"client.list under mandate","kind":"remote/port call","inputs":["mandate","client"],"preconditions":["mandate/revocation state"],"effects":["grant/tasks"],"cost":"0","checks":["project/group/activity/mandate/participant/agent/purpose/expiry/tasks"],"blockers":["DAILY_AUTHORITY_SCOPE","DAILY_TASK_SCOPE","AUTHORITY_DENIED"]},
+    {"id":"N07","operation":"normalize/sort/dedupe tasks","kind":"transform","inputs":["grant.tasks"],"preconditions":["valid tasks"],"effects":["ordered unique tasks"],"cost":"0","checks":["UUIDs/dates","unique ids"],"blockers":["DAILY_TASK_SCOPE","DAILY_TASK_AMBIGUOUS"]},
+    {"id":"N08","operation":"select active or next eligible","kind":"decision","inputs":["tasks","prior state","completed/uncertain/archived","consent","allowedSourceId/expectedSourceId"],"preconditions":["lease"],"effects":["selected task/commit active"],"cost":"0","checks":["not completed/excluded","consent window","expected/allowed"],"blockers":["TASK_NOT_ELIGIBLE","TARGET_NOT_ELIGIBLE","NO_ELIGIBLE_TASK","TARGET_OUTSIDE_CONSENT"]},
+    {"id":"N09","operation":"slot state/uncertainty check","kind":"check","inputs":["slot claimed/prepared/observation","attempt ids"],"preconditions":["slot exists"],"effects":["safe to proceed or uncertain"],"cost":"0","checks":["prepared/claim/observation consistency","attempt ids"],"blockers":["CLAIM_UNCERTAIN","ATTEMPT_MISMATCH","TICK_UNCERTAIN"]},
+    {"id":"N10","operation":"discoverOnly decision","kind":"decision","inputs":["discoverOnly flag","selected source"],"preconditions":["selected task"],"effects":["DISCOVERED or continue"],"cost":"0","checks":["discoverOnly"],"blockers":[]},
+    {"id":"N11","operation":"technical preflight","kind":"check","inputs":["receipt","intent","daily config"],"preconditions":["read allowed","ollama-direct"],"effects":["profileSha/requestSha/requester id"],"cost":"0","checks":["scope","identity isolation","model static","sandbox probes"],"blockers":["REQUESTER_IDENTITY_UNVERIFIED","LOCAL_PREFLIGHT_MODE","INFERENCE_ISOLATION","LOCAL_LOOPBACK_ISOLATION"]},
+    {"id":"N12","operation":"economic/budget check","kind":"check","inputs":["budgetFile","daily window"],"preconditions":["budget file"],"effects":["READY/HOLD_NO_CURRENT_AUTHORIZATION"],"cost":"0","checks":["authorization/limit/used/remaining/exhausted"],"blockers":["ECONOMIC_AUTHORITY_REQUIRED","COGNITIVE_BUDGET_EXHAUSTED"]},
+    {"id":"N13","operation":"work key/claim state check","kind":"check","inputs":["work-key","slot claim state"],"preconditions":["64-hex key"],"effects":["preflight record"],"cost":"0","checks":["work key format","claim/prepared state"],"blockers":["PREFLIGHT_KEY_INVALID","COGNITIVE_CLAIM_STATE"]},
+    {"id":"N14","operation":"write preflight receipt","kind":"write","inputs":["technical/economic/claim data"],"preconditions":["valid receipt"],"effects":["preflight.json atomic"],"cost":"0","checks":["schema/timestamps/executionStatus NOT_EXECUTED"],"blockers":[]},
+    {"id":"N15","operation":"result/status","kind":"output","inputs":["N10/N12/N13/N14 outcomes"],"preconditions":["receipt written"],"effects":["tick-result/log"],"cost":"0","checks":["status/reason/contribution nulls"],"blockers":[]},
+    {"id":"N16","operation":"terminal result","kind":"output","inputs":["any branch outcome"],"preconditions":["result serialized"],"effects":["exit/log"],"cost":"0","checks":["status/reason"],"blockers":[]}
+  ],
+  "edges": [
+    ["N01","N02"],["N02","N03"],["N03","N04"],["N04","N05"],["N05","N06"],["N06","N07"],["N07","N08"],["N08","N09"],["N09","N10"],["N10","N11"],["N10","N16"],["N11","N12"],["N12","N13"],["N13","N14"],["N14","N15"],["N15","N16"],["N04","N16"],["N05","N16"],["N06","N16"],["N07","N16"],["N09","N16"]
+  ],
+  "checks": [
+    {"id":"C1","node":"N02","rule":"daily config scope/version/ids/timestamps"},
+    {"id":"C2","node":"N03","rule":"binding equals persisted"},
+    {"id":"C3","node":"N04","rule":"now within window"},
+    {"id":"C4","node":"N06","rule":"grant matches daily mandate/tasks"},
+    {"id":"C5","node":"N08","rule":"selection deterministic and not completed/excluded/consent"},
+    {"id":"C6","node":"N09","rule":"claim/prepared/observation uncertainty and attempts"},
+    {"id":"C7","node":"N11","rule":"technical preflight isolation/model/static"},
+    {"id":"C8","node":"N12","rule":"budget authorization and remaining"},
+    {"id":"C9","node":"N13","rule":"work key and claim state"}
+  ],
+  "inference_hypothesis": {
+    "id":"H-INF-01",
+    "included_in_dag": false,
+    "status":"hypothesis-not-executed",
+    "preconditions":["PREFLIGHT_READY","economic authorization","claim","prepared/review/acceptance"],
+    "note":"Any local/remote inference is outside this deterministic DAG and requires separate authorization/evaluation."
+  },
+  "blockers_now": [
+    "budget.json missing",
+    "claimed/prepared/economic-claimed files missing",
+    "tick returns ERROR DAILY_EXECUTION_SCOPE",
+    "mandate expires 2026-12-31T21:05:19.035Z and is not renewed",
+    "no execution of fa046f35"
+  ]
+}
