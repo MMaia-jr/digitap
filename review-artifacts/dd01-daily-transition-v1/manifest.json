@@ -186,16 +186,18 @@
   },
   "aleContinuity31Dec": {
     "base": "ce694861235b068d3e37457e26a5b3060a4665f5",
-    "codeCommit": "909de67e570547e0c040d2b570787e1a4bd1c3df",
-    "newFocalTests": "1/1 PASS (token bound and incomplete response; prior 3/3 preserved)",
+    "codeCommit": "afd1a383bec3769f7a111e248a9f803472b5d67d",
+    "newFocalTests": "1/1 PASS unfixed discovery; prior 1/1 context and 3/3 continuity preserved",
     "cognitiveActivationsThisRound": 0,
     "journalSeqAfterInert": 5,
-    "supervisor": "DURABLE_LAUNCHAGENT_DORMANT_NO_BUDGET",
+    "supervisor": "DURABLE_LAUNCHAGENT_DORMANT_NO_WORK",
     "fullCognitivePass": false,
     "sha256": {
       "operations/private-community/run-local-codex.mjs": "0d4e490fd9ed94ef89cab57d1a3f72c1c5715595907247bc18cda553e1362be1",
-      "operations/private-community/coop-dd01-supervisor.mjs": "06144ba9482884a4180c64dcebf620ed641269f8910bde4037e0757c0b9259c5",
-      "tests/auth/coop-dd01-observability.test.mjs": "529ed909b59d8e90cc48d09a0dcfe083e874ddd4e735ac017a05601500eae4d9"
-    }
+      "operations/private-community/coop-dd01-supervisor.mjs": "b91dbcd3a377276e83453372b3f1529b2035a2e259a1671a739c01a38cf129f6",
+      "tests/auth/coop-dd01-observability.test.mjs": "bb46fedc1fbfc9f3c46cafbf8ccb8962cf79abd2199140cbab14258d31dedbee"
+    },
+    "nativeDemandSelectedOnInstalledBeta": false,
+    "journalContentSha256": "172513548ed16628f4ab0584b3d09273cb93609daea4c808d99906f8cd436164"
   }
 }

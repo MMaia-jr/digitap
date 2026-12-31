@@ -658,3 +658,7 @@ Contenção preliminar e claim econômico qualificados localmente em `38b466d` (
 ## DD-01 · fechamento focal da contrarrevisão (30/12/2026)
 
 `909de67` recusa entrada acima do limite conservador do contexto Ollama e resultado interrompido por `done_reason`/contagens. Contraprova local sem inferência 1/1 PASS. Supervisor launchd migrado ao perfil persistente do DigItap: exit 0, Journal cinco entradas, `DORMANT_NO_BUDGET`, execução cognitiva desabilitada. Persistência após reboot e PASS cognitivo não demonstrados. [Engineering Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).
+
+## DD-01 · descoberta nativa instalada (30/12/2026)
+
+Fonte histórica deixou de fixar o tick. Seleção de nova fonte por `list` passou 1/1 em contraprova local sem operação externa; LaunchAgent real voltou ao repouso com `NO_ELIGIBLE_TASK`, sem nova demanda, claim ou inferência. Caminho com espaço corrigido (`afd1a38`). Mandato responder sujeito a nova confirmação; orçamento anterior expirado; executor desabilitado. [Engineering Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).
