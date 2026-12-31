@@ -1,0 +1,20 @@
+{
+  "deployments": [
+    {
+      "id": "dpl_BX1W1eYsjMd6Poj8m1SmAWk9FPEC",
+      "state": "READY",
+      "url": "celula-zero-genesis-mmaia-nfyzye4rn-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1790161384158,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_qLrj7FEbV4iQvLHVTz24KwGVdmav",
+      "state": "READY",
+      "url": "celula-zero-genesis-mmaia-i1r67tzsh-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1790112756429,
+      "target": "production",
+      "alias": null
+    }
+  ]
+}

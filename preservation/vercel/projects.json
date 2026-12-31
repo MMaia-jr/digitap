@@ -1,0 +1,74 @@
+{
+  "projects": [
+    {
+      "name": "digitap-beta-fechado-20261116",
+      "id": "prj_4VYoWBzr1DrF52gD67qTxzL1Lcma",
+      "latestProductionUrl": "https://beta-homolog.digitap.com.br",
+      "updatedAt": 1798652547295,
+      "nodeVersion": "26.x",
+      "deprecated": false,
+      "paused": false
+    },
+    {
+      "name": "digitap-ponte01-preview-20261204",
+      "id": "prj_qjddNhFnXs68e3nsF1ixW0hTHviU",
+      "latestProductionUrl": "--",
+      "updatedAt": 1796420337424,
+      "nodeVersion": "26.x",
+      "deprecated": false,
+      "paused": false
+    },
+    {
+      "name": "digitap",
+      "id": "prj_r7gARRtVGlIFsdqr1TPaGkcLCL7v",
+      "latestProductionUrl": "--",
+      "updatedAt": 1796247364620,
+      "nodeVersion": "26.x",
+      "deprecated": false,
+      "paused": false
+    },
+    {
+      "name": "cz-vnext-internal-online-habitat-v1",
+      "id": "prj_oUfzCtspN7nYE8gZJhgSyQgG8QmP",
+      "latestProductionUrl": "https://cz-vnext-internal-online-habitat-v1-marcosmaiajr-8127.vercel.app",
+      "updatedAt": 1791139185960,
+      "nodeVersion": "24.x",
+      "deprecated": false,
+      "paused": false
+    },
+    {
+      "name": "celula-zero",
+      "id": "prj_gvw5k234USjhdDEgPRN2wDXIhWzB",
+      "latestProductionUrl": "https://celula-zero-marcosmaiajr-8127.vercel.app",
+      "updatedAt": 1791139145983,
+      "nodeVersion": "24.x",
+      "deprecated": false,
+      "paused": false
+    },
+    {
+      "name": "coding-agent-platform",
+      "id": "prj_ZVKvmlLhhmuAs0FaO1EfTcaDc4Xg",
+      "latestProductionUrl": "--",
+      "updatedAt": 1790442413497,
+      "nodeVersion": "24.x",
+      "deprecated": false,
+      "paused": false
+    },
+    {
+      "name": "celula-zero-genesis-mmaia-jr",
+      "id": "prj_AXBGxg8fBg6YQIY9hjUU2mHwWyxE",
+      "latestProductionUrl": "https://celula-zero-genesis-mmaia-jr.vercel.app",
+      "updatedAt": 1790161407695,
+      "nodeVersion": "24.x",
+      "deprecated": false,
+      "paused": false
+    }
+  ],
+  "pagination": {
+    "count": 7,
+    "next": null,
+    "prev": 1798652547295
+  },
+  "contextName": "digitap",
+  "elapsed": "1s"
+}

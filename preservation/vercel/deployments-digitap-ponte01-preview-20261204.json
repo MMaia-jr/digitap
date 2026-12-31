@@ -1,0 +1,12 @@
+{
+  "deployments": [
+    {
+      "id": "dpl_QXkMyhcBMGpVphT73YcDg6J6R7im",
+      "state": "READY",
+      "url": "digitap-ponte01-preview-20261204-e1ozmvuvf-digitap.vercel.app",
+      "createdAt": 1796419823784,
+      "target": "production",
+      "alias": null
+    }
+  ]
+}
