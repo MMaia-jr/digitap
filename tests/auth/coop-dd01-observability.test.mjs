@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { inertUncertain } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { countPreparationClaims, authorizationId } from '../../operations/private-community/coop-dd01-tick.mjs';
-import { prepareLocalCodexDaily, isolatedInference, ollamaDirectPayload } from '../../operations/private-community/run-local-codex.mjs';
+import { prepareLocalCodexDaily, isolatedInference, ollamaDirectPayload, ollamaContextBudget } from '../../operations/private-community/run-local-codex.mjs';
 import { supervise } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 import { StateStore, digest } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
@@ -157,17 +157,21 @@ test('short Ollama path preserves provenance without invoking a model in qualifi
   }), { mode: 0o600 });
   try {
     const request = { id: source, text: 'Revisar uma frase do Cartão Vivo.' };
-    const payload = JSON.parse(ollamaDirectPayload(request, 'qwen2.5-coder:3b'));
+    const modelInfo = { family: 'qwen2', contextLength: 32768, templateBytes: 1615,
+      templateSha256: '1e65450c30670713aa47fe23e8b9662bdf4065e81cc8e3cbfaa98924fcc0d320' };
+    const payload = JSON.parse(ollamaDirectPayload(request, 'qwen2.5-coder:3b', modelInfo));
     assert.equal(payload.prompt, request.text);
     assert.equal(payload.stream, false);
     assert.equal(payload.options.num_ctx, 4096);
     assert.ok(JSON.stringify(payload).length < 600);
-    assert.throws(() => ollamaDirectPayload({ text: 'x'.repeat(3001) }, 'qwen2.5-coder:3b'),
-      /LOCAL_PROMPT_SCOPE/);
+    assert.ok(ollamaContextBudget(request, 'qwen2.5-coder:3b', modelInfo).inputTokenUpperBound < 4096 - 384);
+    assert.throws(() => ollamaDirectPayload({ text: 'á'.repeat(1200) },
+      'qwen2.5-coder:3b', modelInfo), /LOCAL_CONTEXT_BUDGET/);
     const answer = isolatedInference(request, dir, false, Date.now() + 90000, {
       profile: '(version 1) (allow default)', modelReady: () => true,
+      modelInfo: () => modelInfo,
       executor: () => ({ status: 0, stdout: JSON.stringify({
-        model: 'qwen2.5-coder:3b', done: true, response: 'Resultado sintético.',
+        model: 'qwen2.5-coder:3b', done: true, done_reason: 'stop', response: 'Resultado sintético.',
         prompt_eval_count: 80, eval_count: 12,
       }), stderr: '' }),
     });
@@ -177,6 +181,18 @@ test('short Ollama path preserves provenance without invoking a model in qualifi
     assert.equal(observed.completed, true);
     assert.equal(observed.promptEvalCount, 80);
     assert.equal(observed.codexVersion, null);
+    const cutSource = '99999999-9999-4999-8999-999999999999';
+    mkdirSync(join(dir, 'slots', cutSource), { mode: 0o700 });
+    assert.throws(() => isolatedInference({ id: cutSource, text: 'Outra frase.' },
+      dir, false, Date.now() + 90000, { profile: '(version 1) (allow default)',
+        modelReady: () => true, modelInfo: () => modelInfo,
+        executor: () => ({ status: 0, stdout: JSON.stringify({ model: 'qwen2.5-coder:3b',
+          done: true, done_reason: 'length', response: 'Trecho cortado',
+          prompt_eval_count: 80, eval_count: 384 }), stderr: '' }),
+      }), /OLLAMA_OUTPUT_INCOMPLETE/);
+    assert.equal(existsSync(join(dir, 'slots', cutSource, 'prepared.json')), false);
+    assert.equal(JSON.parse(readFileSync(join(dir, 'slots', cutSource,
+      'execution-observation.json'), 'utf8')).completed, false);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
