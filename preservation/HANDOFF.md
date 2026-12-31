@@ -4,14 +4,14 @@ Documento paralelo à emancipação técnica. Não altera `sitrep/HANDOFF.md` do
 
 ## a) Estado atual (F)
 
-- **PR #53:** `ready for review`, `isDraft: false`, `state: OPEN`, `mergedAt: null`, `reviewDecision` vazio (sem aprovação automática), `mergeStateStatus` a confirmar após o commit deste handoff. Commit base: `6e45fb0658d4e30aa40e2ca97efb420b58649b25`; este HANDOFF é commit posterior. Link: https://github.com/MMaia-jr/digitap/pull/53
-- **PR #50:** **OPEN** (verificação: não fechada, `mergedAt: null`, `closedAt: null`), head `candidate/dd01-consolidated-20261229-v2`. Parecer #8263236040: **PASS** do reparo focal `c839f73` e da compatibilidade do preflight instalado; execução **BLOCKED** por E8/autorização econômica individual ausente. Comentário de referência: #8262400080. **Correção de fato:** a instrução dizia “PR #50 fechada”; o estado real é OPEN. Não fechei.
-- **Mandato:** `e9eabc50-1092-47b9-ae6a-f78e716c6eb8` vence em `2026-12-31T21:05:19.035Z`, sem renovação. Em `21:02:56Z` ainda não expirou (~2 min); após esse horário, expira sem execução. ALE: `DORMANT_PREFLIGHT_HOLD`.
-- **Execução:** `fa046f35-feb7-4d6c-b5e6-e53b955b0493` não executada. `tick-result.json`: `ERROR` / `DAILY_EXECUTION_SCOPE`; `budget.json`, `claimed.json`, `prepared.json` e `economic-claimed.json` ausentes.
+- **PR #53:** `ready for review`, `isDraft: false`, `state: OPEN`, `mergedAt: null`, `reviewDecision` vazio (sem aprovação automática), `mergeStateStatus: UNSTABLE` (não mesclado). Commit base: `6e45fb0658d4e30aa40e2ca97efb420b58649b25`; commit anterior do HANDOFF: `ce06a0e9d91bd6a3fefd0d15ab68dc4150bbd81d`; este HANDOFF é commit posterior. Título atualizado: `docs: preservation receipts and A2 config`. Link: https://github.com/MMaia-jr/digitap/pull/53
+- **PR #50:** **OPEN** — `state: OPEN`, `mergedAt: null`, `closedAt: null`, head `candidate/dd01-consolidated-20261229-v2`. Parecer #8263236040: **PASS** do reparo focal `c839f73` e da compatibilidade do preflight instalado; execução **BLOCKED** por E8/autorização econômica individual ausente. Comentário de referência: #8262400080. **Correção de fato:** a instrução anterior dizia “PR #50 fechada”; o estado real é OPEN. Não fechei.
+- **Mandato:** `e9eabc50-1092-47b9-ae6a-f78e716c6eb8` **expirado** em `2026-12-31T21:05:19.035Z`; verificação em `2026-12-31T21:05:23.603Z`. Não houve renovação. ALE: `DORMANT_PREFLIGHT_HOLD`.
+- **Execução:** `fa046f35-feb7-4d6c-b5e6-e53b955b0493` não executada. `tick-result.json`: `ERROR` / `DAILY_EXECUTION_SCOPE`; `budget.json`, `claimed.json`, `prepared.json` e `economic-claimed.json` ausentes. Nova autorização/mandato seria necessária para reabrir.
 - **Preservação (A1):** concluída; recibos em `preservation/meta/`.
 - **Configuração (A2):** Codex CLI + Ollama; `oss_provider = "ollama"` e `[model_providers.ollama-launch]` com `http://localhost:11434/v1` em `~/.codex/config.toml`; TOML válido; `codex-cli 0.174.0`.
 - **Sanitização:** concluída; exports/tars sanitizados; checksums e manifesto do backup regenerados.
-- **DAG do Tick:** documentado em `preservation/fase2-tick-dag.md` / `.json` (16 nós, 21 arestas). Validação concluída nesta etapa: 16/16 nós com evidência no código; 5 sub-especificações/divergências menores; 0 nós ausentes no escopo preflight; 21/21 arestas no fluxo preflight. O caminho de execução completo e a inferência ficam fora do DAG (H/?).
+- **DAG do Tick:** documentado em `preservation/fase2-tick-dag.md` / `.json` (16 nós, 21 arestas). Validação: 16/16 nós com evidência; 5 sub-especificações corrigidas; 0 nós ausentes no escopo preflight; 21/21 arestas no fluxo preflight. Caminho completo/inferência **fora de escopo por design**; Fase 3 condicionada a autorização.
 
 ## b) O que está em hold
 
@@ -25,12 +25,13 @@ Documento paralelo à emancipação técnica. Não altera `sitrep/HANDOFF.md` do
 
 - **A1:** 10 bundles, 4 exports JSON, snapshot Vercel, backup local de 23G/95.572 arquivos, SHA-256 verificado; sanitização com 0 e-mails, 0 telefones/contactos e 0 nomes completos nos exports; tars sem `.env`/credenciais identificadas.
 - **A2:** TOML válido, `codex-cli 0.174.0`, Ollama configurado; nenhuma inferência executada.
-- **DAG:** 16 nós / 21 arestas; validação com 16/16 nós com evidência, 5 sub-especificações, 0 ausentes no escopo preflight, 21/21 arestas no fluxo preflight.
-- **PR #53:** ready for review, sem merge; sanitização/FASE 2 documentadas.
+- **DAG:** 16 nós / 21 arestas; 16/16 nós com evidência; 5 sub-especificações corrigidas; 0 ausentes no escopo preflight; 21/21 arestas no fluxo preflight.
+- **PR #53:** ready for review, sem merge; sanitização/FASE 2/HANDOFF documentados.
 
 ## d) Próximo passo seguro
 
-- Validar o DAG contra o código real — concluído nesta etapa; decidir se precisa de correção (5 sub-especificações).
+- Corrigir o DAG — concluído (5 sub-especificações).
+- Decidir se o DAG precisa de ajustes adicionais ou se Fase 3 deve ser autorizada — decisão separada.
 - Não executar o DAG nem inferência até nova autorização.
 - Revisar a PR e decidir aprovação/merge — separado e não autorizado.
 
