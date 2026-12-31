@@ -239,5 +239,17 @@
       "tests/auth/coop-dd01-executor-phase.test.mjs": "82d6ab8d8ff5afdf52b2676ce61d2a8eff60ff460a0fbb0b167476133b54abac"
     },
     "privatePreflightSha256": "85d8ca097c3a22f7172efc43cbd7c14291b216c67c4cc602d2532ba0fbd3a55e"
+  },
+  "hermesExecutorIntegration31Dec": {
+    "originalHermesCommit": "da7ea92cae20e91ee13a16f289d3313373ce532c",
+    "preservedCherryPick": "ccc4ae18a61e8f3f2e961c77f2f1b57ad1bbdbb6",
+    "previousHermesFixtureEvidence": "5/5 PASS (not rerun)",
+    "adapterInstalled": false,
+    "cognitiveActivations": 0,
+    "integrationStatus": "HOLD_PENDING_HERMES_CORRECTIONS_AND_INDIVIDUAL_AUTHORIZATION",
+    "sha256": {
+      "operations/private-community/hermes-executor-contract.mjs": "e6dcc4fbb9bbe0e82d6ecb80c886c381619e1066f8f1b0784378954bf23b55f8",
+      "tests/auth/coop-dd01-hermes-executor.test.mjs": "2404598a5df238e2271d80988018e1bc713defa8bc7b9b073035aa904c387d7f"
+    }
   }
 }
