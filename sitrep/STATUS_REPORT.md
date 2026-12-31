@@ -678,3 +678,7 @@ O supervisor independente de sessões selecionou uma demanda nativa nova e execu
 ## Hermes E7/E8 — 31/12/2026
 
 `b4f920b`: prazo econômico/mandato cobre turno + 15 s antes do claim; arquivo da sonda legível no controlador e negado pelo sandbox; rota efetiva de sessão do Hermes validada pelo SQLite isolado, inclusive ao reutilizar preparado. Testes focais 10/10 PASS, sonda estática instalada PASS, zero inferência. Supervisor existente carregado em HOLD (`executorQualified=false`); orçamento individual Hermes e prova cognitiva real pendentes. Engineering Close e HANDOFF atualizados.
+
+## Ativação Hermes autorizada, impedida antes da reserva — 31/12/2026
+
+Autorização de uma unidade recebida, não consumida. Configuração operacional ativa é Codex, sem mandato/custódia Hermes verificável para a fonte atual. Supervisor carregado em HOLD. Sem inferência, claim ou mutação Beta. Próxima condição: Hermes reivindicar sua autorização individual ainda válida e comprovar list/read de demanda curta e elegível, então reservar uma unidade com fingerprint e prazo.
