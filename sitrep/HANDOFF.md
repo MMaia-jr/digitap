@@ -1076,3 +1076,8 @@ Observability delta implemented on Hermes branch: attempt ID supervisor→tick�
 ## Next action — 30/12/2026 (after cefe30e / f2d4136)
 
 Four #8238668733 points corrected: attemptId dispatch/Journal with original preservation; receipt/attempt mismatch and DORMANT_UNCERTAIN; observed/declared provenance and pre-spawn; claim counts scoped by authorization. Integrated candidate f2d4136 on Astra 8f059a9; tests 4/4. No inference/retry/merge/deploy/gate/prod; 74 preserved. Next exact action: GPT/Sol review/merge candidate, then future separate authorization/E7/E8; no autonomous wake claim.
+
+
+## Next action — 31/12/2026 (after 1aedb30)
+
+Candidate `1aedb3034ba03f7506c62e0d6bf1b98d4bca024e` on Astra `8f059a9`: execution-pre order fixed with stubbed-executor focal test; authorizationId-bound claims/legacy 74 excluded; missing claim fail-closed; attach/inert under lease; discovery/execution result attempt validation; resultStatus only current. Tests 7/7. No inference/retry/new budget/reset/merge/deploy/gate/prod/cost. Next exact action: GPT/Sol review/merge candidate, then future separately authorized activation with E7/E8; no autonomous wake.
