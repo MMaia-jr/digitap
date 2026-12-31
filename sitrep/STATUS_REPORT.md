@@ -665,6 +665,8 @@ Fonte histórica deixou de fixar o tick. Seleção de nova fonte por `list` pass
 
 ## DD-01 · preflight autônomo real, execução em HOLD (31/12/2026)
 
+Contrato Hermes integrado deterministicamente na candidata `54ac98d`; claim e prepared vinculados, sandbox estático qualificado no runtime já instalado. Fonte nativa `fae3c1eb…` permanece sem claim, supervisor em repouso/HOLD. 0 inferências e contribuições nesta rodada. E7 real/proveniência do fornecedor e E8 Hermes individual pendentes; não declarar despertar cognitivo.
+
 Readback operacional 02:31:34Z no checkout `65cb06e`: LaunchAgent carregado/repouso, fase `HOLD` para `fae3c1eb…`, Journal seq 7, sem claim/inferência. Projeção determinística de seleção, início incerto, preparo, confirmação e retorno ao repouso 2/2 PASS focal. Integrações cognitivas Hermes/GPT e E7/E8 executáveis permanecem pendentes; não houve acionamento autônomo cognitivo nesta rodada.
 
 Contrato Hermes `da7ea92` incorporado por cherry-pick `ccc4ae1`, sem ativação. Revisão estática focal encontrou cinco guardas de integração pendentes; Hermes foi informado diretamente. Branch Hermes ainda em `da7ea92` no readback 02:44Z. Sem autorização econômica individual Hermes, manter HOLD.

@@ -246,10 +246,18 @@
     "previousHermesFixtureEvidence": "5/5 PASS (not rerun)",
     "adapterInstalled": false,
     "cognitiveActivations": 0,
-    "integrationStatus": "HOLD_PENDING_HERMES_CORRECTIONS_AND_INDIVIDUAL_AUTHORIZATION",
+    "integrationStatus": "DETERMINISTIC_LOCAL_PASS_COGNITIVE_HOLD_PROVIDER_ATTESTATION_AND_HERMES_BUDGET",
     "sha256": {
-      "operations/private-community/hermes-executor-contract.mjs": "e6dcc4fbb9bbe0e82d6ecb80c886c381619e1066f8f1b0784378954bf23b55f8",
-      "tests/auth/coop-dd01-hermes-executor.test.mjs": "2404598a5df238e2271d80988018e1bc713defa8bc7b9b073035aa904c387d7f"
-    }
+      "operations/private-community/hermes-executor-contract.mjs": "a47ffca30cbbee17a4ea2e0b7c0decc74e606a8dde20e8fcea4ef08b8c9cabb0",
+      "operations/private-community/coop-dd01-tick.mjs": "7a3f8475ca28a805de569dc7a35068c27c8fe68eb2b7abc179bc6d1a5f36fb66",
+      "tests/auth/coop-dd01-hermes-executor.test.mjs": "b84c25d3721cc9d427fb298958a29e0aecce34909ca70c6662ceebf78c6b3e07"
+    },
+    "codeCommits": [
+      "1134671ea8c5980c840a713694c4af7b746bcef1",
+      "54ac98d3abaa55bcc61b5979154630c6bedb8e1e"
+    ],
+    "focusedVerification": "6/6 PASS fixture + 1/1 affected time scope + static installed Hermes CLI/Ollama probe PASS; no inference",
+    "installedExecutorQualified": false,
+    "nativeSourceClaim": false
   }
 }

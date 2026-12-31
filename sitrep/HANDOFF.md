@@ -1141,6 +1141,8 @@ Código `909de67`: limite conservador por bytes UTF-8 do template Qwen2 fixado, 
 
 ## DD-01 · ALE descobriu e pré-qualificou demanda real (31/12/2026)
 
+Integração focal Hermes `1134671` + `54ac98d` sobre o contrato original `da7ea92`: tick faz claim econômico antes do `prepareCommand`; adaptador exige claim, início único, binding integral e recibo validado, AI Jail e ambiente mínimo. 6/6 contraprovas focais com CLI fictício; probe estático do runtime Hermes instalado passou sem inferência/ruamel faltante. `stream-json` atual não atesta fornecedor: resultado real permanece inconclusivo até proveniência verificável. Nenhum mandato/orçamento Hermes foi criado; orçamento Codex expirou. Checkout operacional mantém executor desabilitado. Ver Engineering Close/manifesto.
+
 Integração observável `65cb06e`: supervisor durável projeta fases a partir do Journal/slot, sem novo motor. Fonte `fae3c1eb…` em `DORMANT_PREFLIGHT_HOLD`/`HOLD`, Journal seq 7, sem claim nem inferência. Fingerprint econômico mudou com o escopo instalado, por isso a autorização anterior não foi reaproveitada. Hermes segue bloqueado por roteamento de perfil; Codex CLI e GPT não foram despertados. Contraprovas focais 2/2 PASS; ver manifesto/Engineering Close. Qualquer futura execução exige E7 específico, orçamento e autorização vigente.
 
 Contrato Hermes `da7ea92` preservado por cherry-pick `ccc4ae1` na candidata técnica; ainda não conectado ao tick por falhas de reserva, proveniência, AI Jail, ambiente, resultado e fingerprint. Hermes mantém propriedade do adaptador; Astra mantém supervisor/tick/Journal. Coordenação e achados na PR #50 #8242115902/#8242133112/#8242143971. Não reutilizar orçamento Codex como Hermes.
