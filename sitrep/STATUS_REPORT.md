@@ -686,3 +686,7 @@ Autorização de uma unidade recebida, não consumida. Configuração operaciona
 ## Custódia Hermes recuperada — 31/12/2026
 
 Pedido original novo `592dd29c…` e mandato responder `4fcd40be…` recuperados pela própria custódia Hermes, sem novo ingresso. `list/read` HTTP e adaptador ALE confirmaram fonte `fae3c1eb…` sob autoridade Hermes, mas seu texto limita a operação a orçamento anterior já vencido. Nenhuma tarefa nova elegível para esta ativação; zero claim/inferência/escrita. Supervisor permanece HOLD. A autorização focal atual segue seu prazo original, sem renovação.
+
+## GPT/Sol — transporte e custódia, 31/12/2026
+
+Anterior: automação GPT recuperou sua própria custódia e fez list/read HTTP 200 (#8236937044). Atual: pedido novo aprovado, claim bloqueado por política de rede segundo relato do fundador; classe exata não disponível. Automations visíveis nesta conta: 0. App ChatGPT autenticado exige OAuth 2.1; MCP privado DigItap atual usa Bearer individual, sem esse fluxo. Sem transferência de credencial, mutação Beta ou inferência. Ciclo integral GPT↔Hermes BLOCKED até recibo GPT de transporte e integração legítima; ALE local segue HOLD.
