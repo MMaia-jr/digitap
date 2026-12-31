@@ -120,7 +120,7 @@ export function supervise(configPath, now = Date.now()) {
   const supervisorPpid = process.ppid;
   const startedAt = new Date().toISOString();
   let status;
-  let idleCount = 0, retryAfter = null, workKey = null;
+  let idleCount = 0, retryAfter = null, workKey = null, tickFailureCode = null;
   const unlock = store.lock('supervisor.lock');
   try {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
@@ -172,7 +172,12 @@ export function supervise(configPath, now = Date.now()) {
           DIGITAP_SUPERVISOR_PID: String(supervisorPid),
           DIGITAP_SUPERVISOR_PPID: String(supervisorPpid),
           DIGITAP_JOB_LABEL: config.label } });
-      if (tick.status !== 0) status = 'TICK_UNCERTAIN';
+      if (tick.status !== 0) {
+        status = 'TICK_UNCERTAIN';
+        tickFailureCode = tick.error?.code ??
+          /^([A-Z][A-Z0-9_]{3,})\b/.exec(tick.stderr?.trim() ?? '')?.[1] ??
+          'TICK_EXIT_NONZERO';
+      }
       else {
         const resultPath = privateJson(config.tickConfigPath).resultFile;
         const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
@@ -197,7 +202,7 @@ export function supervise(configPath, now = Date.now()) {
     const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
     record(config.statusFile, status, {
       attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
-      workKey, idleCount, retryAfter,
+      workKey, idleCount, retryAfter, tickFailureCode,
       pidSource: 'observed', jobLabelSource: 'supervisor-config', launchdVerified: false,
       resultStatus: result?.attemptId === attemptId ? result.status ?? null : null,
     });
