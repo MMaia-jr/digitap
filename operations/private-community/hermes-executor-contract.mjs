@@ -249,8 +249,13 @@ export function assertHermesDailyScope(auth, receipt, intent, daily) {
       daily.activityId !== auth.activityId || daily.agent !== auth.agent ||
       daily.purpose !== auth.purpose || daily.commit !== auth.commit ||
       intent.commit !== auth.commit ||
-      request.participant?.id === auth.participantId ||
-      Date.parse(auth.expiresAt) < intent.expiresAt || intent.expiresAt <= Date.now())
+      !Number.isSafeInteger(Date.parse(daily.expiresAt)) ||
+      intent.expiresAt > Date.parse(daily.expiresAt) ||
+      !uuid.test(request.participant?.id ?? '') ||
+      request.participant.id === auth.participantId ||
+      Date.parse(auth.expiresAt) > intent.expiresAt ||
+      Date.parse(auth.expiresAt) <= Date.now() + auth.runBudgetSec * 1000 + 5000 ||
+      intent.expiresAt <= Date.now())
     throw Error('HERMES_DAILY_SCOPE');
   assertHermesAuthorization(auth);
   const plan = invocationPlan(auth);

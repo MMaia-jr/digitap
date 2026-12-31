@@ -166,7 +166,8 @@ test('existing tick claim feeds Hermes prepareCommand and prepared receipt is re
       budget: undefined, budgetFile }), { mode: 0o600 });
     writeFileSync(dailyDispatchPath, JSON.stringify({ agent: auth.agent,
       mandateId: auth.mandateId, participantId: auth.participantId,
-      activityId: auth.activityId, purpose: auth.purpose, commit: auth.commit }), { mode: 0o600 });
+      activityId: auth.activityId, purpose: auth.purpose, commit: auth.commit,
+      expiresAt: new Date(Date.now() + 10800000).toISOString() }), { mode: 0o600 });
     const prepareCommand = [process.execPath, adapter, '--prepare-daily-json', authFile, tickPath];
     writeFileSync(tickPath, JSON.stringify({ executorKind: 'Hermes',
       dailyDispatchPath, budgetFile, prepareCommand, prepareStdin: true }), { mode: 0o600 });
@@ -177,7 +178,7 @@ test('existing tick claim feeds Hermes prepareCommand and prepared receipt is re
       agent: auth.agent, activityId: auth.activityId,
       projectId: auth.projectId, groupId: auth.groupId };
     const intent = { source: auth.requestId, mandateId: auth.mandateId,
-      expiresAt: Date.now() + 600000, commit: auth.commit };
+      expiresAt: Date.now() + 7200000, commit: auth.commit };
     const input = JSON.stringify({ receipt, intent });
     const first = spawnSync(process.execPath, prepareCommand.slice(1),
       { input, encoding: 'utf8', timeout: 10000 });
