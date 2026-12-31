@@ -712,3 +712,5 @@ Resultado posterior: tick natural 04:57:11Z reservou a unidade; `HERMES_HOME_SCO
 Retomada natural 05:02:22Z: `DORMANT_UNCERTAIN`, Journal seq 4 `DAILY_ACTIVE_INERT`, job carregado, executor desabilitado. Reserva econômica preservada; nenhuma segunda tentativa. Código corrigido `a9dc8f3` no checkout durável.
 
 Delta posterior à contrarrevisão GPT: paridade determinística de HOME/perfil/cwd/env/AI Jail no preflight e flags Hermes compatíveis; contraprovas focais RED→PASS e afetadas PASS. E7 gateway WebSocket continua não verificado e agora produz HOLD antes de reserva. Nenhuma inferência, gateway novo, claim ou operação hospedada. O HOME/auth da tentativa anterior não foi alterado.
+
+Código `c1c1623` no checkout durável; LaunchAgent carregado e execução desabilitada, status posterior `DORMANT_NO_WORK`/IDLE. Nenhuma autorização cognitiva nova. Impedimento único de E7: rota nativa isolada do gateway Hermes/porta WebSocket não qualificada sob AI Jail, a ser reconciliada com Hermes antes de qualquer claim futuro.
