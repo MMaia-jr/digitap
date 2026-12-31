@@ -427,6 +427,9 @@ test('preflight distinguishes unclaimed work, uncertain claim and prepared recov
   const slot = mkdtempSync(join(scratch, 'dd01-claim-state-'));
   chmodSync(slot, 0o700);
   assert.equal(preflightClaimState(slot), 'NO_COGNITIVE_CLAIM');
+  writeFileSync(join(slot, 'prepared.json'), '{}', { mode: 0o600 });
+  assert.throws(() => preflightClaimState(slot), /COGNITIVE_RESULT_UNCERTAIN/);
+  rmSync(join(slot, 'prepared.json'));
   writeFileSync(join(slot, 'claimed.json'), '{}', { mode: 0o600 });
   assert.throws(() => preflightClaimState(slot), /COGNITIVE_RESULT_UNCERTAIN/);
   writeFileSync(join(slot, 'prepared.json'), '{}', { mode: 0o600 });

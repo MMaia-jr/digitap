@@ -127,7 +127,11 @@ export function supervise(configPath, now = Date.now()) {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
     workKey = digest([daily.mandateId, daily.expectedSourceId ?? null, daily.commit,
       daily.expiresAt, budget?.authorization?.evidence ?? null,
-      budget?.remaining ?? null, config.executorQualified, config.discoveryQualified === true,
+      budget?.authorization?.commandFingerprint ?? null,
+      budget?.authorization?.expiresAt ?? null,
+      budget?.limit ?? null, budget?.used ?? null, budget?.remaining ?? null,
+      budget?.exhausted ?? null, tickConfig.prepareCommand ?? null,
+      config.executorQualified, config.discoveryQualified === true,
       digest(readFileSync(new URL('./coop-dd01-tick.mjs', import.meta.url), 'utf8')),
       digest(readFileSync(new URL('./run-local-codex.mjs', import.meta.url), 'utf8'))]);
     const state = store.read();

@@ -114,7 +114,8 @@ export function countPreparationClaims(dir, budget = null) {
 export function preflightClaimState(sourceSlot) {
   const priorClaim = existsSync(join(sourceSlot, 'economic-claimed.json')) ||
     existsSync(join(sourceSlot, 'claimed.json'));
-  if (priorClaim && !existsSync(join(sourceSlot, 'prepared.json')))
+  const prepared = existsSync(join(sourceSlot, 'prepared.json'));
+  if (priorClaim !== prepared)
     throw Error('COGNITIVE_RESULT_UNCERTAIN');
   return priorClaim ? 'PREPARED_RECOVERY' : 'NO_COGNITIVE_CLAIM';
 }
@@ -276,6 +277,8 @@ const client = {
 
 const prepare = (receipt, intent) => {
   if (config.prepareCommand) {
+    if (!existsSync(join(dailyDir, 'slots', intent.source, 'prepared.json')))
+      preflightLocalCodexDaily(dailyDir, receipt, intent);
     const claim = claimPreparationBudget(config, daily, intent.source, Date.now(), attemptId, jobLabel);
     if (claim === 'REUSE_PREPARED') {
       const prepared = readJson(join(dirname(config.dailyDispatchPath), 'slots', intent.source, 'prepared.json'));
