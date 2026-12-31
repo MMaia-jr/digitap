@@ -218,5 +218,26 @@
       "tests/auth/coop-dd01-observability.test.mjs": "cc5596924f4d64e64b55a5b452e07259891189d47e6627293ddb9dec114ca746"
     },
     "reviewStatus": "FOCAL_REVIEW_PENDING_EXECUTOR_DISABLED"
+  },
+  "aleExecutorLifecycle31Dec": {
+    "base": "dbcb46cf1e8dc717a4d760ac57ee4a0629393a15",
+    "codeCommits": [
+      "a6500e5695d850e5fec9325d0b106095ce01155d",
+      "62e4c078ea320d6abe0c4d665e8b70e53067f4fe",
+      "65cb06ed3da88fcca1cc85b347bfe3fa50e624af"
+    ],
+    "newFocusedTests": "2/2 PASS",
+    "installedStatus": "DORMANT_PREFLIGHT_HOLD",
+    "executorPhase": "HOLD",
+    "source": "fae3c1eb-bb47-40b5-856b-30681dccf603",
+    "journalSeq": 7,
+    "sourceEconomicClaim": false,
+    "cognitiveActivations": 0,
+    "reviewStatus": "FOCAL_REVIEW_PENDING",
+    "sha256": {
+      "operations/private-community/coop-dd01-supervisor.mjs": "22b115ae9b008cbdb085d68a110f2d54a3fc659dbef50e66a0b19d51f37200d2",
+      "tests/auth/coop-dd01-executor-phase.test.mjs": "82d6ab8d8ff5afdf52b2676ce61d2a8eff60ff460a0fbb0b167476133b54abac"
+    },
+    "privatePreflightSha256": "85d8ca097c3a22f7172efc43cbd7c14291b216c67c4cc602d2532ba0fbd3a55e"
   }
 }
