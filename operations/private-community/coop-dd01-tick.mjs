@@ -1,6 +1,7 @@
 import { appendFileSync, chmodSync, closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
@@ -68,15 +69,27 @@ export function assertPreparationBudget(config, daily, now = Date.now()) {
   return budget;
 }
 
-export function countPreparationClaims(dir) {
+export function countPreparationClaims(dir, budget = null) {
   const slots = join(dir, 'slots');
   if (!existsSync(slots)) return 0;
-  return readdirSync(slots, { withFileTypes: true }).filter(entry =>
-    entry.isDirectory() && (existsSync(join(slots, entry.name, 'economic-claimed.json')) ||
-      existsSync(join(slots, entry.name, 'claimed.json')))).length;
+  const auth = budget?.authorization ?? null;
+  const matches = claim => !auth || (claim.mandateId === auth.mandateId &&
+    claim.participantId === auth.participantId &&
+    claim.commandFingerprint === auth.commandFingerprint);
+  return readdirSync(slots, { withFileTypes: true }).filter(entry => {
+    if (!entry.isDirectory() || !(existsSync(join(slots, entry.name, 'economic-claimed.json')) ||
+      existsSync(join(slots, entry.name, 'claimed.json')))) return false;
+    for (const file of ['economic-claimed.json', 'claimed.json']) {
+      const p = join(slots, entry.name, file);
+      if (!existsSync(p)) continue;
+      const claim = readJson(p);
+      if (matches(claim)) return true;
+    }
+    return false;
+  }).length;
 }
 
-export function claimPreparationBudget(config, daily, source, now = Date.now()) {
+export function claimPreparationBudget(config, daily, source, now = Date.now(), attemptId = null, jobLabel = null) {
   const budget = assertPreparationBudget(config, daily, now);
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(daily.activityId))
     throw Error('ECONOMIC_ACTIVITY_INVALID');
@@ -108,13 +121,14 @@ export function claimPreparationBudget(config, daily, source, now = Date.now()) 
     return 'REUSE_PREPARED';
   }
   if (existsSync(join(slot, 'claimed.json'))) throw Error('COGNITIVE_RESULT_UNCERTAIN');
-  const used = countPreparationClaims(dirname(config.dailyDispatchPath));
+  const used = countPreparationClaims(dirname(config.dailyDispatchPath), budget);
   if (used >= budget.remaining) throw Error('COGNITIVE_BUDGET_EXHAUSTED');
   const fd = openSync(claim, 'wx', 0o600);
   try {
     writeFileSync(fd, JSON.stringify({ source, activityId: daily.activityId,
       mandateId: daily.mandateId,
       participantId: daily.participantId, commandFingerprint: fingerprint,
+      attemptId: attemptId ?? null, jobLabel: jobLabel ?? null,
       claimedAt: new Date(now).toISOString() }));
     fsyncSync(fd);
   } finally { closeSync(fd); }
@@ -125,12 +139,17 @@ export function claimPreparationBudget(config, daily, source, now = Date.now()) 
 
 async function main() {
 const configPath = arg('config');
+const discoverOnly = process.argv.includes('--discover-only');
 if (!configPath || !isAbsolute(configPath)) {
   console.error('TICK_CONFIG_REQUIRED');
   process.exit(2);
 }
 
 const config = readJson(configPath);
+const attemptId = arg('attempt-id') ?? process.env.DIGITAP_ATTEMPT_ID ?? randomUUID();
+const supervisorPid = process.env.DIGITAP_SUPERVISOR_PID ?? null;
+const supervisorPpid = process.env.DIGITAP_SUPERVISOR_PPID ?? null;
+const jobLabel = process.env.DIGITAP_JOB_LABEL ?? arg('job-label') ?? null;
 const at = new Date().toISOString();
 const cycleId = process.env.DD01_CYCLE_ID || null;
 const daily = readJson(config.dailyDispatchPath);
@@ -150,6 +169,15 @@ const budgetInfo = budget ? {
 const base = {
   at,
   tick: 'dd01-wake',
+  attemptId,
+  tickPid: process.pid,
+  tickPpid: process.ppid,
+  supervisorPid,
+  supervisorPpid,
+  jobLabel,
+  jobLabelSource: 'declared-config',
+  pidProvenance: { tick: 'observed', supervisor: 'declared-env' },
+  launchdJob: { label: jobLabel, verified: false },
   cycleId,
   window,
   budget: budgetInfo,
@@ -168,7 +196,7 @@ const finish = (result) => {
   process.exit(0);
 };
 
-if (budgetExhausted) {
+if (budgetExhausted && !discoverOnly) {
   finish({
     ...base,
     status: 'BUDGET_EXHAUSTED',
@@ -215,11 +243,24 @@ const client = {
 
 const prepare = (receipt, intent) => {
   if (config.prepareCommand) {
-    claimPreparationBudget(config, daily, intent.source);
+    const claim = claimPreparationBudget(config, daily, intent.source, Date.now(), attemptId, jobLabel);
+    if (claim === 'REUSE_PREPARED') {
+      const prepared = readJson(join(dirname(config.dailyDispatchPath), 'slots', intent.source, 'prepared.json'));
+      if (!prepared?.text || !prepared?.commit) throw Error('COGNITIVE_RESULT_UNCERTAIN');
+      return { text: prepared.text, commit: prepared.commit };
+    }
+    if (claim !== 'CLAIMED') throw Error('COGNITIVE_CLAIM_STATE');
     const invoked = spawnSync(config.prepareCommand[0], [
       ...config.prepareCommand.slice(1),
       ...(config.prepareStdin === true ? [] : [JSON.stringify({ receipt, intent })]),
-    ], { encoding: 'utf8', timeout: 120000,
+    ], { encoding: 'utf8', timeout: 120000, env: {
+      ...process.env,
+      DIGITAP_ATTEMPT_ID: attemptId,
+      DIGITAP_SUPERVISOR_PID: supervisorPid ?? '',
+      DIGITAP_SUPERVISOR_PPID: supervisorPpid ?? '',
+      DIGITAP_JOB_LABEL: jobLabel ?? '',
+      ...(config.prepareCommand ? { DIGITAP_COMMAND_FINGERPRINT: preparationFingerprint(config.prepareCommand) } : {}),
+    },
       ...(config.prepareStdin === true ? { input: JSON.stringify({ receipt, intent }) } : {}) });
     if (invoked.error || invoked.status !== 0) {
       throw Error(invoked.error?.message || invoked.stderr?.trim() || 'PREPARE_FAILED');
@@ -236,7 +277,7 @@ const prepare = (receipt, intent) => {
 
 let result;
 try {
-  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now() });
+  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(), discoverOnly, allowedSourceId: config.allowedSourceId, attemptId });
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {

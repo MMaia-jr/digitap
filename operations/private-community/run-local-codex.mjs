@@ -72,7 +72,7 @@ function localModelReady() {
   catch { return false; }
 }
 
-export function codexExitObservation(output, model, elapsedMs) {
+export function codexExitObservation(output, model, elapsedMs, meta = {}) {
   const events = String(output.stdout ?? '').split('\n').flatMap(line => {
     try { return [JSON.parse(line)]; } catch { return []; }
   });
@@ -87,6 +87,7 @@ export function codexExitObservation(output, model, elapsedMs) {
     completed: events.some(event => event.type === 'turn.completed'),
     commandExecuted: events.some(event => event.type === 'item.started' &&
       event.item?.type === 'command_execution'),
+    ...meta,
   };
 }
 
@@ -135,7 +136,15 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
     need(claimed.binding === binding, 'EXECUTION_BINDING_CHANGED');
     throw Error('EXECUTION_UNCERTAIN');
   }
-  save(join(slot, 'claimed.json'), { binding, startedAt: new Date().toISOString() });
+  save(join(slot, 'claimed.json'), { binding, startedAt: new Date().toISOString(),
+    attemptId: process.env.DIGITAP_ATTEMPT_ID ?? null,
+    supervisorPid: process.env.DIGITAP_SUPERVISOR_PID ?? null,
+    supervisorPpid: process.env.DIGITAP_SUPERVISOR_PPID ?? null,
+    runnerPid: process.pid, runnerPpid: process.ppid,
+    jobLabel: process.env.DIGITAP_JOB_LABEL ?? null,
+    pidProvenance: { runner: 'observed', supervisor: 'declared-env' },
+    jobLabelSource: 'declared-env',
+    mode: config.inferenceMode === 'ollama-local' ? 'ollama-local' : 'subscription' });
   const generated = await execute(receipt.request, dir, false, deadline);
   const text = config.inferenceMode === 'ollama-local'
     ? `Tecnologia declarada: Codex CLI com Ollama/${config.model} local. ${generated}`
@@ -162,6 +171,14 @@ function isolatedInference(request, dir, synthetic, deadline) {
   try {
     const safeDir = join(isolatedHome, 'work');
     mkdirSync(safeDir, 0o700);
+    save(join(dir, 'slots', request.id, 'execution-pre.json'), {
+      ...meta, profileSha256: hash(profile), profile,
+      declared: { attemptId: process.env.DIGITAP_ATTEMPT_ID ?? null,
+        supervisorPid: process.env.DIGITAP_SUPERVISOR_PID ?? null,
+        supervisorPpid: process.env.DIGITAP_SUPERVISOR_PPID ?? null,
+        jobLabel: process.env.DIGITAP_JOB_LABEL ?? null },
+      observed: { runnerPid: process.pid, runnerPpid: process.ppid },
+    });
     if (!local) {
       copyFileSync(auth, join(isolatedHome, 'auth.json'));
       chmodSync(join(isolatedHome, 'auth.json'), 0o600);
@@ -170,6 +187,21 @@ function isolatedInference(request, dir, synthetic, deadline) {
       ...(local ? { OLLAMA_HOST: 'http://127.0.0.1:11434', NO_PROXY: '127.0.0.1,localhost' } : {}) };
     const profile = local ? localInferenceSandbox(dir, safeDir, daily.custodyRoot ?? null, isolatedHome)
       : inferenceSandbox(dir, safeDir);
+    const meta = {
+      attemptId: process.env.DIGITAP_ATTEMPT_ID ?? null,
+      supervisorPid: process.env.DIGITAP_SUPERVISOR_PID ?? null,
+      supervisorPpid: process.env.DIGITAP_SUPERVISOR_PPID ?? null,
+      tickPid: process.pid, tickPpid: process.ppid,
+      jobLabel: process.env.DIGITAP_JOB_LABEL ?? null,
+      runnerPid: process.pid, runnerPpid: process.ppid,
+      pidProvenance: { runner: 'observed', supervisor: 'declared-env' },
+      jobLabelSource: 'declared-env',
+      mode: local ? 'ollama-local' : 'subscription',
+      profileSha256: hash(profile), profile,
+      runnerSha256: hash(readFileSync(new URL(import.meta.url))),
+      codexVersion: spawnSync('/usr/local/bin/codex', ['--version'], { encoding: 'utf8', timeout: 5000 }).stdout?.trim() ?? null,
+      commandFingerprint: process.env.DIGITAP_COMMAND_FINGERPRINT ?? null,
+    };
     if (!local) {
       const login = spawnSync('/usr/local/bin/codex', ['login', 'status'],
         { env, cwd: safeDir, encoding: 'utf8', timeout: Math.min(12000, end - Date.now() - 500) });
@@ -192,7 +224,10 @@ function isolatedInference(request, dir, synthetic, deadline) {
     });
     if (local && output.status !== 0) {
       save(join(dir, 'slots', request.id, 'execution-observation.json'),
-        codexExitObservation(output, daily.model, Date.now() - executionStartedAt));
+        codexExitObservation(output, daily.model, Date.now() - executionStartedAt, {
+          ...meta, startedAt: new Date(executionStartedAt).toISOString(),
+          completedAt: new Date().toISOString(),
+        }));
     }
     need(output.status === 0, 'CODEX_EXEC');
     const events = output.stdout.trim().split('\n').map(line => JSON.parse(line));
@@ -205,6 +240,8 @@ function isolatedInference(request, dir, synthetic, deadline) {
         executor: 'Codex CLI', provider: 'ollama', model: daily.model,
         threadId: events.find(event => event.type === 'thread.started')?.thread_id ?? null,
         completed: true, usage: completed?.usage ?? null, commandExecuted: false,
+        ...meta, startedAt: new Date(executionStartedAt).toISOString(),
+        completedAt: new Date().toISOString(),
       });
     }
     return events.filter(event => event.type === 'item.completed' && event.item?.type === 'agent_message').at(-1)?.item.text;

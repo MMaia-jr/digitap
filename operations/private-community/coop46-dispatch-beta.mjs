@@ -8,29 +8,8 @@ import { prepareLocalCodexDaily, runLocalCodex } from './run-local-codex.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const need = (valid, code) => { if (!valid) throw Error(code); };
+const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const origin = 'https://beta-homolog.digitap.com.br';
-
-// Negative preflight only: DB provenance is supplied by the operator, while
-// the authenticated server list/read remains the authority that can allow work.
-export function assertDailyTargetScope(config) {
-  if (config.expectedSourceId === undefined) {
-    need(config.sourceAuthorization === undefined, 'DAILY_SOURCE_EVIDENCE');
-    if (config.consentDecidedAt !== undefined)
-      need(Number.isSafeInteger(Date.parse(config.consentDecidedAt)), 'DAILY_CONSENT_TIME');
-    return;
-  }
-  const evidence = config.sourceAuthorization;
-  const created = Date.parse(evidence?.sourceCreatedAt);
-  const decided = Date.parse(evidence?.decidedAt);
-  need(typeof config.expectedSourceId === 'string' && uuid.test(config.expectedSourceId) &&
-    evidence?.sourceId === config.expectedSourceId &&
-    evidence?.mandateId === config.mandateId && evidence?.activityId === config.activityId &&
-    (evidence?.anchorId === null ||
-      (typeof evidence?.anchorId === 'string' && uuid.test(evidence.anchorId))) &&
-    Number.isFinite(created) && Number.isFinite(decided), 'DAILY_SOURCE_EVIDENCE');
-  need(evidence.anchorId === config.expectedSourceId || created >= decided,
-    'DAILY_SOURCE_OUTSIDE_CONSENT');
-}
 
 function privateConfig(dir) {
   need(isAbsolute(dir), 'PRIVATE_DIR');
@@ -93,7 +72,7 @@ export async function dispatchBeta(dir, { transport = fetch, execute, now = Date
 }
 
 /** One daily tick. The client owns its cookie; the dispatcher owns task selection. */
-export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now } = {}) {
+export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, discoverOnly = false, allowedSourceId = null, attemptId = null } = {}) {
   prepare ??= (receipt, intent) => prepareLocalCodexDaily(dir, receipt, intent);
   need(client && typeof client.list === 'function' && typeof client.operate === 'function' &&
     typeof prepare === 'function', 'DAILY_PORT');
@@ -114,11 +93,9 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
     ['responder','cooperar'].includes(config.purpose) && config.externalInferenceAuthorized === true &&
     Number.isSafeInteger(start) && Number.isSafeInteger(end) && end > start &&
     end - start <= 86400000, 'DAILY_SCOPE');
-  assertDailyTargetScope(config);
   const store = new StateStore(join(dir, 'journal'));
   const binding = [config.projectId, config.groupId, config.activityId, config.mandateId,
     config.participantId, config.agent, config.purpose, start, end];
-  if (config.expectedSourceId) binding.push(config.expectedSourceId);
   if (config.consentDecidedAt) binding.push(config.consentDecidedAt);
   const time = now();
   if (time < start || time >= end) return { status: 'WINDOW_CLOSED' };
@@ -143,7 +120,6 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
       const prior = state.dailyDispatch;
       if (prior) need(JSON.stringify(prior.binding) === JSON.stringify(binding), 'DAILY_BINDING_CHANGED');
       store.commit({ ...state, dailyDispatch: { binding, completed: prior?.completed ?? {},
-        excluded: prior?.excluded ?? {},
         active: prior?.active ?? null, authorityDenied: true } }, 'DAILY_AUTHORITY_DENIED');
     } finally { release(); }
     return { status: 'AUTHORITY_DENIED' };
@@ -164,33 +140,82 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
   need(new Set(tasks.map(task => task.id)).size === tasks.length, 'DAILY_TASK_AMBIGUOUS');
   const unlock = store.lease();
   let selected;
+  let prior = null;
+  let state = null;
   try {
-    const state = store.read();
+    state = store.read();
     need(!state.paused, 'PAUSED');
-    const prior = state.dailyDispatch;
+    prior = state.dailyDispatch;
     if (prior) need(JSON.stringify(prior.binding) === JSON.stringify(binding), 'DAILY_BINDING_CHANGED');
     const completed = prior?.completed ?? {};
-    const excluded = prior?.excluded ?? {};
+    const excluded = Object.fromEntries(Object.keys(persisted.nativeCooperation ?? {}).map(id => [id, true]));
     selected = prior?.active;
-    if (selected && config.expectedSourceId) need(selected.source === config.expectedSourceId,
-      'DAILY_TARGET_CHANGED');
+    if (selected) {
+      const selectedTask = tasks.find(task => task.id === selected.source);
+      if (!selectedTask) return { status: 'TASK_NOT_ELIGIBLE' };
+      if (allowedSourceId && selected.source !== allowedSourceId) return { status: 'ACTIVE_SOURCE_MISMATCH' };
+      if (config.expectedSourceId && selected.source !== config.expectedSourceId) return { status: 'DAILY_TARGET_CHANGED' };
+      if (completed[selected.source]) return { status: 'COMPLETED_TASK' };
+      if (excluded[selected.source]) return { status: 'TASK_EXCLUDED' };
+      if (config.consentDecidedAt && Date.parse(selectedTask.createdAt) < Date.parse(config.consentDecidedAt))
+        return { status: 'TARGET_OUTSIDE_CONSENT' };
+      selected = { ...selected, attemptId: attemptId ?? selected.attemptId ?? null };
+    }
     if (!selected) {
-      const next = tasks.find(task => (!config.expectedSourceId || task.id === config.expectedSourceId) &&
+      const candidates = allowedSourceId
+        ? tasks.filter(task => task.id === allowedSourceId)
+        : tasks;
+      const next = candidates.find(task => (!config.expectedSourceId || task.id === config.expectedSourceId) &&
         !completed[task.id] && !excluded[task.id] &&
         (config.consentDecidedAt === undefined ||
           Date.parse(task.createdAt) >= Date.parse(config.consentDecidedAt)));
-      if (!next) return { status: config.expectedSourceId && !completed[config.expectedSourceId]
-        ? 'TARGET_NOT_ELIGIBLE' : 'NO_ELIGIBLE_TASK' };
-      selected = { source: next.id, startsAt: start, expiresAt: end };
-      store.commit({ ...state, dailyDispatch: { binding, completed, excluded, active: selected } },
+      if (!next) {
+        const target = allowedSourceId || config.expectedSourceId;
+        return { status: target && !completed[target] ? 'TARGET_NOT_ELIGIBLE' : 'NO_ELIGIBLE_TASK' };
+      }
+      selected = { source: next.id, startsAt: start, expiresAt: end, attemptId: attemptId ?? null };
+      store.commit({ ...state, dailyDispatch: { binding, completed, active: selected } },
         'DAILY_TASK_SELECTED');
     }
   } finally { unlock(); }
   if (!tasks.some(task => task.id === selected.source)) return { status: 'TASK_NOT_ELIGIBLE' };
+  const slot = join(dir, 'slots', selected.source);
+  const claim = existsSync(join(slot, 'claimed.json')) || existsSync(join(slot, 'economic-claimed.json'));
+  const observation = existsSync(join(slot, 'execution-observation.json'));
+  const prepared = existsSync(join(slot, 'prepared.json'));
+  const completed = prior?.completed ?? {};
+  const allowedAttempts = new Set([selected.attemptId, selected.orchestrationAttemptId, attemptId].filter(Boolean));
+  if (prepared) {
+    const p = readJson(join(slot, 'prepared.json'));
+    if (p.attemptId && !allowedAttempts.has(p.attemptId)) return { status: 'ATTEMPT_MISMATCH', source: selected.source, attemptId: p.attemptId };
+  }
+  if (claim) {
+    const c = readJson(join(slot, 'claimed.json'));
+    if (c?.attemptId && !allowedAttempts.has(c.attemptId)) return { status: 'ATTEMPT_MISMATCH', source: selected.source, attemptId: c.attemptId };
+  }
+  if (observation) {
+    const o = readJson(join(slot, 'execution-observation.json'));
+    if (o.attemptId && !allowedAttempts.has(o.attemptId)) return { status: 'ATTEMPT_MISMATCH', source: selected.source, attemptId: o.attemptId };
+  }
+  if ((claim || observation) && !prepared && !completed[selected.source])
+    return { status: 'TICK_UNCERTAIN', reason: 'CLAIM_UNCERTAIN', source: selected.source, attemptId: attemptId ?? null };
+  if (prior?.active) {
+    const original = prior.active.attemptId ?? attemptId ?? null;
+    const orchestration = attemptId ?? prior.active.orchestrationAttemptId ?? null;
+    const next = { ...prior.active, attemptId: original, orchestrationAttemptId: orchestration };
+    if (next.attemptId !== prior.active.attemptId || next.orchestrationAttemptId !== prior.active.orchestrationAttemptId) {
+      store.commit({ ...state, dailyDispatch: { ...state.dailyDispatch, active: next } },
+        'DAILY_ACTIVE_ATTACHED');
+      selected = next;
+    }
+  }
+  if (discoverOnly) {
+    return { status: 'DISCOVERED', source: selected.source, binding, active: selected, entryId: null };
+  }
   const scope = { contract: 'daily-activity-v1', request: selected.source,
     activity: config.activityId, project: config.projectId,
     group: config.groupId, startsAt: selected.startsAt, expiresAt: selected.expiresAt,
-    contributor: participant };
+    contributor: participant, attemptId: selected.attemptId ?? selected.orchestrationAttemptId ?? attemptId };
   const port = dailyCooperationPort({ operate: async (action, source, mandate) => {
     try { return await client.operate(action, source, mandate); }
     catch (error) {
@@ -213,8 +238,10 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now }
         terminalStatus: 'RECEIPT_COLLISION' } }, 'DAILY_RECEIPT_COLLISION');
       return { status: 'RECEIPT_COLLISION' };
     }
-    store.commit({ ...state, dailyDispatch: { binding, excluded: state.dailyDispatch.excluded ?? {},
+    store.commit({ ...state, dailyDispatch: { binding,
       completed: { ...state.dailyDispatch.completed, [selected.source]: result.contribution },
+      attempts: { ...(state.dailyDispatch.attempts ?? {}),
+        [selected.source]: selected.attemptId ?? selected.orchestrationAttemptId ?? attemptId },
       active: null } }, 'DAILY_TASK_COMPLETED');
   } finally { release(); }
   return result;
