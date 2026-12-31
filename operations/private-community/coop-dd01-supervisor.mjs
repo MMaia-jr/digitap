@@ -102,6 +102,8 @@ function slotUncertain(dir, source, completed) {
 /** Read-only lifecycle projection from the existing Journal and per-source slot. */
 export function executorPhase(dir, state, status, result = null) {
   if (status === 'TICK_FINISHED' && result?.status === 'RESULT_RECORDED') {
+    if (!uuid.test(result.contribution ?? ''))
+      return { state: 'RECONCILIATION_REQUIRED', source: null };
     const matches = Object.entries(state.dailyDispatch?.completed ?? {})
       .filter(([, entry]) => entry === result.contribution);
     return { state: matches.length === 1 ? 'CONFIRMED' : 'RECONCILIATION_REQUIRED',
@@ -111,8 +113,12 @@ export function executorPhase(dir, state, status, result = null) {
     return { state: 'UNCERTAIN', source: state.dailyDispatch?.active?.source ?? null };
   if (status === 'DORMANT_TERMINAL' || status === 'MANDATE_EXPIRED')
     return { state: 'TERMINAL', source: state.dailyDispatch?.active?.source ?? null };
+  if (status === 'TICK_ERROR')
+    return { state: 'FAILED_REQUIRES_REVIEW', source: state.dailyDispatch?.active?.source ?? null };
   const source = state.dailyDispatch?.active?.source;
   if (!uuid.test(source ?? '')) return { state: 'IDLE', source: null };
+  if (['DORMANT_PREFLIGHT_HOLD', 'DORMANT_NO_BUDGET', 'DORMANT_EXECUTOR_UNQUALIFIED'].includes(status))
+    return { state: 'HOLD', source };
   const slot = join(dir, 'slots', source);
   const claim = existsSync(join(slot, 'economic-claimed.json')) || existsSync(join(slot, 'claimed.json'));
   const prepared = existsSync(join(slot, 'prepared.json'));

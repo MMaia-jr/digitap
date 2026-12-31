@@ -11,6 +11,7 @@ test('supervisor observes selected, started-uncertain, prepared, confirmed and i
   const state = { dailyDispatch: { active: { source }, completed: {} } };
   try {
     assert.deepEqual(executorPhase(dir, state, 'DORMANT_RESERVED'), { state: 'SELECTED', source });
+    assert.deepEqual(executorPhase(dir, state, 'DORMANT_PREFLIGHT_HOLD'), { state: 'HOLD', source });
     const slot = join(dir, 'slots', source);
     mkdirSync(slot, { recursive: true });
     writeFileSync(join(slot, 'economic-claimed.json'), '{}');
@@ -18,9 +19,10 @@ test('supervisor observes selected, started-uncertain, prepared, confirmed and i
     assert.deepEqual(executorPhase(dir, state, 'DORMANT_RESERVED'), { state: 'STARTED_UNCERTAIN', source });
     writeFileSync(join(slot, 'prepared.json'), '{}');
     assert.deepEqual(executorPhase(dir, state, 'DORMANT_RESERVED'), { state: 'PREPARED', source });
-    const complete = { dailyDispatch: { active: null, completed: { [source]: 'receipt-1' } } };
+    const receipt = '11111111-1111-4111-8111-111111111111';
+    const complete = { dailyDispatch: { active: null, completed: { [source]: receipt } } };
     assert.deepEqual(executorPhase(dir, complete, 'TICK_FINISHED',
-      { status: 'RESULT_RECORDED', contribution: 'receipt-1' }), { state: 'CONFIRMED', source });
+      { status: 'RESULT_RECORDED', contribution: receipt }), { state: 'CONFIRMED', source });
     assert.deepEqual(executorPhase(dir, complete, 'TICK_FINISHED',
       { status: 'RESULT_RECORDED', contribution: 'other' }),
     { state: 'RECONCILIATION_REQUIRED', source: null });
