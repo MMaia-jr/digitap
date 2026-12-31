@@ -173,7 +173,8 @@ export function supervise(configPath, now = Date.now()) {
       budget?.exhausted ?? null, tickConfig.prepareCommand ?? null,
       config.executorQualified, config.discoveryQualified === true,
       digest(readFileSync(new URL('./coop-dd01-tick.mjs', import.meta.url), 'utf8')),
-      digest(readFileSync(new URL('./run-local-codex.mjs', import.meta.url), 'utf8'))]);
+      digest(readFileSync(new URL('./run-local-codex.mjs', import.meta.url), 'utf8')),
+      digest(readFileSync(new URL('./llama-local-unit.mjs', import.meta.url), 'utf8'))]);
     const state = store.read();
     const activeSource = state.dailyDispatch?.active?.source ?? daily.expectedSourceId;
     const claimed = daily.expectedSourceId !== undefined &&

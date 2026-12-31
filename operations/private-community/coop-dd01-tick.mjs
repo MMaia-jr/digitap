@@ -3,7 +3,7 @@ import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
 import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
 import { preflightLocalCodexDaily, preflightLlamaUnitDaily } from './run-local-codex.mjs';
@@ -47,6 +47,9 @@ export function preparationFingerprint(command) {
     throw Error('ECONOMIC_AUTHORITY_REQUIRED');
   const files = command.map(x => resolve(x)).filter(x => existsSync(x));
   if (!isAbsolute(command[0]) || !files.includes(command[0])) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+  const localRunner = fileURLToPath(new URL('./run-local-codex.mjs', import.meta.url));
+  const localUnit = fileURLToPath(new URL('./llama-local-unit.mjs', import.meta.url));
+  if (files.includes(localRunner) && !files.includes(localUnit)) files.push(localUnit);
   return createHash('sha256').update(JSON.stringify({ command, cwd: process.cwd(),
     files: files.map(path => [path, createHash('sha256').update(readFileSync(path)).digest('hex')]),
   })).digest('hex');
@@ -124,6 +127,9 @@ export function preflightClaimState(sourceSlot) {
 
 export function claimPreparationBudget(config, daily, source, now = Date.now(), attemptId = null, jobLabel = null) {
   const budget = assertPreparationBudget(config, daily, now);
+  if (daily.inferenceMode === 'llama-uds' &&
+      Math.min(Date.parse(daily.expiresAt), Date.parse(budget.authorization.expiresAt)) - now < 125000)
+    throw Error('ECONOMIC_WINDOW_TOO_SHORT');
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(daily.activityId))
     throw Error('ECONOMIC_ACTIVITY_INVALID');
   if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(source))
@@ -170,6 +176,15 @@ export function claimPreparationBudget(config, daily, source, now = Date.now(), 
   const dirFd = openSync(slot, 'r');
   try { fsyncSync(dirFd); } finally { closeSync(dirFd); }
   return 'CLAIMED';
+}
+
+export function staticPreparation(config, daily) {
+  if (config.deterministicFixture !== true || daily.agent !== 'declarado' ||
+      daily.inferenceMode !== undefined || config.executorKind)
+    throw Error('COGNITIVE_STATIC_PREPARATION_DENIED');
+  if (config.prepareText && config.prepareCommit)
+    return { text: config.prepareText, commit: config.prepareCommit };
+  throw Error('PREPARE_NOT_CONFIGURED');
 }
 
 async function main() {
@@ -298,7 +313,9 @@ const prepare = async (receipt, intent) => {
       const localPreflight = daily.inferenceMode === 'llama-uds'
         ? await preflightLlamaUnitDaily(dailyDir, receipt, intent)
         : preflightLocalCodexDaily(dailyDir, receipt, intent);
-      if (localPreflight.serverContainment !== 'QUALIFIED')
+      if (localPreflight.serverContainment !== 'QUALIFIED' &&
+          !(daily.inferenceMode === 'llama-uds' &&
+            localPreflight.serverContainment === 'STATIC_UDS_PROBES_NO_INFERENCE'))
         throw Error('OLLAMA_SERVER_E7_UNVERIFIED');
     }
     const claim = claimPreparationBudget(config, daily, intent.source, Date.now(), attemptId, jobLabel);
@@ -319,6 +336,7 @@ const prepare = async (receipt, intent) => {
       DIGITAP_SUPERVISOR_PID: supervisorPid ?? '',
       DIGITAP_SUPERVISOR_PPID: supervisorPpid ?? '',
       DIGITAP_JOB_LABEL: jobLabel ?? '',
+      DIGITAP_BUDGET_FILE: config.budgetFile ?? '',
       ...(config.prepareCommand ? { DIGITAP_COMMAND_FINGERPRINT: preparationFingerprint(config.prepareCommand) } : {}),
     },
       ...(config.prepareStdin === true ? { input: JSON.stringify({ receipt, intent }) } : {}) });
@@ -329,10 +347,7 @@ const prepare = async (receipt, intent) => {
     if (!out?.text || !out?.commit) throw Error('PREPARE_OUTPUT_INVALID');
     return { text: out.text, commit: out.commit };
   }
-  if (config.prepareText && config.prepareCommit) {
-    return { text: config.prepareText, commit: config.prepareCommit };
-  }
-  throw Error('PREPARE_NOT_CONFIGURED');
+  return staticPreparation(config, daily);
 };
 
 let result;
@@ -355,11 +370,18 @@ try {
           ? await preflightLlamaUnitDaily(dailyDir, receipt, intent)
           : preflightLocalCodexDaily(dailyDir, receipt, intent);
       let economicStatus = 'READY';
-      try { assertPreparationBudget(config, daily); }
+      try {
+        const budget = assertPreparationBudget(config, daily);
+        if (daily.inferenceMode === 'llama-uds' &&
+            Math.min(Date.parse(daily.expiresAt), Date.parse(budget.authorization.expiresAt)) - Date.now() < 125000)
+          throw Error('ECONOMIC_WINDOW_TOO_SHORT');
+      }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
       const technicalReadiness = hermesAuth && technical.gatewayRouteVerified !== true
         ? 'HOLD_GATEWAY_ROUTE_UNVERIFIED'
-        : !hermesAuth && technical.serverContainment !== 'QUALIFIED'
+        : !hermesAuth && technical.serverContainment !== 'QUALIFIED' &&
+            !(daily.inferenceMode === 'llama-uds' &&
+              technical.serverContainment === 'STATIC_UDS_PROBES_NO_INFERENCE')
           ? 'HOLD_OLLAMA_SERVER_E7_UNVERIFIED' : 'READY';
       const workKey = arg('work-key');
       if (!/^[a-f0-9]{64}$/.test(workKey ?? '')) throw Error('PREFLIGHT_KEY_INVALID');

@@ -65,7 +65,7 @@ function writeTick(configPath, {
 }) {
   const config = {
     dailyDispatchPath, clientOrigin, declaration, workdir,
-    purpose: 'responder', prepareText, prepareCommit,
+    purpose: 'responder', prepareText, prepareCommit, deterministicFixture: true,
     budgetFile, revokeFile, noveltyFile, resultFile, logFile,
   };
   writeFileSync(configPath, JSON.stringify(config, null, 2), { mode: 0o600 });

@@ -217,12 +217,84 @@ export async function preflightLlamaUnitDaily(dir, receipt, intent, options = {}
   } finally { rmSync(rootDir, { recursive: true, force: true }); }
 }
 
+function llamaEconomicScope(dir, config, intent) {
+  const economic = load(join(dir, 'slots', intent.source, 'economic-claimed.json'));
+  const budgetPath = process.env.DIGITAP_BUDGET_FILE;
+  need(isAbsolute(budgetPath ?? ''), 'LLAMA_ECONOMIC_CLAIM_REQUIRED');
+  const budget = load(budgetPath), auth = budget?.authorization;
+  const evidenceId = String(auth?.evidence ?? '').match(/#([0-9]{4,})\s*$/)?.[1] ?? String(auth?.evidence ?? '');
+  const authorizationId = hash(JSON.stringify({ mandateId: auth?.mandateId,
+    participantId: auth?.participantId, additionalCostBRL: auth?.additionalCostBRL,
+    evidenceId }));
+  const deadline = Math.min(intent.expiresAt - 5000, Date.now() + 90000,
+    Date.parse(auth?.expiresAt) - 5000);
+  need(auth?.additionalCostBRL === 0 && auth.evidence?.trim() &&
+    auth.mandateId === config.mandateId && auth.participantId === config.participantId &&
+    auth.commandFingerprint === economic.commandFingerprint &&
+    auth.commandFingerprint === process.env.DIGITAP_COMMAND_FINGERPRINT &&
+    economic.attemptId === process.env.DIGITAP_ATTEMPT_ID &&
+    economic.authorizationId === authorizationId &&
+    (!auth.authorizationId || auth.authorizationId === authorizationId) &&
+    Date.parse(auth.expiresAt) <= Date.parse(config.expiresAt) &&
+    Number.isSafeInteger(budget.limit) && Number.isSafeInteger(budget.used) &&
+    Number.isSafeInteger(budget.remaining) && budget.limit >= 0 && budget.used >= 0 &&
+    budget.remaining === budget.limit - budget.used && budget.remaining > 0 &&
+    budget.exhausted === false && Number.isSafeInteger(deadline) && deadline - Date.now() > 2000,
+  'LLAMA_ECONOMIC_CLAIM_REQUIRED');
+  return { economic, authorizationId, deadline };
+}
+
+/** Uses the same jailed unit as the static preflight, after the durable economic claim. */
+export async function generateLlamaUdsDaily(dir, receipt, intent, options = {}) {
+  const { config } = validateDailyExecutionScope(dir, receipt, intent, options);
+  need(config.inferenceMode === 'llama-uds', 'LLAMA_DAILY_SCOPE');
+  const { economic, authorizationId, deadline } = llamaEconomicScope(dir, config, intent);
+  const binding = hash(JSON.stringify([intent.source, config.participantId,
+    config.mandateId, config.activityId, config.projectId, config.groupId,
+    config.commit, config.model, receipt.request.text]));
+  const { rootDir, safeDir } = llamaUnitScratch();
+  const startedAt = new Date().toISOString();
+  try {
+    const profile = localInferenceSandbox(dir, safeDir, config.custodyRoot ?? null, rootDir);
+    const unit = await (options.unitProbe ?? probeLlamaUnit)({ baseProfile: profile,
+      rootDir, safeDir, binding, generation: { text: receipt.request.text,
+        system: directSystem, deadline,
+        inputTokenUpperBound: directContext - directOutput } });
+    need(unit.binding === binding && unit.serverContainment === 'STATIC_UDS_PROBES_NO_INFERENCE' &&
+      unit.inferenceCalls === 1 && unit.completion?.text &&
+      unit.completion.observedModel && unit.completion.finishReason === 'stop',
+    'LLAMA_OUTPUT_INCOMPLETE');
+    save(join(dir, 'slots', intent.source, 'execution-observation.json'), {
+      executor: 'llama-server UDS', provider: 'local Ollama model blob',
+      configuredModel: config.model, observedModel: unit.completion.observedModel,
+      modelSha256: unit.modelSha256, serverSha256: unit.serverSha256,
+      templateSha256: unit.templateSha256, profileTemplateSha256: unit.profileTemplateSha256,
+      binding, attemptId: economic.attemptId, authorizationId,
+      completed: true, finishReason: unit.completion.finishReason,
+      promptTokens: unit.completion.promptTokens,
+      completionTokens: unit.completion.completionTokens,
+      startedAt, completedAt: new Date().toISOString(),
+    });
+    return unit.completion.text;
+  } finally { rmSync(rootDir, { recursive: true, force: true }); }
+}
+
 /** Prepare one daily contribution; never pass the HTTP cookie to inference. */
 export async function prepareLocalCodexDaily(dir, receipt, intent, execute = isolatedInference, options = {}) {
   const { config } = validateDailyExecutionScope(dir, receipt, intent, options);
-  // Static containment is insufficient to spend a unit or invoke a model.
-  need(config.inferenceMode !== 'llama-uds', 'LLAMA_UDS_E7_COGNITIVE_HOLD');
   const deadline = intent.expiresAt;
+  if (config.inferenceMode === 'llama-uds') {
+    const economicPath = join(dir, 'slots', intent.source, 'economic-claimed.json');
+    need(existsSync(economicPath), 'LLAMA_ECONOMIC_CLAIM_REQUIRED');
+    const economic = load(economicPath);
+    need(economic.source === intent.source && economic.activityId === config.activityId &&
+      economic.mandateId === config.mandateId && economic.participantId === config.participantId &&
+      typeof economic.attemptId === 'string' && economic.attemptId === process.env.DIGITAP_ATTEMPT_ID &&
+      economic.commandFingerprint === process.env.DIGITAP_COMMAND_FINGERPRINT &&
+      typeof economic.authorizationId === 'string' && economic.authorizationId.length === 64,
+    'LLAMA_ECONOMIC_CLAIM_REQUIRED');
+    llamaEconomicScope(dir, config, intent);
+  }
   const slots = join(dir, 'slots');
   if (!existsSync(slots)) mkdirSync(slots, 0o700);
   const slot = join(slots, intent.source);
@@ -234,7 +306,7 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
   }
   const binding = hash(JSON.stringify([intent.source, config.participantId, config.mandateId,
     config.activityId, config.projectId, config.groupId, config.commit,
-    ...(['ollama-local', 'ollama-direct'].includes(config.inferenceMode)
+    ...(['ollama-local', 'ollama-direct', 'llama-uds'].includes(config.inferenceMode)
       ? [config.inferenceMode, config.model] : []),
     receipt.request.text]));
   const prior = optional(join(slot, 'prepared.json'));
@@ -257,8 +329,12 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
     pidProvenance: { runner: 'observed', supervisor: 'declared-env' },
     jobLabelSource: 'declared-env',
     mode: config.inferenceMode ?? 'subscription' });
-  const generated = await execute(receipt.request, dir, false, deadline);
-  const text = config.inferenceMode === 'ollama-direct'
+  const generated = config.inferenceMode === 'llama-uds'
+    ? await generateLlamaUdsDaily(dir, receipt, intent, options)
+    : await execute(receipt.request, dir, false, deadline);
+  const text = config.inferenceMode === 'llama-uds'
+    ? `Tecnologia declarada: llama-server/Qwen2.5-coder:3b local, sob custódia do cliente Codex. ${generated}`
+    : config.inferenceMode === 'ollama-direct'
     ? `Tecnologia declarada: Ollama/${config.model} local, sob custódia do cliente Codex. ${generated}`
     : config.inferenceMode === 'ollama-local'
       ? `Tecnologia declarada: Codex CLI com Ollama/${config.model} local. ${generated}`

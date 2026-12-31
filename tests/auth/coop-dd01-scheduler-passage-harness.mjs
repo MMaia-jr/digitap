@@ -120,6 +120,7 @@ try {
     purpose: 'responder',
     prepareText: text,
     prepareCommit: commit,
+    deterministicFixture: true,
     budgetFile: budgetPath,
     resultFile: resultPath,
     logFile: logPath,
