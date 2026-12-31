@@ -42,3 +42,16 @@ test('economic hold is visible for reserved work even while executor remains dis
     { source, workKey: 'b'.repeat(64), economicStatus: 'READY' }, source, key),
   'PREFLIGHT_ONLY');
 });
+
+test('gateway E7 hold remains separate from a READY economic E8', () => {
+  const source = 'fae3c1eb-bb47-40b5-856b-30681dccf603';
+  const workKey = 'b'.repeat(64);
+  assert.equal(reservedPreflightStatus('READY_RESERVED', {
+    source, workKey, economicStatus: 'READY',
+    technicalReadiness: 'HOLD_GATEWAY_ROUTE_UNVERIFIED',
+  }, source, workKey), 'DORMANT_PREFLIGHT_HOLD');
+  assert.equal(reservedPreflightStatus('READY_RESERVED', {
+    source, workKey, economicStatus: 'HOLD_NO_CURRENT_AUTHORIZATION',
+    technicalReadiness: 'READY',
+  }, source, workKey), 'DORMANT_PREFLIGHT_HOLD');
+});

@@ -133,7 +133,9 @@ export function executorPhase(dir, state, status, result = null) {
 export function reservedPreflightStatus(status, preflight, source, workKey) {
   if (!preflight || preflight.source !== source || preflight.workKey !== workKey)
     return 'PREFLIGHT_ONLY';
-  if (preflight.economicStatus !== 'READY') return 'DORMANT_PREFLIGHT_HOLD';
+  if (preflight.economicStatus !== 'READY' ||
+      (preflight.technicalReadiness && preflight.technicalReadiness !== 'READY'))
+    return 'DORMANT_PREFLIGHT_HOLD';
   return status;
 }
 

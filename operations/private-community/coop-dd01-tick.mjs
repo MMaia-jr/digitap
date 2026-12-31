@@ -350,8 +350,8 @@ try {
       let economicStatus = 'READY';
       try { assertPreparationBudget(config, daily); }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
-      if (economicStatus === 'READY' && hermesAuth && technical.gatewayRouteVerified !== true)
-        economicStatus = 'HOLD_GATEWAY_ROUTE_UNVERIFIED';
+      const technicalReadiness = hermesAuth && technical.gatewayRouteVerified !== true
+        ? 'HOLD_GATEWAY_ROUTE_UNVERIFIED' : 'READY';
       const workKey = arg('work-key');
       if (!/^[a-f0-9]{64}$/.test(workKey ?? '')) throw Error('PREFLIGHT_KEY_INVALID');
       const sourceSlot = join(dailyDir, 'slots', selected.source);
@@ -359,7 +359,7 @@ try {
       writeAtomic(join(dailyDir, 'slots', selected.source, 'preflight.json'), {
         source: selected.source, activityId: daily.activityId, mandateId: daily.mandateId,
         participantId: daily.participantId, purpose: daily.purpose, workKey,
-        at: new Date().toISOString(), technical, economicStatus,
+        at: new Date().toISOString(), technical, economicStatus, technicalReadiness,
         executionStatus: 'NOT_EXECUTED',
         gates: {
           E1: 'AUTHENTICATED_LIST_READ', E2: 'SOURCE_ACTIVITY_MATCH',
@@ -371,8 +371,9 @@ try {
           E9: 'READ_ALLOWED_NO_GATE_CHANGE', E10: claimState,
         },
       });
-      result = { status: economicStatus === 'READY' ? 'PREFLIGHT_READY' : 'PREFLIGHT_HOLD',
-        source: selected.source, workKey, economicStatus };
+      result = { status: economicStatus === 'READY' && technicalReadiness === 'READY'
+        ? 'PREFLIGHT_READY' : 'PREFLIGHT_HOLD',
+        source: selected.source, workKey, economicStatus, technicalReadiness };
     }
   } else result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(),
     discoverOnly, allowedSourceId: config.allowedSourceId, attemptId });
