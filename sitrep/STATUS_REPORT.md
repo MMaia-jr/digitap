@@ -654,3 +654,7 @@ Contenção preliminar e claim econômico qualificados localmente em `38b466d` (
 ## DD-01 — supervisor em repouso após duas inferências incertas, 31/12/2026
 
 `b763377` prepara prompt local curto sem novo modelo e mantém supervisor launchd carregado após término da sessão. Três contraprovas determinísticas novas PASS; nenhuma inferência nesta rodada. `ab61394f…` arquivada uma vez no Journal seq5, sem reenvio. LaunchAgent carregado, `DORMANT_NO_BUDGET`, `executorQualified=false`; operação cognitiva real INCONCLUSIVE. [HANDOFF](HANDOFF.md).
+
+## DD-01 · fechamento focal da contrarrevisão (30/12/2026)
+
+`909de67` recusa entrada acima do limite conservador do contexto Ollama e resultado interrompido por `done_reason`/contagens. Contraprova local sem inferência 1/1 PASS. Supervisor launchd migrado ao perfil persistente do DigItap: exit 0, Journal cinco entradas, `DORMANT_NO_BUDGET`, execução cognitiva desabilitada. Persistência após reboot e PASS cognitivo não demonstrados. [Engineering Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).

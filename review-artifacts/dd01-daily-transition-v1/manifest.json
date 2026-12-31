@@ -186,16 +186,16 @@
   },
   "aleContinuity31Dec": {
     "base": "ce694861235b068d3e37457e26a5b3060a4665f5",
-    "codeCommit": "b763377ece6c3f96312951a2c30a877eb371f9ed",
-    "newFocalTests": "3/3 PASS",
+    "codeCommit": "909de67e570547e0c040d2b570787e1a4bd1c3df",
+    "newFocalTests": "1/1 PASS (token bound and incomplete response; prior 3/3 preserved)",
     "cognitiveActivationsThisRound": 0,
     "journalSeqAfterInert": 5,
-    "supervisor": "LOADED_DORMANT_NO_BUDGET",
+    "supervisor": "DURABLE_LAUNCHAGENT_DORMANT_NO_BUDGET",
     "fullCognitivePass": false,
     "sha256": {
-      "operations/private-community/run-local-codex.mjs": "19bdff944cb0e009cc202d16c2d8a73ab38702e885e657dd60a60a855f23c40e",
+      "operations/private-community/run-local-codex.mjs": "0d4e490fd9ed94ef89cab57d1a3f72c1c5715595907247bc18cda553e1362be1",
       "operations/private-community/coop-dd01-supervisor.mjs": "06144ba9482884a4180c64dcebf620ed641269f8910bde4037e0757c0b9259c5",
-      "tests/auth/coop-dd01-observability.test.mjs": "542d50ed870622ca84953c5dd8d0dc06ef7a2edd2fb72d7ab921c031b9c3e332"
+      "tests/auth/coop-dd01-observability.test.mjs": "529ed909b59d8e90cc48d09a0dcfe083e874ddd4e735ac017a05601500eae4d9"
     }
   }
 }
