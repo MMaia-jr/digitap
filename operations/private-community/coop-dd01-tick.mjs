@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
 import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
+import { preflightLocalCodexDaily } from './run-local-codex.mjs';
 
 function arg(name, fallback = null) {
   const index = process.argv.indexOf(`--${name}`);
@@ -163,6 +164,7 @@ export function claimPreparationBudget(config, daily, source, now = Date.now(), 
 async function main() {
 const configPath = arg('config');
 const discoverOnly = process.argv.includes('--discover-only');
+const preflightOnly = process.argv.includes('--preflight-only');
 if (!configPath || !isAbsolute(configPath)) {
   console.error('TICK_CONFIG_REQUIRED');
   process.exit(2);
@@ -219,7 +221,7 @@ const finish = (result) => {
   process.exit(0);
 };
 
-if (budgetExhausted && !discoverOnly) {
+if (budgetExhausted && !discoverOnly && !preflightOnly) {
   finish({
     ...base,
     status: 'BUDGET_EXHAUSTED',
@@ -300,7 +302,31 @@ const prepare = (receipt, intent) => {
 
 let result;
 try {
-  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(), discoverOnly, allowedSourceId: config.allowedSourceId, attemptId });
+  if (preflightOnly) {
+    const selected = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(),
+      discoverOnly: true, allowedSourceId: config.allowedSourceId, attemptId: null });
+    if (selected.status !== 'DISCOVERED') result = selected;
+    else {
+      const receipt = await client.operate({ action: 'read' }, selected.source, daily.mandateId);
+      const technical = preflightLocalCodexDaily(dailyDir, receipt,
+        { source: selected.source, mandateId: daily.mandateId,
+          expiresAt: Date.parse(daily.expiresAt), commit: daily.commit });
+      let economicStatus = 'READY';
+      try { assertPreparationBudget(config, daily); }
+      catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
+      const workKey = arg('work-key');
+      if (!/^[a-f0-9]{64}$/.test(workKey ?? '')) throw Error('PREFLIGHT_KEY_INVALID');
+      writeAtomic(join(dailyDir, 'slots', selected.source, 'preflight.json'), {
+        source: selected.source, activityId: daily.activityId, mandateId: daily.mandateId,
+        participantId: daily.participantId, purpose: daily.purpose, workKey,
+        at: new Date().toISOString(), technical, economicStatus,
+        executionStatus: 'NOT_EXECUTED',
+      });
+      result = { status: economicStatus === 'READY' ? 'PREFLIGHT_READY' : 'PREFLIGHT_HOLD',
+        source: selected.source, workKey, economicStatus };
+    }
+  } else result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(),
+    discoverOnly, allowedSourceId: config.allowedSourceId, attemptId });
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {
@@ -332,6 +358,8 @@ finish({
   observedEntryId: result.observedEntryId ?? null,
   writeUncertain: result.writeUncertain ?? null,
   reason: result.reason ?? null,
+  ...(preflightOnly ? { source: result.source ?? null, workKey: result.workKey ?? null,
+    economicStatus: result.economicStatus ?? null } : {}),
 });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { inertUncertain } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { countPreparationClaims, authorizationId } from '../../operations/private-community/coop-dd01-tick.mjs';
-import { prepareLocalCodexDaily, isolatedInference, ollamaDirectPayload, ollamaContextBudget } from '../../operations/private-community/run-local-codex.mjs';
+import { prepareLocalCodexDaily, preflightLocalCodexDaily, isolatedInference, ollamaDirectPayload, ollamaContextBudget } from '../../operations/private-community/run-local-codex.mjs';
 import { supervise, supervisorDecision } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 import { StateStore, digest } from '../../operations/connect-01/ale-001/formation-state.mjs';
 
@@ -373,6 +373,47 @@ test('unfixed discovery selects only a new eligible source and remains inert wit
   assert.equal(supervisorDecision({ now, daily, budget: null, state,
     claimed: false, executorQualified: false, discoveryQualified: true }), 'DORMANT_RESERVED');
   rmSync(dir, { recursive: true, force: true });
+});
+
+test('direct preflight validates scope and context without reserving an execution', () => {
+  const dir = mkdtempSync(join(scratch, 'dd01-preflight-'));
+  chmodSync(dir, 0o700);
+  const startAt = new Date(Date.now() - 60000).toISOString();
+  const expiresAt = new Date(Date.now() + 3600000).toISOString();
+  const daily = { ...base, expectedSourceId: undefined, startsAt: startAt,
+    expiresAt, inferenceMode: 'ollama-direct', model: 'qwen2.5-coder:3b' };
+  writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(daily), { mode: 0o600 });
+  const receipt = { request: { id: other, version: 1, activityId: daily.activityId,
+    text: 'Resuma uma melhoria verificável do DigItap.' },
+    mandateId: daily.mandateId, agent: daily.agent,
+    participant: { id: daily.participantId }, projectId: daily.projectId,
+    groupId: daily.groupId, activityId: daily.activityId };
+  const intent = { source: other, mandateId: daily.mandateId,
+    expiresAt: Date.parse(expiresAt), commit: daily.commit };
+  const options = { modelInfo: () => ({ family: 'qwen2', contextLength: 32768,
+    templateBytes: 1615,
+    templateSha256: '1e65450c30670713aa47fe23e8b9662bdf4065e81cc8e3cbfaa98924fcc0d320' }),
+  modelReady: () => true, isolationCheck: () => 'f'.repeat(64) };
+  const result = preflightLocalCodexDaily(dir, receipt, intent, options);
+  assert.equal(result.mode, 'ollama-direct');
+  assert.ok(result.contextBudget.inputTokenUpperBound + 384 <= 4096);
+  assert.equal(existsSync(join(dir, 'slots')), false);
+  assert.throws(() => preflightLocalCodexDaily(dir,
+    { ...receipt, mandateId: '00000000-0000-4000-8000-000000000000' }, intent, options),
+  /DAILY_EXECUTION_SCOPE/);
+  assert.equal(existsSync(join(dir, 'slots')), false);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('active source cannot consume a second economic unit after the first claim', () => {
+  const now = Date.now();
+  const daily = { startsAt: new Date(now - 60000).toISOString(),
+    expiresAt: new Date(now + 3600000).toISOString() };
+  assert.equal(supervisorDecision({ now, daily,
+    budget: { remaining: 1, exhausted: false },
+    state: { paused: false, preparationClaims: 1,
+      dailyDispatch: { active: { source: other } } },
+    claimed: false, executorQualified: true, discoveryQualified: true }), 'DORMANT_RESERVED');
 });
 
 test('prior active different from authorized source is blocked before spawn', async () => {

@@ -127,8 +127,7 @@ export function ollamaDirectPayload(request, model, info) {
     options: { num_ctx: directContext, num_predict: directOutput } });
 }
 
-/** Prepare one daily contribution; never pass the HTTP cookie to inference. */
-export async function prepareLocalCodexDaily(dir, receipt, intent, execute = isolatedInference, options = {}) {
+function validateDailyExecutionScope(dir, receipt, intent, options = {}) {
   need(isAbsolute(dir), 'PRIVATE_DIR');
   const base = lstatSync(dir);
   need(base.isDirectory() && base.uid === process.getuid() && !(base.mode & 0o077), 'PRIVATE_DIR');
@@ -148,10 +147,40 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
     intent.commit === config.commit && Number.isSafeInteger(expiry) &&
     Number.isSafeInteger(deadline) && deadline <= expiry && deadline > Date.now(),
   'DAILY_EXECUTION_SCOPE');
-  if (config.inferenceMode === 'ollama-direct')
-    ollamaDirectPayload(receipt.request, config.model, (options.modelInfo ?? localModelInfo)());
+  const contextBudget = config.inferenceMode === 'ollama-direct'
+    ? ollamaContextBudget(receipt.request, config.model, (options.modelInfo ?? localModelInfo)()) : null;
   if (['ollama-local', 'ollama-direct'].includes(config.inferenceMode))
     need((options.modelReady ?? localModelReady)(), 'LOCAL_MODEL_UNAVAILABLE');
+  return { config, contextBudget };
+}
+
+/** Read-only E1–E7 preflight. It does not claim, invoke a model or expose request text. */
+export function preflightLocalCodexDaily(dir, receipt, intent, options = {}) {
+  const { config, contextBudget } = validateDailyExecutionScope(dir, receipt, intent, options);
+  need(config.inferenceMode === 'ollama-direct', 'LOCAL_PREFLIGHT_MODE');
+  const checkIsolation = options.isolationCheck ?? (() => {
+    const isolatedHome = mkdtempSync(join(tmpdir(), 'digitap-preflight-'));
+    try {
+      const safeDir = join(isolatedHome, 'work');
+      mkdirSync(safeDir, 0o700);
+      const profile = localInferenceSandbox(dir, safeDir, config.custodyRoot ?? null, isolatedHome);
+      const probe = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/usr/bin/curl',
+        '-q', '-fsS', '--noproxy', '*', '--max-time', '3',
+        'http://127.0.0.1:11434/api/tags'], { cwd: safeDir, encoding: 'utf8', timeout: 4000 });
+      need(probe.status === 0, 'LOCAL_LOOPBACK_ISOLATION');
+      return hash(profile);
+    } finally { rmSync(isolatedHome, { recursive: true, force: true }); }
+  });
+  const profileSha256 = checkIsolation();
+  need(typeof profileSha256 === 'string' && /^[a-f0-9]{64}$/.test(profileSha256), 'INFERENCE_ISOLATION');
+  return { mode: config.inferenceMode, model: config.model, contextBudget,
+    profileSha256, requestSha256: hash(receipt.request.text) };
+}
+
+/** Prepare one daily contribution; never pass the HTTP cookie to inference. */
+export async function prepareLocalCodexDaily(dir, receipt, intent, execute = isolatedInference, options = {}) {
+  const { config } = validateDailyExecutionScope(dir, receipt, intent, options);
+  const deadline = intent.expiresAt;
   const slots = join(dir, 'slots');
   if (!existsSync(slots)) mkdirSync(slots, 0o700);
   const slot = join(slots, intent.source);
