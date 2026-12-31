@@ -6,6 +6,7 @@ import { dirname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { StateStore, digest } from '../connect-01/ale-001/formation-state.mjs';
 import { assertPreparationBudget, countPreparationClaims } from './coop-dd01-tick.mjs';
+import { inertUncertain } from './coop46-dispatch-beta.mjs';
 
 const need = (ok, code) => { if (!ok) throw Error(code); };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -120,10 +121,7 @@ export function supervise(configPath, now = Date.now()) {
       existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json'));
     if ((claimed || state.dailyDispatch?.active) &&
         slotUncertain(dir, activeSource, state.dailyDispatch?.completed)) {
-      store.commit({ ...state, dailyDispatch: { ...state.dailyDispatch,
-        uncertain: { ...(state.dailyDispatch.uncertain ?? {}),
-          [activeSource]: { attemptId, reason: 'CLAIM_UNCERTAIN', at: startedAt } } } },
-        'DAILY_ACTIVE_INERT');
+      inertUncertain(dir, activeSource, attemptId, 'CLAIM_UNCERTAIN', Date.parse(startedAt));
       status = 'DORMANT_UNCERTAIN';
     } else {
       status = supervisorDecision({ now, daily, budget,
@@ -152,8 +150,10 @@ export function supervise(configPath, now = Date.now()) {
         const resultPath = privateJson(config.tickConfigPath).resultFile;
         const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
         if (!result?.attemptId || result.attemptId !== attemptId) status = 'DORMANT_UNCERTAIN';
-        else if (result?.status === 'TICK_UNCERTAIN') status = 'DORMANT_UNCERTAIN';
-        else status = 'TICK_FINISHED';
+        else if (result?.status === 'TICK_UNCERTAIN' || result?.status === 'ERROR') status = 'DORMANT_UNCERTAIN';
+        else if (result?.status === 'DISCOVERED') status = 'DISCOVERY_FINISHED';
+        else if (result?.status === 'RESULT_RECORDED') status = 'TICK_FINISHED';
+        else status = 'TICK_ERROR';
       }
     } else if (status !== 'MANDATE_EXPIRED' && status !== 'DORMANT_TERMINAL' && status !== 'DORMANT_UNCERTAIN') {
       const tick = spawnSync('/usr/local/bin/node', [
@@ -171,8 +171,10 @@ export function supervise(configPath, now = Date.now()) {
         const resultPath = privateJson(config.tickConfigPath).resultFile;
         const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
         if (!result?.attemptId || result.attemptId !== attemptId) status = 'DORMANT_DISCOVERY_UNCERTAIN';
-        else if (result?.status === 'TICK_UNCERTAIN') status = 'DORMANT_UNCERTAIN';
-        else status = 'DISCOVERY_FINISHED';
+        else if (result?.status === 'TICK_UNCERTAIN' || result?.status === 'ERROR') status = 'DORMANT_UNCERTAIN';
+        else if (result?.status === 'DISCOVERED') status = 'DISCOVERY_FINISHED';
+        else if (result?.status === 'RESULT_RECORDED') status = 'TICK_FINISHED';
+        else status = 'TICK_ERROR';
       } else status = 'DORMANT_DISCOVERY_UNCERTAIN';
     }
     const resultPath = privateJson(config.tickConfigPath).resultFile;

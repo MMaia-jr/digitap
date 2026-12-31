@@ -49,13 +49,18 @@ export function preparationFingerprint(command) {
   })).digest('hex');
 }
 
+function authorizationEvidenceId(evidence) {
+  const match = String(evidence ?? '').match(/#([0-9]{4,})\s*$/);
+  return match?.[1] ?? String(evidence ?? '');
+}
 export function authorizationId(authorization = null) {
-  if (authorization?.authorizationId) return authorization.authorizationId;
   if (!authorization) return null;
+  // Canonical identity: mandate/participant/cost + authorization reference.
+  // Expiry, command fingerprint and prompt text deliberately do NOT create identity.
   return createHash('sha256').update(JSON.stringify({
     mandateId: authorization.mandateId, participantId: authorization.participantId,
-    additionalCostBRL: authorization.additionalCostBRL, evidence: authorization.evidence,
-    expiresAt: authorization.expiresAt,
+    additionalCostBRL: authorization.additionalCostBRL,
+    evidenceId: authorizationEvidenceId(authorization.evidence),
   })).digest('hex');
 }
 export function assertPreparationBudget(config, daily, now = Date.now()) {
@@ -86,7 +91,12 @@ export function countPreparationClaims(dir, budget = null) {
   if (!existsSync(slots)) return 0;
   const auth = budget?.authorization ?? null;
   const id = authorizationId(auth);
-  const matches = claim => !auth || (id && claim.authorizationId === id);
+  const legacyOld = /#8237940715/.test(auth?.evidence ?? '');
+  const matches = claim => !auth || (id && (claim.authorizationId === id ||
+    (legacyOld && !claim.authorizationId && claim.mandateId === auth.mandateId &&
+      claim.participantId === auth.participantId &&
+      claim.commandFingerprint === auth.commandFingerprint &&
+      claim.source === '74cbca06-0449-4b28-83a4-af7c5fbac79a')));
   return readdirSync(slots, { withFileTypes: true }).filter(entry => {
     if (!entry.isDirectory() || !(existsSync(join(slots, entry.name, 'economic-claimed.json')) ||
       existsSync(join(slots, entry.name, 'claimed.json')))) return false;

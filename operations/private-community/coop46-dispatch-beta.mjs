@@ -71,6 +71,28 @@ export async function dispatchBeta(dir, { transport = fetch, execute, now = Date
   return advanceNativeCooperation(store, scope, { contributor: port }, now);
 }
 
+/** Archive an uncertain attempt under the shared StateStore lease; keep claim/history, detach active only. */
+export function inertUncertain(dir, source, attemptId, reason = 'CLAIM_UNCERTAIN', now = Date.now()) {
+  const store = new StateStore(join(dir, 'journal'));
+  const release = store.lease();
+  try {
+    const state = store.read();
+    const prior = state.dailyDispatch;
+    need(prior?.active?.source === source, 'ACTIVE_SOURCE_MISMATCH');
+    const at = new Date(now).toISOString();
+    const next = {
+      ...prior,
+      active: null,
+      uncertain: { ...(prior.uncertain ?? {}),
+        [source]: { attemptId, reason, at } },
+      archived: { ...(prior.archived ?? {}),
+        [source]: { source, attemptId, reason, at } },
+    };
+    store.commit({ ...state, dailyDispatch: next }, 'DAILY_ACTIVE_INERT');
+    return next;
+  } finally { release(); }
+}
+
 /** One daily tick. The client owns its cookie; the dispatcher owns task selection. */
 export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, discoverOnly = false, allowedSourceId = null, attemptId = null } = {}) {
   prepare ??= (receipt, intent) => prepareLocalCodexDaily(dir, receipt, intent);
@@ -148,7 +170,11 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
     prior = state.dailyDispatch;
     if (prior) need(JSON.stringify(prior.binding) === JSON.stringify(binding), 'DAILY_BINDING_CHANGED');
     const completed = prior?.completed ?? {};
-    const excluded = Object.fromEntries(Object.keys(persisted.nativeCooperation ?? {}).map(id => [id, true]));
+    const excluded = Object.fromEntries([
+      ...Object.keys(persisted.nativeCooperation ?? {}),
+      ...Object.keys(prior?.uncertain ?? {}),
+      ...Object.keys(prior?.archived ?? {}),
+    ].map(id => [id, true]));
     selected = prior?.active;
     if (selected) {
       const selectedTask = tasks.find(task => task.id === selected.source);
@@ -159,7 +185,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
       if (excluded[selected.source]) return { status: 'TASK_EXCLUDED' };
       if (config.consentDecidedAt && Date.parse(selectedTask.createdAt) < Date.parse(config.consentDecidedAt))
         return { status: 'TARGET_OUTSIDE_CONSENT' };
-      if (prior.dailyDispatch?.uncertain?.[selected.source])
+      if (prior?.uncertain?.[selected.source] || prior?.archived?.[selected.source])
         return { status: 'TICK_UNCERTAIN', reason: 'ACTIVE_INERT', source: selected.source, attemptId: attemptId ?? null };
       const original = selected.attemptId ?? attemptId ?? null;
       const orchestration = attemptId ?? selected.orchestrationAttemptId ?? null;
@@ -183,7 +209,9 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
         return { status: target && !completed[target] ? 'TARGET_NOT_ELIGIBLE' : 'NO_ELIGIBLE_TASK' };
       }
       selected = { source: next.id, startsAt: start, expiresAt: end, attemptId: attemptId ?? null };
-      store.commit({ ...state, dailyDispatch: { binding, completed, active: selected } },
+      store.commit({ ...state, dailyDispatch: { binding, completed,
+        uncertain: prior?.uncertain ?? {}, archived: prior?.archived ?? {},
+        attempts: prior?.attempts ?? {}, active: selected } },
         'DAILY_TASK_SELECTED');
     }
   } finally { unlock(); }
@@ -242,6 +270,8 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
     }
     store.commit({ ...state, dailyDispatch: { binding,
       completed: { ...state.dailyDispatch.completed, [selected.source]: result.contribution },
+      uncertain: state.dailyDispatch.uncertain ?? {},
+      archived: state.dailyDispatch.archived ?? {},
       attempts: { ...(state.dailyDispatch.attempts ?? {}),
         [selected.source]: selected.attemptId ?? selected.orchestrationAttemptId ?? attemptId },
       active: null } }, 'DAILY_TASK_COMPLETED');

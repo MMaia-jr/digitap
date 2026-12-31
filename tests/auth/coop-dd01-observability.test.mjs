@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, chmodSync, rmSync, existsSync, r
 const scratch = '/private/tmp';
 import { join } from 'node:path';
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
+import { inertUncertain } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 import { countPreparationClaims, authorizationId } from '../../operations/private-community/coop-dd01-tick.mjs';
 import { prepareLocalCodexDaily, isolatedInference } from '../../operations/private-community/run-local-codex.mjs';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
@@ -186,6 +187,52 @@ test('missing claimed.json with economic claim is fail-closed, not an ENOENT', a
   });
   assert.equal(result.status, 'DISCOVERED');
   assert.equal(spawned, false);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('legacy 74 claim keeps old authorization consumed; new authorization does not count it', () => {
+  const dir = mkdtempSync(join('/private/tmp', 'dd01-oldauth-'));
+  chmodSync(dir, 0o700);
+  const slots = join(dir, 'slots'); mkdirSync(slots, { mode: 0o700 });
+  const source74 = '74cbca06-0449-4b28-83a4-af7c5fbac79a';
+  const slot = join(slots, source74); mkdirSync(slot, { mode: 0o700 });
+  writeFileSync(join(slot, 'claimed.json'), JSON.stringify({
+    source: source74, activityId: 'ed8d9475-d908-439f-8c6f-e36050a6c2b5',
+    mandateId: 'e9eabc50-1092-47b9-ae6a-f78e716c6eb8',
+    participantId: 'd4a21c1d-b8db-47cd-82c9-3eadffea756a',
+    commandFingerprint: 'f1'.repeat(32),
+  }), { mode: 0o600 });
+  const oldAuth = { mandateId: 'e9eabc50-1092-47b9-ae6a-f78e716c6eb8',
+    participantId: 'd4a21c1d-b8db-47cd-82c9-3eadffea756a',
+    additionalCostBRL: 0, evidence: 'Marcos #8237940715',
+    expiresAt: '2026-12-31T00:25:29Z', commandFingerprint: 'f1'.repeat(32) };
+  const newAuth = { ...oldAuth, evidence: 'Marcos #9999999999' };
+  assert.equal(countPreparationClaims(dir, { authorization: oldAuth }), 1);
+  assert.equal(countPreparationClaims(dir, { authorization: newAuth }), 0);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('inert detaches 74 and a new explicitly allowed source can be selected', async () => {
+  const newSource = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const { dir } = setup({ expectedSourceId: newSource }, null, null);
+  inertUncertain(dir, source, 'old-attempt-id', 'CLAIM_UNCERTAIN');
+  let spawned = false;
+  const result = await dispatchDailyBeta(dir, {
+    client: client(grant([{ id: source, createdAt: '2026-12-30T22:00:00.000Z' },
+      { id: newSource, createdAt: '2026-12-30T22:10:00.000Z' }])),
+    prepare: () => { spawned = true; throw Error('UNEXPECTED_PREPARE'); },
+    now: () => Date.parse('2026-12-30T23:00:00.000Z'),
+    allowedSourceId: newSource, attemptId: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    discoverOnly: true,
+  });
+  assert.equal(result.status, 'DISCOVERED');
+  assert.equal(result.source, newSource);
+  assert.equal(spawned, false);
+  const store = new StateStore(join(dir, 'journal'));
+  const active = store.read().dailyDispatch.active;
+  assert.equal(active.source, newSource);
+  assert.equal(store.read().dailyDispatch.uncertain[source].attemptId, 'old-attempt-id');
+  assert.ok(store.read().dailyDispatch.archived[source]);
   rmSync(dir, { recursive: true, force: true });
 });
 
