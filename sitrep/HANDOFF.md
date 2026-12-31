@@ -1071,3 +1071,8 @@ Branch `candidate/astra-card-vivo-integration-20261229`; base funcional `985cc1d
 ## Next action — 30/12/2026 (after 7ca444d)
 
 Observability delta implemented on Hermes branch: attempt ID supervisor→tick→runner, PID/PPID/job/SHA/profile/command fingerprint/thread/turn/exit/signal/error metadata; dispatch validates prior.active and blocks uncertain claim/observation without prepared/completion; focused tests 2/2. No inference/retry; prior 74 claim/journal/budget preserved. Next exact action: Astra/GPT review/merge this delta; future separately authorized activation with E7/E8 and a new economic unit; no autonomous wake claim.
+
+
+## Next action — 30/12/2026 (after cefe30e / f2d4136)
+
+Four #8238668733 points corrected: attemptId dispatch/Journal with original preservation; receipt/attempt mismatch and DORMANT_UNCERTAIN; observed/declared provenance and pre-spawn; claim counts scoped by authorization. Integrated candidate f2d4136 on Astra 8f059a9; tests 4/4. No inference/retry/merge/deploy/gate/prod; 74 preserved. Next exact action: GPT/Sol review/merge candidate, then future separate authorization/E7/E8; no autonomous wake claim.

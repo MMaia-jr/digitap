@@ -36,3 +36,8 @@ The effective slot `.../slots/74cbca06-0449-4b28-83a4-af7c5fbac79a` has claimed/
 ## 2026-12-30 observability implementation
 
 The next-execution delta now propagates one attempt ID supervisor→tick→runner, records PID/PPID/job/SHA/profile/command fingerprint/thread/turn/exit/signal/error/timing and sanitized metadata, validates prior.active against the authorized source/consent/completion/exclusions, and blocks a claim/observation without prepared/completion before spawn. Focused tests pass 2/2 for uncertainty and source mismatch. No inference, retry, budget change, or worktree edit; prior 74 preserved. Next action: review/merge by Astra/GPT, then a separate future authorization/E7/E8; this is not an autonomous wake.
+
+
+## 2026-12-30 integrated candidate review
+
+Candidate f2d4136a177becffbfccd6633e0505a62f01952a is based on Astra 8f059a9 and includes the four #8238668733 corrections: attemptId through tick/dispatch/Journal with original identity preserved; receipt/attempt mismatch and DORMANT_UNCERTAIN blocking; observed vs declared provenance and pre-spawn record; claim counts scoped by authorization. Tests 4/4. No inference/retry/merge/deploy/gate/prod; 74 preserved. Next action: GPT/Sol review/merge; future separate authorization/E7/E8; not an autonomous wake.
