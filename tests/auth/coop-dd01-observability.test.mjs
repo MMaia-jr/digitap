@@ -177,7 +177,9 @@ test('short Ollama path preserves provenance without invoking a model in qualifi
     });
     assert.equal(answer, 'Resultado sintético.');
     const observed = JSON.parse(readFileSync(join(slot, 'execution-observation.json'), 'utf8'));
-    assert.equal(observed.executor, 'Ollama local via Codex runner');
+    assert.equal(observed.executor, 'Ollama HTTP direct');
+    assert.equal(observed.configuredModel, 'qwen2.5-coder:3b');
+    assert.equal(observed.observedModel, 'qwen2.5-coder:3b');
     assert.equal(observed.completed, true);
     assert.equal(observed.promptEvalCount, 80);
     assert.equal(observed.codexVersion, null);
@@ -191,8 +193,11 @@ test('short Ollama path preserves provenance without invoking a model in qualifi
           prompt_eval_count: 80, eval_count: 384 }), stderr: '' }),
       }), /OLLAMA_OUTPUT_INCOMPLETE/);
     assert.equal(existsSync(join(dir, 'slots', cutSource, 'prepared.json')), false);
-    assert.equal(JSON.parse(readFileSync(join(dir, 'slots', cutSource,
-      'execution-observation.json'), 'utf8')).completed, false);
+    const incomplete = JSON.parse(readFileSync(join(dir, 'slots', cutSource,
+      'execution-observation.json'), 'utf8'));
+    assert.equal(incomplete.completed, false);
+    assert.equal(incomplete.executor, 'Ollama HTTP direct');
+    assert.equal(incomplete.observedModel, 'qwen2.5-coder:3b');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -732,3 +732,5 @@ O CLI suporta gateway foreground `sessions_only`, porém o cliente não oferece 
 ## DD-01 — base Ollama direta, 31/12/2026
 
 Runner direto existente reutilizado; preflight agora distingue sandbox do cliente e servidor Ollama externo. E7 da unidade completa HOLD antes do claim; E8 independente e sem autorização econômica vigente. O LaunchAgent permanece carregado em repouso, ainda configurado para Hermes, sem inferência ou reserva nova. Duas contraprovas afetadas PASS; nenhuma prova cognitiva real. [Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md) e [HANDOFF](HANDOFF.md).
+
+Contrarrevisão Hermes #8245930297 assimilada no rótulo de proveniência: `Ollama HTTP direct`, modelo configurado e observado separados, sem alegar Codex CLI. Ollama assinado e em loopback foi observado, mas o daemon compartilhado não está contido pelo AI Jail e não há fronteira de serviço equivalente comprovada. E7 e E8 HOLD independentes; 1/1 contraprova focal sem inferência PASS. Nenhuma política ou processo alterado. [Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).

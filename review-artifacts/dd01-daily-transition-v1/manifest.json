@@ -285,5 +285,21 @@
       "tests/auth/coop-dd01-observability.test.mjs": "dc8f793d4236c381506896644f392d7533c248516d0cbae71d87abafaaaf923e",
       "tests/auth/coop-dd01-executor-phase.test.mjs": "b67ac07a544903cf45b88b8567c2f2023f94d69fe2592d22450e172df383d9c2"
     }
+  },
+  "ollamaDirectE7Assessment31Dec": {
+    "base": "52bb593f1f28d1e6ce10c3d84f987b441ac98667",
+    "classification": "E7_BLOCKED_SHARED_DAEMON_UNCONFINED__E8_EXPIRED__NO_INFERENCE",
+    "focusedVerification": "1/1 PASS provenance stub + codesign/lsof/api metadata read-only",
+    "cognitiveActivations": 0,
+    "hostedMutations": 0,
+    "sha256": {
+      "operations/private-community/run-local-codex.mjs": "4f9cf3b290d01b44540b996d892855e471674d4b86666e7a1a69f4f6938407d8",
+      "tests/auth/coop-dd01-observability.test.mjs": "6f403d9c154195a69cca82883e6191bc4b1c2a89131e14dc0e4aeb7c130ef4cc",
+      "docs/COMO-SELECIONAR-EXECUTORES.md": "59b751018ea0c663d03a7d0a2b30133f80bc57d188295b361fa076a9859eeeec"
+    },
+    "installedSha256": {
+      "run-local-codex.mjs": "4f9cf3b290d01b44540b996d892855e471674d4b86666e7a1a69f4f6938407d8",
+      "coop-dd01-tick.mjs": "29e3df6a04daf8c764bd09895e2ae90017a1ad42f7197b8d1b49646cbbe46167"
+    }
   }
 }

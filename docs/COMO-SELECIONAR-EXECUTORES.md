@@ -72,6 +72,10 @@ verificar a contenção de **cada** processo efetivo. Isolar só o cliente não 
 um gateway iniciado por `launchd`, serviço compartilhado ou executor remoto.
 Vincular o processo observado, sua rota e seu encerramento à mesma operação antes
 de qualificar E7; E8 continua uma decisão independente.
+Um daemon local assinado e restrito a loopback ainda integra a base confiável do
+host: assinatura e porta não comprovam isolamento de arquivos, sessões, clientes
+concorrentes ou ausência de saída externa. Se a execução depender desse daemon,
+qualificar sua fronteira e os dados que recebe, ou manter E7 em HOLD.
 Essa verificação abrange também reinício e recuperação: um gateway iniciado dentro
 do jail pode recriar-se fora dele depois de falha ou atualização. Um lock do
 Despachante impede duplicação do nosso trabalho, mas não concede exclusividade de

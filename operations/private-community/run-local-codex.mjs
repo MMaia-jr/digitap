@@ -312,8 +312,9 @@ export function isolatedInference(request, dir, synthetic, deadline, overrides =
         })))(profile, env, safeDir, synthetic, request, daily, end);
     if (local && output.status !== 0) {
       save(join(dir, 'slots', request.id, 'execution-observation.json'),
-        { ...(direct ? { executor: 'Ollama local via Codex runner', provider: 'ollama',
-          model: daily.model, exitCode: output.status ?? null, signal: output.signal ?? null,
+        { ...(direct ? { executor: 'Ollama HTTP direct', provider: 'ollama',
+          configuredModel: daily.model, observedModel: null,
+          exitCode: output.status ?? null, signal: output.signal ?? null,
           errorCode: output.error?.code ?? null, elapsedMs: Date.now() - executionStartedAt,
           stdoutBytes: Buffer.byteLength(output.stdout ?? ''), stderrBytes: Buffer.byteLength(output.stderr ?? ''),
           completed: false } : codexExitObservation(output, daily.model, Date.now() - executionStartedAt)),
@@ -333,7 +334,8 @@ export function isolatedInference(request, dir, synthetic, deadline, overrides =
         Number.isSafeInteger(response.eval_count) &&
         response.eval_count < contextBudget.outputTokenLimit;
       save(join(dir, 'slots', request.id, 'execution-observation.json'), {
-        executor: 'Ollama local via Codex runner', provider: 'ollama', model: daily.model,
+        executor: 'Ollama HTTP direct', provider: 'ollama',
+        configuredModel: daily.model, observedModel: response?.model ?? null,
         completed: Boolean(complete), doneReason: response?.done_reason ?? null,
         commandExecuted: false,
         promptEvalCount: response?.prompt_eval_count ?? null, evalCount: response?.eval_count ?? null,
