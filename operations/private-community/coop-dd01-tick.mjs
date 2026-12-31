@@ -7,6 +7,8 @@ import { pathToFileURL } from 'node:url';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
 import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
 import { preflightLocalCodexDaily } from './run-local-codex.mjs';
+import { assertHermesDailyScope, loadHermesAuthorization, preflightHermesIsolation,
+  validateHermesPrepared } from './hermes-executor-contract.mjs';
 
 function arg(name, fallback = null) {
   const index = process.argv.indexOf(`--${name}`);
@@ -277,11 +279,27 @@ const client = {
 
 const prepare = (receipt, intent) => {
   if (config.prepareCommand) {
-    if (!existsSync(join(dailyDir, 'slots', intent.source, 'prepared.json')))
+    const hermesExecutor = config.executorKind === 'Hermes';
+    const hermesAuth = hermesExecutor ? { ...loadHermesAuthorization(config.hermesAuthorizationFile),
+      requestText: receipt?.request?.text } : null;
+    if (hermesExecutor) {
+      if (config.prepareStdin !== true ||
+          hermesAuth.budgetFile !== config.budgetFile ||
+          hermesAuth.dispatchDir !== dailyDir) throw Error('HERMES_COMMAND_SCOPE');
+      assertHermesDailyScope(hermesAuth, receipt, intent, daily);
+      const priorPreflight = readJson(join(dailyDir, 'slots', intent.source, 'preflight.json'));
+      if (priorPreflight.gates?.E7 !== 'SANDBOX_PROBES_PASS_NO_INFERENCE' ||
+          priorPreflight.source !== intent.source ||
+          priorPreflight.technical?.commandFingerprint !==
+            (hermesAuth.budget.authorization?.executorFingerprint ??
+              hermesAuth.budget.executorFingerprint)) throw Error('HERMES_E7_UNQUALIFIED');
+    } else if (!existsSync(join(dailyDir, 'slots', intent.source, 'prepared.json')))
       preflightLocalCodexDaily(dailyDir, receipt, intent);
     const claim = claimPreparationBudget(config, daily, intent.source, Date.now(), attemptId, jobLabel);
     if (claim === 'REUSE_PREPARED') {
-      const prepared = readJson(join(dirname(config.dailyDispatchPath), 'slots', intent.source, 'prepared.json'));
+      const preparedPath = join(dailyDir, 'slots', intent.source, 'prepared.json');
+      const prepared = hermesExecutor
+        ? validateHermesPrepared(hermesAuth, preparedPath) : readJson(preparedPath);
       if (!prepared?.text || !prepared?.commit) throw Error('COGNITIVE_RESULT_UNCERTAIN');
       return { text: prepared.text, commit: prepared.commit };
     }
@@ -319,9 +337,15 @@ try {
     if (selected.status !== 'DISCOVERED') result = selected;
     else {
       const receipt = await client.operate({ action: 'read' }, selected.source, daily.mandateId);
-      const technical = preflightLocalCodexDaily(dailyDir, receipt,
-        { source: selected.source, mandateId: daily.mandateId,
-          expiresAt: Date.parse(daily.expiresAt), commit: daily.commit });
+      const intent = { source: selected.source, mandateId: daily.mandateId,
+        expiresAt: Date.parse(daily.expiresAt), commit: daily.commit };
+      const hermesAuth = config.executorKind === 'Hermes'
+        ? { ...loadHermesAuthorization(config.hermesAuthorizationFile),
+          requestText: receipt?.request?.text } : null;
+      const technical = hermesAuth
+        ? { ...assertHermesDailyScope(hermesAuth, receipt, intent, daily),
+          ...preflightHermesIsolation(hermesAuth) }
+        : preflightLocalCodexDaily(dailyDir, receipt, intent);
       let economicStatus = 'READY';
       try { assertPreparationBudget(config, daily); }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
@@ -338,7 +362,8 @@ try {
           E1: 'AUTHENTICATED_LIST_READ', E2: 'SOURCE_ACTIVITY_MATCH',
           E3: 'DISTINCT_PARTICIPANT', E4: 'MANDATE_PURPOSE_SCOPE_VALID',
           E5: 'ELIGIBLE_SELECTED_UNCLAIMED', E6: 'LOCAL_MODEL_READY_STATIC',
-          E7: 'SANDBOX_PROBES_PASS_NO_INFERENCE', E8: economicStatus,
+          E7: 'SANDBOX_PROBES_PASS_NO_INFERENCE',
+          E8: economicStatus,
           E9: 'READ_ALLOWED_NO_GATE_CHANGE', E10: claimState,
         },
       });

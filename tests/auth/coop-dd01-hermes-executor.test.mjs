@@ -1,199 +1,200 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync,
+  rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import {
-  prepareHermesInvocation,
-  runHermesExecutor,
-} from '../../operations/private-community/hermes-executor-contract.mjs';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { hermesInvocationFingerprint, prepareHermesInvocation,
+  runHermesExecutor, validateHermesPrepared } from '../../operations/private-community/hermes-executor-contract.mjs';
 
-const scratch = '/private/tmp';
+const hash = text => createHash('sha256').update(text).digest('hex');
+const profile = 'model:\n  default: qwen2.5-coder:3b\n  provider: ollama\n' +
+  '  base_url: http://127.0.0.1:11434/v1\nagent:\n  run_budget_seconds: 90\n' +
+  'platform_toolsets:\n  cli: []\nfallback_providers: []\n';
+const operationId = '11111111-1111-4111-8111-111111111111';
+const requestId = '22222222-2222-4222-8222-222222222222';
 
-function makeHarness() {
-  const root = mkdtempSync(join(scratch, 'dd01-hermes-exec-test-'));
+function harness({ failure = false, returnedProvider = 'ollama' } = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'dd01-hermes-contract-'));
   chmodSync(root, 0o700);
-  const fake = join(root, 'fake-hermes.mjs');
-  writeFileSync(fake, `#!/usr/bin/env node
+  const runtime = join(root, 'runtime');
+  const dispatchDir = join(root, 'dispatch');
+  const workdir = join(root, 'output');
+  for (const dir of [runtime, dispatchDir, workdir]) mkdirSync(dir, { mode: 0o700 });
+  writeFileSync(join(dispatchDir, 'fixture.json'), '{}', { mode: 0o600 });
+  const hermesBin = join(runtime, 'fake-hermes.mjs');
+  writeFileSync(hermesBin, `#!/usr/bin/env node
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const args = process.argv.slice(2);
-const inIndex = args.indexOf('--in');
-const workdir = args[inIndex + 1];
-const queryIndex = args.indexOf('--query-file');
-const query = readFileSync(args[queryIndex + 1], 'utf8');
-const counter = process.env.FAKE_COUNTER;
-let count = 0;
-try { count = Number(readFileSync(counter, 'utf8')); } catch {}
-writeFileSync(counter, String(count + 1));
-writeFileSync(join(workdir, 'invocation.json'), JSON.stringify({
-  args, home: process.env.HERMES_HOME, cwd: process.cwd(), queryLength: query.length,
-}));
-if (process.env.FAKE_MODE === 'fail') {
-  process.stderr.write('fake failure\\n');
-  process.exit(1);
-}
-const sessionId = process.env.FAKE_SESSION ?? 'sess-fake-1';
-process.stdout.write(JSON.stringify({
-  type: 'result', sessionId, provider: 'stub', model: 'fake-model',
-  text: 'contribuição fixture', exitCode: 0,
-}) + '\\n');
+if (args.includes('--version')) { process.stdout.write('Hermes Agent fixture\\n'); process.exit(0); }
+const work = args[args.indexOf('--in') + 1];
+const input = readFileSync(args[args.indexOf('--query-file') + 1], 'utf8');
+writeFileSync(join(work, 'invocation.json'), JSON.stringify({ args,
+  home: process.env.HERMES_HOME, secret: process.env.PRIVATE_TEST_SECRET ?? null,
+  inputLength: input.length }));
+process.stdout.write(JSON.stringify({ type: 'system', subtype: 'init',
+  model: 'qwen2.5-coder:3b', session_id: 'session-fixture' }) + '\\n');
+process.stdout.write(JSON.stringify({ type: 'result', session_id: 'session-fixture',
+  exit_code: ${failure ? 1 : 0}, provider: '${returnedProvider}',
+  model: 'qwen2.5-coder:3b', text: '${failure ? '' : 'contribuição fixture'}' }) + '\\n');
+process.exit(${failure ? 1 : 0});
 `, { mode: 0o755 });
-  const profileConfig = join(root, 'profile-config.yaml');
-  const profileSoul = join(root, 'profile-SOUL.md');
-  writeFileSync(profileConfig, 'model:\n  default: fake-model\n  provider: custom\n', { mode: 0o600 });
-  writeFileSync(profileSoul, 'Fixture profile; no shared context.\n', { mode: 0o600 });
-  const requestText = 'Receba esta contrarrevisão de fixture e responda sem ferramentas.';
-  const auth = {
-    kind: 'hermes-executor',
-    version: 1,
-    operationId: '11111111-1111-4111-8111-111111111111',
-    mandateId: 'e9eabc50-1092-47b9-ae6a-f78e716c6eb8',
-    participantId: 'd4a21c1d-b8db-47cd-82c9-3eadffea756a',
-    agent: 'hermes',
-    issuer: 'Marcos',
-    subject: 'Marcos',
-    projectId: 'ce757e3a-2237-4915-90ce-b852fc395160',
-    groupId: 'da83eb2d-1a0c-4c8f-9a98-1d0f666dbabb',
-    activityId: 'fae3c1eb-bb47-40b5-856b-30681dccf603',
-    requestId: '22222222-2222-4222-8222-222222222222',
-    requestVersion: 1,
-    requestTextSha256: createHash('sha256').update(requestText).digest('hex'),
-    commit: '3333333333333333333333333333333333333333',
-    workdir: root,
-    homeRoot: root,
-    hermesBin: fake,
-    profile: 'dd01-test-hermes',
-    profileConfig,
-    profileSoul,
-    provider: 'custom',
-    model: 'fake-model',
-    maxTurns: 1,
-    runBudgetSec: 30,
-    requestText,
-    budget: {
-      limit: 1,
-      used: 0,
-      remaining: 1,
-      exhausted: false,
-      additionalCostBRL: 0,
-      evidence: 'fixture',
-      expiresAt: new Date(Date.now() + 3600000).toISOString(),
-      commandFingerprint: '',
-      authorizationId: 'auth-test',
-    },
-  };
-  return { root, auth, counter: join(root, 'invocations'), fake };
+  const profileConfig = join(root, 'config.yaml');
+  const profileSoul = join(root, 'SOUL.md');
+  writeFileSync(profileConfig, profile, { mode: 0o600 });
+  writeFileSync(profileSoul, 'Fixture sem ferramentas.\n', { mode: 0o600 });
+  const requestText = 'Revisar o Cartão Vivo com evidência.';
+  const auth = { kind: 'hermes-executor', version: 1, operationId,
+    mandateId: '33333333-3333-4333-8333-333333333333',
+    participantId: '44444444-4444-4444-8444-444444444444',
+    agent: 'Hermes', issuer: 'fixture', subject: 'fixture',
+    projectId: '55555555-5555-4555-8555-555555555555',
+    groupId: '66666666-6666-4666-8666-666666666666',
+    activityId: '77777777-7777-4777-8777-777777777777',
+    requestId, requestVersion: 1, purpose: 'revisar',
+    requestText, requestTextSha256: hash(requestText),
+    commit: 'a'.repeat(40), expiresAt: new Date(Date.now() + 3600000).toISOString(),
+    dispatchDir, workdir, homeRoot: workdir, hermesBin, profile: 'dd01fixture',
+    profileConfig, profileSoul, runtimeReadRoots: [runtime],
+    runtimeEvidenceFiles: [hermesBin], maxTurns: 1,
+    runBudgetSec: 30, provider: 'ollama', model: 'qwen2.5-coder:3b',
+    budget: { limit: 1, used: 0, remaining: 1, exhausted: false,
+      additionalCostBRL: 0, evidence: 'fixture', authorizationId: 'auth-fixture',
+      mandateId: '33333333-3333-4333-8333-333333333333',
+      participantId: '44444444-4444-4444-8444-444444444444',
+      expiresAt: new Date(Date.now() + 1800000).toISOString(),
+      commandFingerprint: 'f'.repeat(64) } };
+  auth.budget.executorFingerprint = hermesInvocationFingerprint(auth);
+  const claimPath = join(workdir, `claimed-${operationId}.json`);
+  writeFileSync(claimPath, JSON.stringify({ source: auth.requestId,
+    activityId: auth.activityId, mandateId: auth.mandateId,
+    participantId: auth.participantId, authorizationId: auth.budget.authorizationId,
+    commandFingerprint: auth.budget.commandFingerprint }), { mode: 0o600 });
+  return { root, auth, claimPath, preparedPath: join(workdir, `prepared-${operationId}.json`) };
 }
 
-function readCounter(counter) {
-  return existsSync(counter) ? readFileSync(counter, 'utf8') : '0';
-}
-
-function prepareWithFingerprint(auth, requestText) {
-  const prepared = prepareHermesInvocation(auth, { requestText, skipFingerprint: true });
-  auth.budget.commandFingerprint = prepared.commandFingerprint;
-  return prepared;
-}
-
-test('Hermes executor uses a fresh private profile/home and a tool session', () => {
-  const { root, auth, counter } = makeHarness();
+test('fresh isolated execution requires prior durable claim and excludes inherited secrets', () => {
+  const { root, auth, claimPath, preparedPath } = harness();
   try {
-    const prepared = prepareWithFingerprint(auth, auth.requestText);
-    process.env.FAKE_COUNTER = counter;
-    const result = runHermesExecutor(auth, { requestText: auth.requestText });
-    const invocation = JSON.parse(readFileSync(join(result.workdir, 'invocation.json'), 'utf8'));
-    assert.equal(result.status, 'OK');
-    assert.equal(result.termination, 'completed');
-    assert.equal(result.sessionId, 'sess-fake-1');
-    assert.equal(result.provider, 'stub');
-    assert.equal(result.model, 'fake-model');
-    assert.equal(result.reused, false);
-    assert.equal(result.retrySafe, false);
-    assert.equal(readFileSync(counter, 'utf8'), '1');
-    
-    const args = invocation.args;
-    assert.ok(!args.includes('--continue'));
-    assert.ok(!args.includes('--resume'));
-    assert.ok(args.includes('--source') && args[args.indexOf('--source') + 1] === 'tool');
-    assert.ok(args.includes('--format') && args[args.indexOf('--format') + 1] === 'stream-json');
-    assert.ok(args.includes('--max-turns') && args[args.indexOf('--max-turns') + 1] === '1');
-    assert.ok(args.includes('--run-budget') && args[args.indexOf('--run-budget') + 1] === '30');
-    assert.ok(invocation.home.startsWith(auth.homeRoot));
-    assert.notEqual(invocation.home, join(root, '.hermes'));
-    assert.equal(readFileSync(join(invocation.home, 'profiles', auth.profile, 'config.yaml'), 'utf8'), readFileSync(auth.profileConfig, 'utf8'));
-    assert.ok(result.observationPath?.endsWith(`hermes-observation-${auth.operationId}.json`));
-  } finally {
-    rmSync(root, { recursive: true, force: true });
+    process.env.PRIVATE_TEST_SECRET = 'must-not-pass';
+    const result = runHermesExecutor(auth);
+    delete process.env.PRIVATE_TEST_SECRET;
+    assert.equal(result.status, 'OK', JSON.stringify({ exit: result.hermesExitCode,
+      signal: result.signal, stderrBytes: result.stderrBytes,
+      sessionId: result.sessionId, provider: result.provider, model: result.model }));
+    const prepared = validateHermesPrepared(auth, preparedPath);
+    assert.equal(prepared.text, 'contribuição fixture');
+    const invocation = JSON.parse(readFileSync(join(result.workdir, 'invocation.json')));
+    assert.equal(invocation.secret, null);
+    assert.equal(invocation.home, result.home);
+    assert.ok(invocation.args.includes('--oneshot'));
+    assert.equal(runHermesExecutor(auth).reused, true);
+    assert.equal(existsSync(claimPath), true);
+  } finally { delete process.env.PRIVATE_TEST_SECRET; rmSync(root, { recursive: true, force: true }); }
+});
+
+test('prepared reuse rejects changed mandate, participant, purpose, version, text and fingerprint', () => {
+  const { root, auth, preparedPath } = harness();
+  try {
+    assert.equal(runHermesExecutor(auth).status, 'OK');
+    for (const field of ['mandateId', 'participantId', 'purpose', 'requestVersion',
+      'requestTextSha256', 'commandFingerprint']) {
+      const value = JSON.parse(readFileSync(preparedPath));
+      value.binding[field] = 'changed';
+      writeFileSync(preparedPath, JSON.stringify(value), { mode: 0o600 });
+      assert.throws(() => validateHermesPrepared(auth, preparedPath), /HERMES_PREPARED_SCOPE/);
+      writeFileSync(preparedPath, JSON.stringify({ ...value,
+        binding: { ...value.binding, [field]: field === 'commandFingerprint'
+          ? auth.budget.executorFingerprint : auth[field] } }), { mode: 0o600 });
+    }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('started without prepared and mismatched claim never re-invoke', () => {
+  const { root, auth, claimPath } = harness();
+  try {
+    writeFileSync(join(auth.workdir, `started-${operationId}.json`), '{}', { mode: 0o600 });
+    assert.equal(runHermesExecutor(auth).reason, 'STARTED_UNPREPARED');
+    const claim = JSON.parse(readFileSync(claimPath));
+    claim.participantId = '88888888-8888-4888-8888-888888888888';
+    writeFileSync(claimPath, JSON.stringify(claim), { mode: 0o600 });
+    assert.throws(() => runHermesExecutor(auth), /HERMES_CLAIM_SCOPE/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('profile or binary bytes and budget expiry fail before execution', () => {
+  const { root, auth } = harness();
+  try {
+    assert.throws(() => runHermesExecutor({ ...auth,
+      budget: { ...auth.budget, expiresAt: new Date(Date.now() - 1000).toISOString() } }),
+    /BUDGET_EXPIRED/);
+    writeFileSync(auth.profileSoul, 'changed\n', { mode: 0o600 });
+    assert.throws(() => prepareHermesInvocation(auth), /BUDGET_FINGERPRINT_MISMATCH/);
+    assert.equal(existsSync(join(auth.homeRoot, `hermes-${operationId}`)), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('failed run or divergent provider remains uncertain without prepared result', () => {
+  for (const options of [{ failure: true }, { returnedProvider: 'other' }]) {
+    const { root, auth, preparedPath } = harness(options);
+    try {
+      const result = runHermesExecutor(auth);
+      assert.equal(result.status, 'UNCERTAIN');
+      assert.equal(existsSync(preparedPath), false);
+      assert.equal(runHermesExecutor(auth).reason, 'STARTED_UNPREPARED');
+    } finally { rmSync(root, { recursive: true, force: true }); }
   }
 });
 
-test('prepared result is reused without invoking Hermes again', () => {
-  const { root, auth, counter } = makeHarness();
-  process.env.FAKE_COUNTER = counter;
+test('existing tick claim feeds Hermes prepareCommand and prepared receipt is reused', () => {
+  const { root, auth, claimPath } = harness();
   try {
-    const prepared = prepareWithFingerprint(auth, auth.requestText);
-    const first = runHermesExecutor(auth, { requestText: auth.requestText, counter });
-    assert.equal(first.status, 'OK');
-    writeFileSync(join(auth.workdir, `prepared-${auth.operationId}.json`),
-      JSON.stringify({ operationId: auth.operationId, status: 'OK' }), { mode: 0o600 });
-    const second = runHermesExecutor(auth, { requestText: auth.requestText });
-    assert.equal(second.status, 'OK');
-    assert.equal(second.reused, true);
-    assert.equal(readFileSync(counter, 'utf8'), '1');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('claimed without prepared is uncertain and does not invoke', () => {
-  const { root, auth, counter } = makeHarness();
-  try {
-    const prepared = prepareWithFingerprint(auth, auth.requestText);
-    writeFileSync(join(auth.workdir, `claimed-${auth.operationId}.json`), '{}', { mode: 0o600 });
-    process.env.FAKE_COUNTER = counter;
-    const result = runHermesExecutor(auth, { requestText: auth.requestText });
-    assert.equal(result.status, 'UNCERTAIN');
-    assert.equal(result.reason, 'CLAIM_UNPREPARED');
-    assert.equal(readCounter(counter), '0');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('missing, expired or mismatched budget fails closed before invocation', () => {
-  const { root, auth, counter } = makeHarness();
-  try {
-    const prepared = prepareWithFingerprint(auth, auth.requestText);
-    const missing = { ...auth, budget: { ...auth.budget, remaining: 0 } };
-    assert.throws(() => runHermesExecutor(missing, { requestText: auth.requestText }), /BUDGET_REMAINING_INVALID/);
-    assert.equal(readCounter(counter), '0');
-    const expired = { ...auth, budget: { ...auth.budget, expiresAt: new Date(Date.now() - 1000).toISOString() } };
-    assert.throws(() => runHermesExecutor(expired, { requestText: auth.requestText }), /BUDGET_EXPIRED/);
-    assert.equal(readCounter(counter), '0');
-    const mismatch = { ...auth, budget: { ...auth.budget, commandFingerprint: '0'.repeat(64) } };
-    assert.throws(() => runHermesExecutor(mismatch, { requestText: auth.requestText }), /BUDGET_FINGERPRINT_MISMATCH/);
-    assert.equal(readCounter(counter), '0');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
-});
-
-test('Hermes failure is uncertain, not OK, and writes no prepared marker', () => {
-  const { root, auth, counter } = makeHarness();
-  try {
-    const prepared = prepareWithFingerprint(auth, auth.requestText);
-    process.env.FAKE_COUNTER = counter;
-    process.env.FAKE_MODE = 'fail';
-    const result = runHermesExecutor(auth, { requestText: auth.requestText });
-    delete process.env.FAKE_MODE;
-    assert.equal(result.status, 'UNCERTAIN');
-    assert.equal(result.termination, 'uncertain');
-    assert.equal(result.hermesExitCode, 1);
-    assert.equal(result.observationPath !== null, true);
-    assert.ok(!existsSync(join(auth.workdir, `prepared-${auth.operationId}.json`)));
-    assert.equal(readFileSync(counter, 'utf8'), '1');
-  } finally {
-    rmSync(root, { recursive: true, force: true });
-  }
+    const adapter = fileURLToPath(new URL('../../operations/private-community/hermes-executor-contract.mjs', import.meta.url));
+    const budgetFile = join(root, 'budget.json');
+    const authFile = join(root, 'hermes-auth.json');
+    const dailyDispatchPath = join(auth.dispatchDir, 'daily-dispatch.json');
+    const tickPath = join(root, 'tick.json');
+    const slot = join(auth.dispatchDir, 'slots', auth.requestId);
+    mkdirSync(slot, { recursive: true, mode: 0o700 });
+    writeFileSync(join(slot, 'economic-claimed.json'), readFileSync(claimPath), { mode: 0o600 });
+    writeFileSync(budgetFile, JSON.stringify(auth.budget), { mode: 0o600 });
+    writeFileSync(authFile, JSON.stringify({ ...auth, requestText: undefined,
+      budget: undefined, budgetFile }), { mode: 0o600 });
+    writeFileSync(dailyDispatchPath, JSON.stringify({ agent: auth.agent,
+      mandateId: auth.mandateId, participantId: auth.participantId,
+      activityId: auth.activityId, purpose: auth.purpose, commit: auth.commit }), { mode: 0o600 });
+    const prepareCommand = [process.execPath, adapter, '--prepare-daily-json', authFile, tickPath];
+    writeFileSync(tickPath, JSON.stringify({ executorKind: 'Hermes',
+      dailyDispatchPath, budgetFile, prepareCommand, prepareStdin: true }), { mode: 0o600 });
+    const receipt = { request: { id: auth.requestId, version: auth.requestVersion,
+      text: auth.requestText, activityId: auth.activityId,
+      participant: { id: '99999999-9999-4999-8999-999999999999' } },
+      mandateId: auth.mandateId, participant: { id: auth.participantId },
+      agent: auth.agent, activityId: auth.activityId,
+      projectId: auth.projectId, groupId: auth.groupId };
+    const intent = { source: auth.requestId, mandateId: auth.mandateId,
+      expiresAt: Date.now() + 600000, commit: auth.commit };
+    const input = JSON.stringify({ receipt, intent });
+    const first = spawnSync(process.execPath, prepareCommand.slice(1),
+      { input, encoding: 'utf8', timeout: 10000 });
+    assert.equal(first.status, 0, first.stderr);
+    assert.equal(JSON.parse(first.stdout).text, 'contribuição fixture');
+    const prepared = join(slot, 'prepared.json');
+    assert.equal(validateHermesPrepared(auth, prepared).executionReceiptId.length, 64);
+    const second = spawnSync(process.execPath, prepareCommand.slice(1),
+      { input, encoding: 'utf8', timeout: 10000 });
+    assert.equal(second.status, 0, second.stderr);
+    assert.equal(second.stdout, first.stdout);
+    const altered = JSON.parse(readFileSync(prepared));
+    altered.binding.participantId = '00000000-0000-4000-8000-000000000000';
+    writeFileSync(prepared, JSON.stringify(altered), { mode: 0o600 });
+    const rejected = spawnSync(process.execPath, prepareCommand.slice(1),
+      { input, encoding: 'utf8', timeout: 10000 });
+    assert.equal(rejected.status, 1);
+    assert.match(rejected.stderr, /HERMES_PREPARED_SCOPE/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
