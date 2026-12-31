@@ -121,6 +121,7 @@ export function supervise(configPath, now = Date.now()) {
   const startedAt = new Date().toISOString();
   let status;
   let idleCount = 0, retryAfter = null, workKey = null, tickFailureCode = null;
+  let tickExitCode = null, tickSignal = null, tickStderrBytes = null;
   const unlock = store.lock('supervisor.lock');
   try {
     const budget = existsSync(config.budgetFile) ? privateJson(config.budgetFile) : null;
@@ -174,8 +175,11 @@ export function supervise(configPath, now = Date.now()) {
           DIGITAP_JOB_LABEL: config.label } });
       if (tick.status !== 0) {
         status = 'TICK_UNCERTAIN';
+        tickExitCode = tick.status;
+        tickSignal = tick.signal;
+        tickStderrBytes = Buffer.byteLength(tick.stderr ?? '');
         tickFailureCode = tick.error?.code ??
-          /^([A-Z][A-Z0-9_]{3,})\b/.exec(tick.stderr?.trim() ?? '')?.[1] ??
+          /\b([A-Z][A-Z0-9_]{4,})\b/.exec(tick.stderr ?? '')?.[1] ??
           'TICK_EXIT_NONZERO';
       }
       else {
@@ -202,7 +206,7 @@ export function supervise(configPath, now = Date.now()) {
     const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
     record(config.statusFile, status, {
       attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
-      workKey, idleCount, retryAfter, tickFailureCode,
+      workKey, idleCount, retryAfter, tickFailureCode, tickExitCode, tickSignal, tickStderrBytes,
       pidSource: 'observed', jobLabelSource: 'supervisor-config', launchdVerified: false,
       resultStatus: result?.attemptId === attemptId ? result.status ?? null : null,
     });
