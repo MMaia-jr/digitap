@@ -1,5 +1,6 @@
 /** One bounded tick of the historical vigia → ALE → Codex dispatch contract. */
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
@@ -93,6 +94,49 @@ export function inertUncertain(dir, source, attemptId, reason = 'CLAIM_UNCERTAIN
   } finally { release(); }
 }
 
+/** Release a selected source whose request explicitly fixes an expired authorization.
+ * This archives only the local selection; it never changes the native request or mandate.
+ */
+export function archiveExpiredSource(dir, { source, requestText, budgetPath, now = Date.now() }) {
+  need(uuid.test(source) && typeof requestText === 'string' && requestText.length > 0 &&
+    isAbsolute(budgetPath), 'SOURCE_ARCHIVE_SCOPE');
+  const store = new StateStore(join(dir, 'journal'));
+  const unlockSupervisor = store.lock('supervisor.lock');
+  try {
+    const slot = join(dir, 'slots', source);
+    need(!['claimed.json', 'economic-claimed.json', 'execution-observation.json', 'prepared.json']
+      .some(file => existsSync(join(slot, file))), 'SOURCE_ARCHIVE_UNCERTAIN');
+    const preflight = readJson(join(slot, 'preflight.json'));
+    const requestSha256 = createHash('sha256').update(requestText).digest('hex');
+    const budget = readJson(budgetPath);
+    const authorization = budget?.authorization;
+    const reference = /#([0-9]{4,})\s*$/.exec(authorization?.evidence ?? '')?.[1];
+    const expiry = Date.parse(authorization?.expiresAt);
+    need(preflight.source === source && preflight.executionStatus === 'NOT_EXECUTED' &&
+      preflight.technical?.requestSha256 === requestSha256 &&
+      preflight.mandateId === authorization?.mandateId &&
+      preflight.participantId === authorization?.participantId &&
+      reference && requestText.includes(`#${reference}`) &&
+      Number.isSafeInteger(expiry) && expiry <= now, 'SOURCE_ARCHIVE_EVIDENCE');
+    const unlock = store.lease();
+    try {
+      const state = store.read();
+      const prior = state.dailyDispatch;
+      need(prior?.active?.source === source && !prior?.completed?.[source] &&
+        !prior?.uncertain?.[source] && !prior?.archived?.[source] &&
+        !state.nativeCooperation?.[source], 'SOURCE_ARCHIVE_STATE');
+      const archived = { source, attemptId: prior.active.attemptId ?? null,
+        reason: 'SOURCE_AUTHORIZATION_EXPIRED', requestSha256,
+        authorizationReceipt: reference, authorizationExpiresAt: authorization.expiresAt,
+        at: new Date(now).toISOString() };
+      store.commit({ ...state, dailyDispatch: { ...prior, active: null,
+        archived: { ...(prior.archived ?? {}), [source]: archived } } },
+      'DAILY_SOURCE_INELIGIBLE');
+      return archived;
+    } finally { unlock(); }
+  } finally { unlockSupervisor(); }
+}
+
 /** One daily tick. The client owns its cookie; the dispatcher owns task selection. */
 export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, discoverOnly = false, allowedSourceId = null, attemptId = null } = {}) {
   prepare ??= (receipt, intent) => prepareLocalCodexDaily(dir, receipt, intent);
@@ -112,7 +156,9 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
       config.participantId].every(id => typeof id === 'string' && uuid.test(id)) &&
     typeof config.agent === 'string' && config.agent.length > 0 && config.agent.length <= 64 &&
     typeof config.commit === 'string' && /^[a-f0-9]{40}$/.test(config.commit) &&
-    ['responder','cooperar'].includes(config.purpose) && config.externalInferenceAuthorized === true &&
+    ['responder','cooperar'].includes(config.purpose) &&
+    (config.externalInferenceAuthorized === true ||
+      (discoverOnly && config.externalInferenceAuthorized === false)) &&
     Number.isSafeInteger(start) && Number.isSafeInteger(end) && end > start &&
     end - start <= 86400000, 'DAILY_SCOPE');
   const store = new StateStore(join(dir, 'journal'));

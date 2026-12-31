@@ -197,7 +197,15 @@ export function supervise(configPath, now = Date.now()) {
       const source = state.dailyDispatch.active.source;
       const preflightPath = join(dir, 'slots', source, 'preflight.json');
       const preflight = existsSync(preflightPath) ? privateJson(preflightPath) : null;
-      status = reservedPreflightStatus(status, preflight, source, workKey);
+      // Hermes technical preflight is bound to its own economic authorization.
+      // Keep the selected source in HOLD when that authorization is absent/expired;
+      // do not run a Codex preflight or classify this as transport uncertainty.
+      if (tickConfig.executorKind === 'Hermes') {
+        try { assertPreparationBudget(tickConfig, daily, now); }
+        catch { status = 'DORMANT_PREFLIGHT_HOLD'; }
+      }
+      if (status !== 'DORMANT_PREFLIGHT_HOLD')
+        status = reservedPreflightStatus(status, preflight, source, workKey);
     }
     if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY'].includes(status) &&
         priorStatus?.workKey === workKey &&
