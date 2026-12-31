@@ -72,6 +72,11 @@ verificar a contenção de **cada** processo efetivo. Isolar só o cliente não 
 um gateway iniciado por `launchd`, serviço compartilhado ou executor remoto.
 Vincular o processo observado, sua rota e seu encerramento à mesma operação antes
 de qualificar E7; E8 continua uma decisão independente.
+Essa verificação abrange também reinício e recuperação: um gateway iniciado dentro
+do jail pode recriar-se fora dele depois de falha ou atualização. Um lock do
+Despachante impede duplicação do nosso trabalho, mas não concede exclusividade de
+um serviço que aceita outras sessões. Se não houver vínculo verificável durante
+todo o turno, manter HOLD, inclusive quando o preflight inicial passou.
 
 Relacionar autoria e contribuições humanas, cognitivas e automatizadas à atividade
 e ao contexto, distinguindo o autorizador, o executor e a fonte da evidência.
