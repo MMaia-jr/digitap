@@ -192,8 +192,10 @@ export async function preflightLlamaUnitDaily(dir, receipt, intent, options = {}
     config.mandateId, config.activityId, config.projectId, config.groupId,
     config.commit, config.model, receipt.request.text]));
   const { rootDir, safeDir } = llamaUnitScratch();
+  let invoked = false;
   try {
     const profile = localInferenceSandbox(dir, safeDir, config.custodyRoot ?? null, rootDir);
+    invoked = true;
     const unit = await (options.unitProbe ?? probeLlamaUnit)({ baseProfile: profile,
       rootDir, safeDir, binding });
     need(unit.binding === binding && unit.serverContainment === 'STATIC_UDS_PROBES_NO_INFERENCE' &&
@@ -214,7 +216,12 @@ export async function preflightLlamaUnitDaily(dir, receipt, intent, options = {}
       serverContainment: unit.serverContainment,
       sameUidClientWithoutKey: unit.sameUidClientWithoutKey,
       sharedTcp: unit.sharedTcp };
-  } finally { rmSync(rootDir, { recursive: true, force: true }); }
+  } finally { releaseLlamaScratch(rootDir, invoked, Boolean(options.unitProbe)); }
+}
+
+/** The real unit owns its cleanup; preserve an unconfirmed orphan witness. */
+export function releaseLlamaScratch(rootDir, invoked, injectedProbe = false) {
+  if (!invoked || injectedProbe) rmSync(rootDir, { recursive: true, force: true });
 }
 
 function llamaEconomicScope(dir, config, intent) {
@@ -254,8 +261,10 @@ export async function generateLlamaUdsDaily(dir, receipt, intent, options = {}) 
     config.commit, config.model, receipt.request.text]));
   const { rootDir, safeDir } = llamaUnitScratch();
   const startedAt = new Date().toISOString();
+  let invoked = false;
   try {
     const profile = localInferenceSandbox(dir, safeDir, config.custodyRoot ?? null, rootDir);
+    invoked = true;
     const unit = await (options.unitProbe ?? probeLlamaUnit)({ baseProfile: profile,
       rootDir, safeDir, binding, generation: { text: receipt.request.text,
         system: directSystem, deadline,
@@ -276,7 +285,7 @@ export async function generateLlamaUdsDaily(dir, receipt, intent, options = {}) 
       startedAt, completedAt: new Date().toISOString(),
     });
     return unit.completion.text;
-  } finally { rmSync(rootDir, { recursive: true, force: true }); }
+  } finally { releaseLlamaScratch(rootDir, invoked, Boolean(options.unitProbe)); }
 }
 
 /** Prepare one daily contribution; never pass the HTTP cookie to inference. */

@@ -1,21 +1,56 @@
-/** Focal E7 preflight for the installed llama-server. No inference or claim. */
+/** Isolated UDS unit for static preflight and separately authorized generation. */
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, rmdirSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const server = '/Applications/Ollama.app/Contents/Resources/llama-server';
 const serverSha = '8ce2fe0554b59b5071d72e59d6f91ff28f82011d30e5ab1fa9294e11d2bdbf7b';
 const modelSha = '4a188102020e9c9530b687fd6400f775c45e90a0d7baafe65bd0a36963fbb7ba';
 const modelBytes = 1929903072;
 const templateSha = '55b2f4a26ac9ee719330a61a0c39d9e538b0e9322212f048326318cff4f8674a';
-// Deterministic parent-death guard runs outside the model jail so it can signal
-// the complete jailed process group. It has no model key or HTTP credentials.
-const watcherScript = 'read -r parent_eof <&3\n' +
-  'kill -TERM -- "-$1" 2>/dev/null\n' +
-  'kill -KILL -- "-$1" 2>/dev/null\n' +
-  '/bin/rm -f "$2"/*\n';
+// The existing unit module also serves as its short-lived lifecycle watcher.
+// It starts the jailed server, passes FD3 without reading the key, then closes it.
+async function runUnitWatcher(profile, socket, model, safe, root, binding) {
+  need(realpathSync(safe).startsWith(realpathSync(root) + '/') &&
+    realpathSync(root).startsWith(realpathSync(tmpdir()) + '/') &&
+    /^[a-f0-9]{64}$/.test(binding), 'LLAMA_WATCHER_SCOPE');
+  let serverChild, stopping = false;
+  const stop = async () => {
+    if (stopping) return;
+    stopping = true;
+    if (serverChild?.pid) {
+      try { process.kill(-serverChild.pid, 'SIGTERM'); } catch {}
+      await delay(300);
+      let remaining = spawnSync('/usr/bin/pgrep', ['-g', String(serverChild.pid)],
+        { encoding: 'utf8', timeout: 3000 });
+      if (remaining.status !== 1) {
+        try { process.kill(-serverChild.pid, 'SIGKILL'); } catch {}
+        await delay(100);
+        remaining = spawnSync('/usr/bin/pgrep', ['-g', String(serverChild.pid)],
+          { encoding: 'utf8', timeout: 3000 });
+      }
+      if (remaining.status !== 1) { process.exitCode = 1; return; }
+    }
+    for (const name of readdirSync(safe)) rmSync(join(safe, name), { recursive: true, force: true });
+  };
+  process.stdin.on('end', () => { void stop(); });
+  process.stdin.resume();
+  serverChild = spawn('/usr/bin/sandbox-exec', ['-p', profile, server,
+    '--host', socket, '--model', model, '--api-key-file', '/dev/fd/3',
+    '--no-warmup', '--no-webui', '--no-slots', '--ctx-size', '4096',
+    '--threads', '2', '--parallel', '1'],
+  { cwd: safe, env: { HOME: safe, TMPDIR: safe, PATH: '/usr/bin:/bin',
+    NO_PROXY: 'localhost', no_proxy: 'localhost' }, detached: true,
+    stdio: ['ignore', 'ignore', 'ignore', 3] });
+  closeSync(3);
+  need(Number.isSafeInteger(serverChild.pid) && serverChild.pid > 0, 'LLAMA_SERVER_START');
+  writeFileSync(join(root, 'unit-server.json'), JSON.stringify({ pid: serverChild.pid, binding }),
+    { flag: 'wx', mode: 0o600 });
+  if (stopping) await stop();
+}
 const oldNetworkRule = ' (deny network-outbound) (allow network-outbound (remote ip "localhost:11434"))';
 const sha = value => createHash('sha256').update(value).digest('hex');
 const need = (value, code) => { if (!value) throw Error(code); };
@@ -58,7 +93,8 @@ export function llamaUnitSandbox(baseProfile, socket) {
 
 /** Server, model and HTTP client run in one ephemeral AI Jail profile. */
 export async function probeLlamaUnit({ baseProfile, safeDir, rootDir, binding,
-  startupMaxMs = 15000, generation = null, onStaticVerified = null }) {
+  startupMaxMs = 15000, generation = null, onStaticVerified = null,
+  onBeforeWatcher = null, onWatcherStarted = null }) {
   need(typeof binding === 'string' && /^[a-f0-9]{64}$/.test(binding), 'LLAMA_BINDING');
   need(Number.isSafeInteger(startupMaxMs) && startupMaxMs >= 0 && startupMaxMs <= 15000,
     'LLAMA_STARTUP_LIMIT');
@@ -68,41 +104,44 @@ export async function probeLlamaUnit({ baseProfile, safeDir, rootDir, binding,
   const profile = llamaUnitSandbox(baseProfile, socket);
   const source = join(homedir(), '.ollama/models/blobs/sha256-' + modelSha);
   const model = join(safe, 'model.gguf');
-  need(statSync(source).size === modelBytes && fileSha(server) === serverSha,
-    'LLAMA_BINARY_OR_MODEL_CHANGED');
-  const copy = spawnSync('/bin/cp', ['-c', source, model], { timeout: 30000 });
-  need(copy.status === 0 && statSync(model).size === modelBytes &&
-    fileSha(model) === modelSha, 'LLAMA_MODEL_CLONE');
-  const key = randomBytes(24).toString('hex');
+  const ownerPath = join(root, 'unit-owner.json');
   const env = { HOME: safe, TMPDIR: safe, PATH: '/usr/bin:/bin',
     NO_PROXY: 'localhost', no_proxy: 'localhost' };
-  let child, watcher, startError = null;
+  let watcher, serverPid = null, startError = null, ready = false;
   const sandboxCurl = (args, output, input = undefined, maxSeconds = 2) => spawnSync('/usr/bin/sandbox-exec',
     ['-p', profile, '/usr/bin/curl', '-q', '-sS', '--noproxy', '*', '--unix-socket', socket,
       '--max-time', String(maxSeconds), '-o', join(safe, output), '-w', '%{http_code}', ...args],
     { cwd: safe, env, input, encoding: 'utf8', timeout: maxSeconds * 1000 + 1000 });
   try {
-    child = spawn('/usr/bin/sandbox-exec', ['-p', profile, server,
-      '--host', socket, '--model', model, '--api-key-file', '/dev/fd/3',
-      '--no-warmup', '--no-webui', '--no-slots', '--ctx-size', '4096',
-      '--threads', '2', '--parallel', '1'],
-    { cwd: safe, env, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'pipe'] });
-    need(Number.isSafeInteger(child.pid) && child.pid > 0, 'LLAMA_SERVER_START');
-    watcher = spawn('/bin/bash', ['-c', watcherScript, 'llama-watch', String(child.pid), safe],
-      { cwd: safe, env, stdio: ['ignore', 'ignore', 'ignore', 'pipe'] });
-    need(Number.isSafeInteger(watcher.pid) && watcher.pid > 0, 'LLAMA_WATCHER_START');
-    writeFileSync(join(root, 'unit-owner.json'), JSON.stringify({ pid: child.pid,
-      watcherPid: watcher.pid, binding }),
+    writeFileSync(ownerPath, JSON.stringify({ controllerPid: process.pid, binding }),
       { flag: 'wx', mode: 0o600 });
-    child.on('error', error => { startError = error; });
+    need(statSync(source).size === modelBytes && fileSha(server) === serverSha,
+      'LLAMA_BINARY_OR_MODEL_CHANGED');
+    const copy = spawnSync('/bin/cp', ['-c', source, model], { timeout: 30000 });
+    need(copy.status === 0 && statSync(model).size === modelBytes &&
+      fileSha(model) === modelSha, 'LLAMA_MODEL_CLONE');
+    if (onBeforeWatcher !== null) await onBeforeWatcher({ rootDir: root, safeDir: safe });
+    const key = randomBytes(24).toString('hex');
+    watcher = spawn(process.execPath, [fileURLToPath(import.meta.url), '--watch-unit',
+      profile, socket, model, safe, root, binding],
+      { cwd: safe, env: { ...env, TMPDIR: tmpdir() },
+        stdio: ['pipe', 'ignore', 'ignore', 'pipe'] });
+    need(Number.isSafeInteger(watcher.pid) && watcher.pid > 0, 'LLAMA_WATCHER_START');
     watcher.on('error', error => { startError = error; });
-    child.stdio[3].end(key + '\n');
-    let ready = false;
+    watcher.stdio[3].end(key + '\n');
+    if (onWatcherStarted !== null) await onWatcherStarted({ rootDir: root, safeDir: safe });
     const startupDeadline = Date.now() + startupMaxMs;
     while (Date.now() < startupDeadline) {
       await delay(200);
-      need(!startError && child.exitCode === null && watcher.exitCode === null,
-        'LLAMA_SERVER_START');
+      need(!startError && watcher.exitCode === null, 'LLAMA_SERVER_START');
+      const serverFile = join(root, 'unit-server.json');
+      if (serverPid === null && existsSync(serverFile)) {
+        const observed = JSON.parse(readFileSync(serverFile, 'utf8'));
+        need(observed.binding === binding && Number.isSafeInteger(observed.pid) &&
+          observed.pid > 0, 'LLAMA_SERVER_IDENTITY');
+        serverPid = observed.pid;
+      }
+      if (serverPid === null) continue;
       const health = sandboxCurl(['http://localhost/health'], 'health.json');
       if (health.status === 0 && health.stdout.trim() === '200') { ready = true; break; }
     }
@@ -131,14 +170,14 @@ export async function probeLlamaUnit({ baseProfile, safeDir, rootDir, binding,
       'http://127.0.0.1:11434/api/version'],
     { cwd: safe, env, encoding: 'utf8', timeout: 3000 });
     need(tcp.status === 7, 'LLAMA_SHARED_TCP_DENIAL');
-    const tcpListeners = spawnSync('/usr/sbin/lsof', ['-nP', '-a', '-p', String(child.pid), '-iTCP'],
+    const tcpListeners = spawnSync('/usr/sbin/lsof', ['-nP', '-a', '-p', String(serverPid), '-iTCP'],
       { encoding: 'utf8', timeout: 3000 });
     need([0, 1].includes(tcpListeners.status) &&
       !tcpListeners.stdout.includes('LISTEN'), 'LLAMA_TCP_LISTENER');
-    const children = spawnSync('/usr/bin/pgrep', ['-P', String(child.pid)],
+    const children = spawnSync('/usr/bin/pgrep', ['-P', String(serverPid)],
       { encoding: 'utf8', timeout: 3000 });
     const directServer = children.status === 1;
-    const serverPids = directServer ? [String(child.pid)] : children.stdout.trim().split('\n').filter(Boolean);
+    const serverPids = directServer ? [String(serverPid)] : children.stdout.trim().split('\n').filter(Boolean);
     need([0, 1].includes(children.status) && serverPids.length === 1, 'LLAMA_TREE_OBSERVATION');
     const serverCommand = spawnSync('/bin/ps', ['-p', serverPids[0], '-o', 'command='],
       { encoding: 'utf8', timeout: 3000 });
@@ -189,21 +228,40 @@ export async function probeLlamaUnit({ baseProfile, safeDir, rootDir, binding,
       inferenceCalls: generation === null ? 0 : 1, economicClaims: 0, completion };
   } finally {
     let orphan = false;
-    watcher?.stdio[3]?.end();
-    if (child?.pid) {
-      try { process.kill(-child.pid, 'SIGTERM'); } catch {}
+    watcher?.stdin?.end();
+    if (watcher && watcher.exitCode === null && watcher.signalCode === null) {
+      const stopped = await Promise.race([
+        new Promise(resolve => watcher.once('exit', () => resolve(true))),
+        delay(2000).then(() => false),
+      ]);
+      if (!stopped) orphan = true;
+    }
+    if (watcher && (watcher.exitCode !== 0 || watcher.signalCode !== null)) orphan = true;
+    const serverFile = join(root, 'unit-server.json');
+    if (serverPid === null && existsSync(serverFile)) {
+      try { serverPid = JSON.parse(readFileSync(serverFile, 'utf8')).pid; }
+      catch { orphan = true; }
+    }
+    if (serverPid) {
+      try { process.kill(-serverPid, 'SIGTERM'); } catch {}
       await delay(500);
-      let remaining = spawnSync('/usr/bin/pgrep', ['-g', String(child.pid)],
+      let remaining = spawnSync('/usr/bin/pgrep', ['-g', String(serverPid)],
         { encoding: 'utf8', timeout: 3000 });
       if (remaining.status !== 1) {
-        try { process.kill(-child.pid, 'SIGKILL'); } catch {}
+        try { process.kill(-serverPid, 'SIGKILL'); } catch {}
         await delay(100);
-        remaining = spawnSync('/usr/bin/pgrep', ['-g', String(child.pid)],
+        remaining = spawnSync('/usr/bin/pgrep', ['-g', String(serverPid)],
           { encoding: 'utf8', timeout: 3000 });
       }
-      orphan = remaining.status !== 1;
+      orphan ||= remaining.status !== 1;
     }
-    if (!orphan) rmSync(root, { recursive: true, force: true });
+    if (orphan) {
+      try { writeFileSync(join(root, 'unit-failure.json'), JSON.stringify({
+        binding, serverPid, watcherPid: watcher?.pid ?? null,
+        phase: ready ? 'AFTER_READINESS' : 'STARTUP',
+        observedAt: new Date().toISOString(), code: 'LLAMA_ORPHAN_PROCESS',
+      }), { flag: 'wx', mode: 0o600 }); } catch {}
+    } else rmSync(root, { recursive: true, force: true });
     need(!orphan, 'LLAMA_ORPHAN_PROCESS');
     need(!existsSync(root), 'LLAMA_SCRATCH_REMAINS');
   }
@@ -230,7 +288,8 @@ export function recoverLlamaUnitScratch(now = Date.now()) {
           rs.mode & 0o077 || !ws.isDirectory() || ws.isSymbolicLink() ||
           ws.uid !== process.getuid() || ws.mode & 0o077 ||
           now - rs.mtimeMs < 120000 ||
-          readdirSync(root).some(name => !['work', 'unit-owner.json'].includes(name))) {
+          readdirSync(root).some(name => !['work', 'unit-owner.json',
+            'unit-server.json', 'unit-failure.json'].includes(name))) {
         retained++; continue;
       }
       const ownerPath = join(root, 'unit-owner.json');
@@ -240,19 +299,55 @@ export function recoverLlamaUnitScratch(now = Date.now()) {
             ownerStat.uid !== process.getuid() || ownerStat.mode & 0o077 ||
             ownerStat.size > 256) { retained++; continue; }
         const owner = JSON.parse(readFileSync(ownerPath, 'utf8'));
-        if (!Number.isSafeInteger(owner.pid) || owner.pid <= 0 ||
+        const controllerPid = owner.controllerPid ?? owner.pid;
+        if (!Number.isSafeInteger(controllerPid) || controllerPid <= 0 ||
             !/^[a-f0-9]{64}$/.test(owner.binding)) { retained++; continue; }
         let live = false;
-        try { process.kill(owner.pid, 0); live = true; } catch (error) {
+        try { process.kill(controllerPid, 0); live = true; } catch (error) {
           if (error.code !== 'ESRCH') live = true;
         }
-        const group = spawnSync('/usr/bin/pgrep', ['-g', String(owner.pid)],
-          { encoding: 'utf8', timeout: 3000 });
-        if (live || group.status !== 1) { retained++; continue; }
+        if (live) { retained++; continue; }
+        const serverPath = join(root, 'unit-server.json');
+        const serverRecord = existsSync(serverPath)
+          ? JSON.parse(readFileSync(serverPath, 'utf8')) : null;
+        const serverPid = serverRecord?.pid ?? (owner.controllerPid ? null : owner.pid);
+        if (serverRecord && (serverRecord.binding !== owner.binding ||
+            !Number.isSafeInteger(serverPid) || serverPid <= 0)) { retained++; continue; }
+        if (serverPid) {
+          let group = spawnSync('/usr/bin/pgrep', ['-g', String(serverPid)],
+            { encoding: 'utf8', timeout: 3000 });
+          if (group.status === 0) {
+            const commands = group.stdout.trim().split('\n').filter(Boolean).map(pid =>
+              spawnSync('/bin/ps', ['-p', pid, '-o', 'command='],
+                { encoding: 'utf8', timeout: 3000 }).stdout);
+            if (!commands.some(line => line.includes(server) &&
+                line.includes(join(work, 'server.sock')))) { retained++; continue; }
+            try { process.kill(-serverPid, 'SIGTERM'); } catch {}
+            try { process.kill(-serverPid, 'SIGKILL'); } catch {}
+            group = spawnSync('/usr/bin/pgrep', ['-g', String(serverPid)],
+              { encoding: 'utf8', timeout: 3000 });
+            if (group.status !== 1) { retained++; continue; }
+            try { writeFileSync(join(root, 'unit-failure.json'), JSON.stringify({
+              binding: owner.binding, serverPid, phase: 'STARTUP_RECOVERY',
+              observedAt: new Date().toISOString(), code: 'LLAMA_ORPHAN_RECOVERED',
+            }), { flag: 'wx', mode: 0o600 }); } catch {}
+          } else if (group.status !== 1) { retained++; continue; }
+        } else {
+          const processes = spawnSync('/bin/ps', ['-axo', 'command='],
+            { encoding: 'utf8', timeout: 3000, maxBuffer: 1024 * 1024 });
+          if (processes.status !== 0 || processes.stdout.split('\n').some(line =>
+            line.startsWith(server + ' ') && line.includes(join(work, 'server.sock')))) {
+            retained++; continue;
+          }
+        }
         const permitted = new Set(['model.gguf', 'server.sock', 'health.json', 'models.json',
           'props.json', 'untrusted.json', 'shared.json', 'input.json', 'response.json']);
         if (readdirSync(work).some(name => !permitted.has(name) ||
             lstatSync(join(work, name)).isSymbolicLink())) { retained++; continue; }
+        if (existsSync(join(root, 'unit-failure.json'))) {
+          for (const name of readdirSync(work)) rmSync(join(work, name), { force: true });
+          retained++; continue; // Preserve the orphan witness for review.
+        }
         rmSync(root, { recursive: true, force: true }); reclaimed++; continue;
       }
       if (readdirSync(work).length) { retained++; continue; }
@@ -260,4 +355,8 @@ export function recoverLlamaUnitScratch(now = Date.now()) {
     } catch { retained++; }
   }
   return { reclaimed, retained };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2] === '--watch-unit') {
+  runUnitWatcher(...process.argv.slice(3)).catch(() => { process.exitCode = 1; });
 }
