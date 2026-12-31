@@ -61,6 +61,13 @@ recibo autoriza novo trabalho. A passagem exige identidade/custódia legítimas,
 mandato vigente e evidência do efeito; falta de executor compatível e autorizado é
 bloqueio, não motivo para improvisar, aumentar custo ou escalar privilégios.
 
+Ao selecionar uma interface de execução, conferir os bytes instalados e o percurso
+completo do processo sob o mesmo isolamento da execução. Um executável empacotado,
+`--help`, saída textual ou código de saída zero não comprovam conclusão, rota,
+modelo nem recibo. Se a interface não expõe esses sinais de forma correlacionável,
+manter o executor em HOLD e preservar a autoridade econômica separadamente; não
+adaptar o protocolo por suposição nem ampliar o AI Jail para obter PASS.
+
 Relacionar autoria e contribuições humanas, cognitivas e automatizadas à atividade
 e ao contexto, distinguindo o autorizador, o executor e a fonte da evidência.
 Reutilizar o [REL-01](../specs/REL-01-registro-relacoes.md) e o

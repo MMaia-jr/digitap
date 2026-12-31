@@ -716,3 +716,7 @@ Delta posterior à contrarrevisão GPT: paridade determinística de HOME/perfil/
 Código `c1c1623` no checkout durável; LaunchAgent carregado e execução desabilitada, status posterior `DORMANT_NO_WORK`/IDLE. Nenhuma autorização cognitiva nova. Impedimento único de E7: rota nativa isolada do gateway Hermes/porta WebSocket não qualificada sob AI Jail, a ser reconciliada com Hermes antes de qualquer claim futuro.
 
 Reconciliação focal posterior: CLI instalado exige gateway WebSocket para one-shot; porta local adicional foi negada pelo jail em sonda sem modelo. E7 e E8 têm estados próprios e status global HOLD; prova nova 1/1 PASS. Sem gateway iniciado, claim ou inferência. A próxima prova positiva depende da rota nativa contida e de autoridade nova para outra fonte; a fonte consumida não será reutilizada.
+
+## DD-01 — interface direta Hermes ainda sem contrato verificável, 31/12/2026
+
+Candidata técnica `5cd8a1d` preservada. O build instalado contém `hermes-agent` como runner direto, mas a entrada legada não entrega recibo estruturado e retorna exit 0 em resultados incompletos/falha de inicialização. O `hermes chat` vigente continua dependente de gateway não contido pelo AI Jail atual. Nenhuma execução cognitiva anterior do Hermes foi concluída; E7 operacional BLOCKED e E8 sem nova autorização. Supervisor carregado em HOLD, sem claim, reserva, inferência ou alteração hospedada nesta rodada. Hermes consultado diretamente na PR #50 #8245331720. [Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md) e [HANDOFF](HANDOFF.md).
