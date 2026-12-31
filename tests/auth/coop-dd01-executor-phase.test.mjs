@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { executorPhase } from '../../operations/private-community/coop-dd01-supervisor.mjs';
+import { executorPhase, reservedPreflightStatus } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 
 test('supervisor observes selected, started-uncertain, prepared, confirmed and idle without execution', () => {
   const dir = mkdtempSync(join(tmpdir(), 'dd01-phase-'));
@@ -28,4 +28,17 @@ test('supervisor observes selected, started-uncertain, prepared, confirmed and i
     { state: 'RECONCILIATION_REQUIRED', source: null });
     assert.deepEqual(executorPhase(dir, complete, 'DORMANT_NO_WORK'), { state: 'IDLE', source: null });
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('economic hold is visible for reserved work even while executor remains disabled', () => {
+  const source = 'fae3c1eb-bb47-40b5-856b-30681dccf603';
+  const key = 'a'.repeat(64);
+  assert.equal(reservedPreflightStatus('DORMANT_RESERVED',
+    { source, workKey: key, economicStatus: 'HOLD_NO_CURRENT_AUTHORIZATION' }, source, key),
+  'DORMANT_PREFLIGHT_HOLD');
+  assert.equal(reservedPreflightStatus('READY_RESERVED',
+    { source, workKey: key, economicStatus: 'READY' }, source, key), 'READY_RESERVED');
+  assert.equal(reservedPreflightStatus('DORMANT_RESERVED',
+    { source, workKey: 'b'.repeat(64), economicStatus: 'READY' }, source, key),
+  'PREFLIGHT_ONLY');
 });

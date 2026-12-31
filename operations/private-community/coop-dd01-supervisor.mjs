@@ -130,6 +130,13 @@ export function executorPhase(dir, state, status, result = null) {
   return { state: 'SELECTED', source };
 }
 
+export function reservedPreflightStatus(status, preflight, source, workKey) {
+  if (!preflight || preflight.source !== source || preflight.workKey !== workKey)
+    return 'PREFLIGHT_ONLY';
+  if (preflight.economicStatus !== 'READY') return 'DORMANT_PREFLIGHT_HOLD';
+  return status;
+}
+
 export function supervise(configPath, now = Date.now()) {
   const config = privateJson(configPath);
   need(config.version === 1 && isAbsolute(config.dailyDispatchPath) &&
@@ -190,10 +197,7 @@ export function supervise(configPath, now = Date.now()) {
       const source = state.dailyDispatch.active.source;
       const preflightPath = join(dir, 'slots', source, 'preflight.json');
       const preflight = existsSync(preflightPath) ? privateJson(preflightPath) : null;
-      if (!preflight || preflight.source !== source || preflight.workKey !== workKey)
-        status = 'PREFLIGHT_ONLY';
-      else if (status === 'READY_RESERVED' && preflight.economicStatus !== 'READY')
-        status = 'DORMANT_PREFLIGHT_HOLD';
+      status = reservedPreflightStatus(status, preflight, source, workKey);
     }
     if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY'].includes(status) &&
         priorStatus?.workKey === workKey &&
