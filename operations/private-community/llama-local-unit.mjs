@@ -11,28 +11,59 @@ const serverSha = '8ce2fe0554b59b5071d72e59d6f91ff28f82011d30e5ab1fa9294e11d2bdb
 const modelSha = '4a188102020e9c9530b687fd6400f775c45e90a0d7baafe65bd0a36963fbb7ba';
 const modelBytes = 1929903072;
 const templateSha = '55b2f4a26ac9ee719330a61a0c39d9e538b0e9322212f048326318cff4f8674a';
+function processStart(pid) {
+  const result = spawnSync('/bin/ps', ['-p', String(pid), '-o', 'lstart='],
+    { encoding: 'utf8', timeout: 3000 });
+  return result.status === 0 ? result.stdout.trim() : null;
+}
+
+// A PGID alone is not an identity: it can be reused after the server exits.
+export function linkedServerGroup(pid, startedAt, socket, model) {
+  const group = spawnSync('/usr/bin/pgrep', ['-g', String(pid)],
+    { encoding: 'utf8', timeout: 3000 });
+  if (group.status === 1) return 'absent';
+  if (group.status !== 0 || !startedAt || processStart(pid) !== startedAt) return 'uncertain';
+  const members = group.stdout.trim().split('\n').filter(Boolean);
+  if (!members.includes(String(pid))) return 'uncertain';
+  for (const member of members) {
+    const command = spawnSync('/bin/ps', ['-p', member, '-o', 'command='],
+      { encoding: 'utf8', timeout: 3000 });
+    if (command.status !== 0 || !command.stdout.includes(server) ||
+        !command.stdout.includes(socket) || !command.stdout.includes(model)) return 'uncertain';
+  }
+  return 'linked';
+}
+
+export function terminationAction(observerConfirmed, groupStatus) {
+  if (observerConfirmed || groupStatus === 'absent') return 'no-signal';
+  return groupStatus === 'linked' ? 'signal' : 'hold';
+}
 // The existing unit module also serves as its short-lived lifecycle watcher.
 // It starts the jailed server, passes FD3 without reading the key, then closes it.
 async function runUnitWatcher(profile, socket, model, safe, root, binding) {
   need(realpathSync(safe).startsWith(realpathSync(root) + '/') &&
     realpathSync(root).startsWith(realpathSync(tmpdir()) + '/') &&
     /^[a-f0-9]{64}$/.test(binding), 'LLAMA_WATCHER_SCOPE');
-  let serverChild, stopping = false;
+  let serverChild, serverStartedAt, stopping = false;
   const stop = async () => {
     if (stopping) return;
     stopping = true;
     if (serverChild?.pid) {
-      try { process.kill(-serverChild.pid, 'SIGTERM'); } catch {}
+      const initial = linkedServerGroup(serverChild.pid, serverStartedAt, socket, model);
+      if (initial === 'uncertain') {
+        process.exitCode = 1; return;
+      }
+      if (initial === 'linked') {
+        try { process.kill(-serverChild.pid, 'SIGTERM'); } catch {}
+      }
       await delay(300);
-      let remaining = spawnSync('/usr/bin/pgrep', ['-g', String(serverChild.pid)],
-        { encoding: 'utf8', timeout: 3000 });
-      if (remaining.status !== 1) {
+      let remaining = linkedServerGroup(serverChild.pid, serverStartedAt, socket, model);
+      if (remaining === 'linked') {
         try { process.kill(-serverChild.pid, 'SIGKILL'); } catch {}
         await delay(100);
-        remaining = spawnSync('/usr/bin/pgrep', ['-g', String(serverChild.pid)],
-          { encoding: 'utf8', timeout: 3000 });
+        remaining = linkedServerGroup(serverChild.pid, serverStartedAt, socket, model);
       }
-      if (remaining.status !== 1) { process.exitCode = 1; return; }
+      if (remaining !== 'absent') { process.exitCode = 1; return; }
     }
     for (const name of readdirSync(safe)) rmSync(join(safe, name), { recursive: true, force: true });
   };
@@ -47,7 +78,10 @@ async function runUnitWatcher(profile, socket, model, safe, root, binding) {
     stdio: ['ignore', 'ignore', 'ignore', 3] });
   closeSync(3);
   need(Number.isSafeInteger(serverChild.pid) && serverChild.pid > 0, 'LLAMA_SERVER_START');
-  writeFileSync(join(root, 'unit-server.json'), JSON.stringify({ pid: serverChild.pid, binding }),
+  serverStartedAt = processStart(serverChild.pid);
+  need(serverStartedAt, 'LLAMA_SERVER_IDENTITY');
+  writeFileSync(join(root, 'unit-server.json'), JSON.stringify({
+    pid: serverChild.pid, binding, startedAt: serverStartedAt }),
     { flag: 'wx', mode: 0o600 });
   if (stopping) await stop();
 }
@@ -107,7 +141,7 @@ export async function probeLlamaUnit({ baseProfile, safeDir, rootDir, binding,
   const ownerPath = join(root, 'unit-owner.json');
   const env = { HOME: safe, TMPDIR: safe, PATH: '/usr/bin:/bin',
     NO_PROXY: 'localhost', no_proxy: 'localhost' };
-  let watcher, serverPid = null, startError = null, ready = false;
+  let watcher, serverPid = null, serverStartedAt = null, startError = null, ready = false;
   const sandboxCurl = (args, output, input = undefined, maxSeconds = 2) => spawnSync('/usr/bin/sandbox-exec',
     ['-p', profile, '/usr/bin/curl', '-q', '-sS', '--noproxy', '*', '--unix-socket', socket,
       '--max-time', String(maxSeconds), '-o', join(safe, output), '-w', '%{http_code}', ...args],
@@ -138,8 +172,10 @@ export async function probeLlamaUnit({ baseProfile, safeDir, rootDir, binding,
       if (serverPid === null && existsSync(serverFile)) {
         const observed = JSON.parse(readFileSync(serverFile, 'utf8'));
         need(observed.binding === binding && Number.isSafeInteger(observed.pid) &&
-          observed.pid > 0, 'LLAMA_SERVER_IDENTITY');
+          observed.pid > 0 && typeof observed.startedAt === 'string' &&
+          observed.startedAt.length > 0, 'LLAMA_SERVER_IDENTITY');
         serverPid = observed.pid;
+        serverStartedAt = observed.startedAt;
       }
       if (serverPid === null) continue;
       const health = sandboxCurl(['http://localhost/health'], 'health.json');
@@ -239,21 +275,28 @@ export async function probeLlamaUnit({ baseProfile, safeDir, rootDir, binding,
     if (watcher && (watcher.exitCode !== 0 || watcher.signalCode !== null)) orphan = true;
     const serverFile = join(root, 'unit-server.json');
     if (serverPid === null && existsSync(serverFile)) {
-      try { serverPid = JSON.parse(readFileSync(serverFile, 'utf8')).pid; }
+      try {
+        const record = JSON.parse(readFileSync(serverFile, 'utf8'));
+        if (record.binding !== binding || !Number.isSafeInteger(record.pid) ||
+            record.pid <= 0 || typeof record.startedAt !== 'string') orphan = true;
+        else { serverPid = record.pid; serverStartedAt = record.startedAt; }
+      }
       catch { orphan = true; }
     }
-    if (serverPid) {
-      try { process.kill(-serverPid, 'SIGTERM'); } catch {}
-      await delay(500);
-      let remaining = spawnSync('/usr/bin/pgrep', ['-g', String(serverPid)],
-        { encoding: 'utf8', timeout: 3000 });
-      if (remaining.status !== 1) {
-        try { process.kill(-serverPid, 'SIGKILL'); } catch {}
-        await delay(100);
-        remaining = spawnSync('/usr/bin/pgrep', ['-g', String(serverPid)],
-          { encoding: 'utf8', timeout: 3000 });
-      }
-      orphan ||= remaining.status !== 1;
+    const observerConfirmed = watcher?.exitCode === 0 && watcher.signalCode === null;
+    if (serverPid && !observerConfirmed) {
+      const group = linkedServerGroup(serverPid, serverStartedAt, socket, model);
+      if (terminationAction(false, group) === 'signal') {
+        try { process.kill(-serverPid, 'SIGTERM'); } catch {}
+        await delay(500);
+        let remaining = linkedServerGroup(serverPid, serverStartedAt, socket, model);
+        if (remaining === 'linked') {
+          try { process.kill(-serverPid, 'SIGKILL'); } catch {}
+          await delay(100);
+          remaining = linkedServerGroup(serverPid, serverStartedAt, socket, model);
+        }
+        orphan ||= remaining !== 'absent';
+      } else if (group !== 'absent') orphan = true;
     }
     if (orphan) {
       try { writeFileSync(join(root, 'unit-failure.json'), JSON.stringify({
@@ -312,26 +355,26 @@ export function recoverLlamaUnitScratch(now = Date.now()) {
           ? JSON.parse(readFileSync(serverPath, 'utf8')) : null;
         const serverPid = serverRecord?.pid ?? (owner.controllerPid ? null : owner.pid);
         if (serverRecord && (serverRecord.binding !== owner.binding ||
-            !Number.isSafeInteger(serverPid) || serverPid <= 0)) { retained++; continue; }
+            !Number.isSafeInteger(serverPid) || serverPid <= 0 ||
+            typeof serverRecord.startedAt !== 'string')) { retained++; continue; }
         if (serverPid) {
-          let group = spawnSync('/usr/bin/pgrep', ['-g', String(serverPid)],
-            { encoding: 'utf8', timeout: 3000 });
-          if (group.status === 0) {
-            const commands = group.stdout.trim().split('\n').filter(Boolean).map(pid =>
-              spawnSync('/bin/ps', ['-p', pid, '-o', 'command='],
-                { encoding: 'utf8', timeout: 3000 }).stdout);
-            if (!commands.some(line => line.includes(server) &&
-                line.includes(join(work, 'server.sock')))) { retained++; continue; }
+          let group = linkedServerGroup(serverPid, serverRecord?.startedAt,
+            join(work, 'server.sock'), join(work, 'model.gguf'));
+          if (group === 'linked') {
             try { process.kill(-serverPid, 'SIGTERM'); } catch {}
-            try { process.kill(-serverPid, 'SIGKILL'); } catch {}
-            group = spawnSync('/usr/bin/pgrep', ['-g', String(serverPid)],
-              { encoding: 'utf8', timeout: 3000 });
-            if (group.status !== 1) { retained++; continue; }
+            group = linkedServerGroup(serverPid, serverRecord.startedAt,
+              join(work, 'server.sock'), join(work, 'model.gguf'));
+            if (group === 'linked') {
+              try { process.kill(-serverPid, 'SIGKILL'); } catch {}
+              group = linkedServerGroup(serverPid, serverRecord.startedAt,
+                join(work, 'server.sock'), join(work, 'model.gguf'));
+            }
+            if (group !== 'absent') { retained++; continue; }
             try { writeFileSync(join(root, 'unit-failure.json'), JSON.stringify({
               binding: owner.binding, serverPid, phase: 'STARTUP_RECOVERY',
               observedAt: new Date().toISOString(), code: 'LLAMA_ORPHAN_RECOVERED',
             }), { flag: 'wx', mode: 0o600 }); } catch {}
-          } else if (group.status !== 1) { retained++; continue; }
+          } else if (group !== 'absent') { retained++; continue; }
         } else {
           const processes = spawnSync('/bin/ps', ['-axo', 'command='],
             { encoding: 'utf8', timeout: 3000, maxBuffer: 1024 * 1024 });
