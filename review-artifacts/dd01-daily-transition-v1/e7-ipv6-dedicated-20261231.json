@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "scope": "native-dedicated-ollama-ipv6-no-inference",
+  "candidateBase": "0fc370ffeb0fd17c4bfacd7761573c4d41f2cc71",
+  "runnerSha256": "4f9cf3b290d01b44540b996d892855e471674d4b86666e7a1a69f4f6938407d8",
+  "supersedesConclusionOf": "e7-native-endpoint-20261231.json: no dedicated endpoint under current policy",
+  "installedOllamaVersion": "0.40.25",
+  "dedicatedEndpoint": "[::1]:11434",
+  "sharedEndpoint": "127.0.0.1:11434",
+  "policy": "current localInferenceSandbox plus an additional AF_INET network-outbound deny for localhost:11434; no allow rule added or installed",
+  "modelStore": "temporary APFS clones of existing qwen2.5-coder:3b manifest and five referenced blobs under isolated scratch; removed",
+  "dedicatedServerObserved": {
+    "versionHttp": 200,
+    "version": "0.40.25",
+    "tagsExit": 0,
+    "showExit": 0,
+    "modelDigest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+    "clonedManifestDigest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+    "modelFamily": "qwen2",
+    "templateSha256": "1e65450c30670713aa47fe23e8b9662bdf4065e81cc8e3cbfaa98924fcc0d320",
+    "listener": "IPv6 ::1:11434 only",
+    "childrenAtRest": 0
+  },
+  "isolationObservations": {
+    "sandboxedClientIpv6": "HTTP 200",
+    "sandboxedClientSharedIpv4": "denied by added AF_INET rule; socket.connect errno 1 EPERM",
+    "unconfinedLocalClientIpv6": "HTTP 200 without authentication",
+    "externalNetwork": "not re-probed; prior network deny remains in base profile",
+    "sharedOllamaAltered": false,
+    "processGroupRemainingAfterTermination": false,
+    "scratchRemoved": true
+  },
+  "inferenceCalls": 0,
+  "economicClaims": 0,
+  "classification": "COMMUNICATION_PROVEN_E7_HOLD_ENDPOINT_EXCLUSIVITY",
+  "limits": "No model generation or child runner under inference was observed. The unauthenticated dedicated IPv6 API is reachable by other local processes, so session and operation exclusivity is not demonstrated. The runner and preflight still target IPv4; no functional code or installed policy was changed. E8 expired."
+}

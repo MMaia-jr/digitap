@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
 import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
-import { preflightLocalCodexDaily } from './run-local-codex.mjs';
+import { preflightLocalCodexDaily, preflightLlamaUnitDaily } from './run-local-codex.mjs';
 import { assertHermesDailyScope, loadHermesAuthorization, preflightHermesIsolation,
   validateHermesPrepared } from './hermes-executor-contract.mjs';
 
@@ -277,7 +277,7 @@ const client = {
   },
 };
 
-const prepare = (receipt, intent) => {
+const prepare = async (receipt, intent) => {
   if (config.prepareCommand) {
     const hermesExecutor = config.executorKind === 'Hermes';
     const hermesAuth = hermesExecutor ? { ...loadHermesAuthorization(config.hermesAuthorizationFile),
@@ -295,7 +295,9 @@ const prepare = (receipt, intent) => {
             (hermesAuth.budget.authorization?.executorFingerprint ??
               hermesAuth.budget.executorFingerprint)) throw Error('HERMES_E7_UNQUALIFIED');
     } else if (!existsSync(join(dailyDir, 'slots', intent.source, 'prepared.json'))) {
-      const localPreflight = preflightLocalCodexDaily(dailyDir, receipt, intent);
+      const localPreflight = daily.inferenceMode === 'llama-uds'
+        ? await preflightLlamaUnitDaily(dailyDir, receipt, intent)
+        : preflightLocalCodexDaily(dailyDir, receipt, intent);
       if (localPreflight.serverContainment !== 'QUALIFIED')
         throw Error('OLLAMA_SERVER_E7_UNVERIFIED');
     }
@@ -349,7 +351,9 @@ try {
       const technical = hermesAuth
         ? { ...assertHermesDailyScope(hermesAuth, receipt, intent, daily),
           ...preflightHermesIsolation(hermesAuth) }
-        : preflightLocalCodexDaily(dailyDir, receipt, intent);
+        : daily.inferenceMode === 'llama-uds'
+          ? await preflightLlamaUnitDaily(dailyDir, receipt, intent)
+          : preflightLocalCodexDaily(dailyDir, receipt, intent);
       let economicStatus = 'READY';
       try { assertPreparationBudget(config, daily); }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
@@ -373,7 +377,10 @@ try {
           E7: hermesAuth && technical.gatewayRouteVerified !== true
             ? 'GATEWAY_ROUTE_UNVERIFIED'
             : !hermesAuth && technical.serverContainment !== 'QUALIFIED'
-              ? 'OLLAMA_CLIENT_ONLY_SERVER_UNVERIFIED' : 'SANDBOX_PROBES_PASS_NO_INFERENCE',
+              ? daily.inferenceMode === 'llama-uds'
+                ? 'LLAMA_UDS_STATIC_NO_INFERENCE'
+                : 'OLLAMA_CLIENT_ONLY_SERVER_UNVERIFIED'
+              : 'SANDBOX_PROBES_PASS_NO_INFERENCE',
           E8: economicStatus,
           E9: 'READ_ALLOWED_NO_GATE_CHANGE', E10: claimState,
         },

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "scope": "focal-pre-cognitive-E7-integration",
+  "baseCommit": "0fc370ffeb0fd17c4bfacd7761573c4d41f2cc71",
+  "architecture": "A-incremental; existing ALE, dispatcher, runner, StateStore and supervisor",
+  "binarySha256": "8ce2fe0554b59b5071d72e59d6f91ff28f82011d30e5ab1fa9294e11d2bdbf7b",
+  "modelSha256": "4a188102020e9c9530b687fd6400f775c45e90a0d7baafe65bd0a36963fbb7ba",
+  "modelBytesObserved": 1929903072,
+  "templateSha256": "55b2f4a26ac9ee719330a61a0c39d9e538b0e9322212f048326318cff4f8674a",
+  "effectivePolicy": "base localInferenceSandbox with TCP localhost:11434 allow removed, exact AF_UNIX scratch socket outbound allowed, process-exec limited to installed llama-server and curl",
+  "probe": {
+    "server": "installed llama-server; existing Qwen GGUF APFS clone in private scratch",
+    "serverModelLoaded": true,
+    "healthHttp": 200,
+    "authorizedModelsHttp": 200,
+    "authorizedPropsHttp": 200,
+    "sameUidConcurrentClientWithoutKeyHttp": 401,
+    "keyCustody": "ephemeral random key passed to server through anonymous fd 3 and to curl through stdin config; absent from argv, env and disk",
+    "sharedOllamaOutsideBaseline": "HTTP 200",
+    "sharedOllamaInsideJail": "curl exit 7; earlier socket probe under equivalent network rule observed EPERM",
+    "tcpListenerInUnit": false,
+    "childrenAtRest": 0,
+    "normalTermination": "process group absent; socket and scratch removed",
+    "startupTimeout": "forced zero startup deadline rejected with LLAMA_SERVER_TIMEOUT; process group and scratch removed",
+    "inferenceCalls": 0,
+    "economicClaims": 0,
+    "hostedCalls": 0
+  },
+  "integratedPreflight": {
+    "mode": "llama-uds",
+    "result": "STATIC_UDS_PROBES_NO_INFERENCE",
+    "contextWindow": 4096,
+    "inputTokenUpperBoundObserved": 2811,
+    "outputTokenLimit": 384,
+    "slotCreated": false,
+    "prepareGuard": "LLAMA_UDS_E7_COGNITIVE_HOLD before claimed slot or economic reservation",
+    "tickGate": "LLAMA_UDS_STATIC_NO_INFERENCE; technicalReadiness HOLD"
+  },
+  "regressionCheck": "Hermes 81fc5ec is not an ancestor of this candidate; current tick retains serverContainment and technicalReadiness guards",
+  "codeSha256": {
+    "unit": "bfe53ba5fc7c593e084487725b32dc13181e80de06d46d8fb077016fde6fe8e2",
+    "runner": "e93a4cdd27114bf974f04306d24f8ad60be84723eaedee517e0140cdabdc4c8c",
+    "tick": "f61a4a4d25ab2c4df3d806347d1a5e00d1526d52065b63a5fb228e87b3c09827"
+  },
+  "classification": "E7_STATIC_PARTIAL_E8_EXPIRED_NO_COGNITIVE_EXECUTION",
+  "residual": "No cognitive child runner, completion receipt or recovery after controller SIGKILL has been observed. No current economic authorization or eligible native source was claimed. A same-UID client without the ephemeral key was denied, but deliberate process-memory compromise by another same-UID process was not qualified. E7 official remains HOLD; E8 remains expired."
+}

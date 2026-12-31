@@ -5,6 +5,7 @@ import { chmodSync, closeSync, copyFileSync, existsSync, fsyncSync, lstatSync, m
 import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { llamaUnitScratch, probeLlamaUnit } from './llama-local-unit.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const need = (ok, code) => { if (!ok) throw Error(code); };
@@ -136,7 +137,7 @@ function validateDailyExecutionScope(dir, receipt, intent, options = {}) {
   need(config.version === 1 && config.origin === 'https://beta-homolog.digitap.com.br' &&
     config.externalInferenceAuthorized === true && config.agent === 'Codex' &&
     (config.inferenceMode === undefined ||
-      (['ollama-local', 'ollama-direct'].includes(config.inferenceMode) &&
+      (['ollama-local', 'ollama-direct', 'llama-uds'].includes(config.inferenceMode) &&
         config.model === 'qwen2.5-coder:3b')) &&
     config.purpose === 'responder' && uuid.test(intent.source) &&
     intent.source === receipt?.request?.id && intent.mandateId === config.mandateId &&
@@ -182,9 +183,45 @@ export function preflightLocalCodexDaily(dir, receipt, intent, options = {}) {
     serverContainment: 'UNVERIFIED_EXTERNAL_PROCESS' };
 }
 
+/** New isolated route: static unit proof only; never promotes E7 or claims E8. */
+export async function preflightLlamaUnitDaily(dir, receipt, intent, options = {}) {
+  const { config } = validateDailyExecutionScope(dir, receipt, intent, options);
+  need(config.inferenceMode === 'llama-uds' && uuid.test(receipt.request.participant?.id) &&
+    receipt.request.participant.id !== config.participantId, 'LLAMA_DAILY_SCOPE');
+  const binding = hash(JSON.stringify([intent.source, config.participantId,
+    config.mandateId, config.activityId, config.projectId, config.groupId,
+    config.commit, config.model, receipt.request.text]));
+  const { rootDir, safeDir } = llamaUnitScratch();
+  try {
+    const profile = localInferenceSandbox(dir, safeDir, config.custodyRoot ?? null, rootDir);
+    const unit = await (options.unitProbe ?? probeLlamaUnit)({ baseProfile: profile,
+      rootDir, safeDir, binding });
+    need(unit.binding === binding && unit.serverContainment === 'STATIC_UDS_PROBES_NO_INFERENCE' &&
+      unit.sameUidClientWithoutKey === 'HTTP_401' &&
+      unit.sharedTcp === 'CURL_7_WITH_SHARED_LISTENER_PRESENT' &&
+      unit.inferenceCalls === 0 && unit.economicClaims === 0, 'LLAMA_UNIT_PREFLIGHT');
+    const inputTokenUpperBound = unit.templateBytes + Buffer.byteLength(directSystem) +
+      Buffer.byteLength(receipt.request.text) + directMargin;
+    need(Number.isSafeInteger(inputTokenUpperBound) &&
+      inputTokenUpperBound + directOutput <= directContext, 'LOCAL_CONTEXT_BUDGET');
+    return { mode: 'llama-uds', model: config.model,
+      contextBudget: { inputTokenUpperBound, outputTokenLimit: directOutput,
+        contextWindow: directContext, templateSha256: unit.templateSha256 },
+      profileTemplateSha256: unit.profileTemplateSha256,
+      serverSha256: unit.serverSha256, modelSha256: unit.modelSha256,
+      unitBinding: binding, requestSha256: hash(receipt.request.text),
+      requesterParticipantId: receipt.request.participant.id,
+      serverContainment: unit.serverContainment,
+      sameUidClientWithoutKey: unit.sameUidClientWithoutKey,
+      sharedTcp: unit.sharedTcp };
+  } finally { rmSync(rootDir, { recursive: true, force: true }); }
+}
+
 /** Prepare one daily contribution; never pass the HTTP cookie to inference. */
 export async function prepareLocalCodexDaily(dir, receipt, intent, execute = isolatedInference, options = {}) {
   const { config } = validateDailyExecutionScope(dir, receipt, intent, options);
+  // Static containment is insufficient to spend a unit or invoke a model.
+  need(config.inferenceMode !== 'llama-uds', 'LLAMA_UDS_E7_COGNITIVE_HOLD');
   const deadline = intent.expiresAt;
   const slots = join(dir, 'slots');
   if (!existsSync(slots)) mkdirSync(slots, 0o700);
