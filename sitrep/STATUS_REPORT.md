@@ -650,3 +650,7 @@ E7: temporário alheio antes legível (RED), agora negado; CLI 0.174.0 inicia se
 ## DD-01 — revisão 13: execução cotidiana ainda PARTIAL, 30/12/2026
 
 Contenção preliminar e claim econômico qualificados localmente em `38b466d` (2/2 PASS). Sem orçamento vigente ou inferência real, E7 integral e operação cotidiana seguem INCONCLUSIVE/PARTIAL. Job persistente está em repouso; nenhuma fonte foi reexecutada. Manifesto em [Engineering Close](../review-artifacts/dd01-daily-transition-v1/manifest.json).
+
+## DD-01 — supervisor em repouso após duas inferências incertas, 31/12/2026
+
+`b763377` prepara prompt local curto sem novo modelo e mantém supervisor launchd carregado após término da sessão. Três contraprovas determinísticas novas PASS; nenhuma inferência nesta rodada. `ab61394f…` arquivada uma vez no Journal seq5, sem reenvio. LaunchAgent carregado, `DORMANT_NO_BUDGET`, `executorQualified=false`; operação cognitiva real INCONCLUSIVE. [HANDOFF](HANDOFF.md).
