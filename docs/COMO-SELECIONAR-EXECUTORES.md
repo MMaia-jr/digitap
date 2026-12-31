@@ -67,6 +67,11 @@ completo do processo sob o mesmo isolamento da execução. Um executável empaco
 modelo nem recibo. Se a interface não expõe esses sinais de forma correlacionável,
 manter o executor em HOLD e preservar a autoridade econômica separadamente; não
 adaptar o protocolo por suposição nem ampliar o AI Jail para obter PASS.
+Quando a interface cria subprocessos ou delega início ao gerenciador do sistema,
+verificar a contenção de **cada** processo efetivo. Isolar só o cliente não isola
+um gateway iniciado por `launchd`, serviço compartilhado ou executor remoto.
+Vincular o processo observado, sua rota e seu encerramento à mesma operação antes
+de qualificar E7; E8 continua uma decisão independente.
 
 Relacionar autoria e contribuições humanas, cognitivas e automatizadas à atividade
 e ao contexto, distinguindo o autorizador, o executor e a fonte da evidência.
