@@ -69,12 +69,24 @@ export function assertPreparationBudget(config, daily, now = Date.now()) {
   return budget;
 }
 
-export function countPreparationClaims(dir) {
+export function countPreparationClaims(dir, budget = null) {
   const slots = join(dir, 'slots');
   if (!existsSync(slots)) return 0;
-  return readdirSync(slots, { withFileTypes: true }).filter(entry =>
-    entry.isDirectory() && (existsSync(join(slots, entry.name, 'economic-claimed.json')) ||
-      existsSync(join(slots, entry.name, 'claimed.json')))).length;
+  const auth = budget?.authorization ?? null;
+  const matches = claim => !auth || (claim.mandateId === auth.mandateId &&
+    claim.participantId === auth.participantId &&
+    claim.commandFingerprint === auth.commandFingerprint);
+  return readdirSync(slots, { withFileTypes: true }).filter(entry => {
+    if (!entry.isDirectory() || !(existsSync(join(slots, entry.name, 'economic-claimed.json')) ||
+      existsSync(join(slots, entry.name, 'claimed.json')))) return false;
+    for (const file of ['economic-claimed.json', 'claimed.json']) {
+      const p = join(slots, entry.name, file);
+      if (!existsSync(p)) continue;
+      const claim = readJson(p);
+      if (matches(claim)) return true;
+    }
+    return false;
+  }).length;
 }
 
 export function claimPreparationBudget(config, daily, source, now = Date.now(), attemptId = null, jobLabel = null) {
@@ -109,7 +121,7 @@ export function claimPreparationBudget(config, daily, source, now = Date.now(), 
     return 'REUSE_PREPARED';
   }
   if (existsSync(join(slot, 'claimed.json'))) throw Error('COGNITIVE_RESULT_UNCERTAIN');
-  const used = countPreparationClaims(dirname(config.dailyDispatchPath));
+  const used = countPreparationClaims(dirname(config.dailyDispatchPath), budget);
   if (used >= budget.remaining) throw Error('COGNITIVE_BUDGET_EXHAUSTED');
   const fd = openSync(claim, 'wx', 0o600);
   try {
@@ -163,6 +175,9 @@ const base = {
   supervisorPid,
   supervisorPpid,
   jobLabel,
+  jobLabelSource: 'declared-config',
+  pidProvenance: { tick: 'observed', supervisor: 'declared-env' },
+  launchdJob: { label: jobLabel, verified: false },
   cycleId,
   window,
   budget: budgetInfo,
@@ -262,7 +277,7 @@ const prepare = (receipt, intent) => {
 
 let result;
 try {
-  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(), discoverOnly, allowedSourceId: config.allowedSourceId });
+  result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(), discoverOnly, allowedSourceId: config.allowedSourceId, attemptId });
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {

@@ -140,8 +140,10 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
     attemptId: process.env.DIGITAP_ATTEMPT_ID ?? null,
     supervisorPid: process.env.DIGITAP_SUPERVISOR_PID ?? null,
     supervisorPpid: process.env.DIGITAP_SUPERVISOR_PPID ?? null,
-    tickPid: process.pid, tickPpid: process.ppid,
+    runnerPid: process.pid, runnerPpid: process.ppid,
     jobLabel: process.env.DIGITAP_JOB_LABEL ?? null,
+    pidProvenance: { runner: 'observed', supervisor: 'declared-env' },
+    jobLabelSource: 'declared-env',
     mode: config.inferenceMode === 'ollama-local' ? 'ollama-local' : 'subscription' });
   const generated = await execute(receipt.request, dir, false, deadline);
   const text = config.inferenceMode === 'ollama-local'
@@ -169,6 +171,14 @@ function isolatedInference(request, dir, synthetic, deadline) {
   try {
     const safeDir = join(isolatedHome, 'work');
     mkdirSync(safeDir, 0o700);
+    save(join(dir, 'slots', request.id, 'execution-pre.json'), {
+      ...meta, profileSha256: hash(profile), profile,
+      declared: { attemptId: process.env.DIGITAP_ATTEMPT_ID ?? null,
+        supervisorPid: process.env.DIGITAP_SUPERVISOR_PID ?? null,
+        supervisorPpid: process.env.DIGITAP_SUPERVISOR_PPID ?? null,
+        jobLabel: process.env.DIGITAP_JOB_LABEL ?? null },
+      observed: { runnerPid: process.pid, runnerPpid: process.ppid },
+    });
     if (!local) {
       copyFileSync(auth, join(isolatedHome, 'auth.json'));
       chmodSync(join(isolatedHome, 'auth.json'), 0o600);
@@ -183,6 +193,9 @@ function isolatedInference(request, dir, synthetic, deadline) {
       supervisorPpid: process.env.DIGITAP_SUPERVISOR_PPID ?? null,
       tickPid: process.pid, tickPpid: process.ppid,
       jobLabel: process.env.DIGITAP_JOB_LABEL ?? null,
+      runnerPid: process.pid, runnerPpid: process.ppid,
+      pidProvenance: { runner: 'observed', supervisor: 'declared-env' },
+      jobLabelSource: 'declared-env',
       mode: local ? 'ollama-local' : 'subscription',
       profileSha256: hash(profile), profile,
       runnerSha256: hash(readFileSync(new URL(import.meta.url))),

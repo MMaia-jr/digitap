@@ -8,6 +8,7 @@ import { prepareLocalCodexDaily, runLocalCodex } from './run-local-codex.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const need = (valid, code) => { if (!valid) throw Error(code); };
+const readJson = path => JSON.parse(readFileSync(path, 'utf8'));
 const origin = 'https://beta-homolog.digitap.com.br';
 
 function privateConfig(dir) {
@@ -140,8 +141,9 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
   const unlock = store.lease();
   let selected;
   let prior = null;
+  let state = null;
   try {
-    const state = store.read();
+    state = store.read();
     need(!state.paused, 'PAUSED');
     prior = state.dailyDispatch;
     if (prior) need(JSON.stringify(prior.binding) === JSON.stringify(binding), 'DAILY_BINDING_CHANGED');
@@ -182,15 +184,38 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
   const observation = existsSync(join(slot, 'execution-observation.json'));
   const prepared = existsSync(join(slot, 'prepared.json'));
   const completed = prior?.completed ?? {};
+  const allowedAttempts = new Set([selected.attemptId, selected.orchestrationAttemptId, attemptId].filter(Boolean));
+  if (prepared) {
+    const p = readJson(join(slot, 'prepared.json'));
+    if (p.attemptId && !allowedAttempts.has(p.attemptId)) return { status: 'ATTEMPT_MISMATCH', source: selected.source, attemptId: p.attemptId };
+  }
+  if (claim) {
+    const c = readJson(join(slot, 'claimed.json'));
+    if (c?.attemptId && !allowedAttempts.has(c.attemptId)) return { status: 'ATTEMPT_MISMATCH', source: selected.source, attemptId: c.attemptId };
+  }
+  if (observation) {
+    const o = readJson(join(slot, 'execution-observation.json'));
+    if (o.attemptId && !allowedAttempts.has(o.attemptId)) return { status: 'ATTEMPT_MISMATCH', source: selected.source, attemptId: o.attemptId };
+  }
   if ((claim || observation) && !prepared && !completed[selected.source])
     return { status: 'TICK_UNCERTAIN', reason: 'CLAIM_UNCERTAIN', source: selected.source, attemptId: attemptId ?? null };
+  if (prior?.active) {
+    const original = prior.active.attemptId ?? attemptId ?? null;
+    const orchestration = attemptId ?? prior.active.orchestrationAttemptId ?? null;
+    const next = { ...prior.active, attemptId: original, orchestrationAttemptId: orchestration };
+    if (next.attemptId !== prior.active.attemptId || next.orchestrationAttemptId !== prior.active.orchestrationAttemptId) {
+      store.commit({ ...state, dailyDispatch: { ...state.dailyDispatch, active: next } },
+        'DAILY_ACTIVE_ATTACHED');
+      selected = next;
+    }
+  }
   if (discoverOnly) {
     return { status: 'DISCOVERED', source: selected.source, binding, active: selected, entryId: null };
   }
   const scope = { contract: 'daily-activity-v1', request: selected.source,
     activity: config.activityId, project: config.projectId,
     group: config.groupId, startsAt: selected.startsAt, expiresAt: selected.expiresAt,
-    contributor: participant };
+    contributor: participant, attemptId: selected.attemptId ?? selected.orchestrationAttemptId ?? attemptId };
   const port = dailyCooperationPort({ operate: async (action, source, mandate) => {
     try { return await client.operate(action, source, mandate); }
     catch (error) {
@@ -215,6 +240,8 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
     }
     store.commit({ ...state, dailyDispatch: { binding,
       completed: { ...state.dailyDispatch.completed, [selected.source]: result.contribution },
+      attempts: { ...(state.dailyDispatch.attempts ?? {}),
+        [selected.source]: selected.attemptId ?? selected.orchestrationAttemptId ?? attemptId },
       active: null } }, 'DAILY_TASK_COMPLETED');
   } finally { release(); }
   return result;

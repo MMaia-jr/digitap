@@ -23,7 +23,7 @@ const base = {
   consentDecidedAt: consent, expectedSourceId: source,
 };
 
-function setup(extra = {}) {
+function setup(extra = {}, preparedAttemptId = null, activeAttemptId = null) {
   const dir = mkdtempSync(join(scratch, 'dd01-obs-'));
   chmodSync(dir, 0o700);
   const daily = { ...base, ...extra };
@@ -33,12 +33,14 @@ function setup(extra = {}) {
     daily.participantId, daily.agent, daily.purpose, Date.parse(daily.startsAt), Date.parse(daily.expiresAt), daily.consentDecidedAt];
   const store = new StateStore(journal);
   store.commit({ version: 1, seq: 0, nativeCooperation: {},
-    dailyDispatch: { binding, completed: {}, active: { source, startsAt: Date.parse(start), expiresAt: Date.parse(end), attemptId: null } },
+    dailyDispatch: { binding, completed: {}, active: { source, startsAt: Date.parse(start), expiresAt: Date.parse(end), attemptId: activeAttemptId } },
   }, 'INITIAL');
   const slots = join(dir, 'slots'); mkdirSync(slots, { mode: 0o700 }); chmodSync(slots, 0o700);
   const slot = join(slots, source); mkdirSync(slot, { mode: 0o700 }); chmodSync(slot, 0o700);
   for (const file of ['claimed.json', 'economic-claimed.json', 'execution-observation.json'])
     writeFileSync(join(slot, file), '{}', { mode: 0o600 });
+  if (preparedAttemptId) writeFileSync(join(slot, 'prepared.json'),
+    JSON.stringify({ attemptId: preparedAttemptId }), { mode: 0o600 });
   return { dir, daily };
 }
 const client = (grant) => ({
@@ -62,6 +64,39 @@ test('prior active with claim/observation and no prepared is uncertain, no spawn
     allowedSourceId: source, attemptId: '11111111-1111-4111-8111-111111111111',
   });
   assert.equal(result.status, 'TICK_UNCERTAIN');
+  assert.equal(spawned, false);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('resumed prior active preserves original attempt and records current orchestration in Journal', async () => {
+  const { dir } = setup({}, '44444444-4444-4444-8444-444444444444', 'original-attempt-id');
+  let spawned = false;
+  const result = await dispatchDailyBeta(dir, {
+    client: client(grant([{ id: source, createdAt: '2026-12-30T22:00:00.000Z' }])),
+    prepare: () => { spawned = true; throw Error('UNEXPECTED_PREPARE'); },
+    now: () => Date.parse('2026-12-30T23:00:00.000Z'),
+    allowedSourceId: source, attemptId: '44444444-4444-4444-8444-444444444444',
+    discoverOnly: true,
+  });
+  assert.equal(result.status, 'DISCOVERED');
+  assert.equal(spawned, false);
+  const store = new StateStore(join(dir, 'journal'));
+  const active = store.read().dailyDispatch.active;
+  assert.equal(active.attemptId, 'original-attempt-id');
+  assert.equal(active.orchestrationAttemptId, '44444444-4444-4444-8444-444444444444');
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('prepared receipt from another attempt is not associated to the new attempt', async () => {
+  const { dir } = setup({}, 'old-attempt-id');
+  let spawned = false;
+  const result = await dispatchDailyBeta(dir, {
+    client: client(grant([{ id: source, createdAt: '2026-12-30T22:00:00.000Z' }])),
+    prepare: () => { spawned = true; throw Error('UNEXPECTED_PREPARE'); },
+    now: () => Date.parse('2026-12-30T23:00:00.000Z'),
+    allowedSourceId: source, attemptId: '22222222-2222-4222-8222-222222222222',
+  });
+  assert.equal(result.status, 'ATTEMPT_MISMATCH');
   assert.equal(spawned, false);
   rmSync(dir, { recursive: true, force: true });
 });

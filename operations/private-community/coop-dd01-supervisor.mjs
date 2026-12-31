@@ -123,7 +123,7 @@ export function supervise(configPath, now = Date.now()) {
       status = 'DORMANT_UNCERTAIN';
     } else {
       status = supervisorDecision({ now, daily, budget,
-        state: { ...state, preparationClaims: countPreparationClaims(dir) },
+        state: { ...state, preparationClaims: countPreparationClaims(dir, budget) },
         executorQualified: config.executorQualified,
         claimed });
     }
@@ -147,9 +147,11 @@ export function supervise(configPath, now = Date.now()) {
       else {
         const resultPath = privateJson(config.tickConfigPath).resultFile;
         const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
-        status = result?.status === 'TICK_UNCERTAIN' ? 'DORMANT_UNCERTAIN' : 'TICK_FINISHED';
+        if (result?.attemptId && result.attemptId !== attemptId) status = 'DORMANT_UNCERTAIN';
+        else if (result?.status === 'TICK_UNCERTAIN') status = 'DORMANT_UNCERTAIN';
+        else status = 'TICK_FINISHED';
       }
-    } else if (status !== 'MANDATE_EXPIRED' && status !== 'DORMANT_TERMINAL') {
+    } else if (status !== 'MANDATE_EXPIRED' && status !== 'DORMANT_TERMINAL' && status !== 'DORMANT_UNCERTAIN') {
       const tick = spawnSync('/usr/local/bin/node', [
         new URL('./coop-dd01-tick.mjs', import.meta.url).pathname,
         '--config', config.tickConfigPath, '--discover-only',
@@ -166,6 +168,7 @@ export function supervise(configPath, now = Date.now()) {
     }
     record(config.statusFile, status, {
       attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
+      pidSource: 'observed', jobLabelSource: 'supervisor-config', launchdVerified: false,
       resultStatus: existsSync(privateJson(config.tickConfigPath).resultFile)
         ? JSON.parse(readFileSync(privateJson(config.tickConfigPath).resultFile, 'utf8')).status ?? null
         : null,
