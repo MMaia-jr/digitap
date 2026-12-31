@@ -3,7 +3,7 @@ import { existsSync, lstatSync, readFileSync, renameSync, writeFileSync } from '
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { StateStore, digest } from '../connect-01/ale-001/formation-state.mjs';
 import { assertPreparationBudget, countPreparationClaims } from './coop-dd01-tick.mjs';
 import { inertUncertain } from './coop46-dispatch-beta.mjs';
@@ -162,7 +162,7 @@ export function supervise(configPath, now = Date.now()) {
     }
     if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY'].includes(status)) {
       const tick = spawnSync('/usr/local/bin/node', [
-        new URL('./coop-dd01-tick.mjs', import.meta.url).pathname,
+        fileURLToPath(new URL('./coop-dd01-tick.mjs', import.meta.url)),
         '--config', config.tickConfigPath,
         ...(status === 'DISCOVER_ONLY' ? ['--discover-only'] : []),
         '--attempt-id', attemptId,
