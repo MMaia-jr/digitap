@@ -99,6 +99,31 @@ function slotUncertain(dir, source, completed) {
   return (claim || observation) && !prepared && !completed?.[source];
 }
 
+/** Read-only lifecycle projection from the existing Journal and per-source slot. */
+export function executorPhase(dir, state, status, result = null) {
+  if (status === 'TICK_FINISHED' && result?.status === 'RESULT_RECORDED') {
+    const matches = Object.entries(state.dailyDispatch?.completed ?? {})
+      .filter(([, entry]) => entry === result.contribution);
+    return { state: matches.length === 1 ? 'CONFIRMED' : 'RECONCILIATION_REQUIRED',
+      source: matches.length === 1 ? matches[0][0] : null };
+  }
+  if (['DORMANT_UNCERTAIN', 'TICK_UNCERTAIN', 'DORMANT_DISCOVERY_UNCERTAIN'].includes(status))
+    return { state: 'UNCERTAIN', source: state.dailyDispatch?.active?.source ?? null };
+  if (status === 'DORMANT_TERMINAL' || status === 'MANDATE_EXPIRED')
+    return { state: 'TERMINAL', source: state.dailyDispatch?.active?.source ?? null };
+  const source = state.dailyDispatch?.active?.source;
+  if (!uuid.test(source ?? '')) return { state: 'IDLE', source: null };
+  const slot = join(dir, 'slots', source);
+  const claim = existsSync(join(slot, 'economic-claimed.json')) || existsSync(join(slot, 'claimed.json'));
+  const prepared = existsSync(join(slot, 'prepared.json'));
+  const observed = existsSync(join(slot, 'execution-observation.json'));
+  if ((claim || observed) && !prepared) return { state: 'STARTED_UNCERTAIN', source };
+  if (prepared && !claim) return { state: 'RECONCILIATION_REQUIRED', source };
+  if (prepared) return { state: 'PREPARED', source };
+  if (status === 'PREFLIGHT_READY') return { state: 'PREFLIGHT_READY', source };
+  return { state: 'SELECTED', source };
+}
+
 export function supervise(configPath, now = Date.now()) {
   const config = privateJson(configPath);
   need(config.version === 1 && isAbsolute(config.dailyDispatchPath) &&
@@ -227,6 +252,7 @@ export function supervise(configPath, now = Date.now()) {
       attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
       workKey, idleCount, retryAfter, tickFailureCode, tickExitCode, tickSignal, tickStderrBytes,
       pidSource: 'observed', jobLabelSource: 'supervisor-config', launchdVerified: false,
+      executorPhase: executorPhase(dir, store.read(), status, result),
       resultStatus: result?.attemptId === attemptId ? result.status ?? null : null,
     });
   } finally { unlock(); }
