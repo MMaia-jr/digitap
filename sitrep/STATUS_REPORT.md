@@ -682,3 +682,7 @@ O supervisor independente de sessões selecionou uma demanda nativa nova e execu
 ## Ativação Hermes autorizada, impedida antes da reserva — 31/12/2026
 
 Autorização de uma unidade recebida, não consumida. Configuração operacional ativa é Codex, sem mandato/custódia Hermes verificável para a fonte atual. Supervisor carregado em HOLD. Sem inferência, claim ou mutação Beta. Próxima condição: Hermes reivindicar sua autorização individual ainda válida e comprovar list/read de demanda curta e elegível, então reservar uma unidade com fingerprint e prazo.
+
+## Custódia Hermes recuperada — 31/12/2026
+
+Pedido original novo `592dd29c…` e mandato responder `4fcd40be…` recuperados pela própria custódia Hermes, sem novo ingresso. `list/read` HTTP e adaptador ALE confirmaram fonte `fae3c1eb…` sob autoridade Hermes, mas seu texto limita a operação a orçamento anterior já vencido. Nenhuma tarefa nova elegível para esta ativação; zero claim/inferência/escrita. Supervisor permanece HOLD. A autorização focal atual segue seu prazo original, sem renovação.
