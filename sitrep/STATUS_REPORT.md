@@ -708,3 +708,5 @@ Guarda manual determinística 04:43:07Z: `DORMANT_PREFLIGHT_HOLD`, Journal inalt
 Autorização Hermes #8244515996: uma unidade local até 05:30Z, E1–E10 preflight estático READY às 04:50Z, nova passagem natural 04:52Z reafirmou workKey/autoridade; zero claim/inferência até este checkpoint. Executor habilitado para uma única tentativa na próxima passagem natural. E7 real, contribuição e recibo pendentes; qualquer falha/uncerteza implica HOLD sem retry.
 
 Resultado posterior: tick natural 04:57:11Z reservou a unidade; `HERMES_HOME_SCOPE` bloqueou o preparo antes do Hermes CLI. E7 real, inferência e contribuição não demonstrados. Executor desabilitado, reserva preservada, sem retry; preflight corrigido focalmente para impedir novo claim nessa configuração. Estado da prova cognitiva: FAIL nesta autorização, sem custo adicional observado.
+
+Retomada natural 05:02:22Z: `DORMANT_UNCERTAIN`, Journal seq 4 `DAILY_ACTIVE_INERT`, job carregado, executor desabilitado. Reserva econômica preservada; nenhuma segunda tentativa. Código corrigido `a9dc8f3` no checkout durável.
