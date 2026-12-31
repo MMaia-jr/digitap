@@ -158,6 +158,8 @@ function validateDailyExecutionScope(dir, receipt, intent, options = {}) {
 export function preflightLocalCodexDaily(dir, receipt, intent, options = {}) {
   const { config, contextBudget } = validateDailyExecutionScope(dir, receipt, intent, options);
   need(config.inferenceMode === 'ollama-direct', 'LOCAL_PREFLIGHT_MODE');
+  need(uuid.test(receipt.request.participant?.id) &&
+    receipt.request.participant.id !== config.participantId, 'REQUESTER_IDENTITY_UNVERIFIED');
   const checkIsolation = options.isolationCheck ?? (() => {
     const isolatedHome = mkdtempSync(join(tmpdir(), 'digitap-preflight-'));
     try {
@@ -174,7 +176,8 @@ export function preflightLocalCodexDaily(dir, receipt, intent, options = {}) {
   const profileSha256 = checkIsolation();
   need(typeof profileSha256 === 'string' && /^[a-f0-9]{64}$/.test(profileSha256), 'INFERENCE_ISOLATION');
   return { mode: config.inferenceMode, model: config.model, contextBudget,
-    profileSha256, requestSha256: hash(receipt.request.text) };
+    profileSha256, requestSha256: hash(receipt.request.text),
+    requesterParticipantId: receipt.request.participant.id };
 }
 
 /** Prepare one daily contribution; never pass the HTTP cookie to inference. */

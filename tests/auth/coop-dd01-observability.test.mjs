@@ -384,7 +384,8 @@ test('direct preflight validates scope and context without reserving an executio
     expiresAt, inferenceMode: 'ollama-direct', model: 'qwen2.5-coder:3b' };
   writeFileSync(join(dir, 'daily-dispatch.json'), JSON.stringify(daily), { mode: 0o600 });
   const receipt = { request: { id: other, version: 1, activityId: daily.activityId,
-    text: 'Resuma uma melhoria verificável do DigItap.' },
+    text: 'Resuma uma melhoria verificável do DigItap.',
+    participant: { id: '11111111-1111-4111-8111-111111111111' } },
     mandateId: daily.mandateId, agent: daily.agent,
     participant: { id: daily.participantId }, projectId: daily.projectId,
     groupId: daily.groupId, activityId: daily.activityId };
@@ -396,7 +397,13 @@ test('direct preflight validates scope and context without reserving an executio
   modelReady: () => true, isolationCheck: () => 'f'.repeat(64) };
   const result = preflightLocalCodexDaily(dir, receipt, intent, options);
   assert.equal(result.mode, 'ollama-direct');
+  assert.equal(result.requesterParticipantId, receipt.request.participant.id);
   assert.ok(result.contextBudget.inputTokenUpperBound + 384 <= 4096);
+  assert.equal(existsSync(join(dir, 'slots')), false);
+  assert.throws(() => preflightLocalCodexDaily(dir,
+    { ...receipt, request: { ...receipt.request,
+      participant: { id: daily.participantId } } }, intent, options),
+  /REQUESTER_IDENTITY_UNVERIFIED/);
   assert.equal(existsSync(join(dir, 'slots')), false);
   assert.throws(() => preflightLocalCodexDaily(dir,
     { ...receipt, mandateId: '00000000-0000-4000-8000-000000000000' }, intent, options),

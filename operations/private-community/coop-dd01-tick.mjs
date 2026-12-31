@@ -321,6 +321,13 @@ try {
         participantId: daily.participantId, purpose: daily.purpose, workKey,
         at: new Date().toISOString(), technical, economicStatus,
         executionStatus: 'NOT_EXECUTED',
+        gates: {
+          E1: 'AUTHENTICATED_LIST_READ', E2: 'SOURCE_ACTIVITY_MATCH',
+          E3: 'DISTINCT_PARTICIPANT', E4: 'MANDATE_PURPOSE_SCOPE_VALID',
+          E5: 'ELIGIBLE_SELECTED_UNCLAIMED', E6: 'LOCAL_MODEL_READY_STATIC',
+          E7: 'SANDBOX_PROBES_PASS_NO_INFERENCE', E8: economicStatus,
+          E9: 'READ_ALLOWED_NO_GATE_CHANGE', E10: 'NO_COGNITIVE_CLAIM',
+        },
       });
       result = { status: economicStatus === 'READY' ? 'PREFLIGHT_READY' : 'PREFLIGHT_HOLD',
         source: selected.source, workKey, economicStatus };
