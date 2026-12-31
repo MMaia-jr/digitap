@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "scope": "focal-controller-death-recovery-no-inference",
+  "baseCommit": "0b3a3c7521ff0853553c1200126ffce7582180fc",
+  "unitSha256": "bf5f72b302e8a65410e225b20784a7113036686d2b126fd2f49ea4e26ee87b2f",
+  "change": "sandboxed Bash wrapper monitors the controller pipe, terminates its llama-server child on EOF, and removes the cloned model and socket; no new service or policy network allowance",
+  "firstAttempt": "wrapper tried stderr redirection to /dev/null; AI Jail denied the redirection, so kill did not run and the server remained alive; exact orphan PID was terminated manually",
+  "secondAttempt": "closing fd 4 in server did not resolve the orphan while the forbidden redirection remained; exact orphan was terminated before cleanup",
+  "correctedAttempt": {
+    "controllerTermination": "SIGKILL after private Unix socket appeared",
+    "socketListenersBefore": 1,
+    "socketListenersAfterOneSecond": 0,
+    "clonedModelRemainingAfterParentDeath": false,
+    "scratchDirectory": "remaining empty/metadata files removed by test harness after observation",
+    "sharedOllamaAltered": false,
+    "inferenceCalls": 0,
+    "economicClaims": 0
+  },
+  "timeoutRegression": "forced zero startup deadline test PASS; no process group or scratch remains",
+  "classification": "CONTROLLER_DEATH_SERVER_AND_MODEL_CLEANUP_PROVEN_STATICALLY",
+  "limits": "This is a local preflight process failure, not cognitive execution or Journal recovery after an authorized claim. Full E7 cognitive and E8 remain HOLD. The wrapper itself is a sandboxed child, while the controller retains custody outside the jail."
+}

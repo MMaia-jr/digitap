@@ -10,6 +10,12 @@ const serverSha = '8ce2fe0554b59b5071d72e59d6f91ff28f82011d30e5ab1fa9294e11d2bdb
 const modelSha = '4a188102020e9c9530b687fd6400f775c45e90a0d7baafe65bd0a36963fbb7ba';
 const modelBytes = 1929903072;
 const templateSha = '55b2f4a26ac9ee719330a61a0c39d9e538b0e9322212f048326318cff4f8674a';
+const unitScript = '"' + server + '" --host "$1" --model "$2" ' +
+  '--api-key-file /dev/fd/3 --no-warmup --no-webui --no-slots ' +
+  '--ctx-size 4096 --threads 2 --parallel 1 4<&- 4>&- &\n' +
+  'unit_server=$!\nread -r unit_eof <&4\n' +
+  'kill -TERM "$unit_server"\nwait "$unit_server"\n' +
+  '/bin/rm -f "$2" "$1"\n';
 const oldNetworkRule = ' (deny network-outbound) (allow network-outbound (remote ip "localhost:11434"))';
 const sha = value => createHash('sha256').update(value).digest('hex');
 const need = (value, code) => { if (!value) throw Error(code); };
@@ -29,6 +35,8 @@ export function llamaUnitSandbox(baseProfile, socket) {
     ' (deny network-outbound) (allow network-outbound (remote unix-socket (path-literal ' +
     JSON.stringify(socket) + ')))' +
     ' (deny process-exec)' +
+    ' (allow process-exec (literal "/bin/bash"))' +
+    ' (allow process-exec (literal "/bin/rm"))' +
     ` (allow process-exec (literal ${JSON.stringify(server)}))` +
     ' (allow process-exec (literal "/usr/bin/curl"))';
 }
@@ -59,11 +67,9 @@ export async function probeLlamaUnit({ baseProfile, safeDir, rootDir, binding,
       '--max-time', '2', '-o', join(safe, output), '-w', '%{http_code}', ...args],
     { cwd: safe, env, input, encoding: 'utf8', timeout: 3000 });
   try {
-    child = spawn('/usr/bin/sandbox-exec', ['-p', profile, server,
-      '--host', socket, '--model', model, '--api-key-file', '/dev/fd/3',
-      '--no-warmup', '--no-webui', '--no-slots', '--ctx-size', '4096',
-      '--threads', '2', '--parallel', '1'],
-    { cwd: safe, env, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'pipe'] });
+    child = spawn('/usr/bin/sandbox-exec', ['-p', profile, '/bin/bash', '-c', unitScript,
+      'llama-unit', socket, model],
+    { cwd: safe, env, detached: true, stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] });
     child.on('error', error => { startError = error; });
     child.stdio[3].end(key + '\n');
     let ready = false;
@@ -105,18 +111,26 @@ export async function probeLlamaUnit({ baseProfile, safeDir, rootDir, binding,
       !tcpListeners.stdout.includes('LISTEN'), 'LLAMA_TCP_LISTENER');
     const children = spawnSync('/usr/bin/pgrep', ['-P', String(child.pid)],
       { encoding: 'utf8', timeout: 3000 });
-    need([0, 1].includes(children.status), 'LLAMA_TREE_OBSERVATION');
+    const serverPids = children.stdout.trim().split('\n').filter(Boolean);
+    need(children.status === 0 && serverPids.length === 1, 'LLAMA_TREE_OBSERVATION');
+    const serverTcp = spawnSync('/usr/sbin/lsof', ['-nP', '-a', '-p', serverPids[0], '-iTCP'],
+      { encoding: 'utf8', timeout: 3000 });
+    need([0, 1].includes(serverTcp.status) &&
+      !serverTcp.stdout.includes('LISTEN'), 'LLAMA_TCP_LISTENER');
+    const grandchildren = spawnSync('/usr/bin/pgrep', ['-P', serverPids[0]],
+      { encoding: 'utf8', timeout: 3000 });
+    need(grandchildren.status === 1, 'LLAMA_TREE_OBSERVATION');
     return { binding, serverSha256: serverSha, modelSha256: modelSha,
       templateSha256: templateSha, templateBytes: Buffer.byteLength(properties.chat_template),
       profileTemplateSha256: sha(profile.replaceAll(root, '<SCRATCH>')),
       serverContainment: 'STATIC_UDS_PROBES_NO_INFERENCE',
       sameUidClientWithoutKey: 'HTTP_401', sharedTcp: 'CURL_7_WITH_SHARED_LISTENER_PRESENT',
-      tcpListener: false, childCountAtRest: children.status === 0
-        ? children.stdout.trim().split('\n').filter(Boolean).length : 0,
+      tcpListener: false, childCountAtRest: 1, modelDescendantsAtRest: 0,
       inferenceCalls: 0, economicClaims: 0 };
   } finally {
     let orphan = false;
     if (child?.pid) {
+      child.stdio[4]?.end();
       try { process.kill(-child.pid, 'SIGTERM'); } catch {}
       await delay(500);
       let remaining = spawnSync('/usr/bin/pgrep', ['-g', String(child.pid)],
