@@ -1086,3 +1086,8 @@ Candidate `1aedb3034ba03f7506c62e0d6bf1b98d4bca024e` on Astra `8f059a9`: executi
 ## Next action — 31/12/2026 (after ce69486)
 
 Candidate `ce694861235b068d3e37457e26a5b3060a4665f5` on Astra `8f059a9`: canonical authorizationId (evidence/mandate/participant/cost; legacy 74 consumed for old auth, excluded for new), inertUncertain atomic under shared lease (archive/uncertain/archived, detach active, preserve claims/Journal), correct uncertain level, new explicit source selectable, supervisor result statuses. Tests 9/9. No inference/retry/new budget/reset/merge/deploy/gate/prod/cost. Next exact action: GPT/Sol final review/merge, then future distinct authorization + E7/E8; no autonomous wake.
+
+
+## Next action — 31/12/2026 (after ab61394f attempt)
+
+New demand `ab61394f-5c94-474c-9fc4-b93f8697099e` (authorization #8239132481, candidate ce69486) listed; old 74 inert seq6 under lease; new budget/config materialized (limit1/used0, exp 01:18:53Z, fp 4ad5e649...). Supervisor tick failed `TRANSPORT_UNAVAILABLE` before claim twice; no inference/claim/budget consumption; no contribution/GPT recovery; safe HOLD, launchd bootout. No retry/manual inference; next exact action: restore/read-only transport check, then explicit new-attempt authorization/janela; do not reuse 74/old auth. E7/E8/PASS not declared; local powered ≠ effective 24/7; TxAI horizon mapping only (knowledge recovery vs operational learning vs training; preserve authorship/scope).
