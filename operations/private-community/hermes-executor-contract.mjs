@@ -209,6 +209,10 @@ function sandboxProfile(auth, home, workdir) {
 
 export function preflightHermesIsolation(auth) {
   assertHermesAuthorization(auth);
+  // The execution home must satisfy the same scope guard used after the
+  // economic claim; probing only a fresh tmpdir scratch would miss this.
+  if (!realpathSync(auth.homeRoot).startsWith(realpathSync(tmpdir()) + '/'))
+    throw Error('HERMES_HOME_SCOPE');
   const scratch = mkdtempSync(join(tmpdir(), 'dd01-hermes-e7-'));
   try {
     const work = join(scratch, 'work');

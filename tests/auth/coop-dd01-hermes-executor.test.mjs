@@ -174,6 +174,15 @@ test('economic authority covers the full run and shutdown margin before claim', 
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('preflight rejects a configured home outside the effective sandbox temp root', () => {
+  const { root, auth } = harness();
+  try {
+    assert.throws(() => preflightHermesIsolation({ ...auth, homeRoot: '/' }),
+      /HERMES_HOME_SCOPE/);
+    assert.equal(existsSync(join(auth.homeRoot, `hermes-${operationId}`)), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test('executed route must come from isolated session usage, not requested configuration', () => {
   for (const options of [{ storedProvider: 'other' }, { storedModel: 'other' },
     { omitRoute: true }]) {

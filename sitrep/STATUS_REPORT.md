@@ -706,3 +706,5 @@ Fonte `c2b2837d…` confirmada por list/read autenticados Hermes, com atividade/
 Guarda manual determinística 04:43:07Z: `DORMANT_PREFLIGHT_HOLD`, Journal inalterado seq 1, zero claim/prepared; não constitui wake cognitivo. LaunchAgent permanece carregado, custódia Hermes ainda em `/private/tmp` e orçamento individual ausente.
 
 Autorização Hermes #8244515996: uma unidade local até 05:30Z, E1–E10 preflight estático READY às 04:50Z, nova passagem natural 04:52Z reafirmou workKey/autoridade; zero claim/inferência até este checkpoint. Executor habilitado para uma única tentativa na próxima passagem natural. E7 real, contribuição e recibo pendentes; qualquer falha/uncerteza implica HOLD sem retry.
+
+Resultado posterior: tick natural 04:57:11Z reservou a unidade; `HERMES_HOME_SCOPE` bloqueou o preparo antes do Hermes CLI. E7 real, inferência e contribuição não demonstrados. Executor desabilitado, reserva preservada, sem retry; preflight corrigido focalmente para impedir novo claim nessa configuração. Estado da prova cognitiva: FAIL nesta autorização, sem custo adicional observado.
