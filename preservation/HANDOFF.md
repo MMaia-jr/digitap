@@ -1,0 +1,50 @@
+# Handoff de emancipação — preservação DD-01
+
+Documento paralelo à emancipação técnica. Não altera `sitrep/HANDOFF.md` do `main`.
+
+## a) Estado atual (F)
+
+- **PR #53:** `ready for review`, `isDraft: false`, `state: OPEN`, `mergedAt: null`, `reviewDecision` vazio (sem aprovação automática), `mergeStateStatus` a confirmar após o commit deste handoff. Commit base: `6e45fb0658d4e30aa40e2ca97efb420b58649b25`; este HANDOFF é commit posterior. Link: https://github.com/MMaia-jr/digitap/pull/53
+- **PR #50:** **OPEN** (verificação: não fechada, `mergedAt: null`, `closedAt: null`), head `candidate/dd01-consolidated-20261229-v2`. Parecer #8263236040: **PASS** do reparo focal `c839f73` e da compatibilidade do preflight instalado; execução **BLOCKED** por E8/autorização econômica individual ausente. Comentário de referência: #8262400080. **Correção de fato:** a instrução dizia “PR #50 fechada”; o estado real é OPEN. Não fechei.
+- **Mandato:** `e9eabc50-1092-47b9-ae6a-f78e716c6eb8` vence em `2026-12-31T21:05:19.035Z`, sem renovação. Em `21:02:56Z` ainda não expirou (~2 min); após esse horário, expira sem execução. ALE: `DORMANT_PREFLIGHT_HOLD`.
+- **Execução:** `fa046f35-feb7-4d6c-b5e6-e53b955b0493` não executada. `tick-result.json`: `ERROR` / `DAILY_EXECUTION_SCOPE`; `budget.json`, `claimed.json`, `prepared.json` e `economic-claimed.json` ausentes.
+- **Preservação (A1):** concluída; recibos em `preservation/meta/`.
+- **Configuração (A2):** Codex CLI + Ollama; `oss_provider = "ollama"` e `[model_providers.ollama-launch]` com `http://localhost:11434/v1` em `~/.codex/config.toml`; TOML válido; `codex-cli 0.174.0`.
+- **Sanitização:** concluída; exports/tars sanitizados; checksums e manifesto do backup regenerados.
+- **DAG do Tick:** documentado em `preservation/fase2-tick-dag.md` / `.json` (16 nós, 21 arestas). Validação concluída nesta etapa: 16/16 nós com evidência no código; 5 sub-especificações/divergências menores; 0 nós ausentes no escopo preflight; 21/21 arestas no fluxo preflight. O caminho de execução completo e a inferência ficam fora do DAG (H/?).
+
+## b) O que está em hold
+
+- Execução da unidade `fa046f35-feb7-4d6c-b5e6-e53b955b0493`: exige nova autorização econômica individual e novo mandato.
+- A1b — upload ao GitHub privado: não autorizado.
+- A3 — credencial Supabase: não autorizado.
+- Inferência local ou remota: não autorizada nesta etapa.
+- Execução do DAG: não autorizada/não executada.
+
+## c) O que foi provado (F)
+
+- **A1:** 10 bundles, 4 exports JSON, snapshot Vercel, backup local de 23G/95.572 arquivos, SHA-256 verificado; sanitização com 0 e-mails, 0 telefones/contactos e 0 nomes completos nos exports; tars sem `.env`/credenciais identificadas.
+- **A2:** TOML válido, `codex-cli 0.174.0`, Ollama configurado; nenhuma inferência executada.
+- **DAG:** 16 nós / 21 arestas; validação com 16/16 nós com evidência, 5 sub-especificações, 0 ausentes no escopo preflight, 21/21 arestas no fluxo preflight.
+- **PR #53:** ready for review, sem merge; sanitização/FASE 2 documentadas.
+
+## d) Próximo passo seguro
+
+- Validar o DAG contra o código real — concluído nesta etapa; decidir se precisa de correção (5 sub-especificações).
+- Não executar o DAG nem inferência até nova autorização.
+- Revisar a PR e decidir aprovação/merge — separado e não autorizado.
+
+## e) Como retomar se o Codex voltar
+
+- O `main` está intacto; `sitrep/HANDOFF.md` de produção preservado.
+- Este `preservation/HANDOFF.md` documenta a emancipação paralela.
+- Para o caminho Codex: ler `sitrep/HANDOFF.md` do `main` e a PR #50 (OPEN; parecer PASS c839f73; E8 pendente).
+- Para a emancipação: ler este HANDOFF e `preservation/fase2-tick-dag.json`.
+
+## f) Referências cruzadas
+
+- PR #53: https://github.com/MMaia-jr/digitap/pull/53
+- PR #50: https://github.com/MMaia-jr/digitap/pull/50
+- Parecer c839f73: comentário `8263236040`; referência anterior: `8262400080`.
+- `preservation/meta/receipts.md`, `a2.md`, `tick-block.md`, `sanitization.md`.
+- `preservation/fase2-tick-dag.md` e `preservation/fase2-tick-dag.json`.
