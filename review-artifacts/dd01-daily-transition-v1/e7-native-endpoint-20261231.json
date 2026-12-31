@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "scope": "installed-policy-endpoint-probe-no-inference",
+  "candidateBase": "872ed5e2c853df46c9e913087f31b7f32fdaa9e2",
+  "runnerSha256": "4f9cf3b290d01b44540b996d892855e471674d4b86666e7a1a69f4f6938407d8",
+  "nativeInterfacesObserved": {
+    "ollamaServe": "installed help documents OLLAMA_HOST as IP address, default 127.0.0.1:11434",
+    "llamaServer": "installed help documents TCP host or Unix socket path; no stdio request API found",
+    "sharedEndpoint": "127.0.0.1:11434 already listened to by shared ollama PID 550",
+    "currentPolicy": "localInferenceSandbox permits network-outbound only to localhost:11434"
+  },
+  "probe": {
+    "endpoint": "127.0.0.1:11441",
+    "operation": "Python socket.connect under unmodified localInferenceSandbox; no server or model started",
+    "processExitCode": 0,
+    "connectErrno": 1,
+    "connectMeaning": "EPERM",
+    "scratchRemoved": true
+  },
+  "inferenceCalls": 0,
+  "economicClaims": 0,
+  "sharedOllamaAltered": false,
+  "classification": "E7_HOLD_NO_DEDICATED_ENDPOINT_UNDER_CURRENT_POLICY",
+  "limits": "The probe proves denial of this dedicated loopback endpoint under the current profile. It does not prove every possible local interface impossible. AF_UNIX connect was independently denied under the same profile in the earlier focal probe. A different endpoint would require an explicit profile substitution and integrated qualification; no such profile was installed. E8 remains expired."
+}
