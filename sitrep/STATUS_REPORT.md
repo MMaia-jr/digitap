@@ -704,3 +704,5 @@ Fonte `c2b2837d…` confirmada por list/read autenticados Hermes, com atividade/
 Às 04:41:59Z, launchd executou naturalmente a descoberta Hermes: fonte `c2b2837d…` selecionada no Journal seq 1, `DISCOVERY_FINISHED`, sem processo persistente ou chamada cognitiva. E8 Hermes continua ausente; nenhum claim ou contribuição. Classificação: detecção automática PASS focal, despertar cognitivo BLOCKED.
 
 Guarda manual determinística 04:43:07Z: `DORMANT_PREFLIGHT_HOLD`, Journal inalterado seq 1, zero claim/prepared; não constitui wake cognitivo. LaunchAgent permanece carregado, custódia Hermes ainda em `/private/tmp` e orçamento individual ausente.
+
+Autorização Hermes #8244515996: uma unidade local até 05:30Z, E1–E10 preflight estático READY às 04:50Z, nova passagem natural 04:52Z reafirmou workKey/autoridade; zero claim/inferência até este checkpoint. Executor habilitado para uma única tentativa na próxima passagem natural. E7 real, contribuição e recibo pendentes; qualquer falha/uncerteza implica HOLD sem retry.
