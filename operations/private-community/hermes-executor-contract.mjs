@@ -24,6 +24,7 @@ const canonical = (value) => JSON.stringify(value, (_key, item) =>
   item && typeof item === 'object' && !Array.isArray(item)
     ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const completionMarginMs = 15000;
 const hashFile = (file) => sha256(readFileSync(file));
 const isolatedProfile = 'model:\n  default: qwen2.5-coder:3b\n  provider: ollama\n' +
   '  base_url: http://127.0.0.1:11434/v1\nagent:\n  run_budget_seconds: 90\n' +
@@ -128,10 +129,13 @@ export function assertHermesAuthorization(auth, now = Date.now(), { skipFingerpr
   if (budget.additionalCostBRL !== 0) throw Error('BUDGET_COST_NONZERO');
   if (!budget.authorizationId || !budget.evidence) throw Error('BUDGET_EVIDENCE_MISSING');
   if (!Number.isSafeInteger(Date.parse(budget.expiresAt))) throw Error('BUDGET_EXPIRY_INVALID');
-  if (Date.parse(budget.expiresAt) <= now) throw Error('BUDGET_EXPIRED');
+  const completionDeadline = now + auth.runBudgetSec * 1000 + completionMarginMs;
+  if (Date.parse(budget.expiresAt) < completionDeadline)
+    throw Error('BUDGET_EXECUTION_WINDOW_INSUFFICIENT');
   if (budget.mandateId !== auth.mandateId || budget.participantId !== auth.participantId ||
       Date.parse(budget.expiresAt) > Date.parse(auth.expiresAt) ||
-      Date.parse(auth.expiresAt) <= now) throw Error('BUDGET_AUTHORITY_MISMATCH');
+      Date.parse(auth.expiresAt) < completionDeadline)
+    throw Error('BUDGET_AUTHORITY_MISMATCH');
   const executorFingerprint = budget.executorFingerprint ?? budget.commandFingerprint;
   if (!skipFingerprint && (typeof executorFingerprint !== 'string' ||
       !/^[0-9a-f]{64}$/.test(executorFingerprint))) {
@@ -214,11 +218,20 @@ export function preflightHermesIsolation(auth) {
       PATH: '/usr/local/bin:/usr/bin:/bin', LANG: 'en_US.UTF-8',
       OLLAMA_HOST: 'http://127.0.0.1:11434',
       NO_PROXY: '127.0.0.1,localhost', no_proxy: '127.0.0.1,localhost' };
-    const privateProbe = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat',
-      join(auth.dispatchDir, existsSync(join(auth.dispatchDir, 'daily-dispatch.json'))
-        ? 'daily-dispatch.json' : 'fixture.json')],
+    const privatePath = join(auth.dispatchDir,
+      existsSync(join(auth.dispatchDir, 'daily-dispatch.json'))
+        ? 'daily-dispatch.json' : 'fixture.json');
+    try {
+      const privateStat = lstatSync(privatePath);
+      if (!privateStat.isFile() || privateStat.isSymbolicLink() ||
+          privateStat.uid !== process.getuid() || privateStat.size < 1 ||
+          !readFileSync(privatePath).length) throw Error('HERMES_PROBE_FILE_UNAVAILABLE');
+    } catch { throw Error('HERMES_PROBE_FILE_UNAVAILABLE'); }
+    const privateProbe = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, '/bin/cat', privatePath],
     { cwd: work, env, encoding: 'utf8', timeout: 3000 });
-    if (privateProbe.status === 0 || privateProbe.stdout) throw Error('HERMES_CUSTODY_ISOLATION');
+    if (privateProbe.error || privateProbe.signal || privateProbe.status !== 1 ||
+        privateProbe.stdout || !/Operation not permitted|Permission denied/.test(privateProbe.stderr ?? ''))
+      throw Error('HERMES_PROBE_INDETERMINATE');
     const cli = spawnSync('/usr/bin/sandbox-exec', ['-p', profile, auth.hermesBin, '--version'],
       { cwd: work, env, encoding: 'utf8', timeout: 10000, maxBuffer: 16384 });
     if (cli.status !== 0 || !/^Hermes Agent /m.test(cli.stdout ?? ''))
@@ -232,6 +245,30 @@ export function preflightHermesIsolation(auth) {
     return { profileSha256: sha256(profile), cliVersion: cli.stdout.trim().split('\n')[0],
       provider: auth.provider, model: auth.model };
   } finally { rmSync(scratch, { recursive: true, force: true }); }
+}
+
+export function readHermesExecutedRoute(home, profile, sessionId) {
+  if (!/^[a-z][a-z0-9]{1,39}$/.test(profile) ||
+      !/^[a-zA-Z0-9_-]{1,128}$/.test(sessionId)) throw Error('HERMES_ROUTE_UNVERIFIED');
+  const db = join(home, 'profiles', profile, 'state.db');
+  try {
+    const stat = lstatSync(db);
+    if (!stat.isFile() || stat.isSymbolicLink() || stat.uid !== process.getuid())
+      throw Error('HERMES_ROUTE_UNVERIFIED');
+    const query = `SELECT s.id AS session_id, s.source, u.model, u.billing_provider, ` +
+      `u.billing_base_url, u.api_call_count FROM sessions s ` +
+      `JOIN session_model_usage u ON u.session_id=s.id ` +
+      `WHERE s.id='${sessionId}' AND u.task='' AND u.api_call_count>0`;
+    const read = spawnSync('/usr/bin/sqlite3', ['-readonly', '-json', db, query],
+      { encoding: 'utf8', timeout: 3000, maxBuffer: 16384 });
+    if (read.status !== 0 || read.error || read.signal) throw Error('HERMES_ROUTE_UNVERIFIED');
+    const rows = JSON.parse(read.stdout || '[]');
+    if (rows.length !== 1 || rows[0].session_id !== sessionId ||
+        rows[0].source !== 'tool' || !Number.isSafeInteger(rows[0].api_call_count) ||
+        rows[0].api_call_count < 1) throw Error('HERMES_ROUTE_UNVERIFIED');
+    return { provider: rows[0].billing_provider, model: rows[0].model,
+      baseUrl: rows[0].billing_base_url, apiCallCount: rows[0].api_call_count };
+  } catch { throw Error('HERMES_ROUTE_UNVERIFIED'); }
 }
 
 export function assertHermesDailyScope(auth, receipt, intent, daily) {
@@ -254,7 +291,7 @@ export function assertHermesDailyScope(auth, receipt, intent, daily) {
       !uuid.test(request.participant?.id ?? '') ||
       request.participant.id === auth.participantId ||
       Date.parse(auth.expiresAt) > intent.expiresAt ||
-      Date.parse(auth.expiresAt) <= Date.now() + auth.runBudgetSec * 1000 + 5000 ||
+      Date.parse(auth.expiresAt) < Date.now() + auth.runBudgetSec * 1000 + completionMarginMs ||
       intent.expiresAt <= Date.now())
     throw Error('HERMES_DAILY_SCOPE');
   assertHermesAuthorization(auth);
@@ -322,10 +359,20 @@ export function validateHermesPrepared(auth, path) {
     commandFingerprint: budget.executorFingerprint ?? budget.commandFingerprint,
     authorizationId: budget.authorizationId };
   const value = privateFile(path);
+  let route = null;
+  if (typeof value.sessionId === 'string') {
+    try { route = readHermesExecutedRoute(
+      join(auth.homeRoot, `hermes-${auth.operationId}`), auth.profile, value.sessionId); }
+    catch { /* Prepared text without its route evidence is not confirmable. */ }
+  }
   if (canonical(value.binding) !== canonical(binding) || value.status !== 'OK' ||
       typeof value.text !== 'string' || !value.text.trim() ||
       sha256(value.text) !== value.textSha256 || !value.sessionId ||
       value.provider !== auth.provider || value.model !== auth.model ||
+      route?.provider !== auth.provider || route?.model !== auth.model ||
+      route?.baseUrl !== 'http://127.0.0.1:11434/v1' ||
+      value.routeEvidence !== 'isolated-profile-state.db:session_model_usage' ||
+      value.routeApiCallCount !== route?.apiCallCount ||
       value.executionReceiptId !== sha256(canonical({ binding,
         sessionId: value.sessionId, textSha256: value.textSha256 })))
     throw Error('HERMES_PREPARED_SCOPE');
@@ -375,13 +422,21 @@ export function runHermesExecutor(auth, options = {}) {
     maxBuffer: 4 * 1024 * 1024,
   });
   const { result, init, toolUse } = parseResult(completed.stdout ?? '');
+  let route = null;
+  if (result?.session_id) {
+    try { route = readHermesExecutedRoute(invocation.home, auth.profile, result.session_id); }
+    catch { /* Missing or conflicting runtime evidence remains uncertain. */ }
+  }
   const ok = completed.status === 0
     && result
     && result.exit_code === 0 && !result.error && !toolUse
     && typeof result.session_id === 'string' && result.session_id.length > 0
     && (!init?.session_id || init.session_id === result.session_id)
-    && init?.model === auth.model && result.provider === auth.provider
-    && result.model === auth.model && typeof result.text === 'string' && result.text.trim();
+    && init?.model === auth.model && route?.provider === auth.provider
+    && route?.model === auth.model && route?.baseUrl === 'http://127.0.0.1:11434/v1'
+    && (!result.provider || result.provider === route.provider)
+    && (!result.model || result.model === route.model)
+    && typeof result.text === 'string' && result.text.trim();
   const textSha256 = ok ? sha256(result.text) : null;
   const executionReceiptId = ok ? sha256(canonical({ binding,
     sessionId: result.session_id, textSha256 })) : null;
@@ -394,8 +449,11 @@ export function runHermesExecutor(auth, options = {}) {
     stderrBytes: Buffer.byteLength(completed.stderr ?? ''),
     stdoutBytes: Buffer.byteLength(completed.stdout ?? ''),
     sessionId: result?.session_id ?? null,
-    provider: result?.provider ?? null,
-    model: result?.model ?? null,
+    provider: route?.provider ?? null,
+    model: route?.model ?? null,
+    routeBaseUrl: route?.baseUrl ?? null,
+    routeApiCallCount: route?.apiCallCount ?? null,
+    routeEvidence: route ? 'isolated-profile-state.db:session_model_usage' : null,
     textSha256, executionReceiptId,
     commandFingerprint: invocation.commandFingerprint,
     home: invocation.home,
@@ -407,7 +465,9 @@ export function runHermesExecutor(auth, options = {}) {
   saveOnce(path, observation);
   if (ok) saveOnce(prepared, { ...binding, binding, status: 'OK',
     text: result.text, textSha256, executionReceiptId,
-    sessionId: result.session_id, provider: result.provider, model: result.model,
+    sessionId: result.session_id, provider: route.provider, model: route.model,
+    routeEvidence: 'isolated-profile-state.db:session_model_usage',
+    routeApiCallCount: route.apiCallCount,
     commit: auth.commit });
   return { ...observation, observationPath: path, reused: false };
 }

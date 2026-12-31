@@ -7,7 +7,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { hermesInvocationFingerprint, prepareHermesInvocation,
+import { assertHermesAuthorization, hermesInvocationFingerprint, prepareHermesInvocation,
+  preflightHermesIsolation, readHermesExecutedRoute,
   runHermesExecutor, validateHermesPrepared } from '../../operations/private-community/hermes-executor-contract.mjs';
 
 const hash = text => createHash('sha256').update(text).digest('hex');
@@ -17,7 +18,8 @@ const profile = 'model:\n  default: qwen2.5-coder:3b\n  provider: ollama\n' +
 const operationId = '11111111-1111-4111-8111-111111111111';
 const requestId = '22222222-2222-4222-8222-222222222222';
 
-function harness({ failure = false, returnedProvider = 'ollama' } = {}) {
+function harness({ failure = false, returnedProvider = 'ollama', storedProvider = 'ollama',
+  storedModel = 'qwen2.5-coder:3b', omitRoute = false } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'dd01-hermes-contract-'));
   chmodSync(root, 0o700);
   const runtime = join(root, 'runtime');
@@ -27,8 +29,9 @@ function harness({ failure = false, returnedProvider = 'ollama' } = {}) {
   writeFileSync(join(dispatchDir, 'fixture.json'), '{}', { mode: 0o600 });
   const hermesBin = join(runtime, 'fake-hermes.mjs');
   writeFileSync(hermesBin, `#!/usr/bin/env node
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 const args = process.argv.slice(2);
 if (args.includes('--version')) { process.stdout.write('Hermes Agent fixture\\n'); process.exit(0); }
 const work = args[args.indexOf('--in') + 1];
@@ -36,6 +39,14 @@ const input = readFileSync(args[args.indexOf('--query-file') + 1], 'utf8');
 writeFileSync(join(work, 'invocation.json'), JSON.stringify({ args,
   home: process.env.HERMES_HOME, secret: process.env.PRIVATE_TEST_SECRET ?? null,
   inputLength: input.length }));
+const dbDir = join(process.env.HERMES_HOME, 'profiles', 'dd01fixture');
+mkdirSync(dbDir, { recursive: true });
+const sql = "CREATE TABLE sessions (id TEXT, source TEXT);" +
+  "CREATE TABLE session_model_usage (session_id TEXT, task TEXT, model TEXT, billing_provider TEXT, billing_base_url TEXT, api_call_count INTEGER);" +
+  "INSERT INTO sessions VALUES ('session-fixture','tool');" +
+  ${omitRoute ? "''" : `"INSERT INTO session_model_usage VALUES ('session-fixture','','${storedModel}','${storedProvider}','http://127.0.0.1:11434/v1',1);"`};
+const stored = spawnSync('/usr/bin/sqlite3', [join(dbDir, 'state.db'), sql]);
+if (stored.status !== 0) process.exit(2);
 process.stdout.write(JSON.stringify({ type: 'system', subtype: 'init',
   model: 'qwen2.5-coder:3b', session_id: 'session-fixture' }) + '\\n');
 process.stdout.write(JSON.stringify({ type: 'result', session_id: 'session-fixture',
@@ -131,7 +142,7 @@ test('profile or binary bytes and budget expiry fail before execution', () => {
   try {
     assert.throws(() => runHermesExecutor({ ...auth,
       budget: { ...auth.budget, expiresAt: new Date(Date.now() - 1000).toISOString() } }),
-    /BUDGET_EXPIRED/);
+    /BUDGET_EXECUTION_WINDOW_INSUFFICIENT/);
     writeFileSync(auth.profileSoul, 'changed\n', { mode: 0o600 });
     assert.throws(() => prepareHermesInvocation(auth), /BUDGET_FINGERPRINT_MISMATCH/);
     assert.equal(existsSync(join(auth.homeRoot, `hermes-${operationId}`)), false);
@@ -148,6 +159,59 @@ test('failed run or divergent provider remains uncertain without prepared result
       assert.equal(runHermesExecutor(auth).reason, 'STARTED_UNPREPARED');
     } finally { rmSync(root, { recursive: true, force: true }); }
   }
+});
+
+test('economic authority covers the full run and shutdown margin before claim', () => {
+  const { root, auth } = harness();
+  try {
+    const near = new Date(Date.now() + auth.runBudgetSec * 1000 + 1000).toISOString();
+    assert.throws(() => assertHermesAuthorization({ ...auth,
+      budget: { ...auth.budget, expiresAt: near } }),
+    /BUDGET_EXECUTION_WINDOW_INSUFFICIENT/);
+    assert.throws(() => assertHermesAuthorization({ ...auth,
+      expiresAt: near }), /BUDGET_AUTHORITY_MISMATCH/);
+    assert.equal(existsSync(join(auth.homeRoot, `hermes-${operationId}`)), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('executed route must come from isolated session usage, not requested configuration', () => {
+  for (const options of [{ storedProvider: 'other' }, { storedModel: 'other' },
+    { omitRoute: true }]) {
+    const { root, auth, preparedPath } = harness(options);
+    try {
+      const result = runHermesExecutor(auth);
+      assert.equal(result.status, 'UNCERTAIN');
+      assert.equal(existsSync(preparedPath), false);
+      assert.equal(runHermesExecutor(auth).reason, 'STARTED_UNPREPARED');
+    } finally { rmSync(root, { recursive: true, force: true }); }
+  }
+  assert.throws(() => readHermesExecutedRoute('/private/tmp/missing', 'profile', 'bad;id'),
+    /HERMES_ROUTE_UNVERIFIED/);
+});
+
+test('prepared result cannot survive loss of the executed route receipt', () => {
+  const { root, auth, preparedPath } = harness();
+  try {
+    const result = runHermesExecutor(auth);
+    assert.equal(result.status, 'OK');
+    const db = join(result.home, 'profiles', auth.profile, 'state.db');
+    assert.equal(spawnSync('/usr/bin/sqlite3', [db,
+      "DELETE FROM session_model_usage WHERE session_id='session-fixture'"]).status, 0);
+    assert.throws(() => validateHermesPrepared(auth, preparedPath), /HERMES_PREPARED_SCOPE/);
+    assert.throws(() => runHermesExecutor(auth), /HERMES_PREPARED_SCOPE/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('private probe distinguishes actual jail denial, missing fixture and CLI startup failure', () => {
+  const { root, auth } = harness();
+  try {
+    assert.equal(preflightHermesIsolation(auth).provider, 'ollama');
+    rmSync(join(auth.dispatchDir, 'fixture.json'));
+    assert.throws(() => preflightHermesIsolation(auth), /HERMES_PROBE_FILE_UNAVAILABLE/);
+    writeFileSync(join(auth.dispatchDir, 'fixture.json'), '{}', { mode: 0o600 });
+    writeFileSync(auth.hermesBin, '#!/bin/sh\necho broken\n', { mode: 0o755 });
+    assert.throws(() => preflightHermesIsolation(auth), /HERMES_SANDBOX_BOOT_UNVERIFIED/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
 test('existing tick claim feeds Hermes prepareCommand and prepared receipt is reused', () => {
