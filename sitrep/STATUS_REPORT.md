@@ -662,3 +662,7 @@ Contenção preliminar e claim econômico qualificados localmente em `38b466d` (
 ## DD-01 · descoberta nativa instalada (30/12/2026)
 
 Fonte histórica deixou de fixar o tick. Seleção de nova fonte por `list` passou 1/1 em contraprova local sem operação externa; LaunchAgent real voltou ao repouso com `NO_ELIGIBLE_TASK`, sem nova demanda, claim ou inferência. Caminho com espaço corrigido (`afd1a38`). Mandato responder sujeito a nova confirmação; orçamento anterior expirado; executor desabilitado. [Engineering Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).
+
+## DD-01 · preflight autônomo real, execução em HOLD (31/12/2026)
+
+O supervisor independente de sessões selecionou uma demanda nativa nova e executou preflight E1–E10 com alcance estático, sem inferência. Journal seq 7; resultado `PREFLIGHT_READY/NOT_EXECUTED`, executor desabilitado e nenhum claim. Autorização focal de uma ativação até 02:56:10Z existe, condicionada a parecer/E7; não é licença permanente. Acionamento cognitivo de Codex CLI, Hermes e GPT permanece não demonstrado nesta rodada. [Engineering Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md).

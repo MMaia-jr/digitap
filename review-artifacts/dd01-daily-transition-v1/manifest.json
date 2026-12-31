@@ -199,5 +199,23 @@
     },
     "nativeDemandSelectedOnInstalledBeta": false,
     "journalContentSha256": "172513548ed16628f4ab0584b3d09273cb93609daea4c808d99906f8cd436164"
+  },
+  "aleAutonomousPreflight31Dec": {
+    "base": "b52a6cb09e052d75d48b11f85271d15ae6981f2b",
+    "codeCommit": "d7ef4d28947420f6831acc87ef4f8868109147f3",
+    "newFocusedTests": "2/2 PASS + 1/1 PASS",
+    "hostedDiscovery": "DISCOVERED",
+    "installedPreflight": "PREFLIGHT_READY_NOT_EXECUTED",
+    "journalSeq": 7,
+    "journalContentSha256": "d13c5f3c182ffcc06b1dc2b483dd57b1b3e890bd924dcca8ae822537b619aef9",
+    "privatePreflightSha256": "f230f2cea8b18177b7202de680e87bae59526c62ea26cc9f23ec1619f221263d",
+    "cognitiveActivations": 0,
+    "executorQualified": false,
+    "sha256": {
+      "operations/private-community/coop-dd01-supervisor.mjs": "a3e20bf7ff41803b5d8792f6803a3f9d19af851d6350d30bf1c557ba10830b2c",
+      "operations/private-community/coop-dd01-tick.mjs": "3606047b1ae879cfc69a9f993fb8f19450fcfd5d3b99faf395c8cbe53a7ec1d2",
+      "operations/private-community/run-local-codex.mjs": "8de9713c7546275de2c83bf38b2e6c2d2825e54296181690ac56edaf74a45ca5",
+      "tests/auth/coop-dd01-observability.test.mjs": "b7905ff8d8c7bd42b204451435970c9bf504bd637593298da4ddf4f92b86402f"
+    }
   }
 }
