@@ -3,6 +3,7 @@
 > **Escopo:** este DAG cobre APENAS o caminho de preflight/descoberta. O caminho completo de execução (prepare, claim, comando, observação, advanceNativeCooperation) está FORA DE ESCOPO por design, porque inclui inferência (`run-local-codex.mjs: 184+/296/300`), que está atualmente proibida. A extensão do DAG ao caminho completo é Fase 3, condicionada a autorização de inferência.
 
 - Fonte: `operations/private-community/coop-dd01-tick.mjs`, `coop46-dispatch-beta.mjs`, `run-local-codex.mjs`.
+- Fase 3: o caminho completo está documentado em `fase3-tick-dag.json`/`fase3-tick-dag.md`.
 - DAG declarativo: `preservation/fase2-tick-dag.json`.
 - Formato: JSON; 16 nós, 21 arestas.
 - Estado: documentação somente; nada foi executado, não há inferência e o DAG não executa a unidade `fa046f35…`.

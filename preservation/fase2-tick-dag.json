@@ -595,5 +595,6 @@
       ],
       "note": "O mapeamento denied vs ERROR é explícito: denied regex -> AUTHORITY_DENIED exit 0; demais -> ERROR exit 1; o caminho completo de execução está fora do escopo."
     }
-  ]
+  ],
+  "full_path_note": "O caminho completo está documentado em fase3-tick-dag.json/md."
 }

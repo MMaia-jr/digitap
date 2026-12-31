@@ -1,0 +1,820 @@
+{
+  "id": "dd01-tick-complete-dag",
+  "version": "1.0",
+  "phase": "complete",
+  "scope_note": "Este DAG cobre o caminho completo do Tick: preflight + prepare/claim/comando/observação/advanceNativeCooperation. A inferência está marcada e documentada. Execução permanece BLOCKED até autorização explícita de inferência.",
+  "preflight_only_reference": "O caminho preflight-only está documentado em fase2-tick-dag.json/md; a extensão completa está aqui.",
+  "execution_mode": "documentation-only; no node executed",
+  "nodes": [
+    {
+      "id": "N01",
+      "operation": "tick trigger",
+      "kind": "trigger",
+      "inputs": [
+        "config path",
+        "env/supervisor context"
+      ],
+      "preconditions": [
+        "config path absolute"
+      ],
+      "effects": [
+        "start tick"
+      ],
+      "cost": "0",
+      "checks": [
+        "config exists"
+      ],
+      "blockers": [
+        "TICK_CONFIG_REQUIRED"
+      ],
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N02",
+      "operation": "read config and daily dispatch",
+      "kind": "read",
+      "inputs": [
+        "tick config",
+        "daily-dispatch.json"
+      ],
+      "preconditions": [
+        "JSON readable"
+      ],
+      "effects": [
+        "in-memory config/daily"
+      ],
+      "cost": "0",
+      "checks": [
+        "valid JSON",
+        "private file modes"
+      ],
+      "blockers": [
+        "DAILY_SCOPE",
+        "PRIVATE_DIR"
+      ],
+      "sub_steps": [
+        "read config/daily dispatch",
+        "read budgetFile/revokeFile/noveltyFile when present",
+        "compute budgetExhausted/revoked/noveltySeen",
+        "build base result with window/budget/novelty/revoked"
+      ],
+      "note": "Carga adicional do código em coop-dd01-tick.mjs:195-222; não é nó separado.",
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N03",
+      "operation": "load journal/state",
+      "kind": "read",
+      "inputs": [
+        "journal/StateStore"
+      ],
+      "preconditions": [
+        "journal private"
+      ],
+      "effects": [
+        "persisted state"
+      ],
+      "cost": "0",
+      "checks": [
+        "state readable",
+        "binding compatible"
+      ],
+      "blockers": [
+        "DAILY_BINDING_CHANGED",
+        "PRIVATE_DIR"
+      ],
+      "sub_steps": [
+        "ensure workdir/journal directories with 0700",
+        "create Hermes client",
+        "load journal/state"
+      ],
+      "note": "Criação/permisões/client em coop-dd01-tick.mjs:231-276.",
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N04",
+      "operation": "window check",
+      "kind": "check",
+      "inputs": [
+        "now",
+        "window startsAt/expiresAt"
+      ],
+      "preconditions": [
+        "valid timestamps"
+      ],
+      "effects": [
+        "allow/hold"
+      ],
+      "cost": "0",
+      "checks": [
+        "now in [start,end)"
+      ],
+      "blockers": [
+        "WINDOW_CLOSED"
+      ],
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N05",
+      "operation": "terminal/authority state check",
+      "kind": "check",
+      "inputs": [
+        "persisted dailyDispatch/native cooperation"
+      ],
+      "preconditions": [
+        "state loaded"
+      ],
+      "effects": [
+        "terminal or continue"
+      ],
+      "cost": "0",
+      "checks": [
+        "terminalStatus/authorityDenied"
+      ],
+      "blockers": [
+        "AUTHORITY_DENIED",
+        "CONTRIBUTION_*"
+      ],
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N06",
+      "operation": "client.list under mandate",
+      "kind": "remote/port call",
+      "inputs": [
+        "mandate",
+        "client"
+      ],
+      "preconditions": [
+        "mandate/revocation state"
+      ],
+      "effects": [
+        "grant/tasks"
+      ],
+      "cost": "0",
+      "checks": [
+        "project/group/activity/mandate/participant/agent/purpose/expiry/tasks"
+      ],
+      "blockers": [
+        "DAILY_AUTHORITY_SCOPE",
+        "DAILY_TASK_SCOPE",
+        "AUTHORITY_DENIED"
+      ],
+      "note": "Wrapper de client.list: se revoked, retorna AUTHORITY_DENIED; caso contrário delega a hermes.list(). Criação do client em coop-dd01-tick.mjs:256-276.",
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N07",
+      "operation": "normalize/sort/dedupe tasks",
+      "kind": "transform",
+      "inputs": [
+        "grant.tasks"
+      ],
+      "preconditions": [
+        "valid tasks"
+      ],
+      "effects": [
+        "ordered unique tasks"
+      ],
+      "cost": "0",
+      "checks": [
+        "UUIDs/dates",
+        "unique ids"
+      ],
+      "blockers": [
+        "DAILY_TASK_SCOPE",
+        "DAILY_TASK_AMBIGUOUS"
+      ],
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N08",
+      "operation": "select active or next eligible",
+      "kind": "decision",
+      "inputs": [
+        "tasks",
+        "prior state",
+        "completed/uncertain/archived",
+        "consent",
+        "allowedSourceId/expectedSourceId"
+      ],
+      "preconditions": [
+        "lease"
+      ],
+      "effects": [
+        "selected task/commit active"
+      ],
+      "cost": "0",
+      "checks": [
+        "not completed/excluded",
+        "consent window",
+        "expected/allowed"
+      ],
+      "blockers": [
+        "TASK_NOT_ELIGIBLE",
+        "TARGET_NOT_ELIGIBLE",
+        "NO_ELIGIBLE_TASK",
+        "TARGET_OUTSIDE_CONSENT"
+      ],
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N09",
+      "operation": "slot state/uncertainty check",
+      "kind": "check",
+      "inputs": [
+        "slot claimed/prepared/observation",
+        "attempt ids"
+      ],
+      "preconditions": [
+        "slot exists"
+      ],
+      "effects": [
+        "safe to proceed or uncertain"
+      ],
+      "cost": "0",
+      "checks": [
+        "prepared/claim/observation consistency",
+        "attempt ids"
+      ],
+      "blockers": [
+        "CLAIM_UNCERTAIN",
+        "ATTEMPT_MISMATCH",
+        "TICK_UNCERTAIN"
+      ],
+      "duplicate_check": "preflightClaimState é reexecutado em coop-dd01-tick.mjs:331 após o work key, além da checagem no dispatcher em coop46-dispatch-beta.mjs:219-243.",
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N10",
+      "operation": "discoverOnly decision",
+      "kind": "decision",
+      "inputs": [
+        "discoverOnly flag",
+        "selected source"
+      ],
+      "preconditions": [
+        "selected task"
+      ],
+      "effects": [
+        "DISCOVERED or continue"
+      ],
+      "cost": "0",
+      "checks": [
+        "discoverOnly"
+      ],
+      "blockers": [],
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N11",
+      "operation": "technical preflight",
+      "kind": "check",
+      "inputs": [
+        "receipt",
+        "intent",
+        "daily config"
+      ],
+      "preconditions": [
+        "read allowed",
+        "ollama-direct"
+      ],
+      "effects": [
+        "profileSha/requestSha/requester id"
+      ],
+      "cost": "0",
+      "checks": [
+        "scope",
+        "identity isolation",
+        "model static",
+        "sandbox probes"
+      ],
+      "blockers": [
+        "REQUESTER_IDENTITY_UNVERIFIED",
+        "LOCAL_PREFLIGHT_MODE",
+        "INFERENCE_ISOLATION",
+        "LOCAL_LOOPBACK_ISOLATION"
+      ],
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N12",
+      "operation": "economic/budget check",
+      "kind": "check",
+      "inputs": [
+        "budgetFile",
+        "daily window"
+      ],
+      "preconditions": [
+        "budget file"
+      ],
+      "effects": [
+        "READY/HOLD_NO_CURRENT_AUTHORIZATION"
+      ],
+      "cost": "0",
+      "checks": [
+        "authorization/limit/used/remaining/exhausted"
+      ],
+      "blockers": [
+        "ECONOMIC_AUTHORITY_REQUIRED",
+        "COGNITIVE_BUDGET_EXHAUSTED"
+      ],
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N13",
+      "operation": "work key/claim state check",
+      "kind": "check",
+      "inputs": [
+        "work-key",
+        "slot claim state"
+      ],
+      "preconditions": [
+        "64-hex key"
+      ],
+      "effects": [
+        "preflight record"
+      ],
+      "cost": "0",
+      "checks": [
+        "work key format",
+        "claim/prepared state"
+      ],
+      "blockers": [
+        "PREFLIGHT_KEY_INVALID",
+        "COGNITIVE_CLAIM_STATE"
+      ],
+      "duplicate_check": "preflightClaimState é reexecutado em coop-dd01-tick.mjs:331 após o work key, além da checagem no dispatcher em coop46-dispatch-beta.mjs:219-243.",
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N14",
+      "operation": "write preflight receipt",
+      "kind": "write",
+      "inputs": [
+        "technical/economic/claim data"
+      ],
+      "preconditions": [
+        "valid receipt"
+      ],
+      "effects": [
+        "preflight.json atomic"
+      ],
+      "cost": "0",
+      "checks": [
+        "schema/timestamps/executionStatus NOT_EXECUTED"
+      ],
+      "blockers": [],
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N15",
+      "operation": "result/status",
+      "kind": "output",
+      "inputs": [
+        "N10/N12/N13/N14 outcomes"
+      ],
+      "preconditions": [
+        "receipt written"
+      ],
+      "effects": [
+        "tick-result/log"
+      ],
+      "cost": "0",
+      "checks": [
+        "status/reason/contribution nulls"
+      ],
+      "blockers": [],
+      "error_mapping": "denied regex -> AUTHORITY_DENIED exit 0; demais erros -> ERROR exit 1; coop-dd01-tick.mjs:351-368.",
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N16",
+      "operation": "terminal result",
+      "kind": "output",
+      "inputs": [
+        "any branch outcome"
+      ],
+      "preconditions": [
+        "result serialized"
+      ],
+      "effects": [
+        "exit/log"
+      ],
+      "cost": "0",
+      "checks": [
+        "status/reason"
+      ],
+      "blockers": [],
+      "error_mapping": "denied regex -> AUTHORITY_DENIED exit 0; demais erros -> ERROR exit 1; coop-dd01-tick.mjs:351-368.",
+      "phase": "preflight",
+      "depends": [],
+      "classification": "DETERMINISTIC"
+    },
+    {
+      "id": "N17",
+      "name": "full dispatch orchestration",
+      "phase": "full",
+      "classification": "DETERMINISTIC",
+      "precondition": [
+        "N10 full path",
+        "selected source/scope",
+        "prepare port"
+      ],
+      "effects": [
+        "build scope/port",
+        "call advanceNativeCooperation",
+        "return result"
+      ],
+      "evidence": [
+        "coop46-dispatch-beta.mjs:245-279"
+      ],
+      "depends": [
+        "N10"
+      ]
+    },
+    {
+      "id": "N18",
+      "name": "advanceNativeCooperation",
+      "phase": "full",
+      "classification": "DETERMINISTIC",
+      "precondition": [
+        "N17",
+        "store/lease",
+        "window active"
+      ],
+      "effects": [
+        "claims",
+        "read/start/lookup",
+        "recordObserved",
+        "commit"
+      ],
+      "evidence": [
+        "cooperation-native.mjs:34-146",
+        "dailyCooperationPort 159-220",
+        "coop46-dispatch-beta.mjs:258-279"
+      ],
+      "depends": [
+        "N17"
+      ]
+    },
+    {
+      "id": "N19",
+      "name": "prepare orchestration",
+      "phase": "full",
+      "classification": "DETERMINISTIC",
+      "precondition": [
+        "N18",
+        "receipt/intent",
+        "config prepareCommand/prepareText"
+      ],
+      "effects": [
+        "claim/reuse",
+        "command/text execution",
+        "validate prepared"
+      ],
+      "evidence": [
+        "coop-dd01-tick.mjs:278-311"
+      ],
+      "depends": [
+        "N18"
+      ]
+    },
+    {
+      "id": "N20",
+      "name": "claimPreparationBudget",
+      "phase": "full",
+      "classification": "DETERMINISTIC",
+      "precondition": [
+        "N19",
+        "budget/config"
+      ],
+      "effects": [
+        "REUSE_PREPARED",
+        "CLAIMED",
+        "COGNITIVE_CLAIM_STATE"
+      ],
+      "evidence": [
+        "coop-dd01-tick.mjs:123-157,282"
+      ],
+      "depends": [
+        "N19"
+      ]
+    },
+    {
+      "id": "N21",
+      "name": "command execution",
+      "phase": "full",
+      "classification": "DETERMINISTIC",
+      "precondition": [
+        "N20 CLAIMED",
+        "config.prepareCommand"
+      ],
+      "effects": [
+        "spawn prepareCommand",
+        "parse/validate output"
+      ],
+      "evidence": [
+        "coop-dd01-tick.mjs:289-306"
+      ],
+      "depends": [
+        "N20"
+      ]
+    },
+    {
+      "id": "N22",
+      "name": "prepareLocalCodexDaily",
+      "phase": "full",
+      "classification": "INFERENCE",
+      "precondition": [
+        "N19",
+        "scope/receipt/intent"
+      ],
+      "effects": [
+        "claimed.json",
+        "prepared.json",
+        "text/commit"
+      ],
+      "evidence": [
+        "run-local-codex.mjs:184-232"
+      ],
+      "depends": [
+        "N19"
+      ]
+    },
+    {
+      "id": "N23",
+      "name": "isolatedInference",
+      "phase": "full",
+      "classification": "INFERENCE",
+      "precondition": [
+        "N22",
+        "request/model/deadline"
+      ],
+      "effects": [
+        "execution-observation.json",
+        "model response"
+      ],
+      "evidence": [
+        "run-local-codex.mjs:233-360"
+      ],
+      "depends": [
+        "N22"
+      ]
+    },
+    {
+      "id": "N24",
+      "name": "observation/record",
+      "phase": "full",
+      "classification": "DETERMINISTIC",
+      "precondition": [
+        "N20/N21/N23",
+        "prepared/deliveryHash"
+      ],
+      "effects": [
+        "recordObserved",
+        "lookup",
+        "commit",
+        "prepared"
+      ],
+      "evidence": [
+        "cooperation-native.mjs:110-123,196-216",
+        "coop-dd01-tick.mjs:284-286"
+      ],
+      "depends": [
+        "N20",
+        "N21",
+        "N23"
+      ]
+    },
+    {
+      "id": "N25",
+      "name": "advance completion/result",
+      "phase": "full",
+      "classification": "DETERMINISTIC",
+      "precondition": [
+        "N24"
+      ],
+      "effects": [
+        "RESULT_RECORDED/WAIT/RECEIPT_DIVERGENT",
+        "commit completed"
+      ],
+      "evidence": [
+        "cooperation-native.mjs:132-146",
+        "coop46-dispatch-beta.mjs:258-279"
+      ],
+      "depends": [
+        "N24"
+      ]
+    },
+    {
+      "id": "N26",
+      "name": "full result/status",
+      "phase": "full",
+      "classification": "DETERMINISTIC",
+      "precondition": [
+        "N25"
+      ],
+      "effects": [
+        "tick-result/log"
+      ],
+      "evidence": [
+        "coop-dd01-tick.mjs:348-349,372-382",
+        "coop46-dispatch-beta.mjs:279"
+      ],
+      "depends": [
+        "N25"
+      ]
+    }
+  ],
+  "edges": [
+    [
+      "N01",
+      "N02"
+    ],
+    [
+      "N02",
+      "N03"
+    ],
+    [
+      "N03",
+      "N04"
+    ],
+    [
+      "N04",
+      "N05"
+    ],
+    [
+      "N05",
+      "N06"
+    ],
+    [
+      "N06",
+      "N07"
+    ],
+    [
+      "N07",
+      "N08"
+    ],
+    [
+      "N08",
+      "N09"
+    ],
+    [
+      "N09",
+      "N10"
+    ],
+    [
+      "N10",
+      "N11"
+    ],
+    [
+      "N10",
+      "N16"
+    ],
+    [
+      "N11",
+      "N12"
+    ],
+    [
+      "N12",
+      "N13"
+    ],
+    [
+      "N13",
+      "N14"
+    ],
+    [
+      "N14",
+      "N15"
+    ],
+    [
+      "N15",
+      "N16"
+    ],
+    [
+      "N04",
+      "N16"
+    ],
+    [
+      "N05",
+      "N16"
+    ],
+    [
+      "N06",
+      "N16"
+    ],
+    [
+      "N07",
+      "N16"
+    ],
+    [
+      "N09",
+      "N16"
+    ],
+    [
+      "N10",
+      "N17"
+    ],
+    [
+      "N17",
+      "N18"
+    ],
+    [
+      "N18",
+      "N19"
+    ],
+    [
+      "N19",
+      "N20"
+    ],
+    [
+      "N19",
+      "N22"
+    ],
+    [
+      "N20",
+      "N21"
+    ],
+    [
+      "N20",
+      "N24"
+    ],
+    [
+      "N21",
+      "N24"
+    ],
+    [
+      "N22",
+      "N23"
+    ],
+    [
+      "N23",
+      "N24"
+    ],
+    [
+      "N24",
+      "N25"
+    ],
+    [
+      "N25",
+      "N26"
+    ]
+  ],
+  "inference_points": [
+    {
+      "id": "INF-1",
+      "node": "N22",
+      "function": "prepareLocalCodexDaily",
+      "file": "run-local-codex.mjs",
+      "lines": "184-232",
+      "inference_call": "221",
+      "note": "delega para isolatedInference; escreve claimed/prepared"
+    },
+    {
+      "id": "INF-2",
+      "node": "N23",
+      "function": "isolatedInference",
+      "file": "run-local-codex.mjs",
+      "lines": "233-360",
+      "inference_call": "292-310",
+      "note": "ollama /api/generate em 296-298 e codex exec em 299-305; observation em 311-358"
+    }
+  ],
+  "counts": {
+    "nodes": 26,
+    "deterministic": 24,
+    "inference": 2,
+    "edges": 33
+  }
+}
