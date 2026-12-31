@@ -294,8 +294,11 @@ const prepare = (receipt, intent) => {
           priorPreflight.technical?.commandFingerprint !==
             (hermesAuth.budget.authorization?.executorFingerprint ??
               hermesAuth.budget.executorFingerprint)) throw Error('HERMES_E7_UNQUALIFIED');
-    } else if (!existsSync(join(dailyDir, 'slots', intent.source, 'prepared.json')))
-      preflightLocalCodexDaily(dailyDir, receipt, intent);
+    } else if (!existsSync(join(dailyDir, 'slots', intent.source, 'prepared.json'))) {
+      const localPreflight = preflightLocalCodexDaily(dailyDir, receipt, intent);
+      if (localPreflight.serverContainment !== 'QUALIFIED')
+        throw Error('OLLAMA_SERVER_E7_UNVERIFIED');
+    }
     const claim = claimPreparationBudget(config, daily, intent.source, Date.now(), attemptId, jobLabel);
     if (claim === 'REUSE_PREPARED') {
       const preparedPath = join(dailyDir, 'slots', intent.source, 'prepared.json');
@@ -351,7 +354,9 @@ try {
       try { assertPreparationBudget(config, daily); }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
       const technicalReadiness = hermesAuth && technical.gatewayRouteVerified !== true
-        ? 'HOLD_GATEWAY_ROUTE_UNVERIFIED' : 'READY';
+        ? 'HOLD_GATEWAY_ROUTE_UNVERIFIED'
+        : !hermesAuth && technical.serverContainment !== 'QUALIFIED'
+          ? 'HOLD_OLLAMA_SERVER_E7_UNVERIFIED' : 'READY';
       const workKey = arg('work-key');
       if (!/^[a-f0-9]{64}$/.test(workKey ?? '')) throw Error('PREFLIGHT_KEY_INVALID');
       const sourceSlot = join(dailyDir, 'slots', selected.source);
@@ -366,7 +371,9 @@ try {
           E3: 'DISTINCT_PARTICIPANT', E4: 'MANDATE_PURPOSE_SCOPE_VALID',
           E5: 'ELIGIBLE_SELECTED_UNCLAIMED', E6: 'LOCAL_MODEL_READY_STATIC',
           E7: hermesAuth && technical.gatewayRouteVerified !== true
-            ? 'GATEWAY_ROUTE_UNVERIFIED' : 'SANDBOX_PROBES_PASS_NO_INFERENCE',
+            ? 'GATEWAY_ROUTE_UNVERIFIED'
+            : !hermesAuth && technical.serverContainment !== 'QUALIFIED'
+              ? 'OLLAMA_CLIENT_ONLY_SERVER_UNVERIFIED' : 'SANDBOX_PROBES_PASS_NO_INFERENCE',
           E8: economicStatus,
           E9: 'READ_ALLOWED_NO_GATE_CHANGE', E10: claimState,
         },

@@ -728,3 +728,7 @@ O autospawn macOS do Hermes usa job `launchd`, que não é contido apenas por `s
 ## DD-01 — unidade Hermes completa ainda sem contenção positiva, 31/12/2026
 
 O CLI suporta gateway foreground `sessions_only`, porém o cliente não oferece attach-only local comprovado: perda do dono pode gerar autospawn por `launchd`, e o restart watcher também pode recriar processo fora do jail. Lock/Journal protegem o despacho ALE, não excluem clientes locais adicionais do gateway. A política atual só libera Ollama em 11434; uma porta privada fixa 52147 foi delimitada como **proposta não aplicada**, insuficiente sem resolver os escapes. E7 estático/operacional HOLD, E7 cognitivo real não demonstrado, E8 sem autorização nova. ALE permanece carregado em repouso seguro. [Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md) e [HANDOFF](HANDOFF.md).
+
+## DD-01 — base Ollama direta, 31/12/2026
+
+Runner direto existente reutilizado; preflight agora distingue sandbox do cliente e servidor Ollama externo. E7 da unidade completa HOLD antes do claim; E8 independente e sem autorização econômica vigente. O LaunchAgent permanece carregado em repouso, ainda configurado para Hermes, sem inferência ou reserva nova. Duas contraprovas afetadas PASS; nenhuma prova cognitiva real. [Close](../review-artifacts/dd01-daily-transition-v1/engineering-close.md) e [HANDOFF](HANDOFF.md).

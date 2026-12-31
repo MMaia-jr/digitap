@@ -272,5 +272,18 @@
     "focusedVerification": "6/6 PASS fixture + 1/1 affected time scope + static installed Hermes CLI/Ollama probe PASS; no inference",
     "installedExecutorQualified": false,
     "nativeSourceClaim": false
+  },
+  "ollamaDirectE7Hold31Dec": {
+    "base": "a9ff7e932100736f156c1e0fe27900560a26d909",
+    "classification": "CLIENT_SANDBOX_ONLY__SERVER_E7_HOLD__NO_INFERENCE",
+    "focusedVerification": "2/2 PASS",
+    "cognitiveActivations": 0,
+    "hostedMutations": 0,
+    "sha256": {
+      "operations/private-community/run-local-codex.mjs": "b0e9d508958b0489d5d135f025a15c71cd14ec8ef5ff9a8cf553e2b524422c80",
+      "operations/private-community/coop-dd01-tick.mjs": "29e3df6a04daf8c764bd09895e2ae90017a1ad42f7197b8d1b49646cbbe46167",
+      "tests/auth/coop-dd01-observability.test.mjs": "dc8f793d4236c381506896644f392d7533c248516d0cbae71d87abafaaaf923e",
+      "tests/auth/coop-dd01-executor-phase.test.mjs": "b67ac07a544903cf45b88b8567c2f2023f94d69fe2592d22450e172df383d9c2"
+    }
   }
 }

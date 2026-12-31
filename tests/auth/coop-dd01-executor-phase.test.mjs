@@ -51,6 +51,10 @@ test('gateway E7 hold remains separate from a READY economic E8', () => {
     technicalReadiness: 'HOLD_GATEWAY_ROUTE_UNVERIFIED',
   }, source, workKey), 'DORMANT_PREFLIGHT_HOLD');
   assert.equal(reservedPreflightStatus('READY_RESERVED', {
+    source, workKey, economicStatus: 'READY',
+    technicalReadiness: 'HOLD_OLLAMA_SERVER_E7_UNVERIFIED',
+  }, source, workKey), 'DORMANT_PREFLIGHT_HOLD');
+  assert.equal(reservedPreflightStatus('READY_RESERVED', {
     source, workKey, economicStatus: 'HOLD_NO_CURRENT_AUTHORIZATION',
     technicalReadiness: 'READY',
   }, source, workKey), 'DORMANT_PREFLIGHT_HOLD');

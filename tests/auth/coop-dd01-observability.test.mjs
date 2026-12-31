@@ -397,6 +397,7 @@ test('direct preflight validates scope and context without reserving an executio
   modelReady: () => true, isolationCheck: () => 'f'.repeat(64) };
   const result = preflightLocalCodexDaily(dir, receipt, intent, options);
   assert.equal(result.mode, 'ollama-direct');
+  assert.equal(result.serverContainment, 'UNVERIFIED_EXTERNAL_PROCESS');
   assert.equal(result.requesterParticipantId, receipt.request.participant.id);
   assert.ok(result.contextBudget.inputTokenUpperBound + 384 <= 4096);
   assert.equal(existsSync(join(dir, 'slots')), false);

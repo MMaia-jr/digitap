@@ -177,7 +177,9 @@ export function preflightLocalCodexDaily(dir, receipt, intent, options = {}) {
   need(typeof profileSha256 === 'string' && /^[a-f0-9]{64}$/.test(profileSha256), 'INFERENCE_ISOLATION');
   return { mode: config.inferenceMode, model: config.model, contextBudget,
     profileSha256, requestSha256: hash(receipt.request.text),
-    requesterParticipantId: receipt.request.participant.id };
+    requesterParticipantId: receipt.request.participant.id,
+    // The sandbox contains curl, not the separately running Ollama daemon.
+    serverContainment: 'UNVERIFIED_EXTERNAL_PROCESS' };
 }
 
 /** Prepare one daily contribution; never pass the HTTP cookie to inference. */
