@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { authorizedSource } from './hermes-discovery.mjs';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
-import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
+import { dispatchDailyBeta, dispatchDailyPng } from './coop46-dispatch-beta.mjs';
 import { preflightLocalCodexDaily, preflightLlamaUnitDaily } from './run-local-codex.mjs';
 import { preflightCoder, validateCoderPrepared } from './coder-executor.mjs';
 import { assertHermesDailyScope, loadHermesAuthorization, preflightHermesIsolation,
@@ -278,7 +278,7 @@ const finish = (result) => {
   process.exit(0);
 };
 
-if (budgetExhausted && !discoverOnly && !preflightOnly && !recoveryOnly) {
+if (config.executorKind !== 'PNGDaily' && budgetExhausted && !discoverOnly && !preflightOnly && !recoveryOnly) {
   finish({
     ...base,
     status: 'BUDGET_EXHAUSTED',
@@ -311,6 +311,17 @@ const hermes = createHermesClient({
   python: config.python,
   deadlineSeconds: config.deadlineSeconds || 3600,
 });
+
+if (config.executorKind === 'PNGDaily') {
+  if (revoked) return finish({ ...base, status: 'AUTHORITY_DENIED' });
+  try {
+    return finish({ ...base, ...await dispatchDailyPng(dailyDir, { config, daily, client: hermes,
+      attemptId, discoverOnly: discoverOnly || preflightOnly }) });
+  } catch (error) {
+    const reason = /^[A-Z0-9_]+$/.test(error.message) ? error.message : 'PNG_DAILY_BLOCKED';
+    return finish({ ...base, status: 'ERROR', reason });
+  }
+}
 
 // The tick never treats a GitHub novelty as authority. The only eligibility
 // source is client.list() under the daily mandate; a revoke file makes the

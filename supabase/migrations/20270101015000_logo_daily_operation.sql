@@ -48,7 +48,7 @@ begin
   if action='pngRecover' then return jsonb_build_object('status','AUSENTE'); end if;
   if action='pngFetch' then
     return (select jsonb_build_object('status','CURRENT','source',source,'attempt',attempt,
-      'baseCommit',base,'sha256',sha256,'png',encode(png,'base64'))
+      'baseCommit',base,'sha256',sha256,'requesterId',owner_id,'png',encode(png,'base64'))
       from digitap_beta.logo_request_attachment where source_id=source);
   end if;
   if produced is null or produced !~ '^[0-9a-f]{40}$' or produced=base then return null; end if;

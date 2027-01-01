@@ -205,6 +205,10 @@ export function supervise(configPath, now = Date.now()) {
       existsSync(join(dir, 'slots', daily.expectedSourceId, 'claimed.json'));
     if (now >= Date.parse(daily.expiresAt)) {
       status = 'MANDATE_EXPIRED';
+    } else if (tickConfig.executorKind === 'PNGDaily') {
+      status = state.paused || !config.executorQualified || daily.operationAuthority !== 'ale-png-v1' ||
+        tickConfig.dailyDispatchPath !== config.dailyDispatchPath
+        ? 'DORMANT_EXECUTOR_UNQUALIFIED' : 'READY_PNG';
     } else if ((claimed || state.dailyDispatch?.active) &&
         slotUncertain(dir, activeSource, state.dailyDispatch?.completed)) {
       if (state.dailyDispatch?.active?.source === activeSource)
@@ -234,7 +238,7 @@ export function supervise(configPath, now = Date.now()) {
       if (status !== 'DORMANT_PREFLIGHT_HOLD')
         status = reservedPreflightStatus(status, preflight, source, workKey);
     }
-    if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status) &&
+    if (['READY', 'READY_PNG', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status) &&
         priorStatus?.workKey === workKey &&
         ['DORMANT_NO_WORK', 'DORMANT_DISCOVERY_UNCERTAIN', 'TICK_UNCERTAIN'].includes(priorStatus.status) &&
         Date.parse(priorStatus.retryAfter) > now) {
@@ -246,7 +250,7 @@ export function supervise(configPath, now = Date.now()) {
       try { assertPreparationBudget(privateJson(config.tickConfigPath), daily, now); }
       catch { status = 'DORMANT_NO_BUDGET'; }
     }
-    if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status)) {
+    if (['READY', 'READY_PNG', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status)) {
       const tick = spawnSync('/usr/local/bin/node', [
         fileURLToPath(new URL('./coop-dd01-tick.mjs', import.meta.url)),
         '--config', config.tickConfigPath,

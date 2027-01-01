@@ -104,7 +104,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class Client:
     def __init__(self, config):
         origin = config['origin']
-        if origin != 'https://beta-homolog.digitap.com.br' and not re.fullmatch(r'http://127\.0\.0\.1:\d+', origin):
+        if origin != 'https://beta-homolog.digitap.com.br' and not re.fullmatch(r'https?://127\.0\.0\.1:\d+', origin):
             raise ValueError('ORIGIN_DENIED')
         self.origin = origin
         self.cookies_path = private(config['cookies'], Path(config['cookies']).exists())

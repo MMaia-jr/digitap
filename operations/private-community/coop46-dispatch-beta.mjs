@@ -1,8 +1,8 @@
 /** One bounded tick of the historical vigia → ALE → Codex dispatch contract. */
-import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { existsSync, lstatSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { isAbsolute, join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
 import { advanceNativeCooperation, dailyCooperationPort, dailyParticipant, nativeCooperationPort } from '../connect-01/ale-001/cooperation-native.mjs';
 import { prepareLocalCodexDaily, runLocalCodex } from './run-local-codex.mjs';
@@ -365,4 +365,101 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error(/^[A-Z0-9_]+$/.test(error.message) ? error.message : 'DISPATCH_BLOCKED_OR_UNCERTAIN');
     process.exitCode = 1;
   });
+}
+
+
+// The server owns eligibility and the reservation. Local intent is durable
+// before the first write so an interrupted request is never silently retried.
+export async function dispatchDailyPng(dir, { config, daily, client, attemptId, discoverOnly = false }) {
+  need(config.executorKind === 'PNGDaily' && daily.operationAuthority === 'ale-png-v1' &&
+    config.clientOrigin === daily.origin && /^https:\/\/127\.0\.0\.1:[0-9]+$/.test(daily.origin) && daily.agent === 'declarado' &&
+    daily.purpose === 'responder' && daily.externalInferenceAuthorized === false &&
+    !daily.inferenceMode && !daily.model && config.declaration?.provider === 'digitap-png' &&
+    uuid.test(attemptId) && uuid.test(daily.participantId) &&
+    Date.now() >= Date.parse(daily.startsAt) && Date.now() < Date.parse(daily.expiresAt),
+  'PNG_DAILY_SCOPE');
+  const store = new StateStore(join(dir, 'journal'));
+  const unlock = store.lease();
+  try {
+    let state = store.read();
+    if (state.paused) return { status: 'AUTHORITY_DENIED' };
+    const save = (pngDaily, event) => { state = store.commit({ ...state, pngDaily }, event); };
+    const current = state.pngDaily;
+    const call = (action, task, commit) => client.authority(task ?
+      { action, attempt: task.attemptId, baseCommit: task.baseCommit, sha256: task.sha256,
+        ...(commit ? { commit } : {}) } : { action }, task?.source, daily.mandateId);
+    const confirm = (reply, task) => {
+      need(reply.status === 'CONFIRMADA' && uuid.test(reply.entryId) &&
+        reply.commit === task.commit && reply.baseCommit === task.baseCommit, 'PNG_RECEIPT_MISMATCH');
+      save({ ...task, status: 'confirmed', entryId: reply.entryId },
+        'PNG_RESULT_CONFIRMED');
+      return { status: 'RESULT_RECORDED', source: task.source, entryId: reply.entryId, commit: task.commit };
+    };
+    if (current && current.status !== 'confirmed') {
+      if (current.mandateId !== daily.mandateId || current.status !== 'sending')
+        return { status: 'TICK_UNCERTAIN', source: current.source };
+      const reply = await call('pngRecover', current);
+      return reply.status === 'CONFIRMADA' ? confirm(reply, current) :
+        { status: 'TICK_UNCERTAIN', source: current.source };
+    }
+    const { tasks } = await call('pngList');
+    need(Array.isArray(tasks), 'PNG_LIST_INVALID');
+    const item = tasks.find(t => uuid.test(t.id) && t.baseCommit === daily.commit &&
+      /^[a-f0-9]{64}$/.test(t.sha256) && Date.parse(t.expiresAt) > Date.now() + 150000);
+    if (!item) return { status: 'NO_ELIGIBLE_TASK' };
+    if (discoverOnly) return { status: 'DISCOVERED', source: item.id };
+    const task = { source: item.id, baseCommit: item.baseCommit, sha256: item.sha256,
+      mandateId: daily.mandateId, attemptId, status: 'reserving' };
+    save(task, 'PNG_RESERVATION_INTENT');
+    const reservation = await call('pngReserve', task);
+    need(reservation.status === 'RESERVED' && reservation.source === task.source &&
+      reservation.attempt === attemptId, 'PNG_RESERVATION_MISMATCH');
+    const { bytes, requesterId } = await client.fetchPng({ ...task, attempt: attemptId }, daily.mandateId);
+    need(uuid.test(requesterId), 'PNG_REQUESTER_SCOPE');
+    const slot = join(dir, 'slots', task.source);
+    mkdirSync(slot, { recursive: true, mode: 0o700 });
+    const bytesFile = join(slot, 'authorized.png');
+    const coderConfigPath = join(slot, 'png-config.json');
+    const budgetFile = join(slot, 'png-budget.json');
+    const put = (path, value) => writeFileSync(path, value, { mode: 0o600, flag: 'wx' });
+    const target = 'public/branding/digitap-horizontal-approved.png';
+    put(bytesFile, bytes);
+    put(coderConfigPath, JSON.stringify({ source: task.source, requesterId,
+      activityId: daily.activityId, mandateId: daily.mandateId, expectedSha256: task.sha256,
+      bytesFile, baseCommit: task.baseCommit, allowedPaths: [target],
+      buildCommand: [process.execPath,'node_modules/next/dist/bin/next','build','--webpack'] }));
+    const { authorizationId, claimPreparationBudget, preparationFingerprint } = await import('./coop-dd01-tick.mjs');
+    const { runCoderAttempt } = await import('./coder-executor.mjs');
+    const prepareCommand = [process.execPath,
+      fileURLToPath(new URL('./coder-executor.mjs', import.meta.url)), coderConfigPath];
+    const commandFingerprint = preparationFingerprint(prepareCommand);
+    const expiresAt = new Date(Math.min(Date.parse(item.expiresAt), Date.parse(daily.expiresAt))).toISOString();
+    const auth = { mandateId: daily.mandateId, participantId: daily.participantId,
+      additionalCostBRL: 0, evidence: 'digItap:png:' + task.source, expiresAt, commandFingerprint };
+    put(budgetFile, JSON.stringify({ limit: 1, used: 0, remaining: 1, exhausted: false,
+      authorization: { ...auth, authorizationId: authorizationId(auth) } }));
+    const runner = { ...daily, repoDir: config.repoDir, dailyDispatchPath: config.dailyDispatchPath,
+      executorKind: 'PNG', coderConfigPath, budgetFile, prepareCommand };
+    need(!config.revokeFile || !existsSync(config.revokeFile), 'AUTHORITY_DENIED');
+    need(claimPreparationBudget(runner, daily, task.source, Date.now(), attemptId) === 'CLAIMED',
+      'PNG_CLAIM_MISMATCH');
+    save({ ...task, status: 'executing' }, 'PNG_BUILD_STARTED');
+    const receipt = { activityId: daily.activityId, mandateId: daily.mandateId,
+      agent: daily.agent, participant: { id: daily.participantId },
+      request: { id: task.source, activityId: daily.activityId, participant: { id: requesterId },
+        text: `PNG ${target} ${task.sha256} ${task.baseCommit}` } };
+    const old = process.env.DIGITAP_COMMAND_FINGERPRINT;
+    process.env.DIGITAP_COMMAND_FINGERPRINT = commandFingerprint;
+    let result;
+    try { result = runCoderAttempt(runner, receipt, { source: task.source, mandateId: daily.mandateId,
+      expiresAt: Date.parse(expiresAt), commit: task.baseCommit }, { attemptId }); }
+    finally {
+      if (old === undefined) delete process.env.DIGITAP_COMMAND_FINGERPRINT;
+      else process.env.DIGITAP_COMMAND_FINGERPRINT = old;
+    }
+    need(!config.revokeFile || !existsSync(config.revokeFile), 'AUTHORITY_DENIED');
+    const ready = { ...task, status: 'sending', commit: result.commit };
+    save(ready, 'PNG_DELIVERY_INTENT');
+    return confirm(await call('pngFinish', ready, result.commit), ready);
+  } finally { unlock(); }
 }

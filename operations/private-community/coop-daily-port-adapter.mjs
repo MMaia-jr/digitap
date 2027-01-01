@@ -87,7 +87,7 @@ export function createHermesClient({
       if (bytes.length < 46 || bytes.length > 786432 ||
           createHash('sha256').update(bytes).digest('hex') !== sha256)
         throw Error('CODER_PNG_INTEGRITY');
-      return bytes;
+      return { bytes, requesterId: result.requesterId };
     },
     async list() {
       const out = run({ action: 'list' });
