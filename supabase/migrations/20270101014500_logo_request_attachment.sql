@@ -5,7 +5,12 @@ create table digitap_beta.logo_request_attachment (
   owner_id uuid not null,
   png bytea not null check (octet_length(png) between 46 and 786432),
   sha256 text not null check (sha256 ~ '^[0-9a-f]{64}$'),
-  base_commit text not null check (base_commit ~ '^[0-9a-f]{40}$')
+  base_commit text not null check (base_commit ~ '^[0-9a-f]{40}$'),
+  review text check (review in ('approved','rejected')),
+  reviewed_commit text check (reviewed_commit ~ '^[a-f0-9]{40}$'),
+  reviewed_at timestamptz,
+  check ((review is null) = (reviewed_commit is null)
+     and (review is null) = (reviewed_at is null))
 );
 alter table digitap_beta.logo_request_attachment enable row level security;
 revoke all on digitap_beta.logo_request_attachment from public, anon, authenticated, digitap_beta_coop;
