@@ -1,0 +1,33 @@
+name: DigItap logo hosted preflight
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: digitap-logo-hosted-preflight
+  cancel-in-progress: false
+
+jobs:
+  hosted-preflight:
+    name: Hosted deterministic PNG preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify hosted deterministic preflight
+        env:
+          GITHUB_ACTIONS: 'true'
+          GITHUB_EVENT_NAME: workflow_dispatch
+          DIGITAP_HOSTED_RUNNER: '1'
+          DIGITAP_ALE_LOGO: enabled
+        run: node operations/private-community/preflight-hosted-logo.mjs
