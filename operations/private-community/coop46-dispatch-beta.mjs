@@ -138,7 +138,7 @@ export function archiveExpiredSource(dir, { source, requestText, budgetPath, now
 }
 
 /** One daily tick. The client owns its cookie; the dispatcher owns task selection. */
-export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng = false, now = Date.now, discoverOnly = false, allowedSourceId = null, attemptId = null } = {}) {
+export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng = false, now = Date.now, discoverOnly = false, recoveryOnly = false, allowedSourceId = null, attemptId = null } = {}) {
   if (deterministicPng === true) need(typeof prepare === "function", "PNG_PREPARE_REQUIRED");
   prepare ??= (receipt, intent) => prepareLocalCodexDaily(dir, receipt, intent);
   need(client && typeof client.list === 'function' && typeof client.operate === 'function' &&
@@ -212,6 +212,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
   let selected;
   let prior = null;
   let state = null;
+  let resumeOnly = recoveryOnly;
   try {
     state = store.read();
     need(!state.paused, 'PAUSED');
@@ -224,6 +225,8 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
       ...Object.keys(prior?.archived ?? {}),
     ].map(id => [id, true]));
     selected = prior?.active;
+    if (recoveryOnly && !selected) return {status:'RECOVERY_NOT_ELIGIBLE'};
+
     // An owner may withdraw a selection before its first effect. Never discard
     // journal evidence, reservations, claims, or results needing reconciliation.
     if (selected && config.operationAuthority==='ale-uds-v1' &&
@@ -239,7 +242,21 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
       if (allowedSourceId && selected.source !== allowedSourceId) return { status: 'ACTIVE_SOURCE_MISMATCH' };
       if (config.expectedSourceId && selected.source !== config.expectedSourceId) return { status: 'DAILY_TARGET_CHANGED' };
       if (completed[selected.source]) return { status: 'COMPLETED_TASK' };
-      if (excluded[selected.source]) return { status: 'TASK_EXCLUDED' };
+      const native = state.nativeCooperation?.[selected.source]?.claims?.contributor;
+      if (prior?.uncertain?.[selected.source] || prior?.archived?.[selected.source])
+        return { status: 'TASK_EXCLUDED' };
+      if (native && config.operationAuthority === 'ale-uds-v1') {
+        if (native.denied || native.terminalStatus ||
+            !/^[a-f0-9]{64}$/.test(native.deliveryHash ?? '') ||
+            native.source !== selected.source || native.mandateId !== config.mandateId ||
+            native.participant !== config.participantId)
+          return {status:'RECOVERY_NOT_ELIGIBLE'};
+        resumeOnly = true;
+      } else if (recoveryOnly) {
+        return {status:'RECOVERY_NOT_ELIGIBLE'};
+      } else if (excluded[selected.source]) {
+        return {status:'TASK_EXCLUDED'};
+      }
       if (config.consentDecidedAt && Date.parse(selectedTask.createdAt) < Date.parse(config.consentDecidedAt))
         return { status: 'TARGET_OUTSIDE_CONSENT' };
       if (prior?.uncertain?.[selected.source] || prior?.archived?.[selected.source])
@@ -304,14 +321,18 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
     group: config.groupId, startsAt: selected.startsAt, expiresAt: selected.expiresAt,
     contributor: participant, attemptId: selected.attemptId ?? selected.orchestrationAttemptId ?? attemptId };
   const port = dailyCooperationPort({ operate: async (action, source, mandate) => {
+    if (resumeOnly && !['recover','confirm'].includes(action.action))
+      throw Error('MCP_AUTHORITY_DENIED');
     try { return await client.operate(action, source, mandate); }
     catch (error) {
       if (error?.message === 'AUTHORITY_DENIED') throw Error('MCP_AUTHORITY_DENIED');
       throw error;
     }
-  }, prepare: async receipt =>
-    prepare(receipt, { source: selected.source, mandateId: config.mandateId,
-      expiresAt: selected.expiresAt, commit: config.commit }) });
+  }, prepare: async receipt => {
+    if (resumeOnly) throw Error('MCP_AUTHORITY_DENIED');
+    return prepare(receipt, { source: selected.source, mandateId: config.mandateId,
+      expiresAt: selected.expiresAt, commit: config.commit });
+  } });
   const result = await advanceNativeCooperation(store, scope, { contributor: port }, now);
   if (result.status !== 'RESULT_RECORDED') return result;
   const release = store.lease();

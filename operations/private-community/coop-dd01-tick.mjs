@@ -208,6 +208,7 @@ async function main() {
 const configPath = arg('config');
 const discoverOnly = process.argv.includes('--discover-only');
 const preflightOnly = process.argv.includes('--preflight-only');
+const recoveryOnly = process.argv.includes('--recovery-only');
 if (!configPath || !isAbsolute(configPath)) {
   console.error('TICK_CONFIG_REQUIRED');
   process.exit(2);
@@ -275,7 +276,7 @@ const finish = (result) => {
   process.exit(0);
 };
 
-if (budgetExhausted && !discoverOnly && !preflightOnly) {
+if (budgetExhausted && !discoverOnly && !preflightOnly && !recoveryOnly) {
   finish({
     ...base,
     status: 'BUDGET_EXHAUSTED',
@@ -315,6 +316,7 @@ const hermes = createHermesClient({
 const dynamic = config.executorKind === 'LocalUDS' || daily.operationAuthority === 'ale-uds-v1';
 if (dynamic !== (process.env.DIGITAP_ALE_UDS === '1')) throw Error('UDS_PROFILE_MISMATCH');
 if (dynamic) validateProfile(config, daily);
+if (recoveryOnly && !dynamic) throw Error('RECOVERY_SCOPE');
 const authority = dynamic ? authorizedClient(hermes, daily) : null;
 const client = {
   ...hermes,
@@ -478,7 +480,7 @@ try {
         source: selected.source, workKey, economicStatus, technicalReadiness };
     }
   } else result = await dispatchDailyBeta(dailyDir, { client, prepare, deterministicPng: config.executorKind === 'PNG' && !!config.prepareCommand, now: () => Date.now(),
-    discoverOnly, allowedSourceId, attemptId });
+    discoverOnly, recoveryOnly, allowedSourceId, attemptId });
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {

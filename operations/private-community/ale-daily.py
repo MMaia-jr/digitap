@@ -30,6 +30,9 @@ def inspect(config, client_factory=daily.Client):
     require(tick['dailyDispatchPath'] == config['dailyDispatchPath'] and
             dispatch['origin'] == tick['clientOrigin'] == ORIGIN, 'ORIGIN_OR_SCOPE')
     uds = tick.get('executorKind') == 'LocalUDS'
+    declares_uds = (dispatch.get('operationAuthority') == 'ale-uds-v1' or
+                    dispatch.get('inferenceMode') == 'llama-uds')
+    require(uds == declares_uds, 'EXECUTOR_DISPATCH_PROFILE_MISMATCH')
     if uds:
         daily.validate_declaration(tick.get('declaration'))
         require(dispatch.get('operationAuthority') == 'ale-uds-v1' and

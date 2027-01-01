@@ -65,7 +65,17 @@ export function supervisorDecision({ now, daily, budget, state, claimed, executo
   if (!Number.isSafeInteger(expiry) || now >= expiry) return 'MANDATE_EXPIRED';
   if (state.paused || state.dailyDispatch?.terminalStatus || state.dailyDispatch?.authorityDenied)
     return 'DORMANT_TERMINAL';
-  const source = daily.expectedSourceId;
+  const source = state.dailyDispatch?.active?.source ?? daily.expectedSourceId;
+  const native = state.nativeCooperation?.[source]?.claims?.contributor;
+  if (daily.operationAuthority === 'ale-uds-v1' && executorQualified === true &&
+      state.dailyDispatch?.active?.source === source && native &&
+      !native.denied && !native.terminalStatus &&
+      /^[a-f0-9]{64}$/.test(native.deliveryHash ?? '') &&
+      native.source === source && native.mandateId === daily.mandateId &&
+      native.participant === daily.participantId &&
+      !state.dailyDispatch?.completed?.[source] &&
+      !state.dailyDispatch?.uncertain?.[source] && !state.dailyDispatch?.archived?.[source])
+    return 'RECOVERY_ONLY';
   if (state.dailyDispatch?.completed?.[source]) return 'DORMANT_COMPLETED';
   const budgetReady = Boolean(budget && budget.exhausted !== true && budget.remaining > 0 &&
     Number.isSafeInteger(budget.remaining));
@@ -224,7 +234,7 @@ export function supervise(configPath, now = Date.now()) {
       if (status !== 'DORMANT_PREFLIGHT_HOLD')
         status = reservedPreflightStatus(status, preflight, source, workKey);
     }
-    if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY'].includes(status) &&
+    if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status) &&
         priorStatus?.workKey === workKey &&
         ['DORMANT_NO_WORK', 'DORMANT_DISCOVERY_UNCERTAIN', 'TICK_UNCERTAIN'].includes(priorStatus.status) &&
         Date.parse(priorStatus.retryAfter) > now) {
@@ -236,11 +246,12 @@ export function supervise(configPath, now = Date.now()) {
       try { assertPreparationBudget(privateJson(config.tickConfigPath), daily, now); }
       catch { status = 'DORMANT_NO_BUDGET'; }
     }
-    if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY'].includes(status)) {
+    if (['READY', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status)) {
       const tick = spawnSync('/usr/local/bin/node', [
         fileURLToPath(new URL('./coop-dd01-tick.mjs', import.meta.url)),
         '--config', config.tickConfigPath,
         ...(status === 'DISCOVER_ONLY' ? ['--discover-only'] : []),
+        ...(status === 'RECOVERY_ONLY' ? ['--recovery-only'] : []),
         ...(status === 'PREFLIGHT_ONLY' ? ['--preflight-only', '--work-key', workKey] : []),
         '--attempt-id', attemptId,
         '--supervisor-pid', String(supervisorPid),
@@ -274,6 +285,7 @@ export function supervise(configPath, now = Date.now()) {
         else if (result?.status === 'PREFLIGHT_READY') status = 'PREFLIGHT_READY';
         else if (result?.status === 'AUTHORITY_DENIED') status = 'DORMANT_TERMINAL';
         else if (result?.status === 'RESULT_RECORDED') status = 'TICK_FINISHED';
+        else if (result?.status === 'AWAITING_CONTRIBUTION_RECEIPT') status = 'DORMANT_DISCOVERY_UNCERTAIN';
         else if (result?.status === 'NO_ELIGIBLE_TASK' || result?.status === 'TARGET_NOT_ELIGIBLE')
           status = 'DORMANT_NO_WORK';
         else status = 'TICK_ERROR';
