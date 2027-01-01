@@ -9,7 +9,7 @@ function fixture() {
     projectId:randomUUID(),groupId:randomUUID(),activityId:randomUUID(),purpose:'solicitar'};
   const grant={...policy, bindingId:randomUUID(),requestId:randomUUID(),participantId:randomUUID(),
     mandateId:randomUUID(),agent:'GPT',expiresAt:'2027-01-01T13:00:00Z',active:true};
-  const identity={issuer:policy.issuer,subject:'fixture-gpt',audience:policy.audience,clientId:policy.clientId,
+  const identity={issuer:policy.issuer,subject:'fixture-gpt',audience:policy.audience,clientId:policy.clientId,sessionId:randomUUID(),
     expiresAt:'2027-01-01T12:30:00Z',scopes:[requiredScope]};
   const cookie='a'.repeat(64);
   let stored=null, writes=0, lists=0, current={...grant}, listed=null;
@@ -43,7 +43,7 @@ for(const [name,patch] of [
 ]) test(name,async()=>{const f=fixture();await f.associate();f.change(patch);await assert.rejects(f.api.list('Bearer good'));assert.equal(f.counts().lists,0)});
 for(const [name,patch] of [
   ['wrong issuer',{issuer:'https://other.invalid'}],['wrong audience',{audience:'other'}],
-  ['wrong client',{clientId:'other'}],['missing scope',{scopes:[]}],['expired token',{expiresAt:'2027-01-01T11:00:00Z'}]
+  ['wrong client',{clientId:'other'}],['different session',{sessionId:randomUUID()}],['missing scope',{scopes:[]}],['expired token',{expiresAt:'2027-01-01T11:00:00Z'}]
 ]) test(name,async()=>{const f=fixture();await f.associate();f.tokens.set('Bearer good',{...f.identity,...patch});await assert.rejects(f.api.list('Bearer good'));assert.equal(f.counts().lists,0)});
 test('response scope mismatch does not expose result',async()=>{const f=fixture();await f.associate();f.response({tasks:[{private:true}]});await assert.rejects(f.api.list('Bearer good'))});
 test('no association replacement on mandate rotation',async()=>{const f=fixture();await f.associate();const next=randomUUID();f.change({mandateId:next});await assert.rejects(f.api.associate('Bearer good',f.cookie,next));assert.equal(f.counts().writes,1)});
