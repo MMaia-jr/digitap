@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { authorizedSource } from './hermes-discovery.mjs';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
 import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
 import { preflightLocalCodexDaily, preflightLlamaUnitDaily } from './run-local-codex.mjs';
@@ -383,9 +384,15 @@ const prepare = async (receipt, intent) => {
 
 let result;
 try {
+  const discoveryProfile = process.env.DIGITAP_HERMES_DISCOVERY === '1';
+  if (discoveryProfile && (config.executorKind !== 'Hermes' || !(discoverOnly || preflightOnly)))
+    throw Error('HERMES_DISCOVERY_ONLY');
+  const allowedSourceId = discoveryProfile
+    ? authorizedSource(config, daily, loadHermesAuthorization(config.hermesAuthorizationFile))
+    : config.allowedSourceId;
   if (preflightOnly) {
     const selected = await dispatchDailyBeta(dailyDir, { client, prepare, deterministicPng: config.executorKind === 'PNG' && !!config.prepareCommand, now: () => Date.now(),
-      discoverOnly: true, allowedSourceId: config.allowedSourceId, attemptId: null });
+      discoverOnly: true, allowedSourceId, attemptId: null });
     if (selected.status !== 'DISCOVERED') result = selected;
     else {
       const receipt = await client.operate({ action: 'read' }, selected.source, daily.mandateId);
@@ -449,7 +456,7 @@ try {
         source: selected.source, workKey, economicStatus, technicalReadiness };
     }
   } else result = await dispatchDailyBeta(dailyDir, { client, prepare, deterministicPng: config.executorKind === 'PNG' && !!config.prepareCommand, now: () => Date.now(),
-    discoverOnly, allowedSourceId: config.allowedSourceId, attemptId });
+    discoverOnly, allowedSourceId, attemptId });
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {

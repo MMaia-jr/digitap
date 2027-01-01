@@ -147,6 +147,10 @@ export function supervise(configPath, now = Date.now()) {
     /^br\.digitap\.astra-dd01-[a-z0-9-]+$/.test(config.label), 'SUPERVISOR_SCOPE');
   const daily = privateJson(config.dailyDispatchPath);
   const tickConfig = privateJson(config.tickConfigPath);
+  if (process.env.DIGITAP_HERMES_DISCOVERY === '1')
+    need(config.executorQualified === false && config.discoveryQualified === true &&
+      tickConfig.executorKind === 'Hermes' && tickConfig.dailyDispatchPath === config.dailyDispatchPath &&
+      tickConfig.budgetFile === config.budgetFile, 'HERMES_DISCOVERY_PROFILE');
   need((uuid.test(daily.expectedSourceId) ||
     (daily.expectedSourceId === undefined &&
       config.discoveryQualified === true && tickConfig.allowedSourceId === undefined &&
@@ -171,6 +175,8 @@ export function supervise(configPath, now = Date.now()) {
       budget?.authorization?.expiresAt ?? null,
       budget?.limit ?? null, budget?.used ?? null, budget?.remaining ?? null,
       budget?.exhausted ?? null, tickConfig.prepareCommand ?? null,
+      ...(process.env.DIGITAP_HERMES_DISCOVERY === '1'
+        ? [digest(privateJson(tickConfig.hermesAuthorizationFile))] : []),
       config.executorQualified, config.discoveryQualified === true,
       digest(readFileSync(new URL('./coop-dd01-tick.mjs', import.meta.url), 'utf8')),
       digest(readFileSync(new URL('./run-local-codex.mjs', import.meta.url), 'utf8')),
@@ -235,6 +241,7 @@ export function supervise(configPath, now = Date.now()) {
         env: { ...process.env, DIGITAP_ATTEMPT_ID: attemptId,
           DIGITAP_SUPERVISOR_PID: String(supervisorPid),
           DIGITAP_SUPERVISOR_PPID: String(supervisorPpid),
+          ...(process.env.DIGITAP_HERMES_DISCOVERY === '1' ? { DIGITAP_HERMES_DISCOVERY: '1' } : {}),
           DIGITAP_JOB_LABEL: config.label } });
       if (tick.status !== 0) {
         status = 'TICK_UNCERTAIN';
