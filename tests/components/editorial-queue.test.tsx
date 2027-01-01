@@ -5,6 +5,8 @@ vi.mock('server-only',()=>({}));
 const mocks=vi.hoisted(()=>({queue:vi.fn(),realizations:vi.fn(),refresh:vi.fn(),redirect:vi.fn()}));
 vi.mock('../../src/lib/activities/service.server',()=>({activities:{reviewQueue:mocks.queue,realizationQueue:mocks.realizations}}));
 vi.mock('next/navigation',()=>({useRouter:()=>({refresh:mocks.refresh}),redirect:mocks.redirect}));
+vi.mock('../../src/app/admin/atividades/LocalAnswers',()=>({LocalAnswers:()=>null}));
+vi.mock('../../src/components/EngineeringOperations',()=>({EngineeringOperations:()=>null}));
 import Queue from '../../src/app/admin/atividades/page';
 import {ActivityError} from '../../src/lib/activities/domain';
 const row={id:'30000000-0000-4000-8000-000000000001',titulo:'Oficina Fictícia',nome_publicador:'Pessoa Fictícia',descricao:'Descrição factual fictícia.',inicio_previsto:'2030-04-12T18:30:00Z',orientacao_acesso:'Acesso gratuito.',referencia_oficial:null,estado_editorial:'enviada',versao_submetida:1};
