@@ -44,11 +44,13 @@ export function acceptReceipt(store, grant, comment, now = Date.now()) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const grant = privateGrant(process.argv[2]);
+  const store = new StateStore(process.argv[3]);
+  if (grant.revoked !== false || !(Date.now() < Date.parse(grant.expiresAt)) ||
+      store.read().prReceipts?.[grant.id]) process.exit(0);
   const response = spawnSync('/usr/local/bin/gh', ['api',
     'repos/MMaia-jr/digitap/issues/50/comments?since=' + encodeURIComponent(grant.startsAt) + '&per_page=100',
   '--paginate','--slurp'], { encoding: 'utf8', timeout: 20000, maxBuffer: 4 * 1024 * 1024 });
   if (response.status !== 0) process.exit(2);
-  const store = new StateStore(process.argv[3]);
   for (const comment of JSON.parse(response.stdout).flat()) {
     const receipt = acceptReceipt(store, grant, comment);
     if (receipt) process.stdout.write(JSON.stringify(receipt) + '\n');
