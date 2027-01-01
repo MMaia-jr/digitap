@@ -334,10 +334,14 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
         join(worktree, 'node_modules')], { timeout: 30000 });
       need(modules.status === 0 && !modules.error, 'LOGO_BUILD_DEPENDENCIES');
     }
-    const build = run('/usr/bin/sandbox-exec',
-      ['-p', buildJailProfile(root, worktree, coder.buildCommand[0]),
-        ...coder.buildCommand], {
-        cwd: worktree, env: { ...safeEnv(home), NEXT_TELEMETRY_DISABLED: '1', ...(logo ? { DIGITAP_MVP01: '1' } : {}) }, timeout: coder.buildTimeoutMs ?? 120000 });
+    const hosted = process.env.DIGITAP_HOSTED_RUNNER === '1';
+    const build = hosted
+      ? run(...coder.buildCommand, {
+          cwd: worktree, env: { ...safeEnv(home), NEXT_TELEMETRY_DISABLED: '1', ...(logo ? { DIGITAP_MVP01: '1' } : {}) }, timeout: coder.buildTimeoutMs ?? 120000 })
+      : run('/usr/bin/sandbox-exec',
+          ['-p', buildJailProfile(root, worktree, coder.buildCommand[0]),
+            ...coder.buildCommand], {
+          cwd: worktree, env: { ...safeEnv(home), NEXT_TELEMETRY_DISABLED: '1', ...(logo ? { DIGITAP_MVP01: '1' } : {}) }, timeout: coder.buildTimeoutMs ?? 120000 });
     need(!build.error && build.status === 0 &&
       (!logo || existsSync(join(worktree, '.next-mvp01/BUILD_ID'))), 'CODER_BUILD_FAILED');
     if (logo) rmSync(join(worktree, '.next-mvp01'), { recursive: true });
