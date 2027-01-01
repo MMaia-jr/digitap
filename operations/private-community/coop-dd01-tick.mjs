@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
 import { dispatchDailyBeta } from './coop46-dispatch-beta.mjs';
 import { preflightLocalCodexDaily, preflightLlamaUnitDaily } from './run-local-codex.mjs';
+import { preflightCoder, validateCoderPrepared } from './coder-executor.mjs';
 import { assertHermesDailyScope, loadHermesAuthorization, preflightHermesIsolation,
   validateHermesPrepared } from './hermes-executor-contract.mjs';
 
@@ -295,6 +296,7 @@ const client = {
 const prepare = async (receipt, intent) => {
   if (config.prepareCommand) {
     const hermesExecutor = config.executorKind === 'Hermes';
+    const coderExecutor = config.executorKind === 'Aider';
     const hermesAuth = hermesExecutor ? { ...loadHermesAuthorization(config.hermesAuthorizationFile),
       requestText: receipt?.request?.text } : null;
     if (hermesExecutor) {
@@ -310,7 +312,9 @@ const prepare = async (receipt, intent) => {
             (hermesAuth.budget.authorization?.executorFingerprint ??
               hermesAuth.budget.executorFingerprint)) throw Error('HERMES_E7_UNQUALIFIED');
     } else if (!existsSync(join(dailyDir, 'slots', intent.source, 'prepared.json'))) {
-      const localPreflight = daily.inferenceMode === 'llama-uds'
+      const localPreflight = coderExecutor
+        ? preflightCoder({ ...daily, ...config }, receipt, intent)
+        : daily.inferenceMode === 'llama-uds'
         ? await preflightLlamaUnitDaily(dailyDir, receipt, intent)
         : preflightLocalCodexDaily(dailyDir, receipt, intent);
       if (localPreflight.serverContainment !== 'QUALIFIED' &&
@@ -322,7 +326,9 @@ const prepare = async (receipt, intent) => {
     if (claim === 'REUSE_PREPARED') {
       const preparedPath = join(dailyDir, 'slots', intent.source, 'prepared.json');
       const prepared = hermesExecutor
-        ? validateHermesPrepared(hermesAuth, preparedPath) : readJson(preparedPath);
+        ? validateHermesPrepared(hermesAuth, preparedPath)
+        : coderExecutor ? validateCoderPrepared({ ...daily, ...config }, preparedPath)
+          : readJson(preparedPath);
       if (!prepared?.text || !prepared?.commit) throw Error('COGNITIVE_RESULT_UNCERTAIN');
       return { text: prepared.text, commit: prepared.commit };
     }
@@ -366,6 +372,8 @@ try {
       const technical = hermesAuth
         ? { ...assertHermesDailyScope(hermesAuth, receipt, intent, daily),
           ...preflightHermesIsolation(hermesAuth) }
+        : config.executorKind === 'Aider'
+          ? preflightCoder({ ...daily, ...config }, receipt, intent)
         : daily.inferenceMode === 'llama-uds'
           ? await preflightLlamaUnitDaily(dailyDir, receipt, intent)
           : preflightLocalCodexDaily(dailyDir, receipt, intent);
@@ -377,7 +385,9 @@ try {
           throw Error('ECONOMIC_WINDOW_TOO_SHORT');
       }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
-      const technicalReadiness = hermesAuth && technical.gatewayRouteVerified !== true
+      const technicalReadiness = config.executorKind === 'Aider'
+        ? 'HOLD_CODER_SERVER_E7_UNVERIFIED'
+        : hermesAuth && technical.gatewayRouteVerified !== true
         ? 'HOLD_GATEWAY_ROUTE_UNVERIFIED'
         : !hermesAuth && technical.serverContainment !== 'QUALIFIED' &&
             !(daily.inferenceMode === 'llama-uds' &&
@@ -396,7 +406,9 @@ try {
           E1: 'AUTHENTICATED_LIST_READ', E2: 'SOURCE_ACTIVITY_MATCH',
           E3: 'DISTINCT_PARTICIPANT', E4: 'MANDATE_PURPOSE_SCOPE_VALID',
           E5: 'ELIGIBLE_SELECTED_UNCLAIMED', E6: 'LOCAL_MODEL_READY_STATIC',
-          E7: hermesAuth && technical.gatewayRouteVerified !== true
+          E7: config.executorKind === 'Aider'
+            ? 'CODER_CLIENT_ONLY_SERVER_UNVERIFIED'
+            : hermesAuth && technical.gatewayRouteVerified !== true
             ? 'GATEWAY_ROUTE_UNVERIFIED'
             : !hermesAuth && technical.serverContainment !== 'QUALIFIED'
               ? daily.inferenceMode === 'llama-uds'
