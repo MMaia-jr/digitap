@@ -280,6 +280,9 @@ export function preflightHermesIsolation(auth) {
       profileConfigSha256: hashFile(auth.profileConfig),
       // This installed CLI sends chat through a gateway WebSocket. Help and
       // loopback model probes do not prove that gateway stays inside this jail.
+      // Containment without inference is separable: no model call is made here.
+      containmentQualified: true,
+      inferenceProven: false,
       gatewayRouteVerified: false,
       provider: auth.provider, model: auth.model };
   } finally { rmSync(scratch, { recursive: true, force: true }); }

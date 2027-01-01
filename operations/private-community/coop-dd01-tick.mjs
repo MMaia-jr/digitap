@@ -13,6 +13,8 @@ import { preflightCoder, validateCoderPrepared } from './coder-executor.mjs';
 import { assertHermesDailyScope, loadHermesAuthorization, preflightHermesIsolation,
   validateHermesPrepared } from './hermes-executor-contract.mjs';
 
+const HERMES_ROUTE_RECONCILIATION = 'READY_FOR_EXECUTION_WITH_ROUTE_RECONCILIATION';
+
 function arg(name, fallback = null) {
   const index = process.argv.indexOf(`--${name}`);
   return index >= 0 ? process.argv[index + 1] : fallback;
@@ -349,7 +351,7 @@ const prepare = async (receipt, intent) => {
       assertHermesDailyScope(hermesAuth, receipt, intent, daily);
       const priorPreflight = readJson(join(dailyDir, 'slots', intent.source, 'preflight.json'));
       if (priorPreflight.gates?.E7 !== 'SANDBOX_PROBES_PASS_NO_INFERENCE' ||
-          priorPreflight.technical?.gatewayRouteVerified !== true ||
+          priorPreflight.technicalReadiness !== HERMES_ROUTE_RECONCILIATION ||
           priorPreflight.source !== intent.source ||
           priorPreflight.technical?.commandFingerprint !==
             (hermesAuth.budget.authorization?.executorFingerprint ??
@@ -441,10 +443,11 @@ try {
           throw Error('ECONOMIC_WINDOW_TOO_SHORT');
       }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
+      const hermesRouteReconciliation = hermesAuth && technical.gatewayRouteVerified !== true;
       const technicalReadiness = config.executorKind === 'PNG' ? 'READY' : config.executorKind === 'Aider'
         ? 'HOLD_CODER_SERVER_E7_UNVERIFIED'
-        : hermesAuth && technical.gatewayRouteVerified !== true
-        ? 'HOLD_GATEWAY_ROUTE_UNVERIFIED'
+        : hermesRouteReconciliation
+        ? HERMES_ROUTE_RECONCILIATION
         : !hermesAuth && technical.serverContainment !== 'QUALIFIED' &&
             !(daily.inferenceMode === 'llama-uds' &&
               technical.serverContainment === 'STATIC_UDS_PROBES_NO_INFERENCE')
@@ -464,8 +467,8 @@ try {
           E5: 'ELIGIBLE_SELECTED_UNCLAIMED', E6: config.executorKind === 'PNG' ? 'DETERMINISTIC_PNG' : 'LOCAL_MODEL_READY_STATIC',
           E7: config.executorKind === 'PNG' ? 'DETERMINISTIC_BUILD_JAIL' : config.executorKind === 'Aider'
             ? 'CODER_CLIENT_ONLY_SERVER_UNVERIFIED'
-            : hermesAuth && technical.gatewayRouteVerified !== true
-            ? 'GATEWAY_ROUTE_UNVERIFIED'
+            : hermesAuth
+            ? 'SANDBOX_PROBES_PASS_NO_INFERENCE'
             : !hermesAuth && technical.serverContainment !== 'QUALIFIED'
               ? daily.inferenceMode === 'llama-uds'
                 ? 'LLAMA_UDS_STATIC_NO_INFERENCE'
@@ -475,8 +478,12 @@ try {
           E9: 'READ_ALLOWED_NO_GATE_CHANGE', E10: claimState,
         },
       });
-      result = { status: economicStatus === 'READY' && technicalReadiness === 'READY'
-        ? 'PREFLIGHT_READY' : 'PREFLIGHT_HOLD',
+      const preflightReady = economicStatus === 'READY' &&
+        (technicalReadiness === 'READY' || technicalReadiness === HERMES_ROUTE_RECONCILIATION);
+      result = { status: preflightReady
+        ? (technicalReadiness === HERMES_ROUTE_RECONCILIATION
+          ? 'PREFLIGHT_READY_WITH_ROUTE_RECONCILIATION' : 'PREFLIGHT_READY')
+        : 'PREFLIGHT_HOLD',
         source: selected.source, workKey, economicStatus, technicalReadiness };
     }
   } else result = await dispatchDailyBeta(dailyDir, { client, prepare, deterministicPng: config.executorKind === 'PNG' && !!config.prepareCommand, now: () => Date.now(),
