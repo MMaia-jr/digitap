@@ -6,6 +6,7 @@ const mocks=vi.hoisted(()=>({queue:vi.fn(),realizations:vi.fn(),refresh:vi.fn(),
 vi.mock('../../src/lib/activities/service.server',()=>({activities:{reviewQueue:mocks.queue,realizationQueue:mocks.realizations}}));
 vi.mock('next/navigation',()=>({useRouter:()=>({refresh:mocks.refresh}),redirect:mocks.redirect}));
 vi.mock('../../src/app/admin/atividades/LocalAnswers',()=>({LocalAnswers:()=>null}));
+vi.mock('../../src/app/admin/atividades/LogoRequest',()=>({LogoRequest:()=>null}));
 vi.mock('../../src/components/EngineeringOperations',()=>({EngineeringOperations:()=>null}));
 import Queue from '../../src/app/admin/atividades/page';
 import {ActivityError} from '../../src/lib/activities/domain';
