@@ -1,0 +1,15 @@
+{
+  "envs": [
+    {
+      "key": "DIGITAP_ACCESS_MODE",
+      "target": [
+        "preview"
+      ],
+      "type": "plain",
+      "visibility": null,
+      "createdAt": 1796412104103,
+      "updatedAt": 1796412104103,
+      "configurationId": null
+    }
+  ]
+}

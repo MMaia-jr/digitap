@@ -1,0 +1,202 @@
+{
+  "envs": [
+    {
+      "key": "APP_ORIGIN",
+      "target": [
+        "production"
+      ],
+      "type": "sensitive",
+      "visibility": "secret",
+      "createdAt": 1795924957290,
+      "updatedAt": 1795924957290,
+      "configurationId": null
+    },
+    {
+      "key": "DIGITAP_ACCESS_MODE",
+      "target": [
+        "production"
+      ],
+      "type": "encrypted",
+      "visibility": null,
+      "createdAt": 1795924957290,
+      "updatedAt": 1795924957290,
+      "configurationId": null
+    },
+    {
+      "key": "AI_GATEWAY_OPERATION_POLICY",
+      "target": [
+        "production"
+      ],
+      "type": "encrypted",
+      "visibility": null,
+      "createdAt": 1795924957290,
+      "updatedAt": 1795927948587,
+      "configurationId": null
+    },
+    {
+      "key": "AI_GATEWAY_SYSTEM_CREDENTIALS_ONLY",
+      "target": [
+        "production"
+      ],
+      "type": "encrypted",
+      "visibility": null,
+      "createdAt": 1795924957290,
+      "updatedAt": 1795927949600,
+      "configurationId": null
+    },
+    {
+      "key": "AI_GATEWAY_POLICY_EXPIRES_AT",
+      "target": [
+        "production"
+      ],
+      "type": "encrypted",
+      "visibility": null,
+      "createdAt": 1795924957290,
+      "updatedAt": 1795927950577,
+      "configurationId": null
+    },
+    {
+      "key": "NEXT_PUBLIC_SUPABASE_URL",
+      "target": [
+        "production"
+      ],
+      "type": "sensitive",
+      "visibility": null,
+      "createdAt": 1795924957290,
+      "updatedAt": 1795924957290,
+      "configurationId": null
+    },
+    {
+      "key": "SUPABASE_PORTFOLIO_MEDIA_BUCKET",
+      "target": [
+        "production"
+      ],
+      "type": "encrypted",
+      "visibility": null,
+      "createdAt": 1795924957290,
+      "updatedAt": 1795924957290,
+      "configurationId": null
+    },
+    {
+      "key": "AI_BETA_AUTH_USER_ID",
+      "target": [
+        "production"
+      ],
+      "type": "sensitive",
+      "visibility": "secret",
+      "createdAt": 1795577193289,
+      "updatedAt": 1795927947435,
+      "configurationId": null
+    },
+    {
+      "key": "AI_GATEWAY_API_KEY",
+      "target": [
+        "production"
+      ],
+      "type": "sensitive",
+      "visibility": "secret",
+      "createdAt": 1795565297521,
+      "updatedAt": 1795927945457,
+      "configurationId": null
+    },
+    {
+      "key": "AI_GATEWAY_MODEL",
+      "target": [
+        "production"
+      ],
+      "type": "encrypted",
+      "visibility": "config",
+      "createdAt": 1795565295736,
+      "updatedAt": 1795927946372,
+      "configurationId": null
+    },
+    {
+      "key": "SUPABASE_PRIVATE_EVIDENCE_BUCKET",
+      "target": [
+        "production"
+      ],
+      "type": "encrypted",
+      "visibility": "config",
+      "createdAt": 1795565293833,
+      "updatedAt": 1795924957290,
+      "configurationId": null
+    },
+    {
+      "key": "SUPABASE_DB_CA_PEM",
+      "target": [
+        "production"
+      ],
+      "type": "sensitive",
+      "visibility": "secret",
+      "createdAt": 1795276390155,
+      "updatedAt": 1795276390155,
+      "configurationId": null
+    },
+    {
+      "key": "SUPABASE_DB_ALLOWED_ENDPOINT",
+      "target": [
+        "production"
+      ],
+      "type": "encrypted",
+      "visibility": "config",
+      "createdAt": 1794626152261,
+      "updatedAt": 1794626152261,
+      "configurationId": null
+    },
+    {
+      "key": "SUPABASE_DB_URL",
+      "target": [
+        "production"
+      ],
+      "type": "sensitive",
+      "visibility": "secret",
+      "createdAt": 1794625804809,
+      "updatedAt": 1794625804809,
+      "configurationId": null
+    },
+    {
+      "key": "SUPABASE_SECRET_KEY",
+      "target": [
+        "production"
+      ],
+      "type": "sensitive",
+      "visibility": "secret",
+      "createdAt": 1794407617898,
+      "updatedAt": 1794407617898,
+      "configurationId": null
+    },
+    {
+      "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      "target": [
+        "production"
+      ],
+      "type": "encrypted",
+      "visibility": "config",
+      "createdAt": 1794407560089,
+      "updatedAt": 1794407560089,
+      "configurationId": null
+    },
+    {
+      "key": "APP_ORIGIN",
+      "target": [
+        "preview"
+      ],
+      "type": "sensitive",
+      "visibility": "secret",
+      "createdAt": 1794404495961,
+      "updatedAt": 1794404495961,
+      "configurationId": null
+    },
+    {
+      "key": "NEXT_PUBLIC_SUPABASE_URL",
+      "target": [
+        "preview"
+      ],
+      "type": "sensitive",
+      "visibility": null,
+      "createdAt": 1794404495961,
+      "updatedAt": 1794404495961,
+      "configurationId": null
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "deployments": [
+    {
+      "id": "dpl_AHxw8QrJNyWjuv9gQbnn2FgYqYg6",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-1r28yu3d6-digitap.vercel.app",
+      "createdAt": 1798654818136,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-b3uhymel9-digitap.vercel.app",
+      "createdAt": 1798652524766,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_DzAWjeqvnk8bq5yKPAZSMCowMVoT",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-ajgr0un9p-digitap.vercel.app",
+      "createdAt": 1798637981826,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_2VgiM5EqZFiHb7CKjWVaLznmUqog",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-6qdz115el-digitap.vercel.app",
+      "createdAt": 1798595829302,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_J6WPsiqEbpZ2poDDZSqodFA51C8n",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-krerezu4h-digitap.vercel.app",
+      "createdAt": 1798594263734,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_GTaL5XxHKF1RujAurW4a3sPdopvJ",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-3eoiyurj5-digitap.vercel.app",
+      "createdAt": 1798560250247,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_BkQjH647Sf7of2bzfurwQQLAthdk",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-ip62y91zf-digitap.vercel.app",
+      "createdAt": 1798558084897,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_6Wh5pAVoCb9MNuJXzZHSG3HrVF8o",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-6td3dye75-digitap.vercel.app",
+      "createdAt": 1798501613019,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_GuPk1uQVSApYf6o6YAh9t4z5ihz1",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-a54zjfnyt-digitap.vercel.app",
+      "createdAt": 1798501340642,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_A57RbQpTNZJXaQ3fLUhYJnuK6Ris",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-eqdauqb7h-digitap.vercel.app",
+      "createdAt": 1798501160656,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_5s25eVTiD9wDxy45TPZakLabcGAH",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-ekecgfdhk-digitap.vercel.app",
+      "createdAt": 1798459042759,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_DS4UEL7vj9snZhvmY4LGGesRm2NW",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-h9k1x9gq8-digitap.vercel.app",
+      "createdAt": 1798458263280,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_9fuR4y2yA9MyT6Dazm1C2gb117RR",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-1i3bdtjhh-digitap.vercel.app",
+      "createdAt": 1798458067221,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_GWeahXn5ia95tBVkcvbmeo3kd81M",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-irj1ph851-digitap.vercel.app",
+      "createdAt": 1798381239379,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_Ci9EzGhELQqZANMAc7WmYSLz8KGY",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-malph4121-digitap.vercel.app",
+      "createdAt": 1798381096212,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_D8XRignzhZsbeCTTxKKZxHyCFJfg",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-js1yisd9p-digitap.vercel.app",
+      "createdAt": 1798350832225,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_6JhRAeuFmQDJzK4VAT3eUQai1fYb",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-midblbqlq-digitap.vercel.app",
+      "createdAt": 1798350255087,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_DC537ADyDaq9VLHG2a8wBSTaSqnu",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-3ujpyyqdk-digitap.vercel.app",
+      "createdAt": 1798342619410,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_F2EXV3gpuu1dNmMp1jkSaJ8mkTH4",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-iv1sw0g9r-digitap.vercel.app",
+      "createdAt": 1798338250315,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_GM6MgFTz9uADHKpzKB21xixj4M5S",
+      "state": "READY",
+      "url": "digitap-beta-fechado-20261116-65rkj9bqp-digitap.vercel.app",
+      "createdAt": 1798338054839,
+      "target": "production",
+      "alias": null
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "aliases": [
+    {
+      "alias": "digitap-beta-fechado-20261116-git-candidate-cuid-e45fd6-digitap.vercel.app",
+      "deploymentId": "dpl_2VgiM5EqZFiHb7CKjWVaLznmUqog",
+      "url": "digitap-beta-fechado-20261116-6qdz115el-digitap.vercel.app",
+      "createdAt": 1798595829712
+    },
+    {
+      "alias": "digitap-beta-fechado-20261116-git-candidate-cuid-f72d19-digitap.vercel.app",
+      "deploymentId": "dpl_J6WPsiqEbpZ2poDDZSqodFA51C8n",
+      "url": "digitap-beta-fechado-20261116-krerezu4h-digitap.vercel.app",
+      "createdAt": 1798594264055
+    },
+    {
+      "alias": "beta-homolog.digitap.com.br",
+      "deploymentId": "dpl_AHxw8QrJNyWjuv9gQbnn2FgYqYg6",
+      "url": "digitap-beta-fechado-20261116-1r28yu3d6-digitap.vercel.app",
+      "createdAt": 1798225362069
+    },
+    {
+      "alias": "digitap-git-patrimonio-cons-01-20261202-digitap.vercel.app",
+      "deploymentId": "dpl_EUa1fcM1bLEGJxPEFjMvLq1xvLNx",
+      "url": "digitap-fgzqp9lyn-digitap.vercel.app",
+      "createdAt": 1796236367942
+    },
+    {
+      "alias": "digitap-beta-fechado-20261116-digitap.vercel.app",
+      "deploymentId": "dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS",
+      "url": "digitap-beta-fechado-20261116-b3uhymel9-digitap.vercel.app",
+      "createdAt": 1795731644080
+    },
+    {
+      "alias": "digitap-beta-fechado-20261116.vercel.app",
+      "deploymentId": "dpl_ErRgPFAbYcB3YRhjNgzg6RbLsmBS",
+      "url": "digitap-beta-fechado-20261116-b3uhymel9-digitap.vercel.app",
+      "createdAt": 1795650900252
+    },
+    {
+      "alias": "digitap-git-release-digitap-cons-03-digitap.vercel.app",
+      "deploymentId": "dpl_Dvvmr2SzaezxDJm8gpLgH2BH5WJ7",
+      "url": null,
+      "createdAt": 1795551377300
+    },
+    {
+      "alias": "digitap-git-docs-lic-01-publish-20261122-digitap.vercel.app",
+      "deploymentId": "dpl_EPFHM7tBpAz3uvweXFNmn8T3DDce",
+      "url": null,
+      "createdAt": 1795392382452
+    },
+    {
+      "alias": "digitap-git-docs-digitap-one-tap-memoria-20261122-digitap.vercel.app",
+      "deploymentId": "dpl_A1aASYqEL5CxhKgedeVkKSq7Lgzh",
+      "url": "digitap-by6nuomto-digitap.vercel.app",
+      "createdAt": 1795372995764
+    },
+    {
+      "alias": "digitap-git-test-digitap-gate-online-readonly-20261121-digitap.vercel.app",
+      "deploymentId": "dpl_DSoyMX9Z7LsQJ1zz5hroRcyWvzBs",
+      "url": null,
+      "createdAt": 1795356982480
+    },
+    {
+      "alias": "digitap-git-docs-rc2-consolidacao-2026-11-20-digitap.vercel.app",
+      "deploymentId": "dpl_FDQ55PmetrXLN4k6WZwNFXWPKmRx",
+      "url": null,
+      "createdAt": 1795200658800
+    },
+    {
+      "alias": "digitap-git-docs-investigacoes-horizonte-20261113-digitap.vercel.app",
+      "deploymentId": "dpl_8CGzspDGSWtMsFckrgwY8x5h5iof",
+      "url": null,
+      "createdAt": 1794612952345
+    },
+    {
+      "alias": "digitap.com.br",
+      "deploymentId": "dpl_xUzuiNBsPpNPJKtzQmBjk7CPUU26",
+      "url": "digitap-7tudzezo8-digitap.vercel.app",
+      "createdAt": 1794406570729
+    },
+    {
+      "alias": "www.digitap.com.br",
+      "deploymentId": "dpl_xUzuiNBsPpNPJKtzQmBjk7CPUU26",
+      "url": "digitap-7tudzezo8-digitap.vercel.app",
+      "createdAt": 1794406570313
+    },
+    {
+      "alias": "digitap-digitap.vercel.app",
+      "deploymentId": "dpl_CBSeqqMyzBB82Vo9DkToKFECrBri",
+      "url": "digitap-9sbecmfmp-digitap.vercel.app",
+      "createdAt": 1794404637454
+    },
+    {
+      "alias": "digitap-jade.vercel.app",
+      "deploymentId": "dpl_CBSeqqMyzBB82Vo9DkToKFECrBri",
+      "url": "digitap-9sbecmfmp-digitap.vercel.app",
+      "createdAt": 1794404637453
+    },
+    {
+      "alias": "digitap-git-main-digitap.vercel.app",
+      "deploymentId": "dpl_ovMkpued6TcgVR7ZSFGyLYeX7ohR",
+      "url": null,
+      "createdAt": 1794404590010
+    },
+    {
+      "alias": "cz-vnext-internal-online-habitat-v-git-aaf729-marcosmaiajr-8127.vercel.app",
+      "deploymentId": "dpl_HqTLJC5BRfVYd9SSWEBKWJXmsz3f",
+      "url": "cz-vnext-internal-online-habitat-v1-8ch0lz74t-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1791133806634
+    },
+    {
+      "alias": "celula-zero-git-reconcile-d060-genesis-ba373c-marcosmaiajr-8127.vercel.app",
+      "deploymentId": "dpl_9sveY8djAuZ1CYBNwNWxF8kDfyAt",
+      "url": "celula-zero-4hmsci42w-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1791133806620
+    },
+    {
+      "alias": "cz-vnext-internal-online-habitat-v-git-f72f40-marcosmaiajr-8127.vercel.app",
+      "deploymentId": "dpl_FoH74dMWkYVqXvfBmrUsRpgBcLKf",
+      "url": "cz-vnext-internal-online-habitat-v1-p1tqy5r0s-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1791113331975
+    }
+  ],
+  "pagination": {
+    "count": 20,
+    "next": 1791113331975,
+    "prev": 1798595829712
+  }
+}

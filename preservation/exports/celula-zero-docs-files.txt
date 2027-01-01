@@ -1,0 +1,7 @@
+README.md
+claims/README.md
+docs/architecture/BACKEND-SPEC-001-DRAFT.md
+docs/architecture/TECH-LANDSCAPE-WEB3-001-DRAFT.md
+graph/README.md
+rounds/R06/README.md
+rounds/R08/README.md

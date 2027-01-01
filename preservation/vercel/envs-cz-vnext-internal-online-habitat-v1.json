@@ -1,0 +1,48 @@
+{
+  "envs": [
+    {
+      "key": "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+      "target": [
+        "preview"
+      ],
+      "type": "encrypted",
+      "visibility": "config",
+      "createdAt": 1790790141482,
+      "updatedAt": 1790790141482,
+      "configurationId": null
+    },
+    {
+      "key": "NEXT_PUBLIC_SUPABASE_URL",
+      "target": [
+        "preview"
+      ],
+      "type": "encrypted",
+      "visibility": "config",
+      "createdAt": 1790790137290,
+      "updatedAt": 1790790137290,
+      "configurationId": null
+    },
+    {
+      "key": "CZ_HABITAT_MODE",
+      "target": [
+        "preview"
+      ],
+      "type": "encrypted",
+      "visibility": "config",
+      "createdAt": 1790790125869,
+      "updatedAt": 1790790125869,
+      "configurationId": null
+    },
+    {
+      "key": "CZ_FOUNDER_EMAIL",
+      "target": [
+        "preview"
+      ],
+      "type": "sensitive",
+      "visibility": "secret",
+      "createdAt": 1790790116696,
+      "updatedAt": 1790790116696,
+      "configurationId": null
+    }
+  ]
+}

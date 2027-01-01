@@ -1,0 +1,76 @@
+{
+  "deployments": [
+    {
+      "id": "dpl_7xTXiy9rP5m1REMEZRUSrNDZ2G7q",
+      "state": "CANCELED",
+      "url": "celula-zero-fax4kec7g-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1791136880476,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_9sveY8djAuZ1CYBNwNWxF8kDfyAt",
+      "state": "READY",
+      "url": "celula-zero-4hmsci42w-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1791133806312,
+      "target": null,
+      "alias": null
+    },
+    {
+      "id": "dpl_GpuG332A4uVL1WSTJYL6TLVcCJ8R",
+      "state": "READY",
+      "url": "celula-zero-59iepp4mv-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1791113331631,
+      "target": null,
+      "alias": null
+    },
+    {
+      "id": "dpl_9FyJnUAd1weZvY5deki9DA83TERR",
+      "state": "READY",
+      "url": "celula-zero-jnidl3l7a-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1791034424771,
+      "target": null,
+      "alias": null
+    },
+    {
+      "id": "dpl_9m4R5VBoMEaprUdvHjXDMqNqJaVf",
+      "state": "READY",
+      "url": "celula-zero-onkzaymb7-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1790868701871,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_ADtXTaFQ9ExZFwxhshdw19YMbajh",
+      "state": "READY",
+      "url": "celula-zero-m6g9mqejk-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1790866723714,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_DdTDBZNmB4ejger5ausWa68A2FJf",
+      "state": "READY",
+      "url": "celula-zero-okndcn8px-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1790864819662,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_GmZEf8nXpz4qh2FZSXFDLKoeK76z",
+      "state": "READY",
+      "url": "celula-zero-2vrxxc74s-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1790850945128,
+      "target": null,
+      "alias": null
+    },
+    {
+      "id": "dpl_9RbK6w3hf2kh8XyyTUyL4PnAVBAy",
+      "state": "READY",
+      "url": "celula-zero-lg8jbpd63-marcosmaiajr-8127.vercel.app",
+      "createdAt": 1790790600820,
+      "target": null,
+      "alias": null
+    }
+  ]
+}

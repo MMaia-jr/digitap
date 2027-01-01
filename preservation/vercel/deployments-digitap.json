@@ -1,0 +1,76 @@
+{
+  "deployments": [
+    {
+      "id": "dpl_B5UhQKqYFkChQHSPFvMQvKtt7UQX",
+      "state": "READY",
+      "url": "digitap-fykbb1kzv-digitap.vercel.app",
+      "createdAt": 1796846370585,
+      "target": null,
+      "alias": null
+    },
+    {
+      "id": "dpl_956M5T7ZRpXyN4VoDS8HDVCu9VAL",
+      "state": "ERROR",
+      "url": "digitap-84q6j4yv3-digitap.vercel.app",
+      "createdAt": 1796845541067,
+      "target": null,
+      "alias": null
+    },
+    {
+      "id": "dpl_EUa1fcM1bLEGJxPEFjMvLq1xvLNx",
+      "state": "READY",
+      "url": "digitap-fgzqp9lyn-digitap.vercel.app",
+      "createdAt": 1796237637357,
+      "target": null,
+      "alias": null
+    },
+    {
+      "id": "dpl_CwQxbRLrgwUBHgsd8THWczM84jsz",
+      "state": "READY",
+      "url": "digitap-4dwofdgsg-digitap.vercel.app",
+      "createdAt": 1796236367677,
+      "target": null,
+      "alias": null
+    },
+    {
+      "id": "dpl_xUzuiNBsPpNPJKtzQmBjk7CPUU26",
+      "state": "READY",
+      "url": "digitap-7tudzezo8-digitap.vercel.app",
+      "createdAt": 1796019367611,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_5tcw5TU56F7xyTJiB6PfaMCaeNq5",
+      "state": "READY",
+      "url": "digitap-rck78zlx5-digitap.vercel.app",
+      "createdAt": 1796007566343,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_5XYJAV7YTWzhtGM1yPDQKikun67N",
+      "state": "READY",
+      "url": "digitap-q0jje54fi-digitap.vercel.app",
+      "createdAt": 1795927996043,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_CBSeqqMyzBB82Vo9DkToKFECrBri",
+      "state": "READY",
+      "url": "digitap-9sbecmfmp-digitap.vercel.app",
+      "createdAt": 1795616152495,
+      "target": "production",
+      "alias": null
+    },
+    {
+      "id": "dpl_A1aASYqEL5CxhKgedeVkKSq7Lgzh",
+      "state": "READY",
+      "url": "digitap-by6nuomto-digitap.vercel.app",
+      "createdAt": 1795372995494,
+      "target": null,
+      "alias": null
+    }
+  ]
+}
