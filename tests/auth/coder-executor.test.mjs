@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { linkSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { acknowledgeRevertedBuild, copyAuthorizedPng, runCoderAttempt, validateCoderPrepared }
+import { acknowledgeRevertedBuild, copyAuthorizedPng, preflightCoder, runCoderAttempt, validateCoderPrepared }
   from '../../operations/private-community/coder-executor.mjs';
 import { claimPreparationBudget, preparationFingerprint } from '../../operations/private-community/coop-dd01-tick.mjs';
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
@@ -95,6 +95,15 @@ function fixture({ claim = true, png = false } = {}) {
 }
 test.after(() => roots.filter(root => !preserved.has(root))
   .forEach(root => rmSync(root, { recursive: true, force: true })));
+
+test('the DigItap logo cannot be approved by a fixture build', () => {
+  const f = fixture({ png: true, claim: false });
+  const target = 'public/branding/digitap-horizontal-approved.png';
+  const coder = JSON.parse(readFileSync(f.config.coderConfigPath, 'utf8'));
+  writeFileSync(f.config.coderConfigPath, JSON.stringify({ ...coder, allowedPaths: [target] }));
+  f.receipt.request.text = `PNG ${target} ${coder.expectedSha256} ${coder.baseCommit}`;
+  assert.throws(() => preflightCoder(f.config, f.receipt, f.intent), /CODER_TASK_SCOPE/);
+});
 
 test('PNG binds the HTTPS request and recovers the built commit without inference', () => {
   const f = fixture({ png: true });

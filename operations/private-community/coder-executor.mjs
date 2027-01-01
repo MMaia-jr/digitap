@@ -12,6 +12,8 @@ const need = (value, code) => { if (!value) throw Error(code); };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const sha = value => createHash('sha256').update(value).digest('hex');
 const model = 'qwen2.5-coder:3b';
+const logoPath = 'public/branding/digitap-horizontal-approved.png';
+const nextCli = 'node_modules/next/dist/bin/next';
 const run = (command, args, options = {}) => spawnSync(command, args, {
   encoding: 'utf8', maxBuffer: 1024 * 1024, timeout: 30000, ...options,
 });
@@ -159,7 +161,10 @@ export function preflightCoder(config, receipt, intent) {
     Array.isArray(coder.buildCommand) && coder.buildCommand.length > 0 &&
     coder.buildCommand.every(x => typeof x === 'string' && x.length <= 120) &&
     realpathSync(coder.buildCommand[0]) === realpathSync(process.execPath) &&
-    coder.buildCommand.length === 2 && scopePath(coder.buildCommand[1]) &&
+    (coder.allowedPaths.includes(logoPath)
+      ? png && coder.buildCommand.length === 4 && coder.buildCommand[1] === nextCli &&
+        coder.buildCommand[2] === 'build' && coder.buildCommand[3] === '--webpack'
+      : coder.buildCommand.length === 2 && scopePath(coder.buildCommand[1])) &&
     !coder.allowedPaths.includes(coder.buildCommand[1]) &&
     typeof receipt.request.text === 'string' && receipt.request.text.length <= 1800,
   'CODER_TASK_SCOPE');
@@ -172,8 +177,17 @@ export function preflightCoder(config, receipt, intent) {
       !lstatSync(candidate).isSymbolicLink() &&
       realpathSync(candidate).startsWith(repo + sep), 'CODER_PATH_SCOPE');
   }
-  need(gitOutput(repo, ['ls-files', '--error-unmatch', '--', coder.buildCommand[1]]) ===
-    coder.buildCommand[1], 'CODER_BUILD_SCOPE');
+  if (coder.allowedPaths.includes(logoPath)) {
+    const lock = JSON.parse(readFileSync(join(repo, 'package-lock.json'), 'utf8'));
+    const modules = join(repo, 'node_modules');
+    need(realpathSync(modules) === modules &&
+      realpathSync(join(repo, nextCli)).startsWith(modules + sep) &&
+      JSON.parse(readFileSync(join(modules, 'next/package.json'), 'utf8')).version ===
+        lock.packages?.['node_modules/next']?.version, 'LOGO_BUILD_DEPENDENCIES');
+  } else {
+    need(gitOutput(repo, ['ls-files', '--error-unmatch', '--', coder.buildCommand[1]]) ===
+      coder.buildCommand[1], 'CODER_BUILD_SCOPE');
+  }
   if (png) {
     const target = coder.allowedPaths[0];
     need(coder.allowedPaths.length === 1 && target.endsWith('.png') &&
@@ -311,11 +325,20 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
       stderrBytes: Buffer.byteLength(edited.stderr ?? ''), changedPaths: changed }));
     need(changed.length > 0, 'CODER_NO_EDIT');
     need(changed.every(path => coder.allowedPaths.includes(path)), 'CODER_DIFF_SCOPE');
+    const logo = changed.includes(logoPath);
+    if (logo) {
+      // Clone the installed dependencies into the isolated attempt. Do not install
+      // packages or grant the build access to the operator's checkout.
+      const modules = run('/bin/cp', ['-cR', join(config.repoDir, 'node_modules'),
+        join(worktree, 'node_modules')], { timeout: 30000 });
+      need(modules.status === 0 && !modules.error, 'LOGO_BUILD_DEPENDENCIES');
+    }
     const build = run('/usr/bin/sandbox-exec',
       ['-p', buildJailProfile(root, worktree, coder.buildCommand[0]),
         ...coder.buildCommand], {
-        cwd: worktree, env: safeEnv(home), timeout: coder.buildTimeoutMs ?? 120000 });
-    need(!build.error && build.status === 0, 'CODER_BUILD_FAILED');
+        cwd: worktree, env: { ...safeEnv(home), NEXT_TELEMETRY_DISABLED: '1', ...(logo ? { DIGITAP_MVP01: '1' } : {}) }, timeout: coder.buildTimeoutMs ?? 120000 });
+    need(!build.error && build.status === 0 &&
+      (!logo || existsSync(join(worktree, '.next-mvp01/BUILD_ID'))), 'CODER_BUILD_FAILED');
     need(changedPaths(worktree).every(path => coder.allowedPaths.includes(path)),
       'CODER_DIFF_SCOPE');
     if (executor === 'PNG') {
