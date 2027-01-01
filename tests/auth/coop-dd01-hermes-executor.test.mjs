@@ -200,6 +200,8 @@ test('preflight uses the configured home root, profile and execution environment
   try {
     const result = preflightHermesIsolation(auth);
     assert.equal(result.cliHelpVerified, true);
+    assert.equal(result.containmentQualified, true);
+    assert.equal(result.inferenceProven, false);
     assert.equal(result.gatewayRouteVerified, false);
     assert.equal(result.homeRootSha256, hash(realpathSync(auth.homeRoot)));
     assert.equal(result.profileConfigSha256, hash(profile));
