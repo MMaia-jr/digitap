@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digitap — Você está construindo alguma coisa?</title>
+<meta name="description" content="Digitap em beta fechado, só whitelist, com Demo da equipe usando a própria Beta. Esta página não coleta nada.">
+<style>
+:root{--bg:#07110d;--panel:#0d1d16;--ink:#eafff2;--mut:#a9cbb6;--acc:#37e08b;--acc2:#ffd166;--line:#1e4633}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+section{min-height:100svh;padding:28px 20px 96px;display:flex;flex-direction:column;justify-content:center;max-width:720px;margin:auto}
+h1{font-size:clamp(32px,9vw,54px);line-height:1.05;margin:.4em 0}
+h2{font-size:clamp(26px,7vw,38px);line-height:1.15;margin:.3em 0}
+p{color:var(--mut)}strong{color:var(--ink)}
+.selo{display:inline-block;border:1px solid var(--acc2);color:var(--acc2);border-radius:999px;padding:6px 12px;font-size:13px;letter-spacing:.06em}
+.btn{display:block;text-align:center;background:var(--acc);color:#04120a;font-weight:800;text-decoration:none;border-radius:16px;padding:18px;min-height:56px;margin-top:22px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+pre{overflow:hidden;color:var(--acc);font-size:clamp(9px,2.6vw,13px);line-height:1.25;margin:18px 0;white-space:pre}
+.river{animation:flow 3s linear infinite}
+@keyframes flow{from{transform:translateX(0)}to{transform:translateX(-18px)}}
+.cursor{animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.bob{animation:bob 2.2s ease-in-out infinite;display:inline-block}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}
+.card small{color:var(--acc2);letter-spacing:.05em}
+.grid{display:grid;gap:12px}
+.choice{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:16px;padding:20px;text-align:left;font:inherit;font-weight:700;min-height:56px;cursor:pointer}
+.choice[aria-pressed="true"]{border-color:var(--acc);outline:2px solid var(--acc)}
+footer{position:fixed;left:0;right:0;bottom:0;background:rgba(7,17,13,.96);border-top:1px solid var(--line);padding:12px 16px;font-size:14px;text-align:center;color:var(--mut)}
+footer a{color:var(--acc)}
+.check li{margin:.55em 0;color:var(--mut)}
+.fail{border:1px solid #ff7a7a;color:#ffd7d7;border-radius:16px;padding:16px}
+.num{color:var(--acc);font-size:13px;letter-spacing:.12em}
+</style>
+</head>
+<body>
+
+<section id="inicio">
+<span class="num mono">1/6 · ITAPERUNA/RJ</span>
+<pre aria-label="Território de Itaperuna em ASCII: Igreja Matriz São José do Avahy, Cristo do Morro do Castelo e Rio Muriaé">        +
+       /|\        Cristo do
+      /_|_\       Morro do Castelo
+   __/  |  \__
+  |  Matriz   |      ___
+  | São José  |     |   |
+  | do Avahy  |     |___|
+  |___________|    __| |__
+<span class="river"> ~ ~ ~ Rio Muriaé ~ ~ ~ ~ ~ ~ ~</span>
+<span class="river">  ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~</span></pre>
+<span class="selo mono">BETA FECHADO · SÓ WHITELIST · DEMO DA EQUIPE</span>
+<h1>Você está construindo alguma coisa?</h1>
+<p>Não conhece o <strong>Digitap</strong> (di-gi-TÁP)? Tudo bem, começa aqui: gente de Itaperuna se conectando para realizar junto — pensar global, agir local. Quem precisa encontra quem pode ajudar, e o combinado fica guardado, com dono e regra.</p>
+<p><span class="bob mono">[ TxAI ]</span> O TxAI — pronuncia <strong>“Tchai”</strong> — escuta o que você quer construir e ajuda a compor com quem tem a capacidade que falta.<span class="cursor">▌</span></p>
+<a class="btn" href="#demo">Quero ver funcionando ↓</a>
+<p><small>Sem cadastro. Sem deixar dado. Só olhar a Demo.</small></p>
+</section>
+
+<section id="porta">
+<span class="num mono">2/6 · A PORTA</span>
+<h2>O que você quer realizar?</h2>
+<p>Toque numa opção só para ver o caminho. <strong>Nada é coletado nesta página</strong> — sem campo, sem envio, sem lista fingida.</p>
+<div class="grid" role="group" aria-label="Escolha o que você está construindo">
+<button class="choice" aria-pressed="false">Tenho uma ideia e só tenho o celular</button>
+<button class="choice" aria-pressed="false">Já estou construindo e travei numa parte</button>
+<button class="choice" aria-pressed="false">Sou autônomo/MEI e preciso de presença digital</button>
+<button class="choice" aria-pressed="false">Somos empresa, coletivo ou movimento</button>
+</div>
+<p id="resposta" aria-live="polite">A entrada ainda é fechada. Por enquanto, a prova é a Demo aqui embaixo — não uma promessa.</p>
+<a class="btn ghost" href="#demo">Ver a Demo da equipe ↓</a>
+</section>
+
+<section id="demo">
+<span class="num mono">3/6 · DEMO = DOGFOODING</span>
+<h2>A gente usando a própria Beta para fazer esta página</h2>
+<p>Não é vitrine nem cliente inventado: é a equipe provando em si mesma antes de convidar você. O que funciona, você vê funcionando. O que ainda não funciona, a gente diz.</p>
+<div class="card"><small class="mono">DEMO — USO DA EQUIPE · PERFIL / NECESSIDADE</small>
+<p><strong>Equipe Digitap precisa da página whitelist com Demo.</strong><br>Quem pediu: equipe · Quem vê: só equipe e founder · Próximo passo: compor capacidades.</p></div>
+<div class="card"><small class="mono">DEMO — CAPACIDADE COMPONDO</small>
+<p>Produto desenha o fluxo · Design monta a página · Dev sênior/Codex colocam a Demo em pé · Revisão de quem não produziu confere. Cada contribuição com autoria e consentimento revogável.</p></div>
+<div class="card"><small class="mono">DEMO — PERGUNTA</small>
+<p><strong>“A página abre só whitelist, sem coleta pública?”</strong><br>Quem responde: o founder · Quem vê a resposta: a equipe · Estado visível, sem prazo inventado.</p></div>
+<div class="card"><small class="mono">DEMO — CARTÃO / MEMÓRIA</small>
+<p>Resultado em prévia + contribuições com autoria + revisão independente + memória recuperável de como foi feito. Sem memória, não há prova — e não aprova.</p></div>
+<p><strong>Limite honesto:</strong> dogfooding prova que a gente aguenta usar o que faz. Não prova usuário externo, não é validação de mercado e ainda não é produto aberto.</p>
+</section>
+
+<section id="whitelist">
+<span class="num mono">4/6 · WHITELIST FECHADA</span>
+<h2>Entrada fechada, por enquanto — sem escassez falsa</h2>
+<p>A whitelist existe por limite real de capacidade: revisão humana, privacidade em exame e acompanhamento de quem entra. Não é “últimas vagas”, não tem contagem regressiva e ninguém fura fila pagando.</p>
+<div class="card"><p><strong>Quem convida:</strong> pessoa nomeada da equipe, com critério escrito antes de qualquer pedido de dado.</p>
+<p><strong>O que acontece depois:</strong> quem entra sabe antes quem pode ver o quê, qual é o próximo passo e quem responde.</p>
+<p><strong>Como sair:</strong> sair é direito, sem retaliação e sem ficar preso — com o destino dos dados dito na entrada, não escondido na saída.</p></div>
+<p><strong>Esta página não coleta nada.</strong> Sem cadastro aberto, sem fila, sem data prometida e sem promessa de acesso.</p>
+</section>
+
+<section id="territorio">
+<span class="num mono">5/6 · TERRITÓRIO</span>
+<h2>Primeira prova: Itaperuna</h2>
+<pre aria-hidden="true">  Matriz São José do Avahy
+        /\
+       /  \        Cristo
+  ____/____\____   do Castelo
+<span class="river"> ~ ~ Rio Muriaé correndo ~ ~ ~</span></pre>
+<p>A meta é <strong>100 realizações em Itaperuna</strong>, com vínculo mantido e saída sem retaliação — meta ainda não alcançada, dita como meta. Se trocar Itaperuna por qualquer cidade e nada mudar, esta página reprovou.</p>
+<p>Receita, quando existir, sem vender alma: assinatura cooperativa, taxa transparente por realização e B2B. Nunca dado, nunca prioridade afetiva.</p>
+<a class="btn" href="#demo">Quero ver funcionando</a>
+<a class="btn ghost" href="#inicio">Só quero rever a proposta</a>
+</section>
+
+<section id="checklist">
+<span class="num mono">6/6 · CHECKLIST VISÍVEL</span>
+<h2>Antes de ir ao ar, isto precisa passar na tela</h2>
+<ul class="check">
+<li>☐ Em 5 segundos, sem rolar: onde é (Itaperuna reconhecível), o que é (beta fechado, whitelist + Demo) e qual o próximo toque.</li>
+<li>☐ Demo com selo, fonte “equipe” e tarefa real — nada de mockup fingindo cliente.</li>
+<li>☐ Quem responde, quem vê, próximo passo e como sair visíveis sem caçar em menu.</li>
+<li>☐ Nenhum botão coleta ou finge enviar; nenhum dado pedido sem destino, dono e caminho de exclusão.</li>
+<li>☐ Personagem animado e território ASCII reconhecível — parado ou genérico não passa.</li>
+<li>☐ Founder abre no celular, sem explicação, e em menos de 3 minutos diz necessidade, autores, pergunta pendente, quem vê, como sai e onde reabre a memória.</li>
+</ul>
+<div class="fail"><strong>Reprova sozinho se:</strong> afirmar produto pronto, acesso garantido, data, preço ou resultado não demonstrado; “privado” sem dizer quem vê; escassez sem capacidade comprovada; ou precisar de explicação verbal para entender a Demo.</div>
+<p>Proposta para julgamento do founder. Nada publicado, nenhum deploy, nenhuma coleta sem sim específico no item exato.</p>
+</section>
+
+<footer>Quem responde: <strong>a gente, equipe Digitap</strong> · <a href="#whitelist">Como sair</a> · Beta fechado · Esta página não coleta nada</footer>
+
+<script>
+document.querySelectorAll('.choice').forEach(function(b){
+ b.addEventListener('click',function(){
+  document.querySelectorAll('.choice').forEach(function(x){x.setAttribute('aria-pressed','false')});
+  b.setAttribute('aria-pressed','true');
+  document.getElementById('resposta').textContent='Entendido: “'+b.textContent+'”. Nada foi guardado. A entrada segue fechada — veja a Demo da equipe usando a Beta.';
+ });
+});
+</script>
+</body>
+</html>
