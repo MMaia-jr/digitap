@@ -6,6 +6,7 @@ create table digitap_beta.logo_request_attachment (
   png bytea not null check (octet_length(png) between 46 and 786432),
   sha256 text not null check (sha256 ~ '^[0-9a-f]{64}$'),
   base_commit text not null check (base_commit ~ '^[0-9a-f]{40}$'),
+  build_evidence jsonb,
   commit_object bytea check (octet_length(commit_object) between 1 and 4096),
   review text check (review in ('approved','rejected')),
   reviewed_commit text check (reviewed_commit ~ '^[a-f0-9]{40}$'),

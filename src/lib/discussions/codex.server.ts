@@ -49,7 +49,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     const listing=action==='pngList', finish=action==='pngFinish';
     const carriesObject=finish&&Object.hasOwn(op,'commitObject');
     const keys=listing?'action':finish
-      ? carriesObject?'action,attempt,baseCommit,commit,commitObject,sha256':'action,attempt,baseCommit,commit,sha256'
+      ? carriesObject?'action,attempt,baseCommit,buildEvidence,commit,commitObject,sha256':'action,attempt,baseCommit,commit,sha256'
       :'action,attempt,baseCommit,sha256';
     if(process.env.DIGITAP_ALE_LOGO!=='enabled'||!scope.expectedMandate||
       !['pngList','pngReserve','pngFetch','pngFinish','pngRecover'].includes(action)||
@@ -59,8 +59,14 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
         typeof op.sha256!=='string'||!/^[a-f0-9]{64}$/.test(op.sha256)))||
       (finish&&(typeof op.commit!=='string'||!/^[a-f0-9]{40}$/.test(op.commit))))throw denied();
     let object:Buffer|null=null;
+    let proof:string|null=null;
     if(carriesObject){
       if(typeof op.commitObject!=='string'||op.commitObject.length>5500)throw denied();
+      const evidence=record(op.buildEvidence);
+      if(Object.keys(evidence).sort().join(',')!=='buildIdSha256,runId'||
+        typeof evidence.runId!=='string'||!/^[0-9]{1,24}$/.test(evidence.runId)||
+        typeof evidence.buildIdSha256!=='string'||!/^[a-f0-9]{64}$/.test(evidence.buildIdSha256))throw denied();
+      proof=JSON.stringify(evidence);
       object=Buffer.from(op.commitObject,'base64');
       const headers=object.toString('utf8').split('\n\n',1)[0].split('\n');
       if(object.length>4096||object.toString('base64')!==op.commitObject||
@@ -73,10 +79,10 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       await db.query("select set_config('digitap.coop.digest',$1,true)",
         [createHash('sha256').update(token).digest('hex')]);
       const {rows:[row]}=await db.query<{result:Record<string,unknown>|null}>(`
-        select digitap_beta.logo_daily_operation($1,$2,$3,$4,$5,$6,$7,$8) as result
-        from digitap_beta.daily_scope() s where s.id=$1 and s.group_id=$9 and s.activity_id=$10`,
+        select digitap_beta.logo_daily_operation($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb) as result
+        from digitap_beta.daily_scope() s where s.id=$1 and s.group_id=$10 and s.activity_id=$11`,
         [scope.expectedMandate,scope.sourceId,action,op.attempt??null,op.baseCommit??null,
-          op.commit??null,op.sha256??null,object,scope.groupId,scope.activityId]);
+          op.commit??null,op.sha256??null,object,proof,scope.groupId,scope.activityId]);
       if(!row?.result)throw denied();
       return row.result;
     });

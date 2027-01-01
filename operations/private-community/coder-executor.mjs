@@ -368,6 +368,11 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
     }
     need(!build.error && build.status === 0 &&
       (!logo || existsSync(join(worktree, '.next-mvp01/BUILD_ID'))), 'CODER_BUILD_FAILED');
+    const buildEvidence = hosted ? {
+      runId: process.env.GITHUB_RUN_ID,
+      buildIdSha256: sha(readFileSync(join(worktree, '.next-mvp01/BUILD_ID'))),
+    } : null;
+    if (hosted) need(/^[0-9]{1,24}$/.test(buildEvidence.runId ?? ''), 'PNG_BUILD_RUN_ID');
     if (logo) rmSync(join(worktree, '.next-mvp01'), { recursive: true });
     need(changedPaths(worktree).every(path => coder.allowedPaths.includes(path)),
       'CODER_DIFF_SCOPE');
@@ -389,13 +394,13 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
       'CODER_REF_UNCERTAIN');
     const result = { text: `Executor local ${executor} concluiu alteração em ${changed.join(', ')}; build aprovado; commit ${commitSha}.`,
       commit: commitSha, changedPaths: changed, executor, model: usedModel,
-      source: intent.source, attemptId, technical };
+      source: intent.source, attemptId, technical, buildEvidence };
     writeFileSync(join(slot, 'coder-result.json'), JSON.stringify(result),
       { flag: 'wx', mode: 0o600 });
     writeFileSync(join(slot, 'prepared.json'), JSON.stringify({
       source: intent.source, activityId: config.activityId, mandateId: config.mandateId,
       participantId: config.participantId, attemptId, authorizationId: claim.authorizationId,
-      text: result.text, commit: commitSha, executor, model: usedModel,
+      text: result.text, commit: commitSha, executor, model: usedModel, buildEvidence,
     }), { flag: 'wx', mode: 0o600 });
     writeFileSync(observationPath, JSON.stringify({ ...observation, status: 'COMMITTED', commit: commitSha }));
     return result;
