@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { ActivityError } from '../../../lib/activities/domain';
-import { requestLogoProposal } from '../../../lib/discussions/coop-browser-admission.server';
+import { logoProposalAuthority, requestLogoProposal } from '../../../lib/discussions/coop-browser-admission.server';
 
 async function submit(form: FormData) {
   'use server';
@@ -10,8 +10,19 @@ async function submit(form: FormData) {
   redirect('/admin/atividades?logo='+status);
 }
 
-export function LogoRequest({status}:{status?:string}) {
+async function authorize(form: FormData) {
+  'use server';
+  let status = 'authorized';
+  try { await logoProposalAuthority(String(form.get('source'))); }
+  catch { status = 'authorization-unavailable'; }
+  redirect('/admin/atividades?logo='+status);
+}
+
+export async function LogoRequest({status}:{status?:string}) {
   if(process.env.DIGITAP_ALE_LOGO!=='enabled')return null;
+  let rows;
+  try { rows=await logoProposalAuthority(); }
+  catch { return <p>Solicitações de logo indisponíveis neste ambiente.</p>; }
   return <section>
     <h2>Propor uma troca de logo</h2>
     {status==='received'&&<p role="status">Solicitação e imagem guardadas na atividade. A execução depende da autorização da operação.</p>}
@@ -22,5 +33,12 @@ export function LogoRequest({status}:{status?:string}) {
       <label>Imagem PNG<input type="file" name="png" accept="image/png" required /></label>
       <button type="submit">Registrar solicitação</button>
     </form>
+    {status==='authorized'&&<p role="status">Execução PNG autorizada para o participante elegível.</p>}
+    {status==='authorization-unavailable'&&<p role="alert">Não há um executor PNG com mandato vigente ou a solicitação já recebeu uma decisão.</p>}
+    {rows.map(row=><form key={row.source} action={authorize}>
+      <p>{row.intent}</p>
+      <input type="hidden" name="source" value={row.source}/>
+      {row.authorized?<p>Autorização registrada</p>:<button type="submit">Autorizar preparação do logo</button>}
+    </form>)}
   </section>;
 }

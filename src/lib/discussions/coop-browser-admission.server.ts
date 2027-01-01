@@ -718,7 +718,7 @@ export async function localAnswers(decision?: {
         and r.declaration->>'provider'='llama-uds' and r.declaration->>'model'='qwen2.5-coder-3b'
         and m.finalidade='responder' and m.grupo_id=r.group_id and v.revogado_em is null
         and m.revogado_em is null and least(m.expira_em,r.decided_at+interval '24 hours')>clock_timestamp()
-        and c.criado_em>=r.decided_at and c.coop_source_id is null and c.mandato_codex_id is distinct from m.id
+        and c.tipo='comentario' and c.criado_em>=r.decided_at and c.coop_source_id is null and c.mandato_codex_id is distinct from m.id
         and (g.id is null or g.mandate_id=r.mandate_id)
       order by c.criado_em,c.id for share of r,m,v,c`,[scope.groupId,scope.activityId]);
     if(!decision)return rows.map(row=>({...row,hash:digest(row.body)}));
@@ -762,5 +762,46 @@ export async function requestLogoProposal(form: FormData) {
       (source_id,activity_id,owner_id,png,sha256,base_commit) values($1,$2,$3,$4,$5,$6)`,
       [source.id,scope.activityId,actor,png,hash,base]);
     return source.id;
+  });
+}
+
+/** Only the activity owner may bind a stored PNG to a claimed PNG executor. */
+export async function logoProposalAuthority(source?: string) {
+  const scope=activityResumeScope();
+  if(process.env.DIGITAP_ALE_LOGO!=='enabled'||!scope||(source!==undefined&&!uuid(source)))throw unavailable();
+  const actor=await owner();
+  return withTransaction(async sql=>{
+    await checkedOwner(sql,scope,actor);
+    if(source){
+      const result=await sql.query(`insert into digitap_beta.ale_local_response
+        (mandate_id,participant_id,source_id,activity_id,group_id,owner_id,source_sha,base_commit,executor,expires_at)
+        select m.id,r.participant_id,a.source_id,a.activity_id,c.grupo_id,a.owner_id,
+          a.sha256,a.base_commit,'png',least(m.expira_em,r.decided_at+interval '24 hours')
+        from digitap_beta.logo_request_attachment a
+        join public.comentarios_grupo_privado c on c.id=a.source_id and c.atividade_id=a.activity_id
+        join digitap_beta.coop_browser_requests r on r.activity_id=a.activity_id and r.group_id=c.grupo_id
+        join public.mandatos_codex_grupo m on m.id=r.mandate_id and m.grupo_id=r.group_id
+        join public.vinculos_clientes_coop v on v.id=r.binding_id and v.id=m.vinculo_cliente
+        where a.source_id=$1 and a.owner_id=$2 and a.activity_id=$3 and c.grupo_id=$4
+          and c.tipo='decisao' and r.agent='declarado' and m.agente=r.agent
+          and r.status='approved' and r.claimed_at is not null
+          and r.approved_minutes=1440 and r.participant_id is not null
+          and r.declaration->>'provider'='digitap-png'
+          and m.finalidade='responder' and m.revogado_em is null and v.revogado_em is null
+          and least(m.expira_em,r.decided_at+interval '24 hours')>clock_timestamp()+interval '150 seconds'
+          and c.criado_em>=r.decided_at
+        order by r.decided_at desc,r.id limit 1
+        on conflict (source_id) do nothing`,[source,actor,scope.activityId,scope.groupId]);
+      if(result.rowCount!==1)throw conflict();
+      return [];
+    }
+    const {rows}=await sql.query<{source:string;intent:string;authorized:boolean}>(`
+      select a.source_id as source,c.texto as intent,g.id is not null as authorized
+      from digitap_beta.logo_request_attachment a
+      join public.comentarios_grupo_privado c on c.id=a.source_id and c.atividade_id=a.activity_id
+      left join digitap_beta.ale_local_response g on g.source_id=a.source_id and g.executor='png'
+      where a.owner_id=$1 and a.activity_id=$2 and c.grupo_id=$3
+      order by c.criado_em desc limit 20`,[actor,scope.activityId,scope.groupId]);
+    return rows;
   });
 }

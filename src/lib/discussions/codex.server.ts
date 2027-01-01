@@ -180,7 +180,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     if(mandate.agent==='declarado'&&process.env.DIGITAP_ALE_LOCAL_RESPONSE==='enabled'){
       const {rows:[decision]}=await db.query<{valid:boolean}>(`select (revoked_at is null
         and expires_at>clock_timestamp() and attempt_id=$5::uuid
-        and source_sha=$3 and base_commit=$4) as valid from digitap_beta.ale_local_response
+        and source_sha=$3 and base_commit=$4 and executor='llama-uds') as valid from digitap_beta.ale_local_response
         where mandate_id=$1 and source_id=$2`,[mandate.id,source.id,
           createHash('sha256').update(source.text).digest('hex'),operation.commit,aleAttempt??null]);
       if((aleAttempt&&!decision)||(decision&&!decision.valid))throw denied();
