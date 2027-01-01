@@ -1,9 +1,13 @@
-import { logoProposalPng } from '../../../../../lib/discussions/coop-browser-admission.server';
+import { logoProposalPng, recoverLogoCommitObject } from '../../../../../lib/discussions/coop-browser-admission.server';
 import { privateHeaders } from '../../../../../lib/auth/http.server';
 
 export async function GET(request: Request) {
   try {
-    const bytes = await logoProposalPng(new URL(request.url).searchParams.get('source') ?? '');
+    const params = new URL(request.url).searchParams;
+    const source = params.get('source') ?? '';
+    if (params.get('format') === 'commit')
+      return Response.json(await recoverLogoCommitObject(source), { headers: privateHeaders });
+    const bytes = await logoProposalPng(source);
     return new Response(new Uint8Array(bytes), { headers: {
       ...privateHeaders, 'Content-Type': 'image/png', 'X-Content-Type-Options': 'nosniff',
     } });

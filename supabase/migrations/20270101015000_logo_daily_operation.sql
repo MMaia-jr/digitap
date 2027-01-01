@@ -1,6 +1,6 @@
 begin;
 create function digitap_beta.logo_daily_operation(expected uuid, source uuid, action text,
-  attempt uuid, base text, produced text, image_hash text)
+  attempt uuid, base text, produced text, image_hash text, git_object bytea default null)
 returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
 declare s record; g record; answer record; new_id uuid; receipt_text text;
 begin
@@ -53,6 +53,11 @@ begin
       from digitap_beta.logo_request_attachment where source_id=source);
   end if;
   if produced is null or produced !~ '^[0-9a-f]{40}$' or produced=base then return null; end if;
+  if git_object is not null then
+    update digitap_beta.logo_request_attachment set commit_object=git_object
+      where source_id=source and commit_object is null;
+    if not found then return null; end if;
+  end if;
   receipt_text := 'Proposta de logo PNG. Build informado pelo executor: PASS. Base '||base||
     '. Commit produzido '||produced||'. SHA-256 da imagem '||image_hash||'.';
   insert into public.comentarios_grupo_privado
@@ -62,6 +67,6 @@ begin
   return jsonb_build_object('status','CONFIRMADA','entryId',new_id,'commit',produced,'baseCommit',base);
 end;
 $$;
-revoke all on function digitap_beta.logo_daily_operation(uuid,uuid,text,uuid,text,text,text) from public,anon,authenticated,service_role;
-grant execute on function digitap_beta.logo_daily_operation(uuid,uuid,text,uuid,text,text,text) to digitap_beta_coop;
+revoke all on function digitap_beta.logo_daily_operation(uuid,uuid,text,uuid,text,text,text,bytea) from public,anon,authenticated,service_role;
+grant execute on function digitap_beta.logo_daily_operation(uuid,uuid,text,uuid,text,text,text,bytea) to digitap_beta_coop;
 commit;

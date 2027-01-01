@@ -1,5 +1,6 @@
 /** One bounded tick of the historical vigia → ALE → Codex dispatch contract. */
 import { existsSync, lstatSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -371,8 +372,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 // The server owns eligibility and the reservation. Local intent is durable
 // before the first write so an interrupted request is never silently retried.
 export async function dispatchDailyPng(dir, { config, daily, client, attemptId, discoverOnly = false, recoveryOnly = false }) {
+  const hosted = config.hostedPng === true && process.platform === 'linux' &&
+    process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' &&
+    process.env.DIGITAP_HOSTED_RUNNER === '1' && process.env.GITHUB_REPOSITORY === 'MMaia-jr/digitap' &&
+    uuid.test(config.allowedSourceId) && daily.origin === process.env.DIGITAP_PNG_HOSTED_ORIGIN &&
+    /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(daily.origin) && daily.origin !== origin;
   need(config.executorKind === 'PNGDaily' && daily.operationAuthority === 'ale-png-v1' &&
-    config.clientOrigin === daily.origin && /^https:\/\/127\.0\.0\.1:[0-9]+$/.test(daily.origin) && daily.agent === 'declarado' &&
+    config.clientOrigin === daily.origin && (hosted || (!config.hostedPng && /^https:\/\/127\.0\.0\.1:[0-9]+$/.test(daily.origin))) && daily.agent === 'declarado' &&
     daily.purpose === 'responder' && daily.externalInferenceAuthorized === false &&
     !daily.inferenceMode && !daily.model && config.declaration?.provider === 'digitap-png' &&
     uuid.test(attemptId) && uuid.test(daily.participantId) &&
@@ -387,7 +393,8 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
     const current = state.pngDaily;
     const call = (action, task, commit) => client.authority(task ?
       { action, attempt: task.attemptId, baseCommit: task.baseCommit, sha256: task.sha256,
-        ...(commit ? { commit } : {}) } : { action }, task?.source, daily.mandateId);
+        ...(commit ? { commit, ...(hosted ? { commitObject: execFileSync('/usr/bin/git',
+          ['-C',config.repoDir,'cat-file','commit',commit],{maxBuffer:4096}).toString('base64') } : {}) } : {}) } : { action }, task?.source, daily.mandateId);
     const confirm = (reply, task) => {
       need(reply.status === 'CONFIRMADA' && uuid.test(reply.entryId) &&
         reply.commit === task.commit && reply.baseCommit === task.baseCommit, 'PNG_RECEIPT_MISMATCH');
@@ -442,7 +449,7 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
       if (recoveryOnly) return { status: 'RECOVERY_NOT_ELIGIBLE' };
       const { tasks } = await call('pngList');
       need(Array.isArray(tasks), 'PNG_LIST_INVALID');
-      const item = tasks.find(t => uuid.test(t.id) && t.baseCommit === daily.commit &&
+      const item = tasks.find(t => uuid.test(t.id) && (!hosted || t.id === config.allowedSourceId) && t.baseCommit === daily.commit &&
         /^[a-f0-9]{64}$/.test(t.sha256) && Date.parse(t.expiresAt) > Date.now() + 150000);
       if (!item) return { status: 'NO_ELIGIBLE_TASK' };
       if (discoverOnly) return { status: 'DISCOVERED', source: item.id };
@@ -480,7 +487,7 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
     put(budgetFile, JSON.stringify({ limit: 1, used: 0, remaining: 1, exhausted: false,
       authorization: { ...auth, authorizationId: authorizationId(auth) } }));
     const runner = { ...daily, repoDir: config.repoDir, dailyDispatchPath: config.dailyDispatchPath,
-      executorKind: 'PNG', coderConfigPath, budgetFile, prepareCommand };
+      executorKind: 'PNG', hostedPng: hosted, coderConfigPath, budgetFile, prepareCommand };
     need(!config.revokeFile || !existsSync(config.revokeFile), 'AUTHORITY_DENIED');
     need(claimPreparationBudget(runner, daily, task.source, Date.now(), attemptId) === 'CLAIMED',
       'PNG_CLAIM_MISMATCH');

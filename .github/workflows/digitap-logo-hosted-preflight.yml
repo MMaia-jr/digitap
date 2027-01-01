@@ -1,19 +1,25 @@
-name: DigItap logo hosted preflight
+name: DigItap authorized hosted PNG
 
 on:
   workflow_dispatch:
+    inputs:
+      source:
+        description: Authorized operation correlation ID
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: digitap-logo-hosted-preflight
+  group: digitap-logo-hosted
   cancel-in-progress: false
 
 jobs:
-  hosted-preflight:
-    name: Hosted deterministic PNG preflight
+  hosted-png:
+    if: github.repository == 'MMaia-jr/digitap' && github.event.repository.private == false && github.run_attempt == 1
     runs-on: ubuntu-24.04
+    environment: digitap-logo-isolated
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -21,13 +27,20 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-      - name: Install locked dependencies
-        run: npm ci
-      - name: Verify hosted deterministic preflight
+          node-version: 22.23.2
+      - name: Verify approved checkout and prepare locked build
         env:
-          GITHUB_ACTIONS: 'true'
-          GITHUB_EVENT_NAME: workflow_dispatch
+          APPROVED_SHA: ${{ vars.DIGITAP_LOGO_APPROVED_SHA }}
+        run: |
+          test -n "$APPROVED_SHA"
+          test "$(git rev-parse HEAD)" = "$APPROVED_SHA"
+          npm ci --no-audit --no-fund
+          docker pull node:22.23.2-bookworm@sha256:dd5847a04b0deee391fa145f1f4c6d214196668b6bcc7988ebed67249f226844
+      - name: Run the authorized PNG dispatcher
+        env:
           DIGITAP_HOSTED_RUNNER: '1'
-          DIGITAP_ALE_LOGO: enabled
+          DIGITAP_LOGO_APPROVED_SHA: ${{ vars.DIGITAP_LOGO_APPROVED_SHA }}
+          DIGITAP_PNG_HOSTED_ORIGIN: ${{ vars.DIGITAP_PNG_HOSTED_ORIGIN }}
+          DIGITAP_LOGO_SOURCE: ${{ inputs.source }}
+          DIGITAP_LOGO_CUSTODY: ${{ secrets.DIGITAP_LOGO_CUSTODY }}
         run: node operations/private-community/preflight-hosted-logo.mjs

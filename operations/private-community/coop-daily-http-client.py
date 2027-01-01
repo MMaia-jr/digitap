@@ -104,7 +104,13 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class Client:
     def __init__(self, config):
         origin = config['origin']
-        if origin != 'https://beta-homolog.digitap.com.br' and not re.fullmatch(r'https?://127\.0\.0\.1:\d+', origin):
+        hosted = (os.environ.get('DIGITAP_HOSTED_RUNNER') == '1'
+                  and os.environ.get('GITHUB_ACTIONS') == 'true'
+                  and os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
+                  and os.environ.get('GITHUB_REPOSITORY') == 'MMaia-jr/digitap'
+                  and origin == os.environ.get('DIGITAP_PNG_HOSTED_ORIGIN')
+                  and re.fullmatch(r'https://[a-z0-9-]+\.vercel\.app', origin))
+        if not hosted and origin != 'https://beta-homolog.digitap.com.br' and not re.fullmatch(r'https?://127\.0\.0\.1:\d+', origin):
             raise ValueError('ORIGIN_DENIED')
         self.origin = origin
         self.cookies_path = private(config['cookies'], Path(config['cookies']).exists())

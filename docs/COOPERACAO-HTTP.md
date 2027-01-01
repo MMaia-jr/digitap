@@ -116,3 +116,45 @@ use `restore "$PLIST"` a partir do checkout que instalou o job. Preserve o
 backup privado e o Journal até confirmar a restauração. Em caso de HOLD,
 consulte o status do supervisor e os recibos da tentativa. Reconcile uma
 reserva incerta antes de considerar nova autorização.
+
+### Troca de logo pelo runner hospedado
+
+O fluxo online usa `digitap-logo-hosted-preflight.yml` no runner padrão
+Ubuntu do repositório público. A aprovação registra primeiro o mandato e a
+fonte, depois solicita um `workflow_dispatch` com o UUID da operação. O
+resultado de transporte ambíguo exige conciliação. O job reserva no DigItap
+uma vez e busca o PNG pelo contrato diário. O build executa em contêiner sem
+rede e recebe somente o worktree. A imagem, a custódia e o objeto Git ficam
+fora de inputs, artefatos públicos e logs. Um runner interrompido depois da
+reserva não ganha outra unidade por reexecução.
+
+**Pré-requisitos antes de habilitar**. Disponibilizar o workflow revisado
+na branch padrão, requisito do GitHub para `workflow_dispatch`. Usar uma
+instância Preview Vercel isolada da Beta e da produção, com Auth próprio e
+migrations somente no PostgreSQL de teste. Manter deploy Git automático
+desligado. Configurar `DIGITAP_ALE_LOGO`, `DIGITAP_PNG_ONLINE`,
+`DIGITAP_ALE_LOGO_BASE`, `DIGITAP_LOGO_WORKFLOW_REF` e a credencial
+`DIGITAP_LOGO_ACTIONS_TOKEN` com Actions write apenas neste repositório,
+do lado servidor. Restringir o environment `digitap-logo-isolated` ao ref
+revisado. Fixar `DIGITAP_LOGO_APPROVED_SHA` e `DIGITAP_PNG_HOSTED_ORIGIN`
+nele. A custódia `DIGITAP_LOGO_CUSTODY` tem os campos `daily`,
+`declaration`, `cookies` e `state`, obtidos do ingresso legítimo de
+um executor dedicado `digitap-png`. Não compartilhar essa custódia com
+outros jobs, forks ou ambientes.
+
+**Recuperar proposta**. Pelo acesso do titular, o mesmo endpoint privado
+do PNG aceita `format=commit` e retorna o objeto Git em base64, commit
+produzido, base e SHA-256. Em um índice Git separado, leia a árvore da
+base, use o blob do PNG verificado para substituir somente
+`public/branding/digitap-horizontal-approved.png`, preservando o modo
+do arquivo, e gere a árvore. Compare com a árvore no objeto retornado.
+Grave o objeto somente se árvore, pai e SHA do commit coincidirem. Uma
+ref privada pode preservar o commit recuperado. Aprovação visual continua
+separada de qualquer autorização de merge.
+
+**Reversão**. Desabilitar `DIGITAP_PNG_ONLINE`, retirar a credencial de
+disparo e a custódia do environment, suspender novos grants e verificar
+reservas ainda abertas antes de restaurar a Preview anterior. Conservar
+anexos e recibos. O SQL de rollback recusa apagar propostas existentes.
+O run público 53173951605 prova o build sem o Mac. A entrega autenticada
+pelo DigItap permanece condicionada ao preflight do ambiente isolado.
