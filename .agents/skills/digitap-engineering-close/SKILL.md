@@ -95,6 +95,24 @@ mínimas já mantidas para que outro operador autorizado possa iniciar, parar,
 diagnosticar, restaurar e substituir o executor, sem segredos ou contexto
 exclusivo da conversa. Completar apenas as lacunas no instrumento existente.
 
+**Transferência de conhecimento e independência de fornecedor.** Para qualquer
+usuário do DigItap, manter no README, ENGs, documentação operacional e
+Engineering Close já pertinentes o contrato comum (ingresso, escopo e mandato,
+interfaces, exemplos executáveis, respostas/negativas, recibos e revogação),
+razões das decisões, instalação/configuração, diagnóstico, recuperação,
+substituição e provas reproduzíveis. Outra pessoa ou qualquer agente de sua
+confiança, com autorização e capacidades próprias, deve conseguir operar,
+manter, reparar e evoluir a capacidade sem acesso à sessão, conta, memória,
+cota ou conhecimento exclusivo do construtor. Não vincular o procedimento a
+um fornecedor quando o contrato comum bastar; explicitar lacunas e a via de
+saída de dependências indispensáveis. Preservar patrimônio, consentimento,
+segregação e autoridade; jamais copiar credenciais ou tratar documentação como
+concessão. Nas entregas de emancipação, distinguir documentação disponível,
+reprodução independente observada e operação autônoma real. Aproveitar uma
+retomada ou prova de aceitação já pertinente por outro operador; sem evidência,
+registrar NÃO DEMONSTRADA no fechamento existente. Não criar novo relatório,
+portão genérico ou teste redundante.
+
 Usar a evidência disponível para distinguir execução assistida, execução local
 isolada e operação autônoma no ambiente pretendido. Para afirmar despertar
 autônomo, vincular o encerramento prévio da sessão do construtor à detecção de
