@@ -46,7 +46,8 @@ export async function dispatchBeta(dir, { transport = fetch, execute, now = Date
   const scope = {
     request: config.requestId, activity: config.activityId, project: config.projectId,
     group: config.groupId, startsAt: start, expiresAt: end,
-    contributor: { agent: 'Codex', issuer: config.issuer, subject: config.subject,
+    contributor: { agent: config.executorKind === 'Hermes' ? 'Hermes' : (config.agent ?? 'Codex'),
+      issuer: config.issuer, subject: config.subject,
       mandateId: config.mandateId },
   };
   const deliver = async intent => {
