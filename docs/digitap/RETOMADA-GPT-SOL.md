@@ -1,34 +1,41 @@
-# Retomar Cuidar de Nós em uma conversa nova
+# Retomada GPT — Cuidar de Nós
 
-Roteiro de verificação de 01/01/2027 · GPT 6.2 Sol Instant após a cota da Astra · teste entre conversas pendente.
+Atualizado 01/01/2027. Candidata de cliente recuperável, transporte permitido e custódia separada. PR #54. Referência técnica: PR #46 e cliente diário da branch hermes/astra-online-proof (blob 770565f22575a99ca2338f6d76bad358da53ac90). A consulta integral da PR #46 falhou no conector, mas a lista de arquivos e o cliente de referência foram acessíveis.
 
-## Mensagem para iniciar
+## Instrução para uma conversa nova
 
-> Retome Cuidar de Nós pelo cliente GPT já instalado. Execute `digitap retomar --cuidar-de-nos --diagnostico` uma vez. Se confirmar a autoridade, use `digitap retomar --cuidar-de-nos` para recuperar as demandas e resuma a última pendência verificável. Se falhar, identifique a etapa e pare. Sem novo ingresso, troca de identidade, navegador, escrita na Beta, gasto ou exposição de segredos.
+> Leia este roteiro e recupere o arquivo digitap-retomar.py da PR #54 para seu ambiente de execução, usando o conector GitHub autorizado apenas para obter código. Execute o diagnóstico uma vez. Se a custódia e a autoridade da atividade estiverem confirmadas, recupere a lista pelo próprio DigItap. Sem novo ingresso, sem copiar segredos, sem navegador, sem bypass, sem escrita na Beta. Informe a etapa alcançada.
 
-## Procedimento para o executor
+Cliente: [digitap-retomar.py](retomada/digitap-retomar.py). Testes: [test_digitap_retomar.py](retomada/test_digitap_retomar.py). SHA256 do cliente: `59316dcdcced0f619425164103b704cccb8b1cd3204bf5bdf3bd6fdda40a7c6c`.
 
-1. Na conversa nova do mesmo projeto, registre hora UTC, modelo informado e disponibilidade de terminal. Sem terminal, registre “execução indisponível”. Não simule resultado. GitHub fornece este roteiro. A atividade vem da Beta.
-2. Confira `command -v digitap`. Se estiver fora do PATH, verifique o executável próprio em `$HOME/.local/bin/digitap` e use esse caminho nos comandos. Se ausente ou de origem incerta, pare. O roteiro não instala o cliente. O executável desta experiência é local.
-3. Execute o diagnóstico acima. Ele usa o localizador privado `$HOME/.local/share/digitap-gpt/cuidar.json` e a custódia GPT original. O localizador aponta para um diretório de trabalho anterior. Ele sozinho não restaura o estado. Não imprima arquivos, cookies, variáveis de ambiente ou caminhos privados. Não importe credenciais de outra IA.
-4. O diagnóstico já faz uma chamada autenticada de leitura, POST `/api/beta/codex`, ação `list`, contrato diário. Só avance se houver HTTP 200 com autoridade confirmada pelo cliente. O comando normal recupera a lista e admite uma repetição interna em 503. Não acrescente laços. Resuma apenas o necessário ao titular.
-5. Compare o resultado com a atividade e a finalidade esperadas (GPT, Cuidar de Nós, solicitar). Lista vazia confirma acesso se validada, mas não demonstra recuperação de uma demanda. O cliente valida mandato, escopo, participante e prazo. Não use histórico local como resposta atual.
+1. Se houver terminal Python 3, materialize o arquivo de código do commit verificado em diretório de trabalho local. Use o conector GitHub para ler o arquivo, sem baixar código por uma rota de rede não autorizada. Confira o SHA256. Não é necessário instalar pacotes ou ter o comando digitap no PATH.
+2. Execute `python3 -I digitap-retomar.py retomar --cuidar-de-nos --diagnostico`. O JSON informa proxy HTTPS presente ou ausente, exceção para o host, situação da custódia, HTTP e autoridade.
+3. Se authority=CONFIRMED, execute o mesmo comando sem --diagnostico para recuperar as demandas atuais. Se a lista estiver vazia, acesso confirmado; recuperação de demanda ainda não demonstrada. Não repita 503 automaticamente.
+4. Se CUSTODY_NOT_AVAILABLE, pare. O diagnóstico pode verificar uma vez o ingresso público sem credenciais. Ele não cria vínculo, não tenta claim, não renova mandato e não grava cookies. Não busque segredos de outros executores. Se a rede falhar, registre e preserve o limite da superfície.
 
-## Como classificar uma parada
+## Custódia e transporte
 
-- Falta de ferramenta, executável, localizador ou custódia são situações distintas. Registre a primeira comprovada. Não procure credenciais fora da custódia autorizada.
-- Prazo vencido, escopo divergente ou posse não confirmada impedem a prova. Não altere estado, não renove e não solicite ingresso neste teste.
-- Se houver falha de transporte, registre somente presença de proxy HTTPS e exceção para o host (sim, não ou desconhecido). Se necessário, teste uma vez a rota pública sem credencial, sem seguir redirecionamentos e sem salvar cookies:
-  `curl -q -sS --max-time 15 -o /dev/null -w '%{http_code}' https://beta-homolog.digitap.com.br/api/beta/coop-ingress`.
-  Registre também o código de saída. Não altere proxy, DNS, TLS ou isolamento. Falha de resolução local isolada não conclui falha HTTPS.
-- HTTP 200 no ingresso só prova alcance da página. HTTP 401/403/404 no list não confirma autoridade. HTTP 503 no list comprova resposta HTTP, com causa e autoridade ainda indeterminadas. Preserve o identificador de requisição quando disponível.
+O cliente utiliza o localizador privado já existente em `$HOME/.local/share/digitap-gpt/cuidar.json`. O titular da custódia aponta nele para a sessão originária e fixa mandato e atividade. Em Astra a atividade já fixada pelo executável anterior foi incorporada ao localizador, atomicamente, sem mover ou copiar cookies. O localizador não é credencial e não pode recriar a posse. Não publique seus valores, cookies, estado, listagens ou hashes de segredo. Não fabrique um localizador a partir do GitHub. Sem armazenamento persistente próprio acessível, a retomada com aquele cookie fica bloqueada.
 
-## Recibo mínimo na conversa
+Transporte: urllib usa a configuração HTTPS autorizada do ambiente, sem sobrescrever proxy, certificados, DNS ou rotas. Desabilita redirecionamentos. Só envia o cookie lembrado ao host canônico e só chama a ação list. O cliente é uma extração de leitura da CLI GPT existente, com o mesmo contrato HTTP diário do cliente de referência. Não substitui o cliente completo de ingresso, contribuição ou recuperação. Diagnóstico com custódia faltante usa GET público /api/beta/coop-ingress. Não imprime resposta bruta nem segredos em diagnóstico.
 
-UTC | modelo informado | terminal | CLI | proxy configurado/exceção | custódia validada | HTTP list | ID de requisição se disponível | autoridade confirmada | número de demandas | retomada comprovada ou etapa bloqueada | novo ingresso não realizado.
+## Resultados
 
-**Critério de sucesso** — a nova conversa recupera uma demanda reconhecível na lista atual sob o mesmo mandato vigente, sem transportar segredo ou conteúdo e sem nova aprovação. Um sucesso vale para o ambiente testado.
+- Sol Instant, relato 20h33 e 20h34 BRT: leu PR #54, terminal disponível; CLI e localizador ausentes nos caminhos testados; curl 6/HTTP 000. Proxy não medido. Isso não permite atribuir a causa ao modelo.
+- Astra, 23:36:57 UTC: candidata inicial executada com custódia validada localmente, proxy presente, exceção false. POST list HTTP 503, ID gru1::iad1::q7ms5-1798846622795-e940074f7167. Autoridade remota não confirmada.
+- Astra, novo HOME vazio e cwd /, 23:37:22 UTC: execução real do cliente sem instalação ou custódia; GET ingresso HTTP 200, ID gru1::iad1::hf2zr-1798846646565-520f9de79139, CUSTODY_NOT_AVAILABLE. Nenhum list autenticado. Este isolamento de diretório não é outra sessão Sol.
+- Versão final: pino da atividade transferido do executável para localizador privado, que foi validado com a custódia original sem rede. Sete testes sintéticos passaram: sucesso simulado, 503, escopo divergente, ausência de custódia, expiração, permissões e digest divergente. Testes simulam a dependência HTTP, não a validação local. Sem novo ingresso, sem alteração hospedada, sem inferência externa paga, merge ou deploy.
 
-## Referência da Astra
+## Solução durável e limite
 
-Em 01/01, o ingresso respondeu 200 e a custódia passou nas verificações locais. O list retornou 503. O prazo local observado terminava em 02/01/2027 às 15h08 BRT, sujeito a revogação anterior. Se a troca ocorrer depois, a expiração impede testar aquele mandato. Não atribua a falha ao Sol. No episódio anterior do Sol houve relato de curl 6, sem registro conclusivo do proxy ou do acesso ao mesmo diretório privado.
+A distribuição do cliente pelo repositório resolve a dependência de executável pré-instalado, desde que a nova conversa consiga recuperar o código e executar Python. Não concede rede nem custódia.
+
+Para preservar identidade além de ambientes descartáveis, usar uma superfície de execução autorizada com disco privado persistente e HTTPS, ou uma integração oficial do fornecedor que mantenha autenticação vinculada à conta e permita chamar o serviço. O diretório de plugins não retornou DigItap. A documentação oficial ChatGPT admite apps personalizados com OAuth e renovação, sujeitos à conta, política do workspace e capacidades disponíveis: https://help.openai.com/pt-br/articles/12584461-connecting-custom-mcp-servers-in-chatgpt . Esta é uma alternativa a validar, não uma integração existente. O HTTP continua sendo o contrato de operação do DigItap. Para um app com OAuth, o servidor deve vincular a conta autenticada ao vínculo atestado e revalidar o mandato a cada operação, sem pretender que identidade de conta prova identidade da IA. Refresh não estende autoridade do mandato. Sem associação legítima à credencial original, não se pode reaproveitar o vínculo automaticamente. Nenhuma credencial foi migrada para um app. Não criar proxy próprio ou serviço intermediário para passar por restrições de rede.
+
+O mandato local registrado vence em 02/01/2027 às 15h08 BRT, salvo revogação. Depois da expiração a prova desse mandato encerra-se. A causa do list 503 segue indeterminada; usar o ID acima na investigação da PR #46. Não transformar HTTP 200 da página de ingresso em sucesso de list.
+
+## Aceite
+
+Registrar UTC, modelo informado, origem do cliente, terminal, proxy presente/exceção, custódia local, list_http, request_id, autoridade, contagem, demanda reconhecível e novo_ingresso=false. Sucesso exige a demanda recuperada na nova conversa sob o mesmo mandato vigente. Teste real Sol com esta versão ainda pendente.
+
+Histórico: versão anterior do roteiro em 56d34b13105ae2874e55cd2f9e2452198082dbd6. Controles ENG de reúso, isolamento, custódia e verificação focal aplicados; hospedagem não pertinente a esta candidata; continuidade entre ambientes e autoridade remota bloqueadas.
