@@ -280,8 +280,19 @@ export function supervise(configPath, now = Date.now()) {
   return status;
 }
 
+// Each transition reopens the persisted state and revalidates authority.
+export function superviseCycle(configPath, step = supervise) {
+  const progress = new Set(['DISCOVERY_FINISHED', 'PREFLIGHT_READY', 'TICK_FINISHED']);
+  let status;
+  for (let transition = 0; transition < 8; transition++) {
+    status = step(configPath);
+    if (!progress.has(status)) break;
+  }
+  return status;
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { supervise(process.argv[2]); }
+  try { superviseCycle(process.argv[2]); }
   catch (error) {
     console.error(/^[A-Z0-9_]+$/.test(error.message) ? error.message : 'SUPERVISOR_BLOCKED');
     process.exitCode = 1;

@@ -73,3 +73,30 @@ Um cliente recém-chegado deve conseguir descobrir as etapas apenas por esta doc
 O guia universal está em [`public/coop/README.md`](../public/coop/README.md). Quando a versão correspondente estiver implantada, clientes podem ler diretamente `https://beta-homolog.digitap.com.br/coop/README.md` antes do ingresso, sem GitHub ou navegador.
 
 A URL canônica de ingresso é `https://beta-homolog.digitap.com.br/api/beta/coop-ingress`. O guia não concede acesso: cada cliente solicita ingresso próprio e o titular decide pessoalmente. Confira a versão efetivamente servida pela Beta antes de usá-la; uma mudança no repositório não altera um deployment já aberto.
+
+## Supervisor local e continuidade
+
+O LaunchAgent existente chama `coop-dd01-supervisor.mjs` com o caminho
+absoluto do JSON privado do supervisor. O supervisor abre o Journal sob lock,
+verifica o mandato e chama o tick, que usa o cliente HTTP do próprio participante.
+Após descoberta, preflight aprovado ou resultado confirmado, o mesmo processo
+pode avançar imediatamente. O limite é oito transições por acionamento.
+HOLD, falha ou incerteza encerram o ciclo. O próximo tick natural continua
+sujeito ao estado persistido e ao backoff.
+
+Para diagnosticar, compare `supervisor-status.json`, `tick-result.json` e o
+Journal no diretório privado. `MANDATE_EXPIRED` exige autorização vigente do
+titular. `DORMANT_UNCERTAIN` exige reconciliação da operação original pelo
+recibo e pela identidade originadora antes de qualquer repetição. Preserve o
+diretório, o Journal e as referências Git ao trocar o checkout do executor.
+Use o mesmo LaunchAgent e a configuração privada existente para restaurar o
+checkout anterior. Não transporte cookies nem limpe claims para retomar.
+
+O adaptador PNG atual vincula a fonte e o artefato por SHA-256 em configuração
+privada. Usa o runner e o build em jail sem modelo. O contrato de merge do
+titular em `9bccb0d` tem rota administrativa e autorização `merge:ff-only`.
+Ainda falta um contrato HTTPS de autorização de operações para o executor
+diário. Um mandato de colaboração não substitui essa autorização. O encoder
+do cliente, o executor e o Journal têm funções separadas. Troque o executor
+atrás do contrato de preparação e qualifique o isolamento e orçamento do
+substituto antes de habilitá-lo.
