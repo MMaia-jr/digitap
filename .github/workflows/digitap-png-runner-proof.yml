@@ -1,0 +1,61 @@
+name: DigItap PNG runner proof
+
+on:
+  push:
+    branches: [candidate/astra-png-online-proof-20270101]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: digitap-png-runner-proof
+  cancel-in-progress: false
+
+jobs:
+  public-fixture:
+    if: github.repository == 'MMaia-jr/digitap' && github.event.repository.private == false && github.ref == 'refs/heads/candidate/astra-png-online-proof-20270101'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify public PNG replacement in an isolated build
+        shell: bash
+        env:
+          NODE_IMAGE: node:22.23.2-bookworm@sha256:dd5847a04b0deee391fa145f1f4c6d214196668b6bcc7988ebed67249f226844
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          scratch=$(mktemp -d "$RUNNER_TEMP/png-proof.XXXXXX")
+          attempt="$scratch/worktree"
+          target=public/branding/digitap-horizontal-approved.png
+          fixture=public/branding/digitap-approved-territory.png
+          git worktree add --detach "$attempt" "$GITHUB_SHA"
+          trap 'git worktree remove --force "$attempt"; rm -rf "$scratch"' EXIT
+          docker pull "$NODE_IMAGE"
+          opts=(--rm --cap-drop ALL --security-opt no-new-privileges --user "$(id -u):$(id -g)" --mount "type=bind,src=$attempt,dst=/work" --workdir /work --env HOME=/tmp --env NEXT_TELEMETRY_DISABLED=1)
+          docker run "${opts[@]}" "$NODE_IMAGE" npm ci --no-audit --no-fund
+          cp "$attempt/$fixture" "$scratch/fixture.png"
+          chmod 600 "$scratch/fixture.png"
+          expected=$(sha256sum "$scratch/fixture.png" | cut -d' ' -f1)
+          docker run "${opts[@]}" --network none --mount "type=bind,src=$scratch/fixture.png,dst=/fixture.png,readonly" \
+            --env "PNG_SHA=$expected" --env "PNG_TARGET=$target" "$NODE_IMAGE" node --input-type=module -e '
+              import { copyAuthorizedPng } from "./operations/private-community/coder-executor.mjs";
+              const target = process.env.PNG_TARGET;
+              copyAuthorizedPng({bytesFile:"/fixture.png",expectedSha256:process.env.PNG_SHA,
+                worktree:"/work",targetPath:target,allowedPaths:[target]});
+            '
+          docker run "${opts[@]}" --network none --env DIGITAP_MVP01=1 "$NODE_IMAGE" npm run build -- --webpack
+          test -s "$attempt/.next-mvp01/BUILD_ID"
+          rm -rf "$attempt/.next-mvp01"
+          test "$(git -C "$attempt" status --porcelain)" = " M $target"
+          git -C "$attempt" add -- "$target"
+          git -C "$attempt" -c user.name='DigItap PNG proof' -c user.email='proof@digitap.invalid' commit -m 'Test isolated public PNG replacement'
+          commit=$(git -C "$attempt" rev-parse HEAD)
+          test "$(git -C "$attempt" diff-tree --no-commit-id --name-only -r "$commit")" = "$target"
+          observed=$(git -C "$attempt" show "$commit:$target" | sha256sum | cut -d' ' -f1)
+          test "$observed" = "$expected"
+          printf 'Public fixture only\n\nBase: %s\n\nEphemeral commit: %s\n\nPNG SHA-256: %s\n\nBuild: PASS\n' \
+            "$GITHUB_SHA" "$commit" "$observed" >> "$GITHUB_STEP_SUMMARY"
