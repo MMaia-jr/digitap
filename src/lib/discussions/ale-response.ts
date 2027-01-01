@@ -24,7 +24,9 @@ export async function localResponse(db:Sql, mandate:Mandate,sources:Source[],
   if(cmd.action==='aleList'){
     const {rows}=await db.query<Grant & {source_sha:string}>(`select id,source_id,attempt_id,source_sha
       from digitap_beta.ale_local_response where mandate_id=$1 and participant_id=$2 and base_commit=$3
-      and executor='llama-uds' and revoked_at is null and expires_at>clock_timestamp()`,params);
+      and executor='llama-uds' and revoked_at is null
+      and expires_at>clock_timestamp() + case when attempt_id is null
+        then interval '125 seconds' else interval '0 seconds' end`,params);
     const grants=new Map(rows.map(r=>[r.source_id,r]));
     return {executor:'llama-uds',tasks:sources.flatMap(s=>{
       const g=grants.get(s.id);

@@ -100,3 +100,19 @@ diário. Um mandato de colaboração não substitui essa autorização. O encode
 do cliente, o executor e o Journal têm funções separadas. Troque o executor
 atrás do contrato de preparação e qualifique o isolamento e orçamento do
 substituto antes de habilitá-lo.
+
+### Instalação LocalUDS
+
+Em um checkout durável, execute `python3 operations/private-community/install-ale.py check "$PLIST" --uds-config "$PROFILE"`,
+onde `PLIST` é o LaunchAgent existente e `PROFILE` o JSON privado do supervisor
+LocalUDS (0600). O perfil deve apontar para o tick e o despacho diário da mesma
+identidade declarada, com custódia já reivindicada, mandato vigente e orçamento
+vinculado ao comando. A checagem consulta o HTTPS; ela não concede autoridade
+nem inicia inferência. O contrato atual cobre respostas curtas LocalUDS.
+
+Depois de qualificar a candidata e a autoridade, use os mesmos argumentos
+com `install` e aguarde o tick natural. Para voltar à configuração anterior,
+use `restore "$PLIST"` a partir do checkout que instalou o job. Preserve o
+backup privado e o Journal até confirmar a restauração. Em caso de HOLD,
+consulte o status do supervisor e os recibos da tentativa. Reconcile uma
+reserva incerta antes de considerar nova autorização.
