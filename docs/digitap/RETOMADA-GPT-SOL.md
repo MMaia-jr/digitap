@@ -36,6 +36,36 @@ O mandato local registrado vence em 02/01/2027 às 15h08 BRT, salvo revogação.
 
 ## Aceite
 
-Registrar UTC, modelo informado, origem do cliente, terminal, proxy presente/exceção, custódia local, list_http, request_id, autoridade, contagem, demanda reconhecível e novo_ingresso=false. Sucesso exige a demanda recuperada na nova conversa sob o mesmo mandato vigente. Teste real Sol com esta versão ainda pendente.
+Registrar UTC, modelo informado, origem do cliente, terminal, proxy presente/exceção, custódia local, list_http, request_id, autoridade, contagem, demanda reconhecível e novo_ingresso=false. Sucesso exige a demanda recuperada na nova conversa sob o mesmo mandato vigente. Teste real no Sol executado em 01/01/2027 às 20h39 BRT. Distribuição comprovada; retomada autenticada bloqueada. Veja o recibo abaixo.
 
 Histórico: versão anterior do roteiro em 56d34b13105ae2874e55cd2f9e2452198082dbd6. Controles ENG de reúso, isolamento, custódia e verificação focal aplicados; hospedagem não pertinente a esta candidata; continuidade entre ambientes e autoridade remota bloqueadas.
+
+## Contraprova real do Sol 6.2 Instant — 01/01/2027
+
+Fonte: recibo fornecido ao coordenador pelo titular, produzido pelo GPT Instant sem troca de modelo ou nível de raciocínio. Commit executado: 6543470dec633b6029b96ce3b3c9e687dc27d49a. O coordenador não reproduziu a execução em outro ambiente.
+
+```json
+{
+  "utc": "2027-01-01T23:39:58.332578+00:00",
+  "proxy_https_configured": false,
+  "proxy_bypass": false,
+  "custody": "NOT_CONFIRMED",
+  "authority": "NOT_CONFIRMED",
+  "list_http": null,
+  "ingress_http": null,
+  "new_ingress": false,
+  "status": "CUSTODY_NOT_AVAILABLE",
+  "transport": "URLError"
+}
+```
+
+Código de saída 1. Acesso ao repositório, materialização do cliente, SHA-256 e execução: PASS, conforme recibo. Não houve novo ingresso.
+
+Conclusões delimitadas:
+
+- Distribuição de código entre as duas superfícies testadas: demonstrada pelo relato de execução. Não repetir instalação da CLI nem criar outro cliente para esse problema.
+- Transporte: o Instant não dispunha de proxy HTTPS detectável pelo cliente e a tentativa de GET público falhou antes de receber status HTTP. A Astra usou o proxy configurado e alcançou a Beta. Não está provado que o proxy seja a única causa ou que o modelo determine a política de rede. Não copiar configuração de proxy de outra superfície nem usar GitHub como relay.
+- Custódia: o localizador ou o estado originário não estava disponível no caminho esperado no Instant. Não há prova de revogação, perda definitiva ou autorização para reconstruir o segredo. Sem acesso legítimo à custódia, o list não deve ser enviado.
+- Autoridade e demandas: não testadas remotamente no Instant. O 503 observado na Astra constitui investigação independente da PR #46.
+
+Próxima intervenção útil: verificar uma superfície oficialmente autorizada, acessível também no Instant, que preserve autenticação privada e permita HTTP. Se existir armazenamento e transporte compartilhados autorizados, reaproveitar o cliente atual e o vínculo original ainda vigente. Se não existir, avaliar integração oficial com o serviço e associação autorizada ao vínculo. Uma integração nova não pode reivindicar automaticamente a identidade antiga. Sem deploy, ingresso ou alteração de permissões nesta investigação. A prova final exige execução em outra conversa com a mesma autoridade vigente e recuperação de demanda na Beta. A documentação e o código não conferem essa autoridade.
