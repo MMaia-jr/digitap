@@ -87,6 +87,22 @@ privacidade, segregação de ambientes e portões existentes continuam obrigató
 
 ### Continuidade operacional e acionamento cooperativo
 
+Quando a entrega criar ou alterar uma capacidade operacional, responder no
+fechamento existente: **o que continua funcionando se a sessão terminar e a
+cota do construtor acabar?** Indicar a capacidade incorporada, as dependências
+removidas ou restantes e a via de saída. Referenciar código, testes e instruções
+mínimas já mantidas para que outro operador autorizado possa iniciar, parar,
+diagnosticar, restaurar e substituir o executor, sem segredos ou contexto
+exclusivo da conversa. Completar apenas as lacunas no instrumento existente.
+
+Usar a evidência disponível para distinguir execução assistida, execução local
+isolada e operação autônoma no ambiente pretendido. Para afirmar despertar
+autônomo, vincular o encerramento prévio da sessão do construtor à detecção de
+uma demanda posterior, execução e confirmação do resultado sem repasse manual.
+Uma prova local com dados de teste não comprova entrega na Beta. Sem evidência,
+marcar a capacidade específica como NÃO DEMONSTRADA e indicar a menor prova
+pendente. Não repetir ensaios válidos, abrir novo portão ou gerar relatório à parte.
+
 No fechamento de um ciclo cooperativo, além do contexto, preservar no instrumento
 existente o localizador autorizado do cliente capaz, ambiente, operação/atividade,
 recibos, estado do mandato (sem credencial), próxima ação e impedimento. Verificar
