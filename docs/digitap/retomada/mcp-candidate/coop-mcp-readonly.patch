@@ -36,7 +36,7 @@
 +          server.registerTool('list_daily_activity', {
 +            description: 'Liste somente demandas da atividade e do mandato GPT já associados a esta conexão.',
 +            inputSchema: z.object({}).strict(),
-+            _meta: { securitySchemes: [{ type: 'oauth2', scopes: ['digitap.daily.list'] }] },
++            _meta: { securitySchemes: [{ type: 'oauth2', scopes: ['openid'] }] },
 +            annotations: { readOnlyHint:true, openWorldHint:false },
 +          }, () => run({ action:'list' }));
 +          return server;
