@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { copyAuthorizedPng, runCoderAttempt, validateCoderPrepared }
+import { acknowledgeRevertedBuild, copyAuthorizedPng, runCoderAttempt, validateCoderPrepared }
   from '../../operations/private-community/coder-executor.mjs';
 import { claimPreparationBudget, preparationFingerprint } from '../../operations/private-community/coop-dd01-tick.mjs';
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
@@ -116,6 +116,21 @@ test('failed build produces no commit and reverts only the attempt worktree', ()
   assert.equal(existsSync(join(f.dailyDir, 'slots', f.source, 'prepared.json')), false);
   assert.match(readFileSync(join(f.dailyDir, 'slots', f.source, 'coder-observation.json'), 'utf8'),
     /FAILED_REVERTED/);
+});
+
+test('explicit recovery preserves spent unit and refuses a mismatched attempt', () => {
+  const f = fixture();
+  assert.throws(() => runCoderAttempt(f.config, f.receipt, f.intent, {
+    attemptId: f.attemptId,
+    invoke: ({ worktree }) => {
+      writeFileSync(join(worktree, 'src/message.js'), "export const message = 'invalid';\n");
+      return { status: 0 };
+    },
+  }), /CODER_BUILD_FAILED/);
+  assert.throws(() => acknowledgeRevertedBuild(f.config, f.source, randomUUID()), /RECOVERY_UNPROVEN/);
+  acknowledgeRevertedBuild(f.config, f.source, f.attemptId);
+  assert.throws(() => claimPreparationBudget(f.config, f.daily, f.source, Date.now(), randomUUID()),
+    /COGNITIVE_BUDGET_EXHAUSTED/);
 });
 
 test('out of scope edit is rejected before build and commit', () => {

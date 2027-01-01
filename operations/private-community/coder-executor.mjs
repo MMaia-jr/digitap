@@ -1,7 +1,8 @@
 /** Local code editor. The caller owns discovery, mandate and the economic claim. */
+import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -312,7 +313,7 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
     return result;
   } catch (error) {
     writeFileSync(observationPath, JSON.stringify({ ...observation,
-      status: uncertain || committed ? 'UNCERTAIN' : 'FAILED_REVERTED',
+      status: uncertain || committed ? 'UNCERTAIN' : 'CLEANUP_PENDING',
       failure: /^[A-Z0-9_]+$/.test(error.message) ? error.message : 'CODER_FAILED' }));
     throw error;
   } finally {
@@ -320,8 +321,47 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
     if (final.status !== 'UNCERTAIN') {
       git(config.repoDir, ['worktree', 'remove', '--force', worktree]);
       rmSync(root, { recursive: true, force: true });
+      if (final.status === 'CLEANUP_PENDING' && final.failure === 'CODER_BUILD_FAILED' &&
+          !existsSync(root) && !gitOutput(config.repoDir, ['worktree', 'list', '--porcelain']).includes(worktree)) {
+        writeFileSync(observationPath, JSON.stringify({ ...final, status: 'FAILED_REVERTED',
+          baseCommit: coder.baseCommit, cleanedAt: new Date().toISOString() }));
+      }
     }
   }
+}
+
+// Offline recovery under the existing dispatch lease. Move the claim last so interruption
+// leaves the source blocked. Archived claims still count against their original budget.
+export function acknowledgeRevertedBuild(config, source, expectedAttempt) {
+  need(config.executorKind === 'Aider' && uuid.test(source) && uuid.test(expectedAttempt),
+    'CODER_RECOVERY_SCOPE');
+  const store = new StateStore(join(dirname(config.dailyDispatchPath), 'journal'));
+  const unlock = store.lock('supervisor.lock');
+  try {
+    archiveRevertedBuild(config, source, expectedAttempt);
+  } finally { unlock(); }
+}
+
+function archiveRevertedBuild(config, source, expectedAttempt) {
+  const slots = join(dirname(config.dailyDispatchPath), 'slots');
+  const slot = join(slots, source);
+  const observation = privateJson(join(slot, 'coder-observation.json'));
+  const claim = privateJson(join(slot, 'economic-claimed.json'));
+  need(observation.status === 'FAILED_REVERTED' && observation.failure === 'CODER_BUILD_FAILED' &&
+    observation.source === source && claim.source === source && observation.attemptId === expectedAttempt &&
+    claim.attemptId === expectedAttempt && observation.authorizationId === claim.authorizationId &&
+    observation.mandateId === claim.mandateId && claim.mandateId === config.mandateId &&
+    claim.participantId === config.participantId && claim.activityId === config.activityId &&
+    !existsSync(observation.worktree) && !existsSync(join(slot, 'prepared.json')) &&
+    !existsSync(join(slot, 'claimed.json')) &&
+    gitOutput(config.repoDir, ['rev-parse', 'HEAD']) === observation.baseCommit &&
+    git(config.repoDir, ['show-ref', '--verify', '--quiet', 'refs/digitap-coder/' + source]).status === 1,
+    'CODER_RECOVERY_UNPROVEN');
+  assertClean(config.repoDir);
+  const archive = join(slots, 'reverted-' + expectedAttempt);
+  mkdirSync(archive, { mode: 0o700 });
+  for (const name of ['coder-observation.json', 'economic-claimed.json'])
+    renameSync(join(slot, name), join(archive, name));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
