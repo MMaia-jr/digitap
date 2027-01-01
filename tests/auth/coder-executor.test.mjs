@@ -161,6 +161,14 @@ test('changed coder configuration cannot reuse an economic claim', () => {
   assert.equal(existsSync(join(f.dailyDir, 'slots', f.source, 'coder-observation.json')), false);
 });
 
+test('economic window must cover inference, build, and termination before claim', () => {
+  const f = fixture({ claim: false });
+  const nearExpiry = Date.parse(f.daily.expiresAt) - 120000;
+  assert.throws(() => claimPreparationBudget(f.config, f.daily, f.source,
+    nearExpiry, f.attemptId), /ECONOMIC_WINDOW_TOO_SHORT/);
+  assert.equal(existsSync(join(f.dailyDir, 'slots', f.source, 'economic-claimed.json')), false);
+});
+
 test('real Aider and local Qwen edit, build, and commit in one isolated attempt',
   { skip: process.env.CODER_REAL !== '1' }, () => {
     const f = fixture();

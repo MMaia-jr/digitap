@@ -5,7 +5,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { authorizationId, preparationFingerprint } from './coop-dd01-tick.mjs';
+import { authorizationId, coderWindowMs, preparationFingerprint } from './coop-dd01-tick.mjs';
 
 const need = (value, code) => { if (!value) throw Error(code); };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -214,8 +214,8 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
     config.prepareCommand?.includes(config.coderConfigPath) &&
     claim.commandFingerprint === preparationFingerprint(config.prepareCommand) &&
     budget.authorization?.additionalCostBRL === 0 &&
-    Date.parse(budget.authorization.expiresAt) > Date.now() + 120000 &&
-    Date.parse(config.expiresAt) > Date.now() + 120000, 'CODER_ECONOMIC_SCOPE');
+    Math.min(Date.parse(budget.authorization.expiresAt), Date.parse(config.expiresAt)) -
+      Date.now() >= coderWindowMs(config), 'CODER_ECONOMIC_SCOPE');
   const slot = join(dispatch, 'slots', intent.source);
   const observationPath = join(slot, 'coder-observation.json');
   need(!existsSync(observationPath), 'CODER_ATTEMPT_ALREADY_STARTED');

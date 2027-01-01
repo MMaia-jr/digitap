@@ -70,6 +70,18 @@ export function authorizationId(authorization = null) {
     evidenceId: authorizationEvidenceId(authorization.evidence),
   })).digest('hex');
 }
+export function coderWindowMs(config) {
+  if (config.executorKind !== 'Aider') return 0;
+  let coder;
+  try { coder = readPrivateBudget(config.coderConfigPath); }
+  catch { throw Error('ECONOMIC_AUTHORITY_REQUIRED'); }
+  const inference = coder.timeoutMs ?? 90000;
+  const build = coder.buildTimeoutMs ?? 120000;
+  if (!Number.isSafeInteger(inference) || inference < 1000 || inference > 90000 ||
+      !Number.isSafeInteger(build) || build < 1000 || build > 120000)
+    throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+  return inference + build + 30000;
+}
 export function assertPreparationBudget(config, daily, now = Date.now()) {
   if (!config.prepareCommand) return; // built-in static text has no model invocation
   let budget;
@@ -90,6 +102,8 @@ export function assertPreparationBudget(config, daily, now = Date.now()) {
       a.commandFingerprint !== preparationFingerprint(config.prepareCommand) ||
       typeof budget.remaining !== 'number' || !Number.isFinite(budget.remaining) ||
       budget.remaining <= 0 || budget.exhausted !== false) throw Error('ECONOMIC_AUTHORITY_REQUIRED');
+  if (Math.min(Date.parse(a.expiresAt), dailyEnd) - now < coderWindowMs(config))
+    throw Error('ECONOMIC_WINDOW_TOO_SHORT');
   return budget;
 }
 
