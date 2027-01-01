@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { linkSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { acknowledgeRevertedBuild, copyAuthorizedPng, runCoderAttempt, validateCoderPrepared }
@@ -145,6 +145,22 @@ test('out of scope edit is rejected before build and commit', () => {
   }), /CODER_DIFF_SCOPE/);
   assert.equal(git(f.repo, 'rev-parse', 'HEAD'), f.baseCommit);
   assert.equal(existsSync(join(f.dailyDir, 'slots', f.source, 'prepared.json')), false);
+});
+
+test('PNG replacement leaves a hard-linked file outside scope untouched', () => {
+  const f = fixture();
+  const bytes = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZQd8AAAAASUVORK5CYII=',
+    'base64');
+  const outside = join(f.root, 'other');
+  writeFileSync(outside, 'original');
+  linkSync(outside, join(f.repo, 'src/logo.png'));
+  const bytesFile = join(f.root, 'authorized.png');
+  writeFileSync(bytesFile, bytes, { mode: 0o600 });
+  copyAuthorizedPng({ bytesFile, expectedSha256: sha(bytes), worktree: f.repo,
+    targetPath: 'src/logo.png', allowedPaths: ['src/logo.png'] });
+  assert.equal(readFileSync(outside, 'utf8'), 'original');
+  assert.deepEqual(readFileSync(join(f.repo, 'src/logo.png')), bytes);
 });
 
 test('provided PNG bytes are pinned and copied without model access', () => {

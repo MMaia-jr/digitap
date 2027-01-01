@@ -117,7 +117,15 @@ export function copyAuthorizedPng({ bytesFile, expectedSha256, worktree, targetP
   need(realpathSync(dirname(target)).startsWith(root + sep) &&
     (!existsSync(target) || (lstatSync(target).isFile() &&
       !lstatSync(target).isSymbolicLink())), 'CODER_PNG_SCOPE');
-  writeFileSync(target, data);
+  // Replace the directory entry without mutating another hard link to the old inode.
+  const staged = join(dirname(target), '.digitap-' + randomUUID());
+  writeFileSync(staged, data, { flag: 'wx', mode: 0o600 });
+  try {
+    need(sha(readFileSync(staged)) === expectedSha256, 'CODER_PNG_INTEGRITY');
+    renameSync(staged, target);
+  } finally {
+    rmSync(staged, { force: true });
+  }
   return { targetPath, sha256: expectedSha256, bytes: data.length };
 }
 
