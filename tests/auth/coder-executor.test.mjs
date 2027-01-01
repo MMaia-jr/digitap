@@ -20,7 +20,7 @@ const git = (dir, ...args) => {
 };
 const roots = [];
 const preserved = new Set();
-function fixture({ claim = true } = {}) {
+function fixture({ claim = true, png = false } = {}) {
   const root = mkdtempSync(join(realpathSync(tmpdir()), 'digitap-coder-test-'));
   roots.push(root);
   const repo = join(root, 'repo'), dailyDir = join(root, 'daily');
@@ -30,6 +30,10 @@ function fixture({ claim = true } = {}) {
   writeFileSync(join(repo, 'package.json'), JSON.stringify({ scripts: { build: 'node build.mjs' } }));
   writeFileSync(join(repo, 'build.mjs'),
     "import { message } from './src/message.js'; if (message !== 'after') process.exit(1);\n");
+  if (png) {
+    writeFileSync(join(repo, 'src/logo.png'), 'old');
+    writeFileSync(join(repo, 'build.mjs'), "import { readFileSync } from 'node:fs'; if (readFileSync('src/logo.png')[0] !== 137) process.exit(1);");
+  }
   git(repo, 'init', '-q');
   git(repo, 'add', '.');
   git(repo, '-c', 'user.name=Local Fixture', '-c', 'user.email=fixture@invalid.local',
@@ -45,15 +49,24 @@ function fixture({ claim = true } = {}) {
     aiderBinary: aider, aiderSha256: sha(readFileSync(aider)), baseCommit,
     allowedPaths: ['src/message.js'],
     buildCommand: [process.execPath, 'build.mjs'] }), { mode: 0o600 });
+  if (png) {
+    const bytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9ZQd8AAAAASUVORK5CYII=', 'base64');
+    const bytesFile = join(root, 'owner.png');
+    writeFileSync(bytesFile, bytes, { mode: 0o600 });
+    writeFileSync(coderConfigPath, JSON.stringify({ source, requesterId, activityId, mandateId,
+      expectedSha256: sha(bytes), bytesFile, baseCommit, allowedPaths: ['src/logo.png'],
+      buildCommand: [process.execPath, 'build.mjs'] }));
+  }
   const dailyDispatchPath = join(dailyDir, 'daily-dispatch.json');
   const daily = { version: 1, origin: 'https://beta-homolog.digitap.com.br',
     agent: 'Aider', model: 'qwen2.5-coder:3b', purpose: 'responder',
     activityId, projectId, groupId, mandateId, participantId, expiresAt,
     startsAt: new Date(Date.now() - 1000).toISOString(),
     externalInferenceAuthorized: true, commit: baseCommit };
+  if (png) Object.assign(daily, { agent: 'declarado', model: null, externalInferenceAuthorized: false });
   writeFileSync(dailyDispatchPath, JSON.stringify(daily), { mode: 0o600 });
   const budgetFile = join(root, 'budget.json');
-  const config = { ...daily, executorKind: 'Aider', repoDir: repo,
+  const config = { ...daily, executorKind: png ? 'PNG' : 'Aider', repoDir: repo,
     coderConfigPath, dailyDispatchPath, budgetFile };
   const tickConfigPath = join(root, 'tick.json');
   const command = [process.execPath,
@@ -70,6 +83,10 @@ function fixture({ claim = true } = {}) {
     participant: { id: participantId, client: 'Aider' },
     request: { id: source, activityId, participant: { id: requesterId },
       text: 'In src/message.js, replace the string before with after. Keep the export.' } };
+  if (png) {
+    receipt.agent = receipt.participant.client = daily.agent;
+    receipt.request.text = `PNG src/logo.png ${sha(readFileSync(join(root, 'owner.png')))} ${baseCommit}`;
+  }
   const intent = { source, mandateId, expiresAt: Date.parse(expiresAt), commit: baseCommit };
   process.env.DIGITAP_COMMAND_FINGERPRINT = fingerprint;
   if (claim) assert.equal(claimPreparationBudget(config, daily, source, Date.now(), attemptId), 'CLAIMED');
@@ -78,6 +95,19 @@ function fixture({ claim = true } = {}) {
 }
 test.after(() => roots.filter(root => !preserved.has(root))
   .forEach(root => rmSync(root, { recursive: true, force: true })));
+
+test('PNG binds the HTTPS request and recovers the built commit without inference', () => {
+  const f = fixture({ png: true });
+  const opts = { attemptId: f.attemptId, invoke: () => assert.fail('unexpected inference') };
+  assert.throws(() => runCoderAttempt(f.config, { ...f.receipt, request: { ...f.receipt.request,
+    text: 'different' } }, f.intent, opts), /PNG_OPERATION_SCOPE/);
+  const result = runCoderAttempt(f.config, f.receipt, f.intent, opts);
+  assert.equal(result.executor, 'PNG');
+  assert.equal(result.model, null);
+  assert.equal(validateCoderPrepared(f.config, join(f.dailyDir, 'slots', f.source, 'prepared.json')).commit,
+    result.commit);
+  assert.equal(git(f.repo, 'rev-parse', 'HEAD'), f.baseCommit);
+});
 
 test('one authorized local edit builds before commit and remains recoverable', () => {
   const f = fixture();
@@ -261,3 +291,45 @@ test('ALE dispatches a new local demand to real Aider and journals one confirmed
       entryId, commit: entries[0].commit, executor: 'Aider',
       model: 'qwen2.5-coder:3b', backend: 'local-fixture' }));
   });
+
+test('PNG dispatch confirms one local contribution with inference disabled', async () => {
+    const f = fixture({ png: true, claim: false });
+    const entryId = randomUUID(), entries = [];
+    const participant = { id: f.daily.participantId, client: 'declarado' };
+    const client = {
+      async list() {
+        return { agent: 'declarado', participant, mandateId: f.daily.mandateId,
+          projectId: f.projectId, groupId: f.groupId, activityId: f.daily.activityId,
+          purpose: 'responder', expiresAt: f.daily.expiresAt,
+          tasks: [{ id: f.source, createdAt: new Date().toISOString() }] };
+      },
+      async operate(action, source, mandate) {
+        assert.equal(source, f.source);
+        assert.equal(mandate, f.daily.mandateId);
+        if (action.action === 'read') return { ...f.receipt, projectId: f.projectId,
+          groupId: f.groupId, request: { ...f.receipt.request, version: 1 } };
+        if (action.action === 'contribute') {
+          entries.push({ id: entryId, source, activityId: f.daily.activityId,
+            mandateId: mandate, author: 'declarado', participant,
+            text: action.text, commit: action.commit });
+          return { entryId, repeated: false };
+        }
+        if (action.action === 'recover') return { agent: 'declarado', mandateId: mandate,
+          entries };
+        if (action.action === 'confirm') return { status: 'CONFIRMADA', entryId };
+        assert.fail('unexpected local port action');
+      },
+    };
+    const result = await dispatchDailyBeta(f.dailyDir, { client, deterministicPng: true, allowedSourceId: f.source,
+      attemptId: f.attemptId,
+      prepare: async (receipt, intent) => {
+        assert.equal(claimPreparationBudget(f.config, f.daily, intent.source,
+          Date.now(), f.attemptId), 'CLAIMED');
+        return runCoderAttempt(f.config, receipt, intent, { attemptId: f.attemptId });
+      } });
+    assert.equal(result.status, 'RESULT_RECORDED');
+    assert.equal(result.contribution, entryId);
+    assert.equal(entries.length, 1);
+    assert.match(entries[0].commit, /^[a-f0-9]{40}$/);
+    assert.equal(git(f.repo, 'rev-parse', 'refs/digitap-coder/' + f.source), entries[0].commit);
+});

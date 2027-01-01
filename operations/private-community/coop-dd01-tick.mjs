@@ -71,7 +71,7 @@ export function authorizationId(authorization = null) {
   })).digest('hex');
 }
 export function coderWindowMs(config) {
-  if (config.executorKind !== 'Aider') return 0;
+  if (!['Aider', 'PNG'].includes(config.executorKind)) return 0;
   let coder;
   try { coder = readPrivateBudget(config.coderConfigPath); }
   catch { throw Error('ECONOMIC_AUTHORITY_REQUIRED'); }
@@ -80,7 +80,7 @@ export function coderWindowMs(config) {
   if (!Number.isSafeInteger(inference) || inference < 1000 || inference > 90000 ||
       !Number.isSafeInteger(build) || build < 1000 || build > 120000)
     throw Error('ECONOMIC_AUTHORITY_REQUIRED');
-  return inference + build + 30000;
+  return (config.executorKind === 'PNG' ? 0 : inference) + build + 30000;
 }
 export function assertPreparationBudget(config, daily, now = Date.now()) {
   if (!config.prepareCommand) return; // built-in static text has no model invocation
@@ -219,6 +219,17 @@ const jobLabel = process.env.DIGITAP_JOB_LABEL ?? arg('job-label') ?? null;
 const at = new Date().toISOString();
 const cycleId = process.env.DD01_CYCLE_ID || null;
 const daily = readJson(config.dailyDispatchPath);
+if (config.executorKind === 'PNG') {
+  if (daily.agent !== 'declarado' || daily.externalInferenceAuthorized !== false ||
+      daily.inferenceMode || daily.model || config.prepareStdin !== true ||
+      config.prepareCommand?.length !== 4 || config.prepareCommand[0] !== process.execPath ||
+      config.prepareCommand[1] !== fileURLToPath(new URL('./coder-executor.mjs', import.meta.url)) ||
+      config.prepareCommand[2] !== configPath || config.prepareCommand[3] !== config.coderConfigPath ||
+      ['agent', 'participantId', 'activityId', 'mandateId', 'purpose', 'commit', 'expiresAt',
+        'externalInferenceAuthorized'].some(key => config[key] !== daily[key]) ||
+      !config.allowedSourceId || readPrivateBudget(config.coderConfigPath).source !== config.allowedSourceId)
+    throw Error('PNG_DISPATCH_SCOPE');
+}
 const window = {
   startsAt: daily.startsAt ?? null,
   expiresAt: daily.expiresAt ?? null,
@@ -310,7 +321,7 @@ const client = {
 const prepare = async (receipt, intent) => {
   if (config.prepareCommand) {
     const hermesExecutor = config.executorKind === 'Hermes';
-    const coderExecutor = config.executorKind === 'Aider';
+    const coderExecutor = ['Aider', 'PNG'].includes(config.executorKind);
     const hermesAuth = hermesExecutor ? { ...loadHermesAuthorization(config.hermesAuthorizationFile),
       requestText: receipt?.request?.text } : null;
     if (hermesExecutor) {
@@ -331,7 +342,7 @@ const prepare = async (receipt, intent) => {
         : daily.inferenceMode === 'llama-uds'
         ? await preflightLlamaUnitDaily(dailyDir, receipt, intent)
         : preflightLocalCodexDaily(dailyDir, receipt, intent);
-      if (localPreflight.serverContainment !== 'QUALIFIED' &&
+      if (config.executorKind !== 'PNG' && localPreflight.serverContainment !== 'QUALIFIED' &&
           !(daily.inferenceMode === 'llama-uds' &&
             localPreflight.serverContainment === 'STATIC_UDS_PROBES_NO_INFERENCE'))
         throw Error('OLLAMA_SERVER_E7_UNVERIFIED');
@@ -373,7 +384,7 @@ const prepare = async (receipt, intent) => {
 let result;
 try {
   if (preflightOnly) {
-    const selected = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(),
+    const selected = await dispatchDailyBeta(dailyDir, { client, prepare, deterministicPng: config.executorKind === 'PNG' && !!config.prepareCommand, now: () => Date.now(),
       discoverOnly: true, allowedSourceId: config.allowedSourceId, attemptId: null });
     if (selected.status !== 'DISCOVERED') result = selected;
     else {
@@ -386,7 +397,7 @@ try {
       const technical = hermesAuth
         ? { ...assertHermesDailyScope(hermesAuth, receipt, intent, daily),
           ...preflightHermesIsolation(hermesAuth) }
-        : config.executorKind === 'Aider'
+        : ['Aider', 'PNG'].includes(config.executorKind)
           ? preflightCoder({ ...daily, ...config }, receipt, intent)
         : daily.inferenceMode === 'llama-uds'
           ? await preflightLlamaUnitDaily(dailyDir, receipt, intent)
@@ -399,7 +410,7 @@ try {
           throw Error('ECONOMIC_WINDOW_TOO_SHORT');
       }
       catch { economicStatus = 'HOLD_NO_CURRENT_AUTHORIZATION'; }
-      const technicalReadiness = config.executorKind === 'Aider'
+      const technicalReadiness = config.executorKind === 'PNG' ? 'READY' : config.executorKind === 'Aider'
         ? 'HOLD_CODER_SERVER_E7_UNVERIFIED'
         : hermesAuth && technical.gatewayRouteVerified !== true
         ? 'HOLD_GATEWAY_ROUTE_UNVERIFIED'
@@ -419,8 +430,8 @@ try {
         gates: {
           E1: 'AUTHENTICATED_LIST_READ', E2: 'SOURCE_ACTIVITY_MATCH',
           E3: 'DISTINCT_PARTICIPANT', E4: 'MANDATE_PURPOSE_SCOPE_VALID',
-          E5: 'ELIGIBLE_SELECTED_UNCLAIMED', E6: 'LOCAL_MODEL_READY_STATIC',
-          E7: config.executorKind === 'Aider'
+          E5: 'ELIGIBLE_SELECTED_UNCLAIMED', E6: config.executorKind === 'PNG' ? 'DETERMINISTIC_PNG' : 'LOCAL_MODEL_READY_STATIC',
+          E7: config.executorKind === 'PNG' ? 'DETERMINISTIC_BUILD_JAIL' : config.executorKind === 'Aider'
             ? 'CODER_CLIENT_ONLY_SERVER_UNVERIFIED'
             : hermesAuth && technical.gatewayRouteVerified !== true
             ? 'GATEWAY_ROUTE_UNVERIFIED'
@@ -437,7 +448,7 @@ try {
         ? 'PREFLIGHT_READY' : 'PREFLIGHT_HOLD',
         source: selected.source, workKey, economicStatus, technicalReadiness };
     }
-  } else result = await dispatchDailyBeta(dailyDir, { client, prepare, now: () => Date.now(),
+  } else result = await dispatchDailyBeta(dailyDir, { client, prepare, deterministicPng: config.executorKind === 'PNG' && !!config.prepareCommand, now: () => Date.now(),
     discoverOnly, allowedSourceId: config.allowedSourceId, attemptId });
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');

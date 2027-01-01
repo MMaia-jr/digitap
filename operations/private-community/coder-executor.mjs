@@ -131,8 +131,10 @@ export function copyAuthorizedPng({ bytesFile, expectedSha256, worktree, targetP
 
 /** Static scope check. A shared Ollama daemon is deliberately not promoted to full E7. */
 export function preflightCoder(config, receipt, intent) {
-  need(config?.executorKind === 'Aider' && config.model === model &&
-    config.agent === 'Aider' && config.purpose === 'responder' &&
+  const png = config?.executorKind === 'PNG';
+  need((png ? config.agent === 'declarado' && !config.inferenceMode && !config.model &&
+    config.externalInferenceAuthorized === false : config?.executorKind === 'Aider' &&
+    config.model === model && config.agent === 'Aider') && config.purpose === 'responder' &&
     uuid.test(config.activityId) && uuid.test(config.mandateId) &&
     uuid.test(config.participantId) && uuid.test(intent.source) &&
     intent.source === receipt?.request?.id &&
@@ -146,10 +148,10 @@ export function preflightCoder(config, receipt, intent) {
   'CODER_AUTHORITY_SCOPE');
   need(isAbsolute(config.repoDir) && isAbsolute(config.coderConfigPath), 'CODER_REPO_SCOPE');
   const coder = privateJson(config.coderConfigPath);
-  need(intent.commit === coder.baseCommit && coder.model === model &&
+  need(intent.commit === coder.baseCommit && (png || (coder.model === model &&
     /^[a-f0-9]{12}$/.test(coder.modelDigest) &&
     isAbsolute(coder.aiderBinary) &&
-    /^[a-f0-9]{64}$/.test(coder.aiderSha256) &&
+    /^[a-f0-9]{64}$/.test(coder.aiderSha256))) &&
     /^[a-f0-9]{40}$/.test(coder.baseCommit) &&
     Array.isArray(coder.allowedPaths) && coder.allowedPaths.length > 0 &&
     coder.allowedPaths.length <= 12 && coder.allowedPaths.every(scopePath) &&
@@ -172,6 +174,18 @@ export function preflightCoder(config, receipt, intent) {
   }
   need(gitOutput(repo, ['ls-files', '--error-unmatch', '--', coder.buildCommand[1]]) ===
     coder.buildCommand[1], 'CODER_BUILD_SCOPE');
+  if (png) {
+    const target = coder.allowedPaths[0];
+    need(coder.allowedPaths.length === 1 && target.endsWith('.png') &&
+      coder.source === intent.source && coder.requesterId === receipt.request.participant.id &&
+      coder.activityId === config.activityId && coder.mandateId === config.mandateId &&
+      receipt.request.text === `PNG ${target} ${coder.expectedSha256} ${coder.baseCommit}` &&
+      /^[a-f0-9]{64}$/.test(coder.expectedSha256) && isAbsolute(coder.bytesFile) &&
+      sha(readFileSync(coder.bytesFile)) === coder.expectedSha256 &&
+      sha(readFileSync(join(repo, target))) !== coder.expectedSha256, 'PNG_OPERATION_SCOPE');
+    return { executor: 'PNG', model: null, source: intent.source, baseCommit: coder.baseCommit,
+      allowedPaths: coder.allowedPaths, sha256: coder.expectedSha256, isolation: 'DETERMINISTIC_BUILD_JAIL' };
+  }
   const aider = realpathSync(coder.aiderBinary);
   need(sha(readFileSync(aider)) === coder.aiderSha256, 'CODER_AIDER_CHANGED');
   const version = run(aider, ['--version'], { env: safeEnv(tmpdir()), timeout: 5000 });
@@ -200,7 +214,9 @@ export function validateCoderPrepared(config, path) {
     prepared.authorizationId === claim.authorizationId &&
     /^[a-f0-9]{40}$/.test(prepared.commit) &&
     typeof prepared.text === 'string' && prepared.text.length > 0 &&
-    prepared.executor === 'Aider' && prepared.model === model,
+    prepared.executor === config.executorKind &&
+    prepared.model === (config.executorKind === 'PNG' ? null : model) &&
+    gitOutput(config.repoDir, ['rev-parse', 'refs/digitap-coder/' + claim.source]) === prepared.commit,
   'CODER_PREPARED_PROVENANCE');
   return prepared;
 }
@@ -208,7 +224,7 @@ export function validateCoderPrepared(config, path) {
 export function runCoderAttempt(config, receipt, intent, options = {}) {
   const technical = preflightCoder(config, receipt, intent);
   const coder = privateJson(config.coderConfigPath);
-  const aider = realpathSync(coder.aiderBinary);
+  const { executor, model: usedModel } = technical;
   const dispatch = dirname(config.dailyDispatchPath);
   const claim = privateJson(join(dispatch, 'slots', intent.source, 'economic-claimed.json'));
   const budget = privateJson(config.budgetFile);
@@ -234,7 +250,7 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
   const home = join(root, 'home');
   mkdirSync(home, { mode: 0o700 });
   const observation = { source: intent.source, attemptId, mandateId: config.mandateId,
-    authorizationId: claim.authorizationId, worktree, model, executor: 'Aider',
+    authorizationId: claim.authorizationId, worktree, model: usedModel, executor,
     startedAt: new Date().toISOString(), status: 'STARTED' };
   writeFileSync(observationPath, JSON.stringify(observation), { flag: 'wx', mode: 0o600 });
   let uncertain = false;
@@ -242,46 +258,52 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
   try {
     const add = git(config.repoDir, ['worktree', 'add', '--detach', worktree, coder.baseCommit]);
     need(add.status === 0, 'CODER_WORKTREE_FAILED');
-    const prompt = join(root, 'request.txt');
-    writeFileSync(prompt,
-      'Edite diretamente somente o arquivo indicado. Responda com a edição completa do arquivo; não apenas explique. Não execute comandos nem crie arquivos.\n' +
-      receipt.request.text + '\n', { flag: 'wx', mode: 0o600 });
-    const empty = join(root, 'empty');
-    writeFileSync(empty, '', { flag: 'wx', mode: 0o600 });
-    const emptyConfig = join(root, 'aider.yml');
-    writeFileSync(emptyConfig, '{}\n', { flag: 'wx', mode: 0o600 });
-    const profile = jailProfile(root, worktree, aider);
-    const python = realpathSync(join(dirname(aider), 'python'));
-    const childEnv = safeEnv(home, aider);
-    const positive = run('/usr/bin/sandbox-exec', ['-p', profile, python, '-c',
-      'import pathlib,sys; pathlib.Path(sys.argv[1]).read_bytes()',
-      join(worktree, coder.allowedPaths[0])], { cwd: worktree, env: childEnv, timeout: 5000 });
-    const negative = run('/usr/bin/sandbox-exec', ['-p', profile, python, '-c',
-      'import pathlib,sys; pathlib.Path(sys.argv[1]).read_bytes()',
-      join(process.env.HOME || '/Users', '.config/digitap/secrets.env')],
-    { cwd: worktree, env: childEnv, timeout: 5000 });
-    need(positive.status === 0, 'CODER_JAIL_POSITIVE_FAILED');
-    need(negative.status !== 0 && !negative.stdout, 'CODER_JAIL_NEGATIVE_FAILED');
-    const args = ['-p', profile, python, aider,
-      '--model', 'ollama_chat/' + model, '--no-git', '--no-auto-commits',
-      '--no-gitignore', '--no-auto-lint', '--no-auto-test', '--no-analytics',
-      '--no-check-update', '--no-show-release-notes',
-      '--no-suggest-shell-commands', '--no-stream',
-      '--no-pretty', '--no-restore-chat-history', '--no-browser',
-      '--edit-format', 'whole',
-      '--no-fancy-input', '--map-tokens', '0', '--yes-always',
-      '--env-file', empty, '--config', emptyConfig,
-      '--input-history-file', join(root, 'input.history'),
-      '--chat-history-file', join(root, 'chat.history'),
-      '--llm-history-file', join(root, 'llm.history'),
-      '--message-file', prompt, ...coder.allowedPaths];
-    const invoke = options.invoke ?? (() => run('/usr/bin/sandbox-exec', args, {
-      cwd: worktree, env: childEnv, timeout: coder.timeoutMs ?? 90000 }));
-    uncertain = true;
-    const edited = invoke({ worktree, args, env: childEnv });
-    if (edited.error?.code === 'ETIMEDOUT' || edited.signal) throw Error('CODER_INFERENCE_UNCERTAIN');
-    uncertain = false;
-    need(edited.status === 0, 'CODER_AIDER_FAILED');
+    let edited = { status: 0 };
+    if (executor === 'PNG') {
+      copyAuthorizedPng({ ...coder, worktree, targetPath: coder.allowedPaths[0] });
+    } else {
+      const aider = realpathSync(coder.aiderBinary);
+      const prompt = join(root, 'request.txt');
+      writeFileSync(prompt,
+        'Edite diretamente somente o arquivo indicado. Responda com a edição completa do arquivo; não apenas explique. Não execute comandos nem crie arquivos.\n' +
+        receipt.request.text + '\n', { flag: 'wx', mode: 0o600 });
+      const empty = join(root, 'empty');
+      writeFileSync(empty, '', { flag: 'wx', mode: 0o600 });
+      const emptyConfig = join(root, 'aider.yml');
+      writeFileSync(emptyConfig, '{}\n', { flag: 'wx', mode: 0o600 });
+      const profile = jailProfile(root, worktree, aider);
+      const python = realpathSync(join(dirname(aider), 'python'));
+      const childEnv = safeEnv(home, aider);
+      const positive = run('/usr/bin/sandbox-exec', ['-p', profile, python, '-c',
+        'import pathlib,sys; pathlib.Path(sys.argv[1]).read_bytes()',
+        join(worktree, coder.allowedPaths[0])], { cwd: worktree, env: childEnv, timeout: 5000 });
+      const negative = run('/usr/bin/sandbox-exec', ['-p', profile, python, '-c',
+        'import pathlib,sys; pathlib.Path(sys.argv[1]).read_bytes()',
+        join(process.env.HOME || '/Users', '.config/digitap/secrets.env')],
+      { cwd: worktree, env: childEnv, timeout: 5000 });
+      need(positive.status === 0, 'CODER_JAIL_POSITIVE_FAILED');
+      need(negative.status !== 0 && !negative.stdout, 'CODER_JAIL_NEGATIVE_FAILED');
+      const args = ['-p', profile, python, aider,
+        '--model', 'ollama_chat/' + model, '--no-git', '--no-auto-commits',
+        '--no-gitignore', '--no-auto-lint', '--no-auto-test', '--no-analytics',
+        '--no-check-update', '--no-show-release-notes',
+        '--no-suggest-shell-commands', '--no-stream',
+        '--no-pretty', '--no-restore-chat-history', '--no-browser',
+        '--edit-format', 'whole',
+        '--no-fancy-input', '--map-tokens', '0', '--yes-always',
+        '--env-file', empty, '--config', emptyConfig,
+        '--input-history-file', join(root, 'input.history'),
+        '--chat-history-file', join(root, 'chat.history'),
+        '--llm-history-file', join(root, 'llm.history'),
+        '--message-file', prompt, ...coder.allowedPaths];
+      const invoke = options.invoke ?? (() => run('/usr/bin/sandbox-exec', args, {
+        cwd: worktree, env: childEnv, timeout: coder.timeoutMs ?? 90000 }));
+      uncertain = true;
+      edited = invoke({ worktree, args, env: childEnv });
+      if (edited.error?.code === 'ETIMEDOUT' || edited.signal) throw Error('CODER_INFERENCE_UNCERTAIN');
+      uncertain = false;
+      need(edited.status === 0, 'CODER_AIDER_FAILED');
+    }
     const changed = changedPaths(worktree);
     writeFileSync(observationPath, JSON.stringify({ ...observation,
       status: 'EDIT_RETURNED', aiderExitCode: edited.status,
@@ -296,6 +318,11 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
     need(!build.error && build.status === 0, 'CODER_BUILD_FAILED');
     need(changedPaths(worktree).every(path => coder.allowedPaths.includes(path)),
       'CODER_DIFF_SCOPE');
+    if (executor === 'PNG') {
+      const target = join(worktree, coder.allowedPaths[0]);
+      need(lstatSync(target).isFile() && sha(readFileSync(target)) === technical.sha256,
+        'PNG_BUILD_MUTATION');
+    }
     const addFiles = git(worktree, ['add', '--', ...changed]);
     need(addFiles.status === 0, 'CODER_STAGE_FAILED');
     const commit = git(worktree, ['-c', 'user.name=DigItap Local Coder',
@@ -307,15 +334,15 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
     const ref = 'refs/digitap-coder/' + intent.source;
     need(git(config.repoDir, ['update-ref', ref, commitSha, '0'.repeat(40)]).status === 0,
       'CODER_REF_UNCERTAIN');
-    const result = { text: `Executor local Aider/Qwen concluiu alteração em ${changed.join(', ')}; build aprovado; commit ${commitSha}.`,
-      commit: commitSha, changedPaths: changed, executor: 'Aider', model,
+    const result = { text: `Executor local ${executor} concluiu alteração em ${changed.join(', ')}; build aprovado; commit ${commitSha}.`,
+      commit: commitSha, changedPaths: changed, executor, model: usedModel,
       source: intent.source, attemptId, technical };
     writeFileSync(join(slot, 'coder-result.json'), JSON.stringify(result),
       { flag: 'wx', mode: 0o600 });
     writeFileSync(join(slot, 'prepared.json'), JSON.stringify({
       source: intent.source, activityId: config.activityId, mandateId: config.mandateId,
       participantId: config.participantId, attemptId, authorizationId: claim.authorizationId,
-      text: result.text, commit: commitSha, executor: 'Aider', model,
+      text: result.text, commit: commitSha, executor, model: usedModel,
     }), { flag: 'wx', mode: 0o600 });
     writeFileSync(observationPath, JSON.stringify({ ...observation, status: 'COMMITTED', commit: commitSha }));
     return result;

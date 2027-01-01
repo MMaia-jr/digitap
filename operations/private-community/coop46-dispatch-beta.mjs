@@ -138,7 +138,8 @@ export function archiveExpiredSource(dir, { source, requestText, budgetPath, now
 }
 
 /** One daily tick. The client owns its cookie; the dispatcher owns task selection. */
-export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, discoverOnly = false, allowedSourceId = null, attemptId = null } = {}) {
+export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng = false, now = Date.now, discoverOnly = false, allowedSourceId = null, attemptId = null } = {}) {
+  if (deterministicPng === true) need(typeof prepare === "function", "PNG_PREPARE_REQUIRED");
   prepare ??= (receipt, intent) => prepareLocalCodexDaily(dir, receipt, intent);
   need(client && typeof client.list === 'function' && typeof client.operate === 'function' &&
     typeof prepare === 'function', 'DAILY_PORT');
@@ -158,7 +159,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, now = Date.now, 
     typeof config.commit === 'string' && /^[a-f0-9]{40}$/.test(config.commit) &&
     ['responder','cooperar'].includes(config.purpose) &&
     (config.externalInferenceAuthorized === true ||
-      (discoverOnly && config.externalInferenceAuthorized === false)) &&
+      ((discoverOnly || (deterministicPng === true && config.agent === 'declarado' && !config.model && !config.inferenceMode)) && config.externalInferenceAuthorized === false)) &&
     Number.isSafeInteger(start) && Number.isSafeInteger(end) && end > start &&
     end - start <= 86400000, 'DAILY_SCOPE');
   const store = new StateStore(join(dir, 'journal'));
