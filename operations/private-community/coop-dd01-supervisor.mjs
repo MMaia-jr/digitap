@@ -288,6 +288,7 @@ export function supervise(configPath, now = Date.now()) {
         else if (result?.status === 'PREFLIGHT_HOLD') status = 'DORMANT_PREFLIGHT_HOLD';
         else if (result?.status === 'PREFLIGHT_READY') status = 'PREFLIGHT_READY';
         else if (result?.status === 'AUTHORITY_DENIED') status = 'DORMANT_TERMINAL';
+        else if (result?.status === 'PNG_BUILD_REVERTED') status = 'PNG_BUILD_REVERTED';
         else if (result?.status === 'RESULT_RECORDED') status = 'TICK_FINISHED';
         else if (result?.status === 'AWAITING_CONTRIBUTION_RECEIPT') status = 'DORMANT_DISCOVERY_UNCERTAIN';
         else if (result?.status === 'NO_ELIGIBLE_TASK' || result?.status === 'TARGET_NOT_ELIGIBLE')
@@ -317,7 +318,7 @@ export function supervise(configPath, now = Date.now()) {
 
 // Each transition reopens the persisted state and revalidates authority.
 export function superviseCycle(configPath, step = supervise) {
-  const progress = new Set(['SELECTION_WITHDRAWN', 'DISCOVERY_FINISHED', 'PREFLIGHT_READY', 'TICK_FINISHED']);
+  const progress = new Set(['PNG_BUILD_REVERTED', 'SELECTION_WITHDRAWN', 'DISCOVERY_FINISHED', 'PREFLIGHT_READY', 'TICK_FINISHED']);
   let status;
   for (let transition = 0; transition < 8; transition++) {
     status = step(configPath);

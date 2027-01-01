@@ -370,7 +370,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
 
 // The server owns eligibility and the reservation. Local intent is durable
 // before the first write so an interrupted request is never silently retried.
-export async function dispatchDailyPng(dir, { config, daily, client, attemptId, discoverOnly = false }) {
+export async function dispatchDailyPng(dir, { config, daily, client, attemptId, discoverOnly = false, recoveryOnly = false }) {
   need(config.executorKind === 'PNGDaily' && daily.operationAuthority === 'ale-png-v1' &&
     config.clientOrigin === daily.origin && /^https:\/\/127\.0\.0\.1:[0-9]+$/.test(daily.origin) && daily.agent === 'declarado' &&
     daily.purpose === 'responder' && daily.externalInferenceAuthorized === false &&
@@ -395,25 +395,66 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
         'PNG_RESULT_CONFIRMED');
       return { status: 'RESULT_RECORDED', source: task.source, entryId: reply.entryId, commit: task.commit };
     };
-    if (current && current.status !== 'confirmed') {
-      if (current.mandateId !== daily.mandateId || current.status !== 'sending')
-        return { status: 'TICK_UNCERTAIN', source: current.source };
+    if (discoverOnly && !recoveryOnly && current && !['confirmed','reverted'].includes(current.status))
+      return { status: 'DISCOVERED', source: current.source };
+    let task, expiresAt;
+    if (current && !['confirmed','reverted'].includes(current.status)) {
+      const hold = { status: 'TICK_UNCERTAIN', source: current.source };
+      if (current.mandateId !== daily.mandateId) return hold;
       const reply = await call('pngRecover', current);
-      return reply.status === 'CONFIRMADA' ? confirm(reply, current) :
-        { status: 'TICK_UNCERTAIN', source: current.source };
+      if (current.status === 'sending')
+        return reply.status === 'CONFIRMADA' ? confirm(reply, current) : hold;
+      if (reply.status !== 'AUSENTE' || reply.source !== current.source ||
+          reply.attempt !== current.attemptId || reply.baseCommit !== current.baseCommit ||
+          reply.sha256 !== current.sha256) return hold;
+      const slot = join(dir, 'slots', current.source);
+      if (current.status === 'executing') {
+        const preparedPath = join(slot, 'prepared.json');
+        if (!existsSync(preparedPath)) {
+          const observationPath = join(slot, 'coder-observation.json');
+          if (existsSync(observationPath)) {
+            const o = readJson(observationPath);
+            if (o.status === 'FAILED_REVERTED' && o.executor === 'PNG' &&
+                o.attemptId === current.attemptId && o.source === current.source &&
+                o.baseCommit === current.baseCommit && !existsSync(o.worktree)) {
+              save({ ...current, status: 'reverted' }, 'PNG_BUILD_REVERTED');
+              return { status: 'PNG_BUILD_REVERTED', source: current.source };
+            }
+          }
+          return hold;
+        }
+        const { validateCoderPrepared } = await import('./coder-executor.mjs');
+        const result = validateCoderPrepared({ ...daily, repoDir: config.repoDir, executorKind: 'PNG' }, preparedPath);
+        need(result.attemptId === current.attemptId && result.source === current.source &&
+          result.mandateId === current.mandateId, 'PNG_RECOVERY_MISMATCH');
+        if (recoveryOnly) return { status: 'PNG_PREPARED_RECOVERY_READY', source: current.source };
+        need(!config.revokeFile || !existsSync(config.revokeFile), 'AUTHORITY_DENIED');
+        const ready = { ...current, status: 'sending', commit: result.commit };
+        save(ready, 'PNG_DELIVERY_INTENT');
+        return confirm(await call('pngFinish', ready, result.commit), ready);
+      }
+      if (current.status !== 'reserving' || existsSync(slot)) return hold;
+      expiresAt = reply.expiresAt;
+      if (recoveryOnly) return { status: 'PNG_RESERVATION_RECOVERY_READY', source: current.source };
+      if (!(Date.parse(expiresAt) > Date.now() + 150000)) return hold;
+      task = current;
+    } else {
+      if (recoveryOnly) return { status: 'RECOVERY_NOT_ELIGIBLE' };
+      const { tasks } = await call('pngList');
+      need(Array.isArray(tasks), 'PNG_LIST_INVALID');
+      const item = tasks.find(t => uuid.test(t.id) && t.baseCommit === daily.commit &&
+        /^[a-f0-9]{64}$/.test(t.sha256) && Date.parse(t.expiresAt) > Date.now() + 150000);
+      if (!item) return { status: 'NO_ELIGIBLE_TASK' };
+      if (discoverOnly) return { status: 'DISCOVERED', source: item.id };
+      task = { source: item.id, baseCommit: item.baseCommit, sha256: item.sha256,
+        mandateId: daily.mandateId, attemptId, status: 'reserving' };
+      expiresAt = item.expiresAt;
+      save(task, 'PNG_RESERVATION_INTENT');
+      const reservation = await call('pngReserve', task);
+      need(reservation.status === 'RESERVED' && reservation.source === task.source &&
+        reservation.attempt === attemptId, 'PNG_RESERVATION_MISMATCH');
     }
-    const { tasks } = await call('pngList');
-    need(Array.isArray(tasks), 'PNG_LIST_INVALID');
-    const item = tasks.find(t => uuid.test(t.id) && t.baseCommit === daily.commit &&
-      /^[a-f0-9]{64}$/.test(t.sha256) && Date.parse(t.expiresAt) > Date.now() + 150000);
-    if (!item) return { status: 'NO_ELIGIBLE_TASK' };
-    if (discoverOnly) return { status: 'DISCOVERED', source: item.id };
-    const task = { source: item.id, baseCommit: item.baseCommit, sha256: item.sha256,
-      mandateId: daily.mandateId, attemptId, status: 'reserving' };
-    save(task, 'PNG_RESERVATION_INTENT');
-    const reservation = await call('pngReserve', task);
-    need(reservation.status === 'RESERVED' && reservation.source === task.source &&
-      reservation.attempt === attemptId, 'PNG_RESERVATION_MISMATCH');
+    attemptId = task.attemptId;
     const { bytes, requesterId } = await client.fetchPng({ ...task, attempt: attemptId }, daily.mandateId);
     need(uuid.test(requesterId), 'PNG_REQUESTER_SCOPE');
     const slot = join(dir, 'slots', task.source);
@@ -433,7 +474,7 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
     const prepareCommand = [process.execPath,
       fileURLToPath(new URL('./coder-executor.mjs', import.meta.url)), coderConfigPath];
     const commandFingerprint = preparationFingerprint(prepareCommand);
-    const expiresAt = new Date(Math.min(Date.parse(item.expiresAt), Date.parse(daily.expiresAt))).toISOString();
+    expiresAt = new Date(Math.min(Date.parse(expiresAt), Date.parse(daily.expiresAt))).toISOString();
     const auth = { mandateId: daily.mandateId, participantId: daily.participantId,
       additionalCostBRL: 0, evidence: 'digItap:png:' + task.source, expiresAt, commandFingerprint };
     put(budgetFile, JSON.stringify({ limit: 1, used: 0, remaining: 1, exhausted: false,

@@ -316,7 +316,7 @@ if (config.executorKind === 'PNGDaily') {
   if (revoked) return finish({ ...base, status: 'AUTHORITY_DENIED' });
   try {
     return finish({ ...base, ...await dispatchDailyPng(dailyDir, { config, daily, client: hermes,
-      attemptId, discoverOnly: discoverOnly || preflightOnly }) });
+      attemptId, recoveryOnly, discoverOnly: discoverOnly || preflightOnly }) });
   } catch (error) {
     const reason = /^[A-Z0-9_]+$/.test(error.message) ? error.message : 'PNG_DAILY_BLOCKED';
     return finish({ ...base, status: 'ERROR', reason });

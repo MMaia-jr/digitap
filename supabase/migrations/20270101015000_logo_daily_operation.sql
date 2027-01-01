@@ -45,7 +45,8 @@ begin
     end if;
     return null;
   end if;
-  if action='pngRecover' then return jsonb_build_object('status','AUSENTE'); end if;
+  if action='pngRecover' then return jsonb_build_object('status','AUSENTE','source',source,'attempt',attempt,
+    'baseCommit',base,'sha256',image_hash,'expiresAt',least(g.expires_at,s.expires_at)); end if;
   if action='pngFetch' then
     return (select jsonb_build_object('status','CURRENT','source',source,'attempt',attempt,
       'baseCommit',base,'sha256',sha256,'requesterId',owner_id,'png',encode(png,'base64'))
