@@ -1,0 +1,10 @@
+;; macOS bootstrap and dedicated listener only. Never use as inference authority.
+(version 1)
+(deny default)
+(import "dyld-support.sb")
+(allow process-exec (literal "/Applications/Ollama.app/Contents/Resources/ollama"))
+(allow file-read* (subpath "/usr") (subpath "/System")
+  (subpath "/Applications/Ollama.app/Contents/Resources") (subpath (param "SCRATCH")))
+(allow file-write* (subpath (param "SCRATCH")))
+(allow sysctl-read)
+(allow network-bind network-inbound (local ip "localhost:49371"))
