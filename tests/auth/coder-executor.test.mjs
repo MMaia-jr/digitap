@@ -20,7 +20,7 @@ const git = (dir, ...args) => {
 };
 const roots = [];
 const preserved = new Set();
-function fixture({ claim = true, png = false } = {}) {
+function fixture({ claim = true, png = false, pngFail = false } = {}) {
   const root = mkdtempSync(join(realpathSync(tmpdir()), 'digitap-coder-test-'));
   roots.push(root);
   const repo = join(root, 'repo'), dailyDir = join(root, 'daily');
@@ -32,7 +32,7 @@ function fixture({ claim = true, png = false } = {}) {
     "import { message } from './src/message.js'; if (message !== 'after') process.exit(1);\n");
   if (png) {
     writeFileSync(join(repo, 'src/logo.png'), 'old');
-    writeFileSync(join(repo, 'build.mjs'), "import { readFileSync } from 'node:fs'; if (readFileSync('src/logo.png')[0] !== 137) process.exit(1);");
+    writeFileSync(join(repo, 'build.mjs'), pngFail ? "process.exit(1);" : "import { readFileSync } from 'node:fs'; if (readFileSync('src/logo.png')[0] !== 137) process.exit(1);");
   }
   git(repo, 'init', '-q');
   git(repo, 'add', '.');
@@ -95,6 +95,18 @@ function fixture({ claim = true, png = false } = {}) {
 }
 test.after(() => roots.filter(root => !preserved.has(root))
   .forEach(root => rmSync(root, { recursive: true, force: true })));
+
+test('PNG recovery archives a reverted build and keeps its unit consumed', () => {
+  const f = fixture({ png: true, pngFail: true });
+  assert.throws(() => runCoderAttempt(f.config, f.receipt, f.intent, {
+    attemptId: f.attemptId, invoke: () => assert.fail('unexpected inference'),
+  }), /CODER_BUILD_FAILED/);
+  assert.throws(() => acknowledgeRevertedBuild({ ...f.config, executorKind: 'Aider' },
+    f.source, f.attemptId), /CODER_RECOVERY_UNPROVEN/);
+  acknowledgeRevertedBuild(f.config, f.source, f.attemptId);
+  assert.throws(() => claimPreparationBudget(f.config, f.daily, f.source, Date.now(),
+    randomUUID()), /COGNITIVE_BUDGET_EXHAUSTED/);
+});
 
 test('the DigItap logo cannot be approved by a fixture build', () => {
   const f = fixture({ png: true, claim: false });

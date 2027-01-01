@@ -327,6 +327,7 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
     need(changed.every(path => coder.allowedPaths.includes(path)), 'CODER_DIFF_SCOPE');
     const logo = changed.includes(logoPath);
     if (logo) {
+      need(!existsSync(join(worktree, '.next-mvp01')), 'LOGO_BUILD_OUTPUT_SCOPE');
       // Clone the installed dependencies into the isolated attempt. Do not install
       // packages or grant the build access to the operator's checkout.
       const modules = run('/bin/cp', ['-cR', join(config.repoDir, 'node_modules'),
@@ -339,6 +340,7 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
         cwd: worktree, env: { ...safeEnv(home), NEXT_TELEMETRY_DISABLED: '1', ...(logo ? { DIGITAP_MVP01: '1' } : {}) }, timeout: coder.buildTimeoutMs ?? 120000 });
     need(!build.error && build.status === 0 &&
       (!logo || existsSync(join(worktree, '.next-mvp01/BUILD_ID'))), 'CODER_BUILD_FAILED');
+    if (logo) rmSync(join(worktree, '.next-mvp01'), { recursive: true });
     need(changedPaths(worktree).every(path => coder.allowedPaths.includes(path)),
       'CODER_DIFF_SCOPE');
     if (executor === 'PNG') {
@@ -391,7 +393,7 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
 // Offline recovery under the existing dispatch lease. Move the claim last so interruption
 // leaves the source blocked. Archived claims still count against their original budget.
 export function acknowledgeRevertedBuild(config, source, expectedAttempt) {
-  need(config.executorKind === 'Aider' && uuid.test(source) && uuid.test(expectedAttempt),
+  need(['Aider', 'PNG'].includes(config.executorKind) && uuid.test(source) && uuid.test(expectedAttempt),
     'CODER_RECOVERY_SCOPE');
   const store = new StateStore(join(dirname(config.dailyDispatchPath), 'journal'));
   const unlock = store.lock('supervisor.lock');
@@ -406,6 +408,7 @@ function archiveRevertedBuild(config, source, expectedAttempt) {
   const observation = privateJson(join(slot, 'coder-observation.json'));
   const claim = privateJson(join(slot, 'economic-claimed.json'));
   need(observation.status === 'FAILED_REVERTED' && observation.failure === 'CODER_BUILD_FAILED' &&
+    observation.executor === config.executorKind &&
     observation.source === source && claim.source === source && observation.attemptId === expectedAttempt &&
     claim.attemptId === expectedAttempt && observation.authorizationId === claim.authorizationId &&
     observation.mandateId === claim.mandateId && claim.mandateId === config.mandateId &&
@@ -424,11 +427,17 @@ function archiveRevertedBuild(config, source, expectedAttempt) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    const config = privateJson(process.argv[2]);
-    need(process.argv[3] === config.coderConfigPath, 'CODER_CONFIG_FINGERPRINT');
-    const input = JSON.parse(readFileSync(0, 'utf8'));
-    const result = runCoderAttempt(config, input.receipt, input.intent);
-    process.stdout.write(JSON.stringify({ text: result.text, commit: result.commit }) + '\n');
+    if (process.argv[2] === '--acknowledge-reverted-build') {
+      need(process.argv.length === 6, 'CODER_RECOVERY_SCOPE');
+      acknowledgeRevertedBuild(privateJson(process.argv[3]), process.argv[4], process.argv[5]);
+      process.stdout.write('FAILED_REVERTED_ACKNOWLEDGED\n');
+    } else {
+      const config = privateJson(process.argv[2]);
+      need(process.argv[3] === config.coderConfigPath, 'CODER_CONFIG_FINGERPRINT');
+      const input = JSON.parse(readFileSync(0, 'utf8'));
+      const result = runCoderAttempt(config, input.receipt, input.intent);
+      process.stdout.write(JSON.stringify({ text: result.text, commit: result.commit }) + '\n');
+    }
   } catch (error) {
     console.error(/^[A-Z0-9_]+$/.test(error.message) ? error.message : 'CODER_BLOCKED');
     process.exitCode = 1;
