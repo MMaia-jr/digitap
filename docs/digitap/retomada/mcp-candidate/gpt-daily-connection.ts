@@ -4,10 +4,10 @@
  * Ports are trusted server implementations, never request parameters.
  */
 export type Connection = Readonly<{
-  issuer: string; subject: string; audience: string; clientId: string;
+  issuer: string; subject: string; audience: string; clientId: string; sessionId: string;
   expiresAt: string; scopes: readonly string[];
 }>;
-export type Identity = Readonly<Pick<Connection, 'issuer' | 'subject' | 'audience' | 'clientId'>>;
+export type Identity = Readonly<Pick<Connection, 'issuer' | 'subject' | 'audience' | 'clientId' | 'sessionId'>>;
 export type Pin = Readonly<{
   bindingId: string; requestId: string; participantId: string;
   projectId: string; groupId: string; activityId: string; mandateId: string;
@@ -60,7 +60,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const samePin = (a: Pin, b: Pin) => ids.every(key => a[key] === b[key])
   && a.agent === b.agent && a.purpose === b.purpose && a.expiresAt === b.expiresAt;
 const sameIdentity = (a: Identity, b: Identity) => a.issuer === b.issuer && a.subject === b.subject
-  && a.audience === b.audience && a.clientId === b.clientId;
+  && a.audience === b.audience && a.clientId === b.clientId && a.sessionId === b.sessionId;
 const live = (value: string, now: () => number) => Date.parse(value) > now();
 function pinOf(g: Grant): Pin {
   const {bindingId,requestId,participantId,projectId,groupId,activityId,mandateId,agent,purpose,expiresAt}=g;
@@ -75,20 +75,21 @@ function matchesListing(pin: Pin, l: Listing) {
 export function createGptDailyConnection(ports: Ports, policy: Policy, now = Date.now) {
   check(policy.issuer.startsWith('https://') && policy.audience && policy.clientId &&
     [policy.projectId,policy.groupId,policy.activityId].every(x=>uuid.test(x)) && policy.purpose);
-  async function authenticate(authorization: string): Promise<Identity> {
+  async function authenticate(authorization: string): Promise<Identity & {expiresAt:string}> {
     check(typeof authorization === 'string' && /^Bearer [^\s]+$/.test(authorization) && authorization.length <= 8192);
     const c = await ports.verifyAuthorization(authorization);
     check(c && c.issuer === policy.issuer && c.audience === policy.audience && c.clientId === policy.clientId
       && typeof c.subject === 'string' && c.subject.length > 0 && c.subject.length <= 256
-      && live(c.expiresAt, now) && c.scopes.includes(requiredScope));
-    return {issuer:c.issuer,subject:c.subject,audience:c.audience,clientId:c.clientId};
+      && uuid.test(c.sessionId) && live(c.expiresAt, now) && c.scopes.includes(requiredScope));
+    return {issuer:c.issuer,subject:c.subject,audience:c.audience,clientId:c.clientId,sessionId:c.sessionId,expiresAt:c.expiresAt};
   }
   function permitted(g: Grant | null): asserts g is Grant {
     check(g && g.active && g.agent === 'GPT' && g.purpose === policy.purpose && live(g.expiresAt,now)
       && ids.every(key=>uuid.test(g[key])) && g.projectId===policy.projectId
       && g.groupId===policy.groupId && g.activityId===policy.activityId);
   }
-  async function resolve(tx:Transaction,identity:Identity): Promise<Pin> {
+  async function resolve(tx:Transaction,identity:Identity & {expiresAt:string}): Promise<Pin> {
+    check(live(identity.expiresAt,now));
     const association=await tx.find(identity);
     check(association && sameIdentity(association.identity,identity));
     const current=await tx.current(association.pin);
@@ -112,6 +113,7 @@ export function createGptDailyConnection(ports: Ports, policy: Policy, now = Dat
       check(uuid.test(expectedMandate) && /^[a-f0-9]{64}$/.test(rememberedCookie));
       const identity = await authenticate(authorization);
       return ports.transaction(async tx=>{
+        check(live(identity.expiresAt,now));
         const g=await tx.proveOrigin(rememberedCookie);
         permitted(g);
         check(g.mandateId===expectedMandate);
@@ -122,6 +124,7 @@ export function createGptDailyConnection(ports: Ports, policy: Policy, now = Dat
         } else {
           await tx.insertExact({identity,pin});
         }
+        check(live(identity.expiresAt,now));
         return {status:'ASSOCIATED' as const,mandateId:pin.mandateId,activityId:pin.activityId};
       });
     },
@@ -132,7 +135,7 @@ export function createGptDailyConnection(ports: Ports, policy: Policy, now = Dat
       return ports.transaction(async tx=>{
         const pin=await resolve(tx,identity);
         const result=await tx.list(pin);
-        check(matchesListing(pin,result) && live(pin.expiresAt,now));
+        check(matchesListing(pin,result) && live(pin.expiresAt,now) && live(identity.expiresAt,now));
         return result;
       });
     }
