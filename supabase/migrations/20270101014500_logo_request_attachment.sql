@@ -1,0 +1,13 @@
+begin;
+create table digitap_beta.logo_request_attachment (
+  source_id uuid primary key references public.comentarios_grupo_privado(id) on delete cascade,
+  activity_id uuid not null references public.atividades(id),
+  owner_id uuid not null,
+  png bytea not null check (octet_length(png) between 46 and 786432),
+  sha256 text not null check (sha256 ~ '^[0-9a-f]{64}$'),
+  base_commit text not null check (base_commit ~ '^[0-9a-f]{40}$')
+);
+alter table digitap_beta.logo_request_attachment enable row level security;
+revoke all on digitap_beta.logo_request_attachment from public, anon, authenticated, digitap_beta_coop;
+grant select, insert on digitap_beta.logo_request_attachment to service_role;
+commit;

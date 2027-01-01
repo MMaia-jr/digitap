@@ -732,3 +732,35 @@ export async function localAnswers(decision?: {
     return [];
   });
 }
+
+/** Register the owner's private attachment and its activity request atomically. */
+export async function requestLogoProposal(form: FormData) {
+  const scope=activityResumeScope(), base=process.env.DIGITAP_ALE_LOGO_BASE;
+  if(process.env.DIGITAP_ALE_LOGO!=='enabled'||!scope||!base||!/^[a-f0-9]{40}$/.test(base))throw unavailable();
+  const actor=await owner();
+  const text=form.get('intent'), file=form.get('png');
+  if(typeof text!=='string'||!text.trim()||text.length>500||
+      !(file instanceof File)||file.type!=='image/png'||file.size<46||file.size>786432)
+    throw new ActivityError(422,'Informe a solicitação e anexe um PNG de até 768 KiB.');
+  const png=Buffer.from(await file.arrayBuffer());
+  if(!png.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])))
+    throw new ActivityError(422,'O arquivo precisa ser um PNG válido.');
+  const sharp=(await import('sharp')).default;
+  const image=sharp(png,{limitInputPixels:4_000_000,failOn:'error'});
+  const meta=await image.metadata().catch(()=>null);
+  if(meta?.format!=='png'||(meta.pages??1)!==1||
+    !await image.stats().then(()=>true,()=>false))
+    throw new ActivityError(422,'O arquivo precisa ser um PNG válido.');
+  const hash=createHash('sha256').update(png).digest('hex');
+  return withTransaction(async sql=>{
+    const viewer=await checkedOwner(sql,scope,actor);
+    const {rows:[source]}=await sql.query<{id:string}>(`insert into public.comentarios_grupo_privado
+      (grupo_id,autor_conta_id,autor_sujeito_id,autor_nome,pedido_id,tipo,texto,atividade_id)
+      values($1,$2,$3,$4,$5,'decisao',$6,$7) returning id`,
+      [scope.groupId,viewer.conta_id,viewer.sujeito_id,viewer.nome_publico,randomUUID(),'Preparar proposta de logo: '+text.trim(),scope.activityId]);
+    await sql.query(`insert into digitap_beta.logo_request_attachment
+      (source_id,activity_id,owner_id,png,sha256,base_commit) values($1,$2,$3,$4,$5,$6)`,
+      [source.id,scope.activityId,actor,png,hash,base]);
+    return source.id;
+  });
+}
