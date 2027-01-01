@@ -117,6 +117,33 @@ class TestALE(unittest.TestCase):
                 installer.main()
             self.assertEqual(path.read_bytes(), old)
 
+    def test_uds_reservation_uses_only_claimed_identity(self):
+        mandate, source = [str(ale.daily.uuid.uuid4()) for _ in range(2)]
+        identity = dict(agent='declarado', purpose='responder', origin=ale.ORIGIN,
+                        declaration=dict(provider='llama-uds', model='qwen2.5-coder-3b',
+                                         version='1', environment='Mac'))
+        state = dict(stage='claimed', version=2, mandate_id=mandate, works={},
+                     remembered_cookie_sha256=hashlib.sha256(b'a'*64).hexdigest(),
+                     pending_cookie_sha256='c'*64, fingerprint=hashlib.sha256(
+                         json.dumps(identity, sort_keys=True, ensure_ascii=False).encode()).hexdigest())
+        self.put('state.json', state)
+        payload = dict(action='aleReserve', commit='a'*40, attempt=str(ale.daily.uuid.uuid4()), hash='b'*64)
+        config = dict(identity, mandateId=mandate, payload=payload, source=source, deadlineEpoch=100,
+                      cookies=str(self.root/'cookies.txt'), state=str(self.root/'state.json'))
+        client = self.client(None)
+        calls = []
+        def call(*args):
+            calls.append(args)
+            return 200, dict(result=dict(status='RESERVED'))
+        client.call = call
+        with patch.object(ale.daily,'Client',return_value=client):
+            result = ale.daily.run_locked(config, self.root/'profile', now=lambda:0)
+            self.assertEqual(result['status'], 'RESERVED')
+            self.put('state.json', dict(state,stage='new'))
+            with self.assertRaisesRegex(ValueError,'AUTHORITY_DENIED'):
+                ale.daily.run_locked(config, self.root/'profile', now=lambda:0)
+        self.assertEqual(calls,[('/api/beta/codex',payload,True,source)])
+
     def test_running_no_change(self):
         f = self.root / 'job.plist'
         f.write_bytes(b'original')

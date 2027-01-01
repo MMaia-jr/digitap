@@ -204,7 +204,8 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
     need(task && typeof task.id === 'string' && uuid.test(task.id) &&
       typeof task.createdAt === 'string' && Number.isFinite(Date.parse(task.createdAt)),
     'DAILY_TASK_SCOPE');
-    return { id: task.id, createdAt: task.createdAt };
+    return { id: task.id, createdAt: task.createdAt,
+      reserved: config.operationAuthority==='ale-uds-v1' && task.reserved === true };
   }).sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id.localeCompare(b.id));
   need(new Set(tasks.map(task => task.id)).size === tasks.length, 'DAILY_TASK_AMBIGUOUS');
   const unlock = store.lease();
@@ -223,6 +224,15 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
       ...Object.keys(prior?.archived ?? {}),
     ].map(id => [id, true]));
     selected = prior?.active;
+    // An owner may withdraw a selection before its first effect. Never discard
+    // journal evidence, reservations, claims, or results needing reconciliation.
+    if (selected && config.operationAuthority==='ale-uds-v1' &&
+        !tasks.some(t=>t.id===selected.source) && !state.nativeCooperation?.[selected.source] &&
+        !['economic-claimed.json','claimed.json','execution-observation.json','prepared.json']
+          .some(name=>existsSync(join(dir,'slots',selected.source,name)))) {
+      store.commit({...state,dailyDispatch:{...prior,active:null}},'ALE_SELECTION_WITHDRAWN');
+      return {status:'SELECTION_WITHDRAWN'};
+    }
     if (selected) {
       const selectedTask = tasks.find(task => task.id === selected.source);
       if (!selectedTask) return { status: 'TASK_NOT_ELIGIBLE' };
@@ -247,7 +257,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
       const candidates = allowedSourceId
         ? tasks.filter(task => task.id === allowedSourceId)
         : tasks;
-      const next = candidates.find(task => (!config.expectedSourceId || task.id === config.expectedSourceId) &&
+      const next = candidates.find(task => !task.reserved && (!config.expectedSourceId || task.id === config.expectedSourceId) &&
         !completed[task.id] && !excluded[task.id] &&
         (config.consentDecidedAt === undefined ||
           Date.parse(task.createdAt) >= Date.parse(config.consentDecidedAt)));

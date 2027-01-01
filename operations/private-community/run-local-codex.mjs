@@ -1,3 +1,5 @@
+import {authorizedClient,validateProfile} from './ale-uds.mjs';
+import {createHermesClient} from './coop-daily-port-adapter.mjs';
 /** Single authorized request. Credentials stay in the runner, outside the inference input. */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -135,7 +137,9 @@ function validateDailyExecutionScope(dir, receipt, intent, options = {}) {
   const config = load(join(dir, 'daily-dispatch.json'));
   const expiry = Date.parse(config.expiresAt), deadline = intent.expiresAt;
   need(config.version === 1 && config.origin === 'https://beta-homolog.digitap.com.br' &&
-    config.externalInferenceAuthorized === true && config.agent === 'Codex' &&
+    config.externalInferenceAuthorized === true && (config.agent === 'Codex' ||
+      (config.agent === 'declarado' && config.operationAuthority === 'ale-uds-v1' &&
+       config.inferenceMode === 'llama-uds')) &&
     (config.inferenceMode === undefined ||
       (['ollama-local', 'ollama-direct', 'llama-uds'].includes(config.inferenceMode) &&
         config.model === 'qwen2.5-coder:3b')) &&
@@ -256,6 +260,24 @@ export async function generateLlamaUdsDaily(dir, receipt, intent, options = {}) 
   const { config } = validateDailyExecutionScope(dir, receipt, intent, options);
   need(config.inferenceMode === 'llama-uds', 'LLAMA_DAILY_SCOPE');
   const { economic, authorizationId, deadline } = llamaEconomicScope(dir, config, intent);
+  let operationGrantId, revalidate;
+  if (config.agent === 'declarado') {
+    const tick = load(process.env.DIGITAP_ALE_TICK_CONFIG);
+    need(tick.dailyDispatchPath===join(dir,'daily-dispatch.json') &&
+      process.env.DIGITAP_ALE_UDS==='1' && (!tick.revokeFile || !existsSync(tick.revokeFile)), 'UDS_REVOKED');
+    validateProfile(tick,config);
+    const transport=createHermesClient({clientOrigin:tick.clientOrigin,agent:config.agent,
+      purpose:config.purpose,declaration:tick.declaration,workdir:tick.workdir});
+    const client=authorizedClient(transport,config);
+    revalidate=async()=>{
+      const id=await client.check(receipt,economic.attemptId);
+      need((!operationGrantId||id===operationGrantId) && (!tick.revokeFile||!existsSync(tick.revokeFile)),
+        'UDS_REVOKED');
+      llamaEconomicScope(dir,config,intent);
+      operationGrantId=id;
+    };
+    await revalidate();
+  }
   const binding = hash(JSON.stringify([intent.source, config.participantId,
     config.mandateId, config.activityId, config.projectId, config.groupId,
     config.commit, config.model, receipt.request.text]));
@@ -266,7 +288,7 @@ export async function generateLlamaUdsDaily(dir, receipt, intent, options = {}) 
     const profile = localInferenceSandbox(dir, safeDir, config.custodyRoot ?? null, rootDir);
     invoked = true;
     const unit = await (options.unitProbe ?? probeLlamaUnit)({ baseProfile: profile,
-      rootDir, safeDir, binding, generation: { text: receipt.request.text,
+      rootDir, safeDir, binding, ...(revalidate ? {onStaticVerified:revalidate} : {}), generation: { text: receipt.request.text,
         system: directSystem, deadline,
         inputTokenUpperBound: directContext - directOutput } });
     need(unit.binding === binding && unit.serverContainment === 'STATIC_UDS_PROBES_NO_INFERENCE' &&
@@ -274,7 +296,7 @@ export async function generateLlamaUdsDaily(dir, receipt, intent, options = {}) 
       unit.completion.observedModel && unit.completion.finishReason === 'stop',
     'LLAMA_OUTPUT_INCOMPLETE');
     save(join(dir, 'slots', intent.source, 'execution-observation.json'), {
-      executor: 'llama-server UDS', provider: 'local Ollama model blob',
+      operationGrantId, executor: 'llama-server UDS', provider: 'local Ollama model blob',
       configuredModel: config.model, observedModel: unit.completion.observedModel,
       modelSha256: unit.modelSha256, serverSha256: unit.serverSha256,
       templateSha256: unit.templateSha256, profileTemplateSha256: unit.profileTemplateSha256,
@@ -342,9 +364,9 @@ export async function prepareLocalCodexDaily(dir, receipt, intent, execute = iso
     ? await generateLlamaUdsDaily(dir, receipt, intent, options)
     : await execute(receipt.request, dir, false, deadline);
   const text = config.inferenceMode === 'llama-uds'
-    ? `Tecnologia declarada: llama-server/Qwen2.5-coder:3b local, sob custódia do cliente Codex. ${generated}`
+    ? `Tecnologia declarada: llama-server/Qwen2.5-coder:3b local, sob custódia do cliente ${config.agent}. ${generated}`
     : config.inferenceMode === 'ollama-direct'
-    ? `Tecnologia declarada: Ollama/${config.model} local, sob custódia do cliente Codex. ${generated}`
+    ? `Tecnologia declarada: Ollama/${config.model} local, sob custódia do cliente ${config.agent}. ${generated}`
     : config.inferenceMode === 'ollama-local'
       ? `Tecnologia declarada: Codex CLI com Ollama/${config.model} local. ${generated}`
       : generated;

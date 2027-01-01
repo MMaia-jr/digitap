@@ -1,3 +1,4 @@
+import {validateProfile} from './ale-uds.mjs';
 /** launchd invokes this bounded gate; the existing tick owns discovery and execution. */
 import { existsSync, lstatSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
@@ -147,6 +148,12 @@ export function supervise(configPath, now = Date.now()) {
     /^br\.digitap\.astra-dd01-[a-z0-9-]+$/.test(config.label), 'SUPERVISOR_SCOPE');
   const daily = privateJson(config.dailyDispatchPath);
   const tickConfig = privateJson(config.tickConfigPath);
+  if (process.env.DIGITAP_ALE_UDS === '1' || tickConfig.executorKind === 'LocalUDS' || daily.operationAuthority === 'ale-uds-v1') {
+    need(process.env.DIGITAP_ALE_UDS === '1' && config.executorQualified === true &&
+      config.discoveryQualified === true && tickConfig.dailyDispatchPath === config.dailyDispatchPath &&
+      tickConfig.budgetFile === config.budgetFile, 'ALE_UDS_PROFILE');
+    validateProfile(tickConfig,daily);
+  }
   if (process.env.DIGITAP_HERMES_DISCOVERY === '1')
     need(config.executorQualified === false && config.discoveryQualified === true &&
       tickConfig.executorKind === 'Hermes' && tickConfig.dailyDispatchPath === config.dailyDispatchPath &&
@@ -175,6 +182,7 @@ export function supervise(configPath, now = Date.now()) {
       budget?.authorization?.expiresAt ?? null,
       budget?.limit ?? null, budget?.used ?? null, budget?.remaining ?? null,
       budget?.exhausted ?? null, tickConfig.prepareCommand ?? null,
+      ...(tickConfig.executorKind === 'LocalUDS' ? [digest(tickConfig), digest(daily)] : []),
       ...(process.env.DIGITAP_HERMES_DISCOVERY === '1'
         ? [digest(privateJson(tickConfig.hermesAuthorizationFile))] : []),
       config.executorQualified, config.discoveryQualified === true,
@@ -242,6 +250,7 @@ export function supervise(configPath, now = Date.now()) {
           DIGITAP_SUPERVISOR_PID: String(supervisorPid),
           DIGITAP_SUPERVISOR_PPID: String(supervisorPpid),
           ...(process.env.DIGITAP_HERMES_DISCOVERY === '1' ? { DIGITAP_HERMES_DISCOVERY: '1' } : {}),
+          ...(tickConfig.executorKind === 'LocalUDS' ? {DIGITAP_ALE_UDS:'1'} : {}),
           DIGITAP_JOB_LABEL: config.label } });
       if (tick.status !== 0) {
         status = 'TICK_UNCERTAIN';
@@ -259,6 +268,7 @@ export function supervise(configPath, now = Date.now()) {
         else if (result?.status === 'ERROR' && result?.reason === 'TRANSPORT_UNAVAILABLE')
           status = 'DORMANT_DISCOVERY_UNCERTAIN';
         else if (result?.status === 'TICK_UNCERTAIN' || result?.status === 'ERROR') status = 'DORMANT_UNCERTAIN';
+        else if (result?.status === 'SELECTION_WITHDRAWN') status = 'SELECTION_WITHDRAWN';
         else if (result?.status === 'DISCOVERED') status = 'DISCOVERY_FINISHED';
         else if (result?.status === 'PREFLIGHT_HOLD') status = 'DORMANT_PREFLIGHT_HOLD';
         else if (result?.status === 'PREFLIGHT_READY') status = 'PREFLIGHT_READY';
@@ -272,7 +282,9 @@ export function supervise(configPath, now = Date.now()) {
     if (['DORMANT_NO_WORK', 'DORMANT_DISCOVERY_UNCERTAIN', 'TICK_UNCERTAIN'].includes(status) && !retryAfter) {
       idleCount = priorStatus?.status === status && priorStatus.workKey === workKey
         ? Math.min((priorStatus.idleCount ?? 0) + 1, 5) : 1;
-      retryAfter = new Date(now + Math.min(300000 * (2 ** (idleCount - 1)), 3600000)).toISOString();
+      const wait = tickConfig.executorKind === 'LocalUDS' && status === 'DORMANT_NO_WORK'
+        ? 300000 : Math.min(300000 * (2 ** (idleCount - 1)), 3600000);
+      retryAfter = new Date(now + wait).toISOString();
     }
     const resultPath = privateJson(config.tickConfigPath).resultFile;
     const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
@@ -289,7 +301,7 @@ export function supervise(configPath, now = Date.now()) {
 
 // Each transition reopens the persisted state and revalidates authority.
 export function superviseCycle(configPath, step = supervise) {
-  const progress = new Set(['DISCOVERY_FINISHED', 'PREFLIGHT_READY', 'TICK_FINISHED']);
+  const progress = new Set(['SELECTION_WITHDRAWN', 'DISCOVERY_FINISHED', 'PREFLIGHT_READY', 'TICK_FINISHED']);
   let status;
   for (let transition = 0; transition < 8; transition++) {
     status = step(configPath);

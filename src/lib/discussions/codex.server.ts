@@ -1,3 +1,4 @@
+import {answerCommand,localResponse} from './ale-response';
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { ActivityError } from '../activities/domain';
@@ -42,12 +43,22 @@ function command(input: unknown) {
 /** One activity mandate; reads and receipts belong to each work item. */
 type DailyScope={sourceId:string|null;groupId:string;activityId:string;expectedMandate?:string};
 async function operateDailyActivity(transaction:Transaction,token:string,scope:DailyScope,input:unknown){
-  const listing=Boolean(input&&typeof input==='object'&&!Array.isArray(input)&&
+  let aleAttempt:string|undefined;
+  if(input&&typeof input==='object'&&'aleAttempt' in input){
+    const {aleAttempt:attempt,...rest}=record(input);
+    if(rest.action!=='contribute'||typeof attempt!=='string'||!uuid(attempt)||!scope.expectedMandate||
+      process.env.DIGITAP_ALE_LOCAL_RESPONSE!=='enabled')throw denied();
+    aleAttempt=attempt;
+    input=rest;
+  }
+  const ale=answerCommand(input);
+  if(ale&&(!scope.expectedMandate||process.env.DIGITAP_ALE_LOCAL_RESPONSE!=='enabled'))throw denied();
+  const listing=ale?.action==='aleList'||Boolean(input&&typeof input==='object'&&!Array.isArray(input)&&
     Object.keys(input).length===1&&'action' in input&&input.action==='list');
   const creating=Boolean(input&&typeof input==='object'&&'action' in input&&input.action==='request');
   const data=creating?record(input):undefined;
   if(data&&(Object.keys(data).sort().join(',')!=='action,commit,id,text'||!uuid(data.id)))throw invalid();
-  const operation=listing?null:creating?command({action:'contribute',request:{id:data!.id,version:1},
+  const operation=listing||ale?null:creating?command({action:'contribute',request:{id:data!.id,version:1},
     text:data!.text,commit:data!.commit}):command(input);
   let confirmationAuthorized=false;
   try{return await transaction(async db=>{
@@ -56,7 +67,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     const {rows:[mandate]}=await db.query<{id:string;group_id:string;activity_id:string;
       project_id:string;agent:string;purpose:string;expires_at:Date;participant:unknown}>(`
       select s.*,case when $1 then digitap_beta.daily_participant(null) end as participant
-      from digitap_beta.daily_scope() s`,[listing||operation?.action==='read']);
+      from digitap_beta.daily_scope() s`,[Boolean(ale)||listing||operation?.action==='read']);
     if(!mandate||mandate.group_id!==scope.groupId||mandate.activity_id!==scope.activityId||
       (scope.expectedMandate!==undefined&&scope.expectedMandate!==mandate.id))throw denied();
     if(creating){
@@ -84,6 +95,13 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
         and digitap_beta.daily_source_allowed($4,c.id)
         and (not $6::boolean or (c.coop_source_id is null and c.mandato_codex_id is distinct from $4))
       order by c.criado_em,c.id`,[scope.groupId,scope.activityId,scope.sourceId,mandate.id,operation?.action==='read',listing&&mandate.purpose==='cooperar']);
+    if(ale){
+      const answer=await localResponse(db,mandate,sources,ale,text=>createHash('sha256').update(text).digest('hex'));
+      if(!answer)throw denied();
+      return {...answer,agent:mandate.agent,participant:mandate.participant,purpose:mandate.purpose,
+        activityId:scope.activityId,groupId:scope.groupId,projectId:mandate.project_id,
+        mandateId:mandate.id,expiresAt:mandate.expires_at.toISOString()};
+    }
     if(listing)return {tasks:sources.map(s=>({id:s.id,text:s.text,createdAt:s.created.toISOString()})),
       agent:mandate.agent,participant:mandate.participant,purpose:mandate.purpose,
       activityId:scope.activityId,groupId:scope.groupId,projectId:mandate.project_id,
@@ -157,6 +175,15 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     if(prior){
       if(!same)throw new ActivityError(409,'Esta solicitação já recebeu outra contribuição.');
       return {entryId:prior.id,repeated:true};
+    }
+    if(aleAttempt&&mandate.agent!=='declarado')throw denied();
+    if(mandate.agent==='declarado'&&process.env.DIGITAP_ALE_LOCAL_RESPONSE==='enabled'){
+      const {rows:[decision]}=await db.query<{valid:boolean}>(`select (revoked_at is null
+        and expires_at>clock_timestamp() and attempt_id=$5::uuid
+        and source_sha=$3 and base_commit=$4) as valid from digitap_beta.ale_local_response
+        where mandate_id=$1 and source_id=$2`,[mandate.id,source.id,
+          createHash('sha256').update(source.text).digest('hex'),operation.commit,aleAttempt??null]);
+      if((aleAttempt&&!decision)||(decision&&!decision.valid))throw denied();
     }
     const {rows:[entry]}=await db.query<{id:string}>(`insert into public.comentarios_grupo_privado
       (grupo_id,mandato_codex_id,autor_nome,pedido_id,tipo,texto,evidencia_commit,atividade_id,coop_source_id)

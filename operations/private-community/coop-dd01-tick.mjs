@@ -1,3 +1,4 @@
+import { validateProfile, authorizedClient } from './ale-uds.mjs';
 import { appendFileSync, chmodSync, closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -311,11 +312,25 @@ const hermes = createHermesClient({
 // The tick never treats a GitHub novelty as authority. The only eligibility
 // source is client.list() under the daily mandate; a revoke file makes the
 // same list surface return AUTHORITY_DENIED so the dispatcher records it.
+const dynamic = config.executorKind === 'LocalUDS' || daily.operationAuthority === 'ale-uds-v1';
+if (dynamic !== (process.env.DIGITAP_ALE_UDS === '1')) throw Error('UDS_PROFILE_MISMATCH');
+if (dynamic) validateProfile(config, daily);
+const authority = dynamic ? authorizedClient(hermes, daily) : null;
 const client = {
   ...hermes,
+  async operate(action,source,mandate) {
+    if (authority && action.action==='contribute') {
+      if (config.revokeFile && existsSync(config.revokeFile)) throw Error('AUTHORITY_DENIED');
+      const claim=readPrivateBudget(join(dailyDir,'slots',source,'economic-claimed.json'));
+      if (claim.source!==source || claim.mandateId!==mandate || !claim.attemptId)
+        throw Error('ALE_CLAIM_MISSING');
+      action={...action,aleAttempt:claim.attemptId};
+    }
+    return hermes.operate(action,source,mandate);
+  },
   async list() {
     if (revoked) return { status: 'AUTHORITY_DENIED' };
-    return hermes.list();
+    return authority ? authority.list() : hermes.list();
   },
 };
 
@@ -348,6 +363,12 @@ const prepare = async (receipt, intent) => {
             localPreflight.serverContainment === 'STATIC_UDS_PROBES_NO_INFERENCE'))
         throw Error('OLLAMA_SERVER_E7_UNVERIFIED');
     }
+    if (authority && !existsSync(join(dailyDir,'slots',intent.source,'economic-claimed.json'))) {
+      assertPreparationBudget(config,daily);
+      if (config.revokeFile && existsSync(config.revokeFile)) throw Error('AUTHORITY_DENIED');
+      await authority.reserve(receipt,attemptId);
+      if (config.revokeFile && existsSync(config.revokeFile)) throw Error('AUTHORITY_DENIED');
+    }
     const claim = claimPreparationBudget(config, daily, intent.source, Date.now(), attemptId, jobLabel);
     if (claim === 'REUSE_PREPARED') {
       const preparedPath = join(dailyDir, 'slots', intent.source, 'prepared.json');
@@ -369,6 +390,7 @@ const prepare = async (receipt, intent) => {
       DIGITAP_SUPERVISOR_PPID: supervisorPpid ?? '',
       DIGITAP_JOB_LABEL: jobLabel ?? '',
       DIGITAP_BUDGET_FILE: config.budgetFile ?? '',
+      ...(dynamic ? {DIGITAP_ALE_TICK_CONFIG: configPath} : {}),
       ...(config.prepareCommand ? { DIGITAP_COMMAND_FINGERPRINT: preparationFingerprint(config.prepareCommand) } : {}),
     },
       ...(config.prepareStdin === true ? { input: JSON.stringify({ receipt, intent }) } : {}) });

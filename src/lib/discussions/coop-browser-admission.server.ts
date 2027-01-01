@@ -1,3 +1,4 @@
+import {answerCommand} from './ale-response';
 import 'server-only';
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -300,7 +301,7 @@ export async function dailyBrowserOperation(scope: Scope, rememberedSecret: stri
   sourceId: string|undefined, input: unknown,
   operate: (authorization:string,input:unknown,mode?:'operation'|'authorize',daily?:{sourceId:string|null;groupId:string;activityId:string;expectedMandate?:string})=>Promise<unknown>,
   expectedMandate?:string) {
-  const listing=Boolean(input && typeof input==='object' && !Array.isArray(input) &&
+  const listing=answerCommand(input)?.action==='aleList'||Boolean(input && typeof input==='object' && !Array.isArray(input) &&
     Object.keys(input).length===1 && 'action' in input && input.action==='list');
   const creating=Boolean(input&&typeof input==='object'&&'action' in input&&input.action==='request');
   if (!/^[a-f0-9]{64}$/.test(rememberedSecret) || (!listing&&!creating && (!sourceId || !uuid(sourceId))) ||
@@ -681,4 +682,53 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
     if (error && typeof error === 'object' && 'code' in error && error.code === '23505') throw conflict();
     throw error;
   }
+}
+
+// An explicit owner decision for one local answer. No tools, file edits or merge.
+export async function localAnswers(decision?: {
+  action:'authorize'|'revoke'; mandate:string; source:string; hash:string; commit:string;
+}) {
+  const scope=browserAdmissionScope();
+  if(!scope || process.env.DIGITAP_ALE_LOCAL_RESPONSE!=='enabled')throw unavailable();
+  const actor=await owner();
+  return withTransaction(async sql=>{
+    await checkedOwner(sql,scope,actor);
+    if(decision?.action==='revoke'){
+      await sql.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
+        ['coop-daily-result:'+decision.mandate+':'+decision.source]);
+      const revoked=await sql.query(`update digitap_beta.ale_local_response set revoked_at=clock_timestamp()
+        where owner_id=$1 and activity_id=$2 and group_id=$3 and mandate_id=$4 and source_id=$5
+          and revoked_at is null`,[actor,scope.activityId,scope.groupId,decision.mandate,decision.source]);
+      if(revoked.rowCount!==1)throw conflict();
+      return [];
+    }
+    const {rows}=await sql.query<{mandate:string;participant:string;source:string;body:string;
+      expires:Date;approved:boolean;reserved:boolean;revoked:boolean;answered:boolean;commit:string|null}>(`
+      select r.mandate_id as mandate,r.participant_id as participant,c.id as source,c.texto as body,
+        least(m.expira_em,r.decided_at+interval '24 hours') as expires,
+        g.id is not null as approved,g.attempt_id is not null as reserved,g.revoked_at is not null as revoked,
+        g.base_commit as commit,exists(select 1 from public.comentarios_grupo_privado a
+          where a.coop_source_id=c.id and a.mandato_codex_id=r.mandate_id) as answered
+      from digitap_beta.coop_browser_requests r join public.mandatos_codex_grupo m on m.id=r.mandate_id
+      join public.vinculos_clientes_coop v on v.id=r.binding_id and v.id=m.vinculo_cliente
+      join public.comentarios_grupo_privado c on c.grupo_id=r.group_id and c.atividade_id=r.activity_id
+      left join digitap_beta.ale_local_response g on g.source_id=c.id
+      where r.group_id=$1 and r.activity_id=$2 and r.agent='declarado' and r.status='approved'
+        and r.claimed_at is not null and r.participant_id is not null and r.approved_minutes=1440
+        and r.declaration->>'provider'='llama-uds' and r.declaration->>'model'='qwen2.5-coder-3b'
+        and m.finalidade='responder' and m.grupo_id=r.group_id and v.revogado_em is null
+        and m.revogado_em is null and least(m.expira_em,r.decided_at+interval '24 hours')>clock_timestamp()
+        and c.criado_em>=r.decided_at and c.coop_source_id is null and c.mandato_codex_id is distinct from m.id
+        and (g.id is null or g.mandate_id=r.mandate_id)
+      order by c.criado_em,c.id for share of r,m,v,c`,[scope.groupId,scope.activityId]);
+    if(!decision)return rows.map(row=>({...row,hash:digest(row.body)}));
+    const row=rows.find(x=>x.source===decision.source&&x.mandate===decision.mandate);
+    if(decision.action!=='authorize'||!row||row.approved||row.answered||digest(row.body)!==decision.hash||
+       !/^[a-f0-9]{40}$/.test(decision.commit))throw conflict();
+    await sql.query(`insert into digitap_beta.ale_local_response
+      (mandate_id,participant_id,source_id,activity_id,group_id,owner_id,source_sha,base_commit,executor,expires_at)
+      values($1,$2,$3,$4,$5,$6,$7,$8,'llama-uds',$9)`,
+      [row.mandate,row.participant,row.source,scope.activityId,scope.groupId,actor,decision.hash,decision.commit,row.expires]);
+    return [];
+  });
 }

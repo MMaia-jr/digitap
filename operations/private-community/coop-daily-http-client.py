@@ -136,7 +136,10 @@ class Client:
                                          method='POST' if payload is not None else 'GET')
         try:
             with self.opener.open(request, timeout=min(12, remaining)) as response:
-                body = response.read(20000)
+                limit = 2 * 1024 * 1024 if daily else 20000
+                body = response.read(limit + 1)
+                if len(body) > limit:
+                    fail('RESPONSE_TOO_LARGE', stage='transport')
                 self.jar.save(ignore_discard=True, ignore_expires=True)
                 os.chmod(self.cookies_path, 0o600)
                 return response.status, json.loads(body) if daily else body.decode()
@@ -205,6 +208,7 @@ def request_state(state, code, page):
 def reconcile(client, payload, source):
     if payload['action'] in ('contribute', 'confirm'):
         check = dict(payload, action='confirm')
+        check.pop('aleAttempt', None)
         code, result = client.call('/api/beta/codex', check, True, source)
         if code != 200:
             fail('CONFIRM_UNAVAILABLE', http=code, stage='confirm')
@@ -345,7 +349,12 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
             fail('PURPOSE_INVALID', stage='validate')
     payload, source = config['payload'], config.get('source')
     action = payload.get('action')
-    if action not in ('request', 'contribute', 'confirm', 'read', 'list', 'recover'):
+    authority = action in ('aleList', 'aleReserve', 'aleCheck')
+    if authority and (agent != 'declarado' or purpose != 'responder' or
+                      (action == 'aleList') != (source is None) or
+                      not UUID.fullmatch(config.get('mandateId') or '')):
+        fail('ACTION_DENIED', stage='validate')
+    if not authority and action not in ('request', 'contribute', 'confirm', 'read', 'list', 'recover'):
         fail('ACTION_DENIED', stage='validate')
     if action in ('contribute', 'confirm', 'read', 'recover') and not source:
         fail('ACTION_DENIED', stage='validate')
@@ -399,6 +408,8 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
     monotonic_deadline = monotonic() + max(0, deadline - now())
     remaining = lambda: min(deadline - now(), monotonic_deadline - monotonic())
     client.budget = remaining
+    if authority and (state['stage'] != 'claimed' or works is None):
+        fail('AUTHORITY_DENIED', stage='authority')
     if state['stage'] == 'new':
         if remaining() <= 0:
             fail('WINDOW_TIMEOUT', stage='ingress')
@@ -432,6 +443,14 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
                 not isinstance(state.get('mandate_id'), str) or \
                 not UUID.fullmatch(state['mandate_id']):
             fail('ORIGINATING_SESSION_CHANGED', stage='session')
+    if authority:
+        if (state.get('stage') != 'claimed' or state.get('mandate_id') != config['mandateId']
+                or state.get('remembered_cookie_sha256') != cookie_digest(client, '__Host-digitap-coop-remember')):
+            fail('AUTHORITY_DENIED', stage='authority')
+        code, body = client.call('/api/beta/codex', payload, True, source)
+        if code != 200 or not isinstance(body.get('result'), dict):
+            fail('ALE_OPERATION_REFUSED', stage='authority')
+        return body['result']
     if state['stage'] == 'new':
         state['pending_cookie_sha256'] = pending_digest
         state['request_post_attempted'] = False

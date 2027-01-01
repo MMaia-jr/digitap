@@ -73,6 +73,10 @@ export function createHermesClient({
   }
 
   return {
+    async authority(payload, source, mandate) {
+      if (!['aleList','aleReserve','aleCheck'].includes(payload.action)) throw Error('ACTION_DENIED');
+      return run(payload, mandate, source);
+    },
     async list() {
       const out = run({ action: 'list' });
       if (out?.status !== 'LISTED') throw Error(out?.reason || 'CLIENT_OUTPUT_INVALID');
@@ -83,7 +87,8 @@ export function createHermesClient({
       if (kind === 'read') return run({ action: 'read' }, mandate, source);
       if (kind === 'contribute') {
         const out = run({ action: 'contribute', request: action.request,
-          text: action.text, commit: action.commit }, mandate, source);
+          text: action.text, commit: action.commit,
+          ...(action.aleAttempt ? {aleAttempt:action.aleAttempt} : {}) }, mandate, source);
         // The Python client returns an ID observed from POST or a prior confirm.
         // Its CONFIRMADA label is not the ALE's final confirmation: ALE journals
         // this observed ID before its own read-only confirm/reconciliation.

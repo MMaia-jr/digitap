@@ -2,6 +2,7 @@
 import datetime as dt
 import importlib.util
 import json
+import hashlib
 import os
 from pathlib import Path
 import sys
@@ -28,15 +29,22 @@ def inspect(config, client_factory=daily.Client):
     dispatch = private_json(config['dailyDispatchPath'])
     require(tick['dailyDispatchPath'] == config['dailyDispatchPath'] and
             dispatch['origin'] == tick['clientOrigin'] == ORIGIN, 'ORIGIN_OR_SCOPE')
-    require(tick.get('executorKind') == 'Hermes' and tick.get('prepareStdin') is True
-            and tick.get('prepareCommand') and tick.get('budgetFile') == config['budgetFile']
-            and Path(config['dailyDispatchPath']).name == 'daily-dispatch.json', 'HERMES_PROFILE')
-    auth = private_json(tick['hermesAuthorizationFile'])
-    require(auth.get('kind') == 'hermes-executor' and auth['version'] == 1 and
-            auth['budgetFile'] == config['budgetFile'] and
-            auth['dispatchDir'] == str(Path(config['dailyDispatchPath']).parent) and
-            all(auth[k] == dispatch[k] for k in ('agent','purpose','projectId','groupId',
-                'activityId','mandateId','participantId','commit')), 'HERMES_SCOPE')
+    uds = tick.get('executorKind') == 'LocalUDS'
+    if uds:
+        daily.validate_declaration(tick.get('declaration'))
+        require(dispatch.get('operationAuthority') == 'ale-uds-v1' and
+                dispatch.get('externalInferenceAuthorized') is True and
+                tick.get('budgetFile') == config['budgetFile'], 'UDS_PROFILE')
+    else:
+        require(tick.get('executorKind') == 'Hermes' and tick.get('prepareStdin') is True
+                and tick.get('prepareCommand') and tick.get('budgetFile') == config['budgetFile']
+                and Path(config['dailyDispatchPath']).name == 'daily-dispatch.json', 'HERMES_PROFILE')
+        auth = private_json(tick['hermesAuthorizationFile'])
+        require(auth.get('kind') == 'hermes-executor' and auth['version'] == 1 and
+                auth['budgetFile'] == config['budgetFile'] and
+                auth['dispatchDir'] == str(Path(config['dailyDispatchPath']).parent) and
+                all(auth[k] == dispatch[k] for k in ('agent','purpose','projectId','groupId',
+                    'activityId','mandateId','participantId','commit')), 'HERMES_SCOPE')
     require(dispatch['agent'] == 'declarado' and dispatch['purpose'] == 'responder'
             and isinstance(dispatch['externalInferenceAuthorized'], bool), 'EXECUTOR_SCOPE')
     require(not (tick.get('revokeFile') and os.path.lexists(tick['revokeFile'])), 'REVOKED')
@@ -44,7 +52,7 @@ def inspect(config, client_factory=daily.Client):
     start, end = [dt.datetime.fromisoformat(dispatch[k].replace('Z', '+00:00'))
                   for k in ('startsAt', 'expiresAt')]
     require(start <= now < end and end - start <= dt.timedelta(days=1), 'MANDATE_EXPIRED_OR_INVALID')
-    require(now < dt.datetime.fromisoformat(auth['expiresAt'].replace('Z', '+00:00')) <= end,
+    require(uds or now < dt.datetime.fromisoformat(auth['expiresAt'].replace('Z', '+00:00')) <= end,
             'HERMES_EXPIRED')
     work = Path(tick['workdir'])
     require(work.is_absolute() and work.resolve() == work, 'CUSTODY_PATH')
@@ -54,12 +62,20 @@ def inspect(config, client_factory=daily.Client):
         state = private_json(ctx['state'])
         require(state.get('stage') == 'claimed' and state.get('mandate_id') == ctx['mandateId'],
                 'CLAIM_REQUIRED')
+        if uds:
+            identity = dict(origin=ORIGIN, agent=dispatch['agent'], declaration=tick['declaration'],
+                            purpose=dispatch['purpose'])
+            fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+            require(state.get('version') == 2 and isinstance(state.get('works'), dict)
+                    and state.get('fingerprint') == fingerprint and state.get('pending_cookie_sha256'),
+                    'SESSION_SCOPE_MISMATCH')
         require(not Path(ctx['cookies']).is_symlink(), 'COOKIE_PATH')
         daily.private(ctx['cookies'])
         client = client_factory(ctx)
         require(daily.cookie_digest(client, '__Host-digitap-coop-remember') ==
                 state.get('remembered_cookie_sha256'), 'CUSTODY_MISMATCH')
-        code, body = client.call('/api/beta/codex', {'action': 'list'}, True)
+        payload = {'action': 'aleList', 'commit': dispatch['commit']} if uds else {'action': 'list'}
+        code, body = client.call('/api/beta/codex', payload, True)
         require(code == 200 and isinstance(body, dict), 'DAILY_LIST_DENIED')
         grant = body['result']
         for key in ('agent', 'purpose', 'activityId', 'groupId', 'projectId', 'mandateId'):
@@ -72,6 +88,10 @@ def inspect(config, client_factory=daily.Client):
         sources = [task['id'] for task in tasks]
         require(all(daily.UUID.fullmatch(s) for s in sources) and
                 len(set(sources)) == len(sources), 'AMBIGUOUS_SOURCES')
+        if uds:
+            require(grant.get('executor') == 'llama-uds' and
+                    all(daily.UUID.fullmatch(task['grantId']) for task in tasks), 'UDS_GRANT')
+            return dict(status='UDS_LIST_VERIFIED', visible=len(sources), observedAt=now.isoformat())
         require(auth['requestId'] in sources and
                 tick.get('allowedSourceId', auth['requestId']) == auth['requestId'] and
                 dispatch.get('expectedSourceId', auth['requestId']) == auth['requestId'], 'SOURCE_MISMATCH')
