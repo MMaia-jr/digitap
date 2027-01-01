@@ -516,3 +516,27 @@ O checkout durável `code-day4-staged` está limpo em `6bb1a6f19f930b66fd5fd1923
 Hashes locais para conferir antes de armar: `daily-dispatch.json` `fbd1077f38af4774c10a8019b664dd96da8b6f6dd8d55995b3b0e257733c2e7e`; `tick.json` `32fa54b7b8ac0d7fa4b615650f091b678301c11de2a1a73bc2e0b1fd72000456`; `supervisor.json` `aff110c0ce521efb50b2b87f916d6e13e9ebc48207235d5d3ab8fc9d5b9428b2`; preflight da fonte `08ae45d5c6b63867760cfe43a44076ea7e719311351c741565f5bb4b27104c60`; plist instalado `bd6c84f1ca023fbd2868a8133a239e6b4961f9bef768ff8feeeb5bc0c4a3f034`. O parecer Hermes sobre o delta `c839f73` foi solicitado na PR #50 e não estava disponível na última consulta. Próximo ato: uma autorização econômica **nova** de uma execução local para esta fonte/fingerprint/mandato, prazo suficiente e R$0 adicional, condicionada à contrarrevisão focal favorável. Depois atualizar somente E8 e `executorQualified`, observar os ticks naturais de revalidação e execução; manter resultado incerto sem retry. E7 cognitivo e contribuição continuam não demonstrados até essa ativação.
 
 Marcos autorizou nesta sessão uma ativação local, limitada a uma execução, sem fallback/retry e R$0 adicional, **condicionada** ao parecer focal favorável de Hermes sobre `c839f73`. Prazo autorizado: até 60 minutos contados do futuro registro operacional, sem ultrapassar 21:05Z de 31/12. Às 18:36Z, o parecer ainda não constava na PR #50; autorização não materializada em `budget.json`, executor desabilitado e nenhum claim ou inferência. A retomada deve primeiro ler o parecer publicado, conferir bytes e prazo do mandato, então registrar orçamento com fingerprint `fb5f6af3a2a9ba9f6ddc53d2830af2086e4b4f5462b18f7cf614eece68c9ed31` e fonte exata, sem reuso das autorizações vencidas. O LaunchAgent continua carregado independentemente desta sessão, mas só descobre/prepara até E8 válido.
+
+### Ciclo do logo — retomada local da candidata 559b84f
+
+Checkout durável `code-logo-559b84f` em DD01, SHA
+`559b84ff9607997e767255c29a9ebe5f40ad9358`. O LaunchAgent existente
+continua no checkout anterior, com intervalo de 300 segundos. Preservadas as
+provas de build em jail, commit local `55163db`, igualdade dos bytes do PNG,
+recuperação sem repetição e DDL/rollback em PostgreSQL descartável.
+
+O endpoint de saúde do Auth local respondeu HTTP 200 em 57651. O proxy
+Docker também escuta em 57652. O PostgreSQL nativo observado em 57653 é
+outro processo. Os sockets das duas configurações Docker não responderam
+ao ping dentro de dois segundos. O endpoint de saúde não demonstra que o
+Auth use um banco descartável. O perfil PNG autenticado ainda não está
+disponível. Nenhum Auth foi reconfigurado e nenhuma migration foi aplicada
+aos bancos em uso. Sem ativação, reserva, demanda ou recibo novos.
+
+Retomada: recuperar com Hermes o vínculo verificável entre um Auth local
+isolado e o PostgreSQL descartável. Só então provisionar titular/atividade
+e mandato PNG de teste no mesmo ambiente, aplicar a cadeia de migrations,
+verificar o perfil com `install-ale.py check --png-config` e usar o instalador
+existente para aguardar o tick natural. A prova deve correlacionar sessão,
+fonte, tentativa, PID, build, hash, commit e decisão na atividade. Se preciso
+restaurar o LaunchAgent, usar o modo `restore` do mesmo checkout.
