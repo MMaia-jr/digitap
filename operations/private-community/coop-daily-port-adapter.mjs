@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { lstatSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -50,7 +50,7 @@ export function createHermesClient({
     if (source) config.source = source;
     writeFileSync(runConfigPath, JSON.stringify(config), { mode: 0o600 });
     try {
-      const result = spawnSync(python, [clientScript, runConfigPath], { encoding: 'utf8', timeout: 20000 });
+      const result = spawnSync(python, [clientScript, runConfigPath], { encoding: 'utf8', timeout: 20000, maxBuffer: payload.action === 'pngFetch' ? 2 * 1024 * 1024 : 1024 * 1024 });
       if (result.error) throw Error('TRANSPORT_UNAVAILABLE');
       if (result.status !== 0) {
         let out = null;
@@ -74,8 +74,20 @@ export function createHermesClient({
 
   return {
     async authority(payload, source, mandate) {
-      if (!['aleList','aleReserve','aleCheck'].includes(payload.action)) throw Error('ACTION_DENIED');
+      if (!['aleList','aleReserve','aleCheck','pngList','pngReserve','pngFetch','pngFinish','pngRecover'].includes(payload.action)) throw Error('ACTION_DENIED');
       return run(payload, mandate, source);
+    },
+    async fetchPng({ source, attempt, baseCommit, sha256 }, mandate) {
+      const result = run({ action: 'pngFetch', attempt, baseCommit, sha256 }, mandate, source);
+      if (result.status !== 'CURRENT' || result.source !== source || result.attempt !== attempt ||
+          result.baseCommit !== baseCommit || result.sha256 !== sha256 ||
+          typeof result.png !== 'string' || result.png.length > 1048576)
+        throw Error('PNG_ATTACHMENT_SCOPE');
+      const bytes = Buffer.from(result.png, 'base64');
+      if (bytes.length < 46 || bytes.length > 786432 ||
+          createHash('sha256').update(bytes).digest('hex') !== sha256)
+        throw Error('CODER_PNG_INTEGRITY');
+      return bytes;
     },
     async list() {
       const out = run({ action: 'list' });

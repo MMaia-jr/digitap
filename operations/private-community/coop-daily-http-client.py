@@ -349,9 +349,10 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
             fail('PURPOSE_INVALID', stage='validate')
     payload, source = config['payload'], config.get('source')
     action = payload.get('action')
-    authority = action in ('aleList', 'aleReserve', 'aleCheck')
+    authority = action in ('aleList', 'aleReserve', 'aleCheck', 'pngList', 'pngReserve',
+                           'pngFetch', 'pngFinish', 'pngRecover')
     if authority and (agent != 'declarado' or purpose != 'responder' or
-                      (action == 'aleList') != (source is None) or
+                      (action in ('aleList', 'pngList')) != (source is None) or
                       not UUID.fullmatch(config.get('mandateId') or '')):
         fail('ACTION_DENIED', stage='validate')
     if not authority and action not in ('request', 'contribute', 'confirm', 'read', 'list', 'recover'):

@@ -43,6 +43,30 @@ function command(input: unknown) {
 /** One activity mandate; reads and receipts belong to each work item. */
 type DailyScope={sourceId:string|null;groupId:string;activityId:string;expectedMandate?:string};
 async function operateDailyActivity(transaction:Transaction,token:string,scope:DailyScope,input:unknown){
+  if(input&&typeof input==='object'&&'action' in input&&typeof input.action==='string'&&input.action.startsWith('png')){
+    const op=record(input);
+    const action=String(op.action);
+    const listing=action==='pngList', finish=action==='pngFinish';
+    const keys=listing?'action':finish?'action,attempt,baseCommit,commit,sha256':'action,attempt,baseCommit,sha256';
+    if(process.env.DIGITAP_ALE_LOGO!=='enabled'||!scope.expectedMandate||
+      !['pngList','pngReserve','pngFetch','pngFinish','pngRecover'].includes(action)||
+      Object.keys(op).sort().join(',')!==keys||
+      (!listing&&(!scope.sourceId||!uuid(op.attempt)||
+        typeof op.baseCommit!=='string'||!/^[a-f0-9]{40}$/.test(op.baseCommit)||
+        typeof op.sha256!=='string'||!/^[a-f0-9]{64}$/.test(op.sha256)))||
+      (finish&&(typeof op.commit!=='string'||!/^[a-f0-9]{40}$/.test(op.commit))))throw denied();
+    return transaction(async db=>{
+      await db.query("select set_config('digitap.coop.digest',$1,true)",
+        [createHash('sha256').update(token).digest('hex')]);
+      const {rows:[row]}=await db.query<{result:Record<string,unknown>|null}>(`
+        select digitap_beta.logo_daily_operation($1,$2,$3,$4,$5,$6,$7) as result
+        from digitap_beta.daily_scope() s where s.id=$1 and s.group_id=$8 and s.activity_id=$9`,
+        [scope.expectedMandate,scope.sourceId,action,op.attempt??null,op.baseCommit??null,
+          op.commit??null,op.sha256??null,scope.groupId,scope.activityId]);
+      if(!row?.result)throw denied();
+      return row.result;
+    });
+  }
   let aleAttempt:string|undefined;
   if(input&&typeof input==='object'&&'aleAttempt' in input){
     const {aleAttempt:attempt,...rest}=record(input);

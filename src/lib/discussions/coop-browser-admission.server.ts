@@ -301,7 +301,8 @@ export async function dailyBrowserOperation(scope: Scope, rememberedSecret: stri
   sourceId: string|undefined, input: unknown,
   operate: (authorization:string,input:unknown,mode?:'operation'|'authorize',daily?:{sourceId:string|null;groupId:string;activityId:string;expectedMandate?:string})=>Promise<unknown>,
   expectedMandate?:string) {
-  const listing=answerCommand(input)?.action==='aleList'||Boolean(input && typeof input==='object' && !Array.isArray(input) &&
+  const listing=answerCommand(input)?.action==='aleList'||Boolean(input && typeof input==='object' &&
+    Object.keys(input).length===1 && 'action' in input && input.action==='pngList')||Boolean(input && typeof input==='object' && !Array.isArray(input) &&
     Object.keys(input).length===1 && 'action' in input && input.action==='list');
   const creating=Boolean(input&&typeof input==='object'&&'action' in input&&input.action==='request');
   if (!/^[a-f0-9]{64}$/.test(rememberedSecret) || (!listing&&!creating && (!sourceId || !uuid(sourceId))) ||
