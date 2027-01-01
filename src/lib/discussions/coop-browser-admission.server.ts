@@ -796,13 +796,54 @@ export async function logoProposalAuthority(source?: string) {
       if(result.rowCount!==1)throw conflict();
       return [];
     }
-    const {rows}=await sql.query<{source:string;intent:string;authorized:boolean}>(`
-      select a.source_id as source,c.texto as intent,g.id is not null as authorized
+    const {rows}=await sql.query<{source:string;intent:string;authorized:boolean;commit:string|null;review:string|null}>(`
+      select a.source_id as source,c.texto as intent,g.id is not null as authorized,
+        result.evidencia_commit as commit,a.review
       from digitap_beta.logo_request_attachment a
       join public.comentarios_grupo_privado c on c.id=a.source_id and c.atividade_id=a.activity_id
       left join digitap_beta.ale_local_response g on g.source_id=a.source_id and g.executor='png'
+      left join public.comentarios_grupo_privado result on result.coop_source_id=a.source_id
+        and result.atividade_id=a.activity_id and result.grupo_id=c.grupo_id and result.mandato_codex_id=g.mandate_id
       where a.owner_id=$1 and a.activity_id=$2 and c.grupo_id=$3
       order by c.criado_em desc limit 20`,[actor,scope.activityId,scope.groupId]);
     return rows;
+  });
+}
+
+
+export async function reviewLogoProposal(source:string, commit:string, decision:'approved'|'rejected') {
+  const scope=activityResumeScope();
+  if(process.env.DIGITAP_ALE_LOGO!=='enabled'||!scope||!uuid(source)||!/^[a-f0-9]{40}$/.test(commit)||
+    !['approved','rejected'].includes(decision))throw unavailable();
+  const actor=await owner();
+  return withTransaction(async sql=>{
+    await checkedOwner(sql,scope,actor);
+    const applied=await sql.query(`update digitap_beta.logo_request_attachment a
+      set review=$5,reviewed_commit=$6,reviewed_at=clock_timestamp()
+      where a.source_id=$1 and a.activity_id=$2 and a.owner_id=$3 and a.review is null
+      and exists (select 1 from digitap_beta.ale_local_response g
+        join public.comentarios_grupo_privado c on c.coop_source_id=g.source_id
+         and c.atividade_id=g.activity_id and c.grupo_id=g.group_id and c.mandato_codex_id=g.mandate_id
+        where g.source_id=a.source_id and g.activity_id=a.activity_id and g.group_id=$4
+         and g.owner_id=a.owner_id and g.executor='png' and g.attempt_id is not null
+         and c.evidencia_commit=$6 and c.evidencia_commit<>a.base_commit)`,
+      [source,scope.activityId,actor,scope.groupId,decision,commit]);
+    if(applied.rowCount!==1)throw conflict();
+  });
+}
+
+export async function logoProposalPng(source:string) {
+  const scope=activityResumeScope();
+  if(process.env.DIGITAP_ALE_LOGO!=='enabled'||!scope||!uuid(source))throw unavailable();
+  const actor=await owner();
+  return withTransaction(async sql=>{
+    await checkedOwner(sql,scope,actor);
+    const {rows:[row]}=await sql.query<{png:Buffer;sha256:string}>(`
+      select a.png,a.sha256 from digitap_beta.logo_request_attachment a
+      join public.comentarios_grupo_privado c on c.id=a.source_id and c.atividade_id=a.activity_id
+      where a.source_id=$1 and a.activity_id=$2 and a.owner_id=$3 and c.grupo_id=$4`,
+      [source,scope.activityId,actor,scope.groupId]);
+    if(!row||createHash('sha256').update(row.png).digest('hex')!==row.sha256)throw unavailable();
+    return row.png;
   });
 }

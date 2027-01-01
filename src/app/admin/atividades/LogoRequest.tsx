@@ -1,6 +1,7 @@
+import Image from 'next/image';
 import { redirect } from 'next/navigation';
 import { ActivityError } from '../../../lib/activities/domain';
-import { logoProposalAuthority, requestLogoProposal } from '../../../lib/discussions/coop-browser-admission.server';
+import { logoProposalAuthority, requestLogoProposal, reviewLogoProposal } from '../../../lib/discussions/coop-browser-admission.server';
 
 async function submit(form: FormData) {
   'use server';
@@ -15,6 +16,19 @@ async function authorize(form: FormData) {
   let status = 'authorized';
   try { await logoProposalAuthority(String(form.get('source'))); }
   catch { status = 'authorization-unavailable'; }
+  redirect('/admin/atividades?logo='+status);
+}
+
+async function review(form: FormData) {
+  'use server';
+  const decision=form.get('decision');
+  let status='review-unavailable';
+  if(decision==='approved'||decision==='rejected'){
+    try {
+      await reviewLogoProposal(String(form.get('source')),String(form.get('commit')),decision);
+      status='reviewed';
+    } catch { /* The current receipt must be reloaded before deciding again. */ }
+  }
   redirect('/admin/atividades?logo='+status);
 }
 
@@ -35,10 +49,26 @@ export async function LogoRequest({status}:{status?:string}) {
     </form>
     {status==='authorized'&&<p role="status">Execução PNG autorizada para o participante elegível.</p>}
     {status==='authorization-unavailable'&&<p role="alert">Não há um executor PNG com mandato vigente ou a solicitação já recebeu uma decisão.</p>}
-    {rows.map(row=><form key={row.source} action={authorize}>
+    {status==='reviewed'&&<p role="status">Decisão registrada para esta proposta.</p>}
+    {status==='review-unavailable'&&<p role="alert">Não foi possível decidir. Confira o resultado atual.</p>}
+    {rows.map(row=><article key={row.source}>
       <p>{row.intent}</p>
-      <input type="hidden" name="source" value={row.source}/>
-      {row.authorized?<p>Autorização registrada</p>:<button type="submit">Autorizar preparação do logo</button>}
-    </form>)}
+      {row.commit ? <>
+        <figure><Image src="/branding/digitap-horizontal-approved.png" alt="Logo atual" width={240} height={92} unoptimized /><figcaption>Logo atual</figcaption></figure>
+        <figure><Image src={'/api/admin/atividades/logo-proposta?source='+row.source} alt="Logo proposto" width={240} height={92}
+          style={{objectFit:'contain'}} unoptimized /><figcaption>Logo proposto</figcaption></figure>
+        <p>Build informado pelo executor como aprovado. Commit <code>{row.commit}</code>.</p>
+        {row.review ? <p>{row.review==='approved'?'Proposta aprovada':'Proposta rejeitada'}</p> :
+          <form action={review}>
+            <input type="hidden" name="source" value={row.source}/>
+            <input type="hidden" name="commit" value={row.commit}/>
+            <button name="decision" value="approved">Aprovar proposta</button>
+            <button name="decision" value="rejected">Rejeitar proposta</button>
+          </form>}
+      </> : <form action={authorize}>
+        <input type="hidden" name="source" value={row.source}/>
+        {row.authorized?<p>Autorização registrada</p>:<button type="submit">Autorizar preparação do logo</button>}
+      </form>}
+    </article>)}
   </section>;
 }

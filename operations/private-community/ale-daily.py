@@ -27,6 +27,30 @@ def private_json(path):
 def inspect(config, client_factory=daily.Client):
     tick = private_json(config['tickConfigPath'])
     dispatch = private_json(config['dailyDispatchPath'])
+    if tick.get('executorKind') == 'PNGDaily':
+        require(tick['dailyDispatchPath'] == config['dailyDispatchPath'] and
+                dispatch['origin'] == tick['clientOrigin'] and
+                dispatch.get('operationAuthority') == 'ale-png-v1' and
+                dispatch.get('externalInferenceAuthorized') is False and
+                tick.get('declaration', {}).get('provider') == 'digitap-png', 'PNG_PROFILE')
+        work = Path(tick['workdir'])
+        require(work.is_absolute() and work.resolve() == work, 'CUSTODY_PATH')
+        ctx = dict(origin=dispatch['origin'], cookies=str(work / 'cookies.txt'),
+                   state=str(work / 'state.json'), mandateId=dispatch['mandateId'])
+        with daily.session_custody(ctx):
+            saved = private_json(ctx['state'])
+            require(saved.get('stage') == 'claimed' and
+                    saved.get('mandate_id') == dispatch['mandateId'], 'CLAIM_REQUIRED')
+            identity = dict(origin=dispatch['origin'], agent=dispatch['agent'],
+                            declaration=tick['declaration'], purpose=dispatch['purpose'])
+            fingerprint = hashlib.sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+            require(saved.get('fingerprint') == fingerprint, 'SESSION_SCOPE_MISMATCH')
+            client = client_factory(ctx)
+            require(daily.cookie_digest(client, '__Host-digitap-coop-remember') ==
+                    saved.get('remembered_cookie_sha256'), 'CUSTODY_MISMATCH')
+            code, body = client.call('/api/beta/codex', {'action': 'pngList'}, True)
+            require(code == 200 and isinstance(body.get('result', {}).get('tasks'), list), 'PNG_LIST_DENIED')
+            return dict(status='PNG_LIST_VERIFIED', visible=len(body['result']['tasks']))
     require(tick['dailyDispatchPath'] == config['dailyDispatchPath'] and
             dispatch['origin'] == tick['clientOrigin'] == ORIGIN, 'ORIGIN_OR_SCOPE')
     uds = tick.get('executorKind') == 'LocalUDS'

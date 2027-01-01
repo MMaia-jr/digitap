@@ -9,7 +9,7 @@ create table digitap_beta.logo_request_attachment (
 );
 alter table digitap_beta.logo_request_attachment enable row level security;
 revoke all on digitap_beta.logo_request_attachment from public, anon, authenticated, digitap_beta_coop;
-grant select, insert on digitap_beta.logo_request_attachment to service_role;
+grant select, insert, update(review,reviewed_commit,reviewed_at) on digitap_beta.logo_request_attachment to service_role;
 alter table digitap_beta.ale_local_response
   drop constraint ale_local_response_executor_check,
   add constraint ale_local_response_executor_check check (executor in ('llama-uds','png'));
