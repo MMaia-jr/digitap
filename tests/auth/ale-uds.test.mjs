@@ -27,7 +27,7 @@ function fixture(t){
       '--prepare-daily-json',path]};
   const participant={id:daily.participantId,client:daily.agent};
   const sources=['first','second','unapproved'].map((text,i)=>({text,id:randomUUID(),created:new Date(Date.now()-100+i)}));
-  const rows=sources.slice(0,2).map(s=>({source_id:s.id,id:randomUUID(),source_sha:hash(s.text),attempt_id:null}));
+  const rows=sources.slice(0,2).map(s=>({source_id:s.id,id:randomUUID(),source_sha:hash(s.text),attempt_id:null,executor:'llama-uds'}));
   const db={async query(sql,args){
     if(sql.includes('pg_advisory'))return {};
     if(sql.includes('source_sha\n'))return {rows:rows.filter(r=>!r.revoked)};
