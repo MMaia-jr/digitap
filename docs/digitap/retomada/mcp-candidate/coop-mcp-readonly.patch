@@ -1,0 +1,46 @@
+--- a/src/lib/discussions/coop-mcp.server.ts
++++ b/src/lib/discussions/coop-mcp.server.ts
+@@ -7,6 +7,8 @@
+ type Options = {
+   origin: string;
+   memoryOnly?: boolean;
++  /** Explicit server-only mode; caller MUST supply official connection verification. */
++  dailyReadOnly?: boolean;
+   authorize: (authorization: string) => Promise<unknown>;
+   operate: (authorization: string, input: unknown) => Promise<unknown>;
+ };
+@@ -35,7 +37,8 @@
+ 
+ /** Connect private pattern: stateless SDK and credential captured only for this request.
+  * The conversation service verifies the same grant again inside every operation. */
+-export function createCooperationMcp({ origin, authorize, operate, memoryOnly = false }: Options) {
++export function createCooperationMcp({ origin, authorize, operate, memoryOnly = false, dailyReadOnly = false }: Options) {
++  if (memoryOnly && dailyReadOnly) throw new Error('COOP_MODE_CONFLICT');
+   const expected = new URL(origin);
+   return async (request: Request) => {
+     const url = new URL(request.url);
+@@ -46,7 +49,7 @@
+       (request.headers.has('x-forwarded-host') && request.headers.get('x-forwarded-host') !== expected.host) ||
+       request.headers.get('sec-fetch-site') === 'cross-site') return privateResponse(403);
+     const authorization = request.headers.get('authorization');
+-    if (!authorization || !/^Bearer [a-f0-9]{64}$/.test(authorization)) return privateResponse(401);
++    if (!authorization || !(dailyReadOnly ? /^Bearer [^\s]+$/.test(authorization) && authorization.length <= 8192 : /^Bearer [a-f0-9]{64}$/.test(authorization))) return privateResponse(401);
+     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return privateResponse(415);
+ 
+     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(8000)]);
+@@ -89,6 +92,15 @@
+         : {};
+       const handler = createMcpHandler(() => {
+         const server = new McpServer({ name: 'digitap-connect-private-cooperation', version: '1.0.0' });
++        if (dailyReadOnly) {
++          server.registerTool('list_daily_activity', {
++            description: 'Liste somente demandas da atividade e do mandato GPT já associados a esta conexão.',
++            inputSchema: z.object({}).strict(),
++            _meta: { securitySchemes: [{ type: 'oauth2', scopes: ['openid'] }] },
++            annotations: { readOnlyHint:true, openWorldHint:false },
++          }, () => run({ action:'list' }));
++          return server;
++        }
+         if (memoryOnly) {
+           server.registerTool('read_cooperative_memory', {
+             description: 'Recupere somente os registros privados deste mandato e suas fontes verificadas.',

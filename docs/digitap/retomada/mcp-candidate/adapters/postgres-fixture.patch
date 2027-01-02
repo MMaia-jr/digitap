@@ -1,0 +1,68 @@
+--- a/tests/integration/coop-participant-identity.database.test.ts
++++ b/tests/integration/coop-participant-identity.database.test.ts
+@@ -157,6 +157,7 @@
+   }
+   return {
+     resume: () => localClient(jar.get('__Host-digitap-coop-remember')),
++    fixtureOriginDigest: () => createHash('sha256').update(jar.get('__Host-digitap-coop-remember') ?? '').digest('hex'),
+     move(addressForTest: string) { address=addressForTest; },
+     form, enter,
+     async inspectRuntime(entry: string) {
+@@ -216,6 +217,57 @@
+   });
+   afterAll(async () => { vi.unstubAllEnvs(); await db?.end(); });
+ 
++
++  it('GPT MCP association reuses exactly the existing daily list and fences revocation',async()=>{
++    // Disposable fixture only. The provider is synthetic; the database and
++    // existing HTTP handlers are real. No production credentials are used.
++    await db.query('create table auth.sessions(id uuid primary key,user_id uuid not null,not_after timestamptz)');
++    await db.query(sql('schema-gpt-daily-connection-review.sql'));
++    const a=await admit('request');
++    await a.client.call(task('Synthetic continuity task'));
++    const original=await a.client.call({action:'list'});
++    expect(original.tasks.length).toBeGreaterThan(0);
++    const session=randomUUID(), identity=owner.id, proof='a'.repeat(64);
++    await db.query('insert into auth.sessions values($1,$2,null)',[session,identity]);
++    const originDigest=a.client.fixtureOriginDigest();
++    const result=await transaction('digitap_beta_coop',async client=>{
++      const call=async(action:string,pin:unknown=null,cap=proof,origin:string|null=null,sid=session)=>{
++        const {rows}=await client.query('select digitap_beta.gpt_daily_connection($1,$2,$3,$4,$5,$6::jsonb) as result',
++          [action,cap,identity,sid,origin,pin===null?null:JSON.stringify(pin)]);
++        return rows[0].result;
++      };
++      await client.query("select set_config('digitap.coop.digest','fixture-sentinel',true)");
++      expect(await call('find')).toBeNull();
++      expect(await call('origin',null,proof,'b'.repeat(64))).toBeNull();
++      const {active,...pin}=await call('origin',null,proof,originDigest);
++      expect(active).toBe(true);
++      expect(pin.mandateId).toBe(original.mandateId);
++      expect(pin.participantId).toBe(original.participant.id);
++      expect(await call('bind',pin,proof,originDigest)).toEqual({associated:true});
++      expect(await call('bind',pin,proof,originDigest)).toEqual({associated:true});
++      expect(await call('bind',pin,'c'.repeat(64),originDigest)).toBeNull();
++      expect(await call('list',pin,'c'.repeat(64))).toBeNull();
++      expect(await call('list',{...pin,activityId:randomUUID()})).toBeNull();
++      expect(await call('list',pin,proof,null,randomUUID())).toBeNull();
++      const same=await call('list',pin);
++      expect(same).toEqual(original);
++      expect((await client.query("select current_setting('digitap.coop.digest',true) as digest,has_table_privilege(current_user,'digitap_beta.gpt_daily_connections','select') as direct")).rows[0])
++        .toEqual({digest:'fixture-sentinel',direct:false});
++      return pin;
++    });
++    // Independent transactions after revocation.
++    await db.query('delete from auth.sessions where id=$1',[session]);
++    const check=()=>transaction('digitap_beta_coop',async client=>
++      (await client.query("select digitap_beta.gpt_daily_connection('list',$1,$2,$3,null,$4::jsonb) as result",
++        [proof,identity,session,JSON.stringify(result)])).rows[0].result);
++    expect(await check()).toBeNull();
++    await db.query('insert into auth.sessions values($1,$2,null)',[session,identity]);
++    await db.query('update public.vinculos_clientes_coop set revogado_em=clock_timestamp() where id=$1',
++      [(result as {bindingId:string}).bindingId]);
++    expect(await check()).toBeNull();
++    expect((await db.query('select count(*)::int as n from public.mandatos_codex_grupo where id=$1',[a.grant.mandateId])).rows[0].n).toBe(1);
++  });
++
+   it('A/B. Mesmo IP declarado e mesma tecnologia não unem identidades. Mudar a rede não muda a autoria', async () => {
+     const a = await admit('request');
+     const b = await admit('response');
