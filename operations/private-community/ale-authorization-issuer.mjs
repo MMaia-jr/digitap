@@ -114,10 +114,20 @@ function buildAuthorization(input, { now = new Date() } = {}) {
   const operationId = input.operationId ? uuidValue(input.operationId, 'OPERATION_ID')
     : deterministicUuid('dd01-ale-authorization',
         [mandateId, participantId, requestId, input.commit, authExpiresAt]);
+  const authorization = {
+    additionalCostBRL: 0,
+    evidence: budget.evidence,
+    mandateId, participantId,
+    expiresAt: new Date(budget.expiresAt).toISOString(),
+    commandFingerprint: budget.commandFingerprint ?? '0'.repeat(64),
+    executorFingerprint: budget.executorFingerprint ?? '0'.repeat(64),
+    authorizationId: budget.authorizationId,
+  };
   const budgetTemplate = {
     ...budget,
     mandateId, participantId, authorizationId: budget.authorizationId,
     evidence: budget.evidence, expiresAt: new Date(budget.expiresAt).toISOString(),
+    authorization,
   };
   const auth = {
     kind: 'hermes-executor', version: 1, operationId,
@@ -141,7 +151,10 @@ function buildAuthorization(input, { now = new Date() } = {}) {
     budget: budgetTemplate,
   };
   const fingerprint = hermesInvocationFingerprint(auth);
-  const inputFingerprint = { command: budget.commandFingerprint, executor: budget.executorFingerprint };
+  const inputFingerprint = {
+    command: budget.commandFingerprint ?? budget.authorization?.commandFingerprint,
+    executor: budget.executorFingerprint ?? budget.authorization?.executorFingerprint,
+  };
   budgetTemplate.commandFingerprint = fingerprint;
   budgetTemplate.executorFingerprint = fingerprint;
   auth.budget = budgetTemplate;
@@ -180,8 +193,10 @@ function publishGeneration(input, now, outputDir) {
   const existingBudgetPath = join(outputDir, 'budget.json');
   if (existsSync(existingBudgetPath)) {
     const existing = JSON.parse(readFileSync(existingBudgetPath, 'utf8'));
-    if (existing.authorizationId !== budget.authorizationId ||
-        existing.mandateId !== budget.mandateId || existing.participantId !== budget.participantId)
+    const existingAuthorization = existing.authorization ?? existing;
+    if (existingAuthorization.authorizationId !== budget.authorizationId ||
+        existingAuthorization.mandateId !== budget.mandateId ||
+        existingAuthorization.participantId !== budget.participantId)
       throw Error('BUDGET_AUTHORIZATION_MISMATCH');
     if (!Number.isSafeInteger(existing.limit) || existing.limit < 1 ||
         !Number.isSafeInteger(existing.used) || existing.used < 0 ||
@@ -192,6 +207,7 @@ function publishGeneration(input, now, outputDir) {
     budget = { ...budget, used: Math.max(existing.used, budget.used) };
     budget.remaining = budget.limit - budget.used;
     budget.exhausted = budget.used >= budget.limit;
+    budget.authorization = existing.authorization ?? budget.authorization;
   }
   const stagedInput = { ...input, dispatchDir: outputDir, budget };
   const issued = issueHermesAuthorization(stagedInput, { now });
