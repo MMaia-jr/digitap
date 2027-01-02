@@ -209,3 +209,37 @@ DIGITAP_CODEX_FIXTURE_SOCKET=/private/tmp/digitap-codex.XXXXXXXX/socket \
 ```
 
 Para a Beta canônica, use a custódia institucional originária em sessão nativa autorizada. Faça controle positivo de isolamento antes do acesso, confira índice/hash da geração e restaure fora da Beta, sem rede e em armazenamento temporário privado. Registre versão servida, catálogo, RLS, gates, mandato e sequência de reversão. Se já houver grants nomeados, o rollback SQL recusa reintroduzir a constraint antiga; preserve o ledger e qualifique a reversão do aplicativo com a execução suspensa.
+
+#### DD-01 · retorno institucional da Beta (operador nativo)
+
+Para Hermes ou outro operador já habilitado: usar a sessão nativa institucional de origem com o Chaves macOS legítimo, sem exportar item, copiar sessão, abrir ACL ou mudar o AI Jail. A referência institucional é a pasta privada de evidências do Mac, sob `projects/digitap-local-evidence`, subdiretório de retomada de dezembro, `backup-beta-minimo`. Localize o conjunto pelo arquivo de origem `backup-original-focal-20261230-daily-v11-direct.py` e confirme unicidade e proprietário antes de abrir. O artefato é `custodia-beta.sparsebundle`, geração `beta-original-backup-20261230-daily-v11-direct`. Não usar as cópias age como substituto. A função originária `volume_key` resolve o item no Chaves ativo, sem chave no Git. A autorização de restauração cobre o ensaio isolado. Nenhum operador herda identidade por ter o checkout.
+
+Antes do acesso, validar os arquivos privados com SHA-256 em custódia. O delta público só contém as mudanças de isolamento. Se faltar a derivada, em diretório privado, com os dois originais íntegros, reconstruí-la **sem executar o original**. Usar o mesmo Python 3.14 já qualificado no Mac, nunca um interpretador ou arquivo recebido no chat.
+
+```sh
+set -eu
+umask 077
+delta="$(git rev-parse --show-toplevel)/operations/private-community/restore-original-20261230-daily-v11-readonly.patch"
+cd "${CUSTODIA_BETA_DIR:?pasta institucional já autorizada}"
+test "$(stat -f %u .)" = "$(id -u)"
+test "$(stat -f %Lp .)" = 700
+test -d custodia-beta.sparsebundle
+test ! -L custodia-beta.sparsebundle
+base=restore-original-20261230-daily-v11-direct.py
+probe=restore-original-20261230-daily-v11-readonly.py
+check_file() {
+  test -f "$2" && test ! -L "$2" && test "$(shasum -a 256 "$2" | awk '{print $1}')" = "$1"
+}
+check_file 223ce4e8856f26837f7c9185fada26b21cb8ca56a6e149937aed16c12468f069 backup-original-focal-20261230-daily-v11-direct.py || exit 1
+check_file ee048978a3b9e5a93a207f32cc7db6a42dd0e8e665eb6692748ea1e8e65b6631 "$base" || exit 1
+if [ ! -e "$probe" ] && [ ! -L "$probe" ]; then
+  (set -C; cat "$base" > "$probe")
+  git apply --no-index --unidiff-zero "$delta"
+fi
+check_file c0292b8087925c8be21a7fb3a4e8c2d0bb129e09c8fa3ce98b3b803a558fcc81 "$probe" || exit 1
+python3.14 -B "$probe"
+```
+
+Separar os efeitos. O script recusa montagem prévia, exige isolamento positivo antes da montagem somente leitura e confere SHA256SUMS, catálogo, contagens, ACL, RLS e políticas. Falha de isolamento ou chaveiro encerra o ensaio nesse executor. Falha de parada/desmontagem exige reconciliação presencial dos recursos exatos; nunca remover o original. O recibo #8234431922 vale para 30/12: 29 migrations até 20261228233904, 49 tabelas e 21 políticas. Conferir o hash de produto.dump com o recibo institucional além do índice interno. Há atividade posterior, portanto admitir só uma geração com cobertura reconciliada do catálogo e dados vigentes. O gerador v11 tem nome e ledger fixos; não o repetir sobre o original. Usar o procedimento focal de geração já existente, com nome novo exclusivo, ledger conferido em leitura autorizada, login temporário read-only com revogação verificada e ensaio separado. Preservar v11 e qualquer tentativa incerta.
+
+Recibo compartilhável: SHA da candidata, geração, hash confirmado, ponto de corte, ledger, contagens, RLS, ACL, isolamento, parada e desmontagem, sem identificadores pessoais ou dados. Na Vercel conferir primeiro o projeto Beta, alias e ID. Consultar os metadados v13 do ID (`meta.gitCommitSha` e `meta.gitDirty`) e a lista v7 do mesmo projeto com `rollbackCandidate=true`. Usar o campo individual `isRollbackCandidate`, e não apenas READY. Revalidar antes de qualquer alteração. Suspender o gate antes de reverter o app; se houver grants nomeados, preservar o ledger e não executar o rollback estrutural. Nunca substituir o ensaio de custódia pela fixture de Hermes.

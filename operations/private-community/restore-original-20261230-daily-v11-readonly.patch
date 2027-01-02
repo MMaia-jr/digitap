@@ -1,0 +1,61 @@
+--- a/restore-original-20261230-daily-v11-readonly.py
++++ b/restore-original-20261230-daily-v11-readonly.py
+@@ -12,2 +12,3 @@
+-sock=pl.Path(tempfile.mkdtemp(prefix='dtrsocket.',dir='/private/tmp')); mount=pl.Path(tempfile.mkdtemp(prefix='dtr.',dir='/private/tmp'))
+-temporary_mount=mount
++work=pl.Path(tempfile.mkdtemp(prefix='dd01-restore.',dir='/private/tmp'))
++sock=work/'s'; sock.mkdir(mode=0o700)
++mount=work/'m'; mount.mkdir(mode=0o700)
+@@ -21 +22 @@
+-  if log and mounted:
++  if log:
+@@ -53,0 +55,7 @@
++ stage='offline-isolation'
++ probe="""import socket,errno
++s=socket.socket()
++code=s.connect_ex(('127.0.0.1',1))
++assert code in (errno.EACCES,errno.EPERM),code
++"""
++ run(['/usr/bin/python3','-c',probe],offline=True)
+@@ -58,7 +66,3 @@
+- if len(existing)>1:raise RuntimeError('ambiguous-custody-mount')
+- if existing:
+-  mount=pl.Path(existing[0])
+-  if not mount.is_dir() or mount.stat().st_uid!=os.getuid():raise RuntimeError('custody-mount-owner-mismatch')
+- else:
+-  run(['hdiutil','attach','-quiet','-nobrowse','-mountpoint',mount,'-stdinpass',bundle],volume_key()+b'\n')
+-  mounted=True
++ if existing:raise RuntimeError('existing-custody-mount-preserved')
++ run(['hdiutil','attach','-readonly','-quiet','-nobrowse','-mountpoint',mount,'-stdinpass',bundle],volume_key()+b'\n')
++ mounted=True
+@@ -77 +81 @@
+- log=archive/'restore-resume-private.log'
++ log=work/'restore-private.log'
+@@ -89 +93 @@
+- cluster=mount/'restore-disposable'
++ cluster=work/'cluster'
+@@ -91,7 +94,0 @@
+- stage='offline-isolation'
+- probe="""import socket,errno
+-s=socket.socket()
+-code=s.connect_ex(('127.0.0.1',1))
+-assert code in (errno.EACCES,errno.EPERM),code
+-"""
+- run(['/usr/bin/python3','-c',probe],offline=True)
+@@ -151,5 +148,11 @@
+- if started:
+-  run([bin/'pg_ctl','-D',cluster,'-m','fast','-w','stop'],offline=True,limit=35)
+-  shutil.rmtree(cluster)
+- if mounted:run(['hdiutil','detach','-quiet',mount],limit=40)
+- sock.rmdir();temporary_mount.rmdir()
++ try:
++  if started or (cluster and (cluster/'postmaster.pid').exists()):
++   run([bin/'pg_ctl','-D',cluster,'-m','fast','-w','stop'],offline=True,limit=35)
++ finally:
++  if mounted:run(['hdiutil','detach','-quiet',mount],limit=40)
++ # Stop/detach errors skip removal. Preserve uncertain resources.
++ mount.rmdir()
++ sock.rmdir()
++ if cluster and cluster.exists():shutil.rmtree(cluster)
++ if log:log.unlink(missing_ok=True)
++ work.rmdir()
