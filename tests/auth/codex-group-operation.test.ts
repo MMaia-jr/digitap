@@ -11,7 +11,7 @@ const request = { id, text: 'Melhorar o fluxo.', version: 1, activityId: null };
 
 function fixture(...rows: object[][]) {
   const query = vi.fn();
-  for (const result of rows) query.mockResolvedValueOnce({ rows: result });
+  for (const result of rows) query.mockResolvedValueOnce({ rows: result, rowCount: result.length });
   const operation = createCodexGroupOperation(run => run({ query } as Sql));
   return { operation, query };
 }
@@ -139,4 +139,26 @@ it('não aceita uma solicitação de outro mandato', async () => {
   const outOfScope = { ...publish, request: { id: '22222222-2222-4222-8222-222222222222', version: 1 } };
   await expect(operation('Bearer ' + token, outOfScope)).rejects.toMatchObject({ status: 409 });
   expect(query).toHaveBeenCalledTimes(1);
+});
+
+it('DD01 correlaciona recusas diárias apenas por etapa e mantém 409 para leitura ausente', async () => {
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const mandate = { id, group_id: id, activity_id: id, purpose: 'responder' };
+  const scope = { groupId: id, activityId: id, sourceId: id, expectedMandate: id };
+  const body = { request: { id, version: 1 }, text: 'conteúdo privado', commit: 'b'.repeat(40) };
+  for (const action of ['confirm', 'contribute']) {
+    for (const reason of ['scope', 'source', 'request', 'read', 'insert']) {
+      if (action === 'confirm' && reason === 'insert') continue;
+      const { query } = fixture([], reason === 'scope' ? [] : [mandate],
+        reason === 'source' ? [] : [{ id }], reason === "insert" ? [{}] : [], [], [], []);
+      const run = createCodexGroupOperation(fn => fn({ query } as Sql),
+        { cooperation: true, requireClientBinding: true, dailyActivity: true });
+      warning.mockClear();
+      const input = { ...body, action, request: { ...body.request,
+        id: reason === 'request' ? '22222222-2222-4222-8222-222222222222' : id } };
+      await expect(run('Bearer ' + token, input, 'operation', scope))
+        .rejects.toMatchObject({ status: reason === 'read' ? 409 : 404 });
+      expect(warning.mock.calls).toEqual(reason === 'read' ? [] : [['DD01_DAILY_DENIED', reason]]);
+    }
+  }
 });
