@@ -1,3 +1,4 @@
+import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
 import { validateProfile, authorizedClient } from './ale-uds.mjs';
 import { appendFileSync, chmodSync, closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
@@ -145,6 +146,15 @@ export function preflightClaimState(sourceSlot) {
 }
 
 export function claimPreparationBudget(config, daily, source, now = Date.now(), attemptId = null, jobLabel = null) {
+  const dir = dirname(config.dailyDispatchPath);
+  const release = new StateStore(dir).lock('economic.lock');
+  try {
+    if (existsSync(join(dir, 'publishing.json'))) throw Error('PUBLICATION_UNCERTAIN');
+    return reservePreparation(config, daily, source, now, attemptId, jobLabel);
+  } finally { release(); }
+}
+
+function reservePreparation(config, daily, source, now, attemptId, jobLabel) {
   const budget = assertPreparationBudget(config, daily, now);
   if (daily.inferenceMode === 'llama-uds' &&
       Math.min(Date.parse(daily.expiresAt), Date.parse(budget.authorization.expiresAt)) - now < 125000)

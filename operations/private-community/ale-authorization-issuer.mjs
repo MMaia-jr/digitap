@@ -1,3 +1,4 @@
+import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
 import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -167,7 +168,14 @@ export function stageHermesAuthorization(input, { now = new Date(), outputDir } 
   mkdirSync(outputDir, { recursive: true, mode: 0o700 });
   if (lstatSync(outputDir).isSymbolicLink() || !realpathSync(outputDir).startsWith(realpathSync(tmpdir()) + '/'))
     throw Error('OUTPUT_DIR_UNTRUSTED');
-  chmodSync(outputDir, 0o700);
+  const release = new StateStore(realpathSync(outputDir)).lock('economic.lock');
+  try {
+    if (existsSync(join(outputDir, 'publishing.json'))) throw Error('PUBLICATION_UNCERTAIN');
+    return publishGeneration(input, now, outputDir);
+  } finally { release(); }
+}
+
+function publishGeneration(input, now, outputDir) {
   let budget = input.budget;
   const existingBudgetPath = join(outputDir, 'budget.json');
   if (existsSync(existingBudgetPath)) {
@@ -175,6 +183,12 @@ export function stageHermesAuthorization(input, { now = new Date(), outputDir } 
     if (existing.authorizationId !== budget.authorizationId ||
         existing.mandateId !== budget.mandateId || existing.participantId !== budget.participantId)
       throw Error('BUDGET_AUTHORIZATION_MISMATCH');
+    if (!Number.isSafeInteger(existing.limit) || existing.limit < 1 ||
+        !Number.isSafeInteger(existing.used) || existing.used < 0 ||
+        existing.remaining !== existing.limit - existing.used || existing.exhausted !== false ||
+        !Number.isFinite(Date.parse(existing.expiresAt)) ||
+        budget.limit > existing.limit || Date.parse(budget.expiresAt) > Date.parse(existing.expiresAt))
+      throw Error('BUDGET_REISSUE_SCOPE');
     budget = { ...budget, used: Math.max(existing.used, budget.used) };
     budget.remaining = budget.limit - budget.used;
     budget.exhausted = budget.used >= budget.limit;
@@ -208,12 +222,15 @@ export function stageHermesAuthorization(input, { now = new Date(), outputDir } 
     renameSync(tmp, target);
     chmodSync(target, 0o600);
   };
+  const marker = join(dispatchDir, 'publishing.json');
+  writeFileSync(marker, '{}', { flag: 'wx', mode: 0o600, flush: true });
   writeAtomic('daily-dispatch.json', daily);
   writeAtomic('tick.json', tick);
   writeAtomic('budget.json', stagedBudget);
   writeAtomic('hermes-auth.json', issued.auth);
   for (const path of [join(dispatchDir, 'daily-dispatch.json'), join(dispatchDir, 'tick.json'),
     join(dispatchDir, 'budget.json'), join(dispatchDir, 'hermes-auth.json')]) chmodSync(path, 0o600);
+  rmSync(marker);
   return { ...issued, daily, tick, dispatchDir };
 }
 
