@@ -209,6 +209,7 @@ def reconcile(client, payload, source):
     if payload['action'] in ('contribute', 'confirm'):
         check = dict(payload, action='confirm')
         check.pop('aleAttempt', None)
+        check.pop('aleExecutor', None)
         code, result = client.call('/api/beta/codex', check, True, source)
         if code != 200:
             fail('CONFIRM_UNAVAILABLE', http=code, stage='confirm')

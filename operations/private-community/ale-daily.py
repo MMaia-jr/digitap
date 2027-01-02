@@ -4,6 +4,7 @@ import importlib.util
 import json
 import hashlib
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -103,7 +104,14 @@ def inspect(config, client_factory=daily.Client):
         client = client_factory(ctx)
         require(daily.cookie_digest(client, '__Host-digitap-coop-remember') ==
                 state.get('remembered_cookie_sha256'), 'CUSTODY_MISMATCH')
-        payload = {'action': 'aleList', 'commit': dispatch['commit']} if uds else {'action': 'list'}
+        if uds:
+            executor = tick.get('responseExecutor', 'llama-uds')
+            require(isinstance(executor, str) and
+                    re.fullmatch(r'llama-uds|response:[a-z0-9][a-z0-9-]{0,47}', executor),
+                    'EXECUTOR_SELECTOR')
+            payload = {'action': 'aleList', 'commit': dispatch['commit'], 'executor': executor}
+        else:
+            payload = {'action': 'list'}
         code, body = client.call('/api/beta/codex', payload, True)
         require(code == 200 and isinstance(body, dict), 'DAILY_LIST_DENIED')
         grant = body['result']
@@ -118,7 +126,7 @@ def inspect(config, client_factory=daily.Client):
         require(all(daily.UUID.fullmatch(s) for s in sources) and
                 len(set(sources)) == len(sources), 'AMBIGUOUS_SOURCES')
         if uds:
-            require(grant.get('executor') == 'llama-uds' and
+            require(grant.get('executor') == executor and
                     all(daily.UUID.fullmatch(task['grantId']) for task in tasks), 'UDS_GRANT')
             return dict(status='UDS_LIST_VERIFIED', visible=len(sources), observedAt=now.isoformat())
         require(auth['requestId'] in sources and

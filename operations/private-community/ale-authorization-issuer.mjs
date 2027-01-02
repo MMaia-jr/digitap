@@ -209,6 +209,12 @@ function publishGeneration(input, now, outputDir) {
     budget.exhausted = budget.used >= budget.limit;
     budget.authorization = existing.authorization ?? budget.authorization;
   }
+  if (input.responseExecutor !== undefined &&
+      (typeof input.responseExecutor !== 'string' || !/^response:[a-z0-9][a-z0-9-]{0,47}$/.test(input.responseExecutor) ||
+       input.operationAuthority !== 'ale-uds-v1' ||
+       !['provider','model','version','environment'].every(key =>
+         typeof input.declaration?.[key] === 'string' && input.declaration[key].trim())))
+    throw Error('RESPONSE_PROFILE_INVALID');
   const stagedInput = { ...input, dispatchDir: outputDir, budget };
   const issued = issueHermesAuthorization(stagedInput, { now });
   const dispatchDir = outputDir;
@@ -220,9 +226,13 @@ function publishGeneration(input, now, outputDir) {
     purpose: issued.auth.purpose, commit: issued.auth.commit,
     externalInferenceAuthorized: true, startsAt: input.startsAt ?? new Date(now.getTime()).toISOString(),
     expiresAt: issued.auth.expiresAt, expectedSourceId: issued.auth.requestId,
+    ...(input.operationAuthority ? { operationAuthority: input.operationAuthority } : {}),
+    ...(input.consentDecidedAt ? { consentDecidedAt: input.consentDecidedAt } : {}),
   };
   const tick = {
-    executorKind: 'Hermes', dailyDispatchPath: join(dispatchDir, 'daily-dispatch.json'),
+    executorKind: 'Hermes',
+    ...(input.responseExecutor ? { responseExecutor: input.responseExecutor, declaration: input.declaration } : {}),
+    dailyDispatchPath: join(dispatchDir, 'daily-dispatch.json'),
     budgetFile: join(dispatchDir, 'budget.json'), hermesAuthorizationFile: join(dispatchDir, 'hermes-auth.json'),
     workdir: input.workdir, clientOrigin: daily.origin,
     prepareStdin: true,

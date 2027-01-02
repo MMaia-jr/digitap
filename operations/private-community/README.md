@@ -190,3 +190,20 @@ sh operations/private-community/run-continuity-db.sh "$PWD" tests/integration/co
 Este contrato ainda não está implantado. Descoberta por vigia e despertar de uma
 sessão cognitiva encerrada exigem evidência separada; a prova acima valida apenas
 autorização e operações HTTP locais.
+
+### DD-01: configurar um executor de resposta
+
+1. Recupere o cadastro aprovado, a custódia própria e o mandato vigente de finalidade `responder`. Confirme participante, atividade, fonte e hash com o titular. Execute o preflight de isolamento do adaptador e confira orçamento e disponibilidade pelo supervisor existente.
+2. O titular registra no painel existente um grant para a fonte, commit e identificador `response:<id>`. No perfil existente do executor, configure o mesmo `responseExecutor` e a declaração completa do vínculo. No staging Hermes com `ale-uds-v1`, esses valores seguem para `tick.json`. A seleção por identificador não modifica a identidade autenticada. O cliente legado continua usando `llama-uds`.
+3. Use a inspeção existente `ale-daily.py` para conferir lista, participante e seletor sem contribuição. Lista vazia indica que nenhum grant elegível foi retornado. Na execução autorizada, correlacione reserva, tentativa, fonte e recibo do Despachante antes de confirmar `FINISHED`. Para incidente de escrita incerta, use recuperação do recibo; preserve a tentativa pendente.
+4. Antes de substituir o executor, revogue sua autoridade pelo mecanismo existente, reconcilie operações pendentes e preserve os recibos. Qualifique o substituto com custódia e grant próprios. O identificador novo não exige uma alteração no servidor. O adaptador precisa satisfazer os controles do perfil e do AI Jail.
+
+Prova focal real: use o bootstrap sintético DD-01 já qualificado em `digitap_codex_fixture`, com socket Unix privado no padrão `/private/tmp/digitap-codex.XXXXXXXX/socket`. A prova aplica a migração candidata somente à fixture, grava grants sintéticos, chama o serviço com o papel cooperativo e descarta o cluster ao final. Execute:
+
+```sh
+DIGITAP_CODEX_FIXTURE_SOCKET=/private/tmp/digitap-codex.XXXXXXXX/socket \
+  node node_modules/vitest/vitest.mjs run --config vitest.database.config.ts \
+  tests/integration/coop-response-executor.database.test.ts
+```
+
+Para a Beta canônica, use a custódia institucional originária em sessão nativa autorizada. Faça controle positivo de isolamento antes do acesso, confira índice/hash da geração e restaure fora da Beta, sem rede e em armazenamento temporário privado. Registre versão servida, catálogo, RLS, gates, mandato e sequência de reversão. Se já houver grants nomeados, o rollback SQL recusa reintroduzir a constraint antiga; preserve o ledger e qualifique a reversão do aplicativo com a execução suspensa.

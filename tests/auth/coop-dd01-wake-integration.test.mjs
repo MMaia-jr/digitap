@@ -432,6 +432,40 @@ await scenario(null);
 await scenario('ale-uds-v1');
 });
 
+test('two sequential sources publish distinct FINISHED and receipts', {timeout:40000}, async () => {
+  const root = privateDir('dd01-two-finished-');
+  const expiresAt = new Date(Date.now()+120000).toISOString();
+  const {stubProcess,origin}=await startStub(expiresAt);
+  try {
+    await postAdmin(origin,'/__admin/tasks',{clear:true});
+    writeDaily(root,expiresAt);
+    const configPath=join(root,'tick.json'), resultFile=join(root,'result.json');
+    const cfg=writeTick(configPath,{dailyDispatchPath:join(root,'daily-dispatch.json'),clientOrigin:origin,workdir:join(root,'client'),resultFile,logFile:join(root,'tick.jsonl')});
+    writeFileSync(configPath,JSON.stringify({...cfg,remoteObservability:true}),{mode:0o600});
+    const results=[];
+    for(const source of [first,second]){
+      await postAdmin(origin,'/__admin/tasks',{source});
+      const run=runTick(configPath);
+      assert.equal(run.status,0,JSON.stringify(run));
+      const result=readJson(resultFile);
+      assert.equal(result.status,'RESULT_RECORDED',JSON.stringify(result));
+      assert.equal(result.source,source);
+      assert.ok(result.entryId);
+      results.push(result);
+    }
+    assert.notEqual(results[0].entryId,results[1].entryId);
+    const stats=await stubStats(origin);
+    assert.deepEqual(stats.observations.filter(e=>e.phase==='FINISHED').map(e=>e.source),[first,second]);
+    assert.deepEqual(stats.entries.map(e=>e.id),results.map(e=>e.entryId));
+    assert.equal(stats.counts.contribute[first],1);
+    assert.equal(stats.counts.contribute[second],1);
+    const journal=new StateStore(join(root,'journal')).read();
+    assert.equal(journal.dailyDispatch.active,null);
+    for(const item of results) assert.equal(journal.dailyDispatch.completed[item.source],item.entryId);
+    console.log(JSON.stringify({result:'TWO_SEQUENTIAL_FINISHED_PASS',results:results.map(r=>({source:r.source,entryId:r.entryId})),observations:stats.observations,counts:stats.counts}));
+  } finally {stubProcess.kill();rmSync(root,{recursive:true,force:true});}
+});
+
 test('DD-01 fixture preserves explicitly exhausted budget', () => {
   const root = privateDir('dd01-budget-fixture-');
   try {

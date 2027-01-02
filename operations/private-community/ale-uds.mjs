@@ -17,7 +17,8 @@ export function validateProfile(config, daily) {
     basename(config.dailyDispatchPath) === 'daily-dispatch.json' &&
     daily.agent === 'declarado' && daily.purpose === 'responder' && daily.externalInferenceAuthorized === true &&
     [daily.participantId,daily.mandateId,daily.activityId,daily.projectId,daily.groupId].every(id) &&
-    !daily.expectedSourceId && !config.allowedSourceId && Number.isFinite(Date.parse(daily.consentDecidedAt)) &&
+    (!daily.expectedSourceId && !config.allowedSourceId || (daily.expectedSourceId && config.allowedSourceId && daily.expectedSourceId === config.allowedSourceId)) &&
+    Number.isFinite(Date.parse(daily.consentDecidedAt)) &&
     /^[0-9a-f]{40}$/.test(daily.commit) &&
     (hermesExecutor
       ? !daily.inferenceMode && !daily.model && config.prepareStdin === true
@@ -27,6 +28,7 @@ export function validateProfile(config, daily) {
 }
 
 export function authorizedClient(client,daily,executor = 'llama-uds') {
+  need(executor==='llama-uds'||(typeof executor==='string'&&/^response:[a-z0-9][a-z0-9-]{0,47}$/.test(executor)));
   const grants = new Map();
   async function call(payload, source) {
     const r = await client.authority({...payload,commit:daily.commit,...(executor==='llama-uds'?{}:{executor})},source,daily.mandateId);

@@ -116,7 +116,8 @@ export function createHermesClient({
       if (kind === 'contribute') {
         const out = run({ action: 'contribute', request: action.request,
           text: action.text, commit: action.commit,
-          ...(action.aleAttempt ? {aleAttempt:action.aleAttempt} : {}) }, mandate, source);
+          ...(action.aleAttempt ? {aleAttempt:action.aleAttempt} : {}),
+          ...(action.aleExecutor ? {aleExecutor:action.aleExecutor} : {}) }, mandate, source);
         // The Python client returns an ID observed from POST or a prior confirm.
         // Its CONFIRMADA label is not the ALE's final confirmation: ALE journals
         // this observed ID before its own read-only confirm/reconciliation.
