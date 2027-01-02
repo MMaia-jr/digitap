@@ -175,6 +175,54 @@ function record(path, status, extra = {}) {
     { flag: 'wx', mode: 0o600 });
   renameSync(temp, path);
 }
+// Local readback only. A previous status, a PID or a GitHub comment is not
+// evidence that a remote executor is currently running.
+export function observeExecutor(configPath, now = Date.now(), processPresent = pid => {
+  try { process.kill(pid, 0); return true; }
+  catch { return false; }
+}) {
+  const config = privateJson(configPath);
+  const daily = privateJson(config.dailyDispatchPath);
+  const tick = privateJson(config.tickConfigPath);
+  const unknown = reason => ({ presence: 'UNKNOWN', phase: 'UNKNOWN', reason });
+  if (dirname(config.statusFile) !== dirname(config.dailyDispatchPath) ||
+      tick.dailyDispatchPath !== config.dailyDispatchPath) return unknown('SCOPE_MISMATCH');
+  if (!existsSync(config.statusFile)) return unknown('NO_OBSERVATION');
+  const status = privateJson(config.statusFile);
+  if (!uuid.test(status.attemptId ?? '') ||
+      status.activityId !== daily.activityId || status.participantId !== daily.participantId ||
+      status.mandateId !== daily.mandateId) return unknown('SCOPE_MISMATCH');
+  const at = Date.parse(status.at);
+  if (!Number.isFinite(at) || at > now) return unknown('CLOCK_INVALID');
+  const observation = { presence: 'UNKNOWN', phase: status.executorPhase?.state ?? 'UNKNOWN',
+    attemptId: status.attemptId, source: status.executorPhase?.source ?? null,
+    observedAt: status.at, status: status.status,
+    retryAfter: status.retryAfter ?? null };
+  if (status.status !== 'TICK_DISPATCHING') return {
+    ...observation, presence: 'LAST_OBSERVED',
+    freshness: now - at <= 300000 ? 'RECENT' : 'STALE' };
+  if (now - at > 180000) return { ...observation, phase: 'UNCERTAIN',
+    freshness: 'STALE', reason: 'TICK_DEADLINE_ELAPSED' };
+  const result = tick.resultFile && existsSync(tick.resultFile) ? privateJson(tick.resultFile) : null;
+  const stages = new Set(['TICK_ENTERED','DEMAND_RECEIVED','PREPARATION_REQUESTED','PREPARED']);
+  const progressAt = Date.parse(result?.observedAt);
+  const matching = result?.status === 'TICK_PROGRESS' && result.attemptId === status.attemptId &&
+    result.activityId === daily.activityId && result.participantId === daily.participantId &&
+    result.mandateId === daily.mandateId && Number(result.supervisorPid) === status.supervisorPid &&
+    Number(result.tickPpid) === status.supervisorPid && stages.has(result.stage) &&
+    Number.isFinite(progressAt) && progressAt >= at && progressAt <= now &&
+    (result.source === null || uuid.test(result.source ?? '')) &&
+    (!daily.expectedSourceId || !result.source || result.source === daily.expectedSourceId);
+  if (!matching) return { ...observation, phase: 'DISPATCH_REQUESTED', freshness: 'RECENT' };
+  const pid = result.tickPid;
+  const alive = Number.isSafeInteger(pid) && pid > 0 && processPresent(pid) &&
+    Number.isSafeInteger(status.supervisorPid) && status.supervisorPid > 0 && processPresent(status.supervisorPid);
+  return { ...observation, presence: alive ? 'LOCAL_PROCESS_PRESENT' : 'UNKNOWN',
+    phase: alive ? result.stage : 'UNCERTAIN', source: result.source,
+    observedAt: result.observedAt, freshness: 'RECENT',
+    ...(alive ? {} : { reason: 'PROCESS_NOT_OBSERVED' }) };
+}
+
 function slotUncertain(dir, source, completed) {
   if (!source) return false;
   const slot = join(dir, 'slots', source);
@@ -340,6 +388,12 @@ export function supervise(configPath, now = Date.now()) {
       catch { status = 'DORMANT_NO_BUDGET'; }
     }
     if (['READY', 'READY_PNG', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status)) {
+      record(config.statusFile, 'TICK_DISPATCHING', {
+        attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
+        activityId: daily.activityId, participantId: daily.participantId, mandateId: daily.mandateId,
+        executorPhase: { state: 'DISPATCH_REQUESTED', source: activeSource ?? null },
+        tickMode: status, retryAfter: null,
+      });
       const tick = spawnSync('/usr/local/bin/node', [
         fileURLToPath(new URL('./coop-dd01-tick.mjs', import.meta.url)),
         '--config', config.tickConfigPath,
@@ -419,7 +473,10 @@ export function superviseCycle(configPath, step = supervise) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { superviseCycle(process.argv[2]); }
+  try {
+    if (process.argv[2] === '--observe') console.log(JSON.stringify(observeExecutor(process.argv[3])));
+    else superviseCycle(process.argv[2]);
+  }
   catch (error) {
     console.error(/^[A-Z0-9_]+$/.test(error.message) ? error.message : 'SUPERVISOR_BLOCKED');
     process.exitCode = 1;
