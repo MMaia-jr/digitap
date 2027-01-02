@@ -280,6 +280,16 @@ const base = {
   revoked,
 };
 
+// Progress is written to the existing result file, never interpreted as
+// a terminal result or a remote acknowledgement. No command/credential data.
+const progress = (stage, source = null) => {
+  writeAtomic(config.resultFile, { status: 'TICK_PROGRESS', stage, source, attemptId,
+    observedAt: new Date().toISOString(), tickPid: process.pid, tickPpid: process.ppid,
+    supervisorPid, activityId: daily.activityId, participantId: daily.participantId,
+    mandateId: daily.mandateId });
+};
+progress('TICK_ENTERED');
+
 const finish = (result) => {
   writeAtomic(config.resultFile, result);
   appendLog(config.logFile, result);
@@ -361,6 +371,7 @@ const client = {
 };
 
 const prepare = async (receipt, intent) => {
+  progress('DEMAND_RECEIVED', intent.source);
   if (config.prepareCommand) {
     const hermesExecutor = isHermesExecutor;
     const coderExecutor = ['Aider', 'PNG'].includes(config.executorKind);
@@ -406,6 +417,7 @@ const prepare = async (receipt, intent) => {
       return { text: prepared.text, commit: prepared.commit };
     }
     if (claim !== 'CLAIMED') throw Error('COGNITIVE_CLAIM_STATE');
+    progress('PREPARATION_REQUESTED', intent.source);
     const invoked = spawnSync(config.prepareCommand[0], [
       ...config.prepareCommand.slice(1),
       ...(config.prepareStdin === true ? [] : [JSON.stringify({ receipt, intent })]),
@@ -425,6 +437,7 @@ const prepare = async (receipt, intent) => {
     }
     const out = JSON.parse(invoked.stdout);
     if (!out?.text || !out?.commit) throw Error('PREPARE_OUTPUT_INVALID');
+    progress('PREPARED', intent.source);
     return { text: out.text, commit: out.commit };
   }
   return staticPreparation(config, daily);
@@ -548,3 +561,4 @@ finish({
 });
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
+

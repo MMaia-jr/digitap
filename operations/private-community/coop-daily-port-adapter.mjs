@@ -3,6 +3,7 @@ import { lstatSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nativeWakeReader } from '../connect-01/ale-001/cooperation-native.mjs';
 
 const DEFAULT_CLIENT = fileURLToPath(new URL('./coop-daily-http-client.py', import.meta.url));
 
@@ -33,7 +34,7 @@ export function createHermesClient({
   const cookies = join(workdir, 'cookies.txt');
   const state = join(workdir, 'state.json');
 
-  function run(payload, mandateId, source) {
+  function run(payload, mandateId, source, existingSessionOnly = false) {
     const runConfigPath = join(workdir, `config-${randomUUID()}.json`);
     const config = {
       origin: clientOrigin,
@@ -45,6 +46,7 @@ export function createHermesClient({
       state,
       deadlineEpoch: Math.floor(Date.now() / 1000) + deadlineSeconds,
       payload,
+      ...(existingSessionOnly ? { existingSessionOnly: true } : {}),
     };
     if (mandateId) config.mandateId = mandateId;
     if (source) config.source = source;
@@ -73,6 +75,12 @@ export function createHermesClient({
   }
 
   return {
+    // Reuse this client's remembered identity; this port cannot originate
+    // admission or a mutation, even when local custody is absent.
+    wakeReceiptReader({ mandateId, recipient }) {
+      return nativeWakeReader({ observer: { agent, mandateId }, recipient,
+        recover: (source, pinnedMandate) => run({ action: 'recover' }, pinnedMandate, source, true) });
+    },
     async authority(payload, source, mandate) {
       if (!['aleList','aleReserve','aleCheck','pngList','pngReserve','pngFetch','pngFinish','pngRecover'].includes(payload.action)) throw Error('ACTION_DENIED');
       return run(payload, mandate, source);
@@ -152,3 +160,4 @@ export function createHermesClient({
     },
   };
 }
+

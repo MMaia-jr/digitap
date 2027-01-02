@@ -266,13 +266,15 @@ def read_result(client, source, agent, mandate_id):
     return out
 
 
-def recover_result(client, source, agent, mandate_id):
+def recover_result(client, source, agent, mandate_id, strict=False):
     code, body = client.call('/api/beta/codex', {'action': 'recover'}, True, source)
     if code == 409:
         fail('RECOVER_CONFLICT', http=409, stage='recover')
     if code != 200:
         fail('RECOVER_UNAVAILABLE', http=code, stage='recover')
     body = body.get('result') or {}
+    if strict and body.get('mandateId') != mandate_id:
+        fail('MANDATE_CHANGED', stage='recover')
     server_agent = body.get('agent')
     valid, exact, provenance, accepted = provenance_state(server_agent, agent)
     base = {
@@ -349,6 +351,9 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
             fail('PURPOSE_INVALID', stage='validate')
     payload, source = config['payload'], config.get('source')
     action = payload.get('action')
+    existing_only = config.get('existingSessionOnly') is True
+    if existing_only and (action != 'recover' or not UUID.fullmatch(config.get('mandateId') or '')):
+        fail('ACTION_DENIED', stage='validate')
     authority = action in ('aleList', 'aleReserve', 'aleCheck', 'pngList', 'pngReserve',
                            'pngFetch', 'pngFinish', 'pngRecover')
     if authority and (agent != 'declarado' or purpose != 'responder' or
@@ -405,6 +410,10 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
             fail('STATE_SCOPE_MISMATCH', stage='validate')
         works = None
     previously_done = state['stage'] == 'done' and works is None
+    if existing_only and (state.get('stage') != 'claimed' or works is None or
+                          state.get('mandate_id') != config['mandateId'] or
+                          not re.fullmatch(r'[a-f0-9]{64}', state.get('remembered_cookie_sha256') or '')):
+        fail('SESSION_UNAVAILABLE', stage='session')
     client = Client(config)
     monotonic_deadline = monotonic() + max(0, deadline - now())
     remaining = lambda: min(deadline - now(), monotonic_deadline - monotonic())
@@ -444,6 +453,10 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
                 not isinstance(state.get('mandate_id'), str) or \
                 not UUID.fullmatch(state['mandate_id']):
             fail('ORIGINATING_SESSION_CHANGED', stage='session')
+    if existing_only:
+        # Read existing server receipt under the exact remembered session.
+        # No admission, claim, renew, write or list-driven reconfiguration.
+        return recover_result(client, source, agent, config['mandateId'], strict=True)
     if authority:
         if (state.get('stage') != 'claimed' or state.get('mandate_id') != config['mandateId']
                 or state.get('remembered_cookie_sha256') != cookie_digest(client, '__Host-digitap-coop-remember')):
@@ -619,3 +632,4 @@ if __name__ == '__main__':
     except (IndexError, KeyError, ValueError, OSError, urllib.error.URLError) as error:
         print(json.dumps(blocked_output(error), ensure_ascii=False, sort_keys=True))
         sys.exit(1)
+

@@ -12,6 +12,27 @@ import { inertUncertain } from './coop46-dispatch-beta.mjs';
 const need = (ok, code) => { if (!ok) throw Error(code); };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
+function wakeScope(scope) {
+  return { activityId: scope.activityId, sourceId: scope.sourceId,
+    recipientId: scope.recipientId, receiptId: scope.receiptId,
+    intent: scope.intent, generation: scope.generation };
+}
+
+function wakeStatus(signal) {
+  if (!signal) return 'UNKNOWN';
+  if (signal.recipientReceipt) return 'RECEIVED';
+  // Historical WAKE_SIGNAL_DELIVERED events stored only a commentId.
+  return signal.commentId ? 'PUBLISHED' : 'RESERVED';
+}
+
+/** Historical delivery status; RECEIVED does not mean currently running. */
+export function readWakeSignal(store, key) {
+  need(/^[a-f0-9]{64}$/.test(key), 'WAKE_SIGNAL_SCOPE');
+  const signal = store.read().wakeSignals?.[key];
+  return { key, status: wakeStatus(signal), commentId: signal?.commentId ?? null,
+    recipientReceipt: signal?.recipientReceipt ?? null };
+}
+
 export function reserveWakeSignal(store, scope) {
   need([scope.activityId, scope.sourceId, scope.recipientId, scope.receiptId]
     .every(id => uuid.test(id)) && /^[a-z-]{1,64}$/.test(scope.intent) &&
@@ -24,15 +45,23 @@ export function reserveWakeSignal(store, scope) {
     const prior = state.wakeSignals?.[key];
     if (prior) {
       need(prior.receiptId === scope.receiptId, 'WAKE_SIGNAL_CONFLICT');
-      return { key, status: prior.commentId ? 'DELIVERED' : 'RESERVED' };
+      // Restore missing scope on old journal entries using the original key.
+      // Do not republish or turn their historical comment into an ACK.
+      if (!prior.activityId) {
+        need(prior.sourceId === scope.sourceId && prior.recipientId === scope.recipientId,
+          'WAKE_SIGNAL_CONFLICT');
+        store.commit({ ...state, wakeSignals: { ...state.wakeSignals,
+          [key]: { ...prior, ...wakeScope(scope) } } }, 'WAKE_SIGNAL_SCOPE_RECONCILED');
+      }
+      return { key, status: wakeStatus(prior) };
     }
     store.commit({ ...state, wakeSignals: { ...state.wakeSignals,
-      [key]: { sourceId: scope.sourceId, recipientId: scope.recipientId,
-        receiptId: scope.receiptId, commentId: null } } }, 'WAKE_SIGNAL_RESERVED');
+      [key]: { ...wakeScope(scope), commentId: null } } }, 'WAKE_SIGNAL_RESERVED');
     return { key, status: 'RESERVED' };
   } finally { unlock(); }
 }
 
+// Compatibility name: this confirms publisher-side transport only.
 export function confirmWakeSignal(store, key, commentId) {
   need(/^[a-f0-9]{64}$/.test(key) && Number.isSafeInteger(commentId) && commentId > 0,
     'WAKE_SIGNAL_RECEIPT');
@@ -43,13 +72,58 @@ export function confirmWakeSignal(store, key, commentId) {
     need(prior, 'WAKE_SIGNAL_NOT_RESERVED');
     if (prior.commentId) {
       need(prior.commentId === commentId, 'WAKE_SIGNAL_CONFLICT');
-      return 'DELIVERED';
+      return 'PUBLISHED';
     }
     store.commit({ ...state, wakeSignals: { ...state.wakeSignals,
-      [key]: { ...prior, commentId } } }, 'WAKE_SIGNAL_DELIVERED');
-    return 'DELIVERED';
+      [key]: { ...prior, commentId } } }, 'WAKE_SIGNAL_PUBLISHED');
+    return 'PUBLISHED';
   } finally { unlock(); }
 }
+/** Only a trusted, recipient-authenticated adapter may supply this read port.
+ * No default, caller JSON, or publisher comment substitutes for independent
+ * receipt verification. This records no execution authority.
+ */
+export async function confirmRecipientWake(store, key, readVerifiedReceipt) {
+  need(/^[a-f0-9]{64}$/.test(key) && typeof readVerifiedReceipt === 'function',
+    'WAKE_RECIPIENT_VERIFIER_REQUIRED');
+  const prior = store.read().wakeSignals?.[key];
+  need(prior?.commentId && prior.activityId, 'WAKE_PUBLICATION_SCOPE_REQUIRED');
+  const scope = wakeScope(prior);
+  const expected = { ...scope, signalKey: key, commentId: prior.commentId };
+  const proof = await readVerifiedReceipt(Object.freeze(expected));
+  need(proof && Object.entries(expected).every(([name, value]) => proof[name] === value) &&
+    uuid.test(proof.attemptId ?? '') && typeof proof.observedAt === 'string' &&
+    Number.isFinite(Date.parse(proof.observedAt)) && Date.parse(proof.observedAt) <= Date.now(),
+    'WAKE_RECIPIENT_RECEIPT_MISMATCH');
+  const receipt = { attemptId: proof.attemptId, observedAt: new Date(proof.observedAt).toISOString() };
+  const unlock = store.lease();
+  try {
+    const state = store.read();
+    const current = state.wakeSignals?.[key];
+    need(current?.commentId === expected.commentId &&
+      Object.entries(scope).every(([name, value]) => current[name] === value),
+      'WAKE_SIGNAL_CONFLICT');
+    if (current.recipientReceipt) {
+      need(current.recipientReceipt.attemptId === receipt.attemptId &&
+        current.recipientReceipt.observedAt === receipt.observedAt, 'WAKE_SIGNAL_CONFLICT');
+      return 'RECEIVED';
+    }
+    store.commit({ ...state, wakeSignals: { ...state.wakeSignals,
+      [key]: { ...current, recipientReceipt: receipt } } }, 'WAKE_SIGNAL_RECEIVED');
+    return 'RECEIVED';
+  } finally { unlock(); }
+}
+
+/** Bridge the existing authenticated daily recovery port to the wake Journal.
+ * Passing a client configured for another identity is not a grant.
+ */
+export async function reconcileNativeWake(store, key, client, observerMandateId, recipient) {
+  need(typeof client?.wakeReceiptReader === 'function' && uuid.test(observerMandateId ?? ''),
+    'WAKE_RECIPIENT_VERIFIER_REQUIRED');
+  return confirmRecipientWake(store, key,
+    client.wakeReceiptReader({ mandateId: observerMandateId, recipient }));
+}
+
 function privateJson(path) {
   need(isAbsolute(path), 'SUPERVISOR_PATH');
   const stat = lstatSync(path);
@@ -101,6 +175,54 @@ function record(path, status, extra = {}) {
     { flag: 'wx', mode: 0o600 });
   renameSync(temp, path);
 }
+// Local readback only. A previous status, a PID or a GitHub comment is not
+// evidence that a remote executor is currently running.
+export function observeExecutor(configPath, now = Date.now(), processPresent = pid => {
+  try { process.kill(pid, 0); return true; }
+  catch { return false; }
+}) {
+  const config = privateJson(configPath);
+  const daily = privateJson(config.dailyDispatchPath);
+  const tick = privateJson(config.tickConfigPath);
+  const unknown = reason => ({ presence: 'UNKNOWN', phase: 'UNKNOWN', reason });
+  if (dirname(config.statusFile) !== dirname(config.dailyDispatchPath) ||
+      tick.dailyDispatchPath !== config.dailyDispatchPath) return unknown('SCOPE_MISMATCH');
+  if (!existsSync(config.statusFile)) return unknown('NO_OBSERVATION');
+  const status = privateJson(config.statusFile);
+  if (!uuid.test(status.attemptId ?? '') ||
+      status.activityId !== daily.activityId || status.participantId !== daily.participantId ||
+      status.mandateId !== daily.mandateId) return unknown('SCOPE_MISMATCH');
+  const at = Date.parse(status.at);
+  if (!Number.isFinite(at) || at > now) return unknown('CLOCK_INVALID');
+  const observation = { presence: 'UNKNOWN', phase: status.executorPhase?.state ?? 'UNKNOWN',
+    attemptId: status.attemptId, source: status.executorPhase?.source ?? null,
+    observedAt: status.at, status: status.status,
+    retryAfter: status.retryAfter ?? null };
+  if (status.status !== 'TICK_DISPATCHING') return {
+    ...observation, presence: 'LAST_OBSERVED',
+    freshness: now - at <= 300000 ? 'RECENT' : 'STALE' };
+  if (now - at > 180000) return { ...observation, phase: 'UNCERTAIN',
+    freshness: 'STALE', reason: 'TICK_DEADLINE_ELAPSED' };
+  const result = tick.resultFile && existsSync(tick.resultFile) ? privateJson(tick.resultFile) : null;
+  const stages = new Set(['TICK_ENTERED','DEMAND_RECEIVED','PREPARATION_REQUESTED','PREPARED']);
+  const progressAt = Date.parse(result?.observedAt);
+  const matching = result?.status === 'TICK_PROGRESS' && result.attemptId === status.attemptId &&
+    result.activityId === daily.activityId && result.participantId === daily.participantId &&
+    result.mandateId === daily.mandateId && Number(result.supervisorPid) === status.supervisorPid &&
+    Number(result.tickPpid) === status.supervisorPid && stages.has(result.stage) &&
+    Number.isFinite(progressAt) && progressAt >= at && progressAt <= now &&
+    (result.source === null || uuid.test(result.source ?? '')) &&
+    (!daily.expectedSourceId || !result.source || result.source === daily.expectedSourceId);
+  if (!matching) return { ...observation, phase: 'DISPATCH_REQUESTED', freshness: 'RECENT' };
+  const pid = result.tickPid;
+  const alive = Number.isSafeInteger(pid) && pid > 0 && processPresent(pid) &&
+    Number.isSafeInteger(status.supervisorPid) && status.supervisorPid > 0 && processPresent(status.supervisorPid);
+  return { ...observation, presence: alive ? 'LOCAL_PROCESS_PRESENT' : 'UNKNOWN',
+    phase: alive ? result.stage : 'UNCERTAIN', source: result.source,
+    observedAt: result.observedAt, freshness: 'RECENT',
+    ...(alive ? {} : { reason: 'PROCESS_NOT_OBSERVED' }) };
+}
+
 function slotUncertain(dir, source, completed) {
   if (!source) return false;
   const slot = join(dir, 'slots', source);
@@ -266,6 +388,12 @@ export function supervise(configPath, now = Date.now()) {
       catch { status = 'DORMANT_NO_BUDGET'; }
     }
     if (['READY', 'READY_PNG', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status)) {
+      record(config.statusFile, 'TICK_DISPATCHING', {
+        attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
+        activityId: daily.activityId, participantId: daily.participantId, mandateId: daily.mandateId,
+        executorPhase: { state: 'DISPATCH_REQUESTED', source: activeSource ?? null },
+        tickMode: status, retryAfter: null,
+      });
       const tick = spawnSync('/usr/local/bin/node', [
         fileURLToPath(new URL('./coop-dd01-tick.mjs', import.meta.url)),
         '--config', config.tickConfigPath,
@@ -320,12 +448,14 @@ export function supervise(configPath, now = Date.now()) {
     }
     const resultPath = privateJson(config.tickConfigPath).resultFile;
     const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
+    const currentResult = result?.attemptId === attemptId ? result : null;
     record(config.statusFile, status, {
       attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
+      activityId: daily.activityId, participantId: daily.participantId, mandateId: daily.mandateId,
       workKey, idleCount, retryAfter, tickFailureCode, tickExitCode, tickSignal, tickStderrBytes,
       pidSource: 'observed', jobLabelSource: 'supervisor-config', launchdVerified: false,
-      executorPhase: executorPhase(dir, store.read(), status, result),
-      resultStatus: result?.attemptId === attemptId ? result.status ?? null : null,
+      executorPhase: executorPhase(dir, store.read(), status, currentResult),
+      resultStatus: currentResult?.status ?? null,
     });
   } finally { unlock(); }
   return status;
@@ -343,9 +473,13 @@ export function superviseCycle(configPath, step = supervise) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  try { superviseCycle(process.argv[2]); }
+  try {
+    if (process.argv[2] === '--observe') console.log(JSON.stringify(observeExecutor(process.argv[3])));
+    else superviseCycle(process.argv[2]);
+  }
   catch (error) {
     console.error(/^[A-Z0-9_]+$/.test(error.message) ? error.message : 'SUPERVISOR_BLOCKED');
     process.exitCode = 1;
   }
 }
+
