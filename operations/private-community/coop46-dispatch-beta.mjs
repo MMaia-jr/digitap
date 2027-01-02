@@ -1,9 +1,10 @@
 /** One bounded tick of the historical vigia → ALE → Codex dispatch contract. */
 import { existsSync, lstatSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
+import { betaNativePort } from './ale-beta-backup.mjs';
 import { advanceNativeCooperation, dailyCooperationPort, dailyParticipant, nativeCooperationPort, nativeWakeResult } from '../connect-01/ale-001/cooperation-native.mjs';
 import { prepareLocalCodexDaily, runLocalCodex } from './run-local-codex.mjs';
 
@@ -511,3 +512,45 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
   } finally { unlock(); }
 }
 
+
+
+// Single institutional generation. The native port owns all secret handling.
+// Only the native supervisor selects this branch, never cooperation task text.
+export function dispatchBetaRecovery(store, revalidate, port = betaNativePort, now = Date.now) {
+  const release = store.lease();
+  try {
+    const state = store.read();
+    if (state.paused) return {status:'HOLD_PAUSED'};
+    if (state.betaRecovery) {
+      const previous=state.betaRecovery;
+      return previous.status==='RESTORE_VERIFIED'
+        ? previous : {status:'RECONCILE_BEFORE_RETRY',phase:previous.status};
+    }
+    const scope = revalidate();
+    const preflight = port.preflight();
+    if (preflight !== 'PREFLIGHT_READY') return {status:preflight};
+    need(scope===revalidate(),'BETA_AUTHORITY_CHANGED');
+    const attemptId=randomUUID();
+    const update=(status,extra={})=>{
+      const current=store.read();
+      need(!current.paused && (!current.betaRecovery || current.betaRecovery.attemptId===attemptId),
+        'BETA_RECONCILIATION_REQUIRED');
+      current.betaRecovery={...current.betaRecovery,attemptId,scope,status,at:new Date(now()).toISOString(),...extra};
+      store.commit(current,status);
+      return current.betaRecovery;
+    };
+    update('BACKUP_CLAIMED');
+    try {
+      const receipt=port.capture();
+      update('BACKUP_CAPTURED',receipt);
+      // The source has already been detached and its temporary login revoked.
+      need(scope===revalidate(),'BETA_AUTHORITY_CHANGED');
+      update('OFFLINE_RESTORE_STARTED');
+      if (!port.verify(receipt)) return update('RESTORE_UNCERTAIN');
+      return update('RESTORE_VERIFIED');
+    } catch {
+      // Unknown transport, revocation or cleanup: never run the capture again.
+      return update('RECOVERY_UNCERTAIN');
+    }
+  } finally { release(); }
+}

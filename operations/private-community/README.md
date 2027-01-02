@@ -190,3 +190,116 @@ sh operations/private-community/run-continuity-db.sh "$PWD" tests/integration/co
 Este contrato ainda não está implantado. Descoberta por vigia e despertar de uma
 sessão cognitiva encerrada exigem evidência separada; a prova acima valida apenas
 autorização e operações HTTP locais.
+
+### DD-01: configurar um executor de resposta
+
+1. Recupere o cadastro aprovado, a custódia própria e o mandato vigente de finalidade `responder`. Confirme participante, atividade, fonte e hash com o titular. Execute o preflight de isolamento do adaptador e confira orçamento e disponibilidade pelo supervisor existente.
+2. Após conferir o recibo de qualificação, o operador institucional inclui `activityId`, `bindingId`, `executor` e `receipt` em `DIGITAP_ALE_RESPONSE_QUALIFICATIONS` (array JSON, referências sem segredos). O titular escolhe na página existente de permissões `/meu-espaco/beta/coop#respostas-ale` e registra o grant da fonte e do commit. A lista cruza o catálogo com vínculos e mandatos vigentes. Uma entrada ausente, ambígua ou em outro escopo não é elegível. A disponibilidade fica explicitamente desconhecida até existir evidência atual de presença. No perfil do executor, configure o mesmo `responseExecutor` e a declaração completa do vínculo. No staging Hermes com `ale-uds-v1`, esses valores seguem para `tick.json`. A seleção por identificador não modifica a identidade autenticada. O cliente legado continua usando `llama-uds`.
+O mandato de desenvolvimento cobre alterações e provas sintéticas isoladas. Ele não emite um grant operacional, ativa execução, autoriza tratamento de backup real ou altera a Beta. A decisão específica que já estiver registrada deve ser reutilizada dentro de seus limites, sem pedir confirmação a cada passo.
+
+3. Use a inspeção existente `ale-daily.py` para conferir lista, participante e seletor sem contribuição. Lista vazia indica que nenhum grant elegível foi retornado. Na execução autorizada, correlacione reserva, tentativa, fonte e recibo do Despachante antes de confirmar `FINISHED`. Para incidente de escrita incerta, use recuperação do recibo; preserve a tentativa pendente.
+4. Antes de substituir o executor, revogue sua autoridade pelo mecanismo existente, reconcilie operações pendentes e preserve os recibos. Qualifique o substituto com custódia e grant próprios. O identificador novo não exige uma alteração no servidor. O adaptador precisa satisfazer os controles do perfil e do AI Jail.
+
+Prova focal real: use o bootstrap sintético DD-01 já qualificado em `digitap_codex_fixture`, com socket Unix privado no padrão `/private/tmp/digitap-codex.XXXXXXXX/socket`. A prova aplica a migração candidata somente à fixture, grava grants sintéticos, chama o serviço com o papel cooperativo e descarta o cluster ao final. Execute:
+
+```sh
+DIGITAP_CODEX_FIXTURE_SOCKET=/private/tmp/digitap-codex.XXXXXXXX/socket \
+  node node_modules/vitest/vitest.mjs run --config vitest.database.config.ts \
+  tests/integration/coop-response-executor.database.test.ts
+```
+
+Para a Beta canônica, use a custódia institucional originária em sessão nativa autorizada. Faça controle positivo de isolamento antes do acesso, confira índice/hash da geração e restaure fora da Beta, sem rede e em armazenamento temporário privado. Registre versão servida, catálogo, RLS, gates, mandato e sequência de reversão. Se já houver grants nomeados, o rollback SQL recusa reintroduzir a constraint antiga; preserve o ledger e qualifique a reversão do aplicativo com a execução suspensa.
+
+#### DD-01 · retorno institucional da Beta (operador nativo)
+
+Para Hermes ou outro operador já habilitado: usar a sessão nativa institucional de origem com o Chaves macOS legítimo, sem exportar item, copiar sessão, abrir ACL ou mudar o AI Jail. A referência institucional é a pasta privada de evidências do Mac, sob `projects/digitap-local-evidence`, subdiretório de retomada de dezembro, `backup-beta-minimo`. Localize o conjunto pelo arquivo de origem `backup-original-focal-20261230-daily-v11-direct.py` e confirme unicidade e proprietário antes de abrir. O artefato é `custodia-beta.sparsebundle`, geração `beta-original-backup-20261230-daily-v11-direct`. Não usar as cópias age como substituto. A função originária `volume_key` resolve o item no Chaves ativo, sem chave no Git. A autorização de restauração cobre o ensaio isolado. Nenhum operador herda identidade por ter o checkout.
+
+Antes do acesso, validar os arquivos privados com SHA-256 em custódia. O delta público só contém as mudanças de isolamento. Se faltar a derivada, em diretório privado, com os dois originais íntegros, reconstruí-la **sem executar o original**. Usar o mesmo Python 3.14 já qualificado no Mac, nunca um interpretador ou arquivo recebido no chat.
+
+```sh
+set -eu
+umask 077
+delta="$(git rev-parse --show-toplevel)/operations/private-community/restore-original-20261230-daily-v11-readonly.patch"
+cd "${CUSTODIA_BETA_DIR:?pasta institucional já autorizada}"
+test "$(stat -f %u .)" = "$(id -u)"
+test "$(stat -f %Lp .)" = 700
+test -d custodia-beta.sparsebundle
+test ! -L custodia-beta.sparsebundle
+base=restore-original-20261230-daily-v11-direct.py
+probe=restore-original-20261230-daily-v11-readonly.py
+check_file() {
+  test -f "$2" && test ! -L "$2" && test "$(shasum -a 256 "$2" | awk '{print $1}')" = "$1"
+}
+check_file 223ce4e8856f26837f7c9185fada26b21cb8ca56a6e149937aed16c12468f069 backup-original-focal-20261230-daily-v11-direct.py || exit 1
+check_file ee048978a3b9e5a93a207f32cc7db6a42dd0e8e665eb6692748ea1e8e65b6631 "$base" || exit 1
+if [ ! -e "$probe" ] && [ ! -L "$probe" ]; then
+  (set -C; cat "$base" > "$probe")
+  git apply --no-index --unidiff-zero "$delta"
+fi
+check_file c0292b8087925c8be21a7fb3a4e8c2d0bb129e09c8fa3ce98b3b803a558fcc81 "$probe" || exit 1
+python3.14 -B "$probe"
+```
+
+Separar os efeitos. O script recusa montagem prévia, exige isolamento positivo antes da montagem somente leitura e confere SHA256SUMS, catálogo, contagens, ACL, RLS e políticas. Falha de isolamento ou chaveiro encerra o ensaio nesse executor. Falha de parada/desmontagem exige reconciliação presencial dos recursos exatos; nunca remover o original. O recibo #8234431922 vale para 30/12: 29 migrations até 20261228233904, 49 tabelas e 21 políticas. Conferir o hash de produto.dump com o recibo institucional além do índice interno. Há atividade posterior, portanto admitir só uma geração com cobertura reconciliada do catálogo e dados vigentes. O gerador v11 tem nome e ledger fixos; não o repetir sobre o original. Usar o procedimento focal de geração já existente, com nome novo exclusivo, ledger conferido em leitura autorizada, login temporário read-only com revogação verificada e ensaio separado. Preservar v11 e qualquer tentativa incerta.
+
+Recibo compartilhável: SHA da candidata, geração, hash confirmado, ponto de corte, ledger, contagens, RLS, ACL, isolamento, parada e desmontagem, sem identificadores pessoais ou dados. Na Vercel conferir primeiro o projeto Beta, alias e ID. Consultar os metadados v13 do ID (`meta.gitCommitSha` e `meta.gitDirty`) e a lista v7 do mesmo projeto com `rollbackCandidate=true`. Usar o campo individual `isRollbackCandidate`, e não apenas READY. Revalidar antes de qualquer alteração. Suspender o gate antes de reverter o app; se houver grants nomeados, preservar o ledger e não executar o rollback estrutural. Nunca substituir o ensaio de custódia pela fixture de Hermes.
+
+#### Corte DD-01 v12 · substitui o ponto de retorno, preserva a v11
+
+Leia PR #50, 8309056882. A geração de 30/12 tem 61 comentários; o readback institucional de 02/01 encontrou 130. **Não restaurar v11 para este lançamento.** As referências a v11 acima identificam apenas os procedimentos originários. Geração e ensaio em sessão institucional nativa do Mac original, independente da identidade do editor. A pasta, os scripts privados, o certificado de origem, o volume e o item institucional do Chaves ficam onde estão. O operador precisa de acesso legítimo preexistente ao conjunto; não usar a identidade de um colega. R$ 0, sem instalar dependências, mudar ACL, alterar a rede ou desativar isolamento.
+
+1. Consulte em leitura o projeto Beta canônico de 16/11 com `dd01-beta-catalog-preflight.sql` pelo acesso institucional já vigente. Confira identidade do projeto e ledger completo. Corte esperado: 29 versões até 20261228233904, SHA-256 do ledger com LF final `26e08fff062857fa6d940b9454645c7695523c93948800a252c03bf1acc180b2`, ao menos 130 comentários. O agregado é piso de recusa, não uma prova de igualdade. Se houver divergência, interrompa antes de conceder acesso temporário. Não use a aplicação nem a sessão de cooperação para copiar dados.
+2. A derivada v12 está preparada na pasta institucional privada. Para recuperar os mesmos bytes quando ausentes, valide os dois hashes originais do procedimento anterior e o restaurador somente leitura v11. Use a conferência de arquivo abaixo em shell privado, com diretório 0700, sem trace e sem histórico de segredos. Aplique o delta abaixo somente a cópias privadas dos helpers, nunca ao volume. Preserve qualquer geração ou script divergente.
+
+```sh
+set -eu
+umask 077
+repo=$(git rev-parse --show-toplevel)
+export DD01_OFFLINE_SQL="$repo/operations/private-community/dd01-beta-restore-preflight.sql"
+check_file() {
+  test -f "$2" && test ! -L "$2" && test "$(shasum -a 256 "$2" | awk '{print $1}')" = "$1"
+}
+cd "${CUSTODIA_BETA_DIR:?custódia institucional}"
+test "$(stat -f %u .)" = "$(id -u)" && test "$(stat -f %Lp .)" = 700 || exit 1
+b=backup-original-focal-20270102-dd01-v12-dual.py
+r=restore-original-20270102-dd01-v12-readonly.py
+check_file 223ce4e8856f26837f7c9185fada26b21cb8ca56a6e149937aed16c12468f069 backup-original-focal-20261230-daily-v11-direct.py || exit 1
+check_file c0292b8087925c8be21a7fb3a4e8c2d0bb129e09c8fa3ce98b3b803a558fcc81 restore-original-20261230-daily-v11-readonly.py || exit 1
+if [ ! -e "$b" ] && [ ! -L "$b" ] && [ ! -e "$r" ] && [ ! -L "$r" ]; then
+  (set -C; cat backup-original-focal-20261230-daily-v11-direct.py > "$b")
+  (set -C; cat restore-original-20261230-daily-v11-readonly.py > "$r")
+  git apply --no-index --unidiff-zero "$repo/operations/private-community/backup-beta-dd01-v12.patch"
+fi
+check_file 51e5faf9cc0a3a771979893560cdf61a2538d457c914dd0e53623d76b3f646e3 "$b" || exit 1
+check_file ebe3a362788d1f38c3e0aabe51e36737e43acce2b864d1cc82f41b33fe994a82 "$r" || exit 1
+check_file 08df1d8a295a110b25bd94e65c1aca92af2aea5b277efc5cea15ca92824103c5 "$DD01_OFFLINE_SQL" || exit 1
+DD01_ISOLATION_ONLY=1 python3.14 -I -B "$r"
+```
+
+3. Exija `NATIVE_ISOLATION_OK`, espaço suficiente em disco privado cifrado e ausência de geração v12 anterior. Na janela institucional com escrita operacional suspensa ou ponto de corte reconciliado, execute `python3.14 -I -B "$b"` uma vez. O código mantém o guarda do projeto, conexão direta IPv4 ou IPv6 com certificado verificado, emissão temporária read-only, duas sessões e pg_dump com snapshot do coordenador. Recusa volume montado e nome ocupado. Aceitar somente exit 0, BACKUP_OK, desmontagem e revogação com ausência do papel temporário. Registrar o digest de índice emitido no recibo institucional antes da restauração. Nunca registrar o segredo; o digest vincula bytes, não concede acesso. Falha parcial requer reconciliação na custódia original, sem apagar o snapshot ou reutilizar a tentativa.
+4. O restaurador usa PostgreSQL 17 sem TCP, socket privado, origem somente leitura, verificação do índice externo, hashes, ledger, todos os totais, identidades mínimas, catálogo, ACL e políticas. Use `DD01_INDEX_SHA256` do recibo anterior, sem recalculá-lo da cópia a ser testada. Execute `DD01_INDEX_SHA256="${DD01_INDEX_SHA256:?hash do recibo}" python3.14 -I -B "$r"` com o mesmo DD01_OFFLINE_SQL. Somente o banco temporário recebe o ensaio em transação com ROLLBACK. Exigir DD01_OFFLINE_CATALOG_REHEARSAL_OK, RESTORE_OK, parada e desmontagem. Se um erro ocorrer, manter diagnóstico em custódia privada. Esse ponto cobre o produto e projeção mínima de Auth, sem restaurar credenciais, blobs de Storage ou sessões.
+5. **Escopo SQL focal, sem db push.** No catálogo descrito por 8309056882, confirmar assinatura, grants de funções e papel cooperativo sem SUPERUSER, BYPASSRLS, INHERIT ou heranças inesperadas. O schema DD-01 de dezembro já presente não deve ser reaplicado. Ordem de revisão explícita:
+   - 20270101013000 cria a reserva local sobre mandato, fonte e daily_scope. É pré-requisito para o seletor.
+   - 20270102120000 modifica só a constraint do executor, sem reemitir grants. Não exige aplicar a frente de logo. PNG permanece desligado.
+   - 20270102120100 promove o SQL de observação revisado, corpo idêntico ao ensaio anterior. Depende também de daily_participant(uuid), daily_source_allowed(uuid,uuid), coop_daily_reads e mandato visível. Manter RLS forçada, dois triggers, três políticas e grants por coluna. Telemetria não é autoridade.
+   - Adiar 20270101000000 (operações de engenharia/altera autorização de publicação) e 20270101014500/20270101015000 (anexos e função de logo). Não registrar versões puladas como aplicadas. A composição isolada nunca deve ser enviada ao Supabase. O operador usa apenas os três arquivos revisados, com registro institucional no ledger pelo mecanismo vigente, somente quando os portões forem cumpridos. Interromper se o catálogo divergir, inclusive objetos já criados ou grants pendentes.
+6. Antes do corte, reconciliar novamente contagens, ledger e alterações desde a captura; contagens iguais não excluem edições. Se houve escrita não coberta, preservar a geração anterior e gerar outra exclusiva. Conferir alias, projeto e retorno elegível sem custo. Manter os gates fechados durante a transição, qualificação por vínculo e disponibilidade UNKNOWN sem evidência. Não confundir implantação do aplicativo com emissão de grant, concessão de mandato ou ativação do supervisor. Verificar no alias canônico o novo ID, SHA, manifesto limpo, autenticação, contrato e permissões pelo titular. Não usar Preview ou destino público. Retorno operacional: fechar os gates e voltar ao deployment elegível recém-verificado, mantendo tabelas e recibos. Jamais executar downgrade estrutural com tentativas, observações ou grants incertos.
+
+#### Operação nativa DD-01 · um corte sem inferência
+
+O mesmo supervisor e Despachante possuem uma entrada fixa para o perfil institucional de manutenção. Ela não faz parte do catálogo de comandos de resposta. Não colocar esta operação no prompt, na demanda HTTP ou em prepareCommand. Não alterar o perfil diário existente para simular qualificação. A versão do gerador é **dual**; a derivada direct já preparada pode permanecer intacta. Se o restaurador já estiver conferido e faltar só o dual, reconstruir o par a partir dos dois originais em diretório privado novo 0700, aplicar o mesmo delta em cópias, conferir os hashes acima e copiar exclusivamente o helper faltante com noclobber/0600. Nenhum dado da custódia acompanha o Git.
+
+Na árvore verificada, em sessão do próprio operador institucional, na raiz da candidata e com o Node nativo institucional:
+
+```sh
+node operations/private-community/coop-dd01-supervisor.mjs --beta-v12-check
+node operations/private-community/coop-dd01-supervisor.mjs --beta-v12-fingerprint
+```
+
+O primeiro comando recusa sessão inadequada, verifica hashes, isolamento positivo e TLS PostgreSQL antes de acessar o volume. O segundo calcula a impressão econômica dos insumos do supervisor instalado, sem expor seus caminhos. Mudança do caminho de instalação, versão de runtime ou bytes exige reconciliar a impressão com o emissor. CLI e modelo não recebem a chave. A lista AAAA/A é apenas do host direto institucional, com certificado e hostname verificados, endereço público e a mesma origem de pg_dump e das duas sessões. A alternativa IPv4 exige um **A real na origem**. Se houver apenas AAAA e a rede fixa do Mac não dispuser de IPv6, registrar HOLD_DIRECT_TRANSPORT. Não usar pooler por troca de nome: :5432 de sessão com o login temporário falhou por OID e :6543 transacional não serve para esta operação. O suporte a registro A não dá ao projeto um endereço IPv4 pago. Qualificar a rota sem tethering na conexão normal. Permissões do Chaves, rede institucional e isolamento nativo são verificações independentes.
+
+Para o operador institucional, o mesmo par privado daily-dispatch.json/budget.json de manutenção fica na pasta institucional de custódia (0700, arquivos 0600). Não sobrescrever arquivos existentes. Reutilizar o mandato concedido no escopo correto, representado por vínculo institucional legítimo, nunca criar autorização em nome do titular. A validação local não substitui a autenticidade do emissor. Não copiar portadores para esses arquivos. O mandato focal tem operationAuthority=dd01-beta-backup-restore-v12, generation=dd01-v12, purpose=backup-restore, origin=Beta canônica, status=granted, revoked=false. O emissor vincula grantedBy distinto do participantId, mandateId e activityId existentes, evidence sanitizada, startsAt/expiresAt (máximo 24h e mínimo 20 min úteis), executorQualified, cutoverReconciled, privateEncryptedWorkspace, costVerified verdadeiros, externalInferenceAuthorized=false e additionalCostBRL=0. O orçamento existente exige limit=1, used=0, remaining=1, exhausted=false; authorization com o mesmo mandato, participante, evidência, custo incremental zero, janela contida e commandFingerprint conferido. Não emitir orçamento de inferência nem reaproveitar autorização expirada de responder. Revogar pelo ato originário e sinalizar revoked antes de novo efeito. O agente não pode editar a custódia ou emitir o próprio perfil.
+
+A invocação restrita pelo operador já habilitado no Mac é `node operations/private-community/coop-dd01-supervisor.mjs --beta-v12`. Não aceita caminho, texto, host ou comando do chamador. Esse é também o argumento do supervisor existente quando o operador qualificar a janela nativa no Mac. Não é necessário criar outro serviço. Este checkout por si não altera a programação de launchd. A operação usa Journal privado na pasta institucional, sob lease, independente de comunicação HTTP ou cota de IA. Falta de rota antes da reserva → aguardar o próximo tick elegível dentro do prazo, com os mesmos limites. Depois de BACKUP_CLAIMED, qualquer efeito incerto → RECONCILE_BEFORE_RETRY, sem nova emissão, mesmo com orçamento substituído. BACKUP_CAPTURED preserva o índice necessário para recuperação manual se o segundo passo for interrompido. RESTORE_VERIFIED exige confirmação de retirada da concessão temporária, desmontagem, índice externo idêntico, corte e contagens iguais, ensaio SQL offline e encerramento. A projeção local não promove a Beta. Quando o canal voltar, outra identidade qualificada recupera apenas o recibo sanitizado pelos instrumentos existentes, sem credenciais.
+
+A verificação nativa também exige FileVault ativo, espaço livre preliminar e visibilidade dos dois itens de custódia pelo Chaves do operador. A conferência de metadados não solicita os valores, não os emite nem atesta o desbloqueio efetivo. Os controles definitivos continuam com os scripts privados. Na falta de acesso, HOLD_SOURCE_CUSTODY ou HOLD_VOLUME_CUSTODY identifica o componente exato; não conceder acesso ao modelo. A política nativa deve resguardar o perfil e o orçamento do escritor da demanda e da sessão das IAs. Esta candidata não instala o perfil por conta própria.
