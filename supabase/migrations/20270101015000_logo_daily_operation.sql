@@ -60,6 +60,9 @@ begin
       where source_id=source and commit_object is null;
     if not found then return null; end if;
   end if;
+  update digitap_beta.ale_local_response set result_commit=produced
+    where id=g.id and attempt_id=attempt and result_commit is null;
+  if not found then raise exception 'PNG_RECEIPT_RESERVATION_CONFLICT' using errcode='23514'; end if;
   receipt_text := 'Proposta de logo PNG. Build informado pelo executor: PASS. Base '||base||
     '. Commit produzido '||produced||'. SHA-256 da imagem '||image_hash||'.';
   insert into public.comentarios_grupo_privado
