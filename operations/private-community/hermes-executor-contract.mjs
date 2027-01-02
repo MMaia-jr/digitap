@@ -92,6 +92,8 @@ function requireString(value, name) {
 }
 
 export function assertHermesAuthorization(auth, now = Date.now(), { skipFingerprint = false } = {}) {
+  if (typeof auth?.expiresAt !== "string" || !Number.isSafeInteger(Date.parse(auth.expiresAt)))
+    throw Error("HERMES_EXPIRY_INVALID");
   if (auth?.kind !== 'hermes-executor' || auth?.version !== 1) throw Error('HERMES_AUTHORIZATION_SCOPE');
   for (const key of [
     'operationId', 'mandateId', 'participantId', 'agent', 'issuer', 'subject',

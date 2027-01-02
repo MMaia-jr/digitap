@@ -299,3 +299,13 @@ test('existing tick claim feeds Hermes prepareCommand and prepared receipt is re
     assert.match(rejected.stderr, /HERMES_PREPARED_SCOPE/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test('invalid grant expiry blocks Hermes before activation', async () => {
+  const { assertHermesAuthorization } = await import('../../operations/private-community/hermes-executor-contract.mjs');
+  const { root, auth } = harness();
+  try {
+    assert.throws(() => assertHermesAuthorization({ ...auth, expiresAt: 'invalid' }), /HERMES_EXPIRY_INVALID/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
