@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { authorizedSource } from './hermes-discovery.mjs';
 import { createHermesClient } from './coop-daily-port-adapter.mjs';
+import { journalResultSource } from './ale-journal-source.mjs';
 import { dispatchDailyBeta, dispatchDailyPng } from './coop46-dispatch-beta.mjs';
 import { preflightLocalCodexDaily, preflightLlamaUnitDaily } from './run-local-codex.mjs';
 import { preflightCoder, validateCoderPrepared } from './coder-executor.mjs';
@@ -356,7 +357,9 @@ const dynamic = config.executorKind === 'LocalUDS' || daily.operationAuthority =
 if (dynamic !== (process.env.DIGITAP_ALE_UDS === '1')) throw Error('UDS_PROFILE_MISMATCH');
 if (dynamic) validateProfile(config, daily);
 if (recoveryOnly && !dynamic) throw Error('RECOVERY_SCOPE');
-const authority = dynamic ? authorizedClient(hermes,daily) : null;
+const authority = dynamic
+  ? authorizedClient(hermes, daily, (config.executor === 'Hermes' || config.executorKind === 'Hermes') ? 'Hermes' : 'llama-uds')
+  : null;
 const client = {
   ...hermes,
   async operate(action,source,mandate) {
@@ -543,6 +546,7 @@ try {
   } else result = await dispatchDailyBeta(dailyDir, { client, prepare, deterministicPng: config.executorKind === 'PNG' && !!config.prepareCommand, now: () => Date.now(),
     discoverOnly, recoveryOnly, allowedSourceId, attemptId,
     executor: config.executor ?? config.executorKind });
+  result = journalResultSource(result, new StateStore(dailyDir).read(), observationSource);
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {
@@ -578,7 +582,8 @@ finish({
   observedEntryId: result.observedEntryId ?? null,
   writeUncertain: result.writeUncertain ?? null,
   reason: result.reason ?? null,
-  ...(preflightOnly ? { source: result.source ?? null, workKey: result.workKey ?? null,
+  ...(result.source ? { source: result.source } : {}),
+  ...(preflightOnly ? { workKey: result.workKey ?? null,
     economicStatus: result.economicStatus ?? null } : {}),
 });
 }

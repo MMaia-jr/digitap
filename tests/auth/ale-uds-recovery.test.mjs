@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {dispatchDailyBeta} from '../../operations/private-community/coop46-dispatch-beta.mjs';
+import { journalResultSource } from '../../operations/private-community/ale-journal-source.mjs';
 import {supervisorDecision} from '../../operations/private-community/coop-dd01-supervisor.mjs';
 import {StateStore} from '../../operations/connect-01/ale-001/formation-state.mjs';
 function fixture(t, {serverSaved=true}={}){
@@ -42,6 +43,15 @@ test('recovery-only without prior claim cannot select or execute',async t=>{
   const f=fixture(t);assert.equal((await f.step({recoveryOnly:true})).status,'RECOVERY_NOT_ELIGIBLE');
   assert.deepEqual(f.stats(),{post:0,recover:0,confirm:0,prepareCount:0,read:0});
 });
+test('tick propagates the Journal source and rejects divergent result source', async () => {
+  const source='11111111-1111-4111-8111-111111111111';
+  const journal={dailyDispatch:{active:{source}}, nativeCooperation:{[source]:{claims:{contributor:{observedEntryId:'22222222-2222-4222-8222-222222222222'}}}}};
+  const propagated=journalResultSource({status:'RESULT_RECORDED'}, journal);
+  assert.equal(propagated.source,source);
+  assert.throws(() => journalResultSource({status:'RESULT_RECORDED',source:'33333333-3333-4333-8333-333333333333'}, journal), /SOURCE_DIVERGENCE/);
+});
+
+
 test('revoked source cannot recover or write via active grant list',async t=>{
   const f=fixture(t);await f.step();f.revoke();
   assert.equal((await f.step({recoveryOnly:true})).status,'TASK_NOT_ELIGIBLE');
