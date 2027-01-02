@@ -356,7 +356,7 @@ const dynamic = config.executorKind === 'LocalUDS' || daily.operationAuthority =
 if (dynamic !== (process.env.DIGITAP_ALE_UDS === '1')) throw Error('UDS_PROFILE_MISMATCH');
 if (dynamic) validateProfile(config, daily);
 if (recoveryOnly && !dynamic) throw Error('RECOVERY_SCOPE');
-const authority = dynamic ? authorizedClient(hermes,daily) : null;
+const authority = dynamic ? authorizedClient(hermes,daily,config.responseExecutor) : null;
 const client = {
   ...hermes,
   async operate(action,source,mandate) {
