@@ -8,24 +8,29 @@ const need = ok => { if (!ok) throw Error('ALE_UDS_AUTHORITY_DENIED'); };
 export function validateProfile(config, daily) {
   const command = [process.execPath, fileURLToPath(new URL('./run-local-codex.mjs',import.meta.url)),
     '--prepare-daily-json',config.dailyDispatchPath];
-  need(config.executorKind === 'LocalUDS' && daily.operationAuthority === 'ale-uds-v1' &&
-    config.clientOrigin === 'https://beta-homolog.digitap.com.br' && daily.origin === config.clientOrigin &&
+  const hermesExecutor = config.executor === 'Hermes' || config.executorKind === 'Hermes';
+  const aleUdsProfile = config.executorKind === 'LocalUDS' || hermesExecutor;
+  need(aleUdsProfile
+    && daily.operationAuthority === 'ale-uds-v1'
+    && config.clientOrigin === 'https://beta-homolog.digitap.com.br' && daily.origin === config.clientOrigin &&
     !config.clientScript && !config.python && config.prepareStdin === true &&
     basename(config.dailyDispatchPath) === 'daily-dispatch.json' &&
-    JSON.stringify(command) === JSON.stringify(config.prepareCommand) &&
     daily.agent === 'declarado' && daily.purpose === 'responder' && daily.externalInferenceAuthorized === true &&
-    daily.inferenceMode === 'llama-uds' && daily.model === 'qwen2.5-coder:3b' &&
-    config.declaration?.model === 'qwen2.5-coder-3b' && config.declaration?.provider === 'llama-uds' &&
     [daily.participantId,daily.mandateId,daily.activityId,daily.projectId,daily.groupId].every(id) &&
     !daily.expectedSourceId && !config.allowedSourceId && Number.isFinite(Date.parse(daily.consentDecidedAt)) &&
-    /^[0-9a-f]{40}$/.test(daily.commit));
+    /^[0-9a-f]{40}$/.test(daily.commit) &&
+    (hermesExecutor
+      ? !daily.inferenceMode && !daily.model && config.prepareStdin === true
+      : JSON.stringify(command) === JSON.stringify(config.prepareCommand) &&
+        daily.inferenceMode === 'llama-uds' && daily.model === 'qwen2.5-coder:3b' &&
+        config.declaration?.model === 'qwen2.5-coder-3b' && config.declaration?.provider === 'llama-uds'));
 }
 
-export function authorizedClient(client,daily) {
+export function authorizedClient(client,daily,executor = 'llama-uds') {
   const grants = new Map();
   async function call(payload, source) {
     const r = await client.authority({...payload,commit:daily.commit},source,daily.mandateId);
-    need(r?.executor === 'llama-uds' && r.participant?.id === daily.participantId &&
+    need(r?.executor === executor && r.participant?.id === daily.participantId &&
       ['agent','purpose','mandateId','projectId','groupId','activityId'].every(k=>r[k]===daily[k]) &&
       Date.parse(r.expiresAt) === Date.parse(daily.expiresAt) && Date.parse(r.expiresAt)>Date.now());
     return r;

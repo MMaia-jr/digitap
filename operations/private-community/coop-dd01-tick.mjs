@@ -217,6 +217,7 @@ if (!configPath || !isAbsolute(configPath)) {
 }
 
 const config = readJson(configPath);
+const isHermesExecutor = config.executorKind === 'Hermes' || config.executor === 'Hermes';
 const attemptId = arg('attempt-id') ?? process.env.DIGITAP_ATTEMPT_ID ?? randomUUID();
 const supervisorPid = process.env.DIGITAP_SUPERVISOR_PID ?? null;
 const supervisorPpid = process.env.DIGITAP_SUPERVISOR_PPID ?? null;
@@ -330,7 +331,7 @@ const dynamic = config.executorKind === 'LocalUDS' || daily.operationAuthority =
 if (dynamic !== (process.env.DIGITAP_ALE_UDS === '1')) throw Error('UDS_PROFILE_MISMATCH');
 if (dynamic) validateProfile(config, daily);
 if (recoveryOnly && !dynamic) throw Error('RECOVERY_SCOPE');
-const authority = dynamic ? authorizedClient(hermes, daily) : null;
+const authority = dynamic ? authorizedClient(hermes,daily) : null;
 const client = {
   ...hermes,
   async operate(action,source,mandate) {
@@ -351,7 +352,7 @@ const client = {
 
 const prepare = async (receipt, intent) => {
   if (config.prepareCommand) {
-    const hermesExecutor = config.executorKind === 'Hermes';
+    const hermesExecutor = isHermesExecutor;
     const coderExecutor = ['Aider', 'PNG'].includes(config.executorKind);
     const hermesAuth = hermesExecutor ? { ...loadHermesAuthorization(config.hermesAuthorizationFile),
       requestText: receipt?.request?.text } : null;
@@ -429,13 +430,14 @@ try {
     : config.allowedSourceId;
   if (preflightOnly) {
     const selected = await dispatchDailyBeta(dailyDir, { client, prepare, deterministicPng: config.executorKind === 'PNG' && !!config.prepareCommand, now: () => Date.now(),
-      discoverOnly: true, allowedSourceId, attemptId: null });
+      discoverOnly: true, allowedSourceId, attemptId: null,
+      executor: config.executor ?? config.executorKind });
     if (selected.status !== 'DISCOVERED') result = selected;
     else {
       const receipt = await client.operate({ action: 'read' }, selected.source, daily.mandateId);
       const intent = { source: selected.source, mandateId: daily.mandateId,
         expiresAt: Date.parse(daily.expiresAt), commit: daily.commit };
-      const hermesAuth = config.executorKind === 'Hermes'
+      const hermesAuth = isHermesExecutor
         ? { ...loadHermesAuthorization(config.hermesAuthorizationFile),
           requestText: receipt?.request?.text } : null;
       const technical = hermesAuth
@@ -498,7 +500,8 @@ try {
         source: selected.source, workKey, economicStatus, technicalReadiness };
     }
   } else result = await dispatchDailyBeta(dailyDir, { client, prepare, deterministicPng: config.executorKind === 'PNG' && !!config.prepareCommand, now: () => Date.now(),
-    discoverOnly, recoveryOnly, allowedSourceId, attemptId });
+    discoverOnly, recoveryOnly, allowedSourceId, attemptId,
+    executor: config.executor ?? config.executorKind });
 } catch (error) {
   const denied = /^(PARTICIPANT_SCOPE|AUTHORITY_DENIED|PROVENANCE_DENIED|MCP_AUTHORITY_DENIED|READ_DENIED|RECOVER_DENIED|DAILY_AUTHORITY_SCOPE|DAILY_TASK_SCOPE)$/.test(error?.message || '');
   const failed = {

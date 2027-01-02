@@ -53,7 +53,9 @@ def inspect(config, client_factory=daily.Client):
             return dict(status='PNG_LIST_VERIFIED', visible=len(body['result']['tasks']))
     require(tick['dailyDispatchPath'] == config['dailyDispatchPath'] and
             dispatch['origin'] == tick['clientOrigin'] == ORIGIN, 'ORIGIN_OR_SCOPE')
-    uds = tick.get('executorKind') == 'LocalUDS'
+    uds = (tick.get('executorKind') == 'LocalUDS'
+           or ((tick.get('executor') == 'Hermes' or tick.get('executorKind') == 'Hermes')
+               and dispatch.get('operationAuthority') == 'ale-uds-v1'))
     declares_uds = (dispatch.get('operationAuthority') == 'ale-uds-v1' or
                     dispatch.get('inferenceMode') == 'llama-uds')
     require(uds == declares_uds, 'EXECUTOR_DISPATCH_PROFILE_MISMATCH')

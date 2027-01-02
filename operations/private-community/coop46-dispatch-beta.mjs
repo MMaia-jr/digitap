@@ -46,7 +46,7 @@ export async function dispatchBeta(dir, { transport = fetch, execute, now = Date
   const scope = {
     request: config.requestId, activity: config.activityId, project: config.projectId,
     group: config.groupId, startsAt: start, expiresAt: end,
-    contributor: { agent: config.executorKind === 'Hermes' ? 'Hermes' : (config.agent ?? 'Codex'),
+    contributor: { agent: effectiveExecutor === 'Hermes' ? 'Hermes' : (config.agent ?? 'Codex'),
       issuer: config.issuer, subject: config.subject,
       mandateId: config.mandateId },
   };
@@ -139,7 +139,7 @@ export function archiveExpiredSource(dir, { source, requestText, budgetPath, now
 }
 
 /** One daily tick. The client owns its cookie; the dispatcher owns task selection. */
-export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng = false, now = Date.now, discoverOnly = false, recoveryOnly = false, allowedSourceId = null, attemptId = null } = {}) {
+export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng = false, now = Date.now, discoverOnly = false, recoveryOnly = false, allowedSourceId = null, attemptId = null, executor = null } = {}) {
   if (deterministicPng === true) need(typeof prepare === "function", "PNG_PREPARE_REQUIRED");
   prepare ??= (receipt, intent) => prepareLocalCodexDaily(dir, receipt, intent);
   need(client && typeof client.list === 'function' && typeof client.operate === 'function' &&
@@ -152,6 +152,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
   need(file.isFile() && file.uid === process.getuid() && !(file.mode & 0o077) && file.size <= 16384,
     'PRIVATE_FILE');
   const config = JSON.parse(readFileSync(path, 'utf8'));
+  const effectiveExecutor = executor ?? config.executorKind;
   const start = Date.parse(config.startsAt), end = Date.parse(config.expiresAt);
   need(config.version === 1 && config.origin === origin &&
     [config.activityId, config.projectId, config.groupId, config.mandateId,
