@@ -1,4 +1,4 @@
-import { chmodSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
@@ -95,6 +95,8 @@ function buildAuthorization(input, { now = new Date() } = {}) {
   if (authority.mandateId !== mandateId || authority.participantId !== participantId ||
       authority.purpose !== input.purpose) throw Error('AUTHORITY_SCOPE_MISMATCH');
   if (authority.externalInferenceAuthorized !== true) throw Error('AUTHORITY_INFERENCE_MISSING');
+  if (authority.authorizationId !== input.budget?.authorizationId) throw Error('AUTHORITY_BUDGET_MISMATCH');
+  if (authority.grantedBy === input.executor) throw Error('ISSUER_EXECUTOR_COLLAPSE');
   if (Number.isNaN(Date.parse(authority.expiresAt)) || Date.parse(authority.expiresAt) < now.getTime())
     throw Error('AUTHORITY_EXPIRED');
   if (Date.parse(authority.expiresAt) < Date.parse(authExpiresAt))
@@ -120,7 +122,7 @@ function buildAuthorization(input, { now = new Date() } = {}) {
     kind: 'hermes-executor', version: 1, operationId,
     mandateId, participantId, agent: input.agent,
     issuer: input.issuer ?? 'Marcos Maia',
-    subject: input.subject ?? 'Marcos Maia',
+    subject: input.subject ?? input.executor,
     projectId, groupId, activityId,
     requestId, requestVersion: 1, purpose: input.purpose,
     requestText: input.requestText,
@@ -162,10 +164,24 @@ export function issueHermesAuthorization(input, { now = new Date() } = {}) {
 export function stageHermesAuthorization(input, { now = new Date(), outputDir } = {}) {
   if (!isAbsolute(outputDir)) throw Error('OUTPUT_DIR_INVALID');
   if (input.executor !== 'hermes') throw Error('UNSUPPORTED_EXECUTOR');
-  const issued = issueHermesAuthorization(input, { now });
+  mkdirSync(outputDir, { recursive: true, mode: 0o700 });
+  if (lstatSync(outputDir).isSymbolicLink() || !realpathSync(outputDir).startsWith(realpathSync(tmpdir()) + '/'))
+    throw Error('OUTPUT_DIR_UNTRUSTED');
+  chmodSync(outputDir, 0o700);
+  let budget = input.budget;
+  const existingBudgetPath = join(outputDir, 'budget.json');
+  if (existsSync(existingBudgetPath)) {
+    const existing = JSON.parse(readFileSync(existingBudgetPath, 'utf8'));
+    if (existing.authorizationId !== budget.authorizationId ||
+        existing.mandateId !== budget.mandateId || existing.participantId !== budget.participantId)
+      throw Error('BUDGET_AUTHORIZATION_MISMATCH');
+    budget = { ...budget, used: Math.max(existing.used, budget.used) };
+    budget.remaining = budget.limit - budget.used;
+    budget.exhausted = budget.used >= budget.limit;
+  }
+  const stagedInput = { ...input, dispatchDir: outputDir, budget };
+  const issued = issueHermesAuthorization(stagedInput, { now });
   const dispatchDir = outputDir;
-  mkdirSync(dispatchDir, { recursive: true, mode: 0o700 });
-  chmodSync(dispatchDir, 0o700);
   const daily = {
     version: 1, origin: input.origin ?? 'https://beta-homolog.digitap.com.br',
     agent: input.agent, mandateId: issued.auth.mandateId,
@@ -184,11 +200,18 @@ export function stageHermesAuthorization(input, { now = new Date(), outputDir } 
       '--prepare-daily-json', join(dispatchDir, 'hermes-auth.json'), join(dispatchDir, 'tick.json')],
     allowedSourceId: issued.auth.requestId,
   };
-  const budget = issued.budget;
-  writeFileSync(join(dispatchDir, 'daily-dispatch.json'), JSON.stringify(daily, null, 2), { mode: 0o600 });
-  writeFileSync(join(dispatchDir, 'tick.json'), JSON.stringify(tick, null, 2), { mode: 0o600 });
-  writeFileSync(join(dispatchDir, 'budget.json'), JSON.stringify(budget, null, 2), { mode: 0o600 });
-  writeFileSync(join(dispatchDir, 'hermes-auth.json'), JSON.stringify(issued.auth, null, 2), { mode: 0o600 });
+  const stagedBudget = issued.budget;
+  const writeAtomic = (name, value) => {
+    const target = join(dispatchDir, name);
+    const tmp = `${target}.tmp-${process.pid}-${Date.now()}`;
+    writeFileSync(tmp, JSON.stringify(value, null, 2), { mode: 0o600 });
+    renameSync(tmp, target);
+    chmodSync(target, 0o600);
+  };
+  writeAtomic('daily-dispatch.json', daily);
+  writeAtomic('tick.json', tick);
+  writeAtomic('budget.json', stagedBudget);
+  writeAtomic('hermes-auth.json', issued.auth);
   for (const path of [join(dispatchDir, 'daily-dispatch.json'), join(dispatchDir, 'tick.json'),
     join(dispatchDir, 'budget.json'), join(dispatchDir, 'hermes-auth.json')]) chmodSync(path, 0o600);
   return { ...issued, daily, tick, dispatchDir };

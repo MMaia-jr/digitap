@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { assertHermesAuthorization, hermesInvocationFingerprint } from '../../operations/private-community/hermes-executor-contract.mjs';
@@ -46,7 +46,7 @@ function fixture({ budgetMutation = null, evidence = 'synthetic owner authorizat
     model: 'qwen2.5-coder:3b',
     expiresAt: new Date(Date.now() + 3 * 3600000).toISOString(),
     budget: {
-      limit: 1, used: 0, remaining: 1, exhausted,
+      limit: 2, used: 0, remaining: 2, exhausted,
       additionalCostBRL: 0, evidence,
       authorizationId: 'synthetic-auth', mandateId: U.mandate,
       participantId: U.participant,
@@ -61,7 +61,7 @@ function fixture({ budgetMutation = null, evidence = 'synthetic owner authorizat
     authority: {
       grantedBy: 'Marcos Maia', grantedAt: new Date(Date.now() - 60000).toISOString(),
       expiresAt: base.expiresAt, status: 'granted', revoked: false,
-      mandateId: U.mandate, participantId: U.participant, purpose: 'responder',
+      authorizationId: 'synthetic-auth', mandateId: U.mandate, participantId: U.participant, purpose: 'responder',
       externalInferenceAuthorized: true,
     },
   };
@@ -95,10 +95,37 @@ test('issuer stages Hermes authorization from synthetic mandate/request/budget w
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('issuer preserves consumed budget when re-staging the same authorization', () => {
+  const { root, input } = fixture();
+  const outputDir = join(root, 'staged');
+  try {
+    const first = stageHermesAuthorization(input, { outputDir });
+    const budgetPath = join(first.dispatchDir, 'budget.json');
+    const consumed = JSON.parse(readFileSync(budgetPath, 'utf8'));
+    consumed.used = 1; consumed.remaining = 1; consumed.exhausted = false;
+    writeFileSync(budgetPath, JSON.stringify(consumed), { mode: 0o600 });
+    const reissueInput = { ...input, budget: { ...input.budget, used: 0, remaining: 2, exhausted: false } };
+    const second = stageHermesAuthorization(reissueInput, { outputDir });
+    assert.equal(second.budget.used, 1);
+    assert.equal(second.budget.remaining, 1);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('issuer refuses symlinked output directories', () => {
+  const { root, input } = fixture();
+  try {
+    const outside = join(root, 'outside');
+    mkdirSync(outside, { mode: 0o700 });
+    const link = join(root, 'link');
+    symlinkSync(outside, link);
+    assert.throws(() => stageHermesAuthorization(input, { outputDir: link }), /OUTPUT_DIR_UNTRUSTED/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test('issuer rejects a budget belonging to another mandate or participant', () => {
   const { root, input } = fixture({ budgetMutation: { mandateId: U.participant }, derive: false });
   try {
-    assert.throws(() => issueHermesAuthorization(input), /BUDGET_AUTHORITY_MISMATCH/);
+    assert.throws(() => issueHermesAuthorization(input), /AUTHORITY_BUDGET_MISMATCH|BUDGET_AUTHORITY_MISMATCH/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
