@@ -400,11 +400,15 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
       need(reply.status === 'CONFIRMADA' && uuid.test(reply.entryId) &&
         reply.commit === task.commit && reply.baseCommit === task.baseCommit, 'PNG_RECEIPT_MISMATCH');
       if (hosted) {
+        const validBuild = evidence =>
+          typeof evidence?.runId === 'string' && /^[0-9]{1,24}$/.test(evidence.runId) &&
+          typeof evidence?.buildIdSha256 === 'string' && /^[a-f0-9]{64}$/.test(evidence.buildIdSha256);
         const recovered = await call('pngRecover', task);
         need(recovered.status === 'CONFIRMADA' && recovered.entryId === reply.entryId &&
           recovered.commit === task.commit && recovered.baseCommit === task.baseCommit &&
-          recovered.buildEvidence?.runId === task.buildEvidence?.runId &&
-          recovered.buildEvidence?.buildIdSha256 === task.buildEvidence?.buildIdSha256,
+          validBuild(task.buildEvidence) && validBuild(recovered.buildEvidence) &&
+          recovered.buildEvidence.runId === task.buildEvidence.runId &&
+          recovered.buildEvidence.buildIdSha256 === task.buildEvidence.buildIdSha256,
         'PNG_HOSTED_RECEIPT_UNVERIFIED');
       }
       save({ ...task, status: 'confirmed', entryId: reply.entryId },
@@ -419,7 +423,7 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
       if (current.mandateId !== daily.mandateId) return hold;
       const reply = await call('pngRecover', current);
       if (current.status === 'sending')
-        return reply.status === 'CONFIRMADA' ? confirm(reply, current) : hold;
+        return reply.status === 'CONFIRMADA' ? await confirm(reply, current) : hold;
       if (reply.status !== 'AUSENTE' || reply.source !== current.source ||
           reply.attempt !== current.attemptId || reply.baseCommit !== current.baseCommit ||
           reply.sha256 !== current.sha256) return hold;
@@ -447,7 +451,7 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
         need(!config.revokeFile || !existsSync(config.revokeFile), 'AUTHORITY_DENIED');
         const ready = { ...current, status: 'sending', commit: result.commit, buildEvidence: result.buildEvidence };
         save(ready, 'PNG_DELIVERY_INTENT');
-        return confirm(await call('pngFinish', ready, result.commit), ready);
+        return await confirm(await call('pngFinish', ready, result.commit), ready);
       }
       if (current.status !== 'reserving' || existsSync(slot)) return hold;
       expiresAt = reply.expiresAt;
@@ -517,6 +521,6 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
     need(!config.revokeFile || !existsSync(config.revokeFile), 'AUTHORITY_DENIED');
     const ready = { ...task, status: 'sending', commit: result.commit, buildEvidence: result.buildEvidence };
     save(ready, 'PNG_DELIVERY_INTENT');
-    return confirm(await call('pngFinish', ready, result.commit), ready);
+    return await confirm(await call('pngFinish', ready, result.commit), ready);
   } finally { unlock(); }
 }
