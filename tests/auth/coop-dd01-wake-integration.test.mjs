@@ -66,7 +66,7 @@ function writeTick(configPath, {
   budgetFile = null, revokeFile = null, noveltyFile = null, resultFile, logFile,
 }) {
   const budgetPath = budgetFile ?? join(dirname(configPath), 'budget.json');
-  writeFileSync(budgetPath, JSON.stringify({
+  if (!budgetFile && !existsSync(budgetPath)) writeFileSync(budgetPath, JSON.stringify({
     limit: 1, used: 0, remaining: 1, exhausted: false,
     authorization: {
       authorizationId: 'synthetic-chain-auth', mandateId, participantId,
@@ -430,4 +430,21 @@ async function scenario(operationAuthority){
 }
 await scenario(null);
 await scenario('ale-uds-v1');
+});
+
+test('DD-01 fixture preserves explicitly exhausted budget', () => {
+  const root = privateDir('dd01-budget-fixture-');
+  try {
+    const budgetFile = join(root, 'budget.json');
+    const exhausted = JSON.stringify({ exhausted: true });
+    writeFileSync(budgetFile, exhausted, { mode: 0o600 });
+    const configPath = join(root, 'tick.json');
+    writeTick(configPath, {
+      dailyDispatchPath: join(root, 'daily-dispatch.json'),
+      clientOrigin: 'http://127.0.0.1:1', workdir: join(root, 'client'),
+      budgetFile, resultFile: join(root, 'result.json'), logFile: join(root, 'ticks.jsonl'),
+    });
+    assert.equal(readFileSync(budgetFile, 'utf8'), exhausted);
+    assert.equal(readJson(configPath).budgetFile, budgetFile);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
