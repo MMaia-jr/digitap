@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
+import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 
 const first = '11111111-1111-4111-8111-111111111111';
 const second = '55555555-5555-4555-8555-555555555555';
@@ -391,4 +392,42 @@ test('arrival card survives a fresh tick process without command budget or GitHu
       githubOperationalCalls: 0, modelCalls: 0, humanTransitions: 0,
       authority: 'synthetic HTTP fixture', result: 'recoverable arrival card, not collective DD-01' }));
   } finally { stubProcess.kill(); rmSync(root, { recursive: true, force: true }); }
+});
+
+test('DD-01 recovery preserves the legacy exclusion and the authorized receipt-only path', async () => {
+const source='11111111-1111-4111-8111-111111111111', entryId='22222222-2222-4222-8222-222222222222';
+const participantId='33333333-3333-4333-8333-333333333333', mandateId='44444444-4444-4444-8444-444444444444';
+const firstAttempt='55555555-5555-4555-8555-555555555555', nextAttempt='66666666-6666-4666-8666-666666666666';
+const activityId='77777777-7777-4777-8777-777777777777', projectId='88888888-8888-4888-8888-888888888888', groupId='99999999-9999-4999-8999-999999999999';
+const participant={id:participantId,client:'declarado'};
+const agent='declarado', purpose='responder', commit='c'.repeat(40), startsAt=new Date(Date.now()-1000).toISOString(), expiresAt=new Date(Date.now()+60000).toISOString();
+const text='synthetic fixture result';
+async function scenario(operationAuthority){
+ const dir=mkdtempSync(join(realpathSync(tmpdir()),'dd01-recovery-probe-')); chmodSync(dir,0o700);
+ try {
+  const config={version:1,origin:'https://beta-homolog.digitap.com.br',activityId,projectId,groupId,participantId,mandateId,agent,purpose,commit,startsAt,expiresAt,externalInferenceAuthorized:true,...(operationAuthority?{operationAuthority}:{})};
+  writeFileSync(join(dir,'daily-dispatch.json'),JSON.stringify(config),{mode:0o600});
+  const calls=[]; let saved=null, nConfirm=0;
+  const client={
+   async list(){calls.push('list');return {agent,purpose,participant,mandateId,projectId,groupId,activityId,expiresAt,tasks:[{id:source,createdAt:startsAt,reserved:!!saved}]};},
+   async operate(action,src,mandate){assert.equal(src,source);assert.equal(mandate,mandateId);calls.push(action.action);
+    if(action.action==='read')return {agent,participant,mandateId,projectId,groupId,activityId,request:{id:source,version:1,activityId,text:'synthetic request'}};
+    if(action.action==='contribute'){assert.equal(saved,null);saved={id:entryId,source,activityId,mandateId,author:agent,participant,text:action.text,commit:action.commit};return {entryId};}
+    if(action.action==='recover')return {agent,mandateId,entries:saved?[saved]:[]};
+    if(action.action==='confirm')return ++nConfirm===1?{status:'INDETERMINADA'}:{status:'CONFIRMADA',entryId};
+    throw Error('unexpected operation');
+   }
+  };
+  const initial=await dispatchDailyBeta(dir,{client,prepare:async()=>({text,commit}),attemptId:firstAttempt});
+  assert.equal(initial.status,'AWAITING_CONTRIBUTION_RECEIPT');
+  const before=calls.length;
+  const restored=await dispatchDailyBeta(dir,{client,prepare:async()=>{throw Error('must not prepare again')},attemptId:nextAttempt});
+  assert.equal(restored.status,operationAuthority?'RESULT_RECORDED':'TASK_EXCLUDED');
+  assert.equal(calls.filter(x=>x==='contribute').length,1);
+  assert.deepEqual(calls.slice(before),operationAuthority?['list','recover','confirm']:['list']);
+  console.log(JSON.stringify({operationAuthority:operationAuthority??'legacy',initial:initial.status,restored:restored.status,recoveryCalls:calls.slice(before),contributions:1}));
+ } finally {rmSync(dir,{recursive:true,force:true});}
+}
+await scenario(null);
+await scenario('ale-uds-v1');
 });
