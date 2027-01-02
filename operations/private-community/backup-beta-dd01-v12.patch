@@ -1,26 +1,57 @@
---- a/backup-original-focal-20270102-dd01-v12-direct.py
-+++ b/backup-original-focal-20270102-dd01-v12-direct.py
-@@ -89,3 +89 @@
+--- a/backup-original-focal-20270102-dd01-v12-dual.py
++++ b/backup-original-focal-20270102-dd01-v12-dual.py
+@@ -15,3 +15,9 @@
+-# Establish an IPv6 route before touching the encrypted custody or issuing a login.
+-addresses=sorted({entry[4][0] for entry in socket.getaddrinfo(host,5432,family=socket.AF_INET6,type=socket.SOCK_STREAM)})
+-if not addresses:raise SystemExit('direct-ipv6-dns-unavailable')
++# Probe only the existing institutional origin. A and AAAA are transport, not authority.
++# Require verified PostgreSQL TLS before mounting or issuing a temporary login.
++import ssl,ipaddress,struct
++try:
++ addresses=sorted({item[4][0] for item in socket.getaddrinfo(host,5432,family=socket.AF_UNSPEC,type=socket.SOCK_STREAM)
++                   if ipaddress.ip_address(item[4][0]).is_global})
++except socket.gaierror:raise SystemExit('DIRECT_DNS_HOLD')
++if not addresses:raise SystemExit('DIRECT_NO_PUBLIC_ROUTE')
++context=ssl.create_default_context(cafile=str(ca))
+@@ -19,3 +25,8 @@
+-for candidate in addresses:
+- try:
+-  with socket.create_connection((candidate,5432),timeout=5):address=candidate;break
++for candidate in addresses[:8]:
++ try:
++  with socket.create_connection((candidate,5432),timeout=4) as tcp:
++   tcp.sendall(struct.pack('!II',8,80877103))
++   if tcp.recv(1)!=b'S':continue
++   with context.wrap_socket(tcp,server_hostname=host) as tls:
++    if not tls.getpeercert():continue
++    address=candidate;break
+@@ -23,2 +34,3 @@
+-if address is None:raise SystemExit('direct-ipv6-tcp-unreachable')
+-print('direct_ipv6_dns_and_tcp PASS',flush=True)
++if address is None:raise SystemExit('DIRECT_TCP_OR_TLS_HOLD')
++print('DIRECT_TLS_OK',ipaddress.ip_address(address).version,flush=True)
++if os.environ.get('DD01_ROUTE_ONLY')=='1':raise SystemExit(0)
+@@ -89,3 +101 @@
 - if existing:
 -  mount=pl.Path(existing[0])
 -  if not mount.is_dir() or mount.stat().st_uid!=os.getuid():raise RuntimeError('custody-mount-owner-mismatch')
 + if existing:raise RuntimeError('existing-custody-mount-preserved')
-@@ -98,2 +96,2 @@
+@@ -98,2 +108,2 @@
 - archive=mount/'beta-original-backup-20261230-daily-v11-direct'
 - if archive.exists() and not any(archive.iterdir()):archive.rmdir()
 + archive=mount/'beta-original-backup-20270102-dd01-v12-direct'
 + if archive.exists() or archive.is_symlink():raise RuntimeError('v12-generation-preserved')
-@@ -128,0 +127,3 @@
+@@ -128,0 +139,3 @@
 + cutoff=query("select transaction_timestamp() at time zone 'UTC', pg_current_snapshot()::text")[0]
 + current_comments=int(query("select count(*) from public.comentarios_grupo_privado")[0][0])
 + if current_comments<130:raise RuntimeError('below-institutional-readback')
-@@ -192,0 +194,2 @@
+@@ -192,0 +206,2 @@
 + if [x[2] for x in counts if x[:2]==['public','comentarios_grupo_privado']]!=[str(current_comments)]:raise RuntimeError('cutoff-count-mismatch')
 + checks.update(generation='dd01-v12',cutoff_utc=cutoff[0],cutoff_snapshot=cutoff[1])
-@@ -203,0 +207,2 @@
+@@ -203,0 +219,2 @@
 + print('DD01_V12_INDEX',hashlib.file_digest((archive/'SHA256SUMS').open('rb'),'sha256').hexdigest(),
 +       'dump',hashlib.file_digest(output.open('rb'),'sha256').hexdigest(),'cutoff_utc',cutoff[0],'comments',current_comments,flush=True)
-@@ -206 +211 @@
+@@ -206 +223 @@
 - print('stop',stage,str(e) if isinstance(e,RuntimeError) else type(e).__name__,flush=True)
 + print('stop',stage,type(e).__name__,flush=True)
 --- a/restore-original-20270102-dd01-v12-readonly.py

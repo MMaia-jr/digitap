@@ -6,8 +6,9 @@ import { randomUUID } from 'node:crypto';
 import { dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { StateStore, digest } from '../connect-01/ale-001/formation-state.mjs';
-import { assertPreparationBudget, countPreparationClaims } from './coop-dd01-tick.mjs';
-import { inertUncertain } from './coop46-dispatch-beta.mjs';
+import { assertPreparationBudget, countPreparationClaims, preparationFingerprint } from './coop-dd01-tick.mjs';
+import {backupInputs, betaCustody, backupScope, betaRecoveryPreflight} from './ale-beta-backup.mjs';
+import { dispatchBetaRecovery, inertUncertain } from './coop46-dispatch-beta.mjs';
 
 const need = (ok, code) => { if (!ok) throw Error(code); };
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -549,9 +550,64 @@ export function superviseCycle(configPath, step = supervise) {
   return status;
 }
 
+// A separate, fixed native scope. Never inherit a daily responder's credentials,
+// execution budget, free-form tick configuration, commands or caller-supplied paths.
+export function betaRecoveryScope(mandate,budget,now){
+  need(mandate?.operationAuthority===backupScope && mandate.purpose==='backup-restore' &&
+    mandate.generation==='dd01-v12' && mandate.status==='granted' && mandate.revoked===false &&
+    mandate.origin==='https://beta-homolog.digitap.com.br' &&
+    mandate.externalInferenceAuthorized===false && mandate.additionalCostBRL===0 &&
+    [mandate.mandateId,mandate.participantId,mandate.activityId].every(x=>typeof x==='string'&&uuid.test(x)) &&
+    typeof mandate.grantedBy==='string' && uuid.test(mandate.grantedBy) &&
+    mandate.grantedBy!==mandate.participantId && mandate.executorQualified===true &&
+    mandate.cutoverReconciled===true && mandate.privateEncryptedWorkspace===true &&
+    mandate.costVerified===true && mandate.evidence===budget?.authorization?.evidence &&
+    typeof mandate.evidence==='string' && mandate.evidence.trim().length>0 &&
+    !Object.keys(mandate).some(k=>/command|script|token|password|endpoint|cookie|key|model/i.test(k)),
+    'BETA_RECOVERY_SCOPE');
+  const from=Date.parse(mandate.startsAt),to=Date.parse(mandate.expiresAt);
+  need(Number.isSafeInteger(from)&&Number.isSafeInteger(to)&&now>=from&&to-now>=1200000&&
+    to-from<=86400000,'BETA_RECOVERY_WINDOW');
+  need(budget.limit===1 && budget.used===0 && budget.remaining===1 && budget.exhausted===false &&
+    budget.authorization.additionalCostBRL===0 &&
+    budget.authorization.participantId===mandate.participantId &&
+    budget.authorization.mandateId===mandate.mandateId &&
+    Date.parse(budget.authorization.expiresAt)>=now+1200000 &&
+    Date.parse(budget.authorization.expiresAt)<=to,'BETA_RECOVERY_BUDGET');
+  return digest([mandate,budget]);
+}
+
+export function superviseBetaRecovery(){
+  const verify=()=>{
+    const daily=privateJson(join(betaCustody,'daily-dispatch.json'));
+    const budgetFile=join(betaCustody,'budget.json');
+    const budget=privateJson(budgetFile);
+    const now=Date.now();
+    const scope=betaRecoveryScope(daily,budget,now);
+    const verified=assertPreparationBudget({prepareCommand:backupInputs(),budgetFile},daily,now);
+    need(digest(verified)===digest(budget),'BETA_BUDGET_CHANGED');
+    return scope;
+  };
+  const custody=lstatSync(betaCustody);
+  need(custody.isDirectory()&&custody.uid===process.getuid()&&!(custody.mode&0o077),'BETA_CUSTODY_DIRECTORY');
+  if(!existsSync(join(betaCustody,'daily-dispatch.json'))||
+    !existsSync(join(betaCustody,'budget.json')))return {status:'HOLD_NO_MAINTENANCE_PROFILE'};
+  verify();
+  return dispatchBetaRecovery(new StateStore(join(betaCustody,'journal')),verify);
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
-    if (process.argv[2] === '--observe') console.log(JSON.stringify(observeExecutor(process.argv[3])));
+    if (process.argv[2]==='--beta-v12-fingerprint') {
+      need(process.argv.length===3,'BETA_NO_ARGUMENTS');
+      console.log(JSON.stringify({operationAuthority:backupScope,commandFingerprint:preparationFingerprint(backupInputs())}));
+    } else if (process.argv[2]==='--beta-v12-check' || process.argv[2]==='--beta-v12') {
+      need(process.argv.length===3,'BETA_NO_ARGUMENTS');
+      const receipt=process.argv[2]==='--beta-v12-check'
+        ? {status:betaRecoveryPreflight()} : superviseBetaRecovery();
+      console.log(JSON.stringify(receipt));
+      if(!['PREFLIGHT_READY','RESTORE_VERIFIED'].includes(receipt.status))process.exitCode=2;
+    } else if (process.argv[2] === '--observe') console.log(JSON.stringify(observeExecutor(process.argv[3])));
     else superviseCycle(process.argv[2]);
   }
   catch (error) {
