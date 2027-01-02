@@ -10,7 +10,7 @@ import {supervisorDecision} from '../../operations/private-community/coop-dd01-s
 import {StateStore} from '../../operations/connect-01/ale-001/formation-state.mjs';
 function fixture(t, {serverSaved=true}={}){
   const dir=mkdtempSync(join(realpathSync(tmpdir()),'ale-recovery-review-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));
-  const source=randomUUID(),participantId=randomUUID(),now=Date.now(),daily={version:1,agent:'declarado',purpose:'responder',externalInferenceAuthorized:true,participantId,mandateId:randomUUID(),activityId:randomUUID(),groupId:randomUUID(),projectId:randomUUID(),commit:'a'.repeat(40),startsAt:new Date(now-1000).toISOString(),expiresAt:new Date(now+600000).toISOString(),origin:'https://beta-homolog.digitap.com.br',operationAuthority:'ale-uds-v1'};
+  const source=randomUUID(),participantId=randomUUID(),now=Date.now(),daily={version:1,agent:'declarado',purpose:'responder',externalInferenceAuthorized:true,participantId,mandateId:randomUUID(),activityId:randomUUID(),groupId:randomUUID(),projectId:randomUUID(),commit:'a'.repeat(40),startsAt:new Date(now-1000).toISOString(),expiresAt:new Date(now+600000).toISOString(),origin:'https://beta-homolog.digitap.com.br'};
   writeFileSync(join(dir,'daily-dispatch.json'),JSON.stringify(daily),{mode:0o600});
   const participant={id:participantId,client:daily.agent};let entry=null,reserved=false,revoked=false;
   let post=0,recover=0,confirm=0,prepareCount=0,read=0;
@@ -43,12 +43,12 @@ test('recovery-only without prior claim cannot select or execute',async t=>{
   const f=fixture(t);assert.equal((await f.step({recoveryOnly:true})).status,'RECOVERY_NOT_ELIGIBLE');
   assert.deepEqual(f.stats(),{post:0,recover:0,confirm:0,prepareCount:0,read:0});
 });
-test('tick propagates the Journal source and rejects divergent result source', async () => {
-  const source='11111111-1111-4111-8111-111111111111';
-  const journal={dailyDispatch:{active:{source}}, nativeCooperation:{[source]:{claims:{contributor:{observedEntryId:'22222222-2222-4222-8222-222222222222'}}}}};
-  const propagated=journalResultSource({status:'RESULT_RECORDED'}, journal);
-  assert.equal(propagated.source,source);
-  assert.throws(() => journalResultSource({status:'RESULT_RECORDED',source:'33333333-3333-4333-8333-333333333333'}, journal), /SOURCE_DIVERGENCE/);
+test('tick requires an explicit source and never infers history', async () => {
+  const a='11111111-1111-4111-8111-111111111111';
+  const journal={dailyDispatch:{completed:{[a]:'entry-a'}}, nativeCooperation:{[a]:{claims:{contributor:{observedEntryId:'entry-a'}}}}};
+  assert.equal(journalResultSource({status:'RESULT_RECORDED',source:a,contribution:'entry-a'}, journal).source,a);
+  assert.throws(() => journalResultSource({status:'RESULT_RECORDED',source:a,contribution:'entry-b'}, journal), /SOURCE_DIVERGENCE/);
+  assert.equal(journalResultSource({status:'RESULT_RECORDED',contribution:'entry-b'}, journal).source, undefined);
 });
 
 
@@ -62,6 +62,40 @@ test('tick keeps the explicit source and never infers a historical one', async (
   assert.equal(journalResultSource({status:'RESULT_RECORDED',contribution:'entry-b'}, journal).source, undefined);
 });
 
+
+test('two sequential sources publish distinct FINISHED and receipts', {timeout:40000}, async () => {
+  const root=mkdtempSync(join(realpathSync(tmpdir()),'dd01-two-finished-'));
+  const expiresAt = new Date(Date.now()+120000).toISOString();
+  const {stubProcess,origin}=await startStub(expiresAt);
+  try {
+    await postAdmin(origin,'/__admin/tasks',{clear:true});
+    writeDaily(root,expiresAt);
+    const configPath=join(root,'tick.json'), resultFile=join(root,'result.json');
+    const cfg=writeTick(configPath,{dailyDispatchPath:join(root,'daily-dispatch.json'),clientOrigin:origin,workdir:join(root,'client'),resultFile,logFile:join(root,'tick.jsonl')});
+    writeFileSync(configPath,JSON.stringify({...cfg,remoteObservability:true}),{mode:0o600});
+    const results=[];
+    for(const source of [first,second]){
+      await postAdmin(origin,'/__admin/tasks',{source});
+      const run=runTick(configPath);
+      assert.equal(run.status,0,JSON.stringify(run));
+      const result=readJson(resultFile);
+      assert.equal(result.status,'RESULT_RECORDED',JSON.stringify(result));
+      assert.equal(result.source,source);
+      assert.ok(result.entryId);
+      results.push(result);
+    }
+    assert.notEqual(results[0].entryId,results[1].entryId);
+    const stats=await stubStats(origin);
+    assert.deepEqual(stats.observations.filter(e=>e.phase==='FINISHED').map(e=>e.source),[first,second]);
+    assert.deepEqual(stats.entries.map(e=>e.id),results.map(e=>e.entryId));
+    assert.equal(stats.counts.contribute[first],1);
+    assert.equal(stats.counts.contribute[second],1);
+    const journal=new StateStore(join(root,'journal')).read();
+    assert.equal(journal.dailyDispatch.active,null);
+    for(const item of results) assert.equal(journal.dailyDispatch.completed[item.source],item.entryId);
+    console.log(JSON.stringify({result:'TWO_SEQUENTIAL_FINISHED_PASS',results:results.map(r=>({source:r.source,entryId:r.entryId})),observations:stats.observations,counts:stats.counts}));
+  } finally {stubProcess.kill();rmSync(root,{recursive:true,force:true});}
+});
 
 test('revoked source cannot recover or write via active grant list',async t=>{
   const f=fixture(t);await f.step();f.revoke();

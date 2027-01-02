@@ -15,6 +15,7 @@ function entryIdFor(source) {
 
 const entries = new Map();
 const counts = { admissions: 0, claims: 0, contribute: {}, confirm: 0, recover: 0 };
+const observations = [];
 let token = null;
 let pending = null;
 let statusPolls = 0;
@@ -45,7 +46,7 @@ const server = http.createServer((req, res) => {
     res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', ...(headers || {}) });
     res.end(body);
   };
-  if (url.pathname === '/__stats') return json(200, { counts, entries: [...entries.values()] });
+  if (url.pathname === '/__stats') return json(200, { counts, entries: [...entries.values()], observations });
   if (url.pathname === '/__admin/purpose' && req.method === 'POST') {
     readBody().then(body => { purpose = JSON.parse(body).purpose; json(200, { purpose }); });
     return;
@@ -158,6 +159,11 @@ const server = http.createServer((req, res) => {
         };
         if (!readOmit) result.agent = readAgent;
         return json(200, { result: result });
+      }
+      if (action === 'aleReport') {
+        if (!approved || !source) return json(403, {status:'DENIED'});
+        observations.push({source, attempt:payload.attempt, sequence:payload.sequence, phase:payload.phase});
+        return json(200, {result:{status:'REPORTED',source,mandateId}});
       }
       if (action === 'contribute') {
         if (!approved || !source) return json(403, { status: 'DENIED' });
