@@ -381,7 +381,18 @@ const report = (phase, source) => {
       (config.revokeFile && existsSync(config.revokeFile)) ||
       !Number.isFinite(Date.parse(daily.expiresAt)) || Date.parse(daily.expiresAt)-Date.now() < 5000) return;
   if (observationSource !== source) { observationSource = source; observationSequence = 0; }
-  try { hermes.reportObservation({attempt:attemptId,sequence:++observationSequence,phase},source,daily.mandateId); }
+  try {
+    const send = stage => {
+      const result = hermes.reportObservation({
+        attempt:attemptId,sequence:observationSequence+1,phase:stage
+      },source,daily.mandateId);
+      if (result?.status !== 'REPORTED') return false;
+      observationSequence++;
+      return true;
+    };
+    if (observationSequence === 0 && phase !== 'RECEIVED' && !send('RECEIVED')) return;
+    send(phase);
+  }
   catch { /* The result path remains independent of telemetry. */ }
 };
 const prepare = async (receipt, intent) => {
