@@ -140,3 +140,38 @@ it('não aceita uma solicitação de outro mandato', async () => {
   await expect(operation('Bearer ' + token, outOfScope)).rejects.toMatchObject({ status: 409 });
   expect(query).toHaveBeenCalledTimes(1);
 });
+
+it('DD01 Beta classifica recusas sem revelar dados de transação', async () => {
+  const log = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const other = '22222222-2222-4222-8222-222222222222';
+  const task = { id, group_id: id, activity_id: id, purpose: 'cooperar', agent: 'Hermes' };
+  const scope = { sourceId: id, groupId: id, activityId: id, expectedMandate: id };
+  for (const action of ['confirm', 'contribute']) {
+    for (const reason of ['scope','group','activity','mandate','invisible-source','multiple',
+      'request','target','own','parent','read','insert','success']) {
+      if (action === 'confirm' && reason === 'insert') continue;
+      log.mockClear();
+      const selected = { ...task, group_id: reason === 'group' ? other : id,
+        activity_id: reason === 'activity' ? other : id, id: reason === 'mandate' ? other : id };
+      const target = { owner: reason === 'own' ? id : other, parent: reason === 'parent' ? other : null };
+      const query = vi.fn();
+      for (const rows of [[], reason === 'scope' ? [] : [selected],
+        reason === 'invisible-source' ? [] : reason === 'multiple' ? [{ id }, { id }] : [{ id }],
+        reason === 'target' ? [] : [target], reason === 'read' ? [] : [{}], [], [],
+        reason === 'insert' ? [] : [{ id: other }]]) {
+        query.mockResolvedValueOnce({ rows, rowCount: rows.length });
+      }
+      const run = createCodexGroupOperation(fn => fn({ query } as Sql),
+        { cooperation: true, requireClientBinding: true, dailyActivity: true });
+      const pending = run('Bearer ' + token, { action, id: reason === 'request' ? other : id,
+        text: 'privado', commit: 'b'.repeat(40) }, 'operation', scope);
+      if (reason === 'success') {
+        await expect(pending).resolves.toMatchObject(action === 'confirm' ? { status: 'AUSENTE' } : { entryId: other });
+      } else {
+        await expect(pending).rejects.toMatchObject(reason === 'read' ? { status: 409 } :
+          { status: 404, message: 'Solicitação indisponível.' });
+      }
+      expect(log.mock.calls).toEqual(['read','success'].includes(reason) ? [] : [['DD01_DAILY_DENIED', reason]]);
+    }
+  }
+});

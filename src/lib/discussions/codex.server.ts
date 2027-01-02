@@ -18,6 +18,11 @@ type Mandate = {
 };
 type SelectedRequest = { id: string; text: string; version: 1; activityId: string | null };
 type Contribution = { id: string; text: string; commit: string };
+function dailyDenied(reason: 'scope' | 'group' | 'activity' | 'mandate' | 'missing-source' |
+  'invisible-source' | 'multiple' | 'operation' | 'request' | 'target' | 'own' | 'parent' | 'insert') {
+  console.warn('DD01_DAILY_DENIED', reason);
+  return denied();
+}
 const denied = () => new ActivityError(404, 'Solicitação indisponível.');
 const invalid = () => new ActivityError(422, 'Operação inválida.');
 
@@ -100,8 +105,11 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       project_id:string;agent:string;purpose:string;expires_at:Date;participant:unknown}>(`
       select s.*,case when $1 then digitap_beta.daily_participant(null) end as participant
       from digitap_beta.daily_scope() s`,[Boolean(ale)||Boolean(observation)||listing||operation?.action==='read']);
-    if(!mandate||mandate.group_id!==scope.groupId||mandate.activity_id!==scope.activityId||
-      (scope.expectedMandate!==undefined&&scope.expectedMandate!==mandate.id))throw denied();
+    if (!mandate) throw dailyDenied('scope');
+    if (mandate.group_id !== scope.groupId) throw dailyDenied('group');
+    if (mandate.activity_id !== scope.activityId) throw dailyDenied('activity');
+    if (scope.expectedMandate !== undefined && scope.expectedMandate !== mandate.id)
+      throw dailyDenied('mandate');
     if(creating){
       if(!['solicitar','revisar','cooperar'].includes(mandate.purpose)||!operation||operation.action!=='contribute')throw denied();
       await db.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
@@ -144,7 +152,10 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       agent:mandate.agent,participant:mandate.participant,purpose:mandate.purpose,
       activityId:scope.activityId,groupId:scope.groupId,projectId:mandate.project_id,
       mandateId:mandate.id,expiresAt:mandate.expires_at.toISOString()};
-    if(!scope.sourceId||sources.length!==1||!operation)throw denied();
+    if (!scope.sourceId) throw dailyDenied('missing-source');
+    if (!sources.length) throw dailyDenied('invisible-source');
+    if (sources.length !== 1) throw dailyDenied('multiple');
+    if (!operation) throw dailyDenied('operation');
     const source=sources[0];
     if(operation.action==='read'){
       await db.query(`insert into digitap_beta.coop_daily_reads(mandate_id,source_id)
@@ -186,12 +197,14 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       return {agent:mandate.agent,mandateId:mandate.id,entries:rows,
         responseCount:rows.filter(entry=>entry.purpose==='responder'||entry.purpose==='cooperar'&&entry.source!==entry.id).length};
     }
-    if(operation.requestId!==source.id)throw denied();
+    if (operation.requestId !== source.id) throw dailyDenied('request');
     if(mandate.purpose==='cooperar'){
       const {rows:[target]}=await db.query<{owner:string|null;parent:string|null}>(
         'select mandato_codex_id as owner,coop_source_id as parent from public.comentarios_grupo_privado where id=$1 and grupo_id=$2',
         [source.id,scope.groupId]);
-      if(!target||target.owner===mandate.id||target.parent!==null)throw denied();
+      if (!target) throw dailyDenied('target');
+      if (target.owner === mandate.id) throw dailyDenied('own');
+      if (target.parent !== null) throw dailyDenied('parent');
     }
     const {rowCount}=await db.query(`select 1 from digitap_beta.coop_daily_reads
       where mandate_id=$1 and source_id=$2`,[mandate.id,source.id]);
@@ -228,7 +241,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       select $1,$2,$3,$4,'comentario',$5,$6,$7,$4
       where exists(select 1 from digitap_beta.daily_scope() s where s.id=$2)
       returning id`,[scope.groupId,mandate.id,mandate.agent,source.id,operation.text,operation.commit,scope.activityId]);
-    if(!entry)throw denied();
+    if (!entry) throw dailyDenied('insert');
     return {entryId:entry.id,repeated:false};
   });}catch(error){
     if(confirmationAuthorized&&!(error instanceof ActivityError))return {status:'INDETERMINADA' as const};

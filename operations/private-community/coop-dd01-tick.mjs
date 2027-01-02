@@ -377,7 +377,9 @@ const client = {
 
 // Opt-in only. Bound the telemetry request; failure cannot stop work.
 const report = (phase, source) => {
-  if (config.remoteObservability !== true || !source || Date.parse(daily.expiresAt)-Date.now() < 5000) return;
+  if (config.remoteObservability !== true || !source || revoked ||
+      (config.revokeFile && existsSync(config.revokeFile)) ||
+      !Number.isFinite(Date.parse(daily.expiresAt)) || Date.parse(daily.expiresAt)-Date.now() < 5000) return;
   if (observationSource !== source) { observationSource = source; observationSequence = 0; }
   try { hermes.reportObservation({attempt:attemptId,sequence:++observationSequence,phase},source,daily.mandateId); }
   catch { /* The result path remains independent of telemetry. */ }
@@ -563,7 +565,9 @@ try {
   process.exit(1);
 }
 
-if (observationSource) report(result.status === 'RESULT_RECORDED' ? 'FINISHED' : 'BLOCKED', observationSource);
+if (observationSource && result.source === observationSource) {
+  report(result.status === 'RESULT_RECORDED' ? 'FINISHED' : 'BLOCKED', observationSource);
+}
 finish({
   ...base,
   status: result.status,

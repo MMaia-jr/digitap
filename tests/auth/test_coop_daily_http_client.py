@@ -84,6 +84,16 @@ class DailyClientTest(unittest.TestCase):
                                  'text': 'Useful answer', 'commit': 'a' * 40}}
         self.write_config()
 
+    def test_daily_source_mismatch_before_transport(self):
+        for action in ('contribute', 'confirm'):
+            for fields in ({'id': KEY}, {'request': {'id': KEY, 'version': 1}}):
+                self.data['payload'] = dict(action=action, text='private', commit='a'*40, **fields)
+                self.write_config()
+                with patch.object(client_module, 'Client') as transport:
+                    with self.assertRaisesRegex(client_module.Blocked, 'SOURCE_REQUEST_MISMATCH'):
+                        client_module.run(self.config, now=lambda: 100)
+                    transport.assert_not_called()
+
     def write_config(self):
         self.config.write_text(json.dumps(self.data))
         self.config.chmod(0o600)
