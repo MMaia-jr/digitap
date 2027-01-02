@@ -1,5 +1,6 @@
 import { chmodSync, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { assertHermesAuthorization, hermesInvocationFingerprint } from './hermes-executor-contract.mjs';
@@ -50,7 +51,7 @@ function validateBudget(budget, mandateId, participantId, now, runBudgetSec) {
   return budget;
 }
 
-export function issueHermesAuthorization(input, { now = new Date() } = {}) {
+function buildAuthorization(input, { now = new Date() } = {}) {
   if (!input || typeof input !== 'object') throw Error('ISSUER_INPUT_REQUIRED');
   const mandateId = uuidValue(input.mandateId, 'MANDATE_ID');
   const participantId = uuidValue(input.participantId, 'PARTICIPANT_ID');
@@ -81,12 +82,27 @@ export function issueHermesAuthorization(input, { now = new Date() } = {}) {
       input.runtimeEvidenceFiles.length > 8 ||
       input.runtimeEvidenceFiles.some(p => !isAbsolute(p)))
     throw Error('RUNTIME_EVIDENCE_INVALID');
+  if (!input.profile) throw Error('PROFILE_REQUIRED');
+  const authExpiresAt = iso(input.expiresAt ?? new Date(now.getTime() + 3600000).toISOString(), 'AUTH_EXPIRES_AT');
   if (input.maxTurns !== 1) throw Error('MAX_TURNS_INVALID');
+  if (input.externalInferenceAuthorized !== true) throw Error('EXTERNAL_INFERENCE_REQUIRED');
+  if (!input.authority || typeof input.authority !== 'object') throw Error('AUTHORITY_REQUIRED');
+  const authority = input.authority;
+  for (const key of ['grantedBy','grantedAt','expiresAt','mandateId','participantId','purpose'])
+    if (!(key in authority)) throw Error(`AUTHORITY_${key.toUpperCase()}_MISSING`);
+  if (authority.revoked === true) throw Error('AUTHORITY_REVOKED');
+  if (authority.status !== 'granted') throw Error('AUTHORITY_NOT_GRANTED');
+  if (authority.mandateId !== mandateId || authority.participantId !== participantId ||
+      authority.purpose !== input.purpose) throw Error('AUTHORITY_SCOPE_MISMATCH');
+  if (authority.externalInferenceAuthorized !== true) throw Error('AUTHORITY_INFERENCE_MISSING');
+  if (Number.isNaN(Date.parse(authority.expiresAt)) || Date.parse(authority.expiresAt) < now.getTime())
+    throw Error('AUTHORITY_EXPIRED');
+  if (Date.parse(authority.expiresAt) < Date.parse(authExpiresAt))
+    throw Error('AUTHORITY_WINDOW_MISMATCH');
   if (input.provider !== 'ollama' || input.model !== 'qwen2.5-coder:3b') throw Error('HERMES_PROVIDER_SCOPE');
   const runBudgetSec = input.runBudgetSec ?? 30;
   if (!Number.isSafeInteger(runBudgetSec) || runBudgetSec < 1 || runBudgetSec > 90)
     throw Error('RUN_BUDGET_SEC_INVALID');
-  const authExpiresAt = iso(input.expiresAt ?? new Date(now.getTime() + 3600000).toISOString(), 'AUTH_EXPIRES_AT');
   if (Date.parse(authExpiresAt) < now.getTime() + runBudgetSec * 1000 + 15000)
     throw Error('AUTH_EXECUTION_WINDOW_INSUFFICIENT');
   const budget = validateBudget(input.budget, mandateId, participantId, now, runBudgetSec);
@@ -99,7 +115,6 @@ export function issueHermesAuthorization(input, { now = new Date() } = {}) {
     ...budget,
     mandateId, participantId, authorizationId: budget.authorizationId,
     evidence: budget.evidence, expiresAt: new Date(budget.expiresAt).toISOString(),
-    commandFingerprint: '0'.repeat(64),
   };
   const auth = {
     kind: 'hermes-executor', version: 1, operationId,
@@ -123,16 +138,32 @@ export function issueHermesAuthorization(input, { now = new Date() } = {}) {
     budget: budgetTemplate,
   };
   const fingerprint = hermesInvocationFingerprint(auth);
+  const inputFingerprint = { command: budget.commandFingerprint, executor: budget.executorFingerprint };
   budgetTemplate.commandFingerprint = fingerprint;
   budgetTemplate.executorFingerprint = fingerprint;
   auth.budget = budgetTemplate;
+  return { auth, budgetTemplate, operationId, fingerprint, inputFingerprint };
+}
+
+export function deriveHermesFingerprint(input, { now = new Date() } = {}) {
+  return buildAuthorization(input, { now }).fingerprint;
+}
+
+export function issueHermesAuthorization(input, { now = new Date() } = {}) {
+  const built = buildAuthorization(input, { now });
+  if (built.inputFingerprint.command !== built.fingerprint ||
+      built.inputFingerprint.executor !== built.fingerprint)
+    throw Error('BUDGET_FINGERPRINT_MISMATCH');
+  const { auth, budgetTemplate, operationId } = built;
   assertHermesAuthorization(auth, now.getTime());
   return { auth, budget: budgetTemplate, operationId };
 }
 
-export function stageHermesAuthorization(input, { now = new Date() } = {}) {
+export function stageHermesAuthorization(input, { now = new Date(), outputDir } = {}) {
+  if (!isAbsolute(outputDir)) throw Error('OUTPUT_DIR_INVALID');
+  if (input.executor !== 'hermes') throw Error('UNSUPPORTED_EXECUTOR');
   const issued = issueHermesAuthorization(input, { now });
-  const dispatchDir = input.dispatchDir;
+  const dispatchDir = outputDir;
   mkdirSync(dispatchDir, { recursive: true, mode: 0o700 });
   chmodSync(dispatchDir, 0o700);
   const daily = {
@@ -149,7 +180,7 @@ export function stageHermesAuthorization(input, { now = new Date() } = {}) {
     budgetFile: join(dispatchDir, 'budget.json'), hermesAuthorizationFile: join(dispatchDir, 'hermes-auth.json'),
     workdir: input.workdir, clientOrigin: daily.origin,
     prepareStdin: true,
-    prepareCommand: [process.execPath, join(dirname(new URL(import.meta.url).pathname), 'hermes-executor-contract.mjs'),
+    prepareCommand: [process.execPath, join(dirname(fileURLToPath(import.meta.url)), 'hermes-executor-contract.mjs'),
       '--prepare-daily-json', join(dispatchDir, 'hermes-auth.json'), join(dispatchDir, 'tick.json')],
     allowedSourceId: issued.auth.requestId,
   };
@@ -163,8 +194,9 @@ export function stageHermesAuthorization(input, { now = new Date() } = {}) {
   return { ...issued, daily, tick, dispatchDir };
 }
 
-export function reconcileExecutor(input, { now = new Date() } = {}) {
-  return stageHermesAuthorization(input, { now });
+export function reconcileExecutor(input, { now = new Date(), outputDir } = {}) {
+  if (input.executor !== 'hermes') throw Error('UNSUPPORTED_EXECUTOR');
+  return stageHermesAuthorization(input, { now, outputDir });
 }
 
 if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
@@ -172,7 +204,8 @@ if (process.argv[1] && import.meta.url === `file://${process.argv[1]}`) {
     const [command, inputPath, outputDir] = process.argv.slice(2);
     if (command !== 'stage' || !inputPath || !outputDir) throw Error('ISSUER_USAGE');
     const input = privateFile(inputPath);
-    const result = reconcileExecutor(input, { now: new Date() });
+    if (input.executor !== 'hermes') throw Error('UNSUPPORTED_EXECUTOR');
+    const result = reconcileExecutor(input, { now: new Date(), outputDir });
     process.stdout.write(JSON.stringify({ status: 'STAGED', dispatchDir: result.dispatchDir,
       operationId: result.operationId }, null, 2));
   } catch (error) {

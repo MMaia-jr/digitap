@@ -4,7 +4,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { assertHermesAuthorization, hermesInvocationFingerprint } from '../../operations/private-community/hermes-executor-contract.mjs';
-import { issueHermesAuthorization, stageHermesAuthorization } from '../../operations/private-community/ale-authorization-issuer.mjs';
+import { deriveHermesFingerprint, issueHermesAuthorization, stageHermesAuthorization } from '../../operations/private-community/ale-authorization-issuer.mjs';
 
 const profile = 'model:\n  default: qwen2.5-coder:3b\n  provider: ollama\n' +
   '  base_url: http://127.0.0.1:11434/v1\nagent:\n  run_budget_seconds: 90\n' +
@@ -19,7 +19,7 @@ const U = {
 };
 const profileName = 'dd01issuer';
 
-function fixture({ budgetMutation = null, evidence = 'synthetic owner authorization', exhausted = false } = {}) {
+function fixture({ budgetMutation = null, evidence = 'synthetic owner authorization', exhausted = false, derive = true } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'dd01-issuer-'));
   chmodSync(root, 0o700);
   const runtime = join(root, 'runtime');
@@ -38,7 +38,7 @@ function fixture({ budgetMutation = null, evidence = 'synthetic owner authorizat
     groupId: U.group, activityId: U.activity,
     commit: 'a'.repeat(40), requestId: U.request, requestVersion: 1,
     requestText: 'Sintético: autorização de teste, sem credencial real.',
-    purpose: 'responder', agent: 'declarado',
+    purpose: 'responder', agent: 'declarado', executor: 'hermes',
     dispatchDir, workdir, homeRoot, hermesBin, profile: profileName,
     profileConfig, profileSoul,
     runtimeReadRoots: [runtime], runtimeEvidenceFiles: [hermesBin],
@@ -54,13 +54,32 @@ function fixture({ budgetMutation = null, evidence = 'synthetic owner authorizat
     },
   };
   const budget = budgetMutation ? { ...base.budget, ...budgetMutation } : base.budget;
-  return { root, input: { ...base, budget }, budget };
+  const input = {
+    ...base,
+    budget,
+    externalInferenceAuthorized: true,
+    authority: {
+      grantedBy: 'Marcos Maia', grantedAt: new Date(Date.now() - 60000).toISOString(),
+      expiresAt: base.expiresAt, status: 'granted', revoked: false,
+      mandateId: U.mandate, participantId: U.participant, purpose: 'responder',
+      externalInferenceAuthorized: true,
+    },
+  };
+  if (derive) {
+    const fp = deriveHermesFingerprint(input);
+    budget.commandFingerprint = fp;
+    budget.executorFingerprint = fp;
+  } else {
+    budget.commandFingerprint = '0'.repeat(64);
+    budget.executorFingerprint = '0'.repeat(64);
+  }
+  return { root, input, budget };
 }
 
 test('issuer stages Hermes authorization from synthetic mandate/request/budget without inventing budget fields', () => {
   const { root, input } = fixture();
   try {
-    const staged = stageHermesAuthorization(input);
+    const staged = stageHermesAuthorization(input, { outputDir: join(root, 'staged') });
     assert.equal(staged.auth.kind, 'hermes-executor');
     assert.equal(staged.auth.requestTextSha256.length, 64);
     assert.equal(staged.budget.commandFingerprint, staged.budget.executorFingerprint);
@@ -77,17 +96,43 @@ test('issuer stages Hermes authorization from synthetic mandate/request/budget w
 });
 
 test('issuer rejects a budget belonging to another mandate or participant', () => {
-  const { root, input } = fixture({ budgetMutation: { mandateId: U.participant } });
+  const { root, input } = fixture({ budgetMutation: { mandateId: U.participant }, derive: false });
   try {
     assert.throws(() => issueHermesAuthorization(input), /BUDGET_AUTHORITY_MISMATCH/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
+test('issuer rejects missing authority, revocation, expiry and default profile', () => {
+  const cases = [
+    { authority: undefined },
+    { authority: { ...fixture().input.authority, revoked: true } },
+    { authority: { ...fixture().input.authority, expiresAt: new Date(Date.now() - 1000).toISOString() } },
+    { profile: undefined },
+  ];
+  for (const change of cases) {
+    const { root, input } = fixture();
+    const patched = { ...input, ...change };
+    if (change.authority === undefined) delete patched.authority;
+    try { assert.throws(() => issueHermesAuthorization(patched), /AUTHORITY_|PROFILE_REQUIRED/); }
+    finally { rmSync(root, { recursive: true, force: true }); }
+  }
+});
+
+test('issuer rejects stale budget fingerprints and unsupported executors', () => {
+  const { root, input } = fixture();
+  try {
+    input.budget.commandFingerprint = '0'.repeat(64);
+    input.budget.executorFingerprint = '0'.repeat(64);
+    assert.throws(() => issueHermesAuthorization(input), /BUDGET_FINGERPRINT_MISMATCH/);
+    assert.throws(() => stageHermesAuthorization({ ...input, executor: 'uds' }, { outputDir: join(root, 'uds') }), /UNSUPPORTED_EXECUTOR/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
 test('issuer rejects missing evidence, exhausted budget and expiry shorter than the run', () => {
   for (const options of [
-    { evidence: '' },
-    { exhausted: true },
-    { budgetMutation: { expiresAt: new Date(Date.now() + 10000).toISOString() } },
+    { evidence: '', derive: false },
+    { exhausted: true, derive: false },
+    { budgetMutation: { expiresAt: new Date(Date.now() + 10000).toISOString() }, derive: false },
   ]) {
     const { root, input } = fixture(options);
     try { assert.throws(() => issueHermesAuthorization(input), /BUDGET_/); }
