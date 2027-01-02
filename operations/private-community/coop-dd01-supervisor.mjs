@@ -122,7 +122,16 @@ export function executorPhase(dir, state, status, result = null) {
   }
   if (['DORMANT_UNCERTAIN', 'TICK_UNCERTAIN', 'DORMANT_DISCOVERY_UNCERTAIN'].includes(status))
     return { state: 'UNCERTAIN', source: state.dailyDispatch?.active?.source ?? null };
-  if (status === 'DORMANT_TERMINAL' || status === 'MANDATE_EXPIRED')
+  if (status === 'MANDATE_EXPIRED') {
+    const source = state.dailyDispatch?.active?.source;
+    if (!uuid.test(source ?? '')) return { state: 'IDLE', source: null, reason: status };
+    const slot = join(dir, 'slots', source);
+    const witnessed = state.nativeCooperation?.[source] || state.dailyDispatch?.uncertain?.[source] ||
+      ['economic-claimed.json', 'claimed.json', 'execution-observation.json', 'prepared.json']
+        .some(name => existsSync(join(slot, name)));
+    return { state: witnessed ? 'RECONCILIATION_REQUIRED' : 'HOLD', source, reason: status };
+  }
+  if (status === 'DORMANT_TERMINAL')
     return { state: 'TERMINAL', source: state.dailyDispatch?.active?.source ?? null };
   if (status === 'TICK_ERROR')
     return { state: 'FAILED_REQUIRES_REVIEW', source: state.dailyDispatch?.active?.source ?? null };
@@ -148,6 +157,15 @@ export function reservedPreflightStatus(status, preflight, source, workKey) {
       (preflight.technicalReadiness && preflight.technicalReadiness !== 'READY'))
     return 'DORMANT_PREFLIGHT_HOLD';
   return status;
+}
+
+export function shouldBackoff(status, priorStatus, workKey, now) {
+  if (!['READY', 'READY_PNG', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status) ||
+      priorStatus?.workKey !== workKey || !(Date.parse(priorStatus.retryAfter) > now)) return false;
+  // A no-work observation is not a lease on future work: the same mandate and
+  // configuration can receive a new task without changing workKey. Probe again.
+  if (priorStatus.status === 'DORMANT_NO_WORK') return false;
+  return ['DORMANT_DISCOVERY_UNCERTAIN', 'TICK_UNCERTAIN'].includes(priorStatus.status);
 }
 
 export function supervise(configPath, now = Date.now()) {
@@ -238,10 +256,7 @@ export function supervise(configPath, now = Date.now()) {
       if (status !== 'DORMANT_PREFLIGHT_HOLD')
         status = reservedPreflightStatus(status, preflight, source, workKey);
     }
-    if (['READY', 'READY_PNG', 'READY_RESERVED', 'DISCOVER_ONLY', 'PREFLIGHT_ONLY', 'RECOVERY_ONLY'].includes(status) &&
-        priorStatus?.workKey === workKey &&
-        ['DORMANT_NO_WORK', 'DORMANT_DISCOVERY_UNCERTAIN', 'TICK_UNCERTAIN'].includes(priorStatus.status) &&
-        Date.parse(priorStatus.retryAfter) > now) {
+    if (shouldBackoff(status, priorStatus, workKey, now)) {
       status = priorStatus.status;
       idleCount = priorStatus.idleCount;
       retryAfter = priorStatus.retryAfter;

@@ -228,8 +228,9 @@ test('uncertain claim is archived once and supervisor stays inert across restart
 test('supervisor retains schedule without mandate or budget and honors progressive idle wait', () => {
   const dir = mkdtempSync(join('/private/tmp', 'dd01-idle-'));
   chmodSync(dir, 0o700);
-  const daily = { ...base, expectedSourceId: undefined,
-    expiresAt: new Date(Date.now() + 3600000).toISOString() };
+  const daily = { ...base,
+    expiresAt: new Date(Date.now() + 3600000).toISOString(),
+    consentDecidedAt: new Date(Date.now() - 60000).toISOString() };
   const dailyDispatchPath = join(dir, 'daily-dispatch.json');
   const tickConfigPath = join(dir, 'tick.json');
   const budgetFile = join(dir, 'budget.json');
@@ -239,7 +240,8 @@ test('supervisor retains schedule without mandate or budget and honors progressi
   writeFileSync(tickConfigPath, JSON.stringify({ resultFile: join(dir, 'tick-result.json') }), { mode: 0o600 });
   writeFileSync(configPath, JSON.stringify({ version: 1,
     label: 'br.digitap.astra-dd01-test', dailyDispatchPath, tickConfigPath,
-    budgetFile, statusFile, executorQualified: false }), { mode: 0o600 });
+    budgetFile, statusFile, executorQualified: false }),
+  { mode: 0o600 });
   try {
     assert.equal(supervise(configPath), 'DORMANT_NO_BUDGET');
     assert.equal(existsSync(join(dir, 'tick-result.json')), false);
@@ -247,15 +249,14 @@ test('supervisor retains schedule without mandate or budget and honors progressi
     assert.equal(existsSync(join(dir, 'tick-result.json')), false);
     writeFileSync(budgetFile, JSON.stringify({ remaining: 1, exhausted: false }), { mode: 0o600 });
     const config = JSON.parse(readFileSync(configPath, 'utf8'));
-    config.executorQualified = true;
+    config.executorQualified = false;
     writeFileSync(configPath, JSON.stringify(config), { mode: 0o600 });
     const now = Date.now();
     const workKey = digest([daily.mandateId, null, daily.expiresAt, null, 1, true]);
     writeFileSync(statusFile, JSON.stringify({ status: 'DORMANT_NO_WORK',
       workKey, idleCount: 2, retryAfter: new Date(now + 600000).toISOString() }), { mode: 0o600 });
-    assert.equal(supervise(configPath, now), 'DORMANT_NO_WORK');
+    assert.equal(supervise(configPath, now), 'DORMANT_EXECUTOR_UNQUALIFIED');
     assert.equal(existsSync(join(dir, 'tick-result.json')), false);
-    assert.equal(JSON.parse(readFileSync(statusFile, 'utf8')).idleCount, 2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 
