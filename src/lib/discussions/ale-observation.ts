@@ -29,7 +29,7 @@ export async function dailyObservation(db:Sql,mandate:Scope,source:string,cmd:Co
     if(prior){
       if(prior.attempt_id===cmd.attempt&&prior.sequence===cmd.sequence&&prior.phase===cmd.phase)
         return {status:'REPORTED',repeated:true};
-      if(prior.attempt_id===cmd.attempt&&(cmd.sequence<=prior.sequence||['FINISHED','BLOCKED'].includes(prior.phase)||phases.indexOf(cmd.phase)<phases.indexOf(prior.phase)))return null;
+      if(prior.attempt_id===cmd.attempt&&(cmd.sequence<=prior.sequence||cmd.phase==='RECEIVED'||['FINISHED','BLOCKED'].includes(prior.phase)||phases.indexOf(cmd.phase)<phases.indexOf(prior.phase)))return null;
       if(prior.attempt_id!==cmd.attempt&&(cmd.sequence!==1||cmd.phase!=='RECEIVED'||prior.fresh&&!['FINISHED','BLOCKED'].includes(prior.phase)))return null;
     }else if(cmd.sequence!==1||cmd.phase!=='RECEIVED')return null;
     const {rowCount:written}=await db.query(`
