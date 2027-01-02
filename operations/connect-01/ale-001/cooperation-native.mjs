@@ -203,11 +203,13 @@ export function nativeWakeReader({recover,observer,recipient}){
       row.mandateId===recipient.mandateId&&row.author===recipient.agent&&
       row.participant?.id===recipient.participantId&&row.participant?.client===recipient.agent&&
       ['responder','cooperar'].includes(row.purpose));
-    if(!matches.length)return null;
-    need(matches.length===1,'WAKE_RESULT_AMBIGUOUS');
-    const lines=typeof matches[0].text==='string'?matches[0].text.split('\n'):[];
-    const marked=lines.filter(line=>line.startsWith(wakePrefix));
-    if(!marked.length)return null;
+    const candidates=matches.map(row=>{
+      const lines=typeof row.text==='string'?row.text.split('\n'):[];
+      return {lines,marked:lines.filter(line=>line.startsWith(wakePrefix))};
+    }).filter(candidate=>candidate.marked.length>0);
+    if(!candidates.length)return null;
+    need(candidates.length===1,'WAKE_RESULT_AMBIGUOUS');
+    const {lines,marked}=candidates[0];
     need(marked.length===1&&lines.at(-1)===marked[0],'WAKE_RESULT_INVALID');
     let proof;
     try{proof=JSON.parse(marked[0].slice(wakePrefix.length));}catch{throw Error('WAKE_RESULT_INVALID');}
