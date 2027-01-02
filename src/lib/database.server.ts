@@ -8,6 +8,28 @@ export type Transaction=<T>(operation:(client:Sql)=>Promise<T>)=>Promise<T>;
 let pool:Pool|undefined;
 let cooperationPool:Pool|undefined;
 function invalidConfig():never{throw new Error('Configuração PostgreSQL indisponível ou não autorizada.');}
+function safeUrlSummary(raw:string|undefined):unknown{
+ if(raw===undefined)return {present:false};
+ try{
+  const url=new URL(raw);
+  return {present:true,valid:true,protocol:url.protocol,username:url.username,host:url.hostname,port:url.port,path:url.pathname,query:url.search.length>0,hash:url.hash.length>0,passwordLength:url.password.length};
+ }catch{return {present:true,valid:false,length:raw.length,hasWhitespace:/\s/.test(raw),hasQuery:hraw(raw,'?'),hasHash:hraw(raw,'#')};
+ }
+}
+function hraw(raw:string,char:string){return raw.includes(char);}
+function safeEndpointSummary(raw:string|undefined):unknown{
+ if(raw===undefined)return {present:false};
+ try{const url=new URL(raw);return {present:true,valid:true,protocol:url.protocol,host:url.hostname,port:url.port,path:url.pathname,query:url.search.length>0,hash:url.hash.length>0};}catch{return {present:true,valid:false,length:raw.length};}
+}
+function sanitizeError(error:unknown):string{
+ const text=error instanceof Error?error.message:String(error);
+ return text.replace(/:\/\/[^/\s@]+@/g,'://***@').slice(0,1200);
+}
+function logCoopDbConfig():void{
+ const raw=process.env.DIGITAP_COOP_DB_URL;
+ const allowed=process.env.SUPABASE_DB_ALLOWED_ENDPOINT;
+ console.error('[coop-db] config',{url:safeUrlSummary(raw),allowed:safeEndpointSummary(allowed),caPresent:process.env.SUPABASE_DB_CA_PEM!==undefined,caLength:process.env.SUPABASE_DB_CA_PEM?.length??0,production:process.env.NODE_ENV==='production'});
+}
 function databaseConfig(cooperation=false):PoolConfig{
  // Never retain URL parser errors: their input property can contain credentials.
  try{
@@ -74,7 +96,15 @@ export const withTransaction:Transaction=async operation=>{
  finally{client.release(discard);}
 };
 export const withCooperationTransaction:Transaction=async operation=>{
- const client=await agentDatabasePool().connect();let discard=false;
+ logCoopDbConfig();
+ let client:PoolClient;
+ try{
+  client=await agentDatabasePool().connect();
+ }catch(error){
+  console.error('[coop-db] connect failed',{config:safeUrlSummary(process.env.DIGITAP_COOP_DB_URL),allowed:safeEndpointSummary(process.env.SUPABASE_DB_ALLOWED_ENDPOINT),error:sanitizeError(error)});
+  throw error;
+ }
+ let discard=false;
  try{
   await client.query('begin');await client.query("set local statement_timeout='5s'");await client.query("set local lock_timeout='3s'");
   const {rows:[role]}=await client.query<{
@@ -84,7 +114,7 @@ export const withCooperationTransaction:Transaction=async operation=>{
   if(role?.session_user!=='digitap_beta_coop'||role.current_user!=='digitap_beta_coop'||
      role.rolsuper||role.rolbypassrls)throw invalidConfig();
   const result=await operation(client);await client.query('commit');return result;
- }catch(error){try{await client.query('rollback');}catch{discard=true;}throw error;}
+ }catch(error){try{await client.query('rollback');}catch{discard=true;}console.error('[coop-db] transaction failed',{config:safeUrlSummary(process.env.DIGITAP_COOP_DB_URL),allowed:safeEndpointSummary(process.env.SUPABASE_DB_ALLOWED_ENDPOINT),error:sanitizeError(error)});throw error;}
  finally{client.release(discard);}
 };
 export async function closeDatabasePool(){
