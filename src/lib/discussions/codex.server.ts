@@ -1,3 +1,4 @@
+import {observationCommand,dailyObservation} from './ale-observation';
 import {answerCommand,localResponse} from './ale-response';
 import 'server-only';
 import { createHash } from 'node:crypto';
@@ -79,6 +80,9 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     aleAttempt=attempt;
     input=rest;
   }
+  const observation=observationCommand(input);
+  if(observation&&(!scope.expectedMandate||!scope.sourceId||
+    process.env.DIGITAP_ALE_OBSERVATION!=='enabled'))throw denied();
   const ale=answerCommand(input);
   if(ale&&(!scope.expectedMandate||process.env.DIGITAP_ALE_LOCAL_RESPONSE!=='enabled'))throw denied();
   const listing=ale?.action==='aleList'||Boolean(input&&typeof input==='object'&&!Array.isArray(input)&&
@@ -86,7 +90,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
   const creating=Boolean(input&&typeof input==='object'&&'action' in input&&input.action==='request');
   const data=creating?record(input):undefined;
   if(data&&(Object.keys(data).sort().join(',')!=='action,commit,id,text'||!uuid(data.id)))throw invalid();
-  const operation=listing||ale?null:creating?command({action:'contribute',request:{id:data!.id,version:1},
+  const operation=listing||ale||observation?null:creating?command({action:'contribute',request:{id:data!.id,version:1},
     text:data!.text,commit:data!.commit}):command(input);
   let confirmationAuthorized=false;
   try{return await transaction(async db=>{
@@ -95,7 +99,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     const {rows:[mandate]}=await db.query<{id:string;group_id:string;activity_id:string;
       project_id:string;agent:string;purpose:string;expires_at:Date;participant:unknown}>(`
       select s.*,case when $1 then digitap_beta.daily_participant(null) end as participant
-      from digitap_beta.daily_scope() s`,[Boolean(ale)||listing||operation?.action==='read']);
+      from digitap_beta.daily_scope() s`,[Boolean(ale)||Boolean(observation)||listing||operation?.action==='read']);
     if(!mandate||mandate.group_id!==scope.groupId||mandate.activity_id!==scope.activityId||
       (scope.expectedMandate!==undefined&&scope.expectedMandate!==mandate.id))throw denied();
     if(creating){
@@ -123,6 +127,12 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
         and digitap_beta.daily_source_allowed($4,c.id)
         and (not $6::boolean or c.mandato_codex_id = $4 or c.pedido_id is not null or c.coop_source_id is not null)
       order by c.criado_em,c.id`,[scope.groupId,scope.activityId,scope.sourceId,mandate.id,operation?.action==='read',listing&&mandate.purpose==='cooperar']);
+    if(observation){
+      if(!scope.sourceId||sources.length!==1)throw denied();
+      const result=await dailyObservation(db,mandate,sources[0].id,observation);
+      if(!result)throw denied();
+      return {...result,mandateId:mandate.id,activityId:scope.activityId,source:scope.sourceId};
+    }
     if(ale){
       const answer=await localResponse(db,mandate,sources,ale,text=>createHash('sha256').update(text).digest('hex'));
       if(!answer)throw denied();
