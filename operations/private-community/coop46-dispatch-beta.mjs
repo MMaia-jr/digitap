@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
-import { advanceNativeCooperation, dailyCooperationPort, dailyParticipant, nativeCooperationPort } from '../connect-01/ale-001/cooperation-native.mjs';
+import { advanceNativeCooperation, dailyCooperationPort, dailyParticipant, nativeCooperationPort, nativeWakeResult } from '../connect-01/ale-001/cooperation-native.mjs';
 import { prepareLocalCodexDaily, runLocalCodex } from './run-local-codex.mjs';
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -332,8 +332,13 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
     }
   }, prepare: async receipt => {
     if (resumeOnly) throw Error('MCP_AUTHORITY_DENIED');
-    return prepare(receipt, { source: selected.source, mandateId: config.mandateId,
-      expiresAt: selected.expiresAt, commit: config.commit });
+    const intent = { source: selected.source, mandateId: config.mandateId,
+      expiresAt: selected.expiresAt, commit: config.commit };
+    const signal = config.wakeSignal;
+    const observedAt = now();
+    if (signal) nativeWakeResult({text:'validation'},signal,receipt,intent,scope.attemptId,observedAt);
+    const delivery = await prepare(receipt, intent);
+    return signal ? nativeWakeResult(delivery,signal,receipt,intent,scope.attemptId,observedAt) : delivery;
   } });
   const result = await advanceNativeCooperation(store, scope, { contributor: port }, now);
   if (result.status !== 'RESULT_RECORDED') return result;
@@ -505,3 +510,4 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
     return confirm(await call('pngFinish', ready, result.commit), ready);
   } finally { unlock(); }
 }
+
