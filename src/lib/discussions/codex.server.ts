@@ -16,6 +16,10 @@ type Mandate = {
 };
 type SelectedRequest = { id: string; text: string; version: 1; activityId: string | null };
 type Contribution = { id: string; text: string; commit: string };
+function dailyDenied(reason: 'scope' | 'create' | 'source' | 'request' | 'insert') {
+  console.warn('DD01_DAILY_DENIED', reason);
+  return denied();
+}
 const denied = () => new ActivityError(404, 'Solicitação indisponível.');
 const invalid = () => new ActivityError(422, 'Operação inválida.');
 
@@ -58,9 +62,9 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       select s.*,case when $1 then digitap_beta.daily_participant(null) end as participant
       from digitap_beta.daily_scope() s`,[listing||operation?.action==='read']);
     if(!mandate||mandate.group_id!==scope.groupId||mandate.activity_id!==scope.activityId||
-      (scope.expectedMandate!==undefined&&scope.expectedMandate!==mandate.id))throw denied();
+      (scope.expectedMandate!==undefined&&scope.expectedMandate!==mandate.id))throw dailyDenied('scope');
     if(creating){
-      if(!['solicitar','revisar'].includes(mandate.purpose)||!operation||operation.action!=='contribute')throw denied();
+      if(!['solicitar','revisar'].includes(mandate.purpose)||!operation||operation.action!=='contribute')throw dailyDenied('create');
       await db.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
         [`coop-daily-result:${mandate.id}:${operation.requestId}`]);
       const {rows:[prior]}=await db.query<Contribution & {source:string|null}>(`select id,texto as text,evidencia_commit as commit,coop_source_id as source
@@ -87,7 +91,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       agent:mandate.agent,participant:mandate.participant,purpose:mandate.purpose,
       activityId:scope.activityId,groupId:scope.groupId,projectId:mandate.project_id,
       mandateId:mandate.id,expiresAt:mandate.expires_at.toISOString()};
-    if(!scope.sourceId||sources.length!==1||!operation)throw denied();
+    if(!scope.sourceId||sources.length!==1||!operation)throw dailyDenied('source');
     const source=sources[0];
     if(operation.action==='read'){
       await db.query(`insert into digitap_beta.coop_daily_reads(mandate_id,source_id)
@@ -127,7 +131,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       return {agent:mandate.agent,mandateId:mandate.id,entries:rows,
         responseCount:rows.filter(entry=>entry.purpose==='responder').length};
     }
-    if(operation.requestId!==source.id)throw denied();
+    if(operation.requestId!==source.id)throw dailyDenied('request');
     const {rowCount}=await db.query(`select 1 from digitap_beta.coop_daily_reads
       where mandate_id=$1 and source_id=$2`,[mandate.id,source.id]);
     if(!rowCount)throw new ActivityError(409,'Leia a solicitação autorizada antes de contribuir.');
@@ -154,7 +158,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       select $1,$2,$3,$4,'comentario',$5,$6,$7,$4
       where exists(select 1 from digitap_beta.daily_scope() s where s.id=$2)
       returning id`,[scope.groupId,mandate.id,mandate.agent,source.id,operation.text,operation.commit,scope.activityId]);
-    if(!entry)throw denied();
+    if(!entry)throw dailyDenied('insert');
     return {entryId:entry.id,repeated:false};
   });}catch(error){
     if(confirmationAuthorized&&!(error instanceof ActivityError))return {status:'INDETERMINADA' as const};
