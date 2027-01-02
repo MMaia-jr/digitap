@@ -114,6 +114,16 @@ export async function confirmRecipientWake(store, key, readVerifiedReceipt) {
   } finally { unlock(); }
 }
 
+/** Bridge the existing authenticated daily recovery port to the wake Journal.
+ * Passing a client configured for another identity is not a grant.
+ */
+export async function reconcileNativeWake(store, key, client, observerMandateId, recipient) {
+  need(typeof client?.wakeReceiptReader === 'function' && uuid.test(observerMandateId ?? ''),
+    'WAKE_RECIPIENT_VERIFIER_REQUIRED');
+  return confirmRecipientWake(store, key,
+    client.wakeReceiptReader({ mandateId: observerMandateId, recipient }));
+}
+
 function privateJson(path) {
   need(isAbsolute(path), 'SUPERVISOR_PATH');
   const stat = lstatSync(path);
