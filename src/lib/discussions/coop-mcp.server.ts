@@ -7,11 +7,15 @@ import { codexPilotPath } from './codex-config';
 type Options = {
   origin: string;
   memoryOnly?: boolean;
+  /** Explicit server-only mode; caller MUST supply official connection verification. */
+  dailyReadOnly?: boolean;
+  path?: string;
+  resourceMetadata?: string;
   authorize: (authorization: string) => Promise<unknown>;
   operate: (authorization: string, input: unknown) => Promise<unknown>;
 };
-const privateResponse = (status: number) => Response.json({ message: 'COOP_MCP_UNAVAILABLE' }, {
-  status, headers: { ...privateHeaders, ...(status === 401 ? { 'WWW-Authenticate': 'Bearer' } : {}) },
+const privateResponse = (status: number, challenge = 'Bearer') => Response.json({ message: 'COOP_MCP_UNAVAILABLE' }, {
+  status, headers: { ...privateHeaders, ...(status === 401 ? { 'WWW-Authenticate': challenge } : {}) },
 });
 
 export async function boundedBody(body: ReadableStream<Uint8Array> | null, signal: AbortSignal, limit: number) {
@@ -35,25 +39,38 @@ export async function boundedBody(body: ReadableStream<Uint8Array> | null, signa
 
 /** Connect private pattern: stateless SDK and credential captured only for this request.
  * The conversation service verifies the same grant again inside every operation. */
-export function createCooperationMcp({ origin, authorize, operate, memoryOnly = false }: Options) {
+export function createCooperationMcp({ origin, authorize, operate, memoryOnly = false, dailyReadOnly = false,
+  path = codexPilotPath, resourceMetadata }: Options) {
+  if (memoryOnly && dailyReadOnly) throw new Error('COOP_MODE_CONFLICT');
   const expected = new URL(origin);
+  const unauthorized = () => privateResponse(401, resourceMetadata
+    ? 'Bearer resource_metadata="' + resourceMetadata + '"' : 'Bearer');
   return async (request: Request) => {
     const url = new URL(request.url);
-    if (url.pathname !== codexPilotPath || url.search) return privateResponse(404);
+    if (url.pathname !== path || url.search) return privateResponse(404);
     if (request.method !== 'POST') return privateResponse(405);
     if (url.origin !== expected.origin || request.headers.get('host') !== expected.host ||
       (request.headers.has('origin') && request.headers.get('origin') !== expected.origin) ||
       (request.headers.has('x-forwarded-host') && request.headers.get('x-forwarded-host') !== expected.host) ||
       request.headers.get('sec-fetch-site') === 'cross-site') return privateResponse(403);
     const authorization = request.headers.get('authorization');
-    if (!authorization || !/^Bearer [a-f0-9]{64}$/.test(authorization)) return privateResponse(401);
+    if (authorization !== null && !(dailyReadOnly
+      ? /^Bearer [^\s]+$/.test(authorization) && authorization.length <= 8192
+      : /^Bearer [a-f0-9]{64}$/.test(authorization))) return unauthorized();
+    if (!authorization && !dailyReadOnly) return unauthorized();
     if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') return privateResponse(415);
 
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(8000)]);
     try {
       const body = await boundedBody(request.body, signal, 32768);
       if (body === null) return privateResponse(signal.aborted ? 503 : 413);
-      try {
+      if (!authorization) {
+        // Provider discovery can enumerate the static tool descriptor without seeing
+        // activity data or passing an operation to the authenticated port.
+        const message = JSON.parse(body);
+        if (!message || Array.isArray(message) ||
+            !['initialize','tools/list','notifications/initialized'].includes(message.method)) return unauthorized();
+      } else try {
         const grant = await authorize(authorization) as {
           agent?: string; mandateId?: string; requestId?: string; requestOperationId?: string;
           issuer?: string; subject?: string
@@ -70,14 +87,14 @@ export function createCooperationMcp({ origin, authorize, operate, memoryOnly = 
             (pins.some(value => value === null) || grant.agent !== agent ||
              grant.mandateId !== mandate || grant.requestId !== source ||
              grant.issuer !== issuer || grant.subject !== subject)) {
-          return privateResponse(401);
+          return unauthorized();
         }
-        if (requestOperationId !== null && grant.requestOperationId !== requestOperationId) return privateResponse(401);
-      } catch { return privateResponse(401); }
+        if (requestOperationId !== null && grant.requestOperationId !== requestOperationId) return unauthorized();
+      } catch { return unauthorized(); }
       if (signal.aborted) return privateResponse(503);
       const run = async (input: unknown) => {
         try {
-          if (signal.aborted) throw Error('ABORTED');
+          if (!authorization || signal.aborted) throw Error('ABORTED');
           const result = await operate(authorization, input);
           return { content: [{ type: 'text' as const, text: JSON.stringify(result) }] };
         } catch {
@@ -89,6 +106,15 @@ export function createCooperationMcp({ origin, authorize, operate, memoryOnly = 
         : {};
       const handler = createMcpHandler(() => {
         const server = new McpServer({ name: 'digitap-connect-private-cooperation', version: '1.0.0' });
+        if (dailyReadOnly) {
+          server.registerTool('list_daily_activity', {
+            description: 'Liste somente demandas da atividade e do mandato GPT já associados a esta conexão.',
+            inputSchema: z.object({}).strict(),
+            _meta: { securitySchemes: [{ type: 'oauth2', scopes: ['openid'] }] },
+            annotations: { readOnlyHint:true, openWorldHint:false },
+          }, () => run({ action:'list' }));
+          return server;
+        }
         if (memoryOnly) {
           server.registerTool('read_cooperative_memory', {
             description: 'Recupere somente os registros privados deste mandato e suas fontes verificadas.',

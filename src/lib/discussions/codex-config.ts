@@ -37,3 +37,13 @@ function closedBetaProductionEnabled() {
     process.env.DIGITAP_BETA_PROJECT_DISCUSSION === 'enabled' &&
     process.env.DIGITAP_CODEX_GROUP_PILOT === 'enabled';
 }
+
+
+export const gptDailyMcpPath = '/api/beta/codex/gpt-daily';
+export const gptDailyMetadataPath = '/.well-known/oauth-protected-resource' + gptDailyMcpPath;
+
+export function gptDailyMcpEnabled() {
+  const isolated = (process.env.VERCEL === '1' && process.env.VERCEL_ENV === 'preview') ||
+    (!process.env.VERCEL && process.env.NODE_ENV === 'development');
+  return isolated && process.env.DIGITAP_GPT_DAILY_MCP === 'enabled' && cooperationMcpEnabled();
+}

@@ -60,7 +60,7 @@ function agentDatabasePool(){
  const options=databaseConfig(true);
  if(!cooperationPool){
   try{cooperationPool=new Pool(options);}catch{return invalidConfig();}
-  cooperationPool.on('error',()=>{/* Requests fail safely; never log connection credentials. */});
+  cooperationPool.on('error',error=>cooperationDiagnostic('idle_pool',error));
  }
  return cooperationPool;
 }
@@ -73,19 +73,51 @@ export const withTransaction:Transaction=async operation=>{
  }catch(error){try{await client.query('rollback');}catch{discard=true;}throw error;}
  finally{client.release(discard);}
 };
+function cooperationDiagnostic(stage: string, error: unknown) {
+ if(process.env.NODE_ENV!=='development'||process.env.DIGITAP_COOP_DB_DIAGNOSTICS!=='enabled')return;
+ const code=(error as {code?:unknown}|null)?.code;
+ const message=error instanceof Error?error.message:'';
+ const category=code==='57014'?'statement_timeout':code==='55P03'?'lock_timeout':
+  code==='ETIMEDOUT'||(stage==='connect'&&message==='timeout exceeded when trying to connect')?'connection_timeout':
+  code==='ENOTFOUND'||code==='EAI_AGAIN'?'dns':
+  code==='ECONNREFUSED'||code==='ECONNRESET'?'connection':
+  code==='CERT_HAS_EXPIRED'||code==='SELF_SIGNED_CERT_IN_CHAIN'||code==='UNABLE_TO_VERIFY_LEAF_SIGNATURE'||
+  code==='ERR_TLS_CERT_ALTNAME_INVALID'?'tls':
+  code==='28P01'||code==='28000'||code==='42501'?'authorization':
+  stage==='operation'?'sql':stage;
+ console.warn(JSON.stringify({event:'coop_db_failure',stage,category}));
+}
+
 export const withCooperationTransaction:Transaction=async operation=>{
- const client=await agentDatabasePool().connect();let discard=false;
+ let client:PoolClient|undefined;
+ let discard=false;
+ let stage='configuration';
  try{
+  const pool=agentDatabasePool();
+  stage='connect';
+  client=await pool.connect();
+  stage='begin';
   await client.query('begin');await client.query("set local statement_timeout='5s'");await client.query("set local lock_timeout='3s'");
+  stage='role';
   const {rows:[role]}=await client.query<{
    session_user:string;current_user:string;rolsuper:boolean;rolbypassrls:boolean;
   }>(`select session_user,current_user,r.rolsuper,r.rolbypassrls
       from pg_catalog.pg_roles r where r.rolname=current_user`);
   if(role?.session_user!=='digitap_beta_coop'||role.current_user!=='digitap_beta_coop'||
      role.rolsuper||role.rolbypassrls)throw invalidConfig();
-  const result=await operation(client);await client.query('commit');return result;
- }catch(error){try{await client.query('rollback');}catch{discard=true;}throw error;}
- finally{client.release(discard);}
+  stage='operation';
+  const result=await operation(client);
+  stage='commit';
+  await client.query('commit');return result;
+ }catch(error){
+  cooperationDiagnostic(stage,error);
+  if(client)try{await client.query('rollback');}catch(rollback){
+   discard=true;
+   cooperationDiagnostic('rollback',rollback);
+  }
+  throw error;
+ }
+ finally{client?.release(discard);}
 };
 export async function closeDatabasePool(){
  if(pool){const closing=pool;pool=undefined;await closing.end();}
