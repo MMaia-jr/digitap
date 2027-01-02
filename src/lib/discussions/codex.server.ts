@@ -29,10 +29,14 @@ function command(input: unknown) {
   const operation = record(input);
   if (operation.action === 'recover' && Object.keys(operation).length === 1) return { action: 'recover' as const };
   if (operation.action === 'read' && Object.keys(operation).length === 1) return { action: 'read' as const };
-  if ((operation.action !== 'contribute' && operation.action !== 'confirm') ||
-      Object.keys(operation).some(key => !['action', 'request', 'text', 'commit'].includes(key))) throw invalid();
-  const request = record(operation.request);
-  if (Object.keys(request).length !== 2 || !uuid(request.id) || request.version !== 1 ||
+  if (operation.action !== 'contribute' && operation.action !== 'confirm') throw invalid();
+  // Both clients send the same flat contribution payload. The request-shaped
+  // form is accepted for compatibility, but one validator owns both.
+  const nested = Object.prototype.hasOwnProperty.call(operation, 'request');
+  const keys = nested ? ['action', 'request', 'text', 'commit'] : ['action', 'id', 'text', 'commit'];
+  if (Object.keys(operation).sort().join(',') !== keys.slice().sort().join(',')) throw invalid();
+  const request = nested ? record(operation.request) : { id: operation.id, version: 1 };
+  if (Object.keys(request).sort().join(',') !== 'id,version' || !uuid(request.id) || request.version !== 1 ||
       typeof operation.commit !== 'string' || !/^[a-f0-9]{40}$/.test(operation.commit) ||
       typeof operation.text !== 'string') throw invalid();
   const text = operation.text.trim().normalize('NFC');
@@ -117,7 +121,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       from public.comentarios_grupo_privado c
       where c.grupo_id=$1 and c.atividade_id=$2 and ($3::uuid is null or c.id=$3)
         and digitap_beta.daily_source_allowed($4,c.id)
-        and (not $6::boolean or (c.coop_source_id is null and c.mandato_codex_id is distinct from $4))
+        and (not $6::boolean or c.mandato_codex_id = $4 or c.pedido_id is not null or c.coop_source_id is not null)
       order by c.criado_em,c.id`,[scope.groupId,scope.activityId,scope.sourceId,mandate.id,operation?.action==='read',listing&&mandate.purpose==='cooperar']);
     if(ale){
       const answer=await localResponse(db,mandate,sources,ale,text=>createHash('sha256').update(text).digest('hex'));
