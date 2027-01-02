@@ -220,6 +220,8 @@ function publishGeneration(input, now, outputDir) {
     purpose: issued.auth.purpose, commit: issued.auth.commit,
     externalInferenceAuthorized: true, startsAt: input.startsAt ?? new Date(now.getTime()).toISOString(),
     expiresAt: issued.auth.expiresAt, expectedSourceId: issued.auth.requestId,
+    ...(input.operationAuthority ? { operationAuthority: input.operationAuthority } : {}),
+    ...(input.consentDecidedAt ? { consentDecidedAt: input.consentDecidedAt } : {}),
   };
   const tick = {
     executorKind: 'Hermes', dailyDispatchPath: join(dispatchDir, 'daily-dispatch.json'),

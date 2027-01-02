@@ -4,6 +4,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { assertHermesAuthorization, hermesInvocationFingerprint } from '../../operations/private-community/hermes-executor-contract.mjs';
+import { validateProfile } from '../../operations/private-community/ale-uds.mjs';
 import { deriveHermesFingerprint, issueHermesAuthorization, stageHermesAuthorization } from '../../operations/private-community/ale-authorization-issuer.mjs';
 
 const profile = 'model:\n  default: qwen2.5-coder:3b\n  provider: ollama\n' +
@@ -92,6 +93,20 @@ test('issuer stages Hermes authorization from synthetic mandate/request/budget w
     assert.equal(tick.executorKind, 'Hermes');
     assert.equal(tick.allowedSourceId, U.request);
     assert.equal(tick.prepareStdin, true);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('ale-uds-v1 issuer composition pins source/consent and passes profile', () => {
+  const { root, input } = fixture();
+  try {
+    const staged = stageHermesAuthorization({ ...input, operationAuthority: 'ale-uds-v1',
+      consentDecidedAt: new Date(Date.now() - 1000).toISOString() },
+      { outputDir: join(root, 'ale') });
+    assert.equal(staged.daily.operationAuthority, 'ale-uds-v1');
+    assert.equal(staged.daily.expectedSourceId, staged.tick.allowedSourceId);
+    assert.ok(Number.isFinite(Date.parse(staged.daily.consentDecidedAt)));
+    assert.equal(staged.tick.allowedSourceId, staged.daily.expectedSourceId);
+    validateProfile(staged.tick, staged.daily);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 
