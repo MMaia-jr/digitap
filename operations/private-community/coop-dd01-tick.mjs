@@ -1,3 +1,4 @@
+import { observationReporter } from './ale-observation-reporter.mjs';
 import { StateStore } from '../connect-01/ale-001/formation-state.mjs';
 import { validateProfile, authorizedClient } from './ale-uds.mjs';
 import { appendFileSync, chmodSync, closeSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
@@ -282,7 +283,6 @@ const base = {
 
 // Sidecar in the existing result directory. Progress never replaces the
 // terminal receipt, and an observation failure cannot stop execution.
-let observationSequence = 0;
 let observationSource = null;
 const progress = (stage, source = null) => {
   try {
@@ -376,24 +376,14 @@ const client = {
 };
 
 // Opt-in only. Bound the telemetry request; failure cannot stop work.
+const reportObservation = observationReporter(
+  (event, source) => hermes.reportObservation(event,source,daily.mandateId), source =>
+    config.remoteObservability === true && !!source && !revoked &&
+    !(config.revokeFile && existsSync(config.revokeFile)) &&
+    Date.parse(daily.expiresAt)-Date.now() >= 5000);
 const report = (phase, source) => {
-  if (config.remoteObservability !== true || !source || revoked ||
-      (config.revokeFile && existsSync(config.revokeFile)) ||
-      !Number.isFinite(Date.parse(daily.expiresAt)) || Date.parse(daily.expiresAt)-Date.now() < 5000) return;
-  if (observationSource !== source) { observationSource = source; observationSequence = 0; }
-  try {
-    const send = stage => {
-      const result = hermes.reportObservation({
-        attempt:attemptId,sequence:observationSequence+1,phase:stage
-      },source,daily.mandateId);
-      if (result?.status !== 'REPORTED') return false;
-      observationSequence++;
-      return true;
-    };
-    if (observationSequence === 0 && phase !== 'RECEIVED' && !send('RECEIVED')) return;
-    send(phase);
-  }
-  catch { /* The result path remains independent of telemetry. */ }
+  observationSource = source;
+  reportObservation(phase, source);
 };
 const prepare = async (receipt, intent) => {
   progress('DEMAND_RECEIVED', intent.source);
