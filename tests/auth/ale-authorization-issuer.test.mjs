@@ -166,3 +166,52 @@ test('issuer rejects missing evidence, exhausted budget and expiry shorter than 
     finally { rmSync(root, { recursive: true, force: true }); }
   }
 });
+
+test('reissue cannot increase the existing ceiling or extend the budget', () => {
+  const { root, input } = fixture();
+  const outputDir = join(root, 'staged');
+  try {
+    stageHermesAuthorization(input, { outputDir });
+    const path = join(outputDir, 'budget.json');
+    const before = readFileSync(path, 'utf8');
+    for (const delta of [{ limit: 3, remaining: 3 },
+      { expiresAt: new Date(Date.parse(input.budget.expiresAt) + 1000).toISOString() }]) {
+      assert.throws(() => stageHermesAuthorization({
+        ...input, budget: { ...input.budget, ...delta }
+      }, { outputDir }), /BUDGET_REISSUE_SCOPE/);
+      assert.equal(readFileSync(path, 'utf8'), before);
+    }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('issuer holds on competing economic reservation or interrupted publication', async () => {
+  const { StateStore } = await import('../../operations/connect-01/ale-001/formation-state.mjs');
+  const { root, input } = fixture();
+  const outputDir = join(root, 'staged');
+  try {
+    const store = new StateStore(join((await import('node:fs')).realpathSync(root), 'staged'));
+    const release = store.lock('economic.lock');
+    try {
+      assert.throws(() => stageHermesAuthorization(input, { outputDir }), /BUSY|LOCK/);
+    } finally { release(); }
+    writeFileSync(join(outputDir, 'publishing.json'), '{}', { mode: 0o600 });
+    assert.throws(() => stageHermesAuthorization(input, { outputDir }), /PUBLICATION_UNCERTAIN/);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('tick and issuer share one reservation lock and stop on mixed generation', async () => {
+  const { claimPreparationBudget } = await import('../../operations/private-community/coop-dd01-tick.mjs');
+  const { StateStore } = await import('../../operations/connect-01/ale-001/formation-state.mjs');
+  const { root, input } = fixture();
+  const dir = join((await import('node:fs')).realpathSync(root), 'staged');
+  try {
+    const { daily, tick } = stageHermesAuthorization(input, { outputDir: dir });
+    const release = new StateStore(dir).lock('economic.lock');
+    try {
+      assert.throws(() => claimPreparationBudget(tick, daily, input.requestId), /BUSY/);
+    } finally { release(); }
+    writeFileSync(join(dir, 'publishing.json'), '{}', { mode: 0o600 });
+    assert.throws(() => claimPreparationBudget(tick, daily, input.requestId), /PUBLICATION_UNCERTAIN/);
+    assert.equal(existsSync(join(dir, 'slots')), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
