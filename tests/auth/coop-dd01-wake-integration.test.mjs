@@ -373,3 +373,28 @@ test('arrival card survives a fresh tick process without command budget or GitHu
       authority: 'synthetic HTTP fixture', result: 'recoverable arrival card, not collective DD-01' }));
   } finally { stubProcess.kill(); rmSync(root, { recursive: true, force: true }); }
 });
+
+test('DD-01 tick wires observation reporter even with telemetry disabled', { timeout: 30000 }, async () => {
+  const root = privateDir('dd01-reporter-');
+  const expiresAt = new Date(Date.now() + 60000).toISOString();
+  const { stubProcess, origin } = await startStub(expiresAt);
+  try {
+    await postAdmin(origin, '/__admin/tasks', { clear: true });
+    await postAdmin(origin, '/__admin/tasks', { source: first });
+    await postAdmin(origin, '/__admin/uncertain-confirm', { source: first });
+    writeDaily(root, expiresAt);
+    const configPath = join(root, 'tick.json'), resultFile = join(root, 'result.json');
+    writeTick(configPath, { dailyDispatchPath: join(root, 'daily-dispatch.json'),
+      clientOrigin: origin, workdir: join(root, 'client'),
+      resultFile, logFile: join(root, 'ticks.jsonl') });
+    const run = runTick(configPath);
+    assert.equal(run.status, 0, run.stderr || String(run.error ?? ''));
+    assert.equal(readJson(resultFile).status, 'AWAITING_CONTRIBUTION_RECEIPT');
+    const claim = new StateStore(join(root, 'journal')).read().nativeCooperation[first].claims.contributor;
+    assert.ok(claim.observedEntryId);
+    assert.equal(claim.writeUncertain, true);
+    const stats = await stubStats(origin);
+    assert.equal(stats.counts.contribute[first], 1);
+    assert.equal(stats.entries.length, 1);
+  } finally { stubProcess.kill(); rmSync(root, { recursive: true, force: true }); }
+});
