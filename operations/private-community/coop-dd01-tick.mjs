@@ -280,13 +280,16 @@ const base = {
   revoked,
 };
 
-// Progress is written to the existing result file, never interpreted as
-// a terminal result or a remote acknowledgement. No command/credential data.
+// Sidecar in the existing result directory. Progress never replaces the
+// terminal receipt, and an observation failure cannot stop execution.
 const progress = (stage, source = null) => {
-  writeAtomic(config.resultFile, { status: 'TICK_PROGRESS', stage, source, attemptId,
-    observedAt: new Date().toISOString(), tickPid: process.pid, tickPpid: process.ppid,
-    supervisorPid, activityId: daily.activityId, participantId: daily.participantId,
-    mandateId: daily.mandateId });
+  try {
+    if (!isAbsolute(config.resultFile)) return;
+    writeAtomic(config.resultFile + '.progress', { status: 'TICK_PROGRESS', stage, source, attemptId,
+      observedAt: new Date().toISOString(), tickPid: process.pid, tickPpid: process.ppid,
+      supervisorPid, activityId: daily.activityId, participantId: daily.participantId,
+      mandateId: daily.mandateId });
+  } catch { /* Best-effort telemetry; terminal persistence remains mandatory. */ }
 };
 progress('TICK_ENTERED');
 
