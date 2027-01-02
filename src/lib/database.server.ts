@@ -107,7 +107,7 @@ export const withCooperationTransaction:Transaction=async operation=>{
  }
  let discard=false;
  try{
-  await client.query('begin');await client.query("set local statement_timeout='5s'");await client.query("set local lock_timeout='3s'");
+  await client.query('begin');await client.query("set local statement_timeout='30s'");await client.query("set local lock_timeout='5s'");
   const {rows:[role]}=await client.query<{
    session_user:string;current_user:string;rolsuper:boolean;rolbypassrls:boolean;
   }>(`select session_user,current_user,r.rolsuper,r.rolbypassrls
