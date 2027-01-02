@@ -352,7 +352,10 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
     payload, source = config['payload'], config.get('source')
     action = payload.get('action')
     existing_only = config.get('existingSessionOnly') is True
-    if existing_only and (action != 'recover' or not UUID.fullmatch(config.get('mandateId') or '')):
+    telemetry = action in ('aleObserve', 'aleReport')
+    if existing_only and (action not in ('recover', 'aleObserve') or not UUID.fullmatch(config.get('mandateId') or '')):
+        fail('ACTION_DENIED', stage='validate')
+    if telemetry and (not source or not UUID.fullmatch(config.get('mandateId') or '')):
         fail('ACTION_DENIED', stage='validate')
     authority = action in ('aleList', 'aleReserve', 'aleCheck', 'pngList', 'pngReserve',
                            'pngFetch', 'pngFinish', 'pngRecover')
@@ -360,7 +363,7 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
                       (action in ('aleList', 'pngList')) != (source is None) or
                       not UUID.fullmatch(config.get('mandateId') or '')):
         fail('ACTION_DENIED', stage='validate')
-    if not authority and action not in ('request', 'contribute', 'confirm', 'read', 'list', 'recover'):
+    if not authority and not telemetry and action not in ('request', 'contribute', 'confirm', 'read', 'list', 'recover'):
         fail('ACTION_DENIED', stage='validate')
     if action in ('contribute', 'confirm', 'read', 'recover') and not source:
         fail('ACTION_DENIED', stage='validate')
@@ -410,7 +413,7 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
             fail('STATE_SCOPE_MISMATCH', stage='validate')
         works = None
     previously_done = state['stage'] == 'done' and works is None
-    if existing_only and (state.get('stage') != 'claimed' or works is None or
+    if (existing_only or telemetry) and (state.get('stage') != 'claimed' or works is None or
                           state.get('mandate_id') != config['mandateId'] or
                           not re.fullmatch(r'[a-f0-9]{64}', state.get('remembered_cookie_sha256') or '')):
         fail('SESSION_UNAVAILABLE', stage='session')
@@ -453,6 +456,16 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
                 not isinstance(state.get('mandate_id'), str) or \
                 not UUID.fullmatch(state['mandate_id']):
             fail('ORIGINATING_SESSION_CHANGED', stage='session')
+    if telemetry:
+        # Telemetry uses only existing originating custody; never admission,
+        # renewal, task creation, contribution or inference.
+        code, body = client.call('/api/beta/codex', payload, True, source)
+        if code != 200 or not isinstance(body, dict) or not isinstance(body.get('result'), dict):
+            fail('OBSERVATION_UNAVAILABLE', stage='observation')
+        result = body['result']
+        if result.get('mandateId') != config['mandateId'] or result.get('source') != source:
+            fail('OBSERVATION_SCOPE_MISMATCH', stage='observation')
+        return result
     if existing_only:
         # Read existing server receipt under the exact remembered session.
         # No admission, claim, renew, write or list-driven reconfiguration.
