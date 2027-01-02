@@ -1,12 +1,9 @@
-export function journalResultSource(result, journal, observationSource = null) {
+export function journalResultSource(result, journal, _observationSource = null) {
   if (result.status !== 'RESULT_RECORDED') return result;
-  const journalValidated = journal?.dailyDispatch?.active?.source ??
-    Object.keys(journal?.nativeCooperation ?? {}).find(source =>
-      journal.nativeCooperation[source]?.claims?.contributor) ??
-    null;
-  if (result.source && journalValidated && result.source !== journalValidated) {
+  if (!result.source) return result;
+  const completed = journal?.dailyDispatch?.completed?.[result.source];
+  if (completed && result.contribution && completed !== result.contribution) {
     throw Error('SOURCE_DIVERGENCE');
   }
-  const journalSource = result.source ?? journalValidated ?? observationSource;
-  return { ...result, source: journalSource };
+  return result;
 }

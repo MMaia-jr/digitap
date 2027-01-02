@@ -361,7 +361,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
         [selected.source]: selected.attemptId ?? selected.orchestrationAttemptId ?? attemptId },
       active: null } }, 'DAILY_TASK_COMPLETED');
   } finally { release(); }
-  return result;
+  return { ...result, source: selected.source, entryId: result.entryId ?? result.contribution ?? null };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

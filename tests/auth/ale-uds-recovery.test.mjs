@@ -52,6 +52,17 @@ test('tick propagates the Journal source and rejects divergent result source', a
 });
 
 
+test('tick keeps the explicit source and never infers a historical one', async () => {
+  const a='11111111-1111-4111-8111-111111111111';
+  const b='55555555-5555-4555-8555-555555555555';
+  const journal={dailyDispatch:{completed:{[a]:'entry-a',[b]:'entry-b'}}};
+  const result=journalResultSource({status:'RESULT_RECORDED',source:b,contribution:'entry-b'}, journal);
+  assert.equal(result.source,b);
+  assert.throws(() => journalResultSource({status:'RESULT_RECORDED',source:a,contribution:'entry-b'}, journal), /SOURCE_DIVERGENCE/);
+  assert.equal(journalResultSource({status:'RESULT_RECORDED',contribution:'entry-b'}, journal).source, undefined);
+});
+
+
 test('revoked source cannot recover or write via active grant list',async t=>{
   const f=fixture(t);await f.step();f.revoke();
   assert.equal((await f.step({recoveryOnly:true})).status,'TASK_NOT_ELIGIBLE');
