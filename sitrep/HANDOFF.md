@@ -1343,3 +1343,7 @@ Backup identificado pelo recibo histórico de 25/12, volume cifrado, beta18-back
 PR #50 lida, último encaminhamento mantém TxAI 01 na coordenação Beta e TxAI 02 no readback independente. Issue #16 indisponível por DNS. Nenhuma recuperação nativa, ativação cognitiva, persistência ou aceite da demanda comprovados nesta rodada.
 
 Localização física confirmada por metadados: `~/projects/digitap-local-evidence/mctc-retomada-c2003dce/backup-beta-minimo/custodia-beta.sparsebundle`, diretório privado 0700. O procedimento existente `restore-resume.py` aponta para `beta18-backup`, a geração anterior. Para o snapshot de 25/12, conferir o índice da geração `beta18-backup-20261225` sob custódia autorizada antes de usar qualquer procedimento. O volume não foi montado e a chave não foi solicitada.
+
+### Delta focal GPT fbe20863
+
+GitHub compare confirma três commits sobre d109cddd e apenas dois arquivos. Recuperados os patches publicados de 3c254eb9, 3c6d64f0 e fbe20863, com aplicação limpa e diff-check. O tick passa attemptId ao reporter; as regressões preservam o teste do processo e a recuperação restrita ao recibo. Mantidos os PASS prévios do GPT e da qualificação PostgreSQL, sem repetir. A inspeção atual da Vercel falhou por DNS e o 404 segue INCONCLUSIVE. O portão humano imediato continua limitado à admissão do tratamento do backup canônico na custódia e no destino descartável previamente especificados, caso a autorização não esteja vigente. Após prova de recuperação e pré-voo, preparar separadamente a decisão de implantação com artefato exato e rollback.

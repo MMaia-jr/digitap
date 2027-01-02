@@ -377,7 +377,7 @@ const client = {
 
 // Opt-in only. Bound the telemetry request; failure cannot stop work.
 const reportObservation = observationReporter(
-  (event, source) => hermes.reportObservation(event,source,daily.mandateId), source =>
+  (event, source) => hermes.reportObservation(event,source,daily.mandateId), attemptId, source =>
     config.remoteObservability === true && !!source && !revoked &&
     !(config.revokeFile && existsSync(config.revokeFile)) &&
     Date.parse(daily.expiresAt)-Date.now() >= 5000);
