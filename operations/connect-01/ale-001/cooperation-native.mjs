@@ -154,6 +154,71 @@ export function dailyParticipant(grant){
     agent:grant.agent,mandateId:grant.mandateId};
 }
 
+const wakePrefix='DIGITAP_WAKE_RECEIPT_V1 ';
+const wakeFields=['activityId','sourceId','recipientId','receiptId','intent','generation','signalKey','commentId'];
+function wakeCorrelation(value){
+  need(value&&['activityId','sourceId','recipientId','receiptId'].every(k=>uuid.test(value[k]??''))&&
+    /^[a-z-]{1,64}$/.test(value.intent??'')&&Number.isSafeInteger(value.generation)&&value.generation>0&&
+    Number.isSafeInteger(value.commentId)&&value.commentId>0&&
+    value.signalKey===digest([value.activityId,value.sourceId,value.recipientId,value.intent,value.generation]),
+    'WAKE_CORRELATION_SCOPE');
+  return Object.fromEntries(wakeFields.map(k=>[k,value[k]]));
+}
+
+/** Optional correlation on the real result, never a second contribution.
+ * The receiving dispatcher supplies the authenticated read and its own attempt.
+ */
+export function nativeWakeResult(delivery,signal,receipt,intent,attemptId,now=Date.now()){
+  const scope=wakeCorrelation(signal);
+  const actor=dailyParticipant(receipt);
+  need(scope.recipientId===actor.subject&&scope.sourceId===intent.source&&
+    scope.activityId===receipt.activityId&&receipt.request?.id===intent.source&&
+    actor.mandateId===intent.mandateId&&uuid.test(attemptId??'')&&
+    Number.isFinite(now),'WAKE_RECIPIENT_SCOPE');
+  need(typeof delivery?.text==='string'&&!delivery.text.includes(wakePrefix),'WAKE_RESULT_INVALID');
+  const line=wakePrefix+JSON.stringify({...scope,attemptId,observedAt:new Date(now).toISOString()});
+  const text=delivery.text.trim()+'\n\n'+line;
+  need(text.length<=3800,'WAKE_RESULT_TOO_LONG');
+  return {...delivery,text};
+}
+
+/** Read-only verifier for the existing authenticated recover response.
+ * A recovered real result is evidence of receipt, not live process presence.
+ * The observer and recipient are pinned by the operator, not by result text.
+ */
+export function nativeWakeReader({recover,observer,recipient}){
+  need(typeof recover==='function'&&uuid.test(observer?.mandateId??'')&&
+    typeof observer.agent==='string'&&uuid.test(recipient?.mandateId??'')&&
+    typeof recipient.agent==='string'&&uuid.test(recipient?.participantId??''),
+    'WAKE_READER_SCOPE');
+  return async expected=>{
+    const scope=wakeCorrelation(expected);
+    need(scope.recipientId===recipient.participantId,'WAKE_RECIPIENT_SCOPE');
+    const pair=await recover(scope.sourceId,observer.mandateId);
+    need(pair?.status==='RECOVERED'&&pair.accepted===true&&pair.provenance==='SERVER_AGENT'&&
+      pair.serverAgent===observer.agent&&pair.agent===observer.agent&&
+      pair.mandateId===observer.mandateId&&Array.isArray(pair.entries),'WAKE_READER_AUTHORITY');
+    const matches=pair.entries.filter(row=>row?.id!==scope.sourceId&&uuid.test(row?.id??'')&&
+      row.source===scope.sourceId&&row.activityId===scope.activityId&&
+      row.mandateId===recipient.mandateId&&row.author===recipient.agent&&
+      row.participant?.id===recipient.participantId&&row.participant?.client===recipient.agent&&
+      ['responder','cooperar'].includes(row.purpose));
+    if(!matches.length)return null;
+    need(matches.length===1,'WAKE_RESULT_AMBIGUOUS');
+    const lines=typeof matches[0].text==='string'?matches[0].text.split('\n'):[];
+    const marked=lines.filter(line=>line.startsWith(wakePrefix));
+    if(!marked.length)return null;
+    need(marked.length===1&&lines.at(-1)===marked[0],'WAKE_RESULT_INVALID');
+    let proof;
+    try{proof=JSON.parse(marked[0].slice(wakePrefix.length));}catch{throw Error('WAKE_RESULT_INVALID');}
+    need(proof&&Object.keys(proof).length===wakeFields.length+2&&
+      wakeFields.every(k=>proof[k]===scope[k])&&uuid.test(proof.attemptId??'')&&
+      typeof proof.observedAt==='string'&&Number.isFinite(Date.parse(proof.observedAt)),
+      'WAKE_RESULT_INVALID');
+    return proof;
+  };
+}
+
 // The caller retains its cookie and supplies its own daily HTTP transport.
 // The third argument pins the mandate on the server, including on writes.
 export function dailyCooperationPort({operate,prepare,clock=Date.now}){
@@ -283,3 +348,4 @@ export function nativeCooperationPort({origin,participant,credential,start,looku
   }
   return {read,start,lookup};
 }
+
