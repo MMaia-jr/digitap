@@ -104,7 +104,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     const {rows:[mandate]}=await db.query<{id:string;group_id:string;activity_id:string;
       project_id:string;agent:string;purpose:string;expires_at:Date;participant:unknown}>(`
       select s.*,case when $1 then digitap_beta.daily_participant(null) end as participant
-      from digitap_beta.daily_scope() s`,[Boolean(ale)||Boolean(observation)||listing||operation?.action==='read']);
+      from digitap_beta.daily_scope() s`,[Boolean(ale)||Boolean(aleAttempt)||Boolean(observation)||listing||operation?.action==='read']);
     if (!mandate) throw dailyDenied('scope');
     if (mandate.group_id !== scope.groupId) throw dailyDenied('group');
     if (mandate.activity_id !== scope.activityId) throw dailyDenied('activity');
@@ -227,13 +227,14 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       if(!same)throw new ActivityError(409,'Esta solicitação já recebeu outra contribuição.');
       return {entryId:prior.id,repeated:true};
     }
-    if(aleAttempt&&mandate.agent!=='declarado')throw denied();
+    if(aleAttempt&&(mandate.agent!=='declarado'||mandate.purpose!=='responder'))throw denied();
     if(mandate.agent==='declarado'&&process.env.DIGITAP_ALE_LOCAL_RESPONSE==='enabled'){
       const {rows:[decision]}=await db.query<{valid:boolean}>(`select (revoked_at is null
         and expires_at>clock_timestamp() and attempt_id=$5::uuid
-        and source_sha=$3 and base_commit=$4 and executor='llama-uds') as valid from digitap_beta.ale_local_response
+        and source_sha=$3 and base_commit=$4 and (executor='llama-uds' or executor like 'response:%')
+        and participant_id::text=$6) as valid from digitap_beta.ale_local_response
         where mandate_id=$1 and source_id=$2`,[mandate.id,source.id,
-          createHash('sha256').update(source.text).digest('hex'),operation.commit,aleAttempt??null]);
+          createHash('sha256').update(source.text).digest('hex'),operation.commit,aleAttempt??null,(mandate.participant as {id?:string}|null)?.id??null]);
       if((aleAttempt&&!decision)||(decision&&!decision.valid))throw denied();
     }
     const {rows:[entry]}=await db.query<{id:string}>(`insert into public.comentarios_grupo_privado

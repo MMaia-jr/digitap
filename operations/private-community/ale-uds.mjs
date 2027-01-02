@@ -30,7 +30,7 @@ export function validateProfile(config, daily) {
 export function authorizedClient(client,daily,executor = 'llama-uds') {
   const grants = new Map();
   async function call(payload, source) {
-    const r = await client.authority({...payload,commit:daily.commit},source,daily.mandateId);
+    const r = await client.authority({...payload,commit:daily.commit,...(executor==='llama-uds'?{}:{executor})},source,daily.mandateId);
     need(r?.executor === executor && r.participant?.id === daily.participantId &&
       ['agent','purpose','mandateId','projectId','groupId','activityId'].every(k=>r[k]===daily[k]) &&
       Date.parse(r.expiresAt) === Date.parse(daily.expiresAt) && Date.parse(r.expiresAt)>Date.now());

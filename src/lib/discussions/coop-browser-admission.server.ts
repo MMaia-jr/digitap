@@ -1,4 +1,4 @@
-import {answerCommand} from './ale-response';
+import {answerCommand, isResponseExecutor} from './ale-response';
 import 'server-only';
 import { createHash, createHmac, randomBytes, randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
@@ -687,7 +687,7 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
 
 // An explicit owner decision for one local answer. No tools, file edits or merge.
 export async function localAnswers(decision?: {
-  action:'authorize'|'revoke'; mandate:string; source:string; hash:string; commit:string;
+  action:'authorize'|'revoke'; mandate:string; source:string; hash:string; commit:string; executor?:string;
 }) {
   const scope=browserAdmissionScope();
   if(!scope || process.env.DIGITAP_ALE_LOCAL_RESPONSE!=='enabled')throw unavailable();
@@ -704,9 +704,10 @@ export async function localAnswers(decision?: {
       return [];
     }
     const {rows}=await sql.query<{mandate:string;participant:string;source:string;body:string;
-      expires:Date;approved:boolean;reserved:boolean;revoked:boolean;answered:boolean;commit:string|null}>(`
+      expires:Date;executor:string|null;declaration:Declaration;approved:boolean;reserved:boolean;revoked:boolean;answered:boolean;commit:string|null}>(`
       select r.mandate_id as mandate,r.participant_id as participant,c.id as source,c.texto as body,
         least(m.expira_em,r.decided_at+interval '24 hours') as expires,
+        g.executor,r.declaration,
         g.id is not null as approved,g.attempt_id is not null as reserved,g.revoked_at is not null as revoked,
         g.base_commit as commit,exists(select 1 from public.comentarios_grupo_privado a
           where a.coop_source_id=c.id and a.mandato_codex_id=r.mandate_id) as answered
@@ -716,7 +717,7 @@ export async function localAnswers(decision?: {
       left join digitap_beta.ale_local_response g on g.source_id=c.id
       where r.group_id=$1 and r.activity_id=$2 and r.agent='declarado' and r.status='approved'
         and r.claimed_at is not null and r.participant_id is not null and r.approved_minutes=1440
-        and r.declaration->>'provider'='llama-uds' and r.declaration->>'model'='qwen2.5-coder-3b'
+        and r.declaration is not null
         and m.finalidade='responder' and m.grupo_id=r.group_id and v.revogado_em is null
         and m.revogado_em is null and least(m.expira_em,r.decided_at+interval '24 hours')>clock_timestamp()
         and c.tipo='comentario' and c.criado_em>=r.decided_at and c.coop_source_id is null and c.mandato_codex_id is distinct from m.id
@@ -724,12 +725,15 @@ export async function localAnswers(decision?: {
       order by c.criado_em,c.id for share of r,m,v,c`,[scope.groupId,scope.activityId]);
     if(!decision)return rows.map(row=>({...row,hash:digest(row.body)}));
     const row=rows.find(x=>x.source===decision.source&&x.mandate===decision.mandate);
-    if(decision.action!=='authorize'||!row||row.approved||row.answered||digest(row.body)!==decision.hash||
+    const executor=decision.executor;
+    if(decision.action!=='authorize'||!row||!isResponseExecutor(executor)||
+       (executor==='llama-uds'&&(row.declaration.provider!=='llama-uds'||row.declaration.model!=='qwen2.5-coder-3b'))||
+       row.approved||row.answered||digest(row.body)!==decision.hash||
        !/^[a-f0-9]{40}$/.test(decision.commit))throw conflict();
     await sql.query(`insert into digitap_beta.ale_local_response
       (mandate_id,participant_id,source_id,activity_id,group_id,owner_id,source_sha,base_commit,executor,expires_at)
-      values($1,$2,$3,$4,$5,$6,$7,$8,'llama-uds',$9)`,
-      [row.mandate,row.participant,row.source,scope.activityId,scope.groupId,actor,decision.hash,decision.commit,row.expires]);
+      values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [row.mandate,row.participant,row.source,scope.activityId,scope.groupId,actor,decision.hash,decision.commit,executor,row.expires]);
     return [];
   });
 }
