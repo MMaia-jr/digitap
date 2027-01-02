@@ -52,6 +52,58 @@ class TestALE(unittest.TestCase):
                               dispatchDir=str(self.root), budgetFile=self.config['budgetFile'],
                               requestId=self.reply['tasks'][1]['id']))
 
+    def _uds(self, executor, grant_executor):
+        tick = dict(self.config['tickConfigPath'] and json.loads((self.root/'tick.json').read_text()))
+        tick.update(executorKind='LocalUDS', responseExecutor=executor,
+                    declaration=dict(provider='llama-uds', model='qwen2.5-coder-3b',
+                                    version='1', environment='Mac'))
+        self.put('tick.json', tick)
+        self.grant['operationAuthority'] = 'ale-uds-v1'
+        self.grant['externalInferenceAuthorized'] = True
+        identity = dict(agent='declarado', purpose='responder', origin=ale.ORIGIN,
+                        declaration=tick['declaration'])
+        state = dict(stage='claimed', version=2, mandate_id=self.grant['mandateId'],
+                    works={}, remembered_cookie_sha256=hashlib.sha256(b'a'*64).hexdigest(),
+                    pending_cookie_sha256='c'*64,
+                    fingerprint=hashlib.sha256(json.dumps(identity, sort_keys=True, ensure_ascii=False).encode()).hexdigest())
+        self.put('state.json', state)
+        self.put('daily-dispatch.json', self.grant)
+        self.reply = dict(self.grant, participant=dict(id='local'), executor=grant_executor,
+                          tasks=[dict(id=str(ale.daily.uuid.uuid4()), grantId=str(ale.daily.uuid.uuid4()))])
+        calls = []
+        def call(path, payload, daily):
+            calls.append(payload)
+            return 200, dict(result=self.reply)
+        return lambda ctx: SimpleNamespace(call=call, jar=[SimpleNamespace(
+            name='__Host-digitap-coop-remember', domain='beta-homolog.digitap.com.br', value='a'*64)],
+            origin=ale.ORIGIN), calls
+
+    def test_uds_legacy_default_executor(self):
+        client, calls = self._uds(None, 'llama-uds')
+        tick = json.loads((self.root/'tick.json').read_text())
+        tick.pop('responseExecutor', None)
+        self.put('tick.json', tick)
+        result = ale.inspect(self.config, client)
+        self.assertEqual(result['status'], 'UDS_LIST_VERIFIED')
+        self.assertEqual(calls[0]['executor'], 'llama-uds')
+
+    def test_uds_named_response_executor(self):
+        client, calls = self._uds('response:hermes', 'response:hermes')
+        result = ale.inspect(self.config, client)
+        self.assertEqual(result['status'], 'UDS_LIST_VERIFIED')
+        self.assertEqual(calls[0]['executor'], 'response:hermes')
+
+    def test_uds_invalid_selector_before_http(self):
+        client, calls = self._uds('bad', 'bad')
+        with self.assertRaisesRegex(ValueError, 'EXECUTOR_SELECTOR'):
+            ale.inspect(self.config, client)
+        self.assertEqual(calls, [])
+
+    def test_uds_cross_response_grant_refused(self):
+        client, _ = self._uds('response:hermes', 'response:other')
+        with self.assertRaisesRegex(ValueError, 'UDS_GRANT'):
+            ale.inspect(self.config, client)
+
     def test_missing_authorized_source(self):
         self.reply['tasks'].pop()
         with self.assertRaisesRegex(ValueError, 'SOURCE_MISMATCH'):
