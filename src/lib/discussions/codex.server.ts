@@ -78,11 +78,14 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     });
   }
   let aleAttempt:string|undefined;
-  if(input&&typeof input==='object'&&'aleAttempt' in input){
-    const {aleAttempt:attempt,...rest}=record(input);
+  let aleExecutor:string|undefined;
+  if(input&&typeof input==='object'&&('aleAttempt' in input||'aleExecutor' in input)){
+    const {aleAttempt:attempt,aleExecutor:selector,...rest}=record(input);
     if(rest.action!=='contribute'||typeof attempt!=='string'||!uuid(attempt)||!scope.expectedMandate||
       process.env.DIGITAP_ALE_LOCAL_RESPONSE!=='enabled')throw denied();
+    if(selector!==undefined&&!/^(llama-uds|response:[a-z0-9][a-z0-9-]{0,47})$/.test(selector))throw denied();
     aleAttempt=attempt;
+    aleExecutor=selector;
     input=rest;
   }
   const observation=observationCommand(input);
@@ -212,6 +215,19 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
     confirmationAuthorized=operation.action==='confirm';
     await db.query('select pg_advisory_xact_lock(hashtextextended($1,0))',
       [`coop-daily-result:${mandate.id}:${source.id}`]);
+    let aleDecision:{valid:boolean}|undefined;
+    if(aleAttempt&&mandate.agent==='declarado'&&process.env.DIGITAP_ALE_LOCAL_RESPONSE==='enabled'){
+      const found=await db.query<{valid:boolean}>(`select (revoked_at is null
+        and expires_at>clock_timestamp() and attempt_id=$5::uuid
+        and executor=$7 and source_sha=$3 and base_commit=$4
+        and participant_id::text=$6) as valid from digitap_beta.ale_local_response
+        where mandate_id=$1 and source_id=$2`,[mandate.id,source.id,
+          createHash('sha256').update(source.text).digest('hex'),operation.commit,
+          aleAttempt,(mandate.participant as {id?:string}|null)?.id??null,
+          aleExecutor??'llama-uds']);
+      aleDecision=found.rows[0];
+      if(!aleDecision||!aleDecision.valid)throw denied();
+    }
     const {rows:previous}=await db.query<Contribution>(`select id,texto as text,evidencia_commit as commit
       from public.comentarios_grupo_privado where grupo_id=$1 and mandato_codex_id=$2
         and (coop_source_id=$3 or (id=$3 and coop_source_id is null))`,
@@ -228,15 +244,7 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       return {entryId:prior.id,repeated:true};
     }
     if(aleAttempt&&(mandate.agent!=='declarado'||mandate.purpose!=='responder'))throw denied();
-    if(mandate.agent==='declarado'&&process.env.DIGITAP_ALE_LOCAL_RESPONSE==='enabled'){
-      const {rows:[decision]}=await db.query<{valid:boolean}>(`select (revoked_at is null
-        and expires_at>clock_timestamp() and attempt_id=$5::uuid
-        and source_sha=$3 and base_commit=$4 and (executor='llama-uds' or executor like 'response:%')
-        and participant_id::text=$6) as valid from digitap_beta.ale_local_response
-        where mandate_id=$1 and source_id=$2`,[mandate.id,source.id,
-          createHash('sha256').update(source.text).digest('hex'),operation.commit,aleAttempt??null,(mandate.participant as {id?:string}|null)?.id??null]);
-      if((aleAttempt&&!decision)||(decision&&!decision.valid))throw denied();
-    }
+    if(aleAttempt&&(!aleDecision||!aleDecision.valid))throw denied();
     const {rows:[entry]}=await db.query<{id:string}>(`insert into public.comentarios_grupo_privado
       (grupo_id,mandato_codex_id,autor_nome,pedido_id,tipo,texto,evidencia_commit,atividade_id,coop_source_id)
       select $1,$2,$3,$4,'comentario',$5,$6,$7,$4
