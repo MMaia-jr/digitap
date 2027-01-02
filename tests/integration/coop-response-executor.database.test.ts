@@ -18,11 +18,11 @@ async function bootstrapEmptyFixture(db:Client) {
   if(!catalog.empty) return; // Explicitly prepared synthetic fixture is still supported.
   if(!catalog.pristine) throw Error('FIXTURE_NOT_EMPTY');
   const fixture=(name:string)=>readFileSync(new URL('../../operations/private-community/'+name,import.meta.url),'utf8');
-  await db.query(`do $bootstrap$ begin
+  await db.query(`do $$ begin
       if not exists(select 1 from pg_roles where rolname='anon') then create role anon; end if;
       if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated; end if;
       if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role; end if;
-      end $bootstrap$;
+      end $$;
       create schema auth;
       create table auth.users(id uuid primary key);
       create table public.sujeitos_publicadores(id uuid primary key);
