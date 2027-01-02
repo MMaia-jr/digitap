@@ -7,7 +7,7 @@ import { createAccessDependencies } from './lib/auth/supabase-access.server';
 import {workspaceLoginReturn} from './lib/auth/workspace-login-return';
 import { personStateForUser } from './lib/auth/person-access.server';
 import { dynamicBetaAdmissions, dynamicBetaParticipant, isBetaOwner } from './lib/beta-admissions/admission.server';
-import { codexPilotEnabled, codexPilotPath, cooperationMcpEnabled, gptDailyMcpEnabled, gptDailyMcpPath, gptDailyMetadataPath } from './lib/discussions/codex-config';
+import { codexPilotEnabled, codexPilotPath, cooperationMcpEnabled, gptDailyMcpEnabled, gptDailyMcpPath, gptDailyConsentPath, gptDailyMetadataPath } from './lib/discussions/codex-config';
 const participantId=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const unavailable=()=>NextResponse.json({message:'Serviço indisponível.'},{status:503,headers:noStore});
 const forbidden=()=>NextResponse.json({message:'Acesso indisponível.'},{status:403,headers:noStore});
@@ -44,10 +44,11 @@ export async function proxy(request:NextRequest){
      // This exact route authenticates an independent, scoped agent credential.
      return NextResponse.next({request,headers:noStore});
    }
-   if (path===gptDailyMcpPath || path===gptDailyMetadataPath) {
+   if (path===gptDailyMcpPath || path===gptDailyMetadataPath || path===gptDailyConsentPath) {
      if (!gptDailyMcpEnabled()) return new NextResponse(null,{status:404,headers:noStore});
      if ((path===gptDailyMcpPath && request.method==='POST') ||
-         (path===gptDailyMetadataPath && request.method==='GET')) return NextResponse.next({request,headers:noStore});
+         (path===gptDailyMetadataPath && request.method==='GET') ||
+         (path===gptDailyConsentPath && ['GET','POST'].includes(request.method))) return NextResponse.next({request,headers:noStore});
      return new NextResponse(null,{status:405,headers:noStore});
    }
    if(path==='/api/beta/coop-ingress' && cooperationMcpEnabled() &&

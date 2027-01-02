@@ -40,6 +40,7 @@ function closedBetaProductionEnabled() {
 
 
 export const gptDailyMcpPath = '/api/beta/codex/gpt-daily';
+export const gptDailyConsentPath = gptDailyMcpPath + '/consent';
 export const gptDailyMetadataPath = '/.well-known/oauth-protected-resource' + gptDailyMcpPath;
 
 export function gptDailyMcpEnabled() {

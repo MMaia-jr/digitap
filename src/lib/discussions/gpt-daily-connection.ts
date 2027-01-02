@@ -7,7 +7,7 @@ export type Connection = Readonly<{
   issuer: string; subject: string; audience: string; clientId: string; sessionId: string;
   expiresAt: string; scopes: readonly string[];
 }>;
-export type Identity = Readonly<Pick<Connection, 'issuer' | 'subject' | 'audience' | 'clientId' | 'sessionId'>>;
+export type Identity = Readonly<Pick<Connection, 'issuer' | 'subject' | 'audience' | 'clientId'>>;
 export type Pin = Readonly<{
   bindingId: string; requestId: string; participantId: string;
   projectId: string; groupId: string; activityId: string; mandateId: string;
@@ -47,7 +47,7 @@ export interface Ports {
   // client, expiration, consented scopes and applicable revocation.
   // Return null if any authentication/consent check fails. Never decode-only.
   verifyAuthorization(header: string): Promise<Connection | null>;
-  transaction<T>(fn: (tx: Transaction) => Promise<T>): Promise<T>;
+  transaction<T>(connection: Connection, fn: (tx: Transaction) => Promise<T>): Promise<T>;
 }
 export class ConnectionDenied extends Error {
   constructor() { super('COOP_CONNECTION_UNAVAILABLE'); }
@@ -60,7 +60,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-
 const samePin = (a: Pin, b: Pin) => ids.every(key => a[key] === b[key])
   && a.agent === b.agent && a.purpose === b.purpose && a.expiresAt === b.expiresAt;
 const sameIdentity = (a: Identity, b: Identity) => a.issuer === b.issuer && a.subject === b.subject
-  && a.audience === b.audience && a.clientId === b.clientId && a.sessionId === b.sessionId;
+  && a.audience === b.audience && a.clientId === b.clientId;
 const live = (value: string, now: () => number) => Date.parse(value) > now();
 function pinOf(g: Grant): Pin {
   const {bindingId,requestId,participantId,projectId,groupId,activityId,mandateId,agent,purpose,expiresAt}=g;
@@ -81,13 +81,16 @@ function allowedEndpoint(value: string) {
 export function createGptDailyConnection(ports: Ports, policy: Policy, now = Date.now) {
   check(allowedEndpoint(policy.issuer) && allowedEndpoint(policy.audience) && policy.clientId &&
     [policy.projectId,policy.groupId,policy.activityId].every(x=>uuid.test(x)) && policy.purpose);
-  async function authenticate(authorization: string): Promise<Identity & {expiresAt:string}> {
-    check(typeof authorization === 'string' && /^Bearer [^\s]+$/.test(authorization) && authorization.length <= 8192);
-    const c = await ports.verifyAuthorization(authorization);
+  function verified(c: Connection | null): asserts c is Connection {
     check(c && c.issuer === policy.issuer && c.audience === policy.audience && c.clientId === policy.clientId
       && typeof c.subject === 'string' && c.subject.length > 0 && c.subject.length <= 256
       && uuid.test(c.sessionId) && live(c.expiresAt, now) && c.scopes.includes(requiredScope));
-    return {issuer:c.issuer,subject:c.subject,audience:c.audience,clientId:c.clientId,sessionId:c.sessionId,expiresAt:c.expiresAt};
+  }
+  async function authenticate(authorization: string) {
+    check(typeof authorization === 'string' && /^Bearer [^\s]+$/.test(authorization) && authorization.length <= 8192);
+    const c = await ports.verifyAuthorization(authorization);
+    verified(c);
+    return c;
   }
   function permitted(g: Grant | null): asserts g is Grant {
     check(g && g.active && g.agent === 'GPT' && g.purpose === policy.purpose && live(g.expiresAt,now)
@@ -103,42 +106,48 @@ export function createGptDailyConnection(ports: Ports, policy: Policy, now = Dat
     check(samePin(current,association.pin));
     return association.pin;
   }
+  async function associateOrigin(connection: Connection, rememberedCookie: string, expectedMandate?: string) {
+    verified(connection);
+    check(/^[a-f0-9]{64}$/.test(rememberedCookie) &&
+      (expectedMandate === undefined || uuid.test(expectedMandate)));
+    const {issuer,subject,audience,clientId}=connection;
+    const identity = {issuer,subject,audience,clientId};
+    return ports.transaction(connection, async tx=>{
+      check(live(connection.expiresAt,now));
+      const g=await tx.proveOrigin(rememberedCookie);
+      permitted(g);
+      check(expectedMandate === undefined || g.mandateId===expectedMandate);
+      const pin=pinOf(g);
+      const prior=await tx.find(identity);
+      if(prior) {
+        check(sameIdentity(prior.identity,identity) && samePin(prior.pin,pin));
+      } else {
+        await tx.insertExact({identity,pin});
+      }
+      check(live(connection.expiresAt,now));
+      return {status:'ASSOCIATED' as const,mandateId:pin.mandateId,activityId:pin.activityId};
+    });
+  }
   return {
     async authorize(authorization:string) {
       const identity=await authenticate(authorization);
-      return ports.transaction(async tx=>{
+      return ports.transaction(identity, async tx=>{
         const pin=await resolve(tx,identity);
         return {agent:pin.agent,mandateId:pin.mandateId,requestId:pin.requestId,
           issuer:identity.issuer,subject:identity.subject,activityId:pin.activityId,expiresAt:pin.expiresAt};
       });
     },
-    // ONLY called by the origin-side, consented association flow. Never
-    // register as an MCP tool, accept cookie in MCP payload or expose a route
-    // before provider, CSRF, persistence and authorization are reviewed.
     async associate(authorization: string, rememberedCookie: string, expectedMandate: string) {
-      check(uuid.test(expectedMandate) && /^[a-f0-9]{64}$/.test(rememberedCookie));
-      const identity = await authenticate(authorization);
-      return ports.transaction(async tx=>{
-        check(live(identity.expiresAt,now));
-        const g=await tx.proveOrigin(rememberedCookie);
-        permitted(g);
-        check(g.mandateId===expectedMandate);
-        const pin=pinOf(g);
-        const prior=await tx.find(identity);
-        if(prior) {
-          check(sameIdentity(prior.identity,identity) && samePin(prior.pin,pin));
-        } else {
-          await tx.insertExact({identity,pin});
-        }
-        check(live(identity.expiresAt,now));
-        return {status:'ASSOCIATED' as const,mandateId:pin.mandateId,activityId:pin.activityId};
-      });
+      return associateOrigin(await authenticate(authorization),rememberedCookie,expectedMandate);
     },
+    // Only the server-side OAuth consent handler can call this with verified
+    // first-party session and provider authorization details.
+    associateOrigin,
     // Authenticated, exact pinned list only. No ingress, regrant, renewal,
     // writes to activity, token generation or fallback to a different pin.
     async list(authorization: string) {
       const identity=await authenticate(authorization);
-      return ports.transaction(async tx=>{
+      return ports.transaction(identity, async tx=>{
         const pin=await resolve(tx,identity);
         const result=await tx.list(pin);
         check(matchesListing(pin,result) && live(pin.expiresAt,now) && live(identity.expiresAt,now));

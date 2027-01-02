@@ -4,7 +4,6 @@ begin;
 create table digitap_beta.gpt_daily_connections (
   proof_sha256 text primary key check (proof_sha256 ~ '^[a-f0-9]{64}$'),
   subject uuid not null,
-  session_id uuid not null,
   binding_id uuid not null references public.vinculos_clientes_coop(id) on delete restrict,
   mandate_id uuid not null references public.mandatos_codex_grupo(id) on delete restrict,
   request_id uuid not null references digitap_beta.coop_browser_requests(id) on delete restrict,
@@ -55,7 +54,7 @@ begin
   if p_action in ('find','current','list') then
     select a.* into association from digitap_beta.gpt_daily_connections a
       where a.proof_sha256=capability_hash and a.subject=p_subject
-      and a.session_id=p_session and a.revoked_at is null for share;
+      and a.revoked_at is null for share;
     if not found then return null; end if;
     if p_action='find' then return association.pin; end if;
     if p_pin is distinct from association.pin then return null; end if;
@@ -89,14 +88,14 @@ begin
   if p_pin is distinct from pin then return null; end if;
   if p_action='bind' then
     insert into digitap_beta.gpt_daily_connections
-      (proof_sha256,subject,session_id,binding_id,mandate_id,request_id,pin)
-    values(capability_hash,p_subject,p_session,(pin->>'bindingId')::uuid,
+      (proof_sha256,subject,binding_id,mandate_id,request_id,pin)
+    values(capability_hash,p_subject,(pin->>'bindingId')::uuid,
       (pin->>'mandateId')::uuid,(pin->>'requestId')::uuid,pin)
     on conflict do nothing;
     -- Idempotent only for the same identity and exact original authority.
     return (select jsonb_build_object('associated',true)
       from digitap_beta.gpt_daily_connections a where a.proof_sha256=capability_hash
-      and a.subject=p_subject and a.session_id=p_session and a.pin=bridge.pin
+      and a.subject=p_subject and a.pin=bridge.pin
       and a.revoked_at is null);
   end if;
   if p_action='current' then return pin||jsonb_build_object('active',true); end if;

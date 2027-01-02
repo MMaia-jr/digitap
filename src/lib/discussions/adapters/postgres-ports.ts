@@ -14,20 +14,13 @@ export function postgresPorts(database:DbTransaction, verify:(header:string)=>Pr
   const key=Buffer.from(keyHex,'hex');
   function proof(identity:Identity){
     return createHmac('sha256',key).update(JSON.stringify([
-      'digitap-gpt-daily-connection-v1',identity.issuer,identity.subject,
-      identity.audience,identity.clientId,identity.sessionId
+      'digitap-gpt-daily-connection-v2',identity.issuer,identity.subject,
+      identity.audience,identity.clientId
     ])).digest('hex');
   }
-  // One instance per authenticated request (wiring below constructs it anew).
-  // No token, cookie or verifier state is reused between requests.
-  let verified:Connection|null=null;
   return {
-    async verifyAuthorization(header){
-      verified=await verify(header);
-      return verified;
-    },
-    async transaction<T>(fn:(tx:Transaction)=>Promise<T>):Promise<T>{
-      const identity=verified;
+    verifyAuthorization: verify,
+    async transaction<T>(identity: Connection, fn:(tx:Transaction)=>Promise<T>):Promise<T>{
       if(!identity||Date.parse(identity.expiresAt)<=Date.now())throw Error('COOP_CONNECTION_UNAVAILABLE');
       // Server-only: check all identity fields before using the capability.
       const {subject,sessionId}=identity;

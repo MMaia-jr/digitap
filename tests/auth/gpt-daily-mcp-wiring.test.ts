@@ -40,7 +40,7 @@ it('denies resource discovery and MCP by default, before provider or database se
   }
 });
 
-it('reuses a signed provider session for a new MCP instance and revalidates the original mandate', async () => {
+it('rotates the signed provider session without a new association and revalidates the original mandate', async () => {
   const pin: Pin = { bindingId: randomUUID(), requestId: randomUUID(), participantId: randomUUID(),
     projectId: randomUUID(), groupId: randomUUID(), activityId: randomUUID(), mandateId: randomUUID(),
     agent: 'GPT', purpose: 'cooperar', expiresAt: new Date(Date.now() + 120000).toISOString() };
@@ -48,6 +48,8 @@ it('reuses a signed provider session for a new MCP instance and revalidates the 
     groupId: pin.groupId, activityId: pin.activityId, purpose: pin.purpose };
   const user = randomUUID();
   const session = randomUUID();
+  const renewed = randomUUID();
+  const liveSessions = new Set<string>([session, renewed]);
   const task = { id: randomUUID(), text: 'Demanda sintética de Cuidar de Nós' };
   const {privateKey, publicKey} = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
   const kid = randomUUID();
@@ -85,7 +87,7 @@ it('reuses a signed provider session for a new MCP instance and revalidates the 
     async query<T extends Record<string, unknown>>(_sql: string, params: unknown[] = []) {
       const [action, proof, subject, sessionId, digest] = params;
       expect(subject).toBe(user);
-      expect(sessionId).toBe(session);
+      if (!liveSessions.has(String(sessionId))) return { rows: [{result:null} as unknown as T] };
       calls.push(String(action));
       const grant = { ...pin, active };
       let result: unknown = null;
@@ -115,14 +117,16 @@ it('reuses a signed provider session for a new MCP instance and revalidates the 
   expect(calls).toEqual([]);
   // Synthetic origin proof only. The application never accepts this value in an MCP call.
   await api().associate(bearer(), 'b'.repeat(64), pin.mandateId);
-  const response = await call(bearer());
+  liveSessions.delete(session);
+  expect((await call(bearer())).status).toBe(401);
+  const response = await call(bearer({session_id: renewed}));
   expect(response.status).toBe(200);
   const body = await mcpReply(response);
   expect(JSON.parse(body.result.content[0].text)).toMatchObject({mandateId:pin.mandateId,
     activityId:pin.activityId,tasks:[task]});
   expect(calls.filter(action=>action==='bind')).toHaveLength(1);
   active = false;
-  expect((await call(bearer())).status).toBe(401);
+  expect((await call(bearer({session_id: renewed}))).status).toBe(401);
   expect(calls.filter(action=>action==='list')).toHaveLength(1);
 });
 
