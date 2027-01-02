@@ -1,0 +1,64 @@
+--- a/backup-original-focal-20270102-dd01-v12-direct.py
++++ b/backup-original-focal-20270102-dd01-v12-direct.py
+@@ -89,3 +89 @@
+- if existing:
+-  mount=pl.Path(existing[0])
+-  if not mount.is_dir() or mount.stat().st_uid!=os.getuid():raise RuntimeError('custody-mount-owner-mismatch')
++ if existing:raise RuntimeError('existing-custody-mount-preserved')
+@@ -98,2 +96,2 @@
+- archive=mount/'beta-original-backup-20261230-daily-v11-direct'
+- if archive.exists() and not any(archive.iterdir()):archive.rmdir()
++ archive=mount/'beta-original-backup-20270102-dd01-v12-direct'
++ if archive.exists() or archive.is_symlink():raise RuntimeError('v12-generation-preserved')
+@@ -128,0 +127,3 @@
++ cutoff=query("select transaction_timestamp() at time zone 'UTC', pg_current_snapshot()::text")[0]
++ current_comments=int(query("select count(*) from public.comentarios_grupo_privado")[0][0])
++ if current_comments<130:raise RuntimeError('below-institutional-readback')
+@@ -192,0 +194,2 @@
++ if [x[2] for x in counts if x[:2]==['public','comentarios_grupo_privado']]!=[str(current_comments)]:raise RuntimeError('cutoff-count-mismatch')
++ checks.update(generation='dd01-v12',cutoff_utc=cutoff[0],cutoff_snapshot=cutoff[1])
+@@ -203,0 +207,2 @@
++ print('DD01_V12_INDEX',hashlib.file_digest((archive/'SHA256SUMS').open('rb'),'sha256').hexdigest(),
++       'dump',hashlib.file_digest(output.open('rb'),'sha256').hexdigest(),'cutoff_utc',cutoff[0],'comments',current_comments,flush=True)
+@@ -206 +211 @@
+- print('stop',stage,str(e) if isinstance(e,RuntimeError) else type(e).__name__,flush=True)
++ print('stop',stage,type(e).__name__,flush=True)
+--- a/restore-original-20270102-dd01-v12-readonly.py
++++ b/restore-original-20270102-dd01-v12-readonly.py
+@@ -59 +59 @@
+-assert code in (errno.EACCES,errno.EPERM),code
++if code not in (errno.EACCES,errno.EPERM):raise SystemExit(1)
+@@ -61,0 +62,3 @@
++ if os.environ.get('DD01_ISOLATION_ONLY')=='1':
++  print('NATIVE_ISOLATION_OK',flush=True)
++  raise SystemExit(0)
+@@ -69,2 +72,9 @@
+- archive=mount/'beta-original-backup-20261230-daily-v11-direct'
+- if not (archive/'SHA256SUMS').is_file():raise RuntimeError('backup-incomplete')
++ archive=mount/'beta-original-backup-20270102-dd01-v12-direct'
++ expected_index=os.environ.get('DD01_INDEX_SHA256','')
++ if not re.fullmatch('[0-9a-f]{64}',expected_index):raise RuntimeError('missing-external-index-digest')
++ if archive.is_symlink() or not archive.is_dir():raise RuntimeError('invalid-archive')
++ index=archive/'SHA256SUMS'
++ if index.is_symlink() or not index.is_file() or hashlib.file_digest(index.open('rb'),'sha256').hexdigest()!=expected_index:raise RuntimeError('index-mismatch')
++ required={'produto.dump','manifest.json','auth-identidades.tsv','auth-functions.sql'}
++ if {p.name for p in archive.iterdir()}!=required|{'SHA256SUMS'} or any(p.is_symlink() or not p.is_file() for p in archive.iterdir()):raise RuntimeError('archive-members-mismatch')
++ if len(index.read_text().splitlines())!=len(required) or {line.split('  ',1)[-1] for line in index.read_text().splitlines()}!=required:raise RuntimeError('index-members-mismatch')
+@@ -78,0 +89,2 @@
++ if manifest.get('generation')!='dd01-v12' or not manifest.get('cutoff_utc') or not manifest.get('cutoff_snapshot'):raise RuntimeError('cutoff-missing')
++ if hashlib.sha256(('\n'.join(manifest['ledger'])+'\n').encode()).hexdigest()!='26e08fff062857fa6d940b9454645c7695523c93948800a252c03bf1acc180b2':raise RuntimeError('unapproved-ledger')
+@@ -127,0 +140,2 @@
++ comments=[int(x[2]) for x in sizes if x[:2]==['public','comentarios_grupo_privado']]
++ if len(comments)!=1 or comments[0]<130:raise RuntimeError('uncovered-private-comments')
+@@ -143,0 +158,8 @@
++ stage='dd01-isolated-rehearsal'
++ plan=pl.Path(os.environ['DD01_OFFLINE_SQL'])
++ if not plan.is_absolute() or plan.is_symlink() or not plan.is_file():raise RuntimeError('missing-approved-offline-plan')
++ candidate_sql=plan.read_bytes()
++ if hashlib.sha256(candidate_sql).hexdigest()!='08df1d8a295a110b25bd94e65c1aca92af2aea5b277efc5cea15ca92824103c5':raise RuntimeError('offline-plan-digest')
++ if sql(candidate_sql.decode()).decode().strip()!='DD01_OFFLINE_CATALOG_REHEARSAL_OK':raise RuntimeError('offline-rehearsal-refused')
++ if sql('select count(*) from public.comentarios_grupo_privado;').decode().strip()!=str(comments[0]):raise RuntimeError('post-rollback-count')
++ print('DD01_OFFLINE_CATALOG_REHEARSAL_OK',flush=True)
+@@ -160 +182 @@
+-if succeeded:print('RESTORE_OK',len(ledger),'ledger',len(sizes),'tables',len(policies),'policies; offline cluster stopped; custody', 'detached' if mounted else 'existing mount retained')
++if succeeded:print('RESTORE_OK',expected_index,manifest['cutoff_utc'],comments[0],'comments',len(ledger),'ledger',len(sizes),'tables',len(policies),'policies; offline cluster stopped; custody', 'detached' if mounted else 'existing mount retained')

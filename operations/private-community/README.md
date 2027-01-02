@@ -243,3 +243,44 @@ python3.14 -B "$probe"
 Separar os efeitos. O script recusa montagem prévia, exige isolamento positivo antes da montagem somente leitura e confere SHA256SUMS, catálogo, contagens, ACL, RLS e políticas. Falha de isolamento ou chaveiro encerra o ensaio nesse executor. Falha de parada/desmontagem exige reconciliação presencial dos recursos exatos; nunca remover o original. O recibo #8234431922 vale para 30/12: 29 migrations até 20261228233904, 49 tabelas e 21 políticas. Conferir o hash de produto.dump com o recibo institucional além do índice interno. Há atividade posterior, portanto admitir só uma geração com cobertura reconciliada do catálogo e dados vigentes. O gerador v11 tem nome e ledger fixos; não o repetir sobre o original. Usar o procedimento focal de geração já existente, com nome novo exclusivo, ledger conferido em leitura autorizada, login temporário read-only com revogação verificada e ensaio separado. Preservar v11 e qualquer tentativa incerta.
 
 Recibo compartilhável: SHA da candidata, geração, hash confirmado, ponto de corte, ledger, contagens, RLS, ACL, isolamento, parada e desmontagem, sem identificadores pessoais ou dados. Na Vercel conferir primeiro o projeto Beta, alias e ID. Consultar os metadados v13 do ID (`meta.gitCommitSha` e `meta.gitDirty`) e a lista v7 do mesmo projeto com `rollbackCandidate=true`. Usar o campo individual `isRollbackCandidate`, e não apenas READY. Revalidar antes de qualquer alteração. Suspender o gate antes de reverter o app; se houver grants nomeados, preservar o ledger e não executar o rollback estrutural. Nunca substituir o ensaio de custódia pela fixture de Hermes.
+
+#### Corte DD-01 v12 · substitui o ponto de retorno, preserva a v11
+
+Leia PR #50, 8309056882. A geração de 30/12 tem 61 comentários; o readback institucional de 02/01 encontrou 130. **Não restaurar v11 para este lançamento.** As referências a v11 acima identificam apenas os procedimentos originários. Geração e ensaio em sessão institucional nativa do Mac original, independente da identidade do editor. A pasta, os scripts privados, o certificado de origem, o volume e o item institucional do Chaves ficam onde estão. O operador precisa de acesso legítimo preexistente ao conjunto; não usar a identidade de um colega. R$ 0, sem instalar dependências, mudar ACL, alterar a rede ou desativar isolamento.
+
+1. Consulte em leitura o projeto Beta canônico de 16/11 com `dd01-beta-catalog-preflight.sql` pelo acesso institucional já vigente. Confira identidade do projeto e ledger completo. Corte esperado: 29 versões até 20261228233904, SHA-256 do ledger com LF final `26e08fff062857fa6d940b9454645c7695523c93948800a252c03bf1acc180b2`, ao menos 130 comentários. O agregado é piso de recusa, não uma prova de igualdade. Se houver divergência, interrompa antes de conceder acesso temporário. Não use a aplicação nem a sessão de cooperação para copiar dados.
+2. A derivada v12 está preparada na pasta institucional privada. Para recuperar os mesmos bytes quando ausentes, valide os dois hashes originais do procedimento anterior e o restaurador somente leitura v11. Use a conferência de arquivo abaixo em shell privado, com diretório 0700, sem trace e sem histórico de segredos. Aplique o delta abaixo somente a cópias privadas dos helpers, nunca ao volume. Preserve qualquer geração ou script divergente.
+
+```sh
+set -eu
+umask 077
+repo=$(git rev-parse --show-toplevel)
+export DD01_OFFLINE_SQL="$repo/operations/private-community/dd01-beta-restore-preflight.sql"
+check_file() {
+  test -f "$2" && test ! -L "$2" && test "$(shasum -a 256 "$2" | awk '{print $1}')" = "$1"
+}
+cd "${CUSTODIA_BETA_DIR:?custódia institucional}"
+test "$(stat -f %u .)" = "$(id -u)" && test "$(stat -f %Lp .)" = 700 || exit 1
+b=backup-original-focal-20270102-dd01-v12-direct.py
+r=restore-original-20270102-dd01-v12-readonly.py
+check_file 223ce4e8856f26837f7c9185fada26b21cb8ca56a6e149937aed16c12468f069 backup-original-focal-20261230-daily-v11-direct.py || exit 1
+check_file c0292b8087925c8be21a7fb3a4e8c2d0bb129e09c8fa3ce98b3b803a558fcc81 restore-original-20261230-daily-v11-readonly.py || exit 1
+if [ ! -e "$b" ] && [ ! -L "$b" ] && [ ! -e "$r" ] && [ ! -L "$r" ]; then
+  (set -C; cat backup-original-focal-20261230-daily-v11-direct.py > "$b")
+  (set -C; cat restore-original-20261230-daily-v11-readonly.py > "$r")
+  git apply --no-index --unidiff-zero "$repo/operations/private-community/backup-beta-dd01-v12.patch"
+fi
+check_file 6835eab8c6151d959afc20f6de0586b35bf6b59b9cc92fff890f2cd07f656c1e "$b" || exit 1
+check_file ebe3a362788d1f38c3e0aabe51e36737e43acce2b864d1cc82f41b33fe994a82 "$r" || exit 1
+check_file 08df1d8a295a110b25bd94e65c1aca92af2aea5b277efc5cea15ca92824103c5 "$DD01_OFFLINE_SQL" || exit 1
+DD01_ISOLATION_ONLY=1 python3.14 -I -B "$r"
+```
+
+3. Exija `NATIVE_ISOLATION_OK`, espaço suficiente em disco privado cifrado e ausência de geração v12 anterior. Na janela institucional com escrita operacional suspensa ou ponto de corte reconciliado, execute `python3.14 -I -B "$b"` uma vez. O código mantém o guarda do projeto, conexão direta IPv6 com certificado verificado, emissão temporária read-only, duas sessões e pg_dump com snapshot do coordenador. Recusa volume montado e nome ocupado. Aceitar somente exit 0, BACKUP_OK, desmontagem e revogação com ausência do papel temporário. Registrar o digest de índice emitido no recibo institucional antes da restauração. Nunca registrar o segredo; o digest vincula bytes, não concede acesso. Falha parcial requer reconciliação na custódia original, sem apagar o snapshot ou reutilizar a tentativa.
+4. O restaurador usa PostgreSQL 17 sem TCP, socket privado, origem somente leitura, verificação do índice externo, hashes, ledger, todos os totais, identidades mínimas, catálogo, ACL e políticas. Use `DD01_INDEX_SHA256` do recibo anterior, sem recalculá-lo da cópia a ser testada. Execute `DD01_INDEX_SHA256="${DD01_INDEX_SHA256:?hash do recibo}" python3.14 -I -B "$r"` com o mesmo DD01_OFFLINE_SQL. Somente o banco temporário recebe o ensaio em transação com ROLLBACK. Exigir DD01_OFFLINE_CATALOG_REHEARSAL_OK, RESTORE_OK, parada e desmontagem. Se um erro ocorrer, manter diagnóstico em custódia privada. Esse ponto cobre o produto e projeção mínima de Auth, sem restaurar credenciais, blobs de Storage ou sessões.
+5. **Escopo SQL focal, sem db push.** No catálogo descrito por 8309056882, confirmar assinatura, grants de funções e papel cooperativo sem SUPERUSER, BYPASSRLS, INHERIT ou heranças inesperadas. O schema DD-01 de dezembro já presente não deve ser reaplicado. Ordem de revisão explícita:
+   - 20270101013000 cria a reserva local sobre mandato, fonte e daily_scope. É pré-requisito para o seletor.
+   - 20270102120000 modifica só a constraint do executor, sem reemitir grants. Não exige aplicar a frente de logo. PNG permanece desligado.
+   - 20270102120100 promove o SQL de observação revisado, corpo idêntico ao ensaio anterior. Depende também de daily_participant(uuid), daily_source_allowed(uuid,uuid), coop_daily_reads e mandato visível. Manter RLS forçada, dois triggers, três políticas e grants por coluna. Telemetria não é autoridade.
+   - Adiar 20270101000000 (operações de engenharia/altera autorização de publicação) e 20270101014500/20270101015000 (anexos e função de logo). Não registrar versões puladas como aplicadas. A composição isolada nunca deve ser enviada ao Supabase. O operador usa apenas os três arquivos revisados, com registro institucional no ledger pelo mecanismo vigente, somente quando os portões forem cumpridos. Interromper se o catálogo divergir, inclusive objetos já criados ou grants pendentes.
+6. Antes do corte, reconciliar novamente contagens, ledger e alterações desde a captura; contagens iguais não excluem edições. Se houve escrita não coberta, preservar a geração anterior e gerar outra exclusiva. Conferir alias, projeto e retorno elegível sem custo. Manter os gates fechados durante a transição, qualificação por vínculo e disponibilidade UNKNOWN sem evidência. Não confundir implantação do aplicativo com emissão de grant, concessão de mandato ou ativação do supervisor. Verificar no alias canônico o novo ID, SHA, manifesto limpo, autenticação, contrato e permissões pelo titular. Não usar Preview ou destino público. Retorno operacional: fechar os gates e voltar ao deployment elegível recém-verificado, mantendo tabelas e recibos. Jamais executar downgrade estrutural com tentativas, observações ou grants incertos.
