@@ -17,7 +17,10 @@ export function validateProfile(config, daily) {
     basename(config.dailyDispatchPath) === 'daily-dispatch.json' &&
     daily.agent === 'declarado' && daily.purpose === 'responder' && daily.externalInferenceAuthorized === true &&
     [daily.participantId,daily.mandateId,daily.activityId,daily.projectId,daily.groupId].every(id) &&
-    !daily.expectedSourceId && !config.allowedSourceId && Number.isFinite(Date.parse(daily.consentDecidedAt)) &&
+    ((daily.expectedSourceId == null && config.allowedSourceId == null) ||
+      (hermesExecutor && config.executorKind !== 'LocalUDS' && id(daily.expectedSourceId) &&
+        id(config.allowedSourceId) && daily.expectedSourceId === config.allowedSourceId)) &&
+    Number.isFinite(Date.parse(daily.consentDecidedAt)) &&
     /^[0-9a-f]{40}$/.test(daily.commit) &&
     (hermesExecutor
       ? !daily.inferenceMode && !daily.model && config.prepareStdin === true
