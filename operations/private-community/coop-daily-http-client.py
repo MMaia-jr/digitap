@@ -363,6 +363,11 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
         fail('ACTION_DENIED', stage='validate')
     if source and not UUID.fullmatch(source):
         fail('SOURCE_DENIED', stage='validate')
+    if action in ('contribute', 'confirm'):
+        request = payload.get('request', payload)
+        request_id = request.get('id') if isinstance(request, dict) else None
+        if not isinstance(request_id, str) or request_id.lower() != source.lower():
+            fail('SOURCE_REQUEST_MISMATCH', stage='validate')
     if action == 'request' and not UUID.fullmatch(payload.get('id', '')):
         fail('IDEMPOTENCY_KEY_REQUIRED', stage='validate')
     deadline = config['deadlineEpoch']
