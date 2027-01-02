@@ -109,7 +109,7 @@ class Client:
                   and os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch'
                   and os.environ.get('GITHUB_REPOSITORY') == 'MMaia-jr/digitap'
                   and origin == os.environ.get('DIGITAP_PNG_HOSTED_ORIGIN')
-                  and re.fullmatch(r'https://[a-z0-9-]+\.vercel\.app', origin))
+                  and origin == 'https://beta-homolog.digitap.com.br')
         if not hosted and origin != 'https://beta-homolog.digitap.com.br' and not re.fullmatch(r'https?://127\.0\.0\.1:\d+', origin):
             raise ValueError('ORIGIN_DENIED')
         self.origin = origin

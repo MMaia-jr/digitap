@@ -14,7 +14,7 @@ if (env.GITHUB_ACTIONS !== 'true' || env.GITHUB_EVENT_NAME !== 'workflow_dispatc
     env.GITHUB_SHA !== env.DIGITAP_LOGO_APPROVED_SHA ||
     !/^[1-9][0-9]*$/.test(env.GITHUB_RUN_ATTEMPT ?? '') ||
     !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(source ?? '') ||
-    !/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin ?? ''))
+    origin !== 'https://beta-homolog.digitap.com.br')
   throw Error('PNG_HOSTED_SCOPE');
 
 const root = mkdtempSync(join(realpathSync(tmpdir()), 'digitap-hosted-png-'));

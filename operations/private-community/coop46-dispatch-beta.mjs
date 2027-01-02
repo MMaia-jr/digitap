@@ -376,7 +376,7 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
     process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' &&
     process.env.DIGITAP_HOSTED_RUNNER === '1' && process.env.GITHUB_REPOSITORY === 'MMaia-jr/digitap' &&
     uuid.test(config.allowedSourceId) && daily.origin === process.env.DIGITAP_PNG_HOSTED_ORIGIN &&
-    /^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(daily.origin) && daily.origin !== origin;
+    daily.origin === origin;
   need(config.executorKind === 'PNGDaily' && daily.operationAuthority === 'ale-png-v1' &&
     config.clientOrigin === daily.origin && (hosted || (!config.hostedPng && /^https:\/\/127\.0\.0\.1:[0-9]+$/.test(daily.origin))) && daily.agent === 'declarado' &&
     daily.purpose === 'responder' && daily.externalInferenceAuthorized === false &&
