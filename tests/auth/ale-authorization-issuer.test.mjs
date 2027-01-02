@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { chmodSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { assertHermesAuthorization, hermesInvocationFingerprint } from '../../operations/private-community/hermes-executor-contract.mjs';
 import { validateProfile } from '../../operations/private-community/ale-uds.mjs';
 import { deriveHermesFingerprint, issueHermesAuthorization, stageHermesAuthorization } from '../../operations/private-community/ale-authorization-issuer.mjs';
@@ -228,5 +229,32 @@ test('tick and issuer share one reservation lock and stop on mixed generation', 
     writeFileSync(join(dir, 'publishing.json'), '{}', { mode: 0o600 });
     assert.throws(() => claimPreparationBudget(tick, daily, input.requestId), /PUBLICATION_UNCERTAIN/);
     assert.equal(existsSync(join(dir, 'slots')), false);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('ale-uds-v1 pinned profile rejects malformed pins and retains LocalUDS boundary', () => {
+  const { root, input } = fixture();
+  try {
+    const { tick, daily } = stageHermesAuthorization({ ...input, operationAuthority: 'ale-uds-v1',
+      consentDecidedAt: new Date(Date.now() - 1000).toISOString() },
+      { outputDir: join(root, 'ale') });
+    assert.doesNotThrow(() => validateProfile(tick, daily));
+    const denial = /ALE_UDS_AUTHORITY_DENIED/;
+    for (const pin of ['not-a-uuid', 1, true]) {
+      assert.throws(() => validateProfile({ ...tick, allowedSourceId: pin },
+        { ...daily, expectedSourceId: pin }), denial);
+    }
+    assert.throws(() => validateProfile({ ...tick, allowedSourceId: U.participant }, daily), denial);
+    assert.throws(() => validateProfile({ ...tick, allowedSourceId: undefined }, daily), denial);
+    assert.throws(() => validateProfile(tick, { ...daily, consentDecidedAt: undefined }), denial);
+    const local = { ...tick, executorKind: 'LocalUDS',
+      prepareCommand: [process.execPath,
+        fileURLToPath(new URL('../../operations/private-community/run-local-codex.mjs', import.meta.url)),
+        '--prepare-daily-json', tick.dailyDispatchPath],
+      declaration: { model: 'qwen2.5-coder-3b', provider: 'llama-uds' } };
+    const localDaily = { ...daily, inferenceMode: 'llama-uds', model: 'qwen2.5-coder:3b' };
+    assert.doesNotThrow(() => validateProfile({ ...local, allowedSourceId: undefined },
+      { ...localDaily, expectedSourceId: undefined }));
+    assert.throws(() => validateProfile(local, localDaily), denial);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
