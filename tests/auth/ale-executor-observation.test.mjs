@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
-import { observeExecutor } from '../../operations/private-community/coop-dd01-supervisor.mjs';
+import { observeExecutor, readExecutionStatus } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 
 function fixture(t) {
   const dir=mkdtempSync(join(tmpdir(),'ale-observe-'));
@@ -41,6 +41,29 @@ test('observer rejects stale and wrong-attempt progress, never claims remote pre
   f.write(f.config.statusFile,{...f.status,status:'DORMANT_NO_WORK',executorPhase:{state:'IDLE'}});
   assert.equal(observeExecutor(f.configPath,f.now+301000).freshness,'STALE');
 });
+test('readExecutionStatus exposes demand, budget, progress and next action',t=>{
+  const f=fixture(t);
+  f.write(f.config.statusFile,{
+    ...f.status, status:'DORMANT_NO_WORK', at:new Date(f.now+1000).toISOString(),
+    sourceId:f.source, observability:{
+      executor:'Hermes', model:'qwen2.5-coder:3b',
+      demand:{activityId:f.scope.activityId,sourceId:f.source,mandateId:f.scope.mandateId,
+        participantId:f.scope.participantId,purpose:'responder'},
+      availability:'UNAVAILABLE_CONFIGURATION',
+      budget:{limit:1,used:0,remaining:1,exhausted:false,expiresAt:'2027-01-02T23:00:00.000Z',
+        authorizationId:'synthetic-auth',evidence:'synthetic'},
+      lastProgressAt:new Date(f.now+1000).toISOString(),nextAction:'WAIT',
+      recovery:{retryAfter:new Date(f.now+600000).toISOString(),workKey:'k',resultStatus:null,executorPhase:{state:'IDLE'}},
+      result:null,
+    },
+  });
+  const read=readExecutionStatus(f.configPath);
+  assert.equal(read.status,'DORMANT_NO_WORK');
+  assert.equal(read.observability.demand.sourceId,f.source);
+  assert.equal(read.observability.budget.limit,1);
+  assert.equal(read.observability.nextAction,'WAIT');
+});
+
 test('real tick process is visible before completion; synthetic read-only transport, no inference',async t=>{
   const f=fixture(t);
   const listed={...f.daily,status:'LISTED',participant:{id:f.daily.participantId,client:f.daily.agent},tasks:[]};

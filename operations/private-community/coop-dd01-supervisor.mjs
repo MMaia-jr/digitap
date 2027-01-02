@@ -449,16 +449,63 @@ export function supervise(configPath, now = Date.now()) {
     const resultPath = privateJson(config.tickConfigPath).resultFile;
     const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
     const currentResult = result?.attemptId === attemptId ? result : null;
+    const budgetView = budget?.authorization ?? budget;
+    const sourceId = daily.expectedSourceId ?? activeSource ?? null;
+    const observability = {
+      executor: tickConfig.executorKind ?? null,
+      model: tickConfig.model ?? tickConfig.hermesModel ?? null,
+      demand: { activityId: daily.activityId, sourceId, mandateId: daily.mandateId,
+        participantId: daily.participantId, purpose: daily.purpose, commit: daily.commit },
+      availability: config.executorQualified && config.discoveryQualified === true
+        ? 'AVAILABLE_CONFIGURED' : 'UNAVAILABLE_CONFIGURATION',
+      budget: budgetView ? {
+        limit: budgetView.limit, used: budgetView.used, remaining: budgetView.remaining,
+        exhausted: budgetView.exhausted, expiresAt: budgetView.expiresAt,
+        authorizationId: budgetView.authorizationId, evidence: budgetView.evidence,
+      } : null,
+      lastProgressAt: priorStatus?.lastProgressAt ?? startedAt,
+      nextAction: nextActionFor(status, tickFailureCode),
+      recovery: { retryAfter, workKey, resultStatus: currentResult?.status ?? null,
+        executorPhase: executorPhase(dir, store.read(), status, currentResult) },
+      result: currentResult ? {
+        attemptId: currentResult.attemptId, status: currentResult.status,
+        entryId: currentResult.entryId ?? currentResult.contribution ?? null,
+        contribution: currentResult.contribution ?? null,
+        writeUncertain: currentResult.writeUncertain ?? null,
+        reason: currentResult.reason ?? null,
+      } : null,
+    };
     record(config.statusFile, status, {
       attemptId, supervisorPid, supervisorPpid, label: config.label, startedAt,
       activityId: daily.activityId, participantId: daily.participantId, mandateId: daily.mandateId,
-      workKey, idleCount, retryAfter, tickFailureCode, tickExitCode, tickSignal, tickStderrBytes,
+      sourceId, workKey, idleCount, retryAfter, tickFailureCode, tickExitCode, tickSignal, tickStderrBytes,
       pidSource: 'observed', jobLabelSource: 'supervisor-config', launchdVerified: false,
       executorPhase: executorPhase(dir, store.read(), status, currentResult),
       resultStatus: currentResult?.status ?? null,
+      observability,
     });
   } finally { unlock(); }
   return status;
+}
+
+function nextActionFor(status, tickFailureCode) {
+  if (status === 'READY' || status === 'READY_RESERVED' || status === 'PREFLIGHT_READY') return 'DISPATCH';
+  if (status === 'DISCOVERY_FINISHED' || status === 'TICK_DISPATCHING') return 'WAIT_FOR_EXECUTOR';
+  if (status === 'TICK_FINISHED') return 'RECOVER_RECEIPT';
+  if (status === 'MANDATE_EXPIRED') return 'RECONCILE';
+  if (status === 'DORMANT_TERMINAL') return 'REVIEW_DENIAL';
+  if (status === 'DORMANT_NO_WORK') return 'WAIT';
+  if (status === 'DORMANT_DISCOVERY_UNCERTAIN' || status === 'DORMANT_UNCERTAIN' ||
+      status === 'TICK_UNCERTAIN' || status === 'TICK_ERROR') return 'RECONCILE';
+  if (status === 'DORMANT_PREFLIGHT_HOLD') return 'WAIT_FOR_AUTHORIZATION';
+  return 'OBSERVE';
+}
+
+/** Read-only projection of the persisted supervisor state for Despachante/ALE. */
+export function readExecutionStatus(configPath) {
+  const config = privateJson(configPath);
+  const status = privateJson(config.statusFile);
+  return { status: status.status ?? null, at: status.at ?? null, observability: status.observability ?? null };
 }
 
 // Each transition reopens the persisted state and revalidates authority.
