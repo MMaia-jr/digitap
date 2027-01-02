@@ -15,7 +15,7 @@ async function authorize(form: FormData) {
   'use server';
   let status = 'authorized';
   try { await logoProposalAuthority(String(form.get('source'))); }
-  catch { status = 'authorization-unavailable'; }
+  catch (error) { status = error instanceof ActivityError && error.status===503 ? 'dispatch-uncertain' : 'authorization-unavailable'; }
   redirect('/admin/atividades?logo='+status);
 }
 
@@ -48,6 +48,7 @@ export async function LogoRequest({status}:{status?:string}) {
       <button type="submit">Registrar solicitação</button>
     </form>
     {status==='authorized'&&<p role="status">Execução PNG autorizada para o participante elegível.</p>}
+    {status==='dispatch-uncertain'&&<p role="alert">A autorização foi registrada. A entrega do evento precisa ser conferida antes de outra tentativa.</p>}
     {status==='authorization-unavailable'&&<p role="alert">Não há um executor PNG com mandato vigente ou a solicitação já recebeu uma decisão.</p>}
     {status==='reviewed'&&<p role="status">Decisão registrada para esta proposta.</p>}
     {status==='review-unavailable'&&<p role="alert">Não foi possível decidir. Confira o resultado atual.</p>}

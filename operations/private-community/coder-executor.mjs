@@ -330,16 +330,49 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
       need(!existsSync(join(worktree, '.next-mvp01')), 'LOGO_BUILD_OUTPUT_SCOPE');
       // Clone the installed dependencies into the isolated attempt. Do not install
       // packages or grant the build access to the operator's checkout.
-      const modules = run('/bin/cp', ['-cR', join(config.repoDir, 'node_modules'),
+      const modules = run('/bin/cp', [process.platform === 'linux' ? '-a' : '-cR', join(config.repoDir, 'node_modules'),
         join(worktree, 'node_modules')], { timeout: 30000 });
       need(modules.status === 0 && !modules.error, 'LOGO_BUILD_DEPENDENCIES');
     }
-    const build = run('/usr/bin/sandbox-exec',
-      ['-p', buildJailProfile(root, worktree, coder.buildCommand[0]),
+    const hosted = config.hostedPng === true && process.platform === 'linux' &&
+      process.env.GITHUB_ACTIONS === 'true' && process.env.GITHUB_EVENT_NAME === 'workflow_dispatch' &&
+      process.env.DIGITAP_HOSTED_RUNNER === '1' && process.env.GITHUB_REPOSITORY === 'MMaia-jr/digitap';
+    need(!config.hostedPng || (hosted && logo && executor === 'PNG'), 'PNG_HOSTED_SCOPE');
+    const container = 'digitap-png-' + attemptId;
+    let build;
+    if (hosted) {
+      try {
+        build = run('/usr/bin/docker', ['run','--rm','--name',container,'--network','none','--cap-drop','ALL',
+        '--security-opt','no-new-privileges','--user',`${process.getuid()}:${process.getgid()}`,
+        '--mount',`type=bind,src=${worktree},dst=/work`,'--workdir','/work',
+        '--env','HOME=/tmp','--env','NEXT_TELEMETRY_DISABLED=1','--env','DIGITAP_MVP01=1',
+        'node:22.23.2-bookworm@sha256:dd5847a04b0deee391fa145f1f4c6d214196668b6bcc7988ebed67249f226844',
+        'node',...coder.buildCommand.slice(1)], { timeout: coder.buildTimeoutMs ?? 120000 });
+      } finally {
+        // docker CLI timeout does not itself prove that the container stopped.
+        if (build?.error || build?.signal) {
+          run('/usr/bin/docker', ['rm','-f',container], { timeout: 10000 });
+          const remaining = run('/usr/bin/docker', ['container','ls','-aq','--filter','name=^/'+container+'$'],
+            { timeout: 10000 });
+          if (remaining.status !== 0 || remaining.stdout.trim()) {
+            uncertain = true;
+            throw Error('PNG_BUILD_TERMINATION_UNCERTAIN');
+          }
+        }
+      }
+    } else {
+      build = run('/usr/bin/sandbox-exec', ['-p', buildJailProfile(root, worktree, coder.buildCommand[0]),
         ...coder.buildCommand], {
-        cwd: worktree, env: { ...safeEnv(home), NEXT_TELEMETRY_DISABLED: '1', ...(logo ? { DIGITAP_MVP01: '1' } : {}) }, timeout: coder.buildTimeoutMs ?? 120000 });
+        cwd: worktree, env: { ...safeEnv(home), NEXT_TELEMETRY_DISABLED: '1',
+          ...(logo ? { DIGITAP_MVP01: '1' } : {}) }, timeout: coder.buildTimeoutMs ?? 120000 });
+    }
     need(!build.error && build.status === 0 &&
       (!logo || existsSync(join(worktree, '.next-mvp01/BUILD_ID'))), 'CODER_BUILD_FAILED');
+    const buildEvidence = hosted ? {
+      runId: process.env.GITHUB_RUN_ID,
+      buildIdSha256: sha(readFileSync(join(worktree, '.next-mvp01/BUILD_ID'))),
+    } : null;
+    if (hosted) need(/^[0-9]{1,24}$/.test(buildEvidence.runId ?? ''), 'PNG_BUILD_RUN_ID');
     if (logo) rmSync(join(worktree, '.next-mvp01'), { recursive: true });
     need(changedPaths(worktree).every(path => coder.allowedPaths.includes(path)),
       'CODER_DIFF_SCOPE');
@@ -361,13 +394,13 @@ export function runCoderAttempt(config, receipt, intent, options = {}) {
       'CODER_REF_UNCERTAIN');
     const result = { text: `Executor local ${executor} concluiu alteração em ${changed.join(', ')}; build aprovado; commit ${commitSha}.`,
       commit: commitSha, changedPaths: changed, executor, model: usedModel,
-      source: intent.source, attemptId, technical };
+      source: intent.source, attemptId, technical, buildEvidence };
     writeFileSync(join(slot, 'coder-result.json'), JSON.stringify(result),
       { flag: 'wx', mode: 0o600 });
     writeFileSync(join(slot, 'prepared.json'), JSON.stringify({
       source: intent.source, activityId: config.activityId, mandateId: config.mandateId,
       participantId: config.participantId, attemptId, authorizationId: claim.authorizationId,
-      text: result.text, commit: commitSha, executor, model: usedModel,
+      text: result.text, commit: commitSha, executor, model: usedModel, buildEvidence,
     }), { flag: 'wx', mode: 0o600 });
     writeFileSync(observationPath, JSON.stringify({ ...observation, status: 'COMMITTED', commit: commitSha }));
     return result;

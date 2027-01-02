@@ -771,7 +771,13 @@ export async function logoProposalAuthority(source?: string) {
   const scope=activityResumeScope();
   if(process.env.DIGITAP_ALE_LOGO!=='enabled'||!scope||(source!==undefined&&!uuid(source)))throw unavailable();
   const actor=await owner();
-  return withTransaction(async sql=>{
+  const online=source!==undefined&&process.env.DIGITAP_PNG_ONLINE==='enabled';
+  const ref=process.env.DIGITAP_LOGO_WORKFLOW_REF, token=process.env.DIGITAP_LOGO_ACTIONS_TOKEN;
+  const sha=process.env.DIGITAP_ALE_LOGO_BASE;
+  if(online&&(
+    process.env.VERCEL_ENV!=='preview'||!ref?.startsWith('candidate/astra-logo-online-')||
+    !/^[a-z0-9/-]+$/.test(ref)||!token||!sha||!/^[a-f0-9]{40}$/.test(sha)))throw unavailable();
+  const authorized=await withTransaction(async sql=>{
     await checkedOwner(sql,scope,actor);
     if(source){
       const result=await sql.query(`insert into digitap_beta.ale_local_response
@@ -790,9 +796,9 @@ export async function logoProposalAuthority(source?: string) {
           and r.declaration->>'provider'='digitap-png'
           and m.finalidade='responder' and m.revogado_em is null and v.revogado_em is null
           and least(m.expira_em,r.decided_at+interval '24 hours')>clock_timestamp()+interval '150 seconds'
-          and c.criado_em>=r.decided_at
+          and c.criado_em>=r.decided_at and (not $5::boolean or a.base_commit=$6)
         order by r.decided_at desc,r.id limit 1
-        on conflict (source_id) do nothing`,[source,actor,scope.activityId,scope.groupId]);
+        on conflict (source_id) do nothing`,[source,actor,scope.activityId,scope.groupId,online,sha??null]);
       if(result.rowCount!==1)throw conflict();
       return [];
     }
@@ -808,6 +814,22 @@ export async function logoProposalAuthority(source?: string) {
       order by c.criado_em desc limit 20`,[actor,scope.activityId,scope.groupId]);
     return rows;
   });
+  if(online){
+    // The committed owner grant is the durable intent. If the transport result
+    // is ambiguous, this action cannot dispatch again for the same source.
+    try {
+      const response=await fetch('https://api.github.com/repos/MMaia-jr/digitap/actions/workflows/digitap-logo-hosted-preflight.yml/dispatches',{
+        method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),
+        headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json',
+          'Content-Type':'application/json','X-GitHub-Api-Version':'2022-11-28'},
+        body:JSON.stringify({ref,inputs:{source}}),
+      });
+      if(response.status!==204)throw conflict();
+    } catch {
+      throw new ActivityError(503,'Autorização guardada. O disparo precisa de reconciliação antes de repetir.');
+    }
+  }
+  return authorized;
 }
 
 
@@ -845,5 +867,27 @@ export async function logoProposalPng(source:string) {
       [source,scope.activityId,actor,scope.groupId]);
     if(!row||createHash('sha256').update(row.png).digest('hex')!==row.sha256)throw unavailable();
     return row.png;
+  });
+}
+
+
+export async function recoverLogoCommitObject(source:string) {
+  const scope=activityResumeScope();
+  if(process.env.DIGITAP_ALE_LOGO!=='enabled'||!scope||!uuid(source))throw unavailable();
+  const actor=await owner();
+  return withTransaction(async sql=>{
+    await checkedOwner(sql,scope,actor);
+    const {rows:[row]}=await sql.query<{object:Buffer;commit:string;base:string;sha256:string}>(`
+      select a.commit_object as object,c.evidencia_commit as commit,a.base_commit as base,a.sha256
+      from digitap_beta.logo_request_attachment a
+      join digitap_beta.ale_local_response g on g.source_id=a.source_id and g.activity_id=a.activity_id
+        and g.owner_id=a.owner_id and g.executor='png' and g.group_id=$4 and g.attempt_id is not null
+      join public.comentarios_grupo_privado c on c.coop_source_id=a.source_id and c.atividade_id=a.activity_id
+        and c.grupo_id=g.group_id and c.mandato_codex_id=g.mandate_id
+      where a.source_id=$1 and a.activity_id=$2 and a.owner_id=$3 and a.commit_object is not null`,
+      [source,scope.activityId,actor,scope.groupId]);
+    if(!row||createHash('sha1').update('commit '+row.object.length+'\0').update(row.object).digest('hex')!==row.commit)
+      throw unavailable();
+    return {object:row.object.toString('base64'),commit:row.commit,baseCommit:row.base,sha256:row.sha256};
   });
 }

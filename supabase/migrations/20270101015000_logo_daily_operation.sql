@@ -1,8 +1,8 @@
 begin;
 create function digitap_beta.logo_daily_operation(expected uuid, source uuid, action text,
-  attempt uuid, base text, produced text, image_hash text)
+  attempt uuid, base text, produced text, image_hash text, git_object bytea default null, build_proof jsonb default null)
 returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
-declare s record; g record; answer record; new_id uuid; receipt_text text;
+declare s record; g record; answer record; new_id uuid; receipt_text text; persisted_proof jsonb;
 begin
   select * into s from digitap_beta.daily_scope();
   if not found or s.id<>expected or s.agent<>'declarado' or s.purpose<>'responder'
@@ -41,7 +41,9 @@ begin
       and c.mandato_codex_id=expected and c.coop_source_id=source;
   if found then
     if action='pngRecover' or (action='pngFinish' and answer.evidencia_commit=produced) then
-      return jsonb_build_object('status','CONFIRMADA','entryId',answer.id,'commit',answer.evidencia_commit,'baseCommit',base);
+      select build_evidence into persisted_proof from digitap_beta.logo_request_attachment where source_id=source;
+      return jsonb_build_object('status','CONFIRMADA','entryId',answer.id,'commit',answer.evidencia_commit,
+        'baseCommit',base,'buildEvidence',persisted_proof);
     end if;
     return null;
   end if;
@@ -53,15 +55,20 @@ begin
       from digitap_beta.logo_request_attachment where source_id=source);
   end if;
   if produced is null or produced !~ '^[0-9a-f]{40}$' or produced=base then return null; end if;
+  if git_object is not null then
+    update digitap_beta.logo_request_attachment set commit_object=git_object,build_evidence=build_proof
+      where source_id=source and commit_object is null;
+    if not found then return null; end if;
+  end if;
   receipt_text := 'Proposta de logo PNG. Build informado pelo executor: PASS. Base '||base||
     '. Commit produzido '||produced||'. SHA-256 da imagem '||image_hash||'.';
   insert into public.comentarios_grupo_privado
     (grupo_id,mandato_codex_id,autor_nome,pedido_id,tipo,texto,evidencia_commit,atividade_id,coop_source_id)
     values(s.group_id,expected,s.agent,source,'comentario',receipt_text,produced,s.activity_id,source)
     returning id into new_id;
-  return jsonb_build_object('status','CONFIRMADA','entryId',new_id,'commit',produced,'baseCommit',base);
+  return jsonb_build_object('status','CONFIRMADA','entryId',new_id,'commit',produced,'baseCommit',base,'buildEvidence',build_proof);
 end;
 $$;
-revoke all on function digitap_beta.logo_daily_operation(uuid,uuid,text,uuid,text,text,text) from public,anon,authenticated,service_role;
-grant execute on function digitap_beta.logo_daily_operation(uuid,uuid,text,uuid,text,text,text) to digitap_beta_coop;
+revoke all on function digitap_beta.logo_daily_operation(uuid,uuid,text,uuid,text,text,text,bytea,jsonb) from public,anon,authenticated,service_role;
+grant execute on function digitap_beta.logo_daily_operation(uuid,uuid,text,uuid,text,text,text,bytea,jsonb) to digitap_beta_coop;
 commit;
