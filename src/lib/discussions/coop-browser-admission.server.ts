@@ -685,12 +685,32 @@ export async function decideBrowserAdmission(scope: Scope, requestId: string,
   }
 }
 
+const responseQualifications = z.array(z.strictObject({
+  activityId:z.string().refine(uuid),
+  bindingId:z.string().refine(uuid),
+  executor:z.string().refine(isResponseExecutor),
+  receipt:z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._/-]{0,95}$/),
+})).max(64);
+
+function localResponseQualifications(activityId:string) {
+  try {
+    const parsed=responseQualifications.safeParse(JSON.parse(process.env.DIGITAP_ALE_RESPONSE_QUALIFICATIONS??'[]'));
+    if(!parsed.success)return [];
+    const scoped=parsed.data.filter(entry=>entry.activityId.toLowerCase()===activityId);
+    // A selector must identify one qualified binding in this activity.
+    return scoped.filter(entry=>scoped.filter(other=>other.executor===entry.executor).length===1);
+  } catch {
+    return [];
+  }
+}
+
 // An explicit owner decision for one local answer. No tools, file edits or merge.
 export async function localAnswers(decision?: {
   action:'authorize'|'revoke'; mandate:string; source:string; hash:string; commit:string; executor?:string;
 }) {
   const scope=browserAdmissionScope();
   if(!scope || process.env.DIGITAP_ALE_LOCAL_RESPONSE!=='enabled')throw unavailable();
+  if(decision&&(!uuid(decision.source)||!uuid(decision.mandate)))throw conflict();
   const actor=await owner();
   return withTransaction(async sql=>{
     await checkedOwner(sql,scope,actor);
@@ -703,9 +723,9 @@ export async function localAnswers(decision?: {
       if(revoked.rowCount!==1)throw conflict();
       return [];
     }
-    const {rows}=await sql.query<{mandate:string;participant:string;source:string;body:string;
+    const {rows}=await sql.query<{mandate:string;participant:string;bindingId:string;source:string;body:string;
       expires:Date;executor:string|null;declaration:Declaration;approved:boolean;reserved:boolean;revoked:boolean;answered:boolean;commit:string|null}>(`
-      select r.mandate_id as mandate,r.participant_id as participant,c.id as source,c.texto as body,
+      select r.mandate_id as mandate,r.participant_id as participant,r.binding_id as "bindingId",c.id as source,c.texto as body,
         least(m.expira_em,r.decided_at+interval '24 hours') as expires,
         g.executor,r.declaration,
         g.id is not null as approved,g.attempt_id is not null as reserved,g.revoked_at is not null as revoked,
@@ -723,11 +743,17 @@ export async function localAnswers(decision?: {
         and c.tipo='comentario' and c.criado_em>=r.decided_at and c.coop_source_id is null and c.mandato_codex_id is distinct from m.id
         and (g.id is null or g.mandate_id=r.mandate_id)
       order by c.criado_em,c.id for share of r,m,v,c`,[scope.groupId,scope.activityId]);
-    if(!decision)return rows.map(row=>({...row,hash:digest(row.body)}));
+    const qualifications=localResponseQualifications(scope.activityId);
+    const optionsFor=(row:typeof rows[number])=>qualifications
+      .filter(entry=>entry.bindingId.toLowerCase()===row.bindingId)
+      .filter(entry=>entry.executor!=='llama-uds'||
+        (row.declaration.provider==='llama-uds'&&row.declaration.model==='qwen2.5-coder-3b'))
+      .map(({executor,receipt})=>({executor,receipt}));
+    if(!decision)return rows.map(row=>({...row,hash:digest(row.body),executors:optionsFor(row)}));
     const row=rows.find(x=>x.source===decision.source&&x.mandate===decision.mandate);
     const executor=decision.executor;
     if(decision.action!=='authorize'||!row||!isResponseExecutor(executor)||
-       (executor==='llama-uds'&&(row.declaration.provider!=='llama-uds'||row.declaration.model!=='qwen2.5-coder-3b'))||
+       !optionsFor(row).some(option=>option.executor===executor)||
        row.approved||row.answered||digest(row.body)!==decision.hash||
        !/^[a-f0-9]{40}$/.test(decision.commit))throw conflict();
     await sql.query(`insert into digitap_beta.ale_local_response

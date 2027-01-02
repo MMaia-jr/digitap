@@ -4,7 +4,7 @@ import { BetaAdmissionError } from '../../../../lib/beta-admissions/issue';
 import { appOrigin } from '../../../../lib/supabase/config.server';
 import { boundedBody } from '../../../../lib/discussions/coop-mcp.server';
 import { describeTechnology, type TechnologyDeclaration } from '../../../../lib/discussions/participant-presentation';
-import { browserAdmissionScope, decideBrowserAdmission, listBrowserAdmissions } from '../../../../lib/discussions/coop-browser-admission.server';
+import { browserAdmissionScope, decideBrowserAdmission, listBrowserAdmissions, localAnswers } from '../../../../lib/discussions/coop-browser-admission.server';
 
 export const runtime='nodejs';
 const path='/meu-espaco/beta/coop';
@@ -96,7 +96,40 @@ export async function GET(request:Request){
       return `<li><strong>${escape(item.agent)}</strong>${reference(item.participant_id)}: ${state}${remaining}. ${permission}. ${revoke}<details><summary>Dados de conferência</summary>${technology(item.declaration)}<code>${escape(item.id)}</code></details></li>`;
     }).join('');
     const thread=`/dashboard/projetos/${scope.projectId}/conversa?grupo=${scope.groupId}&atividade=${scope.activityId}`;
-    const response=page(`<p>Você decide quem pode trabalhar em <strong>${escape(activityTitle)}</strong>. O participante pede acesso; você escolhe o trabalho e pode cancelar a autorização.</p><p><a href="${escape(thread)}">Ver a conversa da atividade</a></p><h2>Precisam de você</h2>${rows||'<p class="state">Nenhuma ação necessária.</p>'}<h2>Vínculos que você pode cancelar</h2>${relationRows?`<ul>${relationRows}</ul>`:'<p>Nenhum vínculo ativo.</p>'}<h2>Pedidos anteriores</h2>${recent?`<ul>${recent}</ul>`:'<p>Nenhum pedido anterior.</p>'}`);
+    const localResponsePanel=process.env.DIGITAP_ALE_LOCAL_RESPONSE==='enabled'
+      ? await localAnswers().then(answers=>{
+        const bySource=new Map<string,typeof answers>();
+        for(const answer of answers){
+          const group=bySource.get(answer.source)??[];
+          group.push(answer);
+          bySource.set(answer.source,group);
+        }
+        const requests=[...bySource.values()].map(group=>{
+          const current=group.find(answer=>answer.approved||answer.answered);
+          const source=group[0];
+          let controls:string;
+          if(current?.answered)controls='<p>Resposta registrada.</p>';
+          else if(current?.revoked)controls='<p>Autorização revogada.</p>';
+          else if(current)controls=`<p>${current.reserved?'Reservada':'Autorizada'} para ${escape(current.executor??'')}</p>
+            <form method="post"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="source" value="${escape(current.source)}">
+            <input type="hidden" name="mandate" value="${escape(current.mandate)}"><button name="action" value="revokeLocalResponse">Revogar resposta</button></form>`;
+          else {
+            const options=group.flatMap(answer=>answer.executors.map(executor=>
+              `<option value="${escape(answer.mandate)}|${escape(executor.executor)}">${escape(executor.executor)} · participante ${escape(answer.participant.slice(0,8))} · disponibilidade desconhecida · recibo ${escape(executor.receipt)}</option>`)).join('');
+            controls=options?`<form method="post" class="ale-response-form"><input type="hidden" name="csrf" value="${csrf}">
+              <input type="hidden" name="source" value="${escape(source.source)}"><input type="hidden" name="hash" value="${escape(source.hash)}">
+              <label>Executor qualificado <select name="selection" required><option value="">Escolha um executor</option>${options}</select></label>
+              <label>Commit base <input name="commit" pattern="[a-f0-9]{40}" required></label>
+              <button name="action" value="authorizeLocalResponse">Autorizar uma resposta</button></form>`
+              :'<p>Nenhum executor qualificado com mandato vigente para esta solicitação.</p>';
+          }
+          return `<article>${workText(source.body)}${controls}</article>`;
+        }).join('');
+        return `<section id="respostas-ale"><h2>Respostas locais do ALE</h2>
+          <p>O mandato permite participar desta atividade. Escolha quem pode executar uma resposta específica.</p>
+          ${requests||'<p>Nenhuma solicitação neste escopo.</p>'}</section>`;
+      }).catch(()=>'<section id="respostas-ale"><h2>Respostas locais do ALE</h2><p>Autorizações locais indisponíveis.</p></section>'):'';
+    const response=page(`<p>Você decide quem pode trabalhar em <strong>${escape(activityTitle)}</strong>. O participante pede acesso; você escolhe o trabalho e pode cancelar a autorização.</p><p><a href="${escape(thread)}">Ver a conversa da atividade</a></p><h2>Precisam de você</h2>${rows||'<p class="state">Nenhuma ação necessária.</p>'}${localResponsePanel}<h2>Vínculos que você pode cancelar</h2>${relationRows?`<ul>${relationRows}</ul>`:'<p>Nenhum vínculo ativo.</p>'}<h2>Pedidos anteriores</h2>${recent?`<ul>${recent}</ul>`:'<p>Nenhum pedido anterior.</p>'}`);
     response.headers.append('Set-Cookie',`${csrfCookie}=${csrf}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=600`);
     return response;
   }catch(error){return page(error instanceof ActivityError||error instanceof BetaAdmissionError
@@ -117,9 +150,26 @@ export async function POST(request:Request){
   catch{return page('<p>Pedido incompleto.</p>',422);}
   if(raw===null)return page('<p>Pedido excessivo.</p>',413);
   const form=new URLSearchParams(raw),cookies=cookie(request);
-  if(cookies.length!==1||!equal(cookies[0],form.get('csrf')??'')||
-    [...form.keys()].some(key=>form.getAll(key).length!==1||!['csrf','id','source','continuation','minutes','relation','remembered','action','replaces'].includes(key)))return page('<p>Confirmação inválida.</p>',403);
   const action=form.get('action');
+  const local=action==='authorizeLocalResponse'||action==='revokeLocalResponse';
+  const fields=action==='authorizeLocalResponse'?['csrf','source','hash','selection','commit','action']
+    :action==='revokeLocalResponse'?['csrf','source','mandate','action']
+    :['csrf','id','source','continuation','minutes','relation','remembered','action','replaces'];
+  if(cookies.length!==1||!equal(cookies[0],form.get('csrf')??'')||
+    [...form.keys()].some(key=>form.getAll(key).length!==1||!fields.includes(key)))return page('<p>Confirmação inválida.</p>',403);
+  if(local){
+    const source=form.get('source')??'';
+    const selection=(form.get('selection')??'').split('|');
+    if(action==='authorizeLocalResponse'&&selection.length!==2)return page('<p>Escolha o executor qualificado.</p>',422);
+    try{
+      await localAnswers(action==='authorizeLocalResponse'
+        ? {action:'authorize',source,mandate:selection[0],executor:selection[1],hash:form.get('hash')??'',commit:form.get('commit')??''}
+        : {action:'revoke',source,mandate:form.get('mandate')??'',hash:'',commit:''});
+      return new Response(null,{status:303,headers:{Location:path+'#respostas-ale','Cache-Control':'private, no-store'}});
+    }catch{
+      return page('<p>Não foi possível confirmar a decisão. Confira a autorização atual antes de tentar novamente.</p><p><a href="'+path+'#respostas-ale">Voltar às autorizações</a></p>',409);
+    }
+  }
   if(action!=='approve'&&action!=='deny'&&action!=='revoke'&&action!=='revokeRelation')return page('<p>Decisão inválida.</p>',422);
   if(form.has('remembered')&&form.get('remembered')!=='yes')return page('<p>Decisão inválida.</p>',422);
   if(action==='approve'&&form.get('source')==='inline'&&

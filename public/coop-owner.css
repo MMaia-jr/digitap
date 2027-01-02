@@ -14,3 +14,5 @@ details{margin:.8rem 0;color:#52675f}summary{cursor:pointer;min-height:2.75rem;p
 .work-text{white-space:pre-wrap;overflow-wrap:anywhere}
 ul{padding-left:1.25rem}li{margin:.75rem 0;padding:.25rem 0}
 @media(min-width:36rem){main{padding:2rem}button{width:auto;min-width:14rem}}
+.ale-response-form label{display:block;margin:.75rem 0}
+.ale-response-form select,.ale-response-form input{display:block;width:100%;max-width:100%;min-height:2.75rem;padding:.5rem;font:inherit;border:1px solid #658477;border-radius:.45rem}
