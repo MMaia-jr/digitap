@@ -13,7 +13,7 @@ import { createHermesClient } from '../../operations/private-community/coop-dail
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 
 function fixture(t) {
-  const dir=mkdtempSync(join(tmpdir(),'native-wake-'));
+  const dir=mkdtempSync(join(process.env.HOME, '.hermes/cache/scratch/dd01-native-wake-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const store=new StateStore(dir);
   const scope={activityId:randomUUID(),sourceId:randomUUID(),recipientId:randomUUID(),
