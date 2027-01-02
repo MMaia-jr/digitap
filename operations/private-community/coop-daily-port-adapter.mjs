@@ -34,7 +34,7 @@ export function createHermesClient({
   const cookies = join(workdir, 'cookies.txt');
   const state = join(workdir, 'state.json');
 
-  function run(payload, mandateId, source, existingSessionOnly = false) {
+  function run(payload, mandateId, source, existingSessionOnly = false, timeoutMs = 20000) {
     const runConfigPath = join(workdir, `config-${randomUUID()}.json`);
     const config = {
       origin: clientOrigin,
@@ -52,7 +52,7 @@ export function createHermesClient({
     if (source) config.source = source;
     writeFileSync(runConfigPath, JSON.stringify(config), { mode: 0o600 });
     try {
-      const result = spawnSync(python, [clientScript, runConfigPath], { encoding: 'utf8', timeout: 20000, maxBuffer: payload.action === 'pngFetch' ? 2 * 1024 * 1024 : 1024 * 1024 });
+      const result = spawnSync(python, [clientScript, runConfigPath], { encoding: 'utf8', timeout: timeoutMs, maxBuffer: payload.action === 'pngFetch' ? 2 * 1024 * 1024 : 1024 * 1024 });
       if (result.error) throw Error('TRANSPORT_UNAVAILABLE');
       if (result.status !== 0) {
         let out = null;
@@ -80,6 +80,14 @@ export function createHermesClient({
     wakeReceiptReader({ mandateId, recipient }) {
       return nativeWakeReader({ observer: { agent, mandateId }, recipient,
         recover: (source, pinnedMandate) => run({ action: 'recover' }, pinnedMandate, source, true) });
+    },
+    // No new admission. A bounded report is a claim by the authenticated
+    // client, not independent process evidence and not execution authority.
+    reportObservation({attempt,sequence,phase},source,mandate) {
+      return run({action:'aleReport',attempt,sequence,phase},mandate,source,false,3000);
+    },
+    observeSource(source,mandate) {
+      return run({action:'aleObserve'},mandate,source,true);
     },
     async authority(payload, source, mandate) {
       if (!['aleList','aleReserve','aleCheck','pngList','pngReserve','pngFetch','pngFinish','pngRecover'].includes(payload.action)) throw Error('ACTION_DENIED');

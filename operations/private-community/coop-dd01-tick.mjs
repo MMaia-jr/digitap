@@ -280,13 +280,18 @@ const base = {
   revoked,
 };
 
-// Progress is written to the existing result file, never interpreted as
-// a terminal result or a remote acknowledgement. No command/credential data.
+// Sidecar in the existing result directory. Progress never replaces the
+// terminal receipt, and an observation failure cannot stop execution.
+let observationSequence = 0;
+let observationSource = null;
 const progress = (stage, source = null) => {
-  writeAtomic(config.resultFile, { status: 'TICK_PROGRESS', stage, source, attemptId,
-    observedAt: new Date().toISOString(), tickPid: process.pid, tickPpid: process.ppid,
-    supervisorPid, activityId: daily.activityId, participantId: daily.participantId,
-    mandateId: daily.mandateId });
+  try {
+    if (!isAbsolute(config.resultFile)) return;
+    writeAtomic(config.resultFile + '.progress', { status: 'TICK_PROGRESS', stage, source, attemptId,
+      observedAt: new Date().toISOString(), tickPid: process.pid, tickPpid: process.ppid,
+      supervisorPid, activityId: daily.activityId, participantId: daily.participantId,
+      mandateId: daily.mandateId });
+  } catch { /* Best-effort telemetry; terminal persistence remains mandatory. */ }
 };
 progress('TICK_ENTERED');
 
@@ -370,8 +375,16 @@ const client = {
   },
 };
 
+// Opt-in only. Bound the telemetry request; failure cannot stop work.
+const report = (phase, source) => {
+  if (config.remoteObservability !== true || !source || Date.parse(daily.expiresAt)-Date.now() < 5000) return;
+  if (observationSource !== source) { observationSource = source; observationSequence = 0; }
+  try { hermes.reportObservation({attempt:attemptId,sequence:++observationSequence,phase},source,daily.mandateId); }
+  catch { /* The result path remains independent of telemetry. */ }
+};
 const prepare = async (receipt, intent) => {
   progress('DEMAND_RECEIVED', intent.source);
+  report('RECEIVED', intent.source);
   if (config.prepareCommand) {
     const hermesExecutor = isHermesExecutor;
     const coderExecutor = ['Aider', 'PNG'].includes(config.executorKind);
@@ -418,6 +431,7 @@ const prepare = async (receipt, intent) => {
     }
     if (claim !== 'CLAIMED') throw Error('COGNITIVE_CLAIM_STATE');
     progress('PREPARATION_REQUESTED', intent.source);
+    report('PREPARATION_REQUESTED', intent.source);
     const invoked = spawnSync(config.prepareCommand[0], [
       ...config.prepareCommand.slice(1),
       ...(config.prepareStdin === true ? [] : [JSON.stringify({ receipt, intent })]),
@@ -438,6 +452,7 @@ const prepare = async (receipt, intent) => {
     const out = JSON.parse(invoked.stdout);
     if (!out?.text || !out?.commit) throw Error('PREPARE_OUTPUT_INVALID');
     progress('PREPARED', intent.source);
+    report('PREPARED', intent.source);
     return { text: out.text, commit: out.commit };
   }
   return staticPreparation(config, daily);
@@ -537,6 +552,7 @@ try {
     observedEntryId: null,
     writeUncertain: null,
   };
+  if (observationSource) report('BLOCKED', observationSource);
   writeAtomic(config.resultFile, failed);
   appendLog(config.logFile, failed);
   if (denied) {
@@ -547,6 +563,7 @@ try {
   process.exit(1);
 }
 
+if (observationSource) report(result.status === 'RESULT_RECORDED' ? 'FINISHED' : 'BLOCKED', observationSource);
 finish({
   ...base,
   status: result.status,

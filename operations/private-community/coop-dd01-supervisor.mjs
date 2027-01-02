@@ -181,6 +181,10 @@ export function observeExecutor(configPath, now = Date.now(), processPresent = p
   try { process.kill(pid, 0); return true; }
   catch { return false; }
 }) {
+  try { return observeLocal(configPath, now, processPresent); }
+  catch { return { presence: 'UNKNOWN', phase: 'UNKNOWN', reason: 'OBSERVATION_UNAVAILABLE' }; }
+}
+function observeLocal(configPath, now, processPresent) {
   const config = privateJson(configPath);
   const daily = privateJson(config.dailyDispatchPath);
   const tick = privateJson(config.tickConfigPath);
@@ -203,7 +207,8 @@ export function observeExecutor(configPath, now = Date.now(), processPresent = p
     freshness: now - at <= 300000 ? 'RECENT' : 'STALE' };
   if (now - at > 180000) return { ...observation, phase: 'UNCERTAIN',
     freshness: 'STALE', reason: 'TICK_DEADLINE_ELAPSED' };
-  const result = tick.resultFile && existsSync(tick.resultFile) ? privateJson(tick.resultFile) : null;
+  const progressPath = tick.resultFile && tick.resultFile + '.progress';
+  const result = progressPath && existsSync(progressPath) ? privateJson(progressPath) : null;
   const stages = new Set(['TICK_ENTERED','DEMAND_RECEIVED','PREPARATION_REQUESTED','PREPARED']);
   const progressAt = Date.parse(result?.observedAt);
   const matching = result?.status === 'TICK_PROGRESS' && result.attemptId === status.attemptId &&
@@ -449,21 +454,24 @@ export function supervise(configPath, now = Date.now()) {
     const resultPath = privateJson(config.tickConfigPath).resultFile;
     const result = existsSync(resultPath) ? JSON.parse(readFileSync(resultPath, 'utf8')) : null;
     const currentResult = result?.attemptId === attemptId ? result : null;
-    const budgetView = budget?.authorization ?? budget;
+    const budgetView = budget?.authorization ?? null;
     const sourceId = daily.expectedSourceId ?? activeSource ?? null;
     const observability = {
       executor: tickConfig.executorKind ?? null,
       model: tickConfig.model ?? tickConfig.hermesModel ?? null,
       demand: { activityId: daily.activityId, sourceId, mandateId: daily.mandateId,
         participantId: daily.participantId, purpose: daily.purpose, commit: daily.commit },
-      availability: config.executorQualified && config.discoveryQualified === true
-        ? 'AVAILABLE_CONFIGURED' : 'UNAVAILABLE_CONFIGURATION',
-      budget: budgetView ? {
-        limit: budgetView.limit, used: budgetView.used, remaining: budgetView.remaining,
-        exhausted: budgetView.exhausted, expiresAt: budgetView.expiresAt,
-        authorizationId: budgetView.authorizationId, evidence: budgetView.evidence,
+      availability: status === 'MANDATE_EXPIRED' ? 'UNAVAILABLE_AUTHORITY' :
+        status === 'DORMANT_NO_BUDGET' ? 'UNAVAILABLE_BUDGET' :
+        config.executorQualified === true ? 'CONFIGURED_PRESENCE_UNKNOWN' : 'UNAVAILABLE_CONFIGURATION',
+      budget: budget ? {
+        limit: Number.isSafeInteger(budget.limit) ? budget.limit : null,
+        used: Number.isSafeInteger(budget.used) ? budget.used : null,
+        remaining: Number.isSafeInteger(budget.remaining) ? budget.remaining : null,
+        exhausted: typeof budget.exhausted === 'boolean' ? budget.exhausted : null,
+        expiresAt: budgetView?.expiresAt ?? null,
       } : null,
-      lastProgressAt: priorStatus?.lastProgressAt ?? startedAt,
+      lastProgressAt: currentResult?.status === 'RESULT_RECORDED' ? new Date().toISOString() : null,
       nextAction: nextActionFor(status, tickFailureCode),
       recovery: { retryAfter, workKey, resultStatus: currentResult?.status ?? null,
         executorPhase: executorPhase(dir, store.read(), status, currentResult) },
@@ -502,10 +510,32 @@ function nextActionFor(status, tickFailureCode) {
 }
 
 /** Read-only projection of the persisted supervisor state for Despachante/ALE. */
-export function readExecutionStatus(configPath) {
-  const config = privateJson(configPath);
-  const status = privateJson(config.statusFile);
-  return { status: status.status ?? null, at: status.at ?? null, observability: status.observability ?? null };
+export function readExecutionStatus(configPath, now = Date.now()) {
+  // Bind the projection to the same current scope and freshness as the observer.
+  // A missing/invalid or old observation must not advertise availability.
+  const observed = observeExecutor(configPath, now);
+  if (!observed.attemptId || observed.freshness === 'STALE')
+    return { status: 'UNKNOWN', at: null, observability: null, observed };
+  try {
+    const config = privateJson(configPath);
+    const status = privateJson(config.statusFile);
+    if (status.attemptId !== observed.attemptId || status.at !== observed.observedAt &&
+        status.status !== 'TICK_DISPATCHING')
+      return { status: 'UNKNOWN', at: null, observability: null, observed: {presence:'UNKNOWN',phase:'UNKNOWN'} };
+    const raw = status.observability;
+    // Whitelist fields, never export evidence text, raw errors or local paths.
+    const view = raw ? {
+      executor: raw.executor ?? null, model: raw.model ?? null,
+      availability: raw.availability ?? 'UNKNOWN',
+      budget: raw.budget ? {
+        limit: raw.budget.limit ?? null, used: raw.budget.used ?? null,
+        remaining: raw.budget.remaining ?? null, exhausted: raw.budget.exhausted ?? null,
+        expiresAt: raw.budget.expiresAt ?? null,
+      } : null,
+      lastProgressAt: raw.lastProgressAt ?? null, nextAction: raw.nextAction ?? 'OBSERVE',
+    } : null;
+    return { status: status.status, at: status.at, observability: view, observed };
+  } catch { return { status: 'UNKNOWN', at: null, observability: null, observed: {presence:'UNKNOWN',phase:'UNKNOWN'} }; }
 }
 
 // Each transition reopens the persisted state and revalidates authority.
