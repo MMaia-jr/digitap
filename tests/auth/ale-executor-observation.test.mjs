@@ -10,7 +10,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { observeExecutor, readExecutionStatus, supervise } from '../../operations/private-community/coop-dd01-supervisor.mjs';
 
 function fixture(t) {
-  const dir=mkdtempSync(join(tmpdir(),'ale-observe-'));
+  const dir=mkdtempSync(join(process.env.HOME, '.hermes/cache/scratch/dd01-observe-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const now=Date.now(), source=randomUUID(), attemptId=randomUUID();
   const scope={activityId:randomUUID(),participantId:randomUUID(),mandateId:randomUUID()};
@@ -19,8 +19,14 @@ function fixture(t) {
     expectedSourceId:source, startsAt:new Date(now-1000).toISOString(),expiresAt:new Date(now+60000).toISOString()};
   const config={dailyDispatchPath:join(dir,'daily-dispatch.json'),tickConfigPath:join(dir,'tick.json'),statusFile:join(dir,'status.json')};
   const tick={dailyDispatchPath:config.dailyDispatchPath,resultFile:join(dir,'result.json'),logFile:join(dir,'log.jsonl'),
-    clientOrigin:daily.origin,workdir:join(dir,'http'),clientScript:join(dir,'transport.py'),python:'python3'};
+    clientOrigin:daily.origin,workdir:join(dir,'http'),clientScript:join(dir,'transport.py'),python:'python3',
+    executorKind:'Hermes',budgetFile:join(dir,'budget.json')};
+  const budget={limit:1,used:0,remaining:1,exhausted:false,
+    authorization:{authorizationId:'synthetic-observe-auth',mandateId:scope.mandateId,
+      participantId:scope.participantId,evidence:'synthetic fixture authorization',
+      expiresAt:daily.expiresAt,commandFingerprint:'0'.repeat(64),executorFingerprint:'0'.repeat(64)}};
   const write=(path,value)=>writeFileSync(path,JSON.stringify(value),{mode:0o600});
+  write(join(dir,'budget.json'),budget);
   const status={...scope,attemptId,status:'TICK_DISPATCHING',supervisorPid:process.pid,at:new Date(now).toISOString(),
     executorPhase:{state:'DISPATCH_REQUESTED',source}};
   const configPath=join(dir,'config.json');
