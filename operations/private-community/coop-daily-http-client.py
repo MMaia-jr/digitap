@@ -356,7 +356,7 @@ def run_locked(config, config_path, sleep=time.sleep, now=time.time, monotonic=t
     payload, source = config['payload'], config.get('source')
     action = payload.get('action')
     authority = action in ('aleList', 'aleReserve', 'aleCheck', 'pngList', 'pngReserve',
-                           'pngFetch', 'pngFinish', 'pngRecover')
+                           'pngFetch', 'pngFinish', 'pngRecover', 'pngInspect')
     if authority and (agent != 'declarado' or purpose != 'responder' or
                       (action in ('aleList', 'pngList')) != (source is None) or
                       not UUID.fullmatch(config.get('mandateId') or '')):

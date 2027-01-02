@@ -9,7 +9,7 @@ import { dispatchDailyPng } from '../../operations/private-community/coop46-disp
 
 const evidence = { runId: '53173951605', buildIdSha256: 'c'.repeat(64) };
 
-function fixture(t, build, hosted = true) {
+function fixture(t, build, hosted = true, { empty = false } = {}) {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), 'png-hosted-recovery-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const origin = hosted ? 'https://digitap-png-fixture.vercel.app' : 'https://127.0.0.1:3215';
@@ -24,6 +24,7 @@ function fixture(t, build, hosted = true) {
   }
   const daily = {
     origin, agent: 'declarado', purpose: 'responder', externalInferenceAuthorized: false,
+    commit: 'a'.repeat(40),
     operationAuthority: 'ale-png-v1', mandateId: randomUUID(), participantId: randomUUID(),
     startsAt: new Date(Date.now() - 1000).toISOString(),
     expiresAt: new Date(Date.now() + 600000).toISOString(),
@@ -34,7 +35,7 @@ function fixture(t, build, hosted = true) {
     baseCommit: 'a'.repeat(40), sha256: 'b'.repeat(64), commit: 'd'.repeat(40),
     status: 'sending', buildEvidence: build,
   };
-  store.commit({ ...store.read(), pngDaily: task }, 'PNG_DELIVERY_INTENT');
+  if (!empty) store.commit({ ...store.read(), pngDaily: task }, 'PNG_DELIVERY_INTENT');
   const entryId = randomUUID();
   const run = (readback, inspectLease = () => {}) => {
     const actions = [];
@@ -57,7 +58,7 @@ function fixture(t, build, hosted = true) {
     });
     return { pending, actions };
   };
-  return { store, entryId, run };
+  return { store, entryId, run, dir, daily, task };
 }
 
 test('hosted recovery retains the lease through asynchronous readback and durable confirmation', async t => {
@@ -93,4 +94,70 @@ test('loopback recovery still confirms without hosted build evidence', async t =
   assert.equal((await pending).status, 'RESULT_RECORDED');
   assert.deepEqual(actions, ['pngRecover']);
   assert.equal(store.read().pngDaily.status, 'confirmed');
+});
+
+function emptyRunner(t, { existing = false, recoveryOnly = true, inspection, readback } = {}) {
+  const { dir, daily, task, store, entryId } = fixture(t, evidence, true, { empty: !existing });
+  const receipt = { status: 'CONFIRMADA', source: task.source, attempt: task.attemptId,
+    baseCommit: daily.commit, sha256: task.sha256, entryId, commit: task.commit, buildEvidence: evidence };
+  const actions = [];
+  const pending = dispatchDailyPng(dir, {
+    daily, attemptId: randomUUID(), recoveryOnly,
+    config: {
+      executorKind: 'PNGDaily', hostedPng: true, allowedSourceId: existing ? randomUUID() : task.source,
+      clientOrigin: daily.origin, declaration: { provider: 'digitap-png' },
+    },
+    client: { async authority(op, source, mandate) {
+      actions.push(op.action);
+      assert.equal(source, task.source);
+      assert.equal(mandate, task.mandateId);
+      assert.throws(() => store.lease(), /BUSY/);
+      if (op.action === 'pngInspect') {
+        assert.deepEqual(op, { action: 'pngInspect' });
+        return { ...receipt, ...inspection };
+      }
+      assert.deepEqual(op, { action: 'pngRecover', attempt: task.attemptId,
+        baseCommit: daily.commit, sha256: task.sha256 });
+      return { ...receipt, ...readback };
+    }},
+  });
+  return { pending, actions, store, receipt };
+}
+
+test('empty hosted Journal restores only the original PostgreSQL receipt', async t => {
+  const { pending, actions, store, receipt } = emptyRunner(t);
+  assert.equal((await pending).entryId, receipt.entryId);
+  assert.deepEqual(actions, ['pngInspect', 'pngRecover']);
+  assert.equal(store.read().pngDaily.attemptId, receipt.attempt);
+  assert.equal(store.read().pngDaily.commit, receipt.commit);
+});
+
+for (const [name, options, status] of [
+  ['reserved without receipt', { recoveryOnly: false, inspection: { status: 'TICK_UNCERTAIN' } }, 'TICK_UNCERTAIN'],
+  ['unreserved in recovery mode', { inspection: { status: 'UNRESERVED', attempt: undefined } }, 'RECOVERY_NOT_ELIGIBLE'],
+  ['inspection from a different source', { inspection: { source: randomUUID() } }, 'TICK_UNCERTAIN'],
+  ['malformed attempt', { inspection: { attempt: '' } }, 'TICK_UNCERTAIN'],
+  ['wrong base', { inspection: { baseCommit: 'f'.repeat(40) } }, 'TICK_UNCERTAIN'],
+  ['missing build proof', { inspection: { buildEvidence: undefined } }, 'TICK_UNCERTAIN'],
+]) {
+  test('empty hosted Journal denies creation after ' + name, async t => {
+    const { pending, actions, store } = emptyRunner(t, options);
+    assert.equal((await pending).status, status);
+    assert.deepEqual(actions, ['pngInspect']);
+    assert.ok(!store.read().pngDaily);
+  });
+}
+
+test('empty hosted Journal stays empty if durable readback disagrees', async t => {
+  const { pending, actions, store } = emptyRunner(t, { readback: { entryId: randomUUID() } });
+  await assert.rejects(pending, /PNG_HOSTED_RECEIPT_UNVERIFIED/);
+  assert.deepEqual(actions, ['pngInspect', 'pngRecover']);
+  assert.ok(!store.read().pngDaily);
+});
+
+test('hosted runner denies a Journal bound to another source before network I/O', async t => {
+  const { pending, actions, store } = emptyRunner(t, { existing: true });
+  assert.equal((await pending).status, 'AUTHORITY_DENIED');
+  assert.deepEqual(actions, []);
+  assert.equal(store.read().pngDaily.status, 'sending');
 });

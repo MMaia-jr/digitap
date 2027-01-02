@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   hosted-png:
-    if: github.repository == 'MMaia-jr/digitap' && github.event.repository.private == false && github.run_attempt == 1
+    if: github.repository == 'MMaia-jr/digitap' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     environment: digitap-logo-isolated
     timeout-minutes: 10
@@ -34,8 +34,10 @@ jobs:
         run: |
           test -n "$APPROVED_SHA"
           test "$(git rev-parse HEAD)" = "$APPROVED_SHA"
-          npm ci --no-audit --no-fund
-          docker pull node:22.23.2-bookworm@sha256:dd5847a04b0deee391fa145f1f4c6d214196668b6bcc7988ebed67249f226844
+          if [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
+            npm ci --no-audit --no-fund
+            docker pull node:22.23.2-bookworm@sha256:dd5847a04b0deee391fa145f1f4c6d214196668b6bcc7988ebed67249f226844
+          fi
       - name: Run the authorized PNG dispatcher
         env:
           DIGITAP_HOSTED_RUNNER: '1'

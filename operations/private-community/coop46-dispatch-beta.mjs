@@ -396,13 +396,13 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
         ...(commit ? { commit, ...(hosted ? { commitObject: execFileSync('/usr/bin/git',
           ['-C',config.repoDir,'cat-file','commit',commit],{maxBuffer:4096}).toString('base64'),
           buildEvidence: task.buildEvidence } : {}) } : {}) } : { action }, task?.source, daily.mandateId);
+    const validBuild = evidence =>
+      typeof evidence?.runId === 'string' && /^[0-9]{1,24}$/.test(evidence.runId) &&
+      typeof evidence?.buildIdSha256 === 'string' && /^[a-f0-9]{64}$/.test(evidence.buildIdSha256);
     const confirm = async (reply, task) => {
       need(reply.status === 'CONFIRMADA' && uuid.test(reply.entryId) &&
         reply.commit === task.commit && reply.baseCommit === task.baseCommit, 'PNG_RECEIPT_MISMATCH');
       if (hosted) {
-        const validBuild = evidence =>
-          typeof evidence?.runId === 'string' && /^[0-9]{1,24}$/.test(evidence.runId) &&
-          typeof evidence?.buildIdSha256 === 'string' && /^[a-f0-9]{64}$/.test(evidence.buildIdSha256);
         const recovered = await call('pngRecover', task);
         need(recovered.status === 'CONFIRMADA' && recovered.entryId === reply.entryId &&
           recovered.commit === task.commit && recovered.baseCommit === task.baseCommit &&
@@ -415,6 +415,25 @@ export async function dispatchDailyPng(dir, { config, daily, client, attemptId, 
         'PNG_RESULT_CONFIRMED');
       return { status: 'RESULT_RECORDED', source: task.source, entryId: reply.entryId, commit: task.commit };
     };
+    if (hosted && current && (current.source !== config.allowedSourceId || current.mandateId !== daily.mandateId))
+      return { status: 'AUTHORITY_DENIED' };
+    if (hosted && !current) {
+      const source = config.allowedSourceId;
+      const reply = await client.authority({ action: 'pngInspect' }, source, daily.mandateId);
+      const hold = { status: 'TICK_UNCERTAIN', source };
+      if (reply?.source !== source || reply.baseCommit !== daily.commit ||
+          typeof reply.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(reply.sha256)) return hold;
+      if (reply.status === 'CONFIRMADA') {
+        if (!uuid.test(reply.attempt) || !uuid.test(reply.entryId) ||
+            typeof reply.commit !== 'string' || !/^[a-f0-9]{40}$/.test(reply.commit) ||
+            reply.commit === reply.baseCommit || !validBuild(reply.buildEvidence)) return hold;
+        const recovered = { source, attemptId: reply.attempt, baseCommit: reply.baseCommit,
+          sha256: reply.sha256, mandateId: daily.mandateId, commit: reply.commit,
+          buildEvidence: reply.buildEvidence };
+        return await confirm(reply, recovered);
+      }
+      if (reply.status !== 'UNRESERVED' || reply.attempt != null) return hold;
+    }
     if (discoverOnly && !recoveryOnly && current && !['confirmed','reverted'].includes(current.status))
       return { status: 'DISCOVERED', source: current.source };
     let task, expiresAt;

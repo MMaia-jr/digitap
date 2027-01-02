@@ -74,7 +74,7 @@ export function createHermesClient({
 
   return {
     async authority(payload, source, mandate) {
-      if (!['aleList','aleReserve','aleCheck','pngList','pngReserve','pngFetch','pngFinish','pngRecover'].includes(payload.action)) throw Error('ACTION_DENIED');
+      if (!['aleList','aleReserve','aleCheck','pngList','pngReserve','pngFetch','pngFinish','pngRecover','pngInspect'].includes(payload.action)) throw Error('ACTION_DENIED');
       return run(payload, mandate, source);
     },
     async fetchPng({ source, attempt, baseCommit, sha256 }, mandate) {

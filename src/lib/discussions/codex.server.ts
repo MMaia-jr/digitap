@@ -46,15 +46,16 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
   if(input&&typeof input==='object'&&'action' in input&&typeof input.action==='string'&&input.action.startsWith('png')){
     const op=record(input);
     const action=String(op.action);
-    const listing=action==='pngList', finish=action==='pngFinish';
+    const listing=action==='pngList', inspecting=action==='pngInspect', finish=action==='pngFinish';
     const carriesObject=finish&&Object.hasOwn(op,'commitObject');
-    const keys=listing?'action':finish
+    const keys=listing||inspecting?'action':finish
       ? carriesObject?'action,attempt,baseCommit,buildEvidence,commit,commitObject,sha256':'action,attempt,baseCommit,commit,sha256'
       :'action,attempt,baseCommit,sha256';
     if(process.env.DIGITAP_ALE_LOGO!=='enabled'||!scope.expectedMandate||
-      !['pngList','pngReserve','pngFetch','pngFinish','pngRecover'].includes(action)||
+      !['pngList','pngReserve','pngFetch','pngFinish','pngRecover','pngInspect'].includes(action)||
       Object.keys(op).sort().join(',')!==keys||
-      (!listing&&(!scope.sourceId||!uuid(op.attempt)||
+      (inspecting&&(!scope.sourceId||process.env.DIGITAP_PNG_ONLINE!=='enabled'))||
+      (!listing&&!inspecting&&(!scope.sourceId||!uuid(op.attempt)||
         typeof op.baseCommit!=='string'||!/^[a-f0-9]{40}$/.test(op.baseCommit)||
         typeof op.sha256!=='string'||!/^[a-f0-9]{64}$/.test(op.sha256)))||
       (finish&&(typeof op.commit!=='string'||!/^[a-f0-9]{40}$/.test(op.commit))))throw denied();
@@ -79,10 +80,14 @@ async function operateDailyActivity(transaction:Transaction,token:string,scope:D
       await db.query("select set_config('digitap.coop.digest',$1,true)",
         [createHash('sha256').update(token).digest('hex')]);
       const {rows:[row]}=await db.query<{result:Record<string,unknown>|null}>(`
-        select digitap_beta.logo_daily_operation($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb) as result
-        from digitap_beta.daily_scope() s where s.id=$1 and s.group_id=$10 and s.activity_id=$11`,
-        [scope.expectedMandate,scope.sourceId,action,op.attempt??null,op.baseCommit??null,
-          op.commit??null,op.sha256??null,object,proof,scope.groupId,scope.activityId]);
+        select ${inspecting
+          ? 'digitap_beta.logo_daily_inspect($1,$4)'
+          : 'digitap_beta.logo_daily_operation($1,$4,$5,$6,$7,$8,$9,$10,$11::jsonb)'} as result
+        from digitap_beta.daily_scope() s where s.id=$1 and s.group_id=$2 and s.activity_id=$3`,
+        inspecting
+          ? [scope.expectedMandate,scope.groupId,scope.activityId,scope.sourceId]
+          : [scope.expectedMandate,scope.groupId,scope.activityId,scope.sourceId,action,
+            op.attempt??null,op.baseCommit??null,op.commit??null,op.sha256??null,object,proof]);
       if(!row?.result)throw denied();
       return row.result;
     });

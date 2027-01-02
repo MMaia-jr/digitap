@@ -12,6 +12,7 @@ const origin = env.DIGITAP_PNG_HOSTED_ORIGIN;
 if (env.GITHUB_ACTIONS !== 'true' || env.GITHUB_EVENT_NAME !== 'workflow_dispatch' ||
     env.DIGITAP_HOSTED_RUNNER !== '1' || env.GITHUB_REPOSITORY !== 'MMaia-jr/digitap' ||
     env.GITHUB_SHA !== env.DIGITAP_LOGO_APPROVED_SHA ||
+    !/^[1-9][0-9]*$/.test(env.GITHUB_RUN_ATTEMPT ?? '') ||
     !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(source ?? '') ||
     !/^https:\/\/[a-z0-9-]+\.vercel\.app$/.test(origin ?? ''))
   throw Error('PNG_HOSTED_SCOPE');
@@ -34,7 +35,8 @@ try {
   const config = { executorKind: 'PNGDaily', hostedPng: true, allowedSourceId: source,
     clientOrigin: origin, declaration, repoDir: realpathSync(process.cwd()),
     dailyDispatchPath: join(root, 'daily-dispatch.json') };
-  const outcome = await dispatchDailyPng(root, { config, daily, client, attemptId: randomUUID() });
+  const recoveryOnly = env.GITHUB_RUN_ATTEMPT !== '1';
+  const outcome = await dispatchDailyPng(root, { config, daily, client, attemptId: randomUUID(), recoveryOnly });
   if (outcome.status !== 'RESULT_RECORDED') throw Error('PNG_RESULT_NOT_CONFIRMED');
   console.log('PNG_RESULT_CONFIRMED');
 } catch {
