@@ -338,7 +338,7 @@ export async function dispatchDailyBeta(dir, { client, prepare, deterministicPng
     const observedAt = now();
     if (signal) nativeWakeResult({text:'validation'},signal,receipt,intent,scope.attemptId,observedAt);
     const delivery = await prepare(receipt, intent);
-    return signal ? nativeWakeResult(delivery,signal,receipt,intent,scope.attemptId,observedAt) : delivery;
+    return signal ? nativeWakeResult(delivery,signal,receipt,intent,scope.attemptId,now()) : delivery;
   } });
   const result = await advanceNativeCooperation(store, scope, { contributor: port }, now);
   if (result.status !== 'RESULT_RECORDED') return result;
