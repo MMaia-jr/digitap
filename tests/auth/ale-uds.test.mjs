@@ -30,8 +30,8 @@ function fixture(t){
   const rows=sources.slice(0,2).map(s=>({source_id:s.id,id:randomUUID(),source_sha:hash(s.text),attempt_id:null,executor:'llama-uds'}));
   const db={async query(sql,args){
     if(sql.includes('pg_advisory'))return {};
-    if(sql.includes('source_sha\n'))return {rows:rows.filter(r=>!r.revoked)};
-    const row=rows.find(r=>r.source_id===args[3]&&r.source_sha===args[4]&&!r.revoked);
+    if(sql.includes('source_sha,executor'))return {rows:rows.filter(r=>!r.revoked&&r.executor===args[3])};
+    const row=rows.find(r=>r.source_id===args[3]&&r.source_sha===args[4]&&r.executor===args[6]&&!r.revoked);
     if(!row)return {rows:[]};
     if(sql.startsWith('update')){
       assert.match(sql,/attempt_id is null/);
@@ -44,7 +44,12 @@ function fixture(t){
     const cmd=answerCommand(payload);
     const r=await localResponse(db,{...daily,id:daily.mandateId,participant},
       sources.filter(s=>!source||s.id===source),cmd,hash);
-    return r?{...daily,participant,...r}:null;
+    if(!r)return null;
+    const out={...daily,...r,participant:r.participant??participant};
+    for (const key of ['agent','purpose','mandateId','projectId','groupId','activityId','participantId','expiresAt','executor']) {
+      if(out[key]===undefined)out[key]=key==='executor'?'llama-uds':daily[key];
+    }
+    return out;
   }},daily);
   const receipt=s=>({...daily,participant,request:{...s,version:1,activityId:daily.activityId,
     participant:{id:randomUUID(),client:'declarado'}}});
