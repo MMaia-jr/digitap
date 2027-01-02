@@ -138,3 +138,55 @@ test('existing dispatch publishes one useful result with correlation and recover
     prepare:async()=>{preparations++;return f.delivery;}})).status,'NO_ELIGIBLE_TASK');
   assert.equal(writes,1);assert.equal(preparations,1);
 });
+
+
+test('historical plain contributions do not make a unique marked receipt ambiguous',async t=>{
+  const f=fixture(t);
+  const prior={...f.entry,id:randomUUID(),text:f.delivery.text};
+  const reader=entries=>nativeWakeReader({observer:f.observer,recipient:f.recipient,
+    recover:async()=>({...f.pair,entries})})(f.signal);
+  assert.equal((await reader([prior,f.entry])).attemptId,f.attemptId);
+  assert.equal(await reader([prior]),null);
+  await assert.rejects(reader([prior,f.entry,{...f.entry,id:randomUUID()}]),/WAKE_RESULT_AMBIGUOUS/);
+});
+
+
+test('wake result timestamp is captured after preparation',async t=>{
+  const f=fixture(t);
+  const dir=join(f.dir,'dispatch');mkdirSync(dir,{mode:0o700});
+  let now=Date.now(); const startsAt=new Date(now-1000).toISOString(), expiresAt=new Date(now+60000).toISOString();
+  const projectId=randomUUID(),groupId=randomUUID();
+  const config={version:1,origin:'https://beta-homolog.digitap.com.br',activityId:f.signal.activityId,
+    projectId,groupId,mandateId:f.recipient.mandateId,participantId:f.recipient.participantId,
+    agent:f.recipient.agent,purpose:'responder',commit:f.delivery.commit,
+    externalInferenceAuthorized:true,startsAt,expiresAt,expectedSourceId:f.signal.sourceId,wakeSignal:f.signal};
+  writeFileSync(join(dir,'daily-dispatch.json'),JSON.stringify(config),{mode:0o600});
+  const fullReceipt={...f.receipt,projectId,groupId,request:{id:f.signal.sourceId,version:1,
+    activityId:f.signal.activityId,text:'Demanda sintética'}};
+  const entryId=randomUUID();let entry, writes=0, preparations=0;
+  const client={async list(){return {...fullReceipt,purpose:'responder',expiresAt,
+    tasks:[{id:f.signal.sourceId,createdAt:startsAt}]};},async operate(action,source,mandate){
+    assert.equal(source,f.signal.sourceId);assert.equal(mandate,f.recipient.mandateId);
+    if(action.action==='read')return fullReceipt;
+    if(action.action==='contribute'){
+      writes++;
+      entry={...f.entry,id:entryId,text:action.text,commit:action.commit};
+      return {entryId};
+    }
+    if(action.action==='recover')return {mandateId:mandate,agent:f.recipient.agent,entries:entry?[entry]:[]};
+    if(action.action==='confirm')return {status:'CONFIRMADA',entryId};
+    throw Error('unexpected action');
+  }};
+  const result=await dispatchDailyBeta(dir,{client,attemptId:f.attemptId,now:()=>now,
+    prepare:async()=>{preparations++;now+=2000;return f.delivery;}});
+  assert.equal(result.status,'RESULT_RECORDED');
+  assert.equal(writes,1);assert.equal(preparations,1);
+  const reader=nativeWakeReader({observer:f.observer,recipient:f.recipient,
+    recover:async()=>({...f.pair,entries:[entry]})});
+  const proof=await reader(f.signal);
+  assert.equal(proof.attemptId,f.attemptId);
+  assert.equal(proof.observedAt,new Date(now).toISOString());
+  assert.equal((await dispatchDailyBeta(dir,{client,attemptId:randomUUID(),now:()=>now,
+    prepare:async()=>{preparations++;return f.delivery;}})).status,'NO_ELIGIBLE_TASK');
+  assert.equal(writes,1);assert.equal(preparations,1);
+});
