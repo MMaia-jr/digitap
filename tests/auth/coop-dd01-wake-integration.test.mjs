@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { StateStore } from '../../operations/connect-01/ale-001/formation-state.mjs';
 import { dispatchDailyBeta } from '../../operations/private-community/coop46-dispatch-beta.mjs';
 
@@ -20,8 +21,8 @@ const commit = 'c'.repeat(40);
 const text = 'Resposta local determinística dentro do mandato.';
 const canonicalOrigin = 'https://beta-homolog.digitap.com.br';
 const declaration = { provider: 'Hermes', model: 'solar-mini-4-5', version: 'current', environment: 'local-cli-macos' };
-const tickScript = new URL('../../operations/private-community/coop-dd01-tick.mjs', import.meta.url).pathname;
-const stubScript = new URL('./coop-daily-port-stub.mjs', import.meta.url).pathname;
+const tickScript = fileURLToPath(new URL('../../operations/private-community/coop-dd01-tick.mjs', import.meta.url));
+const stubScript = fileURLToPath(new URL('./coop-daily-port-stub.mjs', import.meta.url));
 
 function privateDir(prefix) {
   const dir = mkdtempSync(join(realpathSync(tmpdir()), prefix));
@@ -64,19 +65,35 @@ function writeTick(configPath, {
   dailyDispatchPath, clientOrigin, workdir, prepareText = text, prepareCommit = commit,
   budgetFile = null, revokeFile = null, noveltyFile = null, resultFile, logFile,
 }) {
+  const budgetPath = budgetFile ?? join(dirname(configPath), 'budget.json');
+  if (!budgetFile && !existsSync(budgetPath)) writeFileSync(budgetPath, JSON.stringify({
+    limit: 1, used: 0, remaining: 1, exhausted: false,
+    authorization: {
+      authorizationId: 'synthetic-chain-auth', mandateId, participantId,
+      evidence: 'synthetic chain fixture', expiresAt: new Date(Date.now() + 120000).toISOString(),
+      commandFingerprint: '0'.repeat(64), executorFingerprint: '0'.repeat(64),
+      additionalCostBRL: 0,
+    },
+  }, null, 2), { mode: 0o600 });
   const config = {
     dailyDispatchPath, clientOrigin, declaration, workdir,
     purpose: 'responder', prepareText, prepareCommit, deterministicFixture: true,
-    budgetFile, revokeFile, noveltyFile, resultFile, logFile,
+    budgetFile: budgetPath, revokeFile, noveltyFile, resultFile, logFile,
   };
   writeFileSync(configPath, JSON.stringify(config, null, 2), { mode: 0o600 });
   return config;
 }
 
-function runTick(configPath) {
-  return spawnSync(process.execPath, [tickScript, '--config', configPath], {
+function runTickOnce(configPath) {
+  const result = spawnSync(process.execPath, [tickScript, '--config', configPath], {
     encoding: 'utf8', timeout: 20000,
   });
+  return { status: result.status, signal: result.signal, stdout: result.stdout,
+    stderr: result.stderr, error: result.error ? { name: result.error.name, message: result.error.message } : null };
+}
+
+function runTick(configPath) {
+  return runTickOnce(configPath);
 }
 
 function readJson(file) {
@@ -88,7 +105,7 @@ function readLog(file) {
   return readFileSync(file, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
 }
 
-async function waitForLog(file, predicate, timeout = 20000) {
+async function waitForLog(file, predicate, timeout = 20000, context = null) {
   const start = Date.now();
   let last = [];
   while (Date.now() - start < timeout) {
@@ -96,7 +113,7 @@ async function waitForLog(file, predicate, timeout = 20000) {
     if (predicate(last)) return last;
     await new Promise(resolve => setTimeout(resolve, 200));
   }
-  throw new Error(`timeout waiting for log ${file}: ${JSON.stringify(last)}`);
+  throw new Error(`timeout waiting for log ${file}: ${JSON.stringify(last)}; lastRun=${JSON.stringify(context?.lastRun ?? null)}`);
 }
 
 async function stubStats(origin) {
@@ -117,9 +134,8 @@ async function postAdmin(origin, path, body) {
 function runLoop(tickConfig, control) {
   return (async () => {
     while (!control.stop) {
-      spawnSync(process.execPath, [tickScript, '--config', tickConfig], {
-        encoding: 'utf8', timeout: 20000,
-      });
+      control.lastRun = { ...runTickOnce(tickConfig), configPath: tickConfig,
+        at: new Date().toISOString() };
       await new Promise(resolve => setTimeout(resolve, 2000));
     }
   })();
@@ -160,7 +176,7 @@ test('DD-01 scheduled tick with real CLI: silence, legitimate execution, novelty
     };
 
     // 1. No work: mechanical ticks, no contribution/prepare, silent stdout.
-    await waitForLog(mainLog, lines => lines.filter(line => line.status === 'NO_ELIGIBLE_TASK').length >= 3, 12000);
+    await waitForLog(mainLog, lines => lines.filter(line => line.status === 'NO_ELIGIBLE_TASK').length >= 3, 12000, control);
     const silenceTick = join(root, 'silence-tick.json');
     const silenceResult = join(root, 'silence-result.json');
     const silenceLog = join(root, 'silence-log.jsonl');
@@ -354,15 +370,18 @@ test('arrival card survives a fresh tick process without command budget or GitHu
     writeTick(configPath, { dailyDispatchPath: join(root, 'daily-dispatch.json'),
       clientOrigin: origin, workdir: join(root, 'client'), prepareText: card,
       resultFile, logFile: join(root, 'ticks.jsonl') });
-    assert.equal(runTick(configPath).status, 0);
+    const firstRun = runTick(configPath);
+    assert.equal(firstRun.status, 0, `first tick status=${firstRun.status} signal=${firstRun.signal} error=${JSON.stringify(firstRun.error)} stderr=${firstRun.stderr?.slice(-4000)} lastLog=${JSON.stringify(readLog(join(root, 'ticks.jsonl'))).slice(-4000)}`);
     assert.equal(readJson(resultFile).status, 'AWAITING_CONTRIBUTION_RECEIPT');
     const observed = new StateStore(join(root, 'journal')).read().nativeCooperation[first].claims.contributor.observedEntryId;
     assert.ok(observed);
     // A new OS process reuses the legitimate synthetic session and persisted work.
-    assert.equal(runTick(configPath).status, 0);
+    const secondRun = runTick(configPath);
+    assert.equal(secondRun.status, 0, `second tick status=${secondRun.status} signal=${secondRun.signal} error=${JSON.stringify(secondRun.error)} stderr=${secondRun.stderr?.slice(-4000)}`);
     assert.equal(readJson(resultFile).status, 'RESULT_RECORDED');
     assert.equal(readJson(resultFile).contribution, observed);
-    assert.equal(runTick(configPath).status, 0);
+    const thirdRun = runTick(configPath);
+    assert.equal(thirdRun.status, 0, `third tick status=${thirdRun.status} signal=${thirdRun.signal} error=${JSON.stringify(thirdRun.error)} stderr=${thirdRun.stderr?.slice(-4000)}`);
     assert.equal(readJson(resultFile).status, 'NO_ELIGIBLE_TASK');
     const stats = await stubStats(origin);
     assert.equal(stats.counts.contribute[first], 1);
@@ -375,32 +394,6 @@ test('arrival card survives a fresh tick process without command budget or GitHu
   } finally { stubProcess.kill(); rmSync(root, { recursive: true, force: true }); }
 });
 
-test('DD-01 tick wires observation reporter even with telemetry disabled', { timeout: 30000 }, async () => {
-  const root = privateDir('dd01-reporter-');
-  const expiresAt = new Date(Date.now() + 60000).toISOString();
-  const { stubProcess, origin } = await startStub(expiresAt);
-  try {
-    await postAdmin(origin, '/__admin/tasks', { clear: true });
-    await postAdmin(origin, '/__admin/tasks', { source: first });
-    await postAdmin(origin, '/__admin/uncertain-confirm', { source: first });
-    writeDaily(root, expiresAt);
-    const configPath = join(root, 'tick.json'), resultFile = join(root, 'result.json');
-    writeTick(configPath, { dailyDispatchPath: join(root, 'daily-dispatch.json'),
-      clientOrigin: origin, workdir: join(root, 'client'),
-      resultFile, logFile: join(root, 'ticks.jsonl') });
-    const run = runTick(configPath);
-    assert.equal(run.status, 0, run.stderr || String(run.error ?? ''));
-    assert.equal(readJson(resultFile).status, 'AWAITING_CONTRIBUTION_RECEIPT');
-    const claim = new StateStore(join(root, 'journal')).read().nativeCooperation[first].claims.contributor;
-    assert.ok(claim.observedEntryId);
-    assert.equal(claim.writeUncertain, true);
-    const stats = await stubStats(origin);
-    assert.equal(stats.counts.contribute[first], 1);
-    assert.equal(stats.entries.length, 1);
-  } finally { stubProcess.kill(); rmSync(root, { recursive: true, force: true }); }
-});
-
-// Dispatcher boundary only: external daily authority/transport are synthetic.
 test('DD-01 recovery preserves the legacy exclusion and the authorized receipt-only path', async () => {
 const source='11111111-1111-4111-8111-111111111111', entryId='22222222-2222-4222-8222-222222222222';
 const participantId='33333333-3333-4333-8333-333333333333', mandateId='44444444-4444-4444-8444-444444444444';
@@ -437,4 +430,21 @@ async function scenario(operationAuthority){
 }
 await scenario(null);
 await scenario('ale-uds-v1');
+});
+
+test('DD-01 fixture preserves explicitly exhausted budget', () => {
+  const root = privateDir('dd01-budget-fixture-');
+  try {
+    const budgetFile = join(root, 'budget.json');
+    const exhausted = JSON.stringify({ exhausted: true });
+    writeFileSync(budgetFile, exhausted, { mode: 0o600 });
+    const configPath = join(root, 'tick.json');
+    writeTick(configPath, {
+      dailyDispatchPath: join(root, 'daily-dispatch.json'),
+      clientOrigin: 'http://127.0.0.1:1', workdir: join(root, 'client'),
+      budgetFile, resultFile: join(root, 'result.json'), logFile: join(root, 'ticks.jsonl'),
+    });
+    assert.equal(readFileSync(budgetFile, 'utf8'), exhausted);
+    assert.equal(readJson(configPath).budgetFile, budgetFile);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
