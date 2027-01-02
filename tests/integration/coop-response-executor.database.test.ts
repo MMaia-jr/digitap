@@ -136,3 +136,46 @@ it.runIf(Boolean(socket))('verifica seletor, reserva, contribuição e revogaç�
     await owner.end();
   }
 },30000);
+
+
+it.runIf(Boolean(socket))('recusa contribuição ALE sem tentativa com grant existente', async()=>{
+  if(!socket||!/^\/private\/(?:var\/folders\/[\w/]+\/T|tmp)\/digitap-codex\.[A-Za-z0-9]{8,12}\/socket$/.test(socket))
+    throw Error('Use somente o socket local descartável qualificado.');
+  const connection={host:socket,port:5432,database:'digitap_codex_fixture'};
+  const owner=new Client({...connection,user:'postgres'});
+  await owner.connect();
+  const previousGate=process.env.DIGITAP_ALE_LOCAL_RESPONSE;
+  try{
+    await bootstrapEmptyFixture(owner);
+    const {rows}=await owner.query(`select r.mandate_id as mandate,r.participant_id as participant,
+      r.group_id as "group",r.activity_id as activity,r.decided_by as owner,m.expira_em as expires,
+      c.id as source,c.autor_conta_id as account,c.autor_sujeito_id as subject,c.texto as text
+      from digitap_beta.coop_browser_requests r
+      join public.mandatos_codex_grupo m on m.id=r.mandate_id
+      join public.comentarios_grupo_privado c on c.grupo_id=r.group_id and c.atividade_id=r.activity_id
+      where r.session_digest=repeat('d',64) and c.texto='Demanda sintética de continuidade'`);
+    const scope=rows[0];
+    const {rows:[grant]}=await owner.query(`select mandate_id,source_id,participant_id,activity_id,group_id,executor
+      from digitap_beta.ale_local_response where source_id=$1 limit 1`,[scope.source]);
+    expect(grant).toBeTruthy();
+    const token=randomBytes(32).toString('hex'), executor=grant.executor, commit='a'.repeat(40);
+    await owner.query('update digitap_beta.coop_browser_requests set remembered_digest=$1 where mandate_id=$2',[sha(token),grant.mandate_id]);
+    process.env.DIGITAP_ALE_LOCAL_RESPONSE='enabled';
+    const operate=createCodexGroupOperation(async <T>(work:(sql:Client)=>Promise<T>)=>{
+      const db=new Client({...connection,user:'digitap_beta_coop'});
+      await db.connect();
+      try{await db.query('begin');const result=await work(db);await db.query('commit');return result;}
+      catch(error){await db.query('rollback');throw error;} finally{await db.end();}
+    },{cooperation:true,requireClientBinding:true,dailyActivity:true});
+    const call=(sourceId:string|null,input:unknown)=>operate(`Bearer ${token}`,input,'operation',
+      {sourceId,groupId:scope.group,activityId:scope.activity,expectedMandate:scope.mandate});
+    await expect(call(scope.source,{
+      action:'contribute',request:{id:scope.source,version:1},
+      text:'Resposta sintética sem tentativa.',commit,aleExecutor:executor,
+    })).rejects.toMatchObject({status:404});
+  } finally{
+    if(previousGate===undefined)delete process.env.DIGITAP_ALE_LOCAL_RESPONSE;
+    else process.env.DIGITAP_ALE_LOCAL_RESPONSE=previousGate;
+    await owner.end();
+  }
+});
