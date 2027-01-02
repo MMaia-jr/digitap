@@ -175,3 +175,30 @@ it('DD01 Beta classifica recusas sem revelar dados de transação', async () => 
     }
   }
 });
+
+it('DD01 responder confirma sem inserir e recusa ID divergente antes da escrita', async () => {
+  const warning = vi.spyOn(console, 'warn').mockImplementation(() => {});
+  const other = '22222222-2222-4222-8222-222222222222';
+  const scope = { sourceId: id, groupId: id, activityId: id, expectedMandate: id };
+  for (const action of ['confirm', 'contribute']) {
+    for (const requestId of [id, other]) {
+      const query = vi.fn();
+      for (const rows of [[], [{ id, group_id:id, activity_id:id, purpose:'responder' }],
+        [{ id }], [{}], [], [], [{ id:other }]]) query.mockResolvedValueOnce({ rows, rowCount:rows.length });
+      const run = createCodexGroupOperation(fn => fn({ query } as Sql),
+        { cooperation:true, requireClientBinding:true, dailyActivity:true });
+      warning.mockClear();
+      const result = run('Bearer '+token,{ action, id:requestId, text:'sintético', commit:'b'.repeat(40) },'operation',scope);
+      if (requestId !== id) {
+        await expect(result).rejects.toMatchObject({ status:404 });
+        expect(warning.mock.calls).toEqual([['DD01_DAILY_DENIED','request']]);
+      } else if (action === 'confirm') {
+        await expect(result).resolves.toMatchObject({ status:'AUSENTE' });
+      } else {
+        await expect(result).resolves.toMatchObject({ entryId:other });
+      }
+      expect(query.mock.calls.some(([sql]) => sql.includes('insert into public.comentarios_grupo_privado')))
+        .toBe(action === 'contribute' && requestId === id);
+    }
+  }
+});

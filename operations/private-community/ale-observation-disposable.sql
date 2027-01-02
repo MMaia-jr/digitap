@@ -52,3 +52,16 @@ select pg_temp.must_deny(format('execute report(%L,%L,%L,%L,%L,%L,1,''RECEIVED''
 select pg_temp.must_deny('update digitap_beta.ale_execution_observations set reported_at=clock_timestamp()') as clock_denied;
 select pg_temp.must_deny('delete from digitap_beta.ale_execution_observations') as deletion_denied;
 reset session authorization;
+
+-- Only the synthetic fixture reaches this owner-side revocation.
+with revoked as (
+  update public.mandatos_codex_grupo set revogado_em=clock_timestamp()
+  where id=:'m' and revogado_em is null and expira_em>clock_timestamp()
+  returning id
+)
+select 1/((count(*)=1)::int) as revoked_while_live from revoked;
+set session authorization digitap_beta_coop;
+select 1/((count(*)=0)::int) as revoked_hidden from digitap_beta.ale_execution_observations;
+select pg_temp.must_deny(format('execute report(%L,%L,%L,%L,%L,%L,1,''RECEIVED'')',
+ :'m',:'p',:'g',:'a',:'src',gen_random_uuid()));
+reset session authorization;
