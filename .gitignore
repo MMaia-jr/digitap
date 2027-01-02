@@ -61,3 +61,6 @@ operations/evidence/rel-01/*.json
 operations/evidence/saneamento-git/*.log
 operations/evidence/saneamento-git/*.raw.json
 .vercel
+
+__pycache__/
+*.pyc
